@@ -226,7 +226,10 @@ def _change_location(current: Path, target: Path, mode: str) -> list[str]:
 
 
 def apply_pending_at_launch() -> None:
-    """Both deferred applies, in the order ``quill.__main__.main`` runs them.
+    """The deferred applies, in the order ``quill.__main__.main`` runs them.
+
+    A Data Folder move, a legacy-data import, and then a Restore Family
+    Settings made ready from inside an app (:mod:`quill.core.quillville.restore_at_launch`).
 
     One call for every standalone app's ``main()`` (Radio, Cast, Weather,
     Studio, ...): the family shares one profile, so a move queued from any
@@ -249,6 +252,23 @@ def apply_pending_at_launch() -> None:
         _tell_user_move_in_progress(MOVE_IN_PROGRESS_MESSAGE)
         raise SystemExit(0) from None  # told the user; not a crash to report
     apply_pending_legacy_import()
+    _apply_pending_family_restore()
+
+
+def _apply_pending_family_restore() -> None:
+    """A Restore Family Settings made ready from inside an app, written now.
+
+    After any Data Folder move, so it lands in the folder this launch will use;
+    before the app reads a data file, like the move. Said in a native box, the
+    one message path that exists before ``wx.App``. Never raises: a restore that
+    cannot run must not stop the app from starting.
+    """
+    try:
+        from quill.core.quillville.restore_at_launch import apply_pending_restore
+
+        apply_pending_restore(tell=_tell_user_move_in_progress)
+    except Exception:  # noqa: BLE001 - a launch is worth more than a restore
+        logger.warning("Pending family restore failed", exc_info=True)
 
 
 #: Said (once the UI exists) on a launch that found a move or import queued

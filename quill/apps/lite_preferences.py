@@ -38,6 +38,7 @@ import wx
 from quill.apps.lite_dialogs import _stack
 from quill.apps.lite_preferences_ai import add_ai_consent_row
 from quill.apps.lite_preferences_collector import CollectorSavePrefs
+from quill.apps.lite_preferences_data_folder import add_data_folder_button
 from quill.apps.lite_preferences_files import FileChangePrefs
 from quill.apps.lite_preferences_note_cue import NoteLineCuePrefs
 from quill.apps.lite_preferences_notify import NotifyPrefs
@@ -281,6 +282,7 @@ def edit_preferences(
     channel_row.Add(channel_status, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, _PAD)
     channel_row.Add(channel_button, 0)
     root.Add(channel_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
+    add_data_folder_button(dialog, root, parent, pad=_PAD)  # the family's Data Folder
 
     spell_typing = wx.CheckBox(dialog, label="Check &spelling as I type")
     spell_typing.SetHelpText(

@@ -216,4 +216,10 @@ def _offer_restart(host: Any, *, app_title: str, target: object) -> None:
     except OSError as error:
         host._announce(f"Could not restart automatically: {error}. Please restart {app_title}.")
         return
+    # A host whose parent is itself modal (QUILL Lite's Preferences) closes its
+    # own way; every other host's frame is the app window.
+    close = getattr(host, "_close_for_restart", None)
+    if callable(close):
+        close()
+        return
     host.frame.Close()

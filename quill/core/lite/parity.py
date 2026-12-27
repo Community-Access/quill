@@ -282,6 +282,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_align_left": "format.align_left",
     "cmd_align_right": "format.align_right",
     "cmd_back_location": "navigate.back_location",
+    "cmd_backup_family_settings": "file.backup_family_settings",
     "cmd_backup_settings": "tools.share_export",
     "cmd_bold": "format.bold",
     "cmd_browse_backups": "file.restore_previous_version",
@@ -432,6 +433,12 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_mastodon_accounts": "tools.manage_mastodon_accounts",
     "cmd_view_mastodon_profile": "tools.view_mastodon_profile",
     "cmd_mastodon_add_user_to_list": "tools.mastodon_add_user_to_list",
+    "cmd_publish_to_writefreely": "tools.publish_to_writefreely",
+    "cmd_writefreely_sign_out": "tools.writefreely_sign_out",
+    "cmd_publish_to_micropub": "tools.publish_to_micropub",
+    "cmd_micropub_sign_out": "tools.micropub_sign_out",
+    "cmd_publish_to_ghost": "tools.publish_to_ghost",
+    "cmd_ghost_sign_out": "tools.ghost_sign_out",
     "cmd_document_provenance": "power.document_provenance",  # no key in either (rule 9)
     "cmd_import_convert": "file.import_convert",  # no key in either (rule 9), 2026-10-17
     "cmd_open_review_buffer": "edit.open_review_buffer",
@@ -470,6 +477,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_search_in_files": "tools.search_in_files",  # beside its twin
     "cmd_reselect": "edit.reselect",
     "cmd_restore_deletion": "edit.restore_deletion",
+    "cmd_restore_family_settings": "file.restore_family_settings",
     "cmd_restore_settings": "tools.share_import",
     "cmd_reverse_lines": "edit.reverse_lines",
     "cmd_save": "file.save",

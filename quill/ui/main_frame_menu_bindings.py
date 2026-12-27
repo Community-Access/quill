@@ -140,6 +140,16 @@ class MenuBindingsMixin:
             lambda _e: self.restore_previous_version(),
             id=self._id_restore_previous_version,
         )
+        self.frame.Bind(
+            wx.EVT_MENU,
+            lambda _e: self.backup_family_settings(),
+            id=self._id_backup_family_settings,
+        )
+        self.frame.Bind(
+            wx.EVT_MENU,
+            lambda _e: self.restore_family_settings(),
+            id=self._id_restore_family_settings,
+        )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.save_session(), id=self._id_save_session)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_session(), id=self._id_open_session)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.page_setup(), id=self._id_page_setup)

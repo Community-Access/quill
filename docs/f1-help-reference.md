@@ -6987,7 +6987,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 469 audited sites (469 helped).
+Control coverage: 489 audited sites (489 helped).
 
 ### Every window, and what it is for
 
@@ -7077,6 +7077,8 @@ Control coverage: 469 audited sites (469 helped).
 
 **Friendlier.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
+**Ghost Post.** Where the post went and its address: the post itself, or for a draft its place in Ghost's editor. Copy Link puts the address on the clipboard; Open in Browser opens it.
+
 **Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
 **Go to Anything.** One box that searches commands, headings and bookmarks together. Type part of what you want; a hash sign at the front restricts the results to headings.
@@ -7119,6 +7121,8 @@ Control coverage: 469 audited sites (469 helped).
 
 **Marks.** The places you have passed through, newest first, with the line each one is on. Choose one and press Enter to go there. A mark is not a bookmark: a bookmark is somewhere you meant to keep, a mark is where you were standing before you went to look something up.
 
+**Micropub Post.** Where the post went and its address, and whether a draft stayed a draft. Copy Link puts the address on the clipboard; Open in Browser shows the post.
+
 **More Dictation Settings.** The finer dictation choices: holding the key to talk, the quiet preview of what is being heard, profiles for writing and for talking to the AI, and My Dictation Instructions. Nothing changes until you choose OK.
 
 **More Formal.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -7158,6 +7162,12 @@ Control coverage: 469 audited sites (469 helped).
 **Prompt Library.** Prompts you keep for the AI: QUILL's own and the ones you write. Choose one and Run with AI to send it with your selection filled in where it says {selection}. New, Edit, Disable and Delete manage the list; Import and Export share prompts as a prompt pack file.
 
 **Proofread.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
+
+**Publish to Ghost.** Send this document as a post: check its title, then choose to publish it now, or to keep it as a draft only you can see. Nothing is sent until you press Publish or Save Draft.
+
+**Publish to Micro.blog or Micropub.** Send this document as a post: check its title, then choose a blog to publish it on now, or its drafts to keep it where only you can see it. Nothing is sent until you press Publish or Save Draft.
+
+**Publish to WriteFreely.** Send this document as a post: check its title, then choose one of your blogs to publish it for readers now, or Drafts to keep it where only you can see it. Nothing is sent until you press Publish or Save Draft.
 
 **QUILL AI Sign-In.** Connect this computer to QUILL's free AI. There is no account, no password and no email address. The window opens on an eight-character code: choose Open the Connect Page to confirm it in your browser with the code already filled in, or type it into the web page on any other device. This window says when you are connected.
 
@@ -7199,6 +7209,12 @@ Control coverage: 469 audited sites (469 helped).
 
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
+**Sign In to Ghost.** Sign in to your Ghost site, once: its address and an Admin API key from a custom integration in Ghost Admin. QUILL saves the key, never a password, and Sign Out forgets it.
+
+**Sign In to Micro.blog or Micropub.** Sign in to Micro.blog or your own IndieWeb site, once: paste an app token, or approve QUILL in your browser. QUILL saves the token, never a password, and Sign Out forgets it.
+
+**Sign In to WriteFreely.** Sign in to Write.as or your own WriteFreely instance, once. QUILL keeps only the sign-in the instance gives back, never your password, and Sign Out forgets it.
+
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
 **Speech Models.** Optional speech models you can download for better accuracy, with each one's size, languages and what it suits. Your voice never leaves the computer with these models; Download asks first, and Remove frees the space again.
@@ -7230,6 +7246,8 @@ Control coverage: 469 audited sites (469 helped).
 **Use This Project's Agent Notes?.** This project has notes written for AI agents. Use them, leave them out, or read them first. QUILL asks once per project, and nothing in them can approve a command or a change.
 
 **Use the Shared Word List.** Which of your words will be added to the list QUILL, QUILL Transcribe and Quill Inkwell share, before QUILL Lite starts using it. Use the Shared List goes ahead; Cancel keeps QUILL Lite's own list.
+
+**WriteFreely Post.** Where the post went and its address. Copy Link puts the address on the clipboard; Open in Browser shows the post.
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
@@ -7303,6 +7321,9 @@ Control coverage: 469 audited sites (469 helped).
 - `autosave`: How often a modified document is copied to the recovery folder. The copy is beside your file, never over it, and is removed when you save.
 - `font_field`: The face and size the editor draws in. Change Font opens the chooser; this box reads back whatever you pick.
 - `choose_btn`: Open the font chooser and pick a face and size for the editor.
+#### (module level) (`quill/apps/lite_preferences_data_folder.py`)
+
+- `button`: Choose where the QUILL family keeps the data it shares, such as a OneDrive or Dropbox folder, so two computers stay in step. QUILL Lite uses that folder for what it shares with QUILL: the dictionary, abbreviations and sound schemes. Its own settings stay on this computer; to carry them, use File, Back Up Family Settings.
 #### FileChangePrefs (`quill/apps/lite_preferences_files.py`)
 
 - `self.heading`: What QUILL Lite does when another program writes to or deletes a file you have open. QUILL has the same settings.
@@ -7860,3 +7881,33 @@ Control coverage: 469 audited sites (469 helped).
 
 - `self.list`: Your saved replace jobs, each a list of find and replace steps run in order. Enter edits the one you are on.
 - `close`: Close this window. Every change is already kept.
+#### WriteFreelySignInDialog (`quill/ui/writefreely_dialogs.py`)
+
+- `self.instance`: The address of your WriteFreely instance: write.as for Write.as itself, or your own instance's address. https is added for you.
+- `self.username`: Your WriteFreely username, the name you sign in with.
+- `self.password`: Your WriteFreely password. It is sent once, to sign in, and never saved.
+#### MicropubSignInDialog (`quill/ui/micropub_dialogs.py`)
+
+- `self.site`: Your site's address: micro.blog for Micro.blog, or your own site's address. QUILL finds where the site takes posts. https is added for you.
+- `self.token`: A token your site made for QUILL. On Micro.blog it is under Account, then App tokens; on another site, look for app tokens or Micropub in its settings. Leave it empty and press Sign In with Browser instead.
+- `self.browser_button`: Opens your site's sign-in page in your web browser, where you approve QUILL. Then come back here: once the site answers, QUILL says so. Escape stops waiting and closes this window.
+#### GhostSignInDialog (`quill/ui/ghost_dialogs.py`)
+
+- `self.site`: Your Ghost site's address, such as example.com. On Ghost(Pro), the API URL shown beside your key works too. https is added for you.
+- `self.key`: The Admin API key of a custom integration: two codes with a colon between them. In Ghost Admin it is under Settings, then Integrations. It is kept in the Windows Credential Manager, and Sign Out forgets it.
+#### BlogSignInWindow (`quill/ui/blog_publish_dialogs.py`)
+
+- `self.ok_button`: Signs in with what is typed above. The window stays open and says what went wrong if the site refuses.
+- `cancel`: Closes this window without signing in.
+#### BlogPublishWindow (`quill/ui/blog_publish_dialogs.py`)
+
+- `self.title`: The post's title, taken from the document's first heading or its file name. Change it here, or leave it empty for a post with no title.
+- `self.where`: Where the post goes. A row that publishes puts it in front of readers now; a Drafts row keeps it unpublished, where only you can see it, until you publish it on the site.
+- `self.ok_button`: Sends the post to the place chosen in the list. The button says Save Draft when a Drafts row is chosen.
+- `cancel`: Closes this window without sending anything.
+#### BlogResultWindow (`quill/ui/blog_publish_dialogs.py`)
+
+- `self.report`: Where the post went, and its address. Read it line by line with the arrow keys; the buttons below copy or open the address, and Escape closes.
+- `self.copy_button`: Copies the post's address to the clipboard.
+- `self.open_button`: Opens the post's address in your web browser.
+- `close`: Closes this window. The post stays where it went.

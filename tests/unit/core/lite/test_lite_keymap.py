@@ -390,3 +390,33 @@ def test_the_mark_and_select_pair_keeps_its_function_keys() -> None:
     assert defaults["cmd_complete_selection"] == "Shift+F8"
     assert DEFAULT_ALIASES["cmd_start_selection"] == "Ctrl+;"
     assert DEFAULT_ALIASES["cmd_complete_selection"] == "Ctrl+'"
+
+
+def test_keyless_family_backup_custom_bindings_round_trip(tmp_path: Path) -> None:
+    """Defaults are absent; a deliberate old or new binding remains the user's."""
+    defaults = default_keymap()
+    assert "cmd_backup_family_settings" not in defaults
+    assert "cmd_restore_family_settings" not in defaults
+    (tmp_path / KEYMAP_FILE).write_text(
+        json.dumps({
+            "schema": 1,
+            "bindings": {
+                "cmd_backup_family_settings": "Ctrl+Alt+;",
+                "cmd_restore_family_settings": "Ctrl+Alt+'",
+                "cmd_that_left": "Ctrl+Alt+Shift+Q",
+            },
+        }),
+        encoding="utf-8",
+    )
+    loaded = load_keymap(tmp_path)
+    assert loaded["cmd_backup_family_settings"] == normalise_chord("Ctrl+Alt+;")
+    assert loaded["cmd_restore_family_settings"] == normalise_chord("Ctrl+Alt+'")
+    assert "cmd_that_left" not in loaded
+    assert not audit_keymap(loaded).unknown
+    loaded["cmd_restore_family_settings"] = normalise_chord(_a_genuinely_free_chord())
+    save_keymap(tmp_path, loaded)
+    assert load_keymap(tmp_path) == loaded
+    stored = json.loads((tmp_path / KEYMAP_FILE).read_text(encoding="utf-8"))
+    assert set(stored["bindings"]) == {"cmd_backup_family_settings", "cmd_restore_family_settings"}
+    save_keymap(tmp_path, defaults)
+    assert load_keymap(tmp_path) == defaults

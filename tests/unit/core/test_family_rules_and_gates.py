@@ -134,12 +134,32 @@ NOT_EDITOR_COMMANDS: dict[str, str] = {
 }
 
 UNBOUND_WITH_REASON: dict[str, str] = {
+    "file.backup_family_settings": "File > Backups and Recovery or Ctrl+Shift+P "
+    "Command Palette. Occasional file chooser; no suitable shared key (rules 8/9).",
+    "file.restore_family_settings": "File > Backups and Recovery or Ctrl+Shift+P "
+    "Command Palette. Avoid a screen-reader/AltGr collision on a confirmed restore.",
     "tools.manage_mastodon_accounts": "Reached through Tools > Share; account setup is "
     "an occasional action with its own dialog.",
     "tools.view_mastodon_profile": "Reached through Tools > Share; the profile command "
     "opens a dialog that asks which account to look up.",
     "tools.mastodon_add_user_to_list": "Reached through Tools > Share; updating a list "
     "asks the user which account and list to use.",
+    "tools.publish_to_writefreely": "Reached another way: Tools > Share > Publish to "
+    "WriteFreely, and Tools > Share via WriteFreely in QUILL Lite, keyless there too (rule 2). "
+    "Publishing a post is occasional and opens a window that asks where it goes (rule 9).",
+    "tools.publish_to_micropub": "Reached another way: Tools > Share > Publish to "
+    "Micro.blog or Micropub, in QUILL Lite too and keyless there (rule 2). Publishing a "
+    "post is occasional and opens a window that asks where it goes (rule 9).",
+    "tools.micropub_sign_out": "Reached another way: Tools > Share > Sign Out of "
+    "Micro.blog or Micropub, and the Publish window's own Sign Out button. Once in a "
+    "long while (rule 9).",
+    "tools.publish_to_ghost": "Reached another way: Tools > Share > Publish to Ghost, "
+    "in QUILL Lite too and keyless there (rule 2). Publishing a post is occasional and "
+    "opens a window that asks where it goes (rule 9).",
+    "tools.ghost_sign_out": "Reached another way: Tools > Share > Sign Out of Ghost, and "
+    "the Publish window's own Sign Out button. Once in a long while (rule 9).",
+    "tools.writefreely_sign_out": "Reached another way: Tools > Share > Sign Out of "
+    "WriteFreely, and the Publish window's own Sign Out button. Once in a long while (rule 9).",
     "tools.windows_dictation_command": "Deliberately vacated: F11 is the Command Key now "
     "(command-key.md decision 5). The command word reaches the same dictation phrases, and "
     "a key beside F11 would mix commanding and dictating up again.",

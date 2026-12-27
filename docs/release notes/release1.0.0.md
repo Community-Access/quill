@@ -948,7 +948,7 @@ has the tools for it:
 
 ### Version history
 
-**File > Restore Previous Version** keeps a plain-language history of each
+**File > Backups and Recovery > Restore Previous Version** keeps a plain-language history of each
 document. Restore takes you back, and saves a copy of what you have now
 first, so you can undo the restore. Open as Copy leaves the current file
 alone. Identical versions are only kept once, and older ones are thinned out

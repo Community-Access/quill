@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [3.2.3]
+
+- **Next hour speaks in clock times.** The forecast comes in 15-minute
+  periods that end on the quarter hour, and Next hour used to describe them as
+  "the first partial forecast period" and "the final period", which was hard to
+  follow. It now names the times, in the place's own time zone: "This forecast
+  covers 10:15 AM to 11:15 AM, in four 15-minute periods. The 15 minutes under
+  way now, until 10:15 AM, are not counted in the total." When precipitation is
+  first forecast, and when the last wet period ends, you hear the clock time
+  and the minutes from now, for example "between 10:30 AM and 10:45 AM (23 to
+  38 minutes from now)". The amounts and the total are worked out as before.
+
+- **Volunteer gauges name their source.** The nearby rain gauge list in Recent
+  Rain now ends with "Source: CoCoRaHS, the Community Collaborative Rain, Hail
+  and Snow Network (volunteer observers).", the same way the NOAA estimate
+  above it names its source.
+
 ## [3.2.2]
 
 - **Recent Rain works again, and "no rain" is no longer "unavailable".** In

@@ -120,6 +120,11 @@ def test_composed_cast_menus_give_each_access_letter_one_target(monkeypatch, adv
     assert "Library a&nd Inbox" in menus["&View"]
     assert "Follo&w ACB Media Podcasts" in menus["&Podcasts"]
     assert "Prefere&nces..." in menus["&Podcasts"]
+    assert "Send to Tra&y" in menus["&Podcasts"]
+    assert "Back Up Family Settings..." in menus["&Podcasts"]
+    assert any(
+        ("Back Up Family Settings...", "Ctrl+Shift+F10") in menu.bindings for menu in _ALL_MENUS
+    )
     assert ("&Restore from a Backup..." in menus["&Podcasts"]) == advanced
     assert "Chapter &List..." in menus["&Episode"]
     assert "&Bookmarks..." in menus["&Episode"]

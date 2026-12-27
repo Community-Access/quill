@@ -181,13 +181,19 @@ def test_actual_owner_binding_requires_exact_project_or_document_origin():
 @pytest.mark.skipif(
     sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="native wx test needs display"
 )
-def test_native_fork_creation_has_no_send_until_explicit_send(wx_session_app):
+def test_native_fork_creation_has_no_send_until_explicit_send(wx_session_app, monkeypatch):
     import wx
 
+    from quill.core.ai.agent_voice_turns import automatic_voice_released
     from quill.core.ai.fork_text_draft import ready_fork_connections
     from quill.ui.agent_fork_draft_dialog import ForkDraftReviewDialog
     from quill.ui.agent_fork_draft_frame import ForkDraftFrame
 
+    def forbidden_setup(*_args):
+        pytest.fail("Explicit fork send must not dispatch a local setup action.")
+
+    monkeypatch.setattr("quill.ui.cloud_transcription_setup.offer_setup_in_ask", forbidden_setup)
+    assert not automatic_voice_released()
     _window, preview, _record, _announcements = owner()
     service = FakeService()
     choices = ready_fork_connections(service)
@@ -214,6 +220,8 @@ def test_native_fork_creation_has_no_send_until_explicit_send(wx_session_app):
         assert frame._conversation.is_empty and not frame._conversation.excerpts
         assert frame._store is None and frame._context is None and frame._tools is None
         assert not service.calls
+        frame._send(continuous=True)
+        assert not service.calls and frame.message_box.GetValue() == draft
         frame._send()
         assert len(service.calls) == 1
         args, kwargs = service.calls[0]

@@ -1,8 +1,10 @@
 """What the shared editing-tool windows are for: the F1 help's closing paragraph.
 
-Paste Copied Files, the saved replace jobs and the fill-in form are shared by
-QUILL and QUILL Lite (``quill/ui/paste_file.py``, ``quill/ui/replace_jobs*.py``,
-``quill/ui/fill_in_dialog.py``), so their purposes are written once, here, and
+Paste Copied Files, the saved replace jobs, the fill-in form and the blog
+windows (WriteFreely, Micropub, Ghost) are shared by QUILL and QUILL Lite
+(``quill/ui/paste_file.py``, ``quill/ui/replace_jobs*.py``,
+``quill/ui/fill_in_dialog.py``, ``quill/ui/writefreely_*.py``,
+``quill/ui/micropub_*.py``), so their purposes are written once, here, and
 merged into QUILL Lite's catalogue (:mod:`quill.core.lite_surface_help`) with the
 project-task windows -- whose gate (GATE-LITE-HELP) scans those modules -- and
 listed in its ``SHARED_WITH_QUILL``, so QUILL's F1 reads the same paragraph.
@@ -45,6 +47,52 @@ EDITOR_TOOL_PURPOSES: dict[str, str] = {
     "Fill In": (
         "This text asks for something before it goes in. Fill in each box or "
         "choose from each list, then press Enter; Escape puts nothing in."
+    ),
+    # WriteFreely publishing, Tools > Share in both editors (quill/ui/writefreely_*).
+    "Sign In to WriteFreely": (
+        "Sign in to Write.as or your own WriteFreely instance, once. QUILL keeps "
+        "only the sign-in the instance gives back, never your password, and Sign "
+        "Out forgets it."
+    ),
+    "Publish to WriteFreely": (
+        "Send this document as a post: check its title, then choose one of your "
+        "blogs to publish it for readers now, or Drafts to keep it where only you "
+        "can see it. Nothing is sent until you press Publish or Save Draft."
+    ),
+    "WriteFreely Post": (
+        "Where the post went and its address. Copy Link puts the address on the "
+        "clipboard; Open in Browser shows the post."
+    ),
+    # Micropub publishing, Tools > Share in both editors (quill/ui/micropub_*).
+    "Sign In to Micro.blog or Micropub": (
+        "Sign in to Micro.blog or your own IndieWeb site, once: paste an app token, "
+        "or approve QUILL in your browser. QUILL saves the token, never a "
+        "password, and Sign Out forgets it."
+    ),
+    "Publish to Micro.blog or Micropub": (
+        "Send this document as a post: check its title, then choose a blog to "
+        "publish it on now, or its drafts to keep it where only you can see it. "
+        "Nothing is sent until you press Publish or Save Draft."
+    ),
+    "Micropub Post": (
+        "Where the post went and its address, and whether a draft stayed a draft. "
+        "Copy Link puts the address on the clipboard; Open in Browser shows the post."
+    ),
+    # Ghost publishing, Tools > Share in both editors (quill/ui/ghost_*).
+    "Sign In to Ghost": (
+        "Sign in to your Ghost site, once: its address and an Admin API key from a "
+        "custom integration in Ghost Admin. QUILL saves the key, never a "
+        "password, and Sign Out forgets it."
+    ),
+    "Publish to Ghost": (
+        "Send this document as a post: check its title, then choose to publish it "
+        "now, or to keep it as a draft only you can see. Nothing is sent until you "
+        "press Publish or Save Draft."
+    ),
+    "Ghost Post": (
+        "Where the post went and its address: the post itself, or for a draft its "
+        "place in Ghost's editor. Copy Link puts the address on the clipboard; Open "
+        "in Browser opens it."
     ),
 }
 

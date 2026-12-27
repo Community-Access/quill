@@ -26,6 +26,7 @@ from quill.core.ai.tool_gateway import AgentIdentity
 from quill.core.demo_recording import DemoPlan
 from quill.ui.audio_studio.studio_ai_narrative import NARRATE, studio_narrative_tools
 from quill.ui.audio_studio.studio_ai_task import PREFLIGHT, studio_preflight_tools
+from tests.unit.ui.agent_task_service_fixture import TaskRouteFacts, bind_task_service
 
 wx = pytest.importorskip("wx")
 
@@ -62,7 +63,7 @@ class _Window:
         pass
 
 
-class _Service:
+class _Service(TaskRouteFacts):
     signed_in = True
     direct = True
 
@@ -72,7 +73,7 @@ class _Service:
         self.sees = sees
         self.harnesses: list[str] = []
 
-    def can_do(self, capability: str) -> bool:
+    def can_do(self, capability: str, _connection: str = "") -> bool:
         if capability == "agent_tools":
             return self.tools
         if capability == "pictures":
@@ -153,12 +154,13 @@ def test_on_copilot_each_task_opens_with_its_starter(
     studio, agent_window, monkeypatch, command, title, starter, spec
 ) -> None:
     service = _Service("copilot", tools=True, sees=False)
-    monkeypatch.setattr(studio, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, studio, service)
 
     command(studio)
 
     assert service.harnesses == ["copilot"]
     hooks = agent_window.last["args"][1]
+    assert hooks.authorization.current()
     assert hooks.title == title
     assert hooks.starter.startswith(starter)
     assert "never leave this computer" in hooks.instruction_help
@@ -180,7 +182,7 @@ def test_on_a_connection_without_agent_tools_it_sends_nothing(
     import quill.ui.hosted_ai_connections as connections
 
     service = _Service("free", tools=False)
-    monkeypatch.setattr(studio, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, studio, service)
     asked: list[str] = []
     monkeypatch.setattr(
         connections, "ask_yes_no", lambda _p, sentence, **_kw: asked.append(sentence) or False

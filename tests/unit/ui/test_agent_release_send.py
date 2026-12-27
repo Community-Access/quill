@@ -381,6 +381,20 @@ def test_stable_hold_release_reviews_even_with_stale_automatic_consent(monkeypat
     assert not r.panel.start_listening(silence_seconds=1.2, on_silence=lambda: None)
 
 
+def test_explicit_text_only_send_does_not_use_held_voice_or_local_setup(monkeypatch):
+    r = rig(monkeypatch, future=False)
+
+    def forbidden_setup(*_args):
+        pytest.fail("Text-only send must not start local setup.")
+
+    monkeypatch.setattr("quill.ui.cloud_transcription_setup.offer_setup_in_ask", forbidden_setup)
+    r.draft.value = "Reviewed text."
+    r.window._send(local_commands=False, continuous=True, local_setup=False)
+    assert not r.calls and r.draft.value == "Reviewed text."
+    r.window._send(local_commands=False, local_setup=False)
+    assert len(r.calls) == 1 and r.calls[0][0][0] == "Reviewed text."
+
+
 def test_stable_direct_install_and_start_refuse_without_menu_or_capture():
     from quill.ui.agent_release_send_host import install_release_send
     from quill.ui.agent_voice_conversation_host import (

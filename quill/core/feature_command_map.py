@@ -447,6 +447,8 @@ COMMAND_FEATURE_MAP: dict[str, str] = {
     "power.compute_line_statistics": "core.analysis",
     "file.file_format": "core.file",
     "file.forget_external_change_answers": "core.file",
+    "file.backup_family_settings": "core.file",
+    "file.restore_family_settings": "core.file",
     "tools.spelling_announcements": "core.spellcheck",
     "tools.bring_from_quilllite": "core.profile",
     "view.describe_this_document": "core.accessibility",

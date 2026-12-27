@@ -143,28 +143,65 @@ class DocumentSourcesMixin:
 
     # Mastodon: QUILL's commands over this window (``lite_mastodon``).
     def cmd_post_to_mastodon(self) -> None:
-        """Tools > Share via Mastodon > Post to Mastodon: the selection, or the document."""
+        """Tools > Share > Post to Mastodon: the selection, or the document."""
         from quill.apps.lite_mastodon import LiteMastodon
 
         LiteMastodon(self).post_to_mastodon()
 
     def cmd_mastodon_accounts(self) -> None:
-        """Tools > Share via Mastodon > Mastodon Accounts: add, remove, set the default."""
+        """Tools > Share > Mastodon Accounts: add, remove, set the default."""
         from quill.apps.lite_mastodon import LiteMastodon
 
         LiteMastodon(self).manage_mastodon_accounts()
 
     def cmd_view_mastodon_profile(self) -> None:
-        """Tools > Share via Mastodon > View Mastodon Profile: who you are to each other."""
+        """Tools > Share > View Mastodon Profile: who you are to each other."""
         from quill.apps.lite_mastodon import LiteMastodon
 
         LiteMastodon(self).view_mastodon_profile()
 
     def cmd_mastodon_add_user_to_list(self) -> None:
-        """Tools > Share via Mastodon > Add a User to a Mastodon List."""
+        """Tools > Share > Add a User to a Mastodon List."""
         from quill.apps.lite_mastodon import LiteMastodon
 
         LiteMastodon(self).mastodon_add_user_to_list()
+
+    # The blogs: QUILL's commands over this window (``lite_blogs``).
+    def cmd_publish_to_writefreely(self) -> None:
+        """Tools > Share > Publish to WriteFreely: this document, to a blog or Drafts."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).publish_to_writefreely()
+
+    def cmd_writefreely_sign_out(self) -> None:
+        """Tools > Share > Sign Out of WriteFreely: end the sign-in there and here."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).writefreely_sign_out()
+
+    def cmd_publish_to_micropub(self) -> None:
+        """Tools > Share > Publish to Micro.blog or Micropub: posted, or as a draft."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).publish_to_micropub()
+
+    def cmd_micropub_sign_out(self) -> None:
+        """Tools > Share > Sign Out of Micro.blog or Micropub: forget the token here."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).micropub_sign_out()
+
+    def cmd_publish_to_ghost(self) -> None:
+        """Tools > Share > Publish to Ghost: published, or as a draft."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).publish_to_ghost()
+
+    def cmd_ghost_sign_out(self) -> None:
+        """Tools > Share > Sign Out of Ghost: forget the key here."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).ghost_sign_out()
 
     def cmd_open_from_clipboard(self) -> None:
         """Open what the clipboard holds: files, a path, or a link."""

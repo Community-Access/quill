@@ -458,6 +458,29 @@ The Tools menu has tools for the whole family.
 - **Emergency Removal** (**Ctrl+Shift+X**) is for when you want everything
   gone, or an uninstall left things behind. See Troubleshooting, below.
 
+## Moving to a new computer
+
+1. On the old computer, press **Ctrl+Shift+B** (Tools > Back Up Family
+   Settings) and save the zip file. Copy it to the new computer by memory
+   stick, email or a cloud folder.
+2. On the new computer, install QuillVille and the apps you use.
+3. Press **Ctrl+Shift+R** (Tools > Restore Family Settings) and choose the
+   file. QuillVille says which apps it will change and asks you to close any of
+   them that are open. When you choose Yes, it restores straight away.
+
+You do not need QuillVille for this. QUILL, QUILL Lite, Quill Radio, QUILL
+Cast, QUILL Player and QUILL Scan have the same two commands (in the Station
+menu in Quill Radio, the Podcasts menu in QUILL Cast, and the File menu in the
+others), and they make and read the very same file. Restoring from inside one of
+those apps is made ready while it is open and finished the next time a QUILL app
+starts with no other QUILL app open.
+
+Passwords, keys and sign-ins stay behind, and you enter them again on the new
+computer. To keep two computers in step all the time, use the **Data Folder**
+option in the Preferences of QUILL, Quill Radio or QUILL Cast instead. The whole
+story, with where each app keeps its data, is on the website: [Moving to a new
+computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+
 ## Keys
 
 | Key | Command |

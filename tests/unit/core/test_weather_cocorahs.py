@@ -31,6 +31,19 @@ def test_gauges_use_latest_day_and_preserve_trace_and_zero(monkeypatch):
     assert "December 24" not in output
     assert "Missing gauge" not in output
     assert "Distant gauge" not in output
+    assert output.endswith(
+        "Source: CoCoRaHS, the Community Collaborative Rain, Hail and Snow Network "
+        "(volunteer observers)."
+    )
+
+
+def test_source_line_only_when_there_are_reports(monkeypatch):
+    monkeypatch.setattr(cocorahs, "_daily_csv", lambda *_a: _EXPORT.splitlines()[0])
+    output = cocorahs.nearby_gauge_report(
+        _PLACE, safe_mode=False, inches=True, time_zone="America/New_York"
+    )
+    assert "No nearby daily CoCoRaHS reports" in output
+    assert "Source:" not in output
 
 
 def test_gauges_keep_safe_mode_offline(monkeypatch):

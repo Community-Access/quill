@@ -2,6 +2,54 @@
 
 ## 1.0.0
 
+### Publish to Ghost (2026-12-27)
+
+- **Your document, on your Ghost site.** Tools > Share > Publish to Ghost...
+  (Alt+T, R, G) sends the document to any Ghost site, on Ghost(Pro) or your
+  own server. Sign in once with the site's address and an Admin API key (Ghost
+  Admin, Settings, Integrations, Add custom integration), check the title, and
+  choose to publish now or keep a draft. A window says where the post went,
+  with Copy Link and Open in Browser; a draft's link opens it in Ghost's editor.
+- **No password is ever saved.** QUILL keeps only the key, in the Windows
+  Credential Manager, and the key itself never leaves your computer: each
+  request carries a five-minute pass made from it. Tools > Share > Sign Out of
+  Ghost (Alt+T, R, H) forgets it, and says where to delete the integration.
+- **The same in QUILL Lite**, on Tools > Share, with the same windows and the
+  same sign-in.
+
+### Publish to Micro.blog or Micropub (2026-12-27)
+
+- **Your document, on Micro.blog or your IndieWeb site.** Tools > Share >
+  Publish to Micro.blog or Micropub... (Alt+T, R, M) sends the document to
+  Micro.blog or any site with a Micropub endpoint. Sign in once: paste an app
+  token (on Micro.blog, Account, then App tokens), or press Sign In with
+  Browser and approve QUILL on your site's own page. Then check the title and
+  choose where it goes: each of your blogs, to publish now or as a draft. A
+  window says where the post went, with Copy Link and Open in Browser, and
+  says plainly if the site published a draft anyway.
+- **No password is ever saved.** QUILL keeps only the token, in the Windows
+  Credential Manager. Tools > Share > Sign Out of Micro.blog or Micropub
+  (Alt+T, R, U) forgets it, and says where to delete the token on the site.
+- **The same in QUILL Lite**, on Tools > Share, with the same windows and the
+  same sign-in.
+
+### Publish to WriteFreely (2026-12-27)
+
+- **Your document, on your WriteFreely blog.** Tools > Share > Publish to
+  WriteFreely... (Alt+T, R, W) sends the document to Write.as or any
+  WriteFreely instance. Sign in once with the instance address, your
+  username and your password; then check the title (the document's first
+  heading, or its file name) and choose one of your blogs, or Drafts, where
+  only you can see it until you publish it there. The post goes as Markdown;
+  rich text and HTML are turned into Markdown first. A window then says
+  where the post went, with Copy Link and Open in Browser.
+- **Your password is never saved.** QUILL keeps only the sign-in WriteFreely
+  gives back, in the Windows Credential Manager. Tools > Share > Sign Out of
+  WriteFreely (Alt+T, R, O) ends it on the instance and on this computer. An
+  ended sign-in asks for the password again instead of failing.
+- **The same in QUILL Lite**, on Tools > Share, with the same windows and the
+  same sign-in.
+
 ### Accessible agent conversations and tasks
 
 - **Choose how you read an agent conversation.** The native Agent Look

@@ -944,3 +944,16 @@ def test_the_two_editors_agree_about_the_home_row_pair() -> None:
 
     assert DEFAULT_ALIASES["edit.start_selection"] == LITE_ALIASES["cmd_start_selection"]
     assert DEFAULT_ALIASES["edit.complete_selection"] == LITE_ALIASES["cmd_complete_selection"]
+
+
+def test_family_backup_keyless_defaults_keep_current_epoch_user_choices() -> None:
+    assert DEFAULT_KEYMAP["file.backup_family_settings"] == ""
+    assert DEFAULT_KEYMAP["file.restore_family_settings"] == ""
+    assert keymap_module.merge_keymaps({})["file.backup_family_settings"] == ""
+    merged = keymap_module.merge_keymaps({
+        "_defaults_epoch": keymap_module.KEYMAP_DEFAULTS_EPOCH,
+        "file.backup_family_settings": "Ctrl+Alt+;",
+        "file.restore_family_settings": "Ctrl+Alt+'",
+    })
+    assert merged["file.backup_family_settings"] == "Ctrl+Alt+;"
+    assert merged["file.restore_family_settings"] == "Ctrl+Alt+'"

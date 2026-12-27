@@ -988,6 +988,18 @@
     ]
   },
   {
+    "id": "file.backup_family_settings",
+    "title": "Back Up Family Settings...",
+    "body": "Saves the settings of every QUILL app on this computer in one ordinary zip file, for moving to a new computer or keeping a copy: QUILL's, QUILL Lite's, Quill Radio's favorites and recording schedule, QUILL Cast's podcasts and the rest. It is the same file QuillVille's Back Up Family Settings makes, so any of them can restore it. Caches, logs, recordings and downloads are not in it, and neither are passwords, keys or sign-ins: Windows protects those for this computer only, so you sign in again on the new one. In QUILL, choose File > Backups and Recovery > Back Up Family Settings; in QUILL Lite, choose File > Back Up Family Settings. Or press Ctrl+Shift+P and search for Back Up Family Settings. You can assign a custom shortcut in Keyboard Manager.",
+    "keystrokes": []
+  },
+  {
+    "id": "file.restore_family_settings",
+    "title": "Restore Family Settings...",
+    "body": "Puts back the settings in a family settings backup. It says which apps' settings the backup will change and asks before it does anything; if another QUILL app is open it asks you to close it first. Because QUILL itself is open, choosing Yes makes the restore ready rather than writing it: close QUILL, and the settings are put back the next time a QUILL app starts while no other QUILL app is open. In QUILL, choose File > Backups and Recovery > Restore Family Settings; in QUILL Lite, choose File > Restore Family Settings. Or press Ctrl+Shift+P and search for Restore Family Settings. You can assign a custom shortcut in Keyboard Manager.",
+    "keystrokes": []
+  },
+  {
     "id": "file.forget_external_change_answers",
     "title": "Forget Remembered File-Change Answers",
     "body": "Clears every \"don't ask me again\" answer you have given to the question QUILL asks when a file changes on disk while you have it open. After this, QUILL asks again. This is the only way to undo that checkbox; if you have not answered it for any file format, it tells you there is nothing to forget.",
@@ -1176,7 +1188,7 @@
   {
     "id": "file.restore_backup",
     "title": "Restore Backup...",
-    "body": "Restore the current document from one of QUILL's automatic backups if the file was lost or corrupted.",
+    "body": "Restore the current document from one of QUILL's automatic backups if the file was lost or corrupted. Choose File > Backups and Recovery > Restore Backup.",
     "user_guide_section": "the-rest-of-the-file-menu"
   },
   {

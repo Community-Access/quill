@@ -40,6 +40,8 @@ from typing import Any
 __all__ = [
     "EXTENSION",
     "MANIFEST_NAME",
+    "PLAYER_FILES",
+    "SCAN_FILES",
     "SECRETS_NOTE",
     "BackupContents",
     "BackupResult",
@@ -73,6 +75,23 @@ _SECRET_KEY_RE = re.compile(r"(^|_)(password|secret|token|api_key|apikey)$", re.
 _DPAPI_PREFIXES = ("AQAAANCMnd8BFdERjHoAwE", "01000000d08c9ddf")
 _KEY_RE = re.compile(r"^[a-z0-9]+$")
 _FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.json$")
+
+#: The Player's own settings beside the shared ones (its options are in settings.json).
+PLAYER_FILES = (
+    "player_sound.json",
+    "playback_speed.json",
+    "listening_positions.json",
+    "player-plugins.json",
+)
+#: QUILL Scan's settings, in its own folder (``quill.io.scanning.scan_paths``).
+SCAN_FILES = (
+    "options.json",
+    "ocr.json",
+    "describe.json",
+    "folders.json",
+    "page_labels.json",
+    "tray.json",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,6 +174,18 @@ def default_sources() -> list[BackupSource]:
     cast = tuple(item.filename for item in ITEMS if item.app == "cast")
     sources.append(BackupSource("radio", "Quill Radio", shared, radio))
     sources.append(BackupSource("cast", "QUILL Cast", shared, cast))
+    # Neither the Player nor QUILL Scan names a settings file in the release
+    # catalogue (it lists update snapshots), so their inventories are here.
+    # Left out on purpose: the Player's media_paths.json (folders on this
+    # computer), and Scan's scanner.json (this computer's scanner), keys.json
+    # and phone.json (a pairing with this computer).
+    sources.append(BackupSource("player", "QUILL Player", shared, PLAYER_FILES))
+    try:
+        from quill.io.scanning.scan_paths import config_dir
+
+        sources.append(BackupSource("quillscan", "QUILL Scan", config_dir(), SCAN_FILES))
+    except Exception:  # noqa: BLE001 - a Scan folder that cannot be found is skipped
+        pass
     from quill.core.quillville.settings import SETTINGS_FILE
 
     sources.append(BackupSource("quillville", "QuillVille", shared, (SETTINGS_FILE,)))

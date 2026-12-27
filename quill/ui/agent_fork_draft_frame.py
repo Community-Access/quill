@@ -177,8 +177,10 @@ class ForkDraftFrame(AiChatFrame):
     def _send(self, *, local_commands: bool = True, continuous: bool = False) -> None:
         # The existing text-only route bypasses local setup and slash commands.
         # This frame has no dictation/continuous host: only the ordinary Send invokes it.
-        if agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
-            super()._send(local_commands=False, continuous=True)
+        if not continuous and agent_release_scope.released(
+            agent_release_scope.PreviewFeature.TEXT_EXCHANGE
+        ):
+            super()._send(local_commands=False, local_setup=False)
 
     def _on_closing(self, event: Any) -> None:
         self._fork_service.cancel_pending()

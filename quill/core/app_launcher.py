@@ -157,6 +157,10 @@ def build_launch_argv(app_key: str) -> list[str] | None:
     module, exe_names = entry
     from quill.core.app_command import is_generic_interpreter
 
+    if is_generic_interpreter(sys.executable):
+        launcher = _sibling_launcher(app_key, module, exe_names)
+        if launcher is not None:
+            return [str(launcher)]
     if getattr(sys, "frozen", False) and is_generic_interpreter(sys.executable):
         # Every QuillVille app shares one runtime: a sibling is the same
         # interpreter with a different module (2026-09-27; searching for a
@@ -189,14 +193,55 @@ def build_launch_argv(app_key: str) -> list[str] | None:
     return [sys.executable, "-m", module]
 
 
+def _sibling_launcher(app_key: str, module: str, exe_names: tuple[str, ...]) -> Path | None:
+    """The sibling's own native launcher, when this app was started by one.
+
+    Only a packaged app has a launcher (it exports ``QUILL_LAUNCHER_DIR``); a
+    dev run does not, and keeps ``python -m``. Started through its launcher the
+    sibling learns its *own* folder -- its documents, its installed version --
+    where ``<runtime> -m <module>`` left it with none, or until 4.0.1 with the
+    caller's: Quill Radio opened from QUILL Cast looked in Cast's folder for its
+    changelog and version file (2026-12-27).
+
+    Looked for beside this app's launcher, in the portable layout's adjacent
+    folder, then where Windows says the sibling is installed.
+    """
+    launcher_dir = (os.environ.get("QUILL_LAUNCHER_DIR") or "").strip()
+    if not launcher_dir:
+        return None
+    here = Path(launcher_dir)
+    folders = [here]
+    sibling_dir = _PORTABLE_DIRNAMES.get(app_key)
+    if sibling_dir:
+        folders.append(here.parent / sibling_dir)
+    folders.extend(here.parent / name for name in _PORTABLE_DIR_ALIASES.get(app_key, ()))
+    try:
+        for folder in folders:
+            for name in exe_names:
+                candidate = folder / name
+                if candidate.is_file():
+                    return candidate
+        from quill.core.runtime_apps import app_for_module, installed_launcher
+
+        runtime_app = app_for_module(module)
+        return installed_launcher(runtime_app) if runtime_app is not None else None
+    except OSError:
+        return None
+
+
 #: Variables this app's own launcher set for *this* process that must not reach
 #: a sibling. ``PYTHONFAULTHANDLER=1`` is set by the native launcher, which gives
 #: its child a log to write to; a sibling started from here is detached with no
 #: stderr at all, and with nowhere to write the interpreter refuses to start
 #: (exit 1, before any QUILL code). That is why Open Quill Radio from Quill
 #: Weather's tray (since removed) did nothing (2026-12-01). The ``QUILL_PRODUCT_*`` names are this
-#: app's identity, not the sibling's.
+#: app's identity, not the sibling's. ``QUILL_LAUNCHER_DIR`` is this app's
+#: folder: inherited, the sibling looked there for its own documents and
+#: version file, so Quill Radio opened from QUILL Cast opened Cast's
+#: changelog as its own What's New, or none at all (2026-12-27). A sibling's
+#: own launcher sets it again for itself.
 _NOT_INHERITED: tuple[str, ...] = (
+    "QUILL_LAUNCHER_DIR",
     "PYTHONFAULTHANDLER",
     "QUILL_PRODUCT_NAME",
     "QUILL_PRODUCT_DISPLAY",

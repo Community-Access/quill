@@ -3598,6 +3598,7 @@ carried over. Recognized sensitive details may be masked; private prose
 can remain, so read it privately. A comparison between engines, a relay
 between AIs and applying a selected winner are not offered in this release.
 
+Reading the local fork context is not permission to act.
 A waiting approval still uses the task's actual native review controls.
 A stale or replaced question cannot use an old dialog to authorize a
 different request. If the same question is held because the presentation

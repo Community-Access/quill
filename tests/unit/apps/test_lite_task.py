@@ -12,6 +12,8 @@ from typing import Any
 
 import pytest
 
+from tests.unit.ui.agent_task_service_fixture import TaskRouteFacts, bind_task_service
+
 
 class _Window:
     last: dict | None = None
@@ -69,7 +71,7 @@ def agent_window(monkeypatch):
     return cls
 
 
-class _Service:
+class _Service(TaskRouteFacts):
     signed_in = True
     direct = True
 
@@ -78,7 +80,7 @@ class _Service:
         self.tools = tools
         self.harnesses: list[str] = []
 
-    def can_do(self, capability: str) -> bool:
+    def can_do(self, capability: str, _connection: str = "") -> bool:
         return capability != "agent_tools" or self.tools
 
     def request_connection(self, _requires: tuple[str, ...], _on_error: Any) -> str:
@@ -111,12 +113,13 @@ def test_on_copilot_the_task_window_opens_on_the_connection_in_use(
 ):
     win = lite_window("Some text.")
     service = _Service("copilot", tools=True)
-    monkeypatch.setattr(win, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, win, service)
 
     (lambda w: w.cmd_ai_task())(win)
 
     assert service.harnesses == ["copilot"]
     hooks = agent_window.last["args"][1]
+    assert hooks.authorization.current()
     assert hooks.connection == "copilot"
     assert win.announcements == []  # the reader says the window; the app says nothing
 
@@ -128,7 +131,7 @@ def test_inactive_or_replaced_document_task_never_opens_a_new_route(
 
     win = lite_window("Original document.")
     service = _Service("copilot", tools=True)
-    monkeypatch.setattr(win, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, win, service)
     win.app.active_frame = object()
     win.cmd_ai_task()
     assert service.harnesses == [] and agent_window.last is None
@@ -153,12 +156,14 @@ def test_auto_task_uses_the_concrete_route_selected_for_agent_tools(
     win = lite_window("Some text.")
     service = _Service("auto", tools=True)
     service.request_route = "own_key"
-    monkeypatch.setattr(win, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, win, service)
 
     (lambda w: w.cmd_ai_task())(win)
 
     assert service.harnesses == ["own_key"]
-    assert agent_window.last["args"][1].connection == "own_key"
+    hooks = agent_window.last["args"][1]
+    assert hooks.connection == "own_key"
+    assert hooks.authorization.current()
 
 
 def test_on_the_free_ai_it_sends_nothing_and_offers_the_switch(
@@ -168,7 +173,7 @@ def test_on_the_free_ai_it_sends_nothing_and_offers_the_switch(
 
     win = lite_window("Some text.")
     service = _Service("free", tools=False)
-    monkeypatch.setattr(win, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, win, service)
     asked: list[str] = []
     monkeypatch.setattr(
         connections, "ask_yes_no", lambda _p, sentence, default_yes: asked.append(sentence)
@@ -183,7 +188,7 @@ def test_on_the_free_ai_it_sends_nothing_and_offers_the_switch(
 
 def test_the_menu_row_says_what_it_needs_on_the_free_ai(lite_window, monkeypatch):
     win = lite_window("Some text.")
-    monkeypatch.setattr(win, "_ai_service", lambda: _Service("free", tools=False))
+    bind_task_service(monkeypatch, win, _Service("free", tools=False))
 
     label = win._ai_gated_label("cmd_ai_task", "&Do a Document Task...")
 
@@ -217,11 +222,12 @@ def test_propose_alt_text_opens_the_task_with_the_request_filled_in(
 
     win = lite_window("![](a.png)")
     service = _Service("copilot", tools=True)
-    monkeypatch.setattr(win, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, win, service)
 
     (lambda w: w.cmd_ai_alt_text())(win)
 
     hooks = agent_window.last["args"][1]
+    assert hooks.authorization.current()
     assert hooks.starter == ALT_TEXT_INSTRUCTION
     assert hooks.title == "Do a Document Task"
     assert win.announcements == []
@@ -231,7 +237,7 @@ def test_propose_alt_text_on_the_free_ai_sends_nothing(lite_window, agent_window
     import quill.ui.hosted_ai_connections as connections
 
     win = lite_window("![](a.png)")
-    monkeypatch.setattr(win, "_ai_service", lambda: _Service("free", tools=False))
+    bind_task_service(monkeypatch, win, _Service("free", tools=False))
     monkeypatch.setattr(connections, "ask_yes_no", lambda *_a, **_k: False)
 
     (lambda w: w.cmd_ai_alt_text())(win)
@@ -309,28 +315,28 @@ def test_on_my_chatgpt_plan_ctrl_3_reaches_quills_own_task_loop(
         def access_token(self) -> str:
             return "token"
 
-    app = SimpleNamespace(
-        ai_agent_name="QUILL Lite",
-        data_dir=tmp_path,
-        settings=SimpleNamespace(
-            ai_connection="chatgpt",
-            ai_own_key_model="",
-            ai_own_key_provider="openai",
-            ai_copilot_model="",
-            ai_codex_model="",
-        ),
-        save_settings=lambda: None,
-    )
+    win = lite_window("Shopping list. Apples. Bread.")
+    app = win._ai_host()
+    monkeypatch.setattr(app, "ai_agent_name", "QUILL Lite", raising=False)
+    monkeypatch.setattr(app, "data_dir", tmp_path)
+    for name, value in {
+        "ai_connection": "chatgpt",
+        "ai_own_key_model": "",
+        "ai_own_key_provider": "openai",
+        "ai_copilot_model": "",
+        "ai_codex_model": "",
+    }.items():
+        monkeypatch.setattr(app.settings, name, value, raising=False)
     service = AiService(app)
     service._chatgpt = _Account()
     service.route_announce = lambda _s: None
-    win = lite_window("Shopping list. Apples. Bread.")
-    monkeypatch.setattr(win, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, win, service)
     monkeypatch.setattr(win, "_ai_safe_mode", lambda: False)
 
     (lambda w: w.cmd_ai_task())(win)
 
     hooks = agent_window.last["args"][1]
+    assert hooks.authorization.current()
     assert hooks.connection == "chatgpt"
     runner = hooks.make_runner(object(), SimpleNamespace(bridge=None))
     assert isinstance(runner.harness, ChatGptToolHarness)

@@ -59,6 +59,17 @@ def test_direct_held_preview_entry_points_never_reach_owner_or_provider():
     begin_local_repair_setup(object(), object())
 
 
+def test_public_fork_frame_refuses_construction_and_direct_send():
+    from quill.ui.agent_fork_draft_frame import ForkDraftFrame
+
+    # The default public policy must refuse before a native frame, owner or
+    # provider is touched, including a direct call to its retained Send route.
+    with pytest.raises(ValueError, match="not released"):
+        ForkDraftFrame(object(), object(), object(), "Draft", consent=forbidden, announce=forbidden)
+    ForkDraftFrame._send(object())
+    ForkDraftFrame._send(object(), continuous=True)
+
+
 def test_retired_pr_repair_command_refuses_even_after_actual_watch(monkeypatch):
     from tests.unit.ui.test_github_workbench_pr_watch import PREFIX, PULL, REF, Window, ui
 

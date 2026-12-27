@@ -196,6 +196,37 @@ def test_every_enabled_menu_item_advertises_a_keyboard_route(quill_menu_bar) -> 
     assert missing == [], "menu items with no keyboard route: " + "; ".join(missing)
 
 
+def test_file_recovery_submenu_preserves_real_routes(quill_menu_bar) -> None:
+    """Group new keyless commands without consuming Scribe and print routes."""
+    from quill.ui.menu_routes import split_label, strip_mnemonic
+
+    frame = quill_menu_bar._quill_main_frame
+    file_menu = quill_menu_bar.GetMenu(quill_menu_bar.FindMenu("File"))
+    ids = {
+        int(frame._id_restore_backup),
+        int(frame._id_restore_previous_version),
+        int(frame._id_backup_family_settings),
+        int(frame._id_restore_family_settings),
+    }
+    groups = [
+        item
+        for item in file_menu.GetMenuItems()
+        if item.GetSubMenu() is not None
+        and strip_mnemonic(split_label(item.GetItemLabel())[0]).startswith("Backups and Recovery")
+    ]
+    assert len(groups) == 1
+    parent = groups[0]
+    assert _mnemonic(parent.GetItemLabel())
+    children = parent.GetSubMenu().GetMenuItems()
+    assert {item.GetId() for item in children} == ids
+    assert not ids.intersection(item.GetId() for item in file_menu.GetMenuItems())
+    letters = [_mnemonic(item.GetItemLabel()) for item in children]
+    assert all(letters) and len(set(letters)) == len(letters)
+    assert all(_advertises_a_route(item.GetItemLabel()) for item in children if item.IsEnabled())
+    # The existing full-bar gates check every item and every popup in all
+    # four real menu arrangements, including Scribe and both print commands.
+
+
 def test_every_advertised_key_is_one_wx_can_actually_bind(quill_menu_bar) -> None:
     unparsable = []
     for where, label, _enabled in _items(quill_menu_bar):

@@ -33,10 +33,10 @@
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
 ; /dAppBuild= and /dAppFileVersion=; these literals are only the fallback.
 #ifndef AppBuild
-  #define AppBuild "2"
+  #define AppBuild "3"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "1.0.0.2"
+  #define AppFileVersion "1.0.0.3"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill"
@@ -140,7 +140,13 @@ Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Components: main; Flags:
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\assets\quill-player.ico"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillPlayer-installer\QuillPlayer.exe"; DestDir: "{app}"; Components: main; Flags: ignoreversion
-Source: "..\dist\QuillPlayer\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.epub"
+Source: "..\dist\QuillPlayer\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.epub,CHANGELOG.html,CHANGELOG.md"
+; The changelog is in the required component, not in docs: Help > What's New
+; opens it, and a Compact or Custom install without Documentation left What's
+; New with nothing to open (Quill Radio 4.0.0, 2026-12-27). It is excluded
+; from the docs line above so the two never fight over one file.
+Source: "..\dist\QuillPlayer\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
+Source: "..\dist\QuillPlayer\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 ; The shared runtime (install-if-absent) + reference registration + orphan
 ; removal on uninstall, and tools\mpv (ToolMpv) installed in every order.

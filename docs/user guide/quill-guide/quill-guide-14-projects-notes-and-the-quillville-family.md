@@ -4,7 +4,7 @@ This chapter is about the work that is bigger than one document. It starts
 small, with sticky notes you can jot from anywhere in Windows, and grows from
 there: notebooks of related files, a binder for a whole book, a vault of
 linked notes, keeping your work in step between computers, posting to
-Mastodon and working with git. It ends with the other apps in the QuillVille
+Mastodon and WriteFreely, and working with git. It ends with the other apps in the QuillVille
 family. Dip in when you need a piece of it; none of it changes how ordinary
 editing works.
 
@@ -458,6 +458,41 @@ NVDA and JAWS announce the column as you cross a row. Builds that include the
 optional native provider give richer cell announcements; without it QUILL
 uses a built-in fallback, and the feature works either way.
 
+## Moving to a new computer
+
+QUILL can take your settings, and those of every other QUILL app on this
+computer, to a new computer in one file.
+
+1. On the old computer, choose **File > Backups and Recovery > Back Up Family Settings...**,
+   or press **Ctrl+Shift+P** and search for Back Up Family Settings. Save
+   the zip file. Copy it to the new computer by
+   memory stick, email or a cloud folder.
+2. On the new computer, install QUILL and choose
+   **File > Backups and Recovery > Restore Family Settings...**, or press **Ctrl+Shift+P** and
+   search for Restore Family Settings. Pick the file. QUILL says which apps' settings
+   it will change. If another QUILL app is open, it asks you to close that app
+   first and stops. Then it asks Yes or No, and writes nothing until you choose
+   Yes.
+3. Close QUILL. Because QUILL itself was open, the restore is made ready rather
+   than written straight away: your settings are put back the next time a QUILL
+   app starts while no other QUILL app is open, and a message says which apps
+   were restored.
+
+It is the same file QuillVille makes with Back Up Family Settings on its Tools
+menu, and the same file the other QUILL apps make, so a backup made in any of them
+restores in any of them. For QUILL it carries your preferences and the keys you
+changed. Your abbreviations, personal dictionary and other word lists are not in
+it; copy them from QUILL's data folder if you want them. Caches, logs, recordings, downloaded episodes and media libraries stay
+behind, and so do passwords, keys and sign-ins, including your AI accounts:
+Windows protects them for the old computer only, so you sign in again on the new
+one.
+
+To keep two computers in step all the time instead, use the Data location
+setting, described under QUILL Sync below: Preferences (`Ctrl+Comma`), the
+General page, **Store QUILL's data**, **Custom folder**, then **Choose
+Folder...**. The whole story, with where each app keeps its data, is on the
+website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+
 ## QUILL Sync
 
 QUILL has no sync service of its own: no QUILL cloud account and no
@@ -487,7 +522,7 @@ same time. Treat it like any shared file, one writer at a time.
 ## Publishing
 
 You can share what you write without leaving QUILL. This topic covers
-posting to Mastodon.
+posting to Mastodon and publishing to a WriteFreely blog.
 
 ### Posting to Mastodon
 
@@ -581,6 +616,175 @@ Three more changes make the profile easier on the ear:
 
 If the account is private, or your server does not share its posts, the
 profile still opens; the Recent posts list is simply not there.
+
+### Publishing to WriteFreely
+
+WriteFreely is blogging software you can run yourself; Write.as is the best
+known place that runs it. QUILL can send the document you are writing to your
+WriteFreely blog, or save it to your Drafts there, in a few keystrokes.
+
+1. Choose **Tools > Share > Publish to WriteFreely...** (`Alt+T`, `R`, `W`).
+2. The first time, QUILL asks you to sign in. Type your **instance address**
+   (`write.as` for Write.as itself, or your own instance's address, such as
+   `blog.example.org`), your **username** and your **password**, then press
+   **Sign In**. If the instance turns the sign-in down, the window stays open,
+   QUILL says why, and the cursor goes back to the box to fix.
+3. QUILL says "Getting your blogs" and opens **Publish to WriteFreely**. The
+   **Title** box holds the document's title, ready to change: a first line
+   such as `# My Post` becomes the title (and is not repeated in the post),
+   and otherwise it is the file's name. Leave it empty and WriteFreely uses
+   the post's first heading, if it has one.
+4. In **Where it goes**, choose one of your blogs, or **Drafts (only you can
+   see it)**. A blog publishes the post for readers straight away. Drafts
+   keeps it unpublished, where only you can see it, until you publish it on
+   WriteFreely. The button says **Publish** or **Save Draft** to match.
+5. Press Enter. QUILL says where the post is going, then opens a window that
+   says where it went and gives its address. **Copy Link** puts the address
+   on the clipboard, **Open in Browser** shows the post, and Escape closes the
+   window.
+
+The first time, Drafts is chosen, so nothing goes public by accident. After
+that, QUILL starts on whichever blog your last post went to.
+
+The post goes as Markdown, which is what WriteFreely uses. A Markdown or
+plain text document goes as it is; an HTML document and a rich text
+document are turned into Markdown first, so headings, bold, italic, lists and
+links come through.
+
+**Your password is never saved.** It is sent once, to sign in. What QUILL
+keeps is the sign-in that WriteFreely gives back, in the Windows Credential
+Manager, so you do not have to sign in every time. QUILL Lite uses the same
+sign-in, so signing in from either editor signs in both.
+
+**Signing out.** Choose **Tools > Share > Sign Out of WriteFreely**
+(`Alt+T`, `R`, `O`), or press **Sign Out** in the Publish to WriteFreely
+window. QUILL ends the sign-in on your instance and forgets it on this
+computer. It keeps your instance address and username, so next time you only
+type the password. If your instance cannot be reached, QUILL still forgets the
+sign-in here and says so.
+
+If your sign-in has ended on the instance (it was signed out somewhere else,
+or it expired), QUILL says so and asks you to sign in again; nothing is lost.
+QUILL talks to your instance only when you sign in, publish or sign out, and
+never in Safe Mode.
+
+### Publishing to Micro.blog or a Micropub site
+
+Micro.blog is a home for short and long blog posts, and Micropub is the open
+standard it uses to take posts from apps. Many other IndieWeb sites speak
+Micropub too. QUILL can send the document you are writing to your site, or save
+it there as a draft, in a few keystrokes.
+
+1. Choose **Tools > Share > Publish to Micro.blog or Micropub...**
+   (`Alt+T`, `R`, `M`).
+2. The first time, QUILL asks you to sign in. The **Site address** box already
+   says `micro.blog`; for another site, type its address, such as
+   `example.com`. Then sign in one of two ways:
+   - **Paste an app token** into the **App token** box and press **Sign In**.
+     On Micro.blog, make a token on the website under **Account**, then **App
+     tokens**. Other sites put theirs in their settings, often under app
+     tokens or Micropub.
+   - Or press **Sign In with Browser**. Your site's own sign-in page opens in
+     your web browser, where you approve QUILL. Come back to QUILL afterwards:
+     it tells you whether the sign-in worked. Press Escape to stop waiting.
+   If the site turns the sign-in down, the window stays open, QUILL says why,
+   and the cursor goes back to the box to fix.
+3. QUILL says "Getting your blogs" and opens **Publish to Micro.blog or
+   Micropub**. The **Title** box holds the document's title, ready to change:
+   a first line such as `# My Post` becomes the title (and is not repeated in
+   the post), and otherwise it is the file's name. Clear it for a short post
+   with no title, which is how most Micro.blog posts look.
+4. In **Where it goes**, each of your blogs is listed twice: once to publish
+   now, and once as its drafts, where only you can see the post until you
+   publish it on the site. A site without several blogs is listed the same
+   way, under its own name. The button says **Publish** or **Save Draft** to
+   match.
+5. Press Enter. QUILL says where the post is going, then opens a window that
+   says where it went and gives its address. **Copy Link** puts the address on
+   the clipboard, **Open in Browser** shows the post, and Escape closes the
+   window.
+
+The first time, a drafts row is chosen, so nothing goes public by accident.
+After that, QUILL starts where your last post went.
+
+**Drafts.** QUILL asks the site to keep a draft as a draft, then checks. If the
+site published it anyway, the window says so plainly, because readers can then
+see it. If the site does not say, the window asks you to check the post before
+you share its link.
+
+**How the post is written.** Micro.blog takes Markdown, so a post to Micro.blog
+goes as Markdown. Every other site gets HTML, the form every Micropub site
+understands. Either way, headings, bold, italic, lists and links come through,
+and a rich text or HTML document is converted first.
+
+**No password is ever saved.** QUILL keeps only the token, in the Windows
+Credential Manager, so you do not have to sign in every time. With Sign In with
+Browser you type your password into your site's own page, never into QUILL.
+QUILL Lite uses the same sign-in, so signing in from either editor signs in both.
+
+**Signing out.** Choose **Tools > Share > Sign Out of Micro.blog or Micropub**
+(`Alt+T`, `R`, `U`), or press **Sign Out** in the Publish window. QUILL
+forgets the token on this computer and keeps your site's address for next
+time. The token itself still works until you delete it on the site; on
+Micro.blog that is under **Account**, then **App tokens**. QUILL says this when
+you sign out.
+
+If the site stops accepting the token, QUILL says your sign-in has ended and
+asks you to sign in again; nothing is lost. QUILL talks to your site only when
+you sign in or publish, and never in Safe Mode.
+
+### Publishing to Ghost
+
+Ghost is a publishing platform for blogs and newsletters, on Ghost(Pro) or a
+server of your own. QUILL can send the document you are writing to your Ghost
+site, published or as a draft.
+
+**Before you start, make a key.** In Ghost Admin, go to **Settings**, then
+**Integrations**, then **Add custom integration**. Give it a name such as
+QUILL, and Ghost shows an **Admin API key**: two codes with a colon between
+them. Copy it. (The Content API key beside it can only read, so it will not
+work.)
+
+1. Choose **Tools > Share > Publish to Ghost...** (`Alt+T`, `R`, `G`).
+2. The first time, QUILL asks you to sign in. Type your site's address in the
+   **Site address** box, such as `example.com`, paste the key into the
+   **Admin API key** box, and press **Sign In**. If the address or the key is
+   wrong, the window stays open, QUILL says what is wrong, and the cursor goes
+   to the box to fix.
+3. **Publish to Ghost** opens. The **Title** box holds the document's title,
+   ready to change: a first line such as `# My Post` becomes the title (and is
+   not repeated in the post), and otherwise it is the file's name.
+4. In **Where it goes**, choose your site to publish now, or its drafts to keep
+   the post where only you can see it. The button says **Publish** or **Save
+   Draft** to match.
+5. Press Enter. QUILL says where the post is going, then opens a window that
+   says where it went and gives its address. For a published post that is the
+   post itself; for a draft it is the draft's place in Ghost's editor, where
+   you can finish and publish it. **Copy Link** puts the address on the
+   clipboard, **Open in Browser** opens it, and Escape closes the window.
+
+The first time, the drafts row is chosen, so nothing goes public by accident.
+After that, QUILL starts where your last post went.
+
+**How the post is written.** QUILL sends Ghost HTML, so headings, bold, italic,
+lists and links come through. A Markdown, rich text or HTML document is
+converted first.
+
+**No password is ever saved.** QUILL keeps only the key, in the Windows
+Credential Manager, so you do not have to sign in every time. The key itself
+never leaves your computer: each request carries a short-lived pass made from
+it, which runs out in five minutes. QUILL Lite uses the same sign-in, so signing
+in from either editor signs in both.
+
+**Signing out.** Choose **Tools > Share > Sign Out of Ghost** (`Alt+T`, `R`,
+`H`), or press **Sign Out** in the Publish window. QUILL forgets the key on
+this computer and keeps your site's address for next time. The key still works
+until you delete the integration in Ghost Admin, under **Settings**, then
+**Integrations**; QUILL says this when you sign out.
+
+If Ghost stops accepting the key, QUILL says so and asks you to sign in again;
+nothing is lost. QUILL talks to your site only when you sign in or publish, and
+never in Safe Mode.
 
 ## Local Git
 

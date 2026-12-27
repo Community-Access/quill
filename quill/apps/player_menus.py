@@ -61,6 +61,19 @@ class MediaPlayerMenuMixin:
         file_menu.AppendSubMenu(bookmarks_menu, "Book&marks && Sync")
         sync_menu = bookmarks_menu  # Import Bookmarks joins it, below
         file_menu.AppendSeparator()
+        # Every QUILL app's settings in one file, for moving to a new computer: the
+        # same rows and file as QuillVille's Tools menu and the other apps' File menus.
+        from quill.ui.family_backup_commands import append_family_backup_rows
+
+        append_family_backup_rows(
+            self,
+            file_menu,
+            app_key="player",
+            app_name=_TITLE,
+            backup_label="Back &Up Family Settings...",
+            restore_label="&Restore Family Settings...",
+        )
+        file_menu.AppendSeparator()
         # Ctrl+, is Preferences in every app in the family (qc.md X-01).
         prefs_id = wx.NewIdRef()
         file_menu.Append(prefs_id, "Pr&eferences...\tCtrl+,")

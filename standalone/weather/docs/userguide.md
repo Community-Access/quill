@@ -231,8 +231,14 @@ If you hear **Listen on GWES**, press it to open the listed GWES community strea
 ### What the local reports tell you
 
 - **Next hour** is for the walk you're about to take. It estimates when
-  precipitation may start, how heavy it may get, and how much may fall.
-  For example, “Rain possible in 25 to 40 minutes” is a forecast, not a
+  precipitation may start, how heavy it may get, and how much may fall. The
+  model forecasts in 15-minute periods that end on the quarter hour, and Next
+  hour names them by clock time in the place's own time zone. Checked at 10:07,
+  for example, it says "This forecast covers 10:15 AM to 11:15 AM, in four
+  15-minute periods. The 15 minutes under way now, until 10:15 AM, are not
+  counted in the total." It then tells you when precipitation is first
+  forecast, such as "between 10:30 AM and 10:45 AM (23 to 38 minutes from
+  now)", and when the last wet period ends. That is a forecast, not a
   countdown or a radar observation. An unavailable forecast does not mean dry
   weather.
 - **Recent Rain** looks backward. NOAA estimates what fell near the saved
@@ -249,7 +255,9 @@ If you hear **Listen on GWES**, press it to open the listed GWES community strea
   ends at 7 a.m. to match a morning gauge reading. For a place in the United
   States, Recent Rain also lists up to three nearby CoCoRaHS volunteer rain
   gauges within about 25 miles, with what each measured and when. Those are
-  people's own daily readings, labelled separately from NOAA's estimate.
+  people's own daily readings, labelled separately from NOAA's estimate, and
+  the list ends with its own source line: "Source: CoCoRaHS, the Community
+  Collaborative Rain, Hail and Snow Network (volunteer observers)."
   **Copy Rain Details** puts the same text on the clipboard.
 - **Flood Risk** puts any applicable official flood alert first; **Weather >
   Active Alerts** opens the full alert and its instructions. A regional outlook
@@ -917,8 +925,8 @@ apps.
 
 **Help > What's New (Ctrl+Shift+F1)** opens Quill Weather's changelog in your
 browser: what is in the version you have, grouped by subject. Every QuillVille app
-has the same door on the same key. If the changelog is missing from the build, it
-says "What's New in Quill Weather was not found in this build."
+has the same door on the same key. If your copy has no changelog, it opens the
+Quill Weather changelog on quillforall.org instead and says so.
 
 **Help > Get Help from Support... (Ctrl+Alt+F2)** opens a form that reaches a
 person who can reply. **Help > About Quill Weather (Ctrl+Alt+A)** shows the version
@@ -986,6 +994,26 @@ new one is required, and again with a fully accessible progress bar.
 it changes nothing. A move to Beta or Dev explains the risk and saves a copy
 of Weather's settings before anything changes. Each QuillVille app keeps its own
 channel, so Weather can be on Stable while another app is on Beta.
+
+## Moving to a new computer
+
+Quill Weather has no backup command of its own, because
+the family backup already carries its settings, such as your places and alert choices. Make the backup from any QUILL
+app: **Tools > Back Up Family Settings...** in QuillVille (Ctrl+Shift+B), or
+**Back Up Family Settings...** in the File menu of QUILL,
+QUILL Lite, QUILL Player or QUILL Scan, the Station menu of Quill Radio or the
+Podcasts menu of QUILL Cast. They all make the same file: one ordinary zip with
+the settings of every QUILL app on the computer.
+
+On the new computer, install Quill Weather and restore the file with **Tools > Restore
+Family Settings...** in QuillVille (Ctrl+Shift+R), or **Restore Family
+Settings...** in any of those apps. Close Quill Weather first. The restore says which
+apps it will change and writes nothing until you choose Yes.
+
+Caches, logs, recordings and downloads stay behind. So do passwords, keys and
+sign-ins: Windows protects them for the old computer only, so you sign in again
+on the new one. The whole story, with where each app keeps its data, is on the
+website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
 
 ## Asking the AI about the weather
 

@@ -716,6 +716,13 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.manage_mastodon_accounts": "",
     "tools.view_mastodon_profile": "",
     "tools.mastodon_add_user_to_list": "",
+    # WriteFreely, shared with QUILL Lite: keyless in both, as above (rule 9).
+    "tools.publish_to_writefreely": "",
+    "tools.writefreely_sign_out": "",
+    "tools.publish_to_micropub": "",  # Micropub, the same again (rule 9)
+    "tools.micropub_sign_out": "",
+    "tools.publish_to_ghost": "",  # Ghost, the same again (rule 9)
+    "tools.ghost_sign_out": "",
     # #262: Batch Conversion wizard. QUILL-key chord (B is free in the
     # second-key space). The entry moved out of the Tools menu and now
     # sits in File > Import > Batch Conversion... and File > Export >
@@ -842,6 +849,13 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # The session chooser on demand, so "Not Now" is deferrable rather than
     # lost (rule 9: a once-in-a-while command gets a key, not a short one).
     "file.reopen_last_session": "Alt+Shift+F12",
+    # Moving to a new computer. These occasional, confirmed file operations
+    # are reachable through File and Ctrl+Shift+P Command Palette in both
+    # editors. Ctrl+Alt+punctuation risks AltGr/screen-reader conflicts and
+    # the suitable function chords are occupied; no default chord (rule 8).
+    # A user may still bind either command in Keyboard Manager.
+    "file.backup_family_settings": "",
+    "file.restore_family_settings": "",
     "file.recent_documents": "Alt+Shift+0",  # beside Alt+Shift+1-9; free in both (rule 5)
     "file.open_from_clipboard": "Ctrl+Alt+Shift+Enter",  # Ctrl+V pastes (rule 1); rule 5
     "file.open_url": "",  # no key in either editor; rule 8 reason in the family gate

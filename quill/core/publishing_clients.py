@@ -15,15 +15,21 @@ from urllib.parse import urlencode, urlparse
 
 from quill.core import publishing_browse_scope as browse_scope
 from quill.core.error_codes import CodedError
+from quill.core.ghost.provider import GhostPublishingClient
+from quill.core.micropub.provider import MicropubPublishingClient
 from quill.core.net import verified_ssl_context
 from quill.core.publishing_item_ids import INVALID_ITEM_ID, is_wordpress_item_id
 from quill.core.publishing_providers import (
+    GHOST_PROVIDER_ID,
+    MICROPUB_PROVIDER_ID,
     WORDPRESS_PROVIDER_ID,
+    WRITEFREELY_PROVIDER_ID,
     PublishingOperationCancelled,
     provider_content_kind_label,
     publishing_provider_display_name,
 )
 from quill.core.safe_redirect import Request, read_capped, urlopen
+from quill.core.writefreely.provider import WriteFreelyPublishingClient
 
 _HTML_ENTITY_PATTERN = re.compile(r"&(?:#\d+|#[xX][0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);")
 _PRESERVE_HTML_ESCAPES = {"<", ">", "&"}
@@ -371,6 +377,9 @@ class WordPressPublishingClient:
 
 _PUBLISHING_PROVIDER_CLIENTS: dict[str, PublishingProviderClient] = {
     WORDPRESS_PROVIDER_ID: WordPressPublishingClient(),
+    WRITEFREELY_PROVIDER_ID: WriteFreelyPublishingClient(),
+    MICROPUB_PROVIDER_ID: MicropubPublishingClient(),
+    GHOST_PROVIDER_ID: GhostPublishingClient(),
 }
 
 

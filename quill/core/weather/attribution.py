@@ -19,6 +19,7 @@ NWS = "National Weather Service"
 OPEN_METEO = "Open-Meteo"
 SPC = "NOAA Storm Prediction Center"
 NHC = "National Hurricane Center"
+COCORAHS = "CoCoRaHS, the Community Collaborative Rain, Hail and Snow Network"
 
 
 def unique(names: Iterable[str]) -> list[str]:

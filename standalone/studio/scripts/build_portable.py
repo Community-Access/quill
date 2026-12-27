@@ -886,9 +886,39 @@ def _stage_docs(out_dir: Path, product: Product, source_root: Path) -> None:
         guide = docs_src / "guide"
         if guide.is_dir():
             shutil.copytree(guide, dest / "guide", dirs_exist_ok=True)
+    _require_whats_new(out_dir, product)
     if readme.is_file():
         shutil.copy2(readme, out_dir / f"README-{product.exe}.md")
     _stage_notices(out_dir, product, source_root)
+
+
+#: The apps whose Help > What's New opens docs\CHANGELOG.html beside the launcher
+#: (quill.ui.whats_new). QUILL's own changelog is staged by its own build.
+WHATS_NEW_APPS = frozenset({
+    "beacon",
+    "cast",
+    "converter",
+    "inkwell",
+    "player",
+    "quilllite",
+    "quillville",
+    "radio",
+    "studio",
+    "transcribe",
+    "weather",
+})
+
+
+def _require_whats_new(out_dir: Path, product: Product) -> None:
+    """Fail the build when an app's What's New would have nothing to open.
+
+    Quill Radio 4.0.0's installed copy said "What's New was not found in this
+    build" (2026-12-27): the document it opens must leave with every package.
+    """
+    if product.key in WHATS_NEW_APPS and not (out_dir / "docs" / "CHANGELOG.html").is_file():
+        raise SystemExit(
+            f"{product.key}: docs\\CHANGELOG.html was not staged; Help > What's New opens it."
+        )
 
 
 def _stage_notices(out_dir: Path, product: Product, source_root: Path) -> None:

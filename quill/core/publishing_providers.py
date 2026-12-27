@@ -5,6 +5,9 @@ from dataclasses import dataclass, replace
 from quill.core.error_codes import CodedError
 
 WORDPRESS_PROVIDER_ID = "wordpress"
+WRITEFREELY_PROVIDER_ID = "writefreely"
+MICROPUB_PROVIDER_ID = "micropub"
+GHOST_PROVIDER_ID = "ghost"
 
 PUBLISHING_OPERATION_VERIFY = "verify"
 PUBLISHING_OPERATION_BROWSE = "browse"
@@ -34,6 +37,8 @@ AUTH_METHOD_APP_PASSWORD = "app_password"
 AUTH_METHOD_PASSWORD = "password"
 AUTH_METHOD_BROWSER_SESSION = "browser_session"
 AUTH_METHOD_EMAIL_LINK = "email_link"
+AUTH_METHOD_ACCESS_TOKEN = "access_token"
+AUTH_METHOD_API_KEY = "api_key"
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +92,18 @@ AUTH_METHOD_DEFINITIONS: dict[str, PublishingAuthMethodDefinition] = {
         description="Use a provider flow that sends a one-time sign-in link by email.",
         requires_identifier=True,
     ),
+    AUTH_METHOD_ACCESS_TOKEN: PublishingAuthMethodDefinition(
+        id=AUTH_METHOD_ACCESS_TOKEN,
+        name="App token",
+        description="Use a token the site gives you for one app, instead of a password.",
+        requires_secret=True,
+    ),
+    AUTH_METHOD_API_KEY: PublishingAuthMethodDefinition(
+        id=AUTH_METHOD_API_KEY,
+        name="Admin API key",
+        description="Use a key the site gives one integration, instead of a password.",
+        requires_secret=True,
+    ),
 }
 
 
@@ -107,6 +124,88 @@ PROVIDER_DEFINITIONS: dict[str, PublishingProviderDefinition] = {
         implemented_operations=PUBLISHING_OPERATIONS,
         content_kind_labels={"post": "Post", "page": "Page"},
         content_kind_plural_labels={"post": "Posts", "page": "Pages"},
+    ),
+    # WriteFreely and Write.as (quill/core/writefreely): new Markdown posts to a
+    # blog or to Drafts. The password signs in once; the token is the secret.
+    WRITEFREELY_PROVIDER_ID: PublishingProviderDefinition(
+        id=WRITEFREELY_PROVIDER_ID,
+        name="WriteFreely",
+        help_text=(
+            "Works with Write.as and any WriteFreely instance. Posts go to one of "
+            "your blogs, or to Drafts, as Markdown."
+        ),
+        default_content_format="markdown",
+        supported_auth_methods=(AUTH_METHOD_PASSWORD,),
+        implemented_auth_methods=(AUTH_METHOD_PASSWORD,),
+        supported_content_kinds=("post",),
+        implemented_content_kinds=("post",),
+        supported_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        implemented_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        content_kind_labels={"post": "Post"},
+        content_kind_plural_labels={"post": "Posts"},
+    ),
+    # Micropub (quill/core/micropub): Micro.blog and IndieWeb sites. A pasted app
+    # token or an IndieAuth browser sign-in; the token is the secret either way.
+    MICROPUB_PROVIDER_ID: PublishingProviderDefinition(
+        id=MICROPUB_PROVIDER_ID,
+        name="Micropub",
+        help_text=(
+            "Works with Micro.blog and any site with a Micropub endpoint. Posts go "
+            "to your site, or to one of your Micro.blog blogs, published or as drafts."
+        ),
+        default_content_format="html",
+        supported_auth_methods=(AUTH_METHOD_ACCESS_TOKEN, AUTH_METHOD_BROWSER_SESSION),
+        implemented_auth_methods=(AUTH_METHOD_ACCESS_TOKEN, AUTH_METHOD_BROWSER_SESSION),
+        supported_content_kinds=("post",),
+        implemented_content_kinds=("post",),
+        supported_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        implemented_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        content_kind_labels={"post": "Post"},
+        content_kind_plural_labels={"post": "Posts"},
+    ),
+    # Ghost (quill/core/ghost): a site's Admin API key, which signs a short-lived
+    # token for each request; the key is the secret.
+    GHOST_PROVIDER_ID: PublishingProviderDefinition(
+        id=GHOST_PROVIDER_ID,
+        name="Ghost",
+        help_text=(
+            "Works with any Ghost site, on Ghost(Pro) or your own server. Posts are "
+            "published or kept as drafts, using an Admin API key from a custom "
+            "integration."
+        ),
+        default_content_format="html",
+        supported_auth_methods=(AUTH_METHOD_API_KEY,),
+        implemented_auth_methods=(AUTH_METHOD_API_KEY,),
+        supported_content_kinds=("post",),
+        implemented_content_kinds=("post",),
+        supported_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        implemented_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        content_kind_labels={"post": "Post"},
+        content_kind_plural_labels={"post": "Posts"},
     ),
 }
 

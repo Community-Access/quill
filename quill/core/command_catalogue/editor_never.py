@@ -48,6 +48,22 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         where="File, Restore a Backup",
     ),
     CommandSpec(
+        "file.backup_family_settings",
+        "Back Up Family Settings",
+        aliases=("new computer", "move settings", "family backup"),
+        risk=_N,
+        group="File",
+        where="File, Back Up Family Settings",
+    ),
+    CommandSpec(
+        "file.restore_family_settings",
+        "Restore Family Settings",
+        aliases=("new computer", "bring settings", "family restore"),
+        risk=_N,
+        group="File",
+        where="File, Restore Family Settings",
+    ),
+    CommandSpec(
         "file.open_url",
         "Open a Web Address",
         aliases=("web address", "link", "internet"),
@@ -83,6 +99,55 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         risk=_N,
         group="Tools",
         where="Tools, Share, Add a User to a Mastodon List",
+    ),
+    # WriteFreely sends a document to a blog and signs in and out: a person
+    # chooses where it goes in the window, so no sentence reaches either.
+    CommandSpec(
+        "tools.publish_to_writefreely",
+        "Publish to WriteFreely",
+        aliases=("writefreely", "write.as", "blog post"),
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Publish to WriteFreely",
+    ),
+    CommandSpec(
+        "tools.writefreely_sign_out",
+        "Sign Out of WriteFreely",
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Sign Out of WriteFreely",
+    ),
+    # Micropub (Micro.blog and IndieWeb sites), the same shape as WriteFreely.
+    CommandSpec(
+        "tools.publish_to_micropub",
+        "Publish to Micro.blog or Micropub",
+        aliases=("micro.blog", "micropub", "indieweb", "blog post"),
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Publish to Micro.blog or Micropub",
+    ),
+    CommandSpec(
+        "tools.micropub_sign_out",
+        "Sign Out of Micro.blog or Micropub",
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Sign Out of Micro.blog or Micropub",
+    ),
+    # Ghost, the same shape again.
+    CommandSpec(
+        "tools.publish_to_ghost",
+        "Publish to Ghost",
+        aliases=("ghost", "ghost blog", "blog post"),
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Publish to Ghost",
+    ),
+    CommandSpec(
+        "tools.ghost_sign_out",
+        "Sign Out of Ghost",
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Sign Out of Ghost",
     ),
     CommandSpec(
         "power.export_knobe",

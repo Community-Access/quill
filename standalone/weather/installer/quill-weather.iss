@@ -23,7 +23,7 @@
 ; /dAppVersion=<version> to ISCC. The literal below is only the fallback for a
 ; manual ISCC run and must be kept in step with build_release.ps1's $version.
 #ifndef AppVersion
-  #define AppVersion "3.2.2"
+  #define AppVersion "3.2.3"
 #endif
 ; The build of this version and the Windows file version (X.Y.Z.B)
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
@@ -32,7 +32,7 @@
   #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "3.2.2.1"
+  #define AppFileVersion "3.2.3.1"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill-weather"
@@ -130,7 +130,13 @@ Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Components: main; Flags:
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\assets\quill-weather.ico"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillWeather-installer\QuillWeather.exe"; DestDir: "{app}"; Components: main; Flags: ignoreversion
-Source: "..\dist\QuillWeather\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.epub"
+Source: "..\dist\QuillWeather\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.epub,CHANGELOG.html,CHANGELOG.md"
+; The changelog is in the required component, not in docs: Help > What's New
+; opens it, and a Compact or Custom install without Documentation left What's
+; New with nothing to open (Quill Radio 4.0.0, 2026-12-27). It is excluded
+; from the docs line above so the two never fight over one file.
+Source: "..\dist\QuillWeather\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
+Source: "..\dist\QuillWeather\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 ; The shared runtime (install-if-absent) + reference registration + orphan
 ; removal on uninstall. Defines RuntimeDir/RuntimeExe used by [Icons]/[Run].

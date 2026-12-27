@@ -209,6 +209,19 @@ class ScanMenus:
                         ],
                     ),
                     None,
+                    # Every QUILL app's settings in one file, for moving to a new
+                    # computer: the same file as QuillVille's and the other apps'.
+                    (
+                        "family_backup",
+                        "&Back up family settings...	Ctrl+Shift+F10",
+                        self.back_up_family_settings,
+                    ),
+                    (
+                        "family_restore",
+                        "Restore fa&mily settings...	Ctrl+Shift+F11",
+                        self.restore_family_settings,
+                    ),
+                    None,
                     ("exit", "E&xit", self.Close),
                 ],
             ),
@@ -333,6 +346,7 @@ class ScanMenus:
                             Toggle("beta_toggle", "Show b&eta features", "beta_features"),
                             None,
                             row("scan_settings", "Library and processing settin&gs..."),
+                            ("data_folder", "Data folde&r...", self.open_data_folder),
                         ],
                     ),
                     Sub(

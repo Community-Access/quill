@@ -164,4 +164,46 @@ WORDPRESS_EGRESS: dict[str, str] = {
         "connection; remote endpoints are HTTPS-enforced and HTTPS uses a "
         "verified TLS context."
     ),
+    # WriteFreely, the second provider in the same registry (owner-approved
+    # 2026-12-27): Tools > Share > Publish to WriteFreely in QUILL, Tools > Share
+    # via WriteFreely in QUILL Lite.
+    "core/writefreely/api.py::_request": (
+        "The single egress site for WriteFreely publishing (Write.as API): sign in "
+        "(the password goes once, in this request's body, and is never saved), list "
+        "the account's blogs, publish a post or save a draft, and sign out. Only "
+        "when the person presses Sign In, Publish or Sign Out, to the instance "
+        "address they typed; HTTPS over a verified TLS context (http only for a "
+        "loopback or private-network address), the token kept off redirects. Off "
+        "in Safe Mode."
+    ),
+    # Micropub, the third provider in the same registry (owner-approved
+    # 2026-12-27): Tools > Share > Publish to Micro.blog or Micropub in both editors.
+    "core/micropub/api.py::_request": (
+        "The single egress site for Micropub publishing (Micro.blog and IndieWeb "
+        "sites; W3C Micropub and IndieAuth): read the home page of the site address "
+        "the person typed for its micropub, authorization_endpoint, token_endpoint "
+        "and indieauth-metadata links (and that metadata document), ask the "
+        "endpoint for its configuration (q=config: destinations and media "
+        "endpoint), create a post or draft, ask a just-made draft's status "
+        "(q=source), and finish a browser sign-in by exchanging its one-time code "
+        "and PKCE verifier for a token. Only when the person presses Sign In, Sign "
+        "In with Browser or Publish, to the site they typed and the endpoints it "
+        "names; HTTPS over a verified TLS context (http only for a loopback or "
+        "private-network address), the Bearer token kept off redirects. No password "
+        "is ever sent or saved. Off in Safe Mode."
+    ),
+    # Ghost, the fourth provider in the same registry (owner-approved 2026-12-27):
+    # Tools > Share > Publish to Ghost in both editors.
+    "core/ghost/api.py::_request": (
+        "The single egress site for Ghost publishing (the Ghost Admin API): read the "
+        "site's public /ghost/api/admin/site/ (no key) to prove the address is a "
+        "Ghost site and learn where its Admin API answers, list one post id to "
+        "prove the Admin API key works, and create a post with ?source=html, "
+        "published or as a draft. Only when the person presses Sign In or Publish, "
+        "to the site they typed. The key never travels: each request carries a "
+        "five-minute HS256 token signed with it. HTTPS over a verified TLS context "
+        "(http only for a loopback or private-network address); signed requests go "
+        "to the address the site itself answered from, so no token rides a "
+        "redirect. No password is ever sent or saved. Off in Safe Mode."
+    ),
 }

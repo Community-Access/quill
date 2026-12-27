@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 
 from quill.ui.main_frame_hosted_ai import HostedAiCommandsMixin
+from tests.unit.ui.agent_task_service_fixture import TaskRouteFacts, bind_task_service
 
 
 class _Frame:
@@ -33,7 +34,7 @@ class _Commands:
         self.ran.append(command_id)
 
 
-class _Service:
+class _Service(TaskRouteFacts):
     connection_in_use = "codex"
 
     def can_do(self, _capability: str, _connection: str = "") -> bool:
@@ -55,12 +56,14 @@ class _Quill(HostedAiCommandsMixin):
         self.commands = _Commands()
         self.said: list[str] = []
         self._safe_mode = False
+        self._service = _Service()
+        self._ai_host().ai_service = self._service
 
     def _announce(self, message: str) -> None:
         self.said.append(message)
 
     def _ai_service(self) -> Any:
-        return _Service()
+        return self._service
 
     def _ai_switched_on(self) -> bool:
         return True
@@ -70,6 +73,8 @@ class _Quill(HostedAiCommandsMixin):
 def opened(monkeypatch):
     import quill.ui.agent_window as module
     from quill.ui.agent_origin_navigation import EditorOrigin
+
+    monkeypatch.setattr("quill.core.ai.model_manager.load_ai_enabled", lambda: True)
 
     # The native capture seam is exercised with real Full/Lite controls in
     # test_document_task_target.py. Here use the exact same lease over this
@@ -100,6 +105,7 @@ def test_quill_opens_the_task_on_its_own_frame_with_the_connection_in_use(opened
 
     assert opened["parent"] is quill.frame
     assert opened["hooks"].connection == "codex"
+    assert opened["hooks"].authorization.current()
     assert quill.said == []
 
 
@@ -125,7 +131,9 @@ def test_quills_propose_alt_text_fills_in_the_request(opened) -> None:
     assert quill.said == []
 
 
-def test_a_task_on_a_connection_that_sees_gets_the_picture_tool(opened, tmp_path) -> None:
+def test_a_task_on_a_connection_that_sees_gets_the_picture_tool(
+    opened, tmp_path, monkeypatch
+) -> None:
     from quill.core.ai.approvals import UiThreadBridge
 
     quill = _Quill()
@@ -133,7 +141,8 @@ def test_a_task_on_a_connection_that_sees_gets_the_picture_tool(opened, tmp_path
     service.connection_in_use = "auto"
     checked: list[str] = []
     service.can_do = lambda _capability, connection="": checked.append(connection) or True
-    quill._ai_service = lambda: service
+    # This separate picture-capability query is not a task launch.
+    bind_task_service(monkeypatch, quill, service)
     quill.document = type("Doc", (), {"path": tmp_path / "trip.md"})()
     loader = quill._ai_doc_pictures(UiThreadBridge(lambda fn: fn()), "own_key")
     assert callable(loader)

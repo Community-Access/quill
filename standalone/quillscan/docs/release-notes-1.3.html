@@ -244,11 +244,21 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-130-release-notes">QUILL Scan 1.3.0 Release
 Notes</h1>
-<p>QUILL Scan 1.3.0 was released on 26 December 2026, and 1.3.1 follows
-it. These notes cover everything that is new since 1.2.0, grouped by
-what you are doing. The <a href="CHANGELOG.html">QUILL Scan
+<p>QUILL Scan 1.3.0 was released on 26 December 2026, and 1.3.1 and
+1.3.2 follow it. These notes cover everything that is new since 1.2.0,
+grouped by what you are doing. The <a href="CHANGELOG.html">QUILL Scan
 changelog</a> has the same changes in one list, with every earlier
 version. Help &gt; About shows the exact version and build you have.</p>
+<h2 id="132">1.3.2</h2>
+<p>QUILL Scan 1.3.2 fixes a PDF that would not open. Scan keeps each
+PDF’s pages in a working folder named after the first 20 characters of
+its file name. When those ended in a space, as they did for a user’s PDF
+named “The Weekly Avocet - #733.pdf”, Windows made the folder without
+the space, the first page could not be written into it, and the PDF
+could not be opened. The folder name no longer ends in a space or a dot,
+so the PDF opens. Kurzweil 1000 files and text files had the same
+problem and open too. Help &gt; Check for Updates offers 1.3.2 to 1.3.0
+and 1.3.1, and your scanner, reading model and settings carry over.</p>
 <h2 id="131">1.3.1</h2>
 <p>QUILL Scan 1.3.1 fixes F5 for anyone without a scanner. In 1.3.0, F5
 said only “That is not available right now” whenever no scanner was

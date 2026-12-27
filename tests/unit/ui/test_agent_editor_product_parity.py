@@ -40,7 +40,10 @@ def test_both_editor_guides_describe_the_same_agent_workflow():
         "Alt+F2",
         "selected session's current status",
         "Enter opens a separate formatted read-only review",
-        "not an automatic permission",
+        "A waiting approval still uses the task's actual native review controls.",
+        "Guided does not permit a grant for the whole task.",
+        "no conversation is sent to another AI",
+        "A comparison between engines, a relay",
     ):
         assert label in sections[0]
 

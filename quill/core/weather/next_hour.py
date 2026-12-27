@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from quill.core.weather._http import HTTP_ERRORS
 from quill.core.weather.models import WeatherLocation
+from quill.core.weather.open_meteo import format_time
 from quill.core.weather.open_meteo_limits import get_json
 
 _STEP = 900
@@ -122,6 +123,26 @@ def _utc(timestamp: int) -> str:
     return datetime.fromtimestamp(timestamp, UTC).strftime("%Y-%m-%d %H:%M UTC")
 
 
+def _zone(time_zone: str) -> ZoneInfo | None:
+    if not time_zone:
+        return None
+    try:
+        return ZoneInfo(time_zone)
+    except (ValueError, ZoneInfoNotFoundError):
+        return None
+
+
+def _clock(timestamp: int, zone: ZoneInfo | None) -> str:
+    """'10:15 AM' in the place's own time, through Weather's one clock formatter.
+
+    Without a known zone the time is UTC and says so, rather than passing off
+    UTC as the place's local time.
+    """
+    moment = datetime.fromtimestamp(timestamp, zone or UTC)
+    clock = format_time(moment.strftime("%Y-%m-%dT%H:%M"))
+    return clock if zone is not None else f"{clock} UTC"
+
+
 def _display_amount(mm: float, inches: bool) -> str:
     value, unit = (mm / 25.4, "inches") if inches else (mm, "millimeters")
     digits = 2 if inches else 1
@@ -138,41 +159,62 @@ def describe_precipitation(
     *,
     inches: bool = True,
     fetched: int | None = None,
+    time_zone: str = "",
 ) -> str:
-    """Speak timing windows rather than precise start or stop claims."""
+    """Speak timing windows rather than precise start or stop claims.
+
+    The model's 15-minute periods end on the quarter hour, so a check at 10:07
+    skips the 10:00 to 10:15 period already under way and covers 10:15 to
+    11:15. Weather 3.2.2 called that "the first partial forecast period", which
+    a tester could not decode; every boundary is now a clock time in the
+    place's own time zone (*time_zone*, an IANA name), with the minutes from
+    now beside it.
+    """
     lines = [f"Next-hour precipitation for {location}."]
     if window is None:
         lines.append("The short-range precipitation forecast is unavailable.")
     else:
+        zone = _zone(time_zone)
+
+        def at(index: int) -> str:
+            return _clock(window.start + index * _STEP, zone)
+
         delay = max(0, (window.start - checked + 59) // 60)
         wet = [index for index, amount in enumerate(window.amounts_mm) if amount > 0]
         if delay:
             lines.append(
-                f"This forecast covers {delay} to {delay + 60} minutes from now. "
-                "The first partial forecast period is not included in the total."
+                f"This forecast covers {at(0)} to {at(4)}, in four 15-minute periods. "
+                f"The 15 minutes under way now, until {at(0)}, are not counted in the total."
             )
             if window.partial_mm is not None and window.partial_mm > 0:
                 lines.append(
-                    "The model shows precipitation in the period already in progress, "
-                    "but cannot tell which part of it is still ahead."
+                    f"Precipitation is forecast for the 15 minutes under way now, until "
+                    f"{at(0)}, but the model can't say how much will fall between now "
+                    f"and {at(0)}."
                 )
         else:
-            lines.append("This forecast covers the next 60 minutes.")
+            lines.append(
+                f"This forecast covers the next 60 minutes, {at(0)} to {at(4)}, "
+                "in four 15-minute periods."
+            )
         if not wet:
             lines.append("No precipitation forecast in that window.")
         else:
             first, last = wet[0], wet[-1]
             low, high = delay + first * 15, delay + (first + 1) * 15
             lines.append(
-                f"Precipitation is first forecast between {low} and {high} minutes from now."
+                f"Precipitation is first forecast between {at(first)} and {at(first + 1)} "
+                f"({low} to {high} minutes from now)."
             )
             if last == 3:
                 lines.append(
-                    "Precipitation is forecast in the final period; it may continue later."
+                    f"Precipitation is still forecast in the last period, {at(3)} to {at(4)}, "
+                    f"so it may go on after {at(4)}."
                 )
             else:
                 lines.append(
-                    f"The last wet period ends in about {delay + (last + 1) * 15} minutes."
+                    f"The last wet period ends at {at(last + 1)}, "
+                    f"in about {delay + (last + 1) * 15} minutes."
                 )
             if len(wet) != last - first + 1:
                 lines.append("The forecast includes breaks in precipitation.")
@@ -187,8 +229,15 @@ def describe_precipitation(
     return "\n".join(lines)
 
 
-def next_hour_report(location: WeatherLocation, *, safe_mode: bool, inches: bool = True) -> str:
-    """For an explicit user request; invoke off the UI thread."""
+def next_hour_report(
+    location: WeatherLocation, *, safe_mode: bool, inches: bool = True, time_zone: str = ""
+) -> str:
+    """For an explicit user request; invoke off the UI thread.
+
+    Clock times are in *time_zone* when the caller knows it, else in the zone
+    Open-Meteo reports for the point (``timezone=auto``). Unix timestamps stay
+    UTC either way, so the window arithmetic does not change.
+    """
     if safe_mode:
         return "Next-hour precipitation is unavailable in Safe Mode. No request was sent."
     params = urllib.parse.urlencode({
@@ -198,13 +247,16 @@ def next_hour_report(location: WeatherLocation, *, safe_mode: bool, inches: bool
         "forecast_minutely_15": 7,
         "precipitation_unit": "mm",
         "timeformat": "unixtime",
-        "timezone": "GMT",
+        "timezone": "auto",
     })
     try:
         data = get_json(f"https://api.open-meteo.com/v1/forecast?{params}")
     except HTTP_ERRORS:
         data = None
     checked = int(time.time())
+    zone = time_zone
+    if not zone and isinstance(data, dict) and isinstance(data.get("timezone"), str):
+        zone = data["timezone"]
     return describe_precipitation(
-        forecast_window(data, checked), location.label, checked, inches=inches
+        forecast_window(data, checked), location.label, checked, inches=inches, time_zone=zone
     )

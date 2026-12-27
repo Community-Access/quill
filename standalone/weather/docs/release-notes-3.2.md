@@ -1,5 +1,20 @@
 # Quill Weather 3.2.0 Release Notes
 
+## 3.2.3
+
+Quill Weather 3.2.3 makes **Next hour** say clock times instead of "periods".
+The forecast comes in 15-minute periods that end on the quarter hour, and 3.2.2
+spoke of "the first partial forecast period" and "the final period". Now, in
+the place's own time zone, it says for example "This forecast covers 10:15 AM
+to 11:15 AM, in four 15-minute periods. The 15 minutes under way now, until
+10:15 AM, are not counted in the total.", and gives a clock time beside the
+minutes from now for when precipitation is first forecast and when the last
+wet period ends. The amounts and the total do not change. The nearby volunteer
+rain gauges in **Recent Rain** now end with a source line naming CoCoRaHS,
+the Community Collaborative Rain, Hail and Snow Network. Help > Check for
+Updates offers 3.2.3 to 3.2.2, and your places, alert choices and settings
+carry over.
+
 Quill Weather 3.2.0 was released on 24 December 2026, the first app offered
 in QuillVille, and build 2 follows it. These notes cover everything that is
 new since 3.1. Help > About shows the exact build you have.

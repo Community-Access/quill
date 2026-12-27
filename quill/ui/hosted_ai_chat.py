@@ -284,7 +284,9 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
     # -- sending ------------------------------------------------------------ #
 
-    def _send(self, *, local_commands: bool = True, continuous: bool = False) -> None:
+    def _send(
+        self, *, local_commands: bool = True, continuous: bool = False, local_setup: bool = True
+    ) -> None:
         from quill.core.ai.agent_voice_turns import automatic_voice_released
 
         if continuous and not automatic_voice_released():
@@ -305,7 +307,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             return
         from quill.ui.cloud_transcription_setup import offer_setup_in_ask
 
-        if not continuous and offer_setup_in_ask(self, message):
+        if local_setup and not continuous and offer_setup_in_ask(self, message):
             return
         reason = self._service.unavailable_reason("chat")
         if reason:

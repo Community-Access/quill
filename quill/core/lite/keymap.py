@@ -426,7 +426,7 @@ def audit_keymap(keymap: dict[str, str], known: Iterable[str] | None = None) -> 
     binding means a key that is assigned and inert. All four are invisible until
     somebody presses the key and hears nothing.
     """
-    known_set = set(known) if known is not None else set(default_keymap())
+    known_set = set(known) if known is not None else set(command_titles()) | set(default_keymap())
     seen: dict[str, list[str]] = {}
     unparseable: list[str] = []
     reserved: list[str] = []
@@ -488,8 +488,11 @@ def load_keymap(data_dir: Path) -> dict[str, str]:
     overrides = raw.get("bindings") if isinstance(raw, dict) else None
     if not isinstance(overrides, dict):
         return resolved
+    # Keyless defaults are not removed commands. Respect an explicit saved
+    # binding for any command that still has a real menu/registry row.
+    known = set(resolved) | set(command_titles())
     for handler, key in overrides.items():
-        if handler in resolved and isinstance(key, str) and normalise_chord(key):
+        if handler in known and isinstance(key, str) and normalise_chord(key):
             resolved[handler] = normalise_chord(key)
     return resolved
 
@@ -505,9 +508,10 @@ def save_keymap(data_dir: Path, keymap: dict[str, str]) -> None:
     because a read-only profile must not make the editor unusable.
     """
     defaults = default_keymap()
+    known = set(defaults) | set(command_titles())
     deltas = {
         handler: key
         for handler, key in sorted(keymap.items())
-        if handler in defaults and chord_identity(key) != chord_identity(defaults[handler])
+        if handler in known and chord_identity(key) != chord_identity(defaults.get(handler, ""))
     }
     write_json_atomic(keymap_path(data_dir), {"schema": SCHEMA, "bindings": deltas})

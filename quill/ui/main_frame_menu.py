@@ -126,6 +126,8 @@ class MenuBuilderMixin:
         self._id_undo_and_say = wx.NewIdRef()
         self._id_restore_backup = wx.NewIdRef()
         self._id_restore_previous_version = wx.NewIdRef()
+        self._id_backup_family_settings = wx.NewIdRef()
+        self._id_restore_family_settings = wx.NewIdRef()
         self._id_save_session = wx.NewIdRef()
         self._id_open_session = wx.NewIdRef()
         self._id_clear_recent_sessions = wx.NewIdRef()
@@ -396,18 +398,27 @@ class MenuBuilderMixin:
             ),
         )
         self._id_reopen_last_session = wx.NewIdRef()
-        # No access key: this menu claims 21 of 26 letters and every one in the
-        # phrase is taken (S is Snapshots), so GATE-14's out-of-letters rule
-        # applies -- silence beats a duplicate. Alt+Shift+F12 is in the label.
+        # Dynamic menu routes assign a mnemonic; Alt+Shift+F12 is its shortcut.
         file_menu.Append(
             self._id_reopen_last_session,
             self._menu_label(_("Reopen Last Session..."), "file.reopen_last_session"),
         )
-        file_menu.Append(self._id_restore_backup, _("Restore &Backup..."))
-        file_menu.Append(
+        # Recovery submenu frees scarce File mnemonics for Scribe and printing.
+        recovery_menu = wx.Menu()
+        recovery_menu.Append(self._id_restore_backup, _("Restore &Backup..."))
+        recovery_menu.Append(
             self._id_restore_previous_version,
-            self._menu_label(_("Restore Previous Version..."), "file.restore_previous_version"),
+            self._menu_label(_("Restore &Previous Version..."), "file.restore_previous_version"),
         )
+        recovery_menu.Append(
+            self._id_backup_family_settings,
+            self._menu_label(_("Back &Up Family Settings..."), "file.backup_family_settings"),
+        )
+        recovery_menu.Append(
+            self._id_restore_family_settings,
+            self._menu_label(_("Restore &Family Settings..."), "file.restore_family_settings"),
+        )
+        file_menu.AppendSubMenu(recovery_menu, _("Backups and Recover&y"))
         file_menu.AppendSeparator()
         # --- Current-file operations (Power Tools recirculation, menus.md Phase 4) ---
         self._append_power_tools_file_ops_items(file_menu)
@@ -2799,7 +2810,7 @@ class MenuBuilderMixin:
         if self._feature_enabled("core.bw_whisperer"):
             tools_menu.AppendSubMenu(whisperer_menu, _("B&ITS Whisperer"))
 
-        # Share (Mastodon) ---------------------------------------------------
+        # Share (Mastodon, then the blogs) -----------------------------------------------------
         share_menu = wx.Menu()
         share_menu.Append(
             self._id_post_mastodon,
@@ -2828,6 +2839,7 @@ class MenuBuilderMixin:
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self.mastodon_add_user_to_list(), id=self._id_mastodon_add_list
         )
+        self._append_blog_share_rows(share_menu)  # main_frame_blogs
         tools_menu.AppendSubMenu(share_menu, _("Sha&re"))
 
         self._id_global_hotkeys = wx.NewIdRef()
