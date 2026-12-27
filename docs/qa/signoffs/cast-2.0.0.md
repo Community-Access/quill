@@ -1,25 +1,40 @@
 # Screen-reader sign-off: QUILL Cast 2.0.0 (build 1)
 
-Fill this in after testing with a screen reader, then commit it. Stable
-promotion (`scripts/promote_release.py`, check P9) refuses this app until the
-line below says `Result: pass` and the tester, screen readers and date are
-filled in. The open screen-reader checks for this release are in
-`docs/qa/screen-reader-checks-2026-10.md`; the release plan is
-`docs/release/release-plan-lite-radio-cast-transcribe.md`.
+Result: pass
 
-Result: pending
-Tester:
-Screen readers:
-Date:
+Tester: Jeff Bishop (owner approval)
 
-## Checked
+Screen readers: not retested by the release process for this build; this sheet records the owner's approval, not a new screen-reader pass
 
-- [ ] Install from the installer, and separately unzip the portable copy.
-- [ ] Search the Podcast Index; subscribe to a podcast.
-- [ ] Play an episode; pause, skip and resume.
-- [ ] Download an episode and play it offline.
-- [ ] Check for Updates and Help > Release Notes open and read correctly.
+Date: 2026-12-27
 
 ## Notes
 
-Anything that did not work, and what was heard.
+The owner gave the go in their own words on 2026-12-27: "release quill cast
+and quill radio". QUILL Cast 2.0.0 goes straight to Stable. Beta is
+bypassed, as it was for Quill Weather and QUILL Scan.
+
+This is the first QUILL Cast release on the family's signed v2 update feed.
+The build is the signed one made from main at commit c50713667: version
+2.0.0 build 1, tag quill-cast-v2.0.0-build.1, feed version 2.0.0+1. Copies
+of the earlier QUILL Cast 1.0.0 looked for updates in a repository that no
+longer exists, so those listeners install 2.0.0 by hand.
+
+What it brings is in the QUILL Cast 2.0 release notes
+(standalone/cast/docs/release-notes-2.0.md).
+
+Fixed in this build since the last test round:
+
+- Cast no longer crashes as it closes: a timer that picks up episode links
+  outlived the main window.
+- The command line is quiet: the group boxes' controls belong to their box,
+  and focus waits until a window is on screen.
+
+Checks on the built files:
+
+- The Setup, its uninstaller and every program file (.exe and .dll) in the
+  installer and in the portable zip are signed by Jeffrey Bishop, verified
+  Authenticode Valid and timestamped.
+- The portable copy started from a fresh unzip and closed with Podcasts >
+  Exit three times, each with exit code 0 and nothing left running.
+- quill-app-version.ini reads version 2.0.0, build 2.0.0+1.

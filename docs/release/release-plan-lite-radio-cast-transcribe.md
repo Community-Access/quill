@@ -14,8 +14,8 @@ screen reader. Everything else is a command you run in PowerShell at
 | App | Version | Tag | Update path | First release of this version |
 | --- | --- | --- | --- | --- |
 | QUILL Lite | 2.0.0 build 1 (prepared as 1.2.0) | `quill-lite-v2.0.0-build.1` | Release channels (Beta, then Stable) | Yes; 1.1.2 is current |
-| Quill Radio | 4.0.0 build 2 (prepared as 3.2.0) | `quill-radio-v4.0.0-build.2` | Release channels | Yes; 3.0.4 is current |
-| QUILL Cast | 2.0.0 build 5 | `quill-cast-v2.0.0-build.5` | Release channels | Yes; Cast has never been published |
+| Quill Radio | 4.0.0 build 3 (prepared as 3.2.0) | `quill-radio-v4.0.0-build.3` | Release channels | Yes; 3.0.4 is current |
+| QUILL Cast | 2.0.0 build 1 | `quill-cast-v2.0.0-build.1` | Release channels | Yes; Cast has never been published |
 | QUILL Transcribe | 1.0.0 build 2 | `quill-transcribe-v1.0.0-build.2` | Release channels | Yes; its site page promises 1 November 2026 |
 
 The build numbers are the ones each app's source declares; the release
@@ -176,14 +176,14 @@ python scripts/publish_release.py --app quilllite --version 2.0.0 --build 1 --ch
 python scripts/publish_release.py --app quilllite --version 2.0.0 --build 1 --channel beta `
     --dist standalone/quilllite/dist --notes-file docs/release/whats-new/whats-new-quilllite-2.0.0.md
 
-python scripts/publish_release.py --app radio --version 4.0.0 --build 2 --channel beta `
+python scripts/publish_release.py --app radio --version 4.0.0 --build 3 --channel beta `
     --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md --dry-run
-python scripts/publish_release.py --app radio --version 4.0.0 --build 2 --channel beta `
+python scripts/publish_release.py --app radio --version 4.0.0 --build 3 --channel beta `
     --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md
 
-python scripts/publish_release.py --app cast --version 2.0.0 --build 5 --channel beta `
+python scripts/publish_release.py --app cast --version 2.0.0 --build 1 --channel beta `
     --dist standalone/cast/dist --notes-file docs/release/whats-new/whats-new-cast-2.0.0.md --dry-run
-python scripts/publish_release.py --app cast --version 2.0.0 --build 5 --channel beta `
+python scripts/publish_release.py --app cast --version 2.0.0 --build 1 --channel beta `
     --dist standalone/cast/dist --notes-file docs/release/whats-new/whats-new-cast-2.0.0.md
 
 python scripts/publish_release.py --app transcribe --version 1.0.0 --build 2 --channel beta `
@@ -214,13 +214,13 @@ python scripts/promote_release.py --app quilllite --version 2.0.0+1 --to stable 
     --notes-file docs/release/whats-new/whats-new-quilllite-2.0.0.md
 python scripts/promote_release.py --app quilllite --version 2.0.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-quilllite-2.0.0.md
-python scripts/promote_release.py --app radio --version 4.0.0+2 --to stable --dry-run `
+python scripts/promote_release.py --app radio --version 4.0.0+3 --to stable --dry-run `
     --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md
-python scripts/promote_release.py --app radio --version 4.0.0+2 --to stable `
+python scripts/promote_release.py --app radio --version 4.0.0+3 --to stable `
     --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md
-python scripts/promote_release.py --app cast --version 2.0.0+5 --to stable --dry-run `
+python scripts/promote_release.py --app cast --version 2.0.0+1 --to stable --dry-run `
     --notes-file docs/release/whats-new/whats-new-cast-2.0.0.md
-python scripts/promote_release.py --app cast --version 2.0.0+5 --to stable `
+python scripts/promote_release.py --app cast --version 2.0.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-cast-2.0.0.md
 python scripts/promote_release.py --app transcribe --version 1.0.0+2 --to stable --dry-run `
     --notes-file docs/release/whats-new/whats-new-transcribe-1.0.0.md
