@@ -5,15 +5,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from quill.ui.agent_presenting_output import presenting
-
 from quill.core.ai.agent_fork import ForkContext, fork_is_current
+from quill.core.ai.fork_comparison import ReviewedForkSource, capture_reviewed_source
 from quill.core.ai.fork_text_draft import (
     UNAVAILABLE,
     ForkConnection,
     fork_draft_text,
     ready_fork_connections,
 )
+from quill.ui.agent_presenting_output import presenting
 
 
 def begin_fork_draft(
@@ -26,7 +26,7 @@ def begin_fork_draft(
     service: Any,
     consent: Callable[[], bool],
     review: Callable[[str, tuple[ForkConnection, ...], ForkContext], ForkConnection | None],
-    open_draft: Callable[[ForkConnection, str], None],
+    open_draft: Callable[[ForkConnection, str, ReviewedForkSource | None], None],
 ) -> bool:
     """True means the review was handled; False retains the old read-only preview."""
     announce = window._hooks.announce
@@ -83,7 +83,7 @@ def begin_fork_draft(
     if not ready or not current():
         announce("The selected context or AI changed during review. No draft was opened.")
         return True
-    open_draft(choice, draft)
+    open_draft(choice, draft, capture_reviewed_source(model, identity, preview, draft))
     return True
 
 
@@ -128,11 +128,21 @@ def bind_fork_draft(window: Any, editor: Any, *, project: Any = None) -> None:
 
         return review_fork_draft(window, draft, choices, preview)
 
-    def opened(choice: ForkConnection, draft: str) -> None:
+    def opened(choice: ForkConnection, draft: str, reviewed: ReviewedForkSource | None) -> None:
         from quill.ui.agent_fork_draft_frame import ForkDraftFrame
+        from quill.ui.live_fork_comparison import LiveForkSource
 
+        source = LiveForkSource.capture(
+            window, editor, parent, project=project, origin=origin, reviewed=reviewed
+        )
         frame = ForkDraftFrame(
-            parent, service, choice, draft, consent=consent, announce=window._hooks.announce
+            parent,
+            service,
+            choice,
+            draft,
+            consent=consent,
+            announce=window._hooks.announce,
+            source=source,
         )
         editor._show_ai_window(frame)
 

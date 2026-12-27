@@ -5,11 +5,11 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from quill.core.ai.agent_presenting import Presenting
-from quill.core.ai.conversation_model import ConversationModel, RecordKind
 
 from quill.core.ai.agent_fork import prepare_fork
+from quill.core.ai.agent_presenting import Presenting
 from quill.core.ai.connection_choice import ConnectionFacts
+from quill.core.ai.conversation_model import ConversationModel, RecordKind
 from quill.core.ai.fork_text_draft import fork_draft_text, new_fork_conversation
 from quill.ui.agent_fork_draft_owner import begin_fork_draft, bind_fork_draft
 
@@ -81,7 +81,8 @@ def test_reviewed_context_only_opens_new_empty_draft_and_never_sends():
         assert not service.calls
         return choices[0]
 
-    def open_draft(choice, draft):
+    def open_draft(choice, draft, reviewed):
+        assert reviewed is not None and reviewed.record_id == record
         opened.append((new_fork_conversation(choice), draft))
 
     assert begin_fork_draft(
@@ -180,9 +181,9 @@ def test_actual_owner_binding_requires_exact_project_or_document_origin():
 )
 def test_native_fork_creation_has_no_send_until_explicit_send(wx_session_app):
     import wx
+    from quill.ui.agent_fork_draft_dialog import ForkDraftReviewDialog
 
     from quill.core.ai.fork_text_draft import ready_fork_connections
-    from quill.ui.agent_fork_draft_dialog import ForkDraftReviewDialog
     from quill.ui.agent_fork_draft_frame import ForkDraftFrame
 
     _window, preview, _record, _announcements = owner()
