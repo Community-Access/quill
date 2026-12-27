@@ -2,7 +2,9 @@
 
 All notable changes to Quill Radio are documented here. See `docs/release-notes-4.0.md` (Help > Release Notes, Shift+F1) for the fuller narrative version of the latest release.
 
-## [4.0.0] - not yet released
+## [4.0.0]
+
+Quill Radio 4.0.0 follows 3.0.4. There was never a public 3.1 or 3.2: the work first prepared under those numbers is part of 4.0.0, and is listed below with the rest, newest first.
 
 ### The audiobook list is downloaded when you ask (2026-12-26)
 
@@ -13,6 +15,14 @@ background, and you can keep listening. **Station > Refresh Audiobook List**
 (**Ctrl+Alt+F11**) downloads the newest list at any time. If a download fails,
 Quill Radio says why and keeps the list you have. A book is now a folder of
 all its recordings, in order.
+
+### Add an Audiobook Collection (2026-12-26)
+
+**Community > Add an Audiobook Collection...** (Ctrl+Alt+F9) adds a whole set of free LibriVox audiobooks in one step: Most Popular, Children's Classics, Mystery and Detective, Science Fiction, Adventure, or Poetry and Short Stories. Quill Radio says how many books it is about to add and how many you already have, and adds nothing until you say so. Each book becomes a podcast you follow, one episode per chapter, in Subscriptions > Audiobooks, shared with QUILL Cast. Nothing is fetched in Safe Mode.
+
+### A fresh station catalogue, kept fresh (2026-12-26)
+
+The catalogue of stations that comes with Quill Radio is built new for 4.0.0. **Station > Update Station Catalog** (Ctrl+Alt+Shift+G) refreshes it in the background and says one line when it is done. If one source fails part-way, its stations stay as they were while the others update, and when Quill Radio starts it refreshes only a catalogue that is out of date.
 
 ### Spotify player startup (2026-12-16)
 
@@ -245,15 +255,11 @@ radio player by serrebidev (github.com/serrebidev/blindradio, MIT). Thank you.
 - **The dial hiss plays on its own.** Stopping it no longer cuts off other
   sounds, and a sound played while it runs no longer stops it for good.
 
-## [3.2.0] - 2026-10-03
+### First prepared as 3.2.0 (2026-10-03)
 
-Testing rebuild: **3.2.0 (build 5)**. The packages have not been published yet.
+This work was prepared as 3.1.1, then as 3.2.0, and never published under either number. It is part of 4.0.0, grouped by subject; a date in brackets says when a change arrived.
 
-3.2.0 was prepared on 2026-10-03. Builds 2 to 5 are testing rebuilds of it, and
-everything they added belongs to 3.2.0, so it is grouped below by subject rather
-than by build. A date in brackets says when a change arrived.
-
-**Everything 3.1 was going to be, and the two things that stopped an update from arriving.** Check for Updates now reads the version this computer actually installed instead of the version the shared runtime happens to carry, so it stops offering an update you already have; and Install and restart survives the launcher closing, so a one-click update installs instead of quietly doing nothing. It was prepared as 3.1.1 and never published under that number, so it ships as 3.2.0 (see below). **Five new things, and fourteen fixes.** Quill Radio checks your subscribed podcasts on its own and tells you what arrived, in the way each podcast asks for; there is a list of everything you have been told; you can leave yourself a note on any station or podcast; and Ask QUILL Radio answers questions about what is playing, on the ChatGPT plan you already pay for; and a Website button beside Play and Stop opens the station's own site. Then: the sound card switches, or says why it cannot and puts the setting back; Windows Media gets a route to a device of its own; Preferences names only the engines this copy has; a minimized window comes back when its menu item or key asks for it; a stale "start with Windows" entry is repaired by the installer rather than waiting for a launch; Preferences opens in a blink instead of two seconds; and four smaller things that came in the same week. **Also in 3.2.0:** Apple's podcast categories fill up and the Podcast Index says why when it cannot; browsing long lists stays smooth; Preferences has Find a setting; Undo History lists the last ten things you can take back; and a few choices can be shared with your other Quill apps.
+**The two things that stopped an update from arriving.** Check for Updates now reads the version this computer actually installed instead of the version the shared runtime happens to carry, so it stops offering an update you already have; and Install and restart survives the launcher closing, so a one-click update installs instead of quietly doing nothing. **Five new things, and fourteen fixes.** Quill Radio checks your subscribed podcasts on its own and tells you what arrived, in the way each podcast asks for; there is a list of everything you have been told; you can leave yourself a note on any station or podcast; and Ask QUILL Radio answers questions about what is playing, on the ChatGPT plan you already pay for; and a Website button beside Play and Stop opens the station's own site. Then: the sound card switches, or says why it cannot and puts the setting back; Windows Media gets a route to a device of its own; Preferences names only the engines this copy has; a minimized window comes back when its menu item or key asks for it; a stale "start with Windows" entry is repaired by the installer rather than waiting for a launch; Preferences opens in a blink instead of two seconds; and four smaller things that came in the same week. **Also from that work:** Apple's podcast categories fill up and the Podcast Index says why when it cannot; browsing long lists stays smooth; Preferences has Find a setting; Undo History lists the last ten things you can take back; and a few choices can be shared with your other Quill apps.
 
 ### AI menu and the station catalogue (2026-11-03)
 
@@ -261,7 +267,7 @@ than by build. A date in brackets says when a change arrived.
 - **Your own key is not only OpenAI** (2026-11-03). Before you have saved a key, Choose Your AI's own-key row now names every service it can use: OpenAI, Google Gemini, Anthropic Claude, OpenRouter, Ollama Cloud, a service of your own, or Ollama on this computer, which is free and sends nothing. It used to say only OpenAI.
 - **The station catalogue builds again** (2026-11-03). A book the Gutenberg list returned twice stopped the catalogue that ships with Quill Radio from being built; a repeated book now keeps its first listing.
 
-### Since build 5 (2026-10-27 to 2026-10-31)
+### Late October (2026-10-27 to 2026-10-31)
 
 - **A second sound scheme: VS Code Signals** [2026-11-02]. Quill Radio plays
   the QUILL family's sound scheme, and there are now two: Ink, still the
@@ -330,9 +336,8 @@ than by build. A date in brackets says when a change arrived.
   and Open ChatGPT Usage goes to chatgpt.com/settings/usage (#1715).
 - **SomaFM source retired** (2026-10-31). Its published terms no longer approve new
   third-party clients. The shared Radio code removes the built-in source and
-  filters known catalogue entries and direct play/record paths. Review of
-  indirect paths, existing user data and previously published packages remains
-  open; this change has not been published as a new release.
+  filters known catalogue entries and direct play/record paths. A SomaFM
+  favorite you saved stays in your list, but it does not play.
 - **Shared-runtime licensing** (2026-10-31). Installed editions use the
   QuillVille Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0 through the
   shared GLOW dependency; Radio does not itself expose GLOW. Its exact source,
@@ -366,39 +371,21 @@ than by build. A date in brackets says when a change arrived.
   Pygments, which QUILL and QUILL Lite use to read code and web pages for
   spell check, so Quill Radio's third-party notices list it.
 
-### What each testing rebuild added
-
-- **Build 5** (2026-10-25 and 26): Slider Keys in Preferences; 181.FM and
-  laut.fm as Browse Stations branches, and 181.FM, Big R Radio and 1.FM under
-  Networks > Music; Help > What's New (Ctrl+Shift+F1).
-- **Build 4** (2026-10-16 to 19): Python 3.14; recordings that say how they
-  went, one file per song, adverts cut from the start; QUILL Lineups; Lyrics,
-  Identify This Song and a longer live rewind; Quill Radio's own sounds on the
-  radio's sound card; a background station and a mirror on a second device;
-  marking several rows; a system-wide key for a favorite; Station Details;
-  Dictate Here and QUILL Transcribe on the QuillVille menu; and the fixes listed
-  under each subject below.
-- **Builds 2 and 3**: Start Quill Radio with Windows in Preferences, editing a
-  station's website locally, background saves, the Windows certificate store,
-  a current-user-only installer, Recordings restoring its minimized window,
-  Internet Archive's best matches first, CBC podcasts playing again, imported
-  podcasts no longer arriving as new, and Ctrl+Alt+Shift+R kept for Quill Radio.
-
 ### Updating and installing
 
-- **Why 3.2.0, straight from 3.0.4.** This release was prepared as 3.1.1 (and before that 3.1.0) and never published under either number, so there was never a public 3.1 and the next published version is 3.2.0. It also settles the old muddle: Quill Radio's number sat at 3.1.0 in the shared source for four days while QUILL Lite 1.1 was released, so the runtime Lite installed carries a Quill Radio that calls itself 3.1.0; 3.2.0 is above anything a runtime can already claim, so every copy is offered it (`scripts/check_sibling_versions.py` fails a release build that would repeat this).
-- **This one update is by hand, once.** A copy of 3.0.4 or earlier still runs the old helper, and that helper is what this release replaces -- so Install and restart cannot install 3.2.0 *from* 3.0.4. Download `Quill-Radio-Setup-Shared-3.2.0.exe` and run it, or unpack the portable zip over your copy, this once. Every update after this one installs itself.
+- **Straight from 3.0.4 to 4.0.0.** There was never a public 3.1 or 3.2, so there is nothing in between to install. 4.0.0 is also above the 3.1.0 that the shared runtime installed with QUILL Lite 1.1 can report for Quill Radio, so every copy is offered it (`scripts/check_sibling_versions.py` fails a release build that would repeat this).
+- **This one update is by hand, once.** A copy of 3.0.4 or earlier still runs the old helper, and that helper is what this release replaces -- so Install and restart cannot install 4.0.0 *from* 3.0.4. Download `Quill-Radio-Setup-Shared-3.2.0.exe` and run it, or unpack the portable zip over your copy, this once. Every update after this one installs itself.
 - **Check for Updates knows which version you installed.** A listener reported that Check for Updates kept offering an update after that update was installed. Every QuillVille installer ships the shared QuillVille Runtime, and the runtime carries one frozen copy of every app's code and every app's version number -- so the version Quill Radio reported was whichever runtime was newest on the computer rather than the Quill Radio the installer put there, and the comparison against the published release was against the wrong number. It can be wrong in both directions: an update offered again and again when you already have it, or "you are up to date" when you are not. Now the installer writes the version it installed into the app's own folder (`quill-app-version.ini`, beside `QuillRadio.exe`), Quill Radio looks for it there rather than in the shared runtime's folder, and Check for Updates and Help > About read it; About names the runtime's code version beside it only when the two differ, which is exactly what support needs to see. A portable copy carries its own code, so there its own number is the truth (`quill/core/app_version.py`, `standalone/radio/installer/quill-radio.iss`).
 - **Install and restart installs.** Choosing Install and restart closed Quill Radio and then nothing happened at all -- no installer, no error, and no log to look in. The QuillVille launcher runs the app inside a Windows Job Object that kills everything left in it when the launcher exits, and the small update helper the app starts was inside that job: the helper waits for the app *and* the launcher to close before it runs the installer, and Windows killed it mid-wait. The helper is now started outside the job (`CREATE_BREAKAWAY_FROM_JOB`, and through Windows' own process service when a launcher already installed forbids breakaway), the new launcher permits breakaway, and the folder the helper logs to is created before it writes there. A refusal is reported instead of swallowed, so the app stays open and Open folder still works (`quill/core/self_update.py`, `quill/native/launcher/launcher.c`).
-- **Choose Stable, Beta or Dev (Help > Release Channel..., no key, and a Preferences button).** One shared window for every channel app: the choices only explain as you arrow, Beta and Dev ask first in plain words and need "I understand" checked, and a copy of your favorites, history and settings (a `.qrbackup`, no recordings) is saved before anything moves. Quill Radio shares the QuillVille engine with QUILL Lite and QUILL Cast, so for now they join Beta together. Coming back never installs an older version: Quill Radio waits for Stable to catch up and says so. Check for Updates honours the channel, picks the newest by version rather than by GitHub's list order, and reads 100 releases a page. Update History is one button away (`quill/core/updater/`, `quill/ui/updates/`).
+- **Choose Stable, Beta or Dev (Help > Release Channel..., no key, and a Preferences button).** One shared window for every channel app: the choices only explain as you arrow, Beta and Dev ask first in plain words and need "I understand" checked, and a copy of your favorites, history and settings (a `.qrbackup`, no recordings) is saved before anything moves. Quill Radio shares the QuillVille engine with QUILL Lite and QUILL Cast, so they join Beta together. Coming back never installs an older version: Quill Radio waits for Stable to catch up and says so. Check for Updates honours the channel, picks the newest by version rather than by GitHub's list order, and reads 100 releases a page. Update History is one button away (`quill/core/updater/`, `quill/ui/updates/`).
 - **Release channels, safe ways back (2026-10-03).** Coming back to Stable goes straight back when Stable can read everything you have saved; otherwise wait for Stable or put back the copy saved when you joined. Beta and Dev download updates in the background (never installing without asking; held on metered connections, in Quiet Hours and while recording), get their own copy of the shared engine (about 335 MB), and an update that does not start undoes itself and says so. Updates come from a signed list, with downloads checked against it and resumed.
 - **The Beta engine's 335 MB come back.** When the last app on Beta returns
   to Stable, its separate copy of the shared engine is removed, as the
   Release Channel window promised.
 - **Updating keeps your favorites where Quill Radio looks for them.** A
   portable copy now updates by putting the new version in the old folder's
-  place and moving your `data` folder across. Run for the first time before
-  release, the new way would have put your data one folder too deep, and the
+  place and moving your `data` folder across. Before this was fixed, the new way
+  would have put your data one folder too deep, and the
   old in-place copy would have deleted it, because every portable zip carries
   its own small `data` folder. Both are fixed.
 - **A failed update undoes itself properly.** If the new version is stuck, it
@@ -469,8 +456,8 @@ than by build. A date in brackets says when a change arrived.
   result says why it matched. The details box reads what is known about the
   highlighted station, one labelled line per fact, and where each fact came
   from. The facts come from a station pack that the project signs; Quill
-  Radio refuses any pack it cannot verify. No pack ships yet, so for now the
-  window says so; the first one arrives with a later update.
+  Radio refuses any pack it cannot verify. When no pack is installed, the
+  window says so.
 - **Find a station by what is known about it: the team it carries, and your own tags.** Listeners asked to store what they know about a station -- which team it carries -- and find it that way. **Edit Station Tags...** on every live station's row menu (Browse and Search rows, Search Stations results, the main window's favorites and the Favorites Manager) and, for the station on air, **Edit Tags for the Playing Station** in the Command Palette: one labelled box for your tags, comma separated, with the directory's tags shown read-only below it. A favorite keeps its tags in the favorites file, so they ride along in backups and Export My Setup; any other station's tags go in `radio-station-tags.json`, which both carry too. Your tags appear in Station Details and the details box beside the directory's. Quill Radio also ships a hand-checked list of English-language radio flagships for MLB, NFL, NBA, WNBA, NHL and MLS teams (`quill/data/sports_flagships.json`, a public source recorded for every team; teams that only stream or could not be confirmed are left out). Search Stations, Search All Sources and the Favorites filter now match station names, directory tags, your tags, and the flagship list's team names, aliases, leagues and sports, so `Tigers`, `Detroit baseball` and `MLB` all find WXYT, and a row found that way says why ("carries the Detroit Tigers", "has your tag Red Wings"). The list holds call signs, never stream addresses: a match is turned into a playable row from the local station catalog first, and from Radio Browser's ordinary name search only when the catalog has nothing, a few times per search at most (`quill/core/radio/station_tags.py`, `sports_flagships.py`, `station_lookup.py`, `quill/ui/radio/station_tags_dialog.py`, `station_lookup_lane.py`).
 - **Add Custom Station accepts a station's web page.** Pasting a home
   page or a "Listen Live" player link (such as
@@ -575,8 +562,8 @@ than by build. A date in brackets says when a change arrived.
   up. The words do not follow along, because a stream does not say where
   in the song it is. Lyrics are looked up only when you ask, never in the
   background, never in Safe Mode, and kept in memory only: nothing about
-  what you listened to is written to your computer. Ctrl+Alt+L, the key
-  first planned, is already Resume Last Station on Launch. User guide:
+  what you listened to is written to your computer. Ctrl+Alt+L is
+  Resume Last Station on Launch, so Lyrics is on Ctrl+Alt+B. User guide:
   "Lyrics, step by step" in Chapter 5.
 - **Identify This Song (Playback menu, Ctrl+K).** On a station that never says
   what it is playing, Quill Radio can listen to the last minute and ask
@@ -835,7 +822,7 @@ than by build. A date in brackets says when a change arrived.
   or a podcast. Before, it started on A radio station, so a podcast sent without
   touching that list was filed as a station. The Address help now says what the
   window really accepts: `https://` or `http://`.
-- **QUILL Transcribe on the QuillVille menu, the tray, and behind Dictate Here.** QUILL Transcribe is released on 1 November 2026, and Quill Radio offers it everywhere it offers the family. The **QuillVille** menu has **Open QUILL Transcribe**: Alt+Q, then T, or Ctrl+Alt+Shift+F10. QUILL, Quill Weather and Quill Converter keep F7, F8 and F9, so no key you know has moved. The tray menu lists it after QUILL and Quill Weather. If QUILL Transcribe is not on your computer, the QuillVille menu offers to download it once it is published, and nothing is downloaded until you say yes. User guide: "QuillVille menu (Alt+Q)" and "Dictating a search".
+- **QUILL Transcribe behind Dictate Here.** Quill Radio hands dictation to QUILL Transcribe, and if QUILL Transcribe is not on your computer, nothing is downloaded until you say yes. (For a while QUILL Transcribe was on the QuillVille menu too; that menu has since left Quill Radio, as "No more QuillVille menu" above says.) User guide: "Dictating a search".
 - **Edit > Dictate Here (Ctrl+F11).** In Search Stations or any other text box, press Ctrl+F11 and QUILL Transcribe dictates into it, starting in the tray if it is not running. Quill Radio has no speech engine of its own; your words and dictation commands are QUILL Transcribe's. It now shows in every copy of Quill Radio, not only developer builds: whenever QUILL Transcribe is part of your copy of the family, which is every public build from QUILL Transcribe's release on 1 November 2026 (dict.md D-16).
 - **The user guide explains Dictate Here in full** (2026-10-17). "Dictating a
   search" now says what happens in each case when you press Ctrl+F11 (QUILL

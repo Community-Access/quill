@@ -1,18 +1,12 @@
 # Quill Radio User Guide
 
-The published Stable version is 3.0.4. This guide includes a 4.0 preview.
-Help > About (Alt+F1) shows the exact build you have.
+This guide describes Quill Radio 4.0. Help > About (Alt+F1) shows the
+version and build you have. Coming from 3.0.4? **Help > Release Notes**
+(Shift+F1) tells you what 4.0 adds, one task at a time.
 
-**Installing Stable?** The [Radio 3.0.4 release page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4)
-has the installer, portable ZIP and checksums. The rest of this guide previews
-4.0 features. If you already use 3.0.4 on Stable, keep it until a newer Stable
-release is offered. You do not need to switch channels to use Radio.
-
-**Source change in 4.0.0:** The built-in SomaFM source has been retired in
-the shared Radio code in response to its published third-party-client terms.
-Known catalogue entries and direct playback and recording paths are filtered
-or blocked; indirect paths, existing user data and previously published
-packages remain under review.
+**SomaFM is no longer built in.** Its terms no longer allow new apps to play
+its streams, so its stations are gone from Browse Stations and Search. A
+SomaFM favorite you saved stays in your list, but it does not play.
 
 ## Welcome
 
@@ -147,11 +141,9 @@ for most people the answer is simply "use the installer".
 
 ### The two downloads
 
-For Stable, choose version 3.0.4 on the
-[Radio download page](https://quillforall.org/radio). Both downloads below
-use that version number in place of `<version>`. If you are testing a preview,
-follow the instructions for the exact build you received. A reference to
-4.0.0 in this guide does not mean that version is available for download.
+Both downloads are on the
+[Radio download page](https://quillforall.org/radio). Each file name carries
+the version number, shown below as `<version>`.
 
 1. **The installer**, `Quill-Radio-Setup-Shared-<version>.exe`. This is the
    right choice for most people. It puts Quill Radio in your Start menu and
@@ -244,7 +236,7 @@ Good to know:
 
 - The earlier profile stays where it is. After choosing **Yes**, check the
   favorites list before you retire the earlier copy.
-- In the 4.0 preview, if you hear "Could not finish copying favorites", keep
+- If you hear "Could not finish copying favorites", keep
   the earlier profile. Check free space and whether Radio can write to the
   portable `data` folder. A failed copy does not count as a completed import.
   Choosing **No** deliberately skips the import.
@@ -926,7 +918,7 @@ question offers Jev or this computer only. To change your answer later, open
 **What Can I Say Here?** (**Ctrl+Alt+Shift+F1**) and press **Change How
 Requests Are Understood...** (**Alt+H**). Escape keeps the answer you had.
 
-Two requests the matcher gets wrong for now, because it is sure of itself and
+Two requests the matcher gets wrong, because it is sure of itself and
 never asks Jev: "turn the radio off in half an hour" stops the radio rather
 than setting the Sleep Timer, and "save this station to my list" opens Browse.
 Ask for the Sleep Timer and Favourite This Station by name, or use their keys.
@@ -2774,9 +2766,10 @@ described later in this chapter.
   eight languages. A book is a folder of its recordings, in order, looked up
   the first time you open it. The list of audiobooks is downloaded to your
   computer when you ask, not built in, so it is always current. The first
-  time you open Quill Radio, it asks once whether to download it; it takes up
-  to a minute in the background, and you can keep listening. If you choose
-  Not now, you are not asked again. Until the list is downloaded, the branch
+  time you open Quill Radio, it asks once whether to download it: choose
+  **Download** (Enter) or **Not now** (Escape). The download takes up to a
+  minute in the background, and you can keep listening. If you choose Not
+  now, you are not asked again. Until the list is downloaded, the branch
   has one row, **Download the Audiobook List**; press Enter on it. To get the
   newest list at any time, use **Station > Refresh Audiobook List**
   (Ctrl+Alt+F11). If a download fails, Quill Radio says why and keeps the list
@@ -3369,7 +3362,7 @@ in. Everything else stays live
 and needs the internet, each for a reason: **Apple Podcasts** (Apple's terms
 do not allow storing its charts), **TuneIn** (its folders may not be stored),
 **iHeart** (Radio looks up listings online), the **Internet
-Archive** (far too large), **LibriVox** (live for now), and the **music
+Archive** (far too large), **LibriVox** (far too many chapters to store), and the **music
 charts** (out of date the moment they are stored).
 
 In Browse Stations, the details box tells you for each branch: "Answers from
@@ -3768,9 +3761,9 @@ after it, such as 7200 LSB. Broadcast AM uses a 9 kHz grid in most of the world
 and 10 kHz in the Americas; the AM Step command switches between them, and
 Radio starts with 9 kHz each time it opens. Saved presets remember their mode.
 
-Radio has been written against the public KiwiSDR protocol and a built-in
-test receiver. It has not yet been checked against a live KiwiSDR on every
-build, so an unusual receiver may behave differently; tell us which one.
+Radio uses the public KiwiSDR protocol. If a receiver behaves differently
+from the others, tell support which one, with **Help > Get Help from
+Support...** (Ctrl+Alt+F2).
 
 **Listen inside Radio (OpenWebRX).** An OpenWebRX receiver is played the way a
 Kiwi is: highlight it, press **Listen**, answer the same **Connect to Receiver**
@@ -3884,8 +3877,7 @@ where, and keeps the result in **Activity** (Shift+F9), where you can open
 the folder. If the file cannot be written, for example because the card was
 removed, Radio says so and nothing is claimed as saved.
 
-This export has not yet been verified on a Stream 2, Stream 3 or Trek. To
-bring the file back into Radio, use **Import Stations from Playlist**
+To bring the file back into Radio, use **Import Stations from Playlist**
 (Ctrl+I) and choose a Favorites folder.
 
 ### What you learned, and where to go next
@@ -4107,7 +4099,7 @@ brings those stations back. M3U has no folders, so your folders
 are not carried across. To export one folder, use **Export This Folder...** in
 Manage Favorite Stations.
 
-**In the 4.0 preview**, the count is the number actually saved. A message
+The count is the number actually saved. A message
 such as "Skipped 2 streams without a usable address" means those entries
 are missing from the playlist. Check the stream addresses in your favorites,
 correct any missing or broken address and export again. You can also hear
@@ -4181,7 +4173,7 @@ keep your backups in the same folder as your recordings.
    restoring onto a computer that still has your OneDrive folder does not copy
    everything twice.
 
-**If the preview cannot open the backup**, it tells you before it asks to
+**If Quill Radio cannot open the backup**, it tells you before it asks to
 replace your data. Make sure the file has finished downloading or copying.
 If Radio says the manifest is corrupt, the list of contents inside the
 backup is damaged. Keep your current settings and the original file. Use
@@ -5245,7 +5237,7 @@ the lines go away.
 4. In Browse Stations, arrow to a channel the guide covers. The details box,
    after the tree, now has a "Now: ... Next: ..." line.
 
-If the line is missing in the preview, check that the guide covers the
+If the line is missing, check that the guide covers the
 channel and today's date. Radio skips programmes with unusable times.
 You can still browse and search for channels if the guide cannot be read.
 Replace the damaged file with a complete copy under the same name, then
@@ -5272,8 +5264,10 @@ be heard on the internet.
 ### Spotify (experimental)
 
 Quill Radio can search Spotify, browse your library and playlists, and play
-through Spotify's own player. This is **experimental**: it works, but it is
-newer and less tested than the rest of Quill Radio, and it may change. It is
+through Spotify's own player. It needs Spotify Premium to play, your own
+Spotify Client ID to sign in, and the Microsoft Edge WebView2 runtime, and it
+may change when Spotify changes its service. Spotify audio is copy-protected,
+so it can never be recorded. Spotify is
 **on to begin with**, so **Connect to Spotify...** (Ctrl+Alt+P) and **Browse
 Spotify...** (Ctrl+Alt+O) are on the **Station** menu from the first time you
 open Quill Radio. Being visible does not mean anything is sent: nothing reaches
@@ -7300,10 +7294,11 @@ books LibriVox listeners download most.
    Children's Classics. 2 were already in your list."
 
 The books are podcasts you follow, so they appear under **Subscriptions** in
-Browse Stations, in the Audiobooks folder, and in QUILL Cast too. They play
-without downloading. Books you already have are skipped, so it is safe to add
-a collection again later. If Quill Radio cannot reach the collections, it uses
-the copy it saved the last time it could, and says so.
+Browse Stations, each collection in its own folder inside **Audiobooks**, and
+in QUILL Cast too. They play without downloading anything first. Books you
+already have are skipped, so it is safe to add a collection again later. If
+Quill Radio cannot reach the collections, it uses the copy it saved the last
+time it could, and says so. Nothing is fetched in Safe Mode.
 
 #### One book from LibriVox or Loyal Books
 
@@ -8135,10 +8130,6 @@ names a station you marked for move, and reads your note.
 
 ### Check for Updates, step by step
 
-These steps describe the 4.0 preview. If you run Stable 3.0.4, check the
-published Stable version first and read the manual update section below if
-the old updater closes without restarting.
-
 Help > About shows your version with a build number, such as 4.0.0 (build 2). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
@@ -8268,7 +8259,7 @@ you about a new version and downloads it only when you ask.
   version) **now**. Quill Radio downloads Stable and offers to install it, and your
   favorites and settings come with you.
 - If Stable can't read something yet, Quill Radio says so and gives you two safe
-  choices. **Wait for Stable** keeps the version you have, stops test versions,
+  choices. **Wait for Stable** keeps the version you have, stops Beta and Dev versions,
   and moves you to Stable by itself when Stable catches up. **Use the copy
   from** (the day you joined) puts back the copy of your favorites and settings saved
   when you joined, then installs Stable. Anything you added since then won't be
@@ -8329,12 +8320,11 @@ Quill Radio says nothing about any of this.
 
 - **User Guide** (Ctrl+F1) opens this guide in your web browser. Use your
   browser's heading keys to move between chapters, and Ctrl+F to find a word.
-- **Release Notes** (Shift+F1) opens the 4.0 preview notes. Check
-  **Help > About** (Alt+F1) before following the instructions. A feature
-  described in the preview may be missing from an earlier copy.
-- **What's New** (Ctrl+Shift+F1) opens the changelog. Entries under
-  **Unreleased** describe preview work. To see what shipped, find the
-  heading for your installed version.
+- **Release Notes** (Shift+F1) opens the Quill Radio 4.0 release notes: what
+  is new, one task at a time.
+- **What's New** (Ctrl+Shift+F1) opens the changelog, every change in every
+  version, newest first. **Help > About** (Alt+F1) tells you which version you
+  have.
 - If a document is missing from an installed copy, check whether you chose
   **Documentation** in the installer. For a portable copy, check that you
   extracted the entire ZIP, including the `docs` folder.
@@ -8434,13 +8424,12 @@ address you sent from. To close the window without writing anything, press
 
 **Report Bad Station** (Shift+F10 on a station in Browse Stations or Search
 Stations) opens this same window. Check **Subject** (Alt+U) and **What
-happened** (Alt+H) before choosing **Send**. Older versions, including
-3.0.4, may fill in an address that gives access to a private feed. Remove
-any private links or personal details. A station's public name and what you
+happened** (Alt+H) before choosing **Send**, and remove any private links or
+personal details. A station's public name and what you
 heard when you tried to play it can help support investigate.
 
-In the **4.0 preview**, Radio leaves stream, homepage and podcast feed
-addresses out of the generated report. On the **Stream URL** line,
+Radio leaves stream, homepage and podcast feed addresses out of the
+generated report. On the **Stream URL** line,
 **(withheld for privacy)** means Radio had an address. **(none resolved)**
 means it could not find one. Neither tells you whether playback succeeded.
 Radio also filters the station details and app title. If the name appears
@@ -8580,7 +8569,7 @@ site.
   a station is simply dead, press **Shift+F10** on it in Browse Stations or
   Search Stations and choose **Report Bad Station...**. Review **Subject**
   and **What happened** and remove private links before choosing **Send**.
-  If the preview says **(withheld for privacy)**, leave the address out.
+  If the message says **(withheld for privacy)**, leave the address out.
   Describe what happened when you tried to play the station.
 - **A station plays for twenty or thirty seconds, then stops.** This was a
   real problem, fixed in 3.0. Some stations, iHeart's especially, arrive in
@@ -9171,8 +9160,8 @@ item you chose to start from always plays.
 A saved place from Browse Stations, such as a genre or a country, and a YouTube
 channel are somewhere to browse rather than something to play. Enter on one
 opens Browse Stations, and if you saved it in Favorites, it is under Favorites
-there. Browse Stations opens at the top of its tree; it cannot yet open on that
-exact place. A play-through skips them.
+there. Browse Stations opens at the top of its tree, not on that exact place.
+A play-through skips them.
 
 ### Start Here: open Quill Radio in a Lineup
 

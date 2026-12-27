@@ -1,9 +1,7 @@
 # Quill Radio 4.0 release notes
 
-*Quill Radio 4.0.0 is being prepared. Until it is published, 3.0.4 is the
-current version, and you can find it on the
-[Quill Radio 3.0.4 release page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4).
-To see which version you have, press **Alt+F1** for **Help > About**.*
+*These notes cover Quill Radio 4.0.0, which follows 3.0.4. To see which
+version you have, press **Alt+F1** for **Help > About**.*
 
 It is late on a Saturday, and a station from Lisbon is playing something
 lovely. The singer's voice is warm, the guitar is busy, and the station sends
@@ -34,6 +32,9 @@ further down.
 - **More radio.** Twenty broadcasters' own networks, an open directory of
   public radio, a map-style **By Place** branch, and a station made for this
   community. See "Finding stations".
+- **Free audiobooks, always current.** The Project Gutenberg audiobook list is
+  downloaded when you ask, with **Station > Refresh Audiobook List**
+  (**Ctrl+Alt+F11**). See "Finding stations".
 - **Live radio you can rewind further.** An hour of time-shift, or up to five,
   with every song marked so you can jump between them and save one. See
   "Listening".
@@ -61,8 +62,8 @@ further down.
 
 ## Before you update
 
-There was never a public 3.1 or 3.2. The work planned for them grew into 4.0,
-so there is nothing in between to install.
+There was never a public 3.1 or 3.2. That work became part of 4.0, so there
+is nothing in between to install.
 
 On 3.0.4, choosing Install and restart can close Quill Radio without
 installing the update. Please update by hand this one time. After that,
@@ -145,8 +146,8 @@ Ask answers on whichever AI you pick in **Choose Your AI...**
 (**Ctrl+Shift+F8**, on the **Community > AI** menu). There are five choices:
 QUILL's free AI, which Community Access runs for the whole family at no cost
 to you; your own ChatGPT plan; your GitHub Copilot; Codex, for tasks; and your
-own OpenAI or Google Gemini key. In a copy that cannot offer GitHub Copilot
-or Codex yet, that row says Not available yet, and you can choose another.
+own OpenAI or Google Gemini key. If your copy cannot offer GitHub Copilot or
+Codex, that row says Not available yet, and you can choose another.
 With QUILL's free AI, your question and what
 goes with it travel through Community Access's service on the way to the AI
 that answers. Quill Radio keeps its own choice, so choosing here changes
@@ -498,7 +499,7 @@ with "carries the Detroit Tigers" right in the row. Quill Radio now comes with
 a checked list of the stations that carry MLB, NFL, NBA, WNBA, NHL and MLS
 teams, so a team name, a city and a sport (`Detroit baseball`), or a league
 (`MLB`) all find the right station. A team that only streams its games, or
-whose station could not be confirmed, is not on the list yet.
+whose station could not be confirmed, is not on the list.
 
 ### Find Streams goes further
 
@@ -525,6 +526,48 @@ Quill Radio waits until you stop on a show before loading it, so the list
 stays quick to move through. And a source you never use can be hidden by
 pressing Delete on its top-level branch, the same as **Hide This Source** on
 its menu; **Reset Sources to Default** brings it back.
+
+### Free audiobooks from Project Gutenberg, always current
+
+The list of Project Gutenberg audiobooks is no longer built into Quill Radio,
+where it was only as new as the release. It is downloaded when you ask, so it
+is always current. The first time you open Quill Radio, it asks once whether
+to download it: choose **Download**, and it arrives in the background within a
+minute while you keep listening, or choose **Not now**, and you are not asked
+again. **Station > Refresh Audiobook List** (**Ctrl+Alt+F11**) downloads the
+newest list at any time. Until you have it, the Project Gutenberg branch of
+Browse Stations has one row, **Download the Audiobook List**.
+
+You hear how many books arrived. If a download fails or looks incomplete,
+Quill Radio says why and keeps the list you already have. Each book is now a
+folder of all its recordings, in order, instead of only the first one.
+Nothing is downloaded in Safe Mode.
+
+### A shelf of LibriVox audiobooks in one step
+
+**Community > Add an Audiobook Collection...** (**Ctrl+Alt+F9**) adds a whole
+set of free LibriVox audiobooks at once: Most Popular, Children's Classics,
+Mystery and Detective, Science Fiction, Adventure, or Poetry and Short
+Stories. LibriVox volunteers read books in the public domain, and each
+collection holds the ones its listeners download most.
+
+Choose a collection and press **Enter**. Quill Radio tells you how many books
+it is about to add and how many you already have, and adds nothing until you
+press **Enter** again. Then it says what it did, such as "Added 48 audiobooks
+from Children's Classics. 2 were already in your list." Each book becomes a
+podcast you follow, one episode for each chapter, in its collection's folder
+inside **Audiobooks** under **Subscriptions**, and QUILL Cast has it too.
+
+### A station catalogue that keeps itself fresh
+
+The stations you browse and search are kept on your computer, so they answer
+at once, even offline. Quill Radio refreshes them by itself when they are out
+of date, and **Station > Update Station Catalog** (**Ctrl+Alt+Shift+G**)
+refreshes them whenever you like. It runs in the background and tells you in
+one sentence how it went. If one source fails part of the way through, its
+stations stay as they were while the others are brought up to date. **View >
+Station Catalog Status...** (**Ctrl+Alt+Shift+S**) shows each source and how
+fresh it is.
 
 ## Your stations
 
@@ -924,8 +967,8 @@ These are the fixes you may never notice, which is the point.
 - **Quill Radio closes cleanly after a sound device changes.**
 - **Spotify is on the Station menu from the start.** **Connect to Spotify...**
   (**Ctrl+Alt+P**) and **Browse Spotify...** (**Ctrl+Alt+O**) are there in a new
-  install. Spotify is still experimental, and nothing is sent until you
-  connect an account.
+  install. Spotify needs a Spotify Premium account and your own Spotify
+  Client ID, and nothing is sent until you connect an account.
 
 ## Made for screen reader users
 
@@ -953,8 +996,8 @@ Start menu.
 
 **Help > Release Channel...** explains Stable, Beta and Dev. Use the arrow
 keys to read about each, and press Escape to leave the channel unchanged. If
-you rely on Quill Radio every day, stay on Stable. Before you try a test
-build, make your own backup, including recordings, and check that the version
+you rely on Quill Radio every day, stay on Stable. Before you move to Beta or
+Dev, make your own backup, including recordings, and check that the version
 you plan to go back to can read your data.
 
 If an update ever fails, press **Alt+F1** to see which version actually

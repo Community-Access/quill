@@ -1,18 +1,36 @@
 # Quill Radio -- Product Requirements
 
-Version 3.2.0. Status, 2026-11-09: going out as a public beta, not yet a
-full release; the last published version is 3.0.4. Everything in the
-changelog's 3.2.0 section is built and documented.
+Version 4.0.0 (2026-12). It follows 3.0.4, the last published version.
+There was never a public 3.1 or 3.2: the work prepared under those numbers
+(sections 21 and 22 below say why the number moved) is part of 4.0.0, and the
+changelog's 4.0.0 section lists it by subject. Sections marked "(4.0.0, ...)"
+describe what 4.0 does; anything marked **Not in 4.0** is a future item, kept
+here so the reasoning is not lost.
 
-**Current-source correction:** The shared Radio implementation retires the
-built-in SomaFM source in response to its published third-party-client terms.
-Known catalogue entries and direct playback and recording paths are filtered
-or blocked; indirect paths, existing user data and previously published
-packages remain under review. Older SomaFM references below describe historical
-design or releases, not a current supported source. This work has not been
-published as a new release. The shared Windows Media dependency moves to PyWinRT
-4.0.3 and Windows SDK 10.0.28000.2705 projections, with WinRT device objects
-and player event handlers released at shutdown.
+**What 4.0 adds, in one list** (each has its own section, or a line in the
+changelog): Ask (Community > Ask..., Ctrl+Shift+8) and Choose Your AI
+(Ctrl+Shift+F8); Find and Record (Ctrl+F3); Describe the Video (Ctrl+F5) and
+Start Watching for Changes (Ctrl+F9); Local Media (Station > Local Media...,
+Ctrl+O) and QUILL Lineups (Ctrl+U); Search YouTube (Ctrl+Shift+6); the
+time-shift buffer on disk, tiered Rewind and song marks; Lyrics, Identify This
+Song and What the Station Played; By Place in Browse Stations; Radio Receivers
+(Ctrl+Alt+Shift+F7); Notifications (Ctrl+Alt+Shift+F3) and Activity
+(Shift+F9); Say or Type a Command (Alt+F11); the Project Gutenberg audiobook
+list downloaded on request (section 33); Add an Audiobook Collection
+(Community menu, Ctrl+Alt+F9), sets of LibriVox books added as podcasts in
+one step, shared with QUILL Cast; and the station catalog refresh
+(Station > Update Station Catalog, Ctrl+Alt+Shift+G; section 11). Removed in
+4.0: the QuillVille menu (section 8, "No family-launcher menu") and the
+built-in SomaFM source (below).
+
+**SomaFM is retired:** The shared Radio implementation retires the built-in
+SomaFM source in response to its published third-party-client terms. Known
+catalogue entries and direct playback and recording paths are filtered or
+blocked. A SomaFM favorite a listener saved stays in the list but does not
+play. Older SomaFM references below describe historical design or releases, not
+a current supported source. The shared Windows Media dependency moves to
+PyWinRT 4.0.3 and Windows SDK 10.0.28000.2705 projections, with WinRT device
+objects and player event handlers released at shutdown.
 
 **Distribution licensing:** Installed Radio editions use the QuillVille
 Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW, although
@@ -192,11 +210,11 @@ Reopening any of this needs a new reason, not a new email.
 
 ## 8. Since 1.0
 
-- **QUILL Lineups, and saved places that survive a restart (unreleased; `core/lineups/`, `ui/lineups/`, `ui/radio/lineups_host.py`, `lineups_playback.py`, `lineups_commands.py`).** Named lists of anything Radio and Cast play -- stations, saved places, podcasts and episodes, YouTube videos, playlists and channels, Local Media and recordings -- filled by rules whose Keep choice says when each item goes, and by hand, where the listener's hands outrank the rules. One shared `lineups.json` that both apps edit at once without losing each other's changes; a peer window with its own menu bar (Playback > Lineups..., Ctrl+U); Add to Lineup on every row that plays; play-through of mixed kinds; Start Here per app. Requirements in section 23. Saved browse places in Favorites no longer vanish on restart (23.12).
+- **QUILL Lineups, and saved places that survive a restart (4.0.0; `core/lineups/`, `ui/lineups/`, `ui/radio/lineups_host.py`, `lineups_playback.py`, `lineups_commands.py`).** Named lists of anything Radio and Cast play -- stations, saved places, podcasts and episodes, YouTube videos, playlists and channels, Local Media and recordings -- filled by rules whose Keep choice says when each item goes, and by hand, where the listener's hands outrank the rules. One shared `lineups.json` that both apps edit at once without losing each other's changes; a peer window with its own menu bar (Playback > Lineups..., Ctrl+U); Add to Lineup on every row that plays; play-through of mixed kinds; Start Here per app. Requirements in section 23. Saved browse places in Favorites no longer vanish on restart (23.12).
 
-- **Local station website corrections and the Windows startup preference (unreleased).** A station's Website button opens the playing station's website, or the selected favorite's when nothing is playing. If no address is available, the button asks whether to add one; the question is suppressed in Quill Radio and QUILL only when **Add Website** is confirmed with **Don't ask me again** checked. **Edit Website...** is available from station-row menus in Browse Stations and Manage Favorite Stations. A saved correction is kept in Radio's local history, keyed to station identity, and takes precedence over the directory's homepage without changing the provider record. Only HTTP(S) URL syntax is validated; no validation request is sent. Leaving an edit blank clears the correction. The Preferences checkbox and Station-menu check item both control the same per-user Windows Run entry; the Preferences checkbox is disabled for portable copies and reports a failed change if Windows refuses an installed copy's request.
+- **Local station website corrections and the Windows startup preference (4.0.0).** A station's Website button opens the playing station's website, or the selected favorite's when nothing is playing. If no address is available, the button asks whether to add one; the question is suppressed in Quill Radio and QUILL only when **Add Website** is confirmed with **Don't ask me again** checked. **Edit Website...** is available from station-row menus in Browse Stations and Manage Favorite Stations. A saved correction is kept in Radio's local history, keyed to station identity, and takes precedence over the directory's homepage without changing the provider record. Only HTTP(S) URL syntax is validated; no validation request is sent. Leaving an edit blank clears the correction. The Preferences checkbox and Station-menu check item both control the same per-user Windows Run entry; the Preferences checkbox is disabled for portable copies and reports a failed change if Windows refuses an installed copy's request.
 
-- **Local Media: the listener's own files, in playlists (3.2.0; `core/radio/local_media.py`, `local_media_files.py`, `local_media_edit.py`, `browse_local_media.py`; `ui/radio/local_media_ui.py`, `local_media_playback.py`, `local_media_window.py`, `local_media_window_menu.py`, `local_media_window_commands.py`, `local_media_edit_ui.py`, `local_media_manage.py`, `local_media_browse.py`, `local_media_commands.py`).** Requirements as shipped:
+- **Local Media: the listener's own files, in playlists (4.0.0; `core/radio/local_media.py`, `local_media_files.py`, `local_media_edit.py`, `browse_local_media.py`; `ui/radio/local_media_ui.py`, `local_media_playback.py`, `local_media_window.py`, `local_media_window_menu.py`, `local_media_window_commands.py`, `local_media_edit_ui.py`, `local_media_manage.py`, `local_media_browse.py`, `local_media_commands.py`).** Requirements as shipped:
   - *A store of paths, never contents.* Named, ordered playlists of local audio and video files (the book player's audio list plus AIFF, MKA, AC3 and others; MP4, MKV, WebM, MOV and other video), each item with stable integer id, path, and title/artist/album/length read once off the UI thread through Cast's `local_tags` (mutagen). `radio-local-media.json`, `schema_version` 1, loaded through `versioned_store.load_with_migration` (the pre-release `files` shape migrates with a backup; a newer file is read and never downgraded), classified `versioned` in `persistence_audit`. A missing file keeps its place and is said to be missing; Locate re-points it and the rest of its old folder; Remove Missing Items is undoable.
   - *Ways in.* Station > Local Media... (`radio.local_media`, Ctrl+O, also on every peer window's Station menu and in the Go To pool), the Browse branch `localmedia` (second, under Favorites; `localplaylist:<id>` folders and `localitem:<id>\t<item>` leaves; local, so it works in Safe Mode; introduced by browse-visibility epoch 4), action rows (Add Media Files, Add a Folder, New Playlist, Import a Playlist while empty, Open the Local Media Window) and the Command Palette (open, add files, add folder, next, previous). Add a Folder is recursive in natural order and the playlist follows the folder: new files join when it is opened.
   - *The window.* A peer `wx.Frame` with its own menu bar (Local Media, Edit, Arrange, Play, plus the app's Station and Window menus) in Quill Radio; a modal dialog with a Close button inside QUILL. Playlists `ListBox` and an items `ListCtrl` whose columns come from the shared column machinery (`radio.local_media`: Title pinned, Artist, Album, Length, File name; Folder and Added off by default). Empty library: the lists step aside, a sentence explains, focus is on Add Media Files, and the sentence is said once. One table (`local_media_window_menu.MENUS`) builds the menu bar, labels the context menus and answers the keys in the char hook, so the modal shape has the same keys; none of them shadows the transport, media, Station or window keys (tested).
@@ -245,7 +263,7 @@ Reopening any of this needs a new reason, not a new email.
 - **A dropped live stream reconnects, in two layers (3.0.0; upstream `ui/radio/mpv_radio_engine.py`, `ui/radio/live_reconnect.py`, `ui/radio/player_controller.py`, `core/radio/iheart.py`).** Reported against KFI Los Angeles: "plays for about 20 seconds and then stopping", plus a second station replaying its last five seconds. Root cause, confirmed by live capture: iHeart's `secure_hls_stream` answers 302 to a **per-listener** host carrying `rj-ttl=5` and a session cookie, and the media playlist behind it holds three segments at `EXT-X-TARGETDURATION:10` -- a thirty-second window refilled every ten seconds. A single failed playlist refresh or segment fetch therefore drains the buffer and ends the stream twenty to thirty seconds later, which is the reported symptom exactly; the replayed five seconds is the same fault caught a step earlier, where a silently re-established connection re-serves what it already sent. The code gap was total: `MpvRadioEngine` set **no ffmpeg reconnect options**, so one transient read error was terminal, and `_on_finished` treated EOF on a live station as the end of the stream. The one retry path that existed, `_attempt_engine_fallback`, is gated on `CONNECTING` and never fires mid-stream. Three parts. (1) `stream-lavf-o` now carries `reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,reconnect_delay_max=30` -- `reconnect_streamed` is the load-bearing one, since without it ffmpeg refuses to reconnect a non-seekable stream, which describes every live station -- and `_NETWORK_TIMEOUT_SECONDS` rose 15 -> 30, which was tight against a playlist that only advances every ten seconds. (2) `ui/radio/live_reconnect.py` (extracted, not grown inside the controller, which was at its GATE-11 ceiling) retries a dropped **live** station `MAX_ATTEMPTS = 3` times at 2 s / 5 s / 15 s, announcing each attempt with its number and the outcome either way; a **bounded** source is excluded via `is_seekable`, because a recording reaching its end has ended and reconnecting would replay it; a retry whose `_play_token` has moved on is dropped, so Stop or another station cancels it; and "Reconnected" is said only from `_on_loaded`, never from the scheduling side, so no success is claimed that was not observed. The one wx call it needs is `PlayerController._schedule_later`, injected, which keeps the module wx-free and lets tests drive the retry synchronously. (3) `_STREAM_KEYS` now prefers `secure_shoutcast_stream` over `secure_hls_stream`: one long HTTP body, no segment window, no per-refresh token, no per-listener session to lose. Parts 1 and 2 harden every station; part 3 removes the failure mode for iHeart specifically. **Also verified and recorded:** a separate report of "KNBR does not play in Quill" was **not a bug** -- the URL supplied was the station's homepage, whose player is built in JavaScript, and `link_finder.py` deliberately never runs JavaScript, so finding nothing there is correct behaviour. The playable feed resolves through Triton's provisioning API (`station=KNBRAM`).
 - **TuneIn stream choice prefers progressive over HLS, host-scoped (3.0.0; upstream `core/radio/tunein.py`).** The same failure mode as `iheart._STREAM_KEYS`, reached through a different directory. Reported against **96.5 The Fan, Kansas City** -- the Chiefs flagship, TuneIn guide id `s28141`, absent from Radio Browser entirely and not addressable through the Triton provisioning endpoint under any call-letter mount tried, which is why the first pass could not identify it. `Tune.ashx` returns two addresses for it: an HLS manifest on `live.amperwave.net` and a progressive MP3 on `ais-sa40.cdnstream1.com`, and rank-first took the manifest. **The restriction is the design.** Those two hosts are different companies, and the MP3's own query string carries `aw_0_1st.stationId=s324671`, `class=music` and a music `genre_id` where the station is sports -- so it is very possibly not the same programme at all, and a blind progressive preference could hand a listener a different broadcaster. That is a materially worse failure than a dropout, which the engine's reconnect options and `ui/radio/live_reconnect` already cover. So `best_stream` demotes HLS **only when a progressive URL on the same host is available**, which is exactly the shape of the iHeart case (`.../zc177` beside `.../zc177/hls.m3u8`) and a strong signal of one stream in two deliveries. `_is_hls` matches the path only, because TuneIn's URLs carry heavy tracking query strings and matching those would demote ordinary MP3s. Probed 2026-08-14: both forms captured clean here (60.0 s, 59/59 unique one-second windows on the HLS form; 25.0 s clean on the MP3), confirming the fault is timing- and route-dependent rather than reproducible on demand.
 - **A capture that recorded nothing is a failure, not a recording (3.0.0; upstream `core/radio/recording_outcome.py`, `core/radio/recording.py`, `ui/main_frame_radio.py`).** Reported alongside the dropout above (John, 2026-08-14, against 96.5 The Fan Kansas City): Record gave no confirmation of a start or a stop and left an empty recordings folder. Two defects met. ffmpeg writes the output container the instant it opens the file, **so file existence was never evidence that any audio arrived** -- and `_monitor` fired `on_state_changed(False, landed, ...)` for a job that produced zero bytes, which the frame announces as "Recording saved: <name>". `recording_outcome.py` now owns the whole "how did this capture end" verdict: `captured_nothing` (missing, or under `MIN_USEFUL_CAPTURE_BYTES` = 8 KiB -- deliberately generous, since deleting audio somebody wanted is far worse than keeping a very short file), `empty_capture_reason` (read from ffmpeg's own last stderr lines, most recent match first, falling back to an honest admission rather than a guess), `discard_empty_capture`, and the `FATAL_STDERR_RE` / `RECOVERY_STDERR_RE` classifiers that moved with them because they answer the same question. `RadioRecorder` gained `on_capture_failed(station, reason)` -- **separate from `on_state_changed` on purpose**, because the two say opposite things: one reports a file that exists, the other reports that there is none -- and the frame speaks it on `RADIO_STREAM_ERROR`, never the saved cue. A listener-stopped capture is exempt: stopping two seconds in is a choice, not a fault. GATE-11 was held by extraction throughout: `recording_outcome.py` is new, `probe_capture_extension` moved to `recording_commands.py` (beside the probe command it runs and the parser it feeds), and `ui/radio/recording_markers.py` took the resume-marker helpers out of `main_frame_radio.py`.
-- **Every recording says how it ended, and every recording is findable (3.2.0; upstream `core/radio/recording_report.py`, `core/radio/recording.py`, `core/radio/recordings_index.py`, `ui/outcome_report.py`, `ui/main_frame_radio.py`).** Reported by Rick Lewis on QUILLVille (2026-10-18): a weekly 190-minute scheduled recording, stopped with Stop All near its end, left nothing he could find. Stopping early was never the fault -- every format is streamable and a user-stopped file is always kept -- but the app had said too little. Requirements now met: (1) one end-of-recording message per recording, never per part, giving station, start time, length and folder; (2) an early end (the station went away and did not come back) leads with how much was kept ("Saved 44 of 190 minutes") and ends with the reason, on the error cue, kept in Activity as *partial* with Open Folder; (3) Radio Recordings lists Raw stream files (`.aac`, `.opus`, `.mka`...) and any file left in the temporary recording folder; (4) Stop All reaches a recording waiting out a reconnect delay; (5) a reconnect that captures nothing keeps the earlier parts instead of reporting "saved nothing"; (6) a scheduled start that fails is kept in Activity. Wording was reviewed for speech and braille: the key fact first, the cause last as its own sentence, and the date-stamped file name left to Activity. Non-goals for this release, tracked as follow-ups: a pre-flight check before a scheduled recording (stream, disk space, sleep), and Record refusing to start a duplicate of a station that is waiting to reconnect.
+- **Every recording says how it ended, and every recording is findable (4.0.0; upstream `core/radio/recording_report.py`, `core/radio/recording.py`, `core/radio/recordings_index.py`, `ui/outcome_report.py`, `ui/main_frame_radio.py`).** Reported by Rick Lewis on QUILLVille (2026-10-18): a weekly 190-minute scheduled recording, stopped with Stop All near its end, left nothing he could find. Stopping early was never the fault -- every format is streamable and a user-stopped file is always kept -- but the app had said too little. Requirements now met: (1) one end-of-recording message per recording, never per part, giving station, start time, length and folder; (2) an early end (the station went away and did not come back) leads with how much was kept ("Saved 44 of 190 minutes") and ends with the reason, on the error cue, kept in Activity as *partial* with Open Folder; (3) Radio Recordings lists Raw stream files (`.aac`, `.opus`, `.mka`...) and any file left in the temporary recording folder; (4) Stop All reaches a recording waiting out a reconnect delay; (5) a reconnect that captures nothing keeps the earlier parts instead of reporting "saved nothing"; (6) a scheduled start that fails is kept in Activity. Wording was reviewed for speech and braille: the key fact first, the cause last as its own sentence, and the date-stamped file name left to Activity. Non-goals for this release, tracked as follow-ups: a pre-flight check before a scheduled recording (stream, disk space, sleep), and Record refusing to start a duplicate of a station that is waiting to reconnect.
 - **A probe per service (3.0.0; `S:\radio-probes\`).** Quill Radio depends on eighteen services it does not control, and the historical way to learn one had moved was that something stopped working for somebody. Thirty-seven probes, each asserting something specific ("that station id came back with a playable address", not "the server answered"). Writing them found three real faults before release -- the Apple genre filter, the Radio Browser states endpoint, and a bulk endpoint whose answer changed with the fields requested -- two of which would have looked like "that feature just doesn't find anything".
 - **YouTube metadata and playlists (2.2.0; upstream `core/radio/youtube.py`, `tools/network_egress_audit.py`).**
   - *The metadata was already being paid for.* `_default_resolver` called `extract_info` and kept four fields -- `stream_url`, `page_url`, `title`, `is_live` -- out of a response that also carried duration, the uploader's own chapter markers, subtitle and automatic-caption tracks, uploader, and description. All of it is now captured on the same request, so the cost is zero: no extra fetch, no extra latency. The parsing is split into pure functions (`stream_from_info`, `parse_chapters`, `pick_caption_track`, `playlist_entries_from_info`) so every field is testable against a fixture dict without touching YouTube; 22 tests do exactly that, and the pipeline was additionally verified end-to-end against a real 12-chapter video. Caption selection prefers a human-written track over an automatic one, accepts only *timed* formats (a plain-text dump carries no positions, making it useless for both seeking and the podcast chapter segmenter), and refuses a non-HTTPS URL. `duration_ms` is 0 for a live broadcast, which is not a failure but the honest answer: a broadcast has no timeline.
@@ -287,7 +305,7 @@ Reopening any of this needs a new reason, not a new email.
   - *Keep-awake while playing/recording (A-9).* `platform/keep_awake.set_keep_awake` (Windows `SetThreadExecutionState`, `ES_CONTINUOUS | ES_SYSTEM_REQUIRED`; no-op elsewhere) holds off system standby while a station plays or a recording runs, released when neither is active. `_update_sleep_inhibitor` reads live playback + recorder state and `RadioHistory.prevent_sleep` (default on; Preferences checkbox) on every state change. Display sleep is deliberately not inhibited.
   - *Global show/hide-to-tray hotkey.* A system-wide hotkey toggles the main window between shown and hidden-to-tray from any application, even when Quill Radio does not have focus, over the same Windows `RegisterHotKey` path the hardware media keys already use. `app_shell._register_tray_hotkey` claims the chord on show and `app_shell.toggle_window_to_tray` hides the window (announcing "hidden to the tray", playback/recording left running) or restores-and-focuses it (announcing "shown"); the wx-free chord parser is shared in `ui/tray_hotkey.py`, and `apps/radio.py` supplies Quill Radio's chord. Registration is best-effort: a chord another app already owns is left to that app and skipped silently (no error, no crash), so the tray icon and the "Alt+F4 minimizes to the system tray" preference remain the reliable show/hide fallbacks. Each family app registers a distinct chord so they never collide -- Quill Radio **Ctrl+Alt+Shift+R**, QUILL Ctrl+Alt+Shift+Q, Quill Weather Ctrl+Alt+Shift+W. Windows-only (no-op elsewhere).
   - *No family-launcher menu (2026-12-01).* Quill Radio carried a top-level **QuillVille** menu (Alt+Q) and tray rows that opened the other family apps; Jeff removed both across the family on 2026-12-01, with the Ctrl+Alt+Shift+F7 to F11 launcher keys and the `quillville.open_<app>` commands. Each app is opened on its own, from the Start menu or its shortcut. What stays is the hand-off that does a job: Edit > Dictate Here runs QUILL Transcribe (`core/app_launcher.py` still launches a sibling's own exe in a frozen build or `python -m quill.apps.<app>` from source; every app is single-instance, so launching one already running brings it forward). Quill Radio no longer has a Weather menu; Quill Weather is opened on its own.
-  - *Customize Features (`core/app_features.py`, `ui/app_features_dialog.py`).* **View > Customize Features...** lists the app's switchable areas -- Quill Radio's **Recording** and **Weather** menus -- each with a description; unchecking one omits the whole menu and every command beneath it on the next launch (`_app_area_enabled` guards the menu-bar build). Shared model and dialog reused by Quill Weather, defaulting every area on so a newly-added area is enabled until turned off. The tray menu also gains Play/Pause, Stop, and the sibling-app launchers.
+  - *Customize Features (`core/app_features.py`, `ui/app_features_dialog.py`).* **View > Customize Features...** lists the app's switchable areas -- Quill Radio's **Recording** menu (the Weather area left with the weather suite on 2026-08-17) -- each with a description; unchecking one omits the whole menu and every command beneath it on the next launch (`_app_area_enabled` guards the menu-bar build). Shared model and dialog reused by Quill Weather, defaulting every area on so a newly-added area is enabled until turned off. The tray menu also gains Play/Pause and Stop (its sibling-app launchers were removed on 2026-12-01).
   - *Start Quill Radio with Windows (`platform/windows/radio_startup.py`).* A Station-menu check item adding/removing a per-user autostart entry -- the same no-elevation mechanism QUILL uses. Pairs with Resume Last Station on Launch for a sign-in appliance. The same setting is also exposed as a checkbox in Preferences; the two controls stay synchronized.
   - *Weather Guardian and the weather suite in Quill Radio (`core/weather/monitor.py`, `core/weather/astronomy.py`, `platform/alert_sound.py`, `ui/main_frame_weather.py`).* Background NWS alert monitoring (Ctrl+Shift+M) speaking each newly-issued alert, with forced interrupting speech at Urgent and above, tray toasts, tray-resident operation, auto-resume on launch, a severe-weather poll mode down to the NWS 30-second courtesy floor, and Pause/Resume distinct from Stop; a configurable alert sounder (off / custom `.wav` / 1-10 repeats, with a Play preview) and a **Test Alert** that exercises the whole path without touching the network or the monitor's real state; plus an hourly forecast pane, a locally-computed moon almanac (phase, illumination, moonrise/moonset -- no extra network call), and the location's own local time leading Weather Now and Quick Weather. The full design of record now lives in the Quill Weather PRD (§9).
   - *Destructive confirmations default to No.* Remove Favorite, Delete Folder, Remove Recording, Remove All Favorites, and Reset Sound Enhancements move to `wx.YES_NO | wx.NO_DEFAULT`, so Enter is always the safe answer. `quill/tools/dialog_button_contract.py` fails the build on a new destructive Yes-default.
@@ -473,22 +491,22 @@ and **Browse Spotify...** (Radio) / **Browse Spotify Podcasts...** (Cast) to the
 Help menu; the accessible dialogs are `quill/ui/spotify/connect_dialog.py` and
 `quill/ui/spotify/browse_dialog.py`.
 
-### 10.3 What remains before general availability
+### 10.3 Open items (not in 4.0)
 
-The offline-testable core and the wx state machine are done and unit-tested, but
-the following cannot be exercised without a real Premium account and Client ID and
-are explicitly open:
+Spotify ships in 4.0 as an experimental feature, on by default and sending
+nothing until the listener connects an account. These items stay open after
+4.0:
 
-- **End-to-end verification with a real Premium account + Client ID.** The browser
+- **Live verification with a real Premium account + Client ID.** The browser
   OAuth round-trip, actual SDK audio playback, the in-WebView token-refresh
-  handshake, and Spotify Connect device transfer are not exercisable offline and
-  have not been run against live Spotify.
+  handshake, and Spotify Connect device transfer depend on a live Premium
+  account, and stay an open item before Spotify stops being experimental.
 - **A product decision on the Client ID model.** Whether to ship a public/bundled
   Client ID or keep the current bring-your-own-Client-ID approach is unresolved.
 - **Wiring the RSS-match action to a button.** The best-effort "find a downloadable
   public version of this Spotify episode via an RSS match" capability exists in the
   core (`quill/core/spotify/rss_match.py`, `find_public_enclosure`), but it is not
-  yet surfaced as a menu item or button in QUILL Cast. It reuses the existing
+  surfaced as a menu item or button in QUILL Cast in 4.0. It reuses the existing
   reviewed podcast-directory and feed-reader egress sites (it adds no new egress),
   is Safe-Mode-guarded, and only ever returns the publisher's own public
   enclosure -- never Spotify audio.
@@ -1427,7 +1445,7 @@ Layers, mirroring what shipped for scheduling elsewhere in the app:
   0 = off). Driven from the existing radio minute-tick - no new timer.
   Staggered per source (one source per tick window) so refresh is a trickle,
   not a burst.
-- **Layer 3 - manual.** Station menu: "Update Station Catalog..." - refresh
+- **Layer 3 - manual.** Station menu: "Update Station Catalog" (Ctrl+Alt+Shift+G) - refresh
   all due sources now, announce the summary, offer the review dialog. Also
   per-source refresh from the (Phase 3) catalog status view.
 - **No opportunistic write-through (retired 2026-12-19, #3402).** An
@@ -1436,7 +1454,7 @@ Layers, mirroring what shipped for scheduling elsewhere in the app:
   catalog. It was built as a helper but never wired to any caller, and it
   has been removed rather than wired. Catalog freshness comes from the
   scheduled refresh (the startup and periodic refreshes, Layers 1 and 2;
-  every 24 hours by default) and the manual "Update Station Catalog..."
+  every 24 hours by default) and the manual "Update Station Catalog" (Ctrl+Alt+Shift+G)
   command (Layer 3); a live fetch never writes to the catalog. Class B
   results never enter it either - for TuneIn and iHeart that is a terms
   obligation (their listings may not be entered into a persistent
@@ -1710,8 +1728,8 @@ browses instantly; suite green; installer size within budget.
 4. Refresh engine: startup toggle, interval, staggering, tombstones;
    the two new Preferences checkboxes; minute-tick wiring. (Write-through
    was planned here and retired in 2026-12, #3402: freshness comes from the
-   24-hour scheduled refresh and "Update Station Catalog...".)
-5. "Update Station Catalog..." command, summary model, spoken summary,
+   24-hour scheduled refresh and "Update Station Catalog" (Ctrl+Alt+Shift+G).)
+5. "Update Station Catalog" (Ctrl+Alt+Shift+G) command, summary model, spoken summary,
    review dialog; inventories regenerated.
 
 Exit criteria: John's machine can sit for a week and the catalog is current;
@@ -1725,15 +1743,16 @@ egress-silent test lane).
    "what's new since last update" as a browse branch that reads the diff;
    the cached-vs-live UX of Section 6.5 (details-panel line, Choose Browse
    Sources descriptions, the once-per-session offline sentence).
-8. **The library seed (Class A2, adopted):** Gutenberg audio seeded and
-   served locally. LibriVox measured out of the v1 seed (see the delivery
+8. **The library seed (Class A2, adopted, then replaced in 4.0):** Gutenberg
+   audio seeded and served locally. Since 4.0.0 the Gutenberg list is no longer
+   seeded: it is downloaded on request (section 33). LibriVox measured out of the v1 seed (see the delivery
    log: 194,501 section rows = 60 MB against the whole 10 MB budget); its
    branches stay live, and seeding it behind a compact section format is
    the named follow-up.
 9. **RadioDNS enrichment at build time** (5.8): the identities table and the
    Wikidata frequency join in the seed builder.
 
-#### Phase 4 - explicitly deferred until the above is proven
+#### Phase 4 - explicitly deferred until the above is proven (not in 4.0)
 
 - FMSTREAM as a new Class-A source (terms check first).
 - RadioDNS-driven merge links in the merge engine.
@@ -1750,7 +1769,7 @@ egress-silent test lane).
 | Merge collapses two real stations into one | Refusal-to-merge on ambiguity; provenance table makes any merge inspectable and reversible on rebuild |
 | Scope creep toward the delight features before the engine is solid | Phase gates above; Phase 4 items are named and parked, not smuggled |
 
-### 16. Open questions for Jeff
+### 16. Open questions for Jeff (asked 2026-08-15)
 
 1. (Closed 2026-08-15: iHeart terms read; Class B permanently. See 2b.)
 2. Default periodic interval: 24 hours is proposed; 12 felt eager for a
@@ -1824,8 +1843,8 @@ were fetched and measured today.
   check, interval defaulting 24 hours), Station > Update Station Catalog,
   View > Station Catalog Status (the complete cached-versus-live answer),
   the once-per-session offline sentence, the seed builder with its hard
-  10 MB gate wired into the release script, the Gutenberg audio shelf, and
-  17 core tests pinning every measured rule.
+  10 MB gate wired into the release script, the Gutenberg audio shelf (no
+  longer seeded since 4.0.0; section 33), and 17 core tests pinning every measured rule.
 - **LibriVox is not in the v1 seed - the budget gate said so.** The full
   shelf built: 8,978+ books carrying 194,501 section rows, a 70.3 MB
   database compressing to 11.8 MB - over the 10 MB gate on chapter listings
@@ -2662,7 +2681,7 @@ the app's own Ctrl+Up and the Windows mixer already said Up is louder, and the
 WinUI slider in Settings does too. Requirement: on every horizontal slider in
 the family, Up and Page Up mean more and Down and Page Down less; Left, Right,
 Home, End, the mouse and every chord are untouched (`quill/ui/slider_keys.py`).
-(Since 3.2.0 build 5, Home and End go with Up and Down, and the family can
+(Since 4.0.0, Home and End go with Up and Down, and the family can
 choose the Windows keys instead: see section 30.2.)
 Family-wide on purpose -- a slider one app fixes and another leaves native is
 a worse bug than the one reported -- and enforced: a new horizontal
@@ -2681,7 +2700,7 @@ written; a write failure reported. The library verbs moved out of
 (`ui/radio/browse_podcast_actions.export_opml`;
 `tests/unit/ui/test_radio_export_opml.py`).
 
-## 21. The output device is a promise the radio keeps, or says out loud that it cannot (3.2.0, prepared as 3.1.1 on 2026-09-30)
+## 21. The output device is a promise the radio keeps, or says out loud that it cannot (4.0.0, first prepared as 3.1.1 on 2026-09-30)
 
 **The report.** "Changing the sound card in Audio's menu is not switching to a
 different card." Investigated in order: libmpv was probed on a machine with
@@ -2771,7 +2790,7 @@ Media revert and its sentence, the log line, and the label lookup;
 `test_radio_whats_playing_commands.py`; the Enter cases in
 `test_preferences_dialog_actions.py`; and the source-branch cases in
 `test_radio_browse_delete.py`.
-## 22. The version an app reports is the version its installer put there, and the update helper outlives the launcher (3.2.0, prepared as 3.1.1 on 2026-09-30)
+## 22. The version an app reports is the version its installer put there, and the update helper outlives the launcher (4.0.0, first prepared as 3.1.1 on 2026-09-30)
 
 **The report.** "When I press check for update, it shows there's an update
 available even after I have installed the new update" (Jeff, relaying a
@@ -2834,8 +2853,9 @@ them, after QUILL Lite 1.1.1 and 1.1.2):
 - R-7. This release was prepared as 3.1.1, not 3.1.0, because a QUILL Lite 1.1
   runtime already on listeners' machines carries a Quill Radio that claims
   3.1.0; a 3.1.0 release would have been invisible to exactly those copies. It
-  was never published as 3.1.1 and ships as 3.2.0 (2026-10-03), which is also
-  above any number a runtime can claim; there was never a public 3.1.
+  was never published as 3.1.1, nor as the 3.2.0 it became on 2026-10-03; it
+  ships as 4.0.0, which is above any number a runtime can claim. There was
+  never a public 3.1 or 3.2.
   GATE-SIBVER
   (`scripts/check_sibling_versions.py`, wired through
   `Assert-QuillSiblingVersions` in both release scripts) now fails a build whose
@@ -2853,7 +2873,7 @@ real OS objects, no fakes); `tests/unit/scripts/test_check_sibling_versions.py`;
 and `tests/unit/scripts/test_app_versions_agree.py`, which is what keeps the
 five places Quill Radio writes its version from disagreeing again.
 
-## 23. QUILL Lineups: lists that fill themselves, in an order the listener chose (unreleased, 2026-10-13)
+## 23. QUILL Lineups: lists that fill themselves, in an order the listener chose (4.0.0, 2026-10-13)
 
 **The promise.** Announced publicly on 2026-10-13 for the next release of both
 Quill Radio and QUILL Cast: "QUILL Lineups. Fully rule and hands on driven. It
@@ -3106,9 +3126,9 @@ a test in `tests/unit/core/lineups/test_lineup_merge.py`:
   the listener chose to start from always plays.
 - L-30. **A place is somewhere to browse.** A saved place or a YouTube channel
   is not played: Enter opens Browse Stations, and a play-through skips it.
-  Browse Stations opens at its top level; it cannot yet open on that exact
-  place (it is under Favorites if saved there). Recorded as a gap, not a
-  design.
+  Browse Stations opens at its top level; in 4.0 it does not open on that
+  exact place (it is under Favorites if saved there). Recorded as a gap, not a
+  design; opening on the place is a future item.
 - L-31. **Cast hands over what it cannot play.** Cast plays episodes through
   its Play Queue; a station, YouTube item, Local Media file or recording is
   handed to Radio as a request naming only the Lineup and the rows
@@ -3182,7 +3202,7 @@ Regression: `tests/unit/core/radio/test_saved_places_survive_restart.py`.
 tutorial **Build a lineup that fills itself** (`core/radio/tutorials/lineups.py`)
 and Chapter 17 of the user guide teach it.
 
-## 24. Lyrics, and a web page in Add Custom Station (unreleased, 2026-10-15)
+## 24. Lyrics, and a web page in Add Custom Station (4.0.0, 2026-10-15)
 
 ### 24.1 Lyrics: the words of the song on the air, on request
 
@@ -3265,7 +3285,7 @@ focused. Not in Safe Mode (no resolver is offered).
 `tests/unit/core/radio/test_altitude_stream.py`; the dialog is
 `tests/unit/ui/test_radio_add_station_page.py`. Nothing touches the network.
 
-## 25. FreeRadio ideas: a time-shift buffer on disk, tiered seek, and Identify This Song (unreleased, 2026-10-15)
+## 25. FreeRadio ideas: a time-shift buffer on disk, tiered seek, and Identify This Song (4.0.0, 2026-10-15)
 
 Three of the deltas from the FreeRadio study (`xradio2.md`, sections 4.1, 4.3
 and 4.4). Its section 6.1 -- recordings must not open a fresh connection and
@@ -3350,11 +3370,11 @@ fix, and Identify This Song follows the same rule.
   `quill/ui/radio/song_identify_commands.py`; tests
   `tests/unit/core/radio/test_song_recognition.py`,
   `tests/unit/ui/test_radio_song_identify.py`.
-- **Open:** the project needs a registered AcoustID application key if one is
+- **Open (not in 4.0):** the project needs a registered AcoustID application key if one is
   ever to be bundled the way the Podcast Index key is; until then each
   listener registers their own.
 
-## 26. Radio extras from the FreeRadio study (unreleased, 2026-10-16)
+## 26. Radio extras from the FreeRadio study (4.0.0, 2026-10-16)
 
 Jeff's todo P3 "Radio extras". Where xradio2 (the 2026-09-24 FreeRadio study)
 specifies an item, it is followed; where it does not, the sensible minimum is
@@ -3429,10 +3449,11 @@ built and said to be one.
   entry) ends with "Your note: ..." when the listener keeps a Note to Self on
   that station's stream. Not repeated when it matches the reminder's own note.
 
-### 26.7 Not built
+### 26.7 Not in 4.0
 
-- Song-boundary recording (xradio2 4.8) and pitch shift / station crossfade
-  (4.11 and 4.12, which xradio2 defers and places in Player or Studio first).
+- Pitch shift / station crossfade (xradio2 4.11 and 4.12, which xradio2 defers
+  and places in Player or Studio first). Song-boundary recording (xradio2 4.8),
+  listed here at first, was built afterwards: see section 29.1.
 
 ### 26.8 Public receiver discovery and native FM-DX tuning
 
@@ -3469,7 +3490,7 @@ built and said to be one.
 - Listening notes retain source identity and replay position, export with real
   headings and descriptive links, and remain local until explicit export/share.
 
-## 26a. Dictate Here through QUILL Transcribe (unreleased, 2026-10-16)
+## 26a. Dictate Here through QUILL Transcribe (4.0.0, 2026-10-16)
 
 Edit > Dictate Here, `app.dictate_here` on Ctrl+F11 in `APP_KEYMAPS["radio"]`
 (the editors' Start Dictation key, family rule 2; plain F11 stays Full Screen
@@ -3482,7 +3503,7 @@ accelerators never reach. Shown only where `is_app_released("transcribe")`. QUIL
 Shared with QUILL Cast (`quill/ui/dictate_here_ui.py`); dict.md D-16, and the
 dictation design record section 30.
 
-## 27. Station details and the signed station pack (unreleased, 2026-10-16)
+## 27. Station details and the signed station pack (4.0.0, 2026-10-16)
 
 Jeff's todo P2 #33, the "Radio station data program" planned on 2026-10-11 from
 a study of Jamal Mazrui's RadioTrail (DbDo, MIT licence): enrich stations once,
@@ -3560,7 +3581,7 @@ approach is ported; no data of his is used. Design record:
   from" and any credit line. When the playing station is in the pack, the
   window opens on it.
 
-### 27.5 Not built, and what waits on Jeff
+### 27.5 Not in 4.0, and what waits on Jeff
 
 - The data terms (27.1), the production signing secret, the schedule, where
   packs are served and whether release builds bundle one.
@@ -3568,7 +3589,7 @@ approach is ported; no data of his is used. Design record:
   command and its setting; delta packs; the browse tree's details pane showing
   pack facts; the "matched:" reason in Search Stations' own results.
 
-## 28. Escape walks back out of a category (unreleased, 2026-10-16)
+## 28. Escape walks back out of a category (4.0.0, 2026-10-16)
 
 Todo item 43. In Browse Stations, Enter on a category (a country, a
 language, a genre, an Apple storefront) opens it, as it always has. Escape
@@ -3580,7 +3601,7 @@ rows say "Apple chart for this country, any language", and Podcast Index's By
 Category says it is worldwide and any language, so a country chart is not
 mistaken for a language filter.
 
-## 29. One file per song, and marks in every list (unreleased, 2026-10-17)
+## 29. One file per song, and marks in every list (4.0.0, 2026-10-17)
 
 Todo D.3. Pitch shift and crossfade (xradio2 4.11 and 4.12) stay deferred, as
 the spec recommends; nothing was built for them and they remain on the list.
@@ -3667,7 +3688,7 @@ The favourites' keys, words and question, now shared in
   on every keystroke.
 - Marks are per window and never saved.
 
-## 30. Whole networks, Slider Keys, and Help > What's New (3.2.0 build 5, 2026-10-25 and 26)
+## 30. Whole networks, Slider Keys, and Help > What's New (4.0.0, 2026-10-25 and 26)
 
 ### 30.1 181.FM, laut.fm, Big R Radio and 1.FM
 
@@ -3732,7 +3753,7 @@ what arrived since the listener last looked. A changelog that cannot be found
 is said, not silent.
 
 
-## 31. Ideas from BlindRadio (unreleased, 2026-11-07)
+## 31. Ideas from BlindRadio (4.0.0, 2026-11-07)
 
 BlindRadio, by serrebidev (MIT, https://github.com/serrebidev/blindradio), is a
 screen-reader-first radio player written in Rust. Its ideas, and in one case its
@@ -3874,9 +3895,9 @@ so in one sentence with no request made.
 - Warm neighbours open only the station streams the player itself would open; no new
   destination and no new egress call site.
 
-## 32. Say or Type a Command (unreleased, 2026-11-08 and 09)
+## 32. Say or Type a Command (4.0.0, 2026-11-08 and 09)
 
-**Alt+F11** (Help > Say or Type a Command...), not F11, because Video > Full Screen holds F11 on the same menu bar (`quill/apps/radio_command_key.py`; moving Full Screen is a remaining task in `command-key.md` 21). **What Can I Say Here?** is Ctrl+Alt+Shift+F1. Recording confirms first.
+**Alt+F11** (Help > Say or Type a Command...), not F11, because Video > Full Screen holds F11 on the same menu bar (`quill/apps/radio_command_key.py`; moving Full Screen is a future item, not in 4.0, in `command-key.md` 21). **What Can I Say Here?** is Ctrl+Alt+Shift+F1. Recording confirms first.
 
 The working plan, its decisions and its progress log are `docs/design/command-key.md` (cited as `command-key.md <section>`). The shared code is `quill/core/command_catalogue/` (rows, matcher, policy, Jev request and client, assist tiers) and `quill/ui/command_key_*.py` (the box, the hosts, tier 4); every app runs the same session.
 
@@ -3890,4 +3911,28 @@ The working plan, its decisions and its progress log are `docs/design/command-ke
 
 **Measured.** Live through the gateway on 2026-11-09: 2,883 requests, no errors, median 176 ms; 211 of 232 hand-written requests right against tier 2's 154; 2,183 of 2,184 corpus rows (`docs/release/jev-live-test-2026-11-09.md`).
 
-**Known misses** (live report): "turn the radio off in half an hour" runs Stop and "save this station to my list" runs Browse, because tier 2 is sure and Jev is never asked. Making tier 2 less sure there is a remaining task.
+**Known misses** (live report): "turn the radio off in half an hour" runs Stop and "save this station to my list" runs Browse, because tier 2 is sure and Jev is never asked. Making tier 2 less sure there is a future item, not in 4.0.
+
+## 33. The Project Gutenberg audiobook list, downloaded on request (4.0.0, 2026-12-26)
+
+Until 4.0 the Project Gutenberg shelf was built into the station seed, so it
+was only as new as the release, and a Gutendex outage at build time could
+stage an empty shelf the builder could not tell from a real one. From 4.0.0
+the shelf is not seeded at all; the station seed is otherwise unchanged.
+
+- **Source.** `quill/core/radio/gutenberg_shelf.py` reads Project Gutenberg's
+  own `pg_catalog.csv.gz` (about 5.6 MB, about 1,100 Sound records) and stores
+  it atomically in the machine-local cache. A new list replaces the last good
+  one only if it has at least half as many books; a failed, short or cancelled
+  download keeps the old list and says why once. A book's recordings come from
+  its RDF record when it is opened, cached for 30 days, so a book is a folder of
+  all its recordings in order.
+- **Asking.** The first launch asks once, Download or Not now, through
+  `_show_modal_dialog`; Not now is remembered. **Station > Refresh Audiobook
+  List** (`radio.refresh_audiobooks`, Ctrl+Alt+F11) downloads the list at any
+  time, on the task manager, and says how many books arrived. Until a list is
+  downloaded, the Project Gutenberg branch of Browse Stations has one row,
+  Download the Audiobook List, which names the command.
+- **Safety.** Safe Mode fetches nothing. The download has its own entry in the
+  network egress audit, its F1 help, and a dialog-inventory and reachability
+  entry.
