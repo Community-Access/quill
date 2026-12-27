@@ -11,6 +11,7 @@ from quill.core.ai.fork_comparison import ForkLineage
 from quill.core.ai.fork_text_draft import ForkConnection, ForkTextService, new_fork_conversation
 from quill.ui.hosted_ai_chat import AiChatFrame
 from quill.ui.live_fork_comparison import LiveForkSource, review_related_fork
+from quill.ui.project_task_layout import ProjectTaskPanel
 
 
 class ForkDraftFrame(AiChatFrame):
@@ -48,6 +49,29 @@ class ForkDraftFrame(AiChatFrame):
         self.SetTitle("Forked AI Conversation")
         self.message_box.ChangeValue(draft)
         self.message_box.SetInsertionPointEnd()
+
+    def _chat_panel(self) -> wx.Panel:
+        # The longer action set and all original reader/composer controls share
+        # the project's real native focus-scrolling viewport.
+        return ProjectTaskPanel(self)
+
+    def _fit_chat_panel(self, panel: wx.Panel) -> None:
+        from quill.ui.dpi import fit_to_work_area
+        from quill.ui.read_only_text import size_window_for_reading
+
+        if not isinstance(panel, ProjectTaskPanel):
+            raise TypeError("Fork conversation requires its native scrollable panel.")
+        outer = wx.BoxSizer(wx.VERTICAL)
+        outer.Add(panel, 1, wx.EXPAND)
+        self.SetSizer(outer)
+        panel.InvalidateBestSize()
+        self.InvalidateBestSize()
+        # Unlike the project task's separate transcript sizing, retain the
+        # hosted reader's original ten-line minimum and its native selection.
+        size_window_for_reading(self)
+        fit_to_work_area(self)
+        self.Layout()
+        panel.enable_scrolling()
 
     def _button_rows(self, panel: wx.Window, sizer: wx.Sizer, first: list[wx.Button]) -> None:
         if self._lineage is None:
