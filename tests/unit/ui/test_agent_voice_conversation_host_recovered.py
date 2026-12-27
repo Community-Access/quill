@@ -233,7 +233,9 @@ def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     assert view.model.turns[-1].instruction == "What is snow?"
 
 
-def test_native_pause_dialog_remembers_only_accepted_current_owner_choice(monkeypatch):
+def test_native_pause_dialog_remembers_only_accepted_current_owner_choice(
+    monkeypatch, wx_call_after
+):
     import wx
 
     settings = Settings(
@@ -293,7 +295,7 @@ def test_native_pause_dialog_remembers_only_accepted_current_owner_choice(monkey
     monkeypatch.setattr(native.wx, "MessageDialog", lambda *_: Dialog())
     monkeypatch.setattr(native.wx, "NumberEntryDialog", number_dialog)
     monkeypatch.setattr(native, "show_modal_dialog", lambda *_: responses.pop(0))
-    monkeypatch.setattr(native.wx, "CallAfter", lambda fn, *args: queued.append((fn, args)))
+    wx_call_after(lambda fn, *args: queued.append((fn, args)))
 
     responses[:] = [wx.ID_NO]
     continuous.start()

@@ -22,8 +22,8 @@ class Preview:
         self.stops += 1
 
 
-def test_actual_selected_sample_preview_and_stale_stop(wx_session_app, monkeypatch):
-    monkeypatch.setattr(wx, "CallAfter", lambda callback, *args: callback(*args))
+def test_actual_selected_sample_preview_and_stale_stop(wx_session_app, wx_call_after):
+    wx_call_after()
     parent = wx.Frame(None)
     settings = EditorDictationSettings(agent_first_run_seen=False)
     current = [True]

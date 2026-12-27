@@ -203,7 +203,7 @@ def test_practice_workbench_reader_scrolls_to_real_message_review_at_each_scale(
 
 
 @DISPLAY_REQUIRED
-def test_review_insert_button_uses_actual_native_composer_range(wx_session_app):
+def test_review_insert_button_uses_actual_native_composer_range(wx_session_app, monkeypatch):
     from quill.core.ai.voice_capture import CaptureResult, CaptureRoute
 
     window = builds.voice_task()
@@ -213,10 +213,19 @@ def test_review_insert_button_uses_actual_native_composer_range(wx_session_app):
         composer.SetValue("🎄 first\nKeep target suffix\nlast")
         composer.SetSelection(composer.XYToPosition(5, 1), composer.XYToPosition(11, 1))
         assert composer.GetStringSelection() == "target"
-        panel._expected = panel._target.target()
-        panel._result = CaptureResult(CaptureRoute.DRAFT, "reviewed")
-        panel.review.ChangeValue("reviewed")
-        panel._update_buttons()
+        # Replace only the microphone start with a synthetic success. The
+        # actual panel binds the original composer and conversation context,
+        # then receives a final review exactly as the capture callback would.
+        monkeypatch.setattr(panel.capture, "start", lambda **_: True)
+
+        def final_review(text: str) -> None:
+            assert panel.start_listening()
+            assert panel._command_context == panel.command_context()
+            assert panel._expected is not None
+            assert panel._expected.same_as(panel._target.target())
+            panel._completed(CaptureResult(CaptureRoute.DRAFT, text))
+
+        final_review("reviewed")
         assert panel.insert_selection.IsEnabled()
         event = wx.CommandEvent(wx.EVT_BUTTON.typeId, panel.insert_selection.GetId())
         event.SetEventObject(panel.insert_selection)
@@ -228,15 +237,27 @@ def test_review_insert_button_uses_actual_native_composer_range(wx_session_app):
 
         # Selection changes after capture are a refusal, not a move to end.
         composer.SetSelection(0, 0)
-        panel._expected = panel._target.target()
-        panel._result = CaptureResult(CaptureRoute.DRAFT, "stale review")
-        panel.review.ChangeValue("stale review")
-        panel._update_buttons()
+        final_review("stale review")
+        assert panel.insert_selection.IsEnabled()
         composer.SetSelection(1, 1)
         before = composer.GetValue()
         panel.insert_selection.ProcessWindowEvent(event)
         assert composer.GetValue() == before
         assert panel._result.text == "stale review"
+        assert not panel.insert_selection.IsEnabled()
+        assert not window._running
+
+        # An unchanged composer range cannot authorize insertion into a
+        # different conversation turn. Exercise the real model, not a fake
+        # context callback, and retain the text for copying after refusal.
+        final_review("stale turn review")
+        window._views.model.start_turn("Synthetic new turn")
+        assert panel._expected.same_as(panel._target.target())
+        assert panel._command_context != panel.command_context()
+        before = composer.GetValue()
+        panel.insert_selection.ProcessWindowEvent(event)
+        assert composer.GetValue() == before
+        assert panel._result.text == "stale turn review"
         assert not panel.insert_selection.IsEnabled()
         assert not window._running
     finally:
