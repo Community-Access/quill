@@ -47,11 +47,13 @@ from quill.core.ai import task_notify
 from quill.core.ai.approvals import UiApprovalBridge
 from quill.core.ai.conversation_model import ConversationModel, RecordKind, Session, SessionState
 from quill.core.ai.events import AgentEvent, AgentEventKind
+from quill.core.ai.plan_first import ApprovedPlan
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
 from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
+from quill.ui.agent_window_plan import AgentPlanFirstMixin
 from quill.ui.agent_window_questions import AgentQuestionsMixin
 from quill.ui.agent_window_queue import AgentQueueMixin
 from quill.ui.agent_window_replies import AgentRepliesMixin
@@ -108,10 +110,12 @@ class AgentTaskHooks:
     #: What the editor lends for Read in QUILL (:class:`~quill.ui.hosted_ai_chat_more.ChatTools`,
     #: #2530); ``None`` in an app with no editor, and the button is not built.
     chat_tools: Any = None
+    plan_first_available: bool = False
 
 
 class AgentWindow(
     AgentRepliesMixin,
+    AgentPlanFirstMixin,
     AgentQueueMixin,
     AgentGrantsMixin,
     AgentWindowInsightMixin,
@@ -208,6 +212,7 @@ class AgentWindow(
         sizer.Add(field_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.instruction, 0, wx.EXPAND | wx.ALL, _PAD)
         add_send_key_toggle(panel, sizer, border=_PAD)
+        self._build_plan_first(panel, sizer)
         self._build_queue(panel, sizer)  # Queued messages and Steer (#2549)
 
         self.send_button = wx.Button(panel, label="&Send")
@@ -275,6 +280,9 @@ class AgentWindow(
 
     def send(self) -> None:
         """Start a task with the instruction, or send it to the one running."""
+        if self._plan_review_waiting():
+            self._hooks.announce("Review or dismiss the proposed plan first. Your draft is kept.")
+            return
         text = self.instruction.GetValue().strip()
         if not text:
             return
@@ -295,7 +303,11 @@ class AgentWindow(
         instruction = self._held
         self._release_hold()
         self._write(words.RESUMED)
-        self._start(instruction)
+        if getattr(self, "_last_plan_mode", False):
+            self._hooks.announce("Resuming read-only planning; execution still needs review.")
+            self._start(instruction, planning=True)
+        else:
+            self._start(instruction)
 
     def ask_first(self) -> None:
         """One step back to ask-first (#2578): drop every broader approval now."""
@@ -320,6 +332,8 @@ class AgentWindow(
 
     def stop(self) -> None:
         """Stop: the session's cancel, and every open question answered Don't allow."""
+        if self._stop_plan_review():
+            return
         if self._held and not self._running:  # Stop cancels a hold (#2617)
             self._release_hold()
             self.stop_button.Disable()
@@ -359,18 +373,31 @@ class AgentWindow(
 
     # -- the task ------------------------------------------------------------- #
 
-    def _start(self, instruction: str) -> None:
+    def _start(
+        self,
+        instruction: str,
+        *,
+        planning: bool | None = None,
+        approved: ApprovedPlan | None = None,
+    ) -> None:
         from quill.core.ai.approvals import UiThreadBridge
 
         self._approval.reset()
-        self._host_bridge = UiThreadBridge(wx.CallAfter)
-        host = self._hooks.make_host(self._host_bridge, self._write)
+        read_only = self._plan_launch(planning=planning, approved=approved)
         try:
-            runner = self._hooks.make_runner(self._approval, host)
-            runner.emit = self._emit
-            self._watch_usage(runner)  # its model calls, for the usage line (#2564)
-            session = runner.start(instruction)
+            if approved is not None:
+                runner = self._runner
+                self._host_bridge.reset()
+                session = runner.start_approved_plan(approved)
+            else:
+                self._host_bridge = UiThreadBridge(wx.CallAfter)
+                host = self._hooks.make_host(self._host_bridge, self._write)
+                runner = self._hooks.make_runner(self._approval, host)
+                runner.emit = self._emit
+                self._watch_usage(runner)
+                session = runner.start_plan(instruction) if read_only else runner.start(instruction)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
+            self._plan_launch_failed()
             said = str(error) or words.NO_ENGINE
             self._write(said, kind=RecordKind.ERROR)
             self._model.finish("error", error=True)
@@ -457,6 +484,10 @@ class AgentWindow(
         status_text = str(getattr(outcome, "status_text", "") or "")
         self._set_status(status_text or summary.split(".", 1)[0] + ".")
         self._log_result(summary, failed=bool(outcome.error) or paused)  # for F9
+        if self._review_pending_plan(outcome):
+            self._notify(task_notify.EVENT_NEEDS_YOU)
+            self._after_turn(None)  # never auto-start a queued instruction after planning
+            return
         # The outcome: spoken and brailled once, in front, as the mode allows.
         self._tell(self._with_reply(self._outcome_words(summary, outcome), outcome))  # #2530
         # A turn held at a limit waits on Resume or Stop: that is needing you.
@@ -469,6 +500,9 @@ class AgentWindow(
     def _failed(self, error: BaseException) -> None:
         self._running = False
         self._granted = False
+        if self._plan_protected:
+            self._halt()
+            self._runner.abandon_plan_after_worker_failure()
         said = str(getattr(error, "sentence", "") or error) or "The task could not finish."
         if self:
             self._forget_questions()
@@ -481,6 +515,7 @@ class AgentWindow(
         self._tell(said)
         self._notify(task_notify.EVENT_FAILED)  # stopped: waiting on the person
         self._after_turn(None)
+        self._plan_launch_failed()
 
     # -- plumbing ---------------------------------------------------------------- #
 
@@ -511,12 +546,14 @@ class AgentWindow(
             return ""  # closing (a closed window has already stopped its task)
         if self._running:
             return f"{self.GetTitle()} is still running a task"
+        if self._plan_review_waiting():
+            return f"A proposed plan in {self.GetTitle()} is waiting for review"
         if self.instruction.GetValue().strip():
             return f"An instruction typed in {self.GetTitle()} has not been sent"
         return self._queue_unfinished()
 
     def _on_close(self, event: Any) -> None:
-        if self._running:
+        if self._running or self._plan_review_waiting():
             self.stop()
         event.Skip()
 

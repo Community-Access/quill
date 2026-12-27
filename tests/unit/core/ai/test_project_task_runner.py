@@ -551,3 +551,42 @@ def test_with_no_budget_nothing_is_warned_and_a_new_turn_counts_again(
 
     assert ui.budget_notices == [] and ui.asked == []
     assert runner.task_usage.requests == 0 and runner.task_usage.turn == 2
+
+
+def test_plan_first_uses_real_read_only_runner_and_explicit_edited_start(project, tmp_path):
+    from quill.core.ai.plan_first import PlanChoice
+
+    ui = _Ui()
+    runner, harness = _runner(
+        project,
+        [
+            ("project_create", {"path": "forbidden.txt", "text": "not allowed"}),
+            ("project_run", {"command": "echo forbidden", "reason": "not allowed"}),
+            ("project_plan", {"steps": ["Inspect cli.py", "Propose a fix"]}),
+        ],
+        ui,
+        tmp_path,
+    )
+    session = runner.start_plan("Plan a fix")
+    names = harness.tool_names[-1]
+    assert "project.create" not in names and "project.run" not in names
+    assert runner.registry and not runner.registry.vendor_tools
+    before = (project.root / "cli.py").read_bytes()
+    runner.finish(session.run())
+    assert (project.root / "cli.py").read_bytes() == before
+    assert not (project.root / "forbidden.txt").exists()
+    assert not ui.questions and not ui.reviews and len(harness.sessions) == 1
+    snapshot = runner.plan_first.review
+    assert snapshot
+    edited = runner.plan_first.edit(snapshot, "# Plan\n1. Read and change only the flag.")
+    assert runner.plan_first.decide(edited, PlanChoice.APPROVE_START) is None
+    assert len(harness.sessions) == 1
+    approved = runner.plan_first.decide(edited, PlanChoice.APPROVE_START, confirmed=True)
+    assert approved
+    runner.start_approved_plan(approved)
+    assert runner.supervised
+    assert edited.text in harness.contexts[-1].prompt
+    assert runner.registry and not runner.registry.vendor_tools
+    with pytest.raises(RuntimeError):
+        runner.start_approved_plan(approved)
+    runner.cancel()

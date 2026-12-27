@@ -113,7 +113,9 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
             self._agent_cue(agent_cues.LIMIT_REACHED)
         elif error:
             self._agent_cue(agent_cues.ERROR)
-        elif status != "cancelled":  # Stop has its own event
+        elif status != "cancelled" and not getattr(
+            self, "_plan_running", False
+        ):  # plan waits for review
             self._agent_cue(agent_cues.TASK_DONE)
 
     def _stream_failed(self, said: str) -> None:

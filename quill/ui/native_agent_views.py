@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
+from threading import Thread
 from typing import Any
 from weakref import WeakValueDictionary
 
@@ -22,8 +23,9 @@ from quill.core.ai.agent_look_preferences import (
     load_preference,
     save_preference,
 )
+from quill.core.ai.agent_saved_session_index import SavedChat, saved_chats
 from quill.core.ai.answer_list import chat_message_for
-from quill.core.ai.conversation_model import ConversationModel, Record
+from quill.core.ai.conversation_model import ConversationModel, Record, Session
 from quill.core.paths import running_app_data_dir
 from quill.ui.agent_answer_list_panel import AgentAnswerListPanel
 from quill.ui.agent_look_position import classic_capture, classic_restore
@@ -129,6 +131,9 @@ class NativeAgentViews(AgentViewsHost):
         window_kind: str,
         data_dir: Path | None = None,
         chord_for: Callable[[str], str] | None = None,
+        saved_directory: Path | None = None,
+        saved_identity: Callable[[], str] | None = None,
+        open_saved: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(model, show_classic)
         self.window = window
@@ -141,6 +146,11 @@ class NativeAgentViews(AgentViewsHost):
         self._kind = window_kind
         self._root = data_dir if data_dir is not None else running_app_data_dir()
         self._look_key = self._available_key(chord_for)
+        self._saved_directory = saved_directory
+        self._saved_identity = saved_identity
+        self._open_saved_callback = open_saved
+        self._saved: tuple[SavedChat, ...] = ()
+        self._saved_loading = False
         self.look = LookPreference()
         self._focus_before_switch: Any = None
         self._classic_minimum: Any = None
@@ -151,7 +161,9 @@ class NativeAgentViews(AgentViewsHost):
             composer=composer,
             announce=announce,
             sessions=_models,
-            open_session=_open_session,
+            open_session=self._open_any_session,
+            saved_sessions=self._saved_sessions,
+            request_saved=self._request_saved,
         )
         sizer.Add(self.answer, 1, wx.EXPAND | wx.ALL, 8)
         sizer.Show(self.answer, False)
@@ -165,6 +177,57 @@ class NativeAgentViews(AgentViewsHost):
         except OSError:
             preferred = LookPreference()
         self.use(preferred, remember=False)
+
+    def _saved_sessions(self) -> tuple[Session, ...]:
+        live_ids = {
+            view._saved_identity()
+            for view in list(_LIVE.values())
+            if view._saved_directory == self._saved_directory
+            and not view._closed
+            and view._saved_identity is not None
+        }
+        return tuple(item.as_session() for item in self._saved if item.session_id not in live_ids)
+
+    def _request_saved(self) -> None:
+        """Read saved chats only on explicit Sessions navigation, off the UI thread."""
+        directory = self._saved_directory
+        if directory is None or self._saved_loading or self._closed:
+            return
+        self._saved_loading = True
+
+        def scan() -> None:
+            try:
+                items = saved_chats(directory)
+            except OSError:
+                wx.CallAfter(self._saved_loaded, None)
+            else:
+                wx.CallAfter(self._saved_loaded, items)
+
+        try:
+            Thread(target=scan, name="agent-saved-chats", daemon=True).start()
+        except RuntimeError:
+            self._saved_loaded(None)
+
+    def _saved_loaded(self, items: tuple[SavedChat, ...] | None) -> None:
+        self._saved_loading = False
+        if self._closed or not self.window:
+            return
+        if items is not None:
+            self._saved = items
+            if self.look.look == ANSWER_LIST:
+                self.answer.refresh_sessions()
+        else:
+            self._announce("Saved conversations could not be loaded.")
+
+    def _open_any_session(self, identity: str) -> None:
+        if identity in _LIVE:
+            _open_session(identity)
+        elif self._open_saved_callback is not None and any(
+            row.id == identity for row in self._saved_sessions()
+        ):
+            self._open_saved_callback(identity)
+        else:
+            self._announce("That session is no longer available.")
 
     @staticmethod
     def _available_key(chord_for: Callable[[str], str] | None) -> bool:
@@ -421,6 +484,21 @@ def hosted_chat_views(
 ) -> NativeAgentViews:
     """Use the same native look for both hosted chat and application Ask."""
 
+    def open_saved(identity: str) -> None:
+        from quill.core.ai.agent_saved_session_index import load_selected_chat
+
+        if window._busy or window._message.GetValue().strip():
+            window._announce(
+                "Finish the current reply or clear your unsent draft "
+                "before opening a saved conversation."
+            )
+            return
+        selected = load_selected_chat(window._store, identity)
+        if selected is None:
+            window._announce("That saved conversation is no longer available.")
+        else:
+            window.load_session(selected)
+
     return NativeAgentViews(
         window._conversation.model,
         lambda row: window._append_classic(row.classic_text or ""),
@@ -431,4 +509,7 @@ def hosted_chat_views(
         composer=lambda: getattr(window, "_message", None),
         announce=window._announce,
         window_kind="ask" if ask else "conversation",
+        saved_directory=window._store,
+        saved_identity=lambda: getattr(window._session, "session_id", ""),
+        open_saved=open_saved if window._store is not None else None,
     )

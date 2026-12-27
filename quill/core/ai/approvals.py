@@ -137,6 +137,7 @@ class ApprovalGate:
         self._clock = clock
         self._lock = threading.Lock()
         self._task_grants: dict[str, TaskGrant] = {}
+        self._supervised = False
         #: ``() -> rules``: the person's ``tool`` rules for this project, and
         #: the organization's (#2616). A ``deny`` refuses the tool without a
         #: question; an ``ask`` asks every time, whatever was granted; the
@@ -150,6 +151,18 @@ class ApprovalGate:
     @property
     def app_scope(self) -> str:
         return self._app_scope
+
+    def set_supervised(self, supervised: bool) -> None:
+        """Set for the next turn; any prior broad grants must not carry into Guided."""
+        with self._lock:
+            self._supervised = supervised
+            if supervised:
+                self._task_grants.clear()
+
+    @property
+    def supervised(self) -> bool:
+        with self._lock:
+            return self._supervised
 
     def begin_task(self, approver: Approver | None = None) -> None:
         """Start a task: optionally swap the approver, and clear every grant."""
@@ -233,7 +246,7 @@ class ApprovalGate:
             return True
         key = (tool.name, self.current_call_id() if call_id is None else call_id)
         with self._lock:
-            if tool.name in self._task_grants:
+            if not self._supervised and tool.name in self._task_grants:
                 return True
             if self._passes[key] > 0:
                 self._passes[key] -= 1
@@ -273,7 +286,7 @@ class ApprovalGate:
             if is_read_tool(tool) and self._in_scope(tool):
                 return True
             with self._lock:
-                if tool.name in self._task_grants:
+                if not self._supervised and tool.name in self._task_grants:
                     return True
         if not self._ask(tool, summary):
             return False
@@ -288,6 +301,8 @@ class ApprovalGate:
         choice = approver.ask(tool, summary)
         if choice is ApprovalChoice.TASK:
             with self._lock:
+                if self._supervised:
+                    return False  # a broader/forged choice is not an explicit Allow once
                 self._task_grants[tool.name] = TaskGrant(tool.name, summary, self._clock())
             return True
         return choice is ApprovalChoice.ONCE

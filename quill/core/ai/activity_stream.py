@@ -37,6 +37,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from itertools import count
 
 __all__ = [
     "ACTION",
@@ -58,6 +59,7 @@ __all__ = [
     "ActivityStream",
     "PendingItem",
     "PendingQueue",
+    "oldest_waiting_queue",
     "StreamEntry",
     "turn_status",
 ]
@@ -203,6 +205,9 @@ class ActivityStream:
         return "\n".join(lines).rstrip() + "\n"
 
 
+_REQUEST_SEQUENCE = count()
+
+
 @dataclass
 class PendingItem:
     """One approval or question the task is waiting on."""
@@ -211,6 +216,8 @@ class PendingItem:
     sentence: str
     state: str = WAITING
     outcome: str = ""
+    # Across live queues, independent of per-task row IDs and wall clock changes.
+    sequence: int = field(default_factory=lambda: next(_REQUEST_SEQUENCE), compare=False)
 
     @property
     def waiting(self) -> bool:
@@ -273,6 +280,16 @@ class PendingQueue:
 
     def __len__(self) -> int:
         return len(self._items)
+
+
+def oldest_waiting_queue(queues: list[PendingQueue]) -> PendingQueue | None:
+    """Find the oldest current real request, never opening or answering it.
+
+    A reopened deferred broker request keeps its original queue item. The
+    order is process-local and monotonic, not a persisted grant or clock time.
+    """
+    candidates = [(items[0].sequence, queue) for queue in queues if (items := queue.waiting())]
+    return min(candidates, key=lambda candidate: candidate[0])[1] if candidates else None
 
 
 # -- where the turn stands, in one sentence ------------------------------------- #

@@ -91,6 +91,7 @@ class AgentTaskMixin:
             ),
             make_host=self._ai_task_host,
             starter=starter,
+            plan_first_available=True,
             notifier=self._ai_task_notifier(),
             insight=self._ai_task_insight_for_window(),
             # Read in QUILL (#2530): the same door the conversation window is lent.
