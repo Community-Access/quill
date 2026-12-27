@@ -10,6 +10,7 @@ from quill.core.ai.agent_voice_brief import BriefCursor, recap_model
 from quill.core.ai.agent_voice_scope import LOCAL_NARRATOR_ROLE
 from quill.stability.redaction import redact_known_secrets, redact_outbound_line
 from quill.ui.agent_presenting_output import presenting
+from quill.ui.agent_recap_publication import RecapPublication
 from quill.ui.agent_views_host import LIVE_AGENT_VIEWS, agent_window_is_live
 
 
@@ -23,6 +24,7 @@ class AgentBriefActions:
         self.hooks = hooks
         self._local_cursor = BriefCursor()
         self._saving = False
+        self._recap_save: RecapPublication | None = None
 
     def _private(self) -> bool:
         if self.view._closed or not agent_window_is_live(self.view.window, self.view):
@@ -110,6 +112,16 @@ class AgentBriefActions:
             return
         read_message_as_text(self.view.window, ChatMessage(1, 1, "Local recap", self.recap()))
 
+    def _retire_save(self, review: RecapPublication) -> None:
+        review.close()
+        if self._recap_save is review:
+            self._recap_save = None
+            self._saving = False
+
+    def close(self) -> None:
+        if self._recap_save is not None:
+            self._retire_save(self._recap_save)
+
     def save(self) -> None:
         import wx
 
@@ -118,7 +130,7 @@ class AgentBriefActions:
             installed_agent_voices,
             local_voice_renderer,
         )
-        from quill.core.ai.agent_recap_export import save_recap_wav
+        from quill.core.ai.agent_recap_export import stage_recap_wav
         from quill.core.ai.agent_voice_reply import choose_local_voice
         from quill.core.ai.chat_navigation import ChatMessage
         from quill.ui.ai_conversation_tools import read_message_as_text
@@ -126,75 +138,153 @@ class AgentBriefActions:
 
         if not self._private():
             return
+        prior = self._recap_save
+        if (
+            prior is not None
+            and prior.handoff.cancelled.is_set()
+            and prior.handoff.worker_done.is_set()
+        ):
+            self._retire_save(prior)
         if self._saving:
             self.view._announce("A recap is already being saved.")
             return
         try:
-            voices = installed_agent_voices(self.hooks.settings, require_playback=False)
-            selected = choose_local_voice(
-                choices_from(self.hooks.settings),
-                voices,
-                agent_engine=self.engine(),
-                role=LOCAL_NARRATOR_ROLE,
-            )
-        except Exception:  # noqa: BLE001
-            selected = None
-        if selected is None:
-            self.view._announce(
-                "Local WAV recap export requires an installed local voice. "
-                "Review the text recap instead."
-            )
+            review = RecapPublication(self.view, self.hooks)
+        except (AttributeError, RuntimeError, TypeError, ValueError):
+            self.view._announce("Reopen the agent conversation before saving a private recap.")
             return
-        renderer = local_voice_renderer(selected, self.hooks.settings)
-        text = self.recap()
-        # Review is explicit before a destination is chosen. The destination
-        # is always a new local WAV; no existing file or cloud provider is used.
-        read_message_as_text(self.view.window, ChatMessage(1, 1, "Local recap to save", text))
-        if not self._private():
-            return
-        dialog = wx.FileDialog(
-            self.view.window,
-            message="Save local agent recap to a new WAV file",
-            wildcard="WAV audio (*.wav)|*.wav",
-            style=wx.FD_SAVE,
-        )
-        try:
-            if show_modal_dialog(dialog, "Save local agent recap") != wx.ID_OK:
-                return
-            destination = Path(dialog.GetPath())
-        finally:
-            dialog.Destroy()
-        if not self._private():
-            return
-        if not destination.suffix:
-            destination = destination.with_suffix(".wav")
-        if destination.exists() or destination.is_symlink():
-            self.view._announce("That file already exists. Choose a new filename.")
-            return
-
-        def finished(message: str) -> None:
-            self._saving = False
-            if not self.view._closed:
-                self.view._announce(message)
-
-        def work() -> None:
-            try:
-                save_recap_wav(text, destination, voice=voice_id, synthesize=renderer)
-            except Exception:  # noqa: BLE001
-                wx.CallAfter(finished, "The local recap could not be saved. No file was replaced.")
-            else:
-                wx.CallAfter(finished, "Local audio recap saved.")
-
-        voice_id = selected.voice_id
+        self._recap_save = review
         self._saving = True
-        self.view._announce("Saving local audio recap.")
-        Thread(target=work, daemon=True, name="quill-agent-recap").start()
+        started = False
+        try:
+            if not review.current():
+                return
+            try:
+                voices = installed_agent_voices(self.hooks.settings, require_playback=False)
+                selected = choose_local_voice(
+                    choices_from(self.hooks.settings),
+                    voices,
+                    agent_engine=self.engine(),
+                    role=LOCAL_NARRATOR_ROLE,
+                )
+            except Exception:  # noqa: BLE001 - installed voice discovery can fail
+                selected = None
+            if not review.current():
+                return
+            if selected is None:
+                self.view._announce(
+                    "Local WAV recap export requires an installed local voice. "
+                    "Review the text recap instead."
+                )
+                return
+            renderer = local_voice_renderer(selected, self.hooks.settings)
+            text = self.recap()
+
+            def current() -> bool:
+                if self._recap_save is not review or not review.current():
+                    return False
+                try:
+                    unchanged = self.recap() == text
+                except Exception:  # noqa: BLE001 - uncertain reviewed text is not authority
+                    unchanged = False
+                if not unchanged:
+                    review.invalidate()
+                return unchanged
+
+            read_message_as_text(self.view.window, ChatMessage(1, 1, "Local recap to save", text))
+            if not current():
+                return
+            dialog = wx.FileDialog(
+                self.view.window,
+                message="Save local agent recap to a new WAV file",
+                wildcard="WAV audio (*.wav)|*.wav",
+                style=wx.FD_SAVE,
+            )
+            try:
+                if show_modal_dialog(dialog, "Save local agent recap") != wx.ID_OK:
+                    return
+                destination = Path(dialog.GetPath())
+            finally:
+                dialog.Destroy()
+            if not current():
+                return
+            if not destination.suffix:
+                destination = destination.with_suffix(".wav")
+            if destination.exists() or destination.is_symlink():
+                self.view._announce("That file already exists. Choose a new filename.")
+                return
+
+            handoff = review.handoff
+            voice_id = selected.voice_id
+            failed = "The local recap could not be saved. No file was replaced."
+
+            def finished() -> None:
+                # This callback runs on the existing owner UI lane. No modal,
+                # announcement or other yielding operation between exact
+                # revalidation and the exclusive publication.
+                try:
+                    if not current():
+                        return
+                    stage = handoff.take()
+                    if stage is None:
+                        self.view._announce(failed)
+                        return
+                    try:
+                        stage.publish()
+                    except Exception:  # noqa: BLE001 - no raw path or renderer detail
+                        message = failed
+                    else:
+                        message = "Local audio recap saved."
+                    if current():
+                        self.view._announce(message)
+                finally:
+                    self._retire_save(review)
+
+            def work() -> None:
+                # No native, model or owner reads on the worker. It can only
+                # render the exact reviewed string and transfer a private stage.
+                try:
+                    if not handoff.cancelled.is_set():
+                        stage = stage_recap_wav(
+                            text, destination, voice=voice_id, synthesize=renderer
+                        )
+                        handoff.offer(stage)
+                except Exception:  # noqa: BLE001 - generic failure on the UI lane
+                    pass
+                finally:
+                    handoff.worker_done.set()
+                try:
+                    wx.CallAfter(finished)
+                except Exception:  # noqa: BLE001 - dispatcher closing; discard the stage
+                    try:
+                        handoff.cancel()
+                    except OSError:
+                        pass
+
+            self.view._announce("Saving local audio recap.")
+            if not current():
+                return
+            Thread(target=work, daemon=True, name="quill-agent-recap").start()
+            started = True
+        except Exception:  # noqa: BLE001 - never disclose an unavailable path or voice
+            if review.current():
+                self.view._announce("The local recap could not be saved. No file was replaced.")
+        finally:
+            if not started:
+                self._retire_save(review)
 
 
 def install_brief_actions(view: Any, hooks: Any) -> AgentBriefActions:
     import wx
 
     actions = AgentBriefActions(view, hooks)
+
+    def destroyed(event: wx.WindowDestroyEvent) -> None:
+        if event.GetEventObject() is view.window:
+            actions.close()
+        event.Skip()
+
+    view.window.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
     # Scoped menu entries remain keyboard reachable by F10. No new global
     # shortcut competes with the editor's reserved agent keys.
     for label, run in (

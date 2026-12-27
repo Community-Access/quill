@@ -2015,6 +2015,20 @@ anything. Existing task approvals and undo retain their separate controls
 and limits. F1 gives the focused control's help; Alt+F1 gives the current
 look's reading help.
 
+### Read why a recorded step was refused
+
+Select a recorded plan, step, tool call, command, file change or error in
+a supported agent reader. In that agent window's own View menu, choose
+**Why did it do that? (recorded step)...**. This reads the selected record's
+kind, turn and status. A declined tool call can also have a recorded
+permission-decision reason, such as a required approval that was not
+obtained, but only when that decision was actually recorded by QUILL.
+Otherwise the reader says no separate permission-decision reason was
+recorded. The AI's stated explanation is not proof of why it chose the
+step. Read the original selected record in the ordinary Accessible View
+where available. This opens a read-only explanation, not a new AI
+request, retry, approval or action.
+
 ### Compare independent fork replies
 
 After completing a reviewed text-only fork, choose
@@ -2053,6 +2067,12 @@ the same status readable without adding a separate speech path. No new
 global Presenting switch or permission to expose protected content is
 provided by these readers.
 
+A waiting approval still uses the task's actual native review controls.
+A stale or replaced question cannot use an old dialog to authorize a
+different request. If the same question is held because the presentation
+policy changes during review, answer it again explicitly when eligible.
+Guided does not permit a grant for the whole task.
+
 ### Optional local voice controls
 
 In a supported native agent window, choose **Agent voice controls...** from
@@ -2079,6 +2099,14 @@ speech continues to work normally; you need not turn on either voice feature.
   a supported local voice. Separate reply speech is optional. Use **Stop
   readback** to interrupt it. Brief me, review a conversation recap or save
   a local WAV recap from View where offered.
+
+When **Save this recap as local WAV...** is offered, review the text
+and choose a new WAV filename. The installed local voice renders it without
+an AI request or playback. A changed or closed owner, changed conversation,
+reader or settings, or changed presentation privacy state cancels a stale
+review rather than publishing that old recap. Select the command again
+for a fresh review. An existing file is never overwritten; recognized
+secret redaction is not a guarantee that personal prose is private.
 
 Text-only AI Conversation windows also offer explicitly enabled
 **Send ordinary text on release** and a voice conversation mode. These are

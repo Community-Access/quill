@@ -146,25 +146,51 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
         question kept for later (#2541) and asked again is the same row: it
         stays waiting until it has an answer.
         """
-        if getattr(request, "answered", False):
-            super()._present(request)  # type: ignore[misc]  # Stop answered it first
-            return
         items = self.__dict__.setdefault("_pending_requests", {})
+        futures = self.__dict__.setdefault("_pending_request_futures", {})
         item = items.get(id(request))
         if item is None:
+            if getattr(request, "answered", False):
+                super()._present(request)  # type: ignore[misc]  # Stop answered it first
+                return
             item = items[id(request)] = self._pending_add(request.summary)
+            futures[id(request)] = getattr(request, "_future", None)
+        model = getattr(self, "_model", None)
+        queue = self.pending
+        owner = getattr(self, "_runtime_owner", None)
+        session_key = getattr(self, "_runtime_key", "")
+        record_id = self.__dict__.get("_pending_model_ids", {}).get(item.id)
+        future = futures.get(id(request))
         try:
             super()._present(request)  # type: ignore[misc]
         finally:
-            if getattr(request, "answered", True):
-                items.pop(id(request), None)
-                future = getattr(request, "_future", None)
-                choice = future.result() if future is not None and future.done() else ""
-                self._pending_done(
-                    item,
-                    _CHOICE_WORDS.get(str(choice), ""),
-                    accepted=str(choice) in ("once", "task"),
-                )
+            settled = future.done() if future is not None else getattr(request, "answered", True)
+            if settled:
+                if items.get(id(request)) is item:
+                    items.pop(id(request))
+                    if futures.get(id(request)) is future:
+                        futures.pop(id(request), None)
+                # A nested modal loop can retire this owner/model. Never settle
+                # a reused integer row in a replacement conversation or queue.
+                if (
+                    self
+                    and not getattr(self, "IsBeingDeleted", lambda: False)()
+                    and getattr(self, "_model", None) is model
+                    and self.pending is queue
+                    and getattr(self, "_runtime_owner", None) is owner
+                    and getattr(self, "_runtime_key", "") == session_key
+                    and any(current is item for current in queue.items())
+                    and self.__dict__.get("_pending_model_ids", {}).get(item.id) == record_id
+                ):
+                    same_future = getattr(request, "_future", None) is future
+                    choice = future.result() if future is not None and future.done() else ""
+                    if not same_future:
+                        choice = "deny"  # only the original row may show the old denial
+                    self._pending_done(
+                        item,
+                        _CHOICE_WORDS.get(str(choice), ""),
+                        accepted=str(choice) in ("once", "task"),
+                    )
 
     def _stream_add(self, kind: str, text: str) -> None:
         if self.stream.add(kind, text) is not None:

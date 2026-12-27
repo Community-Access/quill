@@ -123,25 +123,83 @@ def open_learning(view: Any, hooks: Any, *, first_run: bool = False) -> bool:
 
 
 def explain_selected_record(view: Any) -> None:
-    """Read the selected actual stable record; do not ask a provider to guess."""
+    """Read the selected live record's known decision, never ask the AI to guess."""
     from quill.core.ai.agent_record_explanation import explain_record
     from quill.core.ai.chat_navigation import ChatMessage
-    from quill.ui.agent_brief_host import private_summary
+    from quill.ui.agent_views_host import LIVE_AGENT_VIEWS
     from quill.ui.ai_conversation_tools import read_message_as_text
+    from quill.ui.conversation_read_privacy import ReadReviewScope, owner_protected
+    from quill.ui.external_change_timer import modal_window_open
 
-    position = view._capture_active(view.active_panel)
-    text = (
-        explain_record(view.model, position.record_id, redact=private_summary)
-        if position.record_id
-        else None
-    )
-    if not text:
-        view._announce("Select a recorded plan, step, command, change or error first.")
+    try:
+        window, model = view.window, view.model
+        session = model.session.id
+        panel = view.active_panel
+        reader = panel if panel is not None else view.classic
+        learning = LearningScope.capture(view, view._voice.hooks)
+    except (AttributeError, RuntimeError):
         return
-    previous = wx.Window.FindFocus()
-    read_message_as_text(view.window, ChatMessage(1, 1, "Recorded explanation", text))
-    if previous and view.window.IsDescendant(previous) and previous.IsShownOnScreen():
-        previous.SetFocus()
+
+    def current() -> bool:
+        try:
+            return bool(
+                learning.current(live=agent_window_is_live, presenting=owner_protected)
+                and LIVE_AGENT_VIEWS.get(session) is view
+                and model.session.id == session
+                and view.active_panel is panel
+                and window.IsShownOnScreen()
+                and reader.IsShownOnScreen()
+                and not modal_window_open(window)
+            )
+        except (AttributeError, RuntimeError):
+            return False
+
+    if not current():
+        view._announce("Open the current conversation privately before reviewing a recorded step.")
+        return
+    privacy = ReadReviewScope(window)
+    try:
+        position = view._capture_active(panel)
+        if not position.record_id:
+            view._announce("Select a recorded plan, step, command, change or error first.")
+            return
+        try:
+            record = model.record(position.record_id)
+        except KeyError:
+            view._announce("Select a recorded plan, step, command, change or error first.")
+            return
+        text = explain_record(model, record.id)
+        if not text:
+            view._announce("Select a recorded plan, step, command, change or error first.")
+            return
+
+        def selected() -> bool:
+            try:
+                return bool(
+                    current()
+                    and privacy.valid
+                    and not privacy.protected
+                    and model.record(record.id) is record
+                    and view._capture_active(panel).record_id == record.id
+                )
+            except (AttributeError, KeyError, RuntimeError):
+                return False
+
+        previous = wx.Window.FindFocus()
+        if not selected():
+            return
+        completed = read_message_as_text(window, ChatMessage(1, 1, "Recorded explanation", text))
+        if (
+            completed
+            and selected()
+            and previous
+            and window.IsDescendant(previous)
+            and previous.IsShownOnScreen()
+            and window.IsActive()
+        ):
+            previous.SetFocus()
+    finally:
+        privacy.close()
 
 
 def install_learning_actions(view: Any, hooks: Any) -> None:

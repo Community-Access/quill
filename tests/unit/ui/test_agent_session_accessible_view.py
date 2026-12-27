@@ -77,7 +77,7 @@ def panel(request, monkeypatch):
     instance = HeadlessPanel()
     monkeypatch.setattr(wx.Window, "FindFocus", lambda: instance.sessions)
     monkeypatch.setattr(
-        answer, "read_message_as_text", lambda _owner, msg: instance.read.append(msg)
+        answer, "read_message_as_text", lambda _owner, msg: instance.read.append(msg) or True
     )
     return instance
 
@@ -143,6 +143,7 @@ def test_changed_owner_after_read_does_not_restore_stale_selection(panel, monkey
         panel.read.append(msg)
         panel._model = ConversationModel()
         panel._session_rows.identity = "saved"
+        return True
 
     monkeypatch.setattr(answer, "read_message_as_text", read_then_change)
     panel.accessible_view()
@@ -177,7 +178,9 @@ def test_native_session_review_preserves_actual_selection_and_composer(
     box.Add(composer)
     frame.SetSizer(box)
     frame.SetSize((1000, 800))
-    monkeypatch.setattr(answer, "read_message_as_text", lambda _owner, msg: read.append(msg))
+    monkeypatch.setattr(
+        answer, "read_message_as_text", lambda _owner, msg: read.append(msg) or True
+    )
     try:
         frame.Show()
         panel.refresh_sessions()
@@ -194,3 +197,10 @@ def test_native_session_review_preserves_actual_selection_and_composer(
         assert wx.Window.FindFocus() is panel.sessions
     finally:
         frame.Destroy()
+
+
+def test_retired_session_modal_never_restores_focus_even_with_same_model(panel, monkeypatch):
+    monkeypatch.setattr(answer, "read_message_as_text", lambda *_: False)
+    panel.accessible_view()
+    assert not panel._session_rows.selections
+    assert panel.sessions.focus_calls == 0

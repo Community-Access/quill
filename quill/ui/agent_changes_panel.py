@@ -261,10 +261,10 @@ class AgentChangesPanel(wx.Panel):
         model = self._model
         self._reviewing = control
         try:
-            read_message_as_text(self, ChatMessage(1, 1, title, text))
+            completed = read_message_as_text(self, ChatMessage(1, 1, title, text))
         finally:
             self._reviewing = None
-        if self and model is self._model and control.IsShownOnScreen():
+        if completed and self and model is self._model and control.IsShownOnScreen():
             control.SetFocus()
 
     def _review_hunk(self) -> None:

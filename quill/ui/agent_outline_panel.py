@@ -147,10 +147,10 @@ class AgentOutlinePanel(wx.Panel):
         )
         self._reviewing = True
         try:
-            read_message_as_text(self, message)
+            completed = read_message_as_text(self, message)
         finally:
             self._reviewing = False
-        if self and model is self._model:
+        if completed and self and model is self._model:
             self.select_message(row.id)
             self.tree.SetFocus()
 

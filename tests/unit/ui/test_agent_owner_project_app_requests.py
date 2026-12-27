@@ -111,7 +111,7 @@ def test_explicit_permission_scope_does_not_open_nested_unrelated_request(monkey
     first, second = ApprovalRequest(tool, "First"), ApprovalRequest(tool, "Second")
     shown = []
 
-    def ask(_parent, summary):
+    def ask(_parent, summary, **_kw):
         shown.append(summary)
         if summary == "First":
             actor._present(second)  # real event arrival within modal loop

@@ -18,6 +18,7 @@ from enum import StrEnum
 __all__ = [
     "AgentEventKind",
     "AgentEvent",
+    "RefusalReason",
 ]
 
 
@@ -40,6 +41,15 @@ class AgentEventKind(StrEnum):
     AGENT_CANCELLED = "agent_cancelled"
 
 
+class RefusalReason(StrEnum):
+    """Known application-side refusal only; never a model motive or a grant."""
+
+    PERMISSION_RULE = "permission_rule"
+    BROKER_POLICY = "broker_policy"
+    NO_APPROVAL = "approval_not_granted"
+    PREVIEW_NOT_ACCEPTED = "preview_not_accepted"
+
+
 @dataclass(frozen=True, slots=True)
 class AgentEvent:
     """One normalized event from a running agent session.
@@ -53,6 +63,12 @@ class AgentEvent:
     kind: AgentEventKind
     summary: str = ""
     detail: dict[str, str] = field(default_factory=dict)
+    refusal_reason: RefusalReason | None = None
+
+    @classmethod
+    def denied(cls, summary: str, reason: RefusalReason) -> AgentEvent:
+        """Emit a normal denial with its bounded, actual permission decision."""
+        return cls(AgentEventKind.TOOL_CALL_DENIED, summary, refusal_reason=reason)
 
     def is_terminal(self) -> bool:
         """True when no further events follow in this session."""

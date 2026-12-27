@@ -495,7 +495,8 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
             self._announce("No message selected.")
             return
         previous = wx.Window.FindFocus()
-        read_message_as_text(self.window, chat_message_for(self.model, position.record_id))
+        if not read_message_as_text(self.window, chat_message_for(self.model, position.record_id)):
+            return
         if previous and self.window.IsDescendant(previous) and previous.IsShownOnScreen():
             previous.SetFocus()
 

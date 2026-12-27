@@ -220,6 +220,7 @@ def test_document_accessible_view_is_native_text_then_separate_formatted_review(
         assert parent is reader
         assert "New background event" in message.text
         calls.append("formatted")
+        return True
 
     monkeypatch.setattr(ai_conversation_tools, "show_modal_dialog", inspect_plain)
     monkeypatch.setattr(agent_document_panel, "view_message", inspect_formatted)
@@ -268,10 +269,12 @@ def test_document_plain_and_formatted_dispatch_have_distinct_routes(monkeypatch)
     def plain(parent, message):
         assert parent is reader and reader._reviewing
         calls.append(("plain", message.text))
+        return True
 
     def formatted(parent, message):
         assert parent is reader and reader._reviewing
         calls.append(("formatted", message.text))
+        return True
 
     monkeypatch.setattr(agent_document_panel, "read_message_as_text", plain)
     monkeypatch.setattr(agent_document_panel, "view_message", formatted)

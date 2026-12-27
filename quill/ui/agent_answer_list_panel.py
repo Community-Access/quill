@@ -423,10 +423,10 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
             self._announce("No message selected.")
             return
         try:
-            view_message(self, message)
+            completed = view_message(self, message)
         except (ImportError, RuntimeError):
-            read_message_as_text(self, message)  # no WebView/renderer: native text fallback
-        if self:
+            completed = read_message_as_text(self, message)  # native text fallback
+        if completed and self:
             self.focus_messages()
 
     def accessible_view(self) -> None:
@@ -438,9 +438,10 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
             self._announce("No message selected.")
             return
         previous = wx.Window.FindFocus()
-        read_message_as_text(self, message)
+        completed = read_message_as_text(self, message)
         if (
-            previous
+            completed
+            and previous
             and self
             and wx.GetTopLevelParent(previous) is wx.GetTopLevelParent(self)
             and previous.IsShownOnScreen()
@@ -459,8 +460,8 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
             self._announce("No current session selected.")
             return
         model = self._model
-        read_message_as_text(self, ChatMessage(1, 1, "Session status", row.label))
-        if self and self._model is model:
+        completed = read_message_as_text(self, ChatMessage(1, 1, "Session status", row.label))
+        if completed and self and self._model is model:
             if self._session_projection.review_selected(
                 identity, self._sessions(), self._saved_sessions()
             ):
@@ -491,8 +492,8 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
             f"{block.line_count} line{'s' if block.line_count != 1 else ''}.\n{block.text}"
             for index, block in enumerate(blocks)
         )
-        read_message_as_text(self, ChatMessage(1, 1, "Code blocks", text))
-        if self:
+        completed = read_message_as_text(self, ChatMessage(1, 1, "Code blocks", text))
+        if completed and self:
             self.focus_messages()
 
     def waiting_message(self) -> None:
@@ -539,8 +540,10 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
             + "\n\n"
             + preview.text
         )
-        read_message_as_text(self, ChatMessage(1, 1, "Fork context preview", description))
-        if self and self._model.session.id == preview.session_id:
+        completed = read_message_as_text(
+            self, ChatMessage(1, 1, "Fork context preview", description)
+        )
+        if completed and self and self._model.session.id == preview.session_id:
             self._messages.select(identity)
             self._show_review()
             self.focus_messages()
@@ -569,8 +572,10 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
                 else "Proposed"
             )
             lines.append(f"{change.path}: {state}, {len(change.hunks)} hunks.")
-        read_message_as_text(self, ChatMessage(1, 1, "File change decisions", "\n".join(lines)))
-        if self:
+        completed = read_message_as_text(
+            self, ChatMessage(1, 1, "File change decisions", "\n".join(lines))
+        )
+        if completed and self:
             self.focus_messages()
 
     def quote_message(self) -> None:

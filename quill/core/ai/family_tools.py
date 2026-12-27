@@ -45,7 +45,7 @@ from quill.core.ai.activity_log import ActivityEntry, ActivityLog
 from quill.core.ai.agent import SAFE_TOOL_IDS
 from quill.core.ai.agent_tools import MUTATING_TOOL_NAMES, TOOL_DESCRIPTORS, execute_tool
 from quill.core.ai.approvals import ApprovalGate
-from quill.core.ai.events import AgentEvent, AgentEventKind
+from quill.core.ai.events import AgentEvent, AgentEventKind, RefusalReason
 from quill.core.ai.permission_rules import TOOL_DENIED, Effect
 from quill.core.ai.permissions import (
     Decision,
@@ -358,7 +358,7 @@ class FamilyToolRegistry:
         ruled = self.gate.rule_effect(tool)  # permission rules (#2616)
         if ruled is Effect.DENY:
             self._log("tool_call_denied", tool, f"Denied {tool.name}: permission rules.")
-            self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"Denied: {tool.name}."))
+            self._emit(AgentEvent.denied(f"Denied: {tool.name}.", RefusalReason.PERMISSION_RULE))
             return ToolCallResult(text=TOOL_DENIED, ok=False)
         if tool.via_gateway:
             # The gateway does the broker, the log, the events and the review.
@@ -366,13 +366,13 @@ class FamilyToolRegistry:
         verdict = self._resolve(tool, args)
         if verdict.blocked:
             self._log("tool_call_denied", tool, f"Denied {tool.name}: {verdict.reason}")
-            self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"Denied: {tool.name}."))
+            self._emit(AgentEvent.denied(f"Denied: {tool.name}.", RefusalReason.BROKER_POLICY))
             return ToolCallResult(text=f"Not permitted: {verdict.reason}", ok=False)
         if (verdict.decision is not Decision.ALLOW or ruled is Effect.ASK) and not tool.asks_itself:
             self._emit(AgentEvent(AgentEventKind.PERMISSION_REQUIRED, tool.summary_for(args)))
             if not self.gate.check(tool, tool.summary_for(args), broker_result=verdict):
                 self._log("tool_call_denied", tool, f"Declined {tool.name}.")
-                self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"Declined: {tool.name}."))
+                self._emit(AgentEvent.denied(f"Declined: {tool.name}.", RefusalReason.NO_APPROVAL))
                 return ToolCallResult(text="The person did not allow this.", ok=False)
             if self.guard.late("approval", tool.name):  # a Yes racing Stop runs nothing
                 return ToolCallResult(text=STALE_SENTENCE, ok=False)

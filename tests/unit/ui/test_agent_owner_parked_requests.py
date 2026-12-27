@@ -11,6 +11,7 @@ from quill.core.ai.conversation_model import ConversationModel, RecordKind
 from quill.core.ai.family_tools import FamilyTool
 from quill.core.ai.parked_presentations import ParkedPresentations
 from quill.ui.agent_approval import AgentApprovalsMixin
+from quill.ui.agent_runtime_owner import AgentRuntimeOwner
 from quill.ui.agent_window_activity import AgentWindowActivityMixin
 from quill.ui.agent_window_questions import AgentQuestionsMixin
 
@@ -18,13 +19,23 @@ from quill.ui.agent_window_questions import AgentQuestionsMixin
 class Controller(AgentWindowActivityMixin, AgentApprovalsMixin, AgentQuestionsMixin):
     def __init__(self):
         self._model = ConversationModel()
+        self._runtime_owner = AgentRuntimeOwner(lambda callback: callback())
+        self._runtime_key = self._runtime_owner.register(
+            self._model, close_idle=lambda: None, request_stop=lambda: None
+        )
+        self._parent = SimpleNamespace(_quill_agent_runtime_owner=self._runtime_owner)
         self._model.start_turn("Work")
         self._parked = ParkedPresentations()
-        self._runtime_key = "app-owned"
         self._running = True
         self._hooks = SimpleNamespace(connection="copilot", announce=lambda _text: None)
         self.answer_button = SimpleNamespace(Enable=lambda *_: None, Disable=lambda: None)
         self.instruction = SimpleNamespace(IsEnabled=lambda: True, SetFocus=lambda: None)
+
+    def GetParent(self):
+        return self._parent
+
+    def IsEnabled(self):
+        return True
 
     def IsActive(self):
         return False  # another app/window owns focus
@@ -62,7 +73,7 @@ def test_permission_inactive_parks_exact_requests_and_stale_row_never_answers_ot
     monkeypatch.setattr(
         agent_window,
         "ask_approval",
-        lambda _parent, summary: (asked.append(summary), ApprovalChoice.ONCE)[1],
+        lambda _parent, summary, **_kw: (asked.append(summary), ApprovalChoice.ONCE)[1],
     )
     tool = FamilyTool("doc.test", "Test", lambda _args: "never called")
     first = ApprovalRequest(tool, "First")

@@ -200,8 +200,8 @@ class AgentWorkbenchPanel(AgentAnswerListPanel):
                 text += "\nOriginal:\n" + patch.old_text
                 text += "\nProposed:\n" + "\n".join(patch.new_lines)
         if text:
-            read_message_as_text(self, ChatMessage(1, 1, "Workbench", text))
-            if focused and focused.IsShownOnScreen():
+            completed = read_message_as_text(self, ChatMessage(1, 1, "Workbench", text))
+            if completed and focused and focused.IsShownOnScreen():
                 focused.SetFocus()
 
     def capture(self, focus: Any = None) -> ViewPosition:

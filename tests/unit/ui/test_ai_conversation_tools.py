@@ -507,7 +507,7 @@ def test_ask_quill_fallback_enter_opens_that_message(wx_app, monkeypatch) -> Non
     from quill.ui import assistant_conversation_tools as tools
 
     opened: list[str] = []
-    monkeypatch.setattr(tools, "view_message", lambda _p, m: opened.append(m.position))
+    monkeypatch.setattr(tools, "view_message", lambda _p, m: opened.append(m.position) or True)
     ask = _AskQuill()
     try:
         ask.host._fallback_show("Quill: Hi! Ask me.", None)

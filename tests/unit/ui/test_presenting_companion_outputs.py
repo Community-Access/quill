@@ -102,6 +102,16 @@ class TextDialog:
         self.label = SimpleNamespace(SetLabel=lambda value: setattr(self, "label_text", value))
         self.closed = False
 
+    def GetId(self):
+        return 12
+
+    def Bind(self, _event, handler):
+        self.destroy_handler = handler
+
+    def Unbind(self, _event, *, handler):
+        assert handler is self.destroy_handler
+        self.destroy_handler = None
+
     def IsModal(self):
         return True
 
@@ -121,7 +131,7 @@ def test_actual_read_as_text_and_list_hold_unverified_protected_snapshots(monkey
     monkeypatch.setattr(tools, "show_modal_dialog", lambda dialog, _: opened.append(dialog))
     message = ChatMessage(1, 1, "Raw private speaker", RAW)
     service.set_presentation_protection(Presenting(True))
-    tools.read_message_as_text(parent, message)
+    assert not tools.read_message_as_text(parent, message)
     assert opened[-1].text.value == HELD
     assert opened[-1].message.speaker == "Protected message"
     said = []
@@ -137,7 +147,7 @@ def test_actual_read_as_text_and_list_hold_unverified_protected_snapshots(monkey
         assert dialog.label_text == "Message hidden" and dialog.text.name == "Message hidden"
 
     monkeypatch.setattr(tools, "show_modal_dialog", modal)
-    tools.read_message_as_text(parent, message)
+    assert not tools.read_message_as_text(parent, message)
 
     # Explicit per-parent model protection also refuses a fresh snapshot even
     # without a real transition source. Foreign ordinary scope is unaffected.
@@ -145,7 +155,7 @@ def test_actual_read_as_text_and_list_hold_unverified_protected_snapshots(monkey
     monkeypatch.setattr(tools, "show_modal_dialog", lambda dialog, _: opened.append(dialog))
     tools.view_message(parent, message)  # protected rendered preview uses safe text
     assert opened[-1].text.value == HELD
-    tools.read_message_as_text(SimpleNamespace(), message)
+    assert tools.read_message_as_text(SimpleNamespace(), message)
     assert opened[-1].text.value == RAW
 
 

@@ -173,9 +173,17 @@ def test_control_bearing_check_id_is_refused_not_truncated(repo, monkeypatch):
     reason="Native dialog needs a display",
 )
 def test_native_dialog_read_only_identity_help_and_cancel_default(
-    repo, monkeypatch, wx_session_app
+    repo, monkeypatch, wx_session_app, request
 ):
     import wx
+
+    from quill.ui.app_context_help import ensure_help_provider
+
+    # The actual WorkbenchFrame installs the provider before building its UI.
+    # This bare native frame needs the same setup, isolated from other tests.
+    previous_provider = wx.HelpProvider.Get()
+    request.addfinalizer(lambda: wx.HelpProvider.Set(previous_provider))
+    ensure_help_provider(wx)
 
     f = _fixture(repo, monkeypatch)
     f.owner.begin(explicitly_selected=True)

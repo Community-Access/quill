@@ -37,6 +37,7 @@ no code copied.
 from __future__ import annotations
 
 from collections.abc import Callable
+from concurrent.futures import Future
 from typing import Any
 
 import wx
@@ -46,7 +47,9 @@ from quill.core.ai.activity_stream import PendingItem
 from quill.core.ai.approvals import ApprovalChoice, ApprovalRequest
 from quill.core.ai.parked_presentations import ParkedPresentation, ParkedPresentations
 from quill.ui.accessible_names import set_accessible_name
-from quill.ui.agent_presenting_output import REVIEW_HELD, presenting
+from quill.ui.agent_approval_presentation import ApprovalPresentationLease, deny_pending_future
+from quill.ui.agent_presenting_output import REVIEW_HELD
+from quill.ui.conversation_read_privacy import owner_protected
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 
@@ -95,7 +98,12 @@ class ApprovalDialog(wx.Dialog):
     """One step, one sentence, and four answers each on its own button."""
 
     def __init__(
-        self, parent: Any, summary: str, announce: Callable[[str], None] | None = None
+        self,
+        parent: Any,
+        summary: str,
+        announce: Callable[[str], None] | None = None,
+        *,
+        logical_owner: Any = None,
     ) -> None:
         super().__init__(parent, title="Allow This Step?")  # words.APPROVAL_TITLE
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -123,7 +131,8 @@ class ApprovalDialog(wx.Dialog):
         self.task.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(wx.ID_YES))
         from quill.ui.agent_guided_host import guided_selected
 
-        if guided_selected(parent):
+        owner = parent if logical_owner is None else logical_owner
+        if guided_selected(owner):
             self.task.Disable()
         self.deny = wx.Button(self, wx.ID_NO, "&Don't allow")
         self.deny.SetHelpText("Stops this step. The task carries on without it, or ends.")
@@ -151,9 +160,13 @@ class ApprovalDialog(wx.Dialog):
         self.summary.SetFocus()
 
 
-def ask_approval(parent: Any, summary: str) -> ApprovalChoice | str:
-    """Show :class:`ApprovalDialog`: the answer chosen, or :data:`LATER` for none."""
-    dialog = ApprovalDialog(parent, summary, getattr(parent, "announce", None))
+def ask_approval(parent: Any, summary: str, *, logical_owner: Any = None) -> ApprovalChoice | str:
+    """Show the native dialog; supervision belongs to the task, not the visual parent."""
+    from quill.ui.agent_guided_host import guided_selected
+
+    owner = parent if logical_owner is None else logical_owner
+    guided = guided_selected(owner)
+    dialog = ApprovalDialog(parent, summary, getattr(owner, "announce", None), logical_owner=owner)
     try:
         result = show_modal_dialog(dialog, words.APPROVAL_TITLE)
     finally:
@@ -161,9 +174,7 @@ def ask_approval(parent: Any, summary: str) -> ApprovalChoice | str:
     if result == wx.ID_OK:
         return ApprovalChoice.ONCE
     if result == wx.ID_YES:
-        from quill.ui.agent_guided_host import guided_selected
-
-        return ApprovalChoice.DENY if guided_selected(parent) else ApprovalChoice.TASK
+        return ApprovalChoice.DENY if guided or guided_selected(owner) else ApprovalChoice.TASK
     if result == wx.ID_NO:
         return ApprovalChoice.DENY
     return LATER  # Escape, the close box, Answer later: no answer at all
@@ -182,27 +193,73 @@ class AgentApprovalsMixin:
 
     def _present(self, request: ApprovalRequest) -> None:
         """On the UI thread: ask, and answer the waiting worker unless it is kept for later."""
+        registered = bool(getattr(self, "_runtime_key", ""))
+        future = self.__dict__.get("_pending_request_futures", {}).get(id(request))
+        if registered and (
+            not isinstance(future, Future) or getattr(request, "_future", None) is not future
+        ):
+            # The original row's waiter must not be confused with a replacement
+            # future, even while it was parked before opening the modal.
+            deny_pending_future(future)
+            return
         if request.answered:
             return  # Stop answered it first: it never opens (#2622)
         item = self.__dict__.get("_pending_requests", {}).get(id(request))
+        done = future.done if registered else lambda: request.answered
         if self and not self._can_present_now(item):
             self._notify_needs_you()  # type: ignore[attr-defined]
-            self._park(lambda: self._present(request), item=item, done=lambda: request.answered)
+            self._park(lambda: self._present(request), item=item, done=done)
             return
         choice: Any = ApprovalChoice.DENY
+        lease = (
+            ApprovalPresentationLease.capture(self, request, item, future) if registered else None
+        )
+        # A registered execution path must never fall back to unowned approval.
+        if registered and lease is None:
+            deny_pending_future(future)
+            return
+        stale = False
         try:
             if self:
                 self._notify_needs_you()  # type: ignore[attr-defined]
                 from quill.ui import agent_window
 
-                choice = agent_window.ask_approval(self, request.summary)
+                if lease is None:
+                    # Preserve explicitly injected/legacy native scheduler behavior.
+                    choice = agent_window.ask_approval(self, request.summary)
+                elif not lease.identity_current():
+                    stale = True
+                elif not lease.policy_current():
+                    choice = LATER
+                else:
+                    choice = agent_window.ask_approval(
+                        lease.parent, request.summary, logical_owner=lease.task
+                    )
+                    if not lease.identity_current():
+                        stale = True
+                    elif not lease.policy_current():
+                        choice = LATER
+                    else:
+                        from quill.ui.agent_guided_host import guided_selected
+
+                        if choice is ApprovalChoice.TASK and guided_selected(lease.task):
+                            choice = ApprovalChoice.DENY
+                        lease.restore_focus()
         finally:
-            if choice == LATER and self and self._running:
-                self._park(lambda: self._present(request), item=item, done=lambda: request.answered)
-            else:
-                request.answer(ApprovalChoice.DENY if choice == LATER else choice)
-                self._notice_answered()  # type: ignore[attr-defined]
-        if choice is ApprovalChoice.TASK and self:
+            if lease is not None:
+                if stale or not lease.identity_current():
+                    lease.deny_original()
+                    stale = True
+                elif not lease.policy_current():
+                    choice = LATER
+                lease.close()
+            if not stale:
+                if choice == LATER and self and self._running:
+                    self._park(lambda: self._present(request), item=item, done=done)
+                else:
+                    request.answer(ApprovalChoice.DENY if choice == LATER else choice)
+                    self._notice_answered()  # type: ignore[attr-defined]
+        if not stale and choice is ApprovalChoice.TASK and self:
             # A broader mode names its scope and stays in sight all turn (#2578).
             self._granted = True
             self._write(words.task_grant_note(request.summary))  # type: ignore[attr-defined]
@@ -211,7 +268,7 @@ class AgentApprovalsMixin:
     def _can_present_now(self, item: PendingItem | None = None) -> bool:
         # Legacy/custom schedulers retain their existing synchronous contract.
         # Actual app-owned tasks park while another window/app owns focus.
-        if presenting(self):
+        if owner_protected(self):
             return False  # never authorize from a masked executable request
         if not getattr(self, "_runtime_key", ""):
             return True
@@ -241,7 +298,7 @@ class AgentApprovalsMixin:
             say(words.QUESTION_KEPT)
 
     def _answer_parked(self, item: PendingItem | None = None) -> bool:
-        if presenting(self) and self._parked:
+        if owner_protected(self) and self._parked:
             self.announce(REVIEW_HELD)
             return True  # do not consume or replace the exact pending request
         entry = self._parked.take(item)

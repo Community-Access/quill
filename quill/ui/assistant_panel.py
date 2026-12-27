@@ -160,6 +160,10 @@ class AskQuillChatDialog(
         from quill.ui.agent_views_host import AgentViewsHost
 
         self._model = ConversationModel(Session(title="Ask QUILL"))
+        if presentation_owner is not None:
+            from quill.ui.conversation_read_privacy import register_legacy_read_owner
+
+            register_legacy_read_owner(self.dialog, self)
         self._views = AgentViewsHost(self._model, self._append_classic)
         self._reader_window_id = self.dialog.GetId()
         self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._on_reader_destroyed)
