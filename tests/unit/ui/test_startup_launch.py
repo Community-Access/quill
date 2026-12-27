@@ -354,10 +354,9 @@ class _ModalFrame:
 def test_initial_focus_waits_for_a_launch_modal_to_close(monkeypatch) -> None:
     """Focus on a frame a modal has disabled fails ("'SetFocus' failed with
     error 0x00000057"); it lands once the frame is active again instead."""
-    import wx
+    from tests.wx_session import patch_call_after
 
-    queued: list[tuple[object, tuple[object, ...]]] = []
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: queued.append((fn, args)))
+    queued = patch_call_after(monkeypatch, lambda *_a, **_k: None).calls
     focused: list[bool] = []
     frame = _ModalFrame(enabled=False)
 
@@ -368,7 +367,7 @@ def test_initial_focus_waits_for_a_launch_modal_to_close(monkeypatch) -> None:
     frame.handlers[0](event)
     assert frame.handlers == []
     frame.enabled = True
-    fn, args = queued.pop()
+    fn, args, _kwargs = queued.pop()
     fn(*args)
     assert focused == [True]
 

@@ -394,7 +394,7 @@ def test_the_media_keys_are_only_the_hardware_media_keys() -> None:
 
     assert set(AppShellFrame._MEDIA_KEY_CODES.values()) <= {0xB0, 0xB1, 0xB2, 0xB3}
     source = (_QUILL_DIR / "ui" / "app_shell.py").read_text(encoding="utf-8")
-    assert "RegisterHotKey(hotkey_id, 0, keycode)" in source
+    assert "register_system_hotkey(self.frame, hotkey_id, 0, keycode)" in source
 
 
 class _DefaultsHost(GlobalHotkeysMixin):
