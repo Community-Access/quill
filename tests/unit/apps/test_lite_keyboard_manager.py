@@ -484,3 +484,13 @@ def test_turning_record_off_by_its_button_clears_the_recorded_chord(recording) -
     assert recording._recording is False
     assert recording.search.GetValue() == ""
     assert recording.said[-1] == "Recording off. Typing searches command names again."
+
+
+def test_reset_all_counts_a_custom_keyless_command(manager, monkeypatch) -> None:
+    from quill.apps import lite_keymap_editor as editor
+
+    manager._keymap["cmd_backup_family_settings"] = "Ctrl+Alt+;"
+    monkeypatch.setattr(editor, "show_message_box", lambda *_args, **_kwargs: wx.YES)
+    manager._reset_all()
+    assert manager._keymap == default_keymap()
+    assert "1 keys reset" in manager.status.GetLabel()

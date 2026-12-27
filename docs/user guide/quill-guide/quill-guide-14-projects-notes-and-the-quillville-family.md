@@ -463,11 +463,13 @@ uses a built-in fallback, and the feature works either way.
 QUILL can take your settings, and those of every other QUILL app on this
 computer, to a new computer in one file.
 
-1. On the old computer, choose **File > Back Up Family Settings...**
-   (`Ctrl+Alt+;`) and save the zip file. Copy it to the new computer by
+1. On the old computer, choose **File > Backups and Recovery > Back Up Family Settings...**,
+   or press **Ctrl+Shift+P** and search for Back Up Family Settings. Save
+   the zip file. Copy it to the new computer by
    memory stick, email or a cloud folder.
-2. On the new computer, install QUILL and choose **File > Restore Family
-   Settings...** (`Ctrl+Alt+'`). Pick the file. QUILL says which apps' settings
+2. On the new computer, install QUILL and choose
+   **File > Backups and Recovery > Restore Family Settings...**, or press **Ctrl+Shift+P** and
+   search for Restore Family Settings. Pick the file. QUILL says which apps' settings
    it will change. If another QUILL app is open, it asks you to close that app
    first and stops. Then it asks Yes or No, and writes nothing until you choose
    Yes.
@@ -476,8 +478,8 @@ computer, to a new computer in one file.
    app starts while no other QUILL app is open, and a message says which apps
    were restored.
 
-It is the same file QuillVille's **Tools > Back Up Family Settings...** makes,
-and the same file the other QUILL apps make, so a backup made in any of them
+It is the same file QuillVille makes with Back Up Family Settings on its Tools
+menu, and the same file the other QUILL apps make, so a backup made in any of them
 restores in any of them. For QUILL it carries your preferences and the keys you
 changed. Your abbreviations, personal dictionary and other word lists are not in
 it; copy them from QUILL's data folder if you want them. Caches, logs, recordings, downloaded episodes and media libraries stay

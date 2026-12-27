@@ -64,6 +64,17 @@ def test_busy_comes_first_except_for_stop():
     assert why_not.reason(window, "cancel") == why_not.FALLBACK  # it can run
 
 
+@pytest.mark.parametrize("key", ["family_backup", "family_restore", "data_folder"])
+def test_family_settings_commands_need_an_idle_scan(key):
+    from quill.apps.scan_settings import ScanSettings
+
+    assert why_not.NEEDS[key] == ()
+    assert ScanSettings.settings_states(stand())[key]
+    window = stand(busy=True)
+    assert not ScanSettings.settings_states(window)[key]
+    assert why_not.reason(window, key) == why_not.BUSY
+
+
 def test_no_page_says_how_to_get_one():
     assert why_not.reason(stand(), "check") == why_not.NO_PAGE
     assert "F5" in why_not.NO_PAGE

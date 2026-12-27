@@ -134,6 +134,10 @@ NOT_EDITOR_COMMANDS: dict[str, str] = {
 }
 
 UNBOUND_WITH_REASON: dict[str, str] = {
+    "file.backup_family_settings": "File > Backups and Recovery or Ctrl+Shift+P "
+    "Command Palette. Occasional file chooser; no suitable shared key (rules 8/9).",
+    "file.restore_family_settings": "File > Backups and Recovery or Ctrl+Shift+P "
+    "Command Palette. Avoid a screen-reader/AltGr collision on a confirmed restore.",
     "tools.manage_mastodon_accounts": "Reached through Tools > Share; account setup is "
     "an occasional action with its own dialog.",
     "tools.view_mastodon_profile": "Reached through Tools > Share; the profile command "

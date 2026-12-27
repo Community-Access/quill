@@ -508,10 +508,10 @@
     "lite.keymap": {
       "current": 1,
       "shape": {
-        "function:quill.core.lite.keymap:save_keymap": "sha256:a82f522238b8f338"
+        "function:quill.core.lite.keymap:save_keymap": "sha256:be85519d2b9c9ea3"
       },
       "classification": "additive, compatible",
-      "note": "fingerprint method moved from ast.dump to ast.unparse (Python 3.12/3.13 stable); shape unchanged"
+      "note": "JSON schema and bindings map unchanged; old reader retains explicit previously bound family commands and ignores optional formerly unbound rows. Prior and current reader/writer tested."
     },
     "lite.settings": {
       "current": 2,

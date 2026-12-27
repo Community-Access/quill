@@ -635,8 +635,14 @@ def test_listener_binds_loopback_ip_never_localhost() -> None:
 
 def test_listener_real_round_trip_with_authorize_application() -> None:
     received: list[str] = []
+    callback_finished = threading.Event()
+
+    def on_request(url: str) -> None:
+        received.append(url)
+        callback_finished.set()
+
     state = new_state()
-    listener = LoopbackListener(on_request=received.append, timeout=10)
+    listener = LoopbackListener(on_request=on_request, timeout=10)
     redirect = listener.start()
     authorize = build_authorize_application_url(
         "https://example.org/wp-admin/authorize-application.php",
@@ -674,6 +680,8 @@ def test_listener_real_round_trip_with_authorize_application() -> None:
 
     url = listener.wait(5)
     assert url == back
+    # wait() reports arrival, not completion of the request-thread callback.
+    assert callback_finished.wait(5), "the received request did not reach its callback"
     assert received == [back]
     assert listener.outcome == "received"
     assert "abcd" not in repr(listener)

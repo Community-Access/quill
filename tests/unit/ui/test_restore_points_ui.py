@@ -111,13 +111,49 @@ def test_every_save_records_a_restore_point() -> None:
 
 
 def test_file_menu_offers_restore_previous_version() -> None:
-    # No Alt letter since the 2026-09-18 sweep: the File menu claims
-    # twenty-one of twenty-six letters and every letter in this label was
-    # taken. GATE-14's rule decides it -- a duplicate advertises a key that
-    # may not work, while silence is merely silent (bad.md H5). The row
-    # still carries its chord, rendered by _menu_label.
-    assert "Restore Previous Version..." in _MENU_SOURCE
-    assert "self.restore_previous_version()" in _MENU_SOURCE
+    import ast
+
+    from quill.core.keymap import DEFAULT_KEYMAP
+    from quill.ui.menu_routes import strip_mnemonic
+
+    calls = [node for node in ast.walk(ast.parse(_MENU_SOURCE)) if isinstance(node, ast.Call)]
+    submenu = next(
+        call
+        for call in calls
+        if ast.unparse(call.func) == "file_menu.AppendSubMenu"
+        and ast.unparse(call.args[0]) == "recovery_menu"
+    )
+    submenu_title = submenu.args[1]
+    assert isinstance(submenu_title, ast.Call)
+    assert strip_mnemonic(ast.literal_eval(submenu_title.args[0])) == "Backups and Recovery"
+
+    row = next(
+        call
+        for call in calls
+        if ast.unparse(call.func) == "recovery_menu.Append"
+        and ast.unparse(call.args[0]) == "self._id_restore_previous_version"
+    )
+    label = row.args[1]
+    assert isinstance(label, ast.Call)
+    assert ast.unparse(label.func) == "self._menu_label"
+    assert ast.literal_eval(label.args[1]) == "file.restore_previous_version"
+    title = label.args[0]
+    assert isinstance(title, ast.Call)
+    assert strip_mnemonic(ast.literal_eval(title.args[0])) == "Restore Previous Version..."
+    assert DEFAULT_KEYMAP["file.restore_previous_version"] == "Ctrl+Alt+Shift+E"
+
+    binding = next(
+        call
+        for call in calls
+        if ast.unparse(call.func) == "self.frame.Bind"
+        and any(
+            keyword.arg == "id"
+            and ast.unparse(keyword.value) == "self._id_restore_previous_version"
+            for keyword in call.keywords
+        )
+    )
+    assert ast.unparse(binding.args[0]) == "wx.EVT_MENU"
+    assert ast.unparse(binding.args[1]) == "lambda _e: self.restore_previous_version()"
 
 
 def test_restore_refuses_a_read_only_document_before_touching_anything(

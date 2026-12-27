@@ -396,7 +396,10 @@ Four settings on the **General** page of Settings shape all of this:
 The **File** menu covers the whole life of a document. Besides opening and
 saving, you will find these:
 
-- **Restore Backup...** brings back a saved backup version.
+- **Backups and Recovery** opens the submenu of restore and backup commands.
+  **Restore Backup...** brings back a saved backup version; **Restore Previous
+  Version...** opens earlier saved versions. The two family-settings commands
+  are there too, as described in Chapter 14.
 - **Page Setup...** and **Print...** handle paper and printing.
 - **Print Studio...** goes a step further. It first tells you what the printout
   will be, for example "3 pages, Letter, default margins", which is a print

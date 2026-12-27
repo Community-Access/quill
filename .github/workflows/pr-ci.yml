@@ -172,6 +172,9 @@ jobs:
             --ignore=tests\unit\ui\test_rich_heading_organizer.py `
             --ignore=tests\unit\apps\test_cast_peer_windows.py `
             --ignore=tests\unit\apps\beacon\test_bulk_ops.py `
+            --ignore=tests\unit\apps\test_player_lyrics.py `
+            --ignore=tests\unit\ui\radio\test_clear_recent_searches.py `
+            --ignore=tests\unit\ui\test_browse_and_download_prefs_dialogs.py `
             --cov=quill.core --cov=quill.io `
             --cov-report=
       - name: Run dialog-inventory gate tests (isolated process)
@@ -192,6 +195,30 @@ jobs:
           pytest tests\unit\ui\test_rich_heading_organizer.py tests\unit\apps\test_cast_peer_windows.py `
             tests\unit\apps\beacon\test_bulk_ops.py -q `
             --timeout=300 --timeout-method=thread -p no:cacheprovider
+      # Three different native-window tests crashed long-lived xdist workers
+      # late in the same shard across three runs (2026-12-27), and each passed
+      # when xdist ran it again in another process. Like the native-window
+      # isolation above, run each file in a fresh process. These are required
+      # tests, not exceptions: any nonzero exit fails the shard, and each
+      # process adds its core/io data to the same shard's coverage artifact.
+      - name: Run Player lyrics tests (isolated process)
+        if: matrix.shard == 1
+        run: |
+          pytest tests\unit\apps\test_player_lyrics.py -q `
+            --timeout=300 --timeout-method=thread -p no:cacheprovider `
+            --cov=quill.core --cov=quill.io --cov-append --cov-report=
+      - name: Run Radio recent-search help tests (isolated process)
+        if: matrix.shard == 1
+        run: |
+          pytest tests\unit\ui\radio\test_clear_recent_searches.py -q `
+            --timeout=300 --timeout-method=thread -p no:cacheprovider `
+            --cov=quill.core --cov=quill.io --cov-append --cov-report=
+      - name: Run Radio browse and download preferences tests (isolated process)
+        if: matrix.shard == 1
+        run: |
+          pytest tests\unit\ui\test_browse_and_download_prefs_dialogs.py -q `
+            --timeout=300 --timeout-method=thread -p no:cacheprovider `
+            --cov=quill.core --cov=quill.io --cov-append --cov-report=
       - name: Keep this shard's coverage data
         run: |
           Move-Item .coverage ".coverage.shard${{ matrix.shard }}"

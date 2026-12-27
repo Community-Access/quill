@@ -17,6 +17,7 @@ import pytest
 
 from quill.core import data_format_ledger as ledger_mod
 from quill.core.data_formats import FORMATS, DataFormat, formats_for
+from quill.core.release_catalog import product
 from quill.core.updater import history, snapshots
 from quill.core.updater.feed_publish import formats_for_build
 
@@ -157,9 +158,27 @@ def test_the_newest_joined_copy_and_three_others_are_kept(tmp_path: Path) -> Non
 
 
 def test_a_copy_that_cannot_be_made_raises_a_plain_reason(tmp_path: Path) -> None:
+    # QuillPress is still held, unlike the newly released Player.
+    assert not product("quillpress").has_updater_profile
+    assert "quillpress" not in snapshots._ADAPTERS
     with pytest.raises(snapshots.SnapshotError) as caught:
-        snapshots.take_snapshot("player", "1.0.0", "joined-beta", data=tmp_path)
+        snapshots.take_snapshot("quillpress", "1.0.0", "joined-beta", data=tmp_path)
     assert "no way to copy settings" in caught.value.reason
+
+
+def test_player_snapshot_leaves_shared_listening_data_alone(tmp_path: Path) -> None:
+    assert product("player").has_updater_profile
+    # Rollback deliberately does not copy Player's device choices or the
+    # listening data shared with other family apps.
+    names = ("media-player-app.json", "listening_positions.json", "media_bookmarks.json")
+    for name in names:
+        (tmp_path / name).write_text("{}", encoding="utf-8")
+    copy = snapshots.take_snapshot("player", "1.0.0", "joined-beta", data=tmp_path)
+    with zipfile.ZipFile(copy) as archive:
+        assert archive.namelist() == []
+    assert copy.with_name(copy.name + ".ledger.json").is_file()
+    for name in names:
+        assert (tmp_path / name).read_text(encoding="utf-8") == "{}"
 
 
 # -- Update History ---------------------------------------------------------------------
