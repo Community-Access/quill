@@ -13,6 +13,7 @@ from quill.core.ai.agent_learning_commit import (
     preference_snapshot,
     restore_preferences,
 )
+from quill.core.ai.agent_learning_scope import LearningScope
 from quill.core.ai.agent_local_capture import installed_local_engines
 from quill.core.ai.agent_local_voice_runtime import installed_agent_voices
 from quill.core.ai.agent_look_preferences import LookPreference, save_preference
@@ -20,6 +21,8 @@ from quill.core.ai.agent_practice_guide import practice_guides
 from quill.ui.agent_guided_host import can_switch_guided
 from quill.ui.agent_learning_dialog import choose_learning_preset
 from quill.ui.agent_practice_dialog import open_practice
+from quill.ui.agent_presenting_output import presenting
+from quill.ui.agent_views_host import agent_window_is_live
 
 
 def capabilities_for(view: Any) -> LearningCapabilities:
@@ -64,6 +67,18 @@ def screen_reader_active() -> bool:
 
 
 def open_learning(view: Any, hooks: Any, *, first_run: bool = False) -> bool:
+    if view._voice is None:
+        return False
+    scope = LearningScope.capture(view, hooks)
+
+    def current_context() -> bool:
+        return scope.current(live=agent_window_is_live, presenting=presenting)
+
+    if not current_context():
+        return False
+    if view._voice.panel.capture.active or getattr(view._voice.continuous, "active", False):
+        view._announce("Stop local voice input before opening learning presets.")
+        return False
     settings = hooks.settings
     previous = preference_snapshot(settings)
     current = view.look
@@ -76,8 +91,12 @@ def open_learning(view: Any, hooks: Any, *, first_run: bool = False) -> bool:
         screen_reader_active=screen_reader_active() if first_run else False,
         announce=view._announce,
         current_capabilities=lambda: capabilities_for(view),
+        current_context=current_context,
     )
     if result is None:
+        return False
+    if not current_context():
+        restore_preferences(settings, previous)
         return False
     if not can_switch_guided(view, result.look):
         restore_preferences(settings, previous)

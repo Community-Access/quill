@@ -163,3 +163,11 @@ def skip_first_run(
         return None
     settings.agent_first_run_seen = True
     return LearningResult(look, skipped=True)
+
+
+def illustrative_sample(review: CardReview) -> str:
+    """Only the immutable card sample, with honest availability information."""
+    card = review.card
+    if card.enabled:
+        return card.preset.sample
+    return f"Illustration only; unavailable in this window. {card.preset.sample}"

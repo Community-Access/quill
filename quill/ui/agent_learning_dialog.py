@@ -14,6 +14,7 @@ from quill.core.ai.agent_learning_chooser import (
     LearningResult,
     accept_review,
     chooser_for,
+    illustrative_sample,
     skip_first_run,
 )
 from quill.core.ai.agent_learning_preview import (
@@ -38,6 +39,7 @@ class AgentLearningDialog(wx.Dialog):
         first_run: bool,
         announce: Callable[[str], None],
         preview: SamplePreview | None,
+        current_context: Callable[[], bool] = lambda: True,
     ) -> None:
         super().__init__(
             parent,
@@ -47,6 +49,9 @@ class AgentLearningDialog(wx.Dialog):
         self._model = model
         self._announce = announce
         self._preview = preview
+        self._current_context = current_context
+        self._preview_timer = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, self._check_preview_context, self._preview_timer)
         self._generation = 0
         self._closed = False
         self._review: CardReview | None = None
@@ -77,7 +82,10 @@ class AgentLearningDialog(wx.Dialog):
         add_reading_field(root, self.description, border=pad)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.play = wx.Button(self, label="&Play sample")
-        self.play.SetHelpText("Play this illustrative text with an installed local voice.")
+        self.play.SetHelpText(
+            "Hear this illustrative sample with an installed local voice, "
+            "or request a screen-reader announcement."
+        )
         self.stop = wx.Button(self, label="S&top sample")
         self.stop.SetHelpText("Stop only this sample preview.")
         row.Add(self.play, 0, wx.ALL, pad)
@@ -159,7 +167,7 @@ class AgentLearningDialog(wx.Dialog):
                 self.check_sizer.Add(box, 0, wx.ALL, dip(self, 2))
                 self.change_checks.append(box)
         self.apply.Enable(review.proposal is not None)
-        self.play.Enable(card.enabled and self._preview is not None)
+        self.play.Enable(self._current_context())
         self.check_panel.Layout()
         self.check_panel.FitInside()
         self.check_panel.Scroll(0, 0)
@@ -167,6 +175,14 @@ class AgentLearningDialog(wx.Dialog):
 
     def _preview_event(self, generation: int, state: PreviewState) -> None:
         if self._closed or generation != self._generation:
+            return
+        if not self._current_context() or not self._selection_current():
+            self._stop(None)
+            self.preview_status.SetLabel("Learning context or selection changed. Sample stopped.")
+            return
+        if state == "unavailable":
+            self._preview_timer.Stop()
+            self._fallback()
             return
         message = {
             "playing": "Sample playing locally.",
@@ -176,22 +192,57 @@ class AgentLearningDialog(wx.Dialog):
         }[state]
         self.preview_status.SetLabel(message)
         self.stop.Enable(state == "playing")
+        if state != "playing":
+            self._preview_timer.Stop()
+
+    def _check_preview_context(self, _event) -> None:
+        if not self._current_context():
+            self._stop(None)
+            self.preview_status.SetLabel("Learning context changed. Sample stopped.")
+
+    def _selection_current(self) -> bool:
+        selected = self.cards.GetSelection()
+        return bool(
+            self._review is not None
+            and selected != wx.NOT_FOUND
+            and self._model.cards[selected] == self._review.card
+        )
+
+    def _fallback(self) -> None:
+        if self._review is None or not self._current_context() or not self._selection_current():
+            return
+        self.preview_status.SetLabel(
+            "No installed local voice. Sample available as text and accessibility announcement."
+        )
+        self._announce(illustrative_sample(self._review))
+        self.stop.Enable(False)
 
     def _play(self, _event) -> None:
-        if self._preview is None or self._review is None or self._review.proposal is None:
+        if self._closed or self._review is None:
             return
-        self._generation += 1
+        if not self._current_context():
+            self._check_preview_context(None)
+            return
+        if not self._selection_current():
+            return
+        self._stop(None)
+        if self._preview is None:
+            self._fallback()
+            return
         generation = self._generation
+        self._preview_timer.Start(100)
         self._preview.play(
-            self._review.card.preset.sample,
+            illustrative_sample(self._review),
             lambda state: wx.CallAfter(self._preview_event, generation, state),
         )
 
     def _stop(self, _event) -> None:
         self._generation += 1
+        self._preview_timer.Stop()
         if self._preview is not None:
             self._preview.stop()
         self.stop.Enable(False)
+        self.preview_status.SetLabel("No preview is playing.")
 
     def selection(self) -> tuple[CardReview, tuple[PreferenceField, ...]] | None:
         review = self._review
@@ -219,8 +270,9 @@ def choose_learning_preset(
     announce: Callable[[str], None],
     preview: SamplePreview | None = None,
     current_capabilities: Callable[[], LearningCapabilities] | None = None,
+    current_context: Callable[[], bool] = lambda: True,
 ) -> LearningResult | None:
-    if first_run and settings.agent_first_run_seen:
+    if not current_context() or (first_run and settings.agent_first_run_seen):
         return None
     dialog = AgentLearningDialog(
         parent,
@@ -228,18 +280,25 @@ def choose_learning_preset(
         first_run=first_run,
         announce=announce,
         preview=preview if preview is not None else available_agent_preview(settings),
+        current_context=current_context,
     )
     try:
-        if show_modal_dialog(dialog, "Agent learning presets") == wx.ID_OK:
+        accepted = show_modal_dialog(dialog, "Agent learning presets") == wx.ID_OK
+        if not current_context():
+            return None
+        if accepted:
             selected = dialog.selection()
             if selected is None:
+                return None
+            current = current_capabilities() if current_capabilities else capabilities
+            if not current_context():
                 return None
             try:
                 return accept_review(
                     settings,
                     current_look,
                     *selected,
-                    capabilities=current_capabilities() if current_capabilities else capabilities,
+                    capabilities=current,
                     first_run=first_run,
                 )
             except ValueError as error:
