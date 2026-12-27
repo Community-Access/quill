@@ -2,16 +2,77 @@
   "format": "quillville-release-feed/2",
   "app": "radio",
   "app_name": "Quill Radio",
-  "sequence": 2,
-  "generated_at": "2026-12-27T00:31:45Z",
-  "expires_at": "2027-03-27T00:31:45Z",
+  "sequence": 3,
+  "generated_at": "2026-12-27T15:47:13Z",
+  "expires_at": "2027-03-27T15:47:13Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "3.0.4"
+    },
+    "beta": {
+      "current": "4.0.0+3"
     }
   },
   "releases": [
+    {
+      "version": "4.0.0+3",
+      "tag": "quill-radio-v4.0.0-build.3",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-27T15:47:13Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-27T15:47:13Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-radio-v4.0.0-build.3",
+      "notes_summary": "What's new in Quill Radio 4.0\n\nA song you love comes on a station you have never heard. You press Ctrl+Shift+8, ask who sings it, and Quill Radio tells you, then keeps the conversation going when you ask what album it is from. That is the heart of 4.0: a radio you can ask, and one that keeps up for you. It follows 3.0.4, and your favorites, settings and recordings come with you.\n\nBefore you update\n\nOn 3.0.4, the Install and restart button can close Quill Radio without installing. This one time, update by hand: download the 4.0.0 installer from the Quill Radio page at quillforall.org, close Quill Radio (including its icon in the notification area), and run it. For a portable copy, unzip 4.0.0 into a new folder and move the data folder across from your old copy. Every update after this one installs itself.\n\nAsk about what you hear\n\nAsk (Ctrl+Shift+8) answers on the AI you pick in Choose Your AI (Ctrl+Shift+F8). The same AI drives Find and Record (Ctrl+F3), which finds a station and then plays, records or schedules it, asking before each change.\n\nCatch the song you missed\n\nLive radio now rewinds by up to five hours. Rewind (Ctrl+Shift+Left) goes further the more you tap it, and Previous Song (Alt+Shift+Left) steps back a song at a time, so the one you missed is easy to find and save (Ctrl+Alt+F5 to Ctrl+Alt+F8). Wondering what you just heard? What the Station Played (Alt+Shift+H), Lyrics (Ctrl+Alt+B) and Identify This Song (Ctrl+K) are one key away.\n\nFind something to hear\n\nBrowse Stations (Ctrl+B) has grown. By Place walks the world like a map: a country, then a city, then its stations, and because you choose the city, Quill Radio never looks up where you are. The Networks branch plays twenty broadcasters' own channels straight from the source. The station catalog is new for 4.0, and Update Station Catalog (Ctrl+Alt+Shift+G) refreshes it while you listen. Radio Receivers (Ctrl+Alt+Shift+F7) tunes public online receivers around the world.\n\nProject Gutenberg's free audiobooks are always current now. The first time Quill Radio opens, it asks whether to download the list, and Refresh Audiobook List (Ctrl+Alt+F11) gets the newest one. Add an Audiobook Collection (Ctrl+Alt+F9) adds a whole shelf of LibriVox books at once, such as Children's Classics. Have your own Audiobookshelf server? Connect it with Alt+Shift+K, and your place stays in step with your phone.\n\nYour own music has a home too. Local Media (Ctrl+O) plays it without copying or moving a file, and Lineups (Ctrl+U) mix stations, episodes, videos and files in one list shared with QUILL Cast. Search YouTube (Ctrl+Shift+6) finds videos, playlists and channels, and you can read comments (Ctrl+Shift+7) or join a live chat (Ctrl+Alt+Shift+7).\n\nNever miss a thing\n\nQuill Radio can check your podcasts on its own and note new episodes quietly. Notifications (Ctrl+Alt+Shift+F3) lists everything it has told you, and Activity (Shift+F9) keeps each result with what you can do next. A recording ends with one clear message that says where it went, and crash recovery never overwrites a recording.\n\nEasier every day\n\nPress Alt+F11 for Say or Type a Command and write it the way you would say it, such as \"a lot louder\". Preferences (Ctrl+,) finds a setting as you type, and Where Is the Sound? (Alt+Shift+A) names the device that is playing. Two things are gone. Open the other apps from the Start menu, because the QuillVille menu has left. SomaFM is no longer built in, because its terms no longer allow new apps; a SomaFM favorite stays in your list but will not play.\n\nRead the full story in the Quill Radio 4.0 release notes (https://www.quillforall.org/docs/radio-release-notes.html). After you update, Help > Release Notes (Shift+F1) and Help > User Guide (Ctrl+F1) open them in the app.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Radio-Portable-4.0.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-radio-v4.0.0-build.3/Quill-Radio-Portable-4.0.0.zip",
+          "size": 299668201,
+          "sha256": "35e1eaf651612939d8198a64412f32b94f945e1a26a9ab89ba02854869f4224e"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Radio-Setup-Shared-4.0.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-radio-v4.0.0-build.3/Quill-Radio-Setup-Shared-4.0.0.exe",
+          "size": 427239616,
+          "sha256": "2d4bc01b75122ff0cb2eed5b58c3b868bf652a3650b871b773f0636e86d76528"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "radio.favorites": 2,
+        "radio.history": 2,
+        "shared.media_bookmarks": 1,
+        "shared.listens": 1
+      },
+      "reads_formats": {
+        "radio.favorites": 2,
+        "radio.history": 2,
+        "shared.media_bookmarks": 1,
+        "shared.listens": 1
+      },
+      "lossy_formats": {
+        "radio.favorites": 1,
+        "radio.history": 1
+      },
+      "can_roll_back_to": [],
+      "min_safe_downgrade": "",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.0.4",
       "tag": "quill-radio-v3.0.4",

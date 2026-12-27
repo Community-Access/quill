@@ -31,8 +31,7 @@
       "lit": false,
       "missing_signs": [
         "held by its owner",
-        "a download on a signed update feed",
-        "a screen-reader sign-off for 2.0.0"
+        "a download on a signed update feed"
       ],
       "published": "",
       "version": "2.0.0",
