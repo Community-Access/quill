@@ -164,4 +164,16 @@ WORDPRESS_EGRESS: dict[str, str] = {
         "connection; remote endpoints are HTTPS-enforced and HTTPS uses a "
         "verified TLS context."
     ),
+    # WriteFreely, the second provider in the same registry (owner-approved
+    # 2026-12-27): Tools > Share > Publish to WriteFreely in QUILL, Tools > Share
+    # via WriteFreely in QUILL Lite.
+    "core/writefreely/api.py::_request": (
+        "The single egress site for WriteFreely publishing (Write.as API): sign in "
+        "(the password goes once, in this request's body, and is never saved), list "
+        "the account's blogs, publish a post or save a draft, and sign out. Only "
+        "when the person presses Sign In, Publish or Sign Out, to the instance "
+        "address they typed; HTTPS over a verified TLS context (http only for a "
+        "loopback or private-network address), the token kept off redirects. Off "
+        "in Safe Mode."
+    ),
 }

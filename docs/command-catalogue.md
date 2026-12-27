@@ -186,6 +186,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Originating Agent Status: AI, Originating Agent Status.
 - Preferences Hub: Tools, Preferences Hub.
+- Publish to WriteFreely: Tools, Share, Publish to WriteFreely.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
 - Replace All: Edit, Replace.
 - Replace with Finished Document: Tools, Scribe for Documents.
@@ -201,6 +202,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Settings: Tools, Settings.
 - Sign In to Scribe: Tools, Scribe for Documents.
 - Sign Out of Scribe: Tools, Scribe for Documents.
+- Sign Out of WriteFreely: Tools, Share, Sign Out of WriteFreely.
 - Speech and Braille Self-Test: Help, Troubleshooting.
 - Translate with Scribe: Tools, Braille.
 - Turn Status: AI, Turn Status.
@@ -360,6 +362,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Originating Agent Status: AI, Originating Agent Status.
+- Publish to WriteFreely: Tools, Share, Publish to WriteFreely.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
 - Return to Agent: AI, Return to Agent.
 - Say or Type a Command: F11.
@@ -368,6 +371,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Settings: Tools, Settings.
 - Sign In to Scribe: Tools, Scribe for Documents.
 - Sign Out of Scribe: Tools, Scribe for Documents.
+- Sign Out of WriteFreely: Tools, Share, Sign Out of WriteFreely.
 - Turn Status: AI, Turn Status.
 - View Mastodon Profile: Tools, Share, View Mastodon Profile.
 - What Shapes the AI: AI, What Shapes the AI.

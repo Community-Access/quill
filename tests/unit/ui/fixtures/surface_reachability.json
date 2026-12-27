@@ -723,5 +723,7 @@
   "quill.ui.workbench_help_dialogs": "reachable",
   "quill.ui.workbench_properties_dialog": "reachable",
   "quill.ui.workbench_properties_sheet": "reachable",
-  "quill.ui.workbench_sheet_editor": "reachable"
+  "quill.ui.workbench_sheet_editor": "reachable",
+  "quill.ui.writefreely_commands": "reachable",
+  "quill.ui.writefreely_dialogs": "reachable"
 }

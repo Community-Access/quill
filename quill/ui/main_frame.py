@@ -458,6 +458,7 @@ from quill.ui.main_frame_wordpress import WordPressMenuMixin
 from quill.ui.main_frame_work_persona import WorkPersonaMixin
 from quill.ui.main_frame_worktrees import WorktreesMixin
 from quill.ui.main_frame_write_safety import WriteSafetyMixin
+from quill.ui.main_frame_writefreely import WriteFreelyMenuMixin
 from quill.ui.maintenance_moment_ui import note_launch
 from quill.ui.markdown_tag_row import MARKDOWN_TAG_REFUSAL, sync_menu_row
 from quill.ui.navigator_node import _NavigatorNode
@@ -676,6 +677,7 @@ class MainFrame(
     MenuBuilderMixin,
     MenuBindingsMixin,
     MastodonSocialMixin,
+    WriteFreelyMenuMixin,  # shared with QUILL Lite
     TableNavMixin,
     CodeNavMixin,
     StructureAnnounceMixin,

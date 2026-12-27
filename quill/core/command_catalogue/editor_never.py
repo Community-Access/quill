@@ -84,6 +84,23 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         group="Tools",
         where="Tools, Share, Add a User to a Mastodon List",
     ),
+    # WriteFreely sends a document to a blog and signs in and out: a person
+    # chooses where it goes in the window, so no sentence reaches either.
+    CommandSpec(
+        "tools.publish_to_writefreely",
+        "Publish to WriteFreely",
+        aliases=("writefreely", "write.as", "blog post"),
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Publish to WriteFreely",
+    ),
+    CommandSpec(
+        "tools.writefreely_sign_out",
+        "Sign Out of WriteFreely",
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Sign Out of WriteFreely",
+    ),
     CommandSpec(
         "power.export_knobe",
         "Export as KNOBE",

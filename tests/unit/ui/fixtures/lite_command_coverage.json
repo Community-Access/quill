@@ -215,6 +215,7 @@
   "cmd_project_task": "covered",
   "cmd_project_transcript": "covered",
   "cmd_promote_heading": "covered",
+  "cmd_publish_to_writefreely": "covered",
   "cmd_quote_lines": "covered",
   "cmd_read_transcript": "covered",
   "cmd_recent_documents": "covered",
@@ -358,6 +359,7 @@
   "cmd_word_summary": "covered",
   "cmd_word_synonyms": "covered",
   "cmd_word_vivid": "covered",
+  "cmd_writefreely_sign_out": "covered",
   "cmd_zoom_in": "covered",
   "cmd_zoom_out": "covered",
   "cmd_zoom_reset": "covered"

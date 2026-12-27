@@ -467,5 +467,19 @@
   "quill/ui/windows_dictation_feedback.py::DictationFeedbackMixin._add_feedback_controls::wx.Choice": "helped",
   "quill/ui/windows_dictation_style.py::DictationStyleMixin._add_style_controls::wx.CheckBox": "helped",
   "quill/ui/windows_dictation_style.py::DictationStyleMixin._add_style_controls::wx.CheckBox#2": "helped",
-  "quill/ui/windows_dictation_style.py::DictationStyleMixin._add_style_controls::wx.Choice": "helped"
+  "quill/ui/windows_dictation_style.py::DictationStyleMixin._add_style_controls::wx.Choice": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyPublishDialog.__init__::wx.Button": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyPublishDialog.__init__::wx.Button#2": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyPublishDialog.__init__::wx.Button#3": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyPublishDialog.__init__::wx.ListBox": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyPublishDialog.__init__::wx.TextCtrl": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyResultDialog.__init__::wx.Button": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyResultDialog.__init__::wx.Button#2": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyResultDialog.__init__::wx.Button#3": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelyResultDialog.__init__::wx.TextCtrl": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelySignInDialog.__init__::wx.Button": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelySignInDialog.__init__::wx.Button#2": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelySignInDialog.__init__::wx.TextCtrl": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelySignInDialog.__init__::wx.TextCtrl#2": "helped",
+  "quill/ui/writefreely_dialogs.py::WriteFreelySignInDialog.__init__::wx.TextCtrl#3": "helped"
 }

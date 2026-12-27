@@ -38,6 +38,7 @@ from quill.core.lite.commands_words import DICTIONARY_ROWS, DICTIONARY_STATUS_RO
 __all__ = [
     "COMMANDS",
     "SEPARATOR",
+    "SHARE",
     "SUBMENU_SEP",
     "Command",
     "CommandRow",
@@ -71,6 +72,9 @@ Command = CommandRow  # the historical spelling, kept so callers may use either
 SUBMENU_SEP = "|"
 
 SEPARATOR: CommandRow = ("", "", "", "", "sep")
+
+#: Tools > Share: Mastodon, then WriteFreely, as in QUILL's submenu of that name.
+SHARE = "Share (&V)"
 
 COMMANDS: list[CommandRow] = [
     # The bar is Notepad's and WordPad's, in that order and with those names:
@@ -873,24 +877,30 @@ COMMANDS: list[CommandRow] = [
     # owner decision 2026-12-25). Keyless here: QUILL's one chord for it is on its
     # leader, which rule 6 keeps away from anything QUILL Lite reaches plainly,
     # and rule 9 asks an occasional command for a way in -- Alt+T, V. Share is
-    # the name of QUILL's submenu for the same four rows.
-    ("&Tools", "Share &via Mastodon", "", "", "sub"),
-    ("&Tools|Share &via Mastodon", "&Post to Mastodon...", "", "cmd_post_to_mastodon", ""),
-    ("&Tools|Share &via Mastodon", "Mastodon &Accounts...", "", "cmd_mastodon_accounts", ""),
+    # the name of QUILL's submenu for the same rows; every letter of it is taken
+    # here, so V goes in parentheses, the Windows convention for that case. It
+    # was "Share via Mastodon" until WriteFreely joined it (2026-12-27): QUILL's
+    # two WriteFreely commands and windows (quill/ui/writefreely_commands.py).
+    ("&Tools", SHARE, "", "", "sub"),
+    (f"&Tools|{SHARE}", "&Post to Mastodon...", "", "cmd_post_to_mastodon", ""),
+    (f"&Tools|{SHARE}", "Mastodon &Accounts...", "", "cmd_mastodon_accounts", ""),
+    (f"&Tools|{SHARE}", "&View Mastodon Profile...", "", "cmd_view_mastodon_profile", ""),
     (
-        "&Tools|Share &via Mastodon",
-        "&View Mastodon Profile...",
-        "",
-        "cmd_view_mastodon_profile",
-        "",
-    ),
-    (
-        "&Tools|Share &via Mastodon",
+        f"&Tools|{SHARE}",
         "Add a User to a Mastodon &List...",
         "",
         "cmd_mastodon_add_user_to_list",
         "",
     ),
+    (f"&Tools|{SHARE}", "", "", "", "sep"),
+    (
+        f"&Tools|{SHARE}",
+        "Publish to &WriteFreely...",
+        "",
+        "cmd_publish_to_writefreely",
+        "",
+    ),
+    (f"&Tools|{SHARE}", "Sign &Out of WriteFreely", "", "cmd_writefreely_sign_out", ""),
     ("&Tools", "&Dictation", "", "", "sub"),
     *NOTE_SUBMENU_ROWS,  # Tools > Inline Notes (commands_review.py)
     ("&Tools", "", "", "", "sep"),

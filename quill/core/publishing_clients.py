@@ -19,11 +19,13 @@ from quill.core.net import verified_ssl_context
 from quill.core.publishing_item_ids import INVALID_ITEM_ID, is_wordpress_item_id
 from quill.core.publishing_providers import (
     WORDPRESS_PROVIDER_ID,
+    WRITEFREELY_PROVIDER_ID,
     PublishingOperationCancelled,
     provider_content_kind_label,
     publishing_provider_display_name,
 )
 from quill.core.safe_redirect import Request, read_capped, urlopen
+from quill.core.writefreely.provider import WriteFreelyPublishingClient
 
 _HTML_ENTITY_PATTERN = re.compile(r"&(?:#\d+|#[xX][0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);")
 _PRESERVE_HTML_ESCAPES = {"<", ">", "&"}
@@ -371,6 +373,7 @@ class WordPressPublishingClient:
 
 _PUBLISHING_PROVIDER_CLIENTS: dict[str, PublishingProviderClient] = {
     WORDPRESS_PROVIDER_ID: WordPressPublishingClient(),
+    WRITEFREELY_PROVIDER_ID: WriteFreelyPublishingClient(),
 }
 
 

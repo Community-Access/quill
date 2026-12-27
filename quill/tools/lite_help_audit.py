@@ -129,6 +129,8 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/paste_file.py",
     "quill/ui/replace_jobs*.py",
     "quill/ui/fill_in_dialog.py",
+    # WriteFreely publishing, Tools > Share in both editors (2026-12-27).
+    "quill/ui/writefreely_*.py",
 )
 
 #: Surface constructions whose titles the scan cannot resolve, with the reason

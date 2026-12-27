@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 from quill.core.error_codes import CodedError
 
 WORDPRESS_PROVIDER_ID = "wordpress"
+WRITEFREELY_PROVIDER_ID = "writefreely"
 
 PUBLISHING_OPERATION_VERIFY = "verify"
 PUBLISHING_OPERATION_BROWSE = "browse"
@@ -107,6 +108,33 @@ PROVIDER_DEFINITIONS: dict[str, PublishingProviderDefinition] = {
         implemented_operations=PUBLISHING_OPERATIONS,
         content_kind_labels={"post": "Post", "page": "Page"},
         content_kind_plural_labels={"post": "Posts", "page": "Pages"},
+    ),
+    # WriteFreely and Write.as (quill/core/writefreely): new Markdown posts to a
+    # blog or to Drafts. The password signs in once; the token is the secret.
+    WRITEFREELY_PROVIDER_ID: PublishingProviderDefinition(
+        id=WRITEFREELY_PROVIDER_ID,
+        name="WriteFreely",
+        help_text=(
+            "Works with Write.as and any WriteFreely instance. Posts go to one of "
+            "your blogs, or to Drafts, as Markdown."
+        ),
+        default_content_format="markdown",
+        supported_auth_methods=(AUTH_METHOD_PASSWORD,),
+        implemented_auth_methods=(AUTH_METHOD_PASSWORD,),
+        supported_content_kinds=("post",),
+        implemented_content_kinds=("post",),
+        supported_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        implemented_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        content_kind_labels={"post": "Post"},
+        content_kind_plural_labels={"post": "Posts"},
     ),
 }
 

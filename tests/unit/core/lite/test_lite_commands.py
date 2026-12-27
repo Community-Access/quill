@@ -210,7 +210,7 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "Provenance has no key either: it answers only for a .knobe.md file, whose result is "
     "said as the file opens. Rule 9 asks an occasional check for a way in -- Alt+F, M.",
     **{
-        handler: "Reached another way: Tools > Share via Mastodon (Alt+T, V). QUILL's one chord "
+        handler: "Reached another way: Tools > Share (Alt+T, V). QUILL's one chord "
         "for Mastodon is on its leader (Ctrl+Shift+Grave, Shift+P), which rule 6 keeps "
         "away from anything QUILL Lite reaches plainly, and rule 9 asks an occasional "
         "command for a way in, not a chord."
@@ -220,6 +220,12 @@ KEYLESS_WITH_REASON: dict[str, str] = {
             "cmd_view_mastodon_profile",
             "cmd_mastodon_add_user_to_list",
         )
+    },
+    **{
+        handler: "As in QUILL (rule 2), where the WriteFreely commands are keyless too: "
+        "publishing a post is occasional and opens a window that asks where it goes "
+        "(rule 9). Tools > Share (Alt+T, V), then W or O."
+        for handler in ("cmd_publish_to_writefreely", "cmd_writefreely_sign_out")
     },
     "cmd_open_from_url": "Reached another way, as in QUILL, where Open from URL has "
     "no key either: a link usually arrives on the clipboard, and Open from Clipboard "

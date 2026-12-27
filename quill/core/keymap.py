@@ -716,6 +716,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.manage_mastodon_accounts": "",
     "tools.view_mastodon_profile": "",
     "tools.mastodon_add_user_to_list": "",
+    # WriteFreely, shared with QUILL Lite: keyless in both, as above (rule 9).
+    "tools.publish_to_writefreely": "",
+    "tools.writefreely_sign_out": "",
     # #262: Batch Conversion wizard. QUILL-key chord (B is free in the
     # second-key space). The entry moved out of the Tools menu and now
     # sits in File > Import > Batch Conversion... and File > Export >

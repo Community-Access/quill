@@ -6988,7 +6988,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 469 audited sites (469 helped).
+Control coverage: 483 audited sites (483 helped).
 
 ### Every window, and what it is for
 
@@ -7162,6 +7162,8 @@ Control coverage: 469 audited sites (469 helped).
 
 **Proofread.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
+**Publish to WriteFreely.** Send this document as a post: check its title, then choose one of your blogs to publish it for readers now, or Drafts to keep it where only you can see it. Nothing is sent until you press Publish or Save Draft.
+
 **QUILL AI Sign-In.** Connect this computer to QUILL's free AI. There is no account, no password and no email address. The window opens on an eight-character code: choose Open the Connect Page to confirm it in your browser with the code already filled in, or type it into the web page on any other device. This window says when you are connected.
 
 **QUILL AI: what is sent, and what is kept.** The agreement, in full, before anything is sent. Read it with the arrow keys. I Agree turns AI help on; No Thanks leaves it off and changes nothing else. You can read this again, or withdraw it, from Tools, AI, Privacy Agreement at any time.
@@ -7206,6 +7208,8 @@ Control coverage: 469 audited sites (469 helped).
 
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
+**Sign In to WriteFreely.** Sign in to Write.as or your own WriteFreely instance, once. QUILL keeps only the sign-in the instance gives back, never your password, and Sign Out forgets it.
+
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
 **Speech Models.** Optional speech models you can download for better accuracy, with each one's size, languages and what it suits. Your voice never leaves the computer with these models; Download asks first, and Remove frees the space again.
@@ -7241,6 +7245,8 @@ Control coverage: 469 audited sites (469 helped).
 **Use the Shared Word List.** Which of your words will be added to the list QUILL, QUILL Transcribe and Quill Inkwell share, before QUILL Lite starts using it. Use the Shared List goes ahead; Cancel keeps QUILL Lite's own list.
 
 **Voice conversation silence.** Choose how long ordinary speech must be quiet before a text-only request can send.
+
+**WriteFreely Post.** Where the post went and its address. Copy Link puts the address on the clipboard; Open in Browser shows the post.
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
@@ -7890,3 +7896,22 @@ Control coverage: 469 audited sites (469 helped).
 
 - `self.list`: Your saved replace jobs, each a list of find and replace steps run in order. Enter edits the one you are on.
 - `close`: Close this window. Every change is already kept.
+#### WriteFreelySignInDialog (`quill/ui/writefreely_dialogs.py`)
+
+- `self.instance`: The address of your WriteFreely instance: write.as for Write.as itself, or your own instance's address. https is added for you.
+- `self.username`: Your WriteFreely username, the name you sign in with.
+- `self.password`: Your WriteFreely password. It is sent once, to sign in, and never saved.
+- `self.ok_button`: Signs in to the instance with this username and password. The window stays open and says what went wrong if the instance refuses.
+- `cancel`: Closes this window without signing in.
+#### WriteFreelyPublishDialog (`quill/ui/writefreely_dialogs.py`)
+
+- `self.title`: The post's title, taken from the document. Leave it empty and WriteFreely uses the post's first heading, if it has one.
+- `self.where`: Where the post goes. A blog publishes it there for readers now; Drafts keeps it unpublished, where only you can see it, until you publish it on WriteFreely.
+- `self.ok_button`: Sends the post to the place chosen in the list. The button says Save Draft when Drafts is chosen.
+- `cancel`: Closes this window without sending anything.
+#### WriteFreelyResultDialog (`quill/ui/writefreely_dialogs.py`)
+
+- `self.report`: Where the post went, and its address. Read it line by line with the arrow keys; the buttons below copy or open the address, and Escape closes.
+- `self.copy_button`: Copies the post's address to the clipboard.
+- `self.open_button`: Opens the post in your web browser.
+- `close`: Closes this window. The post stays where it went.

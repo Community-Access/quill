@@ -14079,7 +14079,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 469 audited sites (469 helped).</p>
+<p>Control coverage: 483 audited sites (483 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14433,6 +14433,10 @@ pack file.</p>
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Publish to WriteFreely.</strong> Send this document as a
+post: check its title, then choose one of your blogs to publish it for
+readers now, or Drafts to keep it where only you can see it. Nothing is
+sent until you press Publish or Save Draft.</p>
 <p><strong>QUILL AI Sign-In.</strong> Connect this computer to QUILL’s
 free AI. There is no account, no password and no email address. The
 window opens on an eight-character code: choose Open the Connect Page to
@@ -14537,6 +14541,9 @@ agree separately for every recording.</p>
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Sign In to WriteFreely.</strong> Sign in to Write.as or your
+own WriteFreely instance, once. QUILL keeps only the sign-in the
+instance gives back, never your password, and Sign Out forgets it.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
@@ -14617,6 +14624,9 @@ before QUILL Lite starts using it. Use the Shared List goes ahead;
 Cancel keeps QUILL Lite’s own list.</p>
 <p><strong>Voice conversation silence.</strong> Choose how long ordinary
 speech must be quiet before a text-only request can send.</p>
+<p><strong>WriteFreely Post.</strong> Where the post went and its
+address. Copy Link puts the address on the clipboard; Open in Browser
+shows the post.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -16417,6 +16427,51 @@ before. Enter edits the step you are on.</li>
 and replace steps run in order. Enter edits the one you are on.</li>
 <li><code>close</code>: Close this window. Every change is already
 kept.</li>
+</ul>
+<h4
+id="writefreelysignindialog-quilluiwritefreely_dialogspy">WriteFreelySignInDialog
+(<code>quill/ui/writefreely_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.instance</code>: The address of your WriteFreely
+instance: write.as for Write.as itself, or your own instance’s address.
+https is added for you.</li>
+<li><code>self.username</code>: Your WriteFreely username, the name you
+sign in with.</li>
+<li><code>self.password</code>: Your WriteFreely password. It is sent
+once, to sign in, and never saved.</li>
+<li><code>self.ok_button</code>: Signs in to the instance with this
+username and password. The window stays open and says what went wrong if
+the instance refuses.</li>
+<li><code>cancel</code>: Closes this window without signing in.</li>
+</ul>
+<h4
+id="writefreelypublishdialog-quilluiwritefreely_dialogspy">WriteFreelyPublishDialog
+(<code>quill/ui/writefreely_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.title</code>: The post’s title, taken from the document.
+Leave it empty and WriteFreely uses the post’s first heading, if it has
+one.</li>
+<li><code>self.where</code>: Where the post goes. A blog publishes it
+there for readers now; Drafts keeps it unpublished, where only you can
+see it, until you publish it on WriteFreely.</li>
+<li><code>self.ok_button</code>: Sends the post to the place chosen in
+the list. The button says Save Draft when Drafts is chosen.</li>
+<li><code>cancel</code>: Closes this window without sending
+anything.</li>
+</ul>
+<h4
+id="writefreelyresultdialog-quilluiwritefreely_dialogspy">WriteFreelyResultDialog
+(<code>quill/ui/writefreely_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.report</code>: Where the post went, and its address. Read
+it line by line with the arrow keys; the buttons below copy or open the
+address, and Escape closes.</li>
+<li><code>self.copy_button</code>: Copies the post’s address to the
+clipboard.</li>
+<li><code>self.open_button</code>: Opens the post in your web
+browser.</li>
+<li><code>close</code>: Closes this window. The post stays where it
+went.</li>
 </ul>
 </main>
 </body>

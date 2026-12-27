@@ -2799,7 +2799,7 @@ class MenuBuilderMixin:
         if self._feature_enabled("core.bw_whisperer"):
             tools_menu.AppendSubMenu(whisperer_menu, _("B&ITS Whisperer"))
 
-        # Share (Mastodon) ---------------------------------------------------
+        # Share (Mastodon, then WriteFreely) ---------------------------------------------------
         share_menu = wx.Menu()
         share_menu.Append(
             self._id_post_mastodon,
@@ -2828,6 +2828,7 @@ class MenuBuilderMixin:
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self.mastodon_add_user_to_list(), id=self._id_mastodon_add_list
         )
+        self._append_writefreely_share_rows(share_menu)  # main_frame_writefreely
         tools_menu.AppendSubMenu(share_menu, _("Sha&re"))
 
         self._id_global_hotkeys = wx.NewIdRef()

@@ -140,6 +140,11 @@ UNBOUND_WITH_REASON: dict[str, str] = {
     "opens a dialog that asks which account to look up.",
     "tools.mastodon_add_user_to_list": "Reached through Tools > Share; updating a list "
     "asks the user which account and list to use.",
+    "tools.publish_to_writefreely": "Reached another way: Tools > Share > Publish to "
+    "WriteFreely, and Tools > Share via WriteFreely in QUILL Lite, keyless there too (rule 2). "
+    "Publishing a post is occasional and opens a window that asks where it goes (rule 9).",
+    "tools.writefreely_sign_out": "Reached another way: Tools > Share > Sign Out of "
+    "WriteFreely, and the Publish window's own Sign Out button. Once in a long while (rule 9).",
     "tools.windows_dictation_command": "Deliberately vacated: F11 is the Command Key now "
     "(command-key.md decision 5). The command word reaches the same dictation phrases, and "
     "a key beside F11 would mix commanding and dictating up again.",
