@@ -51,9 +51,11 @@ from quill.core.ai.parked_presentations import ParkedPresentations
 from quill.core.ai.plan_first import ApprovedPlan
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
+from quill.ui.agent_origin_navigation import install_origin_navigation
 from quill.ui.agent_presenting_output import protected_text
 from quill.ui.agent_runtime_window import AgentRuntimeMixin
 from quill.ui.agent_voice_host import AgentVoiceHooks, notify_composer_changed, speak_task_outcome
+from quill.ui.agent_window_activity import STEP_EVENTS
 from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
@@ -67,17 +69,6 @@ from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
 from quill.ui.native_agent_views import NativeAgentViews
 
 __all__ = ["AgentTaskHooks", "AgentWindow", "ApprovalDialog", "ask_approval"]
-
-#: Events whose summary belongs in the transcript as a line of its own.
-_STEP_EVENTS = frozenset({
-    AgentEventKind.AGENT_THINKING_SUMMARY,
-    AgentEventKind.TOOL_CALL_REQUESTED,
-    AgentEventKind.TOOL_CALL_COMPLETED,
-    AgentEventKind.TOOL_CALL_DENIED,
-    AgentEventKind.PATCH_APPLIED,
-    AgentEventKind.WARNING,
-    AgentEventKind.ERROR,
-})
 
 
 @dataclass
@@ -115,6 +106,7 @@ class AgentTaskHooks:
     guided_available: bool = False
     voice: AgentVoiceHooks | None = None
     runtime_owner: Any = None
+    editor_origin: Any = None
 
 
 class AgentWindow(
@@ -201,6 +193,7 @@ class AgentWindow(
             chord_for=getattr(hooks.insight, "chord_for", None),
             guided_available=hooks.guided_available,
         )
+        install_origin_navigation(self._views, hooks.editor_origin)
         field_label = wx.StaticText(panel, label="&Instruction")
         self.instruction = make_prompt_box(  # the send key and its rules (#2549)
             panel,
@@ -219,7 +212,7 @@ class AgentWindow(
         sizer.Add(field_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.instruction, 0, wx.EXPAND | wx.ALL, _PAD)
         add_send_key_toggle(panel, sizer, border=_PAD)
-        self._views.attach_voice(hooks.voice)
+        self._views.attach_voice(hooks.voice, stop_task=self.stop)
         self._build_plan_first(panel, sizer)
         self._build_queue(panel, sizer)  # Queued messages and Steer (#2549)
 
@@ -316,13 +309,17 @@ class AgentWindow(
             return
         self.instruction.Clear()
         if prepared is None:
-            self._write_message("You", text)
+            record = self._write_message("You", text)
         else:
-            self._write_message("You", text, attachments=prepared.labels)
+            record = self._write_message("You", text, attachments=prepared.labels)
         self._release_hold()  # a new instruction replaces a held one
         self._last_instruction = text
         if prepared is None:
-            self._start(text)
+            start_direct = getattr(self, "_start_direct_restore", None)
+            if callable(start_direct) and record is not None:
+                start_direct(text, record)
+            else:
+                self._start(text)
         else:
             self._start(text, reviewed_context=prepared)
         if prepared is not None and self._running:
@@ -473,7 +470,7 @@ class AgentWindow(
         if event.kind is AgentEventKind.AGENT_TEXT_DELTA:
             self._reply.append(event.summary)
             self._replied = True
-        elif event.kind in _STEP_EVENTS and event.summary:
+        elif event.kind in STEP_EVENTS and event.summary:
             self._flush_reply()
             self._record_event(event, visible=True)
             self._stream_event(event)

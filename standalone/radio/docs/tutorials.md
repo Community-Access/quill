@@ -489,7 +489,7 @@ Four ways to add a station that is not in any directory: paste its stream addres
 7. **Review a Victor Internet Radio playlist.** Choose Export for Victor Reader Stream on the Station menu. Review the selected favorites and exclusions, continue, and save an .xspf file to a folder or SD card. Duplicate addresses are written once. You can import the file back into a Favorites folder with Ctrl+I.
    - Keys: Ctrl+Alt+Shift+F10
    - You should hear: The number exported and where the file was saved. Activity (Shift+F9) keeps the result.
-   - Worth knowing: Web addresses are not tested for playback; a receiver or website address might not be a stream. Device compatibility has not yet been verified.
+   - Worth knowing: The export writes each address as it is saved and does not play it first, so a receiver or website address that is not a stream is written as it is. Play a station in Quill Radio if you are not sure.
 
 With these four, you can bring almost any station into Quill Radio, even one that only exists as a link in an email. Nicely done.
 
@@ -550,7 +550,7 @@ Stations sometimes stop working. You will learn what the status line is telling 
 5. **Review a station report before sending.** In Browse or Search, open the station's menu and choose Report Bad Station. In Get Help from Support, review Subject and What happened. Older versions can include a private feed link. Remove any private details before choosing Send.
    - Keys: Shift+F10
    - You should hear: A support form with a subject and station details.
-   - Worth knowing: In the 4.0 preview, withheld for privacy means Radio had a stream address. If you hear none resolved, Radio had no address. Leave links out and describe what you heard.
+   - Worth knowing: Withheld for privacy means Radio had a stream address and left it out. If you hear none resolved, Radio had no address. Leave links out and describe what you heard.
 
 6. **Look up what you missed.** If a problem was spoken while you were in another window, Recent Problems still has it, with the reason and the time. Retry tries the selected one again, and Copy All copies the list as text for a message to support.
    - Keys: Ctrl+Alt+Shift+P

@@ -152,7 +152,9 @@ class SyncPlacesDialog:
         root.Add(self._on_stop, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         shared = wx.StaticBoxSizer(wx.VERTICAL, self._dialog, "What goes in that folder")
-        self._encrypted = wx.CheckBox(self._dialog, label="&Encrypted, for my other QUILL machines")
+        self._encrypted = wx.CheckBox(
+            shared.GetStaticBox(), label="&Encrypted, for my other QUILL machines"
+        )
         self._encrypted.SetName(
             "Locked with your recovery phrase. Only a machine that has the phrase "
             "can read it, and the folder's provider learns nothing but sizes."
@@ -160,7 +162,9 @@ class SyncPlacesDialog:
         self._encrypted.SetValue(config.encrypted)
         shared.Add(self._encrypted, 0, wx.ALL, 6)
 
-        self._interchange = wx.CheckBox(self._dialog, label="A &plain file other apps can read")
+        self._interchange = wx.CheckBox(
+            shared.GetStaticBox(), label="A &plain file other apps can read"
+        )
         self._interchange.SetName(
             "Writes a Listening Places file other podcast apps understand, so your "
             "place follows you to a phone as well as to another computer. It needs "
@@ -170,7 +174,7 @@ class SyncPlacesDialog:
         self._interchange.SetValue(config.interchange)
         shared.Add(self._interchange, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
-        self._labels = wx.CheckBox(self._dialog, label="Include episode and file &names")
+        self._labels = wx.CheckBox(shared.GetStaticBox(), label="Include episode and file &names")
         self._labels.SetName(
             'With this off, a message says "an episode" instead of naming it, and '
             "anybody who can see the folder learns less about what you listen to."
@@ -178,7 +182,9 @@ class SyncPlacesDialog:
         self._labels.SetValue(config.include_labels)
         shared.Add(self._labels, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
-        self._subscriptions = wx.CheckBox(self._dialog, label="Also share the podcasts I follo&w")
+        self._subscriptions = wx.CheckBox(
+            shared.GetStaticBox(), label="Also share the podcasts I follo&w"
+        )
         self._subscriptions.SetHelpText(
             "Adds the podcasts you follow to the plain file, so following or unfollowing a "
             "podcast on one device can do the same on the others; the choices below say how "

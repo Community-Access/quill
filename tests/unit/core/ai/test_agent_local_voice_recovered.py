@@ -176,3 +176,43 @@ def test_real_engine_mapping_uses_installed_local_whisper(monkeypatch):
     assert installed_local_engines("en") == ("whisper",)
     assert checked == [("nemotron", "en"), ("whisper", "en")]
     assert installed_local_engines("es") == ("whisper",)
+
+
+def test_pending_read_only_capture_and_cues_follow_real_mic_lifecycle():
+    lock = Lock()
+    results, devices, cues = [], [], []
+    target = ComposerTarget(object(), 1, object())
+
+    def factory(listener, *_):
+        d = Recognizer(listener)
+        devices.append(d)
+        return d
+
+    bridge = AgentLocalCapture(
+        microphone_lock=lock,
+        post=lambda fn, *args: fn(*args),
+        target=lambda: target,
+        preview=lambda _: None,
+        result=results.append,
+        status=lambda _: None,
+        factory=factory,
+        candidates=lambda _: ("nemotron",),
+    )
+    bridge.on_listening = cues.append
+    assert not bridge.start(enabled=True)
+    assert not bridge.start(enabled=True, voice_mode=True)
+    assert not bridge.start(
+        enabled=True, voice_mode=True, pending_read_only=True, send_on_release=True
+    )
+    assert not lock.held and not cues and not devices
+    assert bridge.start(enabled=True, voice_mode=True, pending_read_only=True)
+    assert lock.held and cues == [True]
+    listener = devices[-1].listener
+    listener.on_phrase(RecognizedPhrase((), "next question"))
+    assert bridge.finish()
+    listener.on_finished()
+    assert not lock.held and cues == [True, False]
+    assert results[0].route is CaptureRoute.COMMAND
+    bridge.cancel()
+    listener.on_finished()
+    assert cues == [True, False] and len(results) == 1

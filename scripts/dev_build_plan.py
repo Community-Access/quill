@@ -27,6 +27,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from quill.tools import dev_release  # noqa: E402
 from quill.tools import release_feed as rf  # noqa: E402
+from quill.tools import release_feed_dev as rfd  # noqa: E402
 
 
 def _tags() -> list[str]:
@@ -44,16 +45,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     # No release yet is a first run: nothing has been built.
     raw = dev_release.build_rows(dev_release.get_release(rf.gh_cli, args.repo))
-    published: dict[str, list[str]] = {key: [] for key in rf.APPS}
+    # QUILL Scan is left out: it needs the native PageScan wheel (rfd.DEV_BUILD_EXCLUDED).
+    apps = rfd.dev_build_apps()
+    published: dict[str, list[str]] = {key: [] for key in apps}
     for tag in _tags():
         found = rf.app_for_tag(tag)
-        if found:
+        if found and found[0] in published:
             published[found[0]].append(found[1])
     plan = rf.dev_build_plan(
         head_sha=args.sha,
         dev_releases=[r for r in raw if isinstance(r, dict)],
         today=datetime.now(UTC).strftime("%Y%m%d"),
-        sources={key: rf.source_version(key) for key in rf.APPS},
+        sources={key: rf.source_version(key) for key in apps},
         published=published,
         force=args.force,
     )

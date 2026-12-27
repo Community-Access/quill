@@ -166,7 +166,7 @@ class RecordingSettingsDialog:
 
         reconnect_box = wx.StaticBoxSizer(wx.VERTICAL, self.dialog, "If the connection drops")
         self._reconnect_check = wx.CheckBox(
-            self.dialog, label="Reconnect and &keep recording automatically"
+            reconnect_box.GetStaticBox(), label="Reconnect and &keep recording automatically"
         )
         self._reconnect_check.SetName(settings_help.HELP["reconnect"])
         self._reconnect_check.SetHelpText(settings_help.HELP["reconnect"])
@@ -175,19 +175,21 @@ class RecordingSettingsDialog:
         describe_group(reconnect_box, self._reconnect_check)
         reconnect_grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
         reconnect_grid.Add(
-            wx.StaticText(self.dialog, label="Reconnect &attempts:"), 0, wx.ALIGN_CENTER_VERTICAL
+            wx.StaticText(reconnect_box.GetStaticBox(), label="Reconnect &attempts:"),
+            0,
+            wx.ALIGN_CENTER_VERTICAL,
         )
-        self._reconnect_attempts_ctrl = wx.SpinCtrl(self.dialog, min=1, max=99)
+        self._reconnect_attempts_ctrl = wx.SpinCtrl(reconnect_box.GetStaticBox(), min=1, max=99)
         self._reconnect_attempts_ctrl.SetValue(max(1, settings.reconnect_max_attempts))
         self._reconnect_attempts_ctrl.SetName(settings_help.HELP["reconnect_attempts"])
         self._reconnect_attempts_ctrl.SetHelpText(settings_help.HELP["reconnect_attempts"])
         reconnect_grid.Add(self._reconnect_attempts_ctrl, 0)
         reconnect_grid.Add(
-            wx.StaticText(self.dialog, label="Se&conds between attempts:"),
+            wx.StaticText(reconnect_box.GetStaticBox(), label="Se&conds between attempts:"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
-        self._reconnect_wait_ctrl = wx.SpinCtrl(self.dialog, min=1, max=600)
+        self._reconnect_wait_ctrl = wx.SpinCtrl(reconnect_box.GetStaticBox(), min=1, max=600)
         self._reconnect_wait_ctrl.SetValue(max(1, settings.reconnect_wait_seconds))
         self._reconnect_wait_ctrl.SetName(settings_help.HELP["reconnect_wait"])
         self._reconnect_wait_ctrl.SetHelpText(settings_help.HELP["reconnect_wait"])

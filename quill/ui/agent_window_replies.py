@@ -44,6 +44,7 @@ from typing import Any
 import wx
 
 from quill.core.ai import agent_task_words as words
+from quill.core.ai.conversation_model import Record
 from quill.ui.agent_presenting_output import presenting, reader_for_output
 from quill.ui.hosted_ai_aside import AsideDialog
 
@@ -74,10 +75,10 @@ class AgentRepliesMixin:
         shown: str | None = None,
         *,
         attachments: tuple[str, ...] = (),
-    ) -> None:
+    ) -> Record | None:
         """Write one message to the conversation and keep it for Messages and Read."""
         if not text.strip():
-            return
+            return None
         from quill.core.ai.conversation_model import RecordKind
 
         line = words.transcript_line(speaker, shown if shown is not None else text).strip()
@@ -85,10 +86,12 @@ class AgentRepliesMixin:
             self._turn_reply = ""  # the next reply is the answer to this
             if attachments:
                 line += "\nReviewed attachment labels: " + "; ".join(attachments)
-            self._model.start_turn(text.strip(), attachments=attachments, classic_text=line)
+            return self._model.start_turn(text.strip(), attachments=attachments, classic_text=line)
         else:
             self._turn_reply = text.strip()
-            self._model.append(RecordKind.ANSWER, text.strip(), speaker=speaker, classic_text=line)
+            return self._model.append(
+                RecordKind.ANSWER, text.strip(), speaker=speaker, classic_text=line
+            )
 
     @property
     def _messages(self) -> list[tuple[str, str]]:
@@ -178,7 +181,13 @@ class AgentRepliesMixin:
         if not tools.read_document(self, title, markdown, newest_reply_offset(markdown)):
             self._hooks.announce("The task could not be opened for reading.")
 
-    def ask_aside(self) -> None:
+    def stage_terminal_aside(self, question: str, review_current: Callable[[], bool]) -> None:
+        """The terminal spelling opens the same dialog without sending."""
+        self.ask_aside(starter=question, review_current=review_current)
+
+    def ask_aside(
+        self, *, starter: str = "", review_current: Callable[[], bool] | None = None
+    ) -> None:
         if presenting(self):
             self._hooks.announce("Exit Presenting before opening a side question.")
             return
@@ -196,6 +205,8 @@ class AgentRepliesMixin:
             history=history,
             announce=self._hooks.announce,
             submit=self._hooks.submit,
+            starter=starter,
+            review_current=review_current,
         )
         try:
             show_modal_dialog(dialog, TITLE)
@@ -216,6 +227,8 @@ class TaskAsideDialog(AsideDialog):
         history: Any,
         announce: Callable[[str], None],
         submit: Callable[..., None] | None = None,
+        starter: str = "",
+        review_current: Callable[[], bool] | None = None,
     ) -> None:
         from quill.core.ai.hosted_chat import Conversation
 
@@ -229,6 +242,8 @@ class TaskAsideDialog(AsideDialog):
             history,
             announce,
             ceiling=0,
+            starter=starter,
+            review_current=review_current,
             about=(
                 "A side question is sent to the AI doing this task, with the task so far, "
                 "so it can answer about it. It may only read the project or files, never "
@@ -243,6 +258,9 @@ class TaskAsideDialog(AsideDialog):
 
         if self.busy:
             self._announce("Still working. Escape stops.")
+            return
+        if not self._review_is_current():
+            self._review_changed()
             return
         question = self.question.GetValue().strip()
         if not question:

@@ -1,14 +1,15 @@
 """QUILL's half of the agent insight commands: where the rows sit.
 
-No commands of its own. Every handler is the shared
-:class:`~quill.ui.agent_insight_commands.AgentInsightCommandsMixin`'s, the
-same ones QUILL Lite's command table names, so the two editors cannot see a
+No commands of its own. The shared Agent Insight and Origin Navigation mixins
+provide the same handlers QUILL Lite's command table names, so the two editors cannot see a
 task two ways (rule 10). What lives here is only where QUILL's AI menu puts
 the rows: after Which AI Am I Using and Choose Your AI, in the family's one
 AI menu shape (``quill/core/ai/ai_menu_layout.py``), in Basic and Advanced
-alike. Each shows its key through ``_menu_label``; none takes an access
-letter, because the AI menu has spent its letters once the advanced rows are
-showing and a duplicate is worse than none (GATE-14).
+alike. Assigned keys show through ``_menu_label``; Return to Agent is menu-only
+in both editors (a one-use return receipt, not a global task switch). None takes
+an access letter, because the AI menu has spent its letters once the advanced rows
+are showing and a duplicate
+is worse than none (GATE-14).
 """
 
 from __future__ import annotations
@@ -23,6 +24,14 @@ INSIGHT_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.ai_answer_waiting", "Answer Waiting Request", "cmd_ai_answer_waiting"),
     ("tools.ai_agent_activity", "Agent Activity...", "cmd_ai_agent_activity"),
     ("tools.ai_turn_status", "Turn Status", "cmd_ai_turn_status"),
+    # Menu-only, like QUILL Lite: an explicit one-use return to the originating task.
+    ("tools.ai_return_to_agent", "Return to Agent", "cmd_ai_return_to_agent"),
+    ("tools.ai_find_open_tasks", "Find Messages in Open Agent Tasks...", "cmd_ai_find_open_tasks"),
+    (
+        "tools.ai_originating_agent_status",
+        "Originating Agent Status",
+        "cmd_ai_originating_agent_status",
+    ),
 )
 
 

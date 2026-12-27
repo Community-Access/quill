@@ -208,7 +208,13 @@ class ChatMoreMixin:
 
     # -- Ask Aside (#2534) ---------------------------------------------------- #
 
-    def _ask_aside(self) -> None:
+    def stage_terminal_aside(self, question: str, review_current: Callable[[], bool]) -> None:
+        """Stage the terminal spelling in the same native side-question dialog."""
+        self._ask_aside(starter=question, review_current=review_current)
+
+    def _ask_aside(
+        self, *, starter: str = "", review_current: Callable[[], bool] | None = None
+    ) -> None:
         from quill.core.ai.aside import AsideHistory
         from quill.ui.hosted_ai_aside import ask_aside
 
@@ -223,6 +229,11 @@ class ChatMoreMixin:
             self._announce,
             ceiling=self._ceiling(),  # type: ignore[attr-defined]
             direct=self._direct(),  # type: ignore[attr-defined]
+            **(
+                {"starter": starter, "review_current": review_current}
+                if review_current is not None
+                else {}
+            ),
         )
 
     # -- Read in QUILL (#2530) ---------------------------------------------- #

@@ -9,15 +9,23 @@ from typing import Any
 
 import wx
 
+from quill.core.ai.agent_voice_scope import (
+    AGENT_ANSWER_ROLE,
+    LOCAL_NARRATOR_ROLE,
+    deliver_narration,
+)
 from quill.core.announce.adapters import BrailleSink
 from quill.core.announce.service import AnnouncementService
 from quill.core.dictation_owner import microphone_holder
 from quill.core.lite.settings import Settings as LiteSettings
 from quill.core.settings import Settings, save_settings
+from quill.core.sound_events import SoundEvent
 from quill.core.transcription_settings import EditorDictationSettings
 from quill.core.windows_dictation.hold import HoldAction
+from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_voice_controls import AgentVoiceControls
 from quill.ui.agent_voice_layout import reveal_voice_panel
+from quill.ui.agent_voice_privacy import VoicePresentationLease
 from quill.ui.dpi import dip
 
 
@@ -27,6 +35,9 @@ class AgentVoiceHooks:
     save: Callable[[], None]
     announcements: AnnouncementService
     app: str
+    listening_cue: Callable[[bool], None] = lambda _: None
+    current_sound_available: Callable[[], bool] = lambda: False
+    owner: Any = None
 
 
 def voice_hooks_for(editor: Any) -> AgentVoiceHooks | None:
@@ -35,6 +46,22 @@ def voice_hooks_for(editor: Any) -> AgentVoiceHooks | None:
         return None
     host = get_host()
     settings = getattr(host, "settings", None)
+
+    def listening_cue(active: bool) -> None:
+        if getattr(settings, "agent_signal_mode", "inherit") in ("speech", "silent"):
+            return
+        cue = getattr(editor, "_dictation_cue", None)
+        available = getattr(editor, "_dictation_has_cue", None)
+        event = SoundEvent.WINDOWS_DICTATION_ON if active else SoundEvent.WINDOWS_DICTATION_OFF
+        if callable(cue) and callable(available) and available(event):
+            cue(event)
+
+    def current_sound_available() -> bool:
+        from quill.core.ai import agent_cues
+
+        has = getattr(editor, "_dictation_has_cue", None)
+        return bool(callable(has) and has(agent_cues.clip_for(agent_cues.TASK_DONE)))
+
     if isinstance(settings, Settings):
         make = getattr(editor, "_announce_service", None)
         service = make() if callable(make) else None
@@ -46,7 +73,9 @@ def voice_hooks_for(editor: Any) -> AgentVoiceHooks | None:
                 raise OSError("The active settings object changed.")
             save_settings(settings)
 
-        return AgentVoiceHooks(settings, save, service, "quill")
+        return AgentVoiceHooks(
+            settings, save, service, "quill", listening_cue, current_sound_available, owner=host
+        )
     if isinstance(settings, LiteSettings):
         voice = getattr(host, "voice", None)
         braille = getattr(voice, "braille", None)
@@ -62,7 +91,15 @@ def voice_hooks_for(editor: Any) -> AgentVoiceHooks | None:
             if host.settings is not settings or not save_lite():
                 raise OSError("QUILL Lite settings could not be saved.")
 
-        return AgentVoiceHooks(settings, save, AnnouncementService([BrailleSink(mirror)]), "lite")
+        return AgentVoiceHooks(
+            settings,
+            save,
+            AnnouncementService([BrailleSink(mirror)]),
+            "lite",
+            listening_cue,
+            current_sound_available,
+            owner=host,
+        )
     return None
 
 
@@ -100,6 +137,7 @@ class AgentVoiceBinding:
             announce=announce,
             app=hooks.app,
         )
+        self.panel.capture.on_listening = hooks.listening_cue
         self.panel.current_engine = lambda: str(
             getattr(getattr(window, "_hooks", None), "connection", "")
             or getattr(getattr(window, "_service", None), "connection_in_use", "")
@@ -110,6 +148,42 @@ class AgentVoiceBinding:
         self.timer = wx.Timer(window)
         window.Bind(wx.EVT_TIMER, self._poll, self.timer)
         window.Bind(wx.EVT_ACTIVATE, self._activate)
+        self._attach_output_privacy()
+
+    def _attach_output_privacy(self) -> None:
+        hooks = self.hooks
+        settings, owner, window = hooks.settings, hooks.owner, self.window
+        service = hooks.announcements
+
+        def current() -> bool:
+            return (
+                not self.closed
+                and self.window is window
+                and self.hooks is hooks
+                and hooks.announcements is service
+                and self.panel.settings is settings
+                and (owner is None or getattr(owner, "settings", None) is settings)
+            )
+
+        self._output_privacy = VoicePresentationLease(
+            service,
+            window=window,
+            owner=owner,
+            current=current,
+            stop=self._stop_output_for_presentation,
+        )
+        self.panel.readback.output_allowed = lambda: not self.output_held()
+
+    def _stop_output_for_presentation(self) -> None:
+        conversation = getattr(self, "continuous", None)
+        if conversation is not None:
+            conversation.stop()
+        if self.panel.capture.active:
+            self.panel.cancel_listening(notify=False)
+        self.panel.readback.stop()
+
+    def output_held(self) -> bool:
+        return self._output_privacy.hold_reply()
 
     def toggle_panel(self) -> None:
         if self.closed:
@@ -168,10 +242,10 @@ class AgentVoiceBinding:
             or event.ShiftDown()
         ):
             return False
-        if self.pending() is not None:
+        if self.pending() is not None and not self.panel.command_mode.GetValue():
             if not self._blocked_key_down:
                 self._blocked_key_down = True
-                self._announce("Answer the waiting question before starting voice input.")
+                self._announce("Enable local command mode to read the waiting question.")
             if not self.timer.IsRunning():
                 self.timer.Start(50)
             return True
@@ -208,7 +282,12 @@ class AgentVoiceBinding:
         conversation = getattr(self, "continuous", None)
         if conversation is not None:
             conversation.changed()
-        if not self.closed and self.pending() is not None and self.panel.capture.active:
+        expected = getattr(self.panel, "_expected", None)
+        if (
+            not self.closed
+            and self.panel.capture.active
+            and self.pending() is not (expected.pending_approval if expected is not None else None)
+        ):
             self.panel.cancel_listening(notify=False)
 
     def composer_changed(self) -> None:
@@ -224,10 +303,16 @@ class AgentVoiceBinding:
         *,
         engine: str,
         fallback_announce: Callable[[str], None],
+        role: str = AGENT_ANSWER_ROLE,
     ) -> bool:
+        if self.output_held():
+            return True
+        if role not in (AGENT_ANSWER_ROLE, LOCAL_NARRATOR_ROLE):
+            return False
         conversation = getattr(self, "continuous", None)
         if conversation is not None and conversation.active:
-            return conversation.reply(text)
+            handled = conversation.reply(text) if role == AGENT_ANSWER_ROLE else False
+            return self.output_held() or handled
         if (
             self.closed
             or not self.hooks.settings.agent_voice_output_enabled
@@ -236,23 +321,37 @@ class AgentVoiceBinding:
         ):
             return False
         if self.panel.capture.active:
-            return True
+            return role == AGENT_ANSWER_ROLE
         try:
             if microphone_holder() is not None:
                 return False
         except Exception:  # noqa: BLE001
             return False
+        if role == LOCAL_NARRATOR_ROLE:
+            handled = deliver_narration(
+                lambda fallback: self.panel.deliver_reply(
+                    text,
+                    agent_engine=engine,
+                    fallback_text=fallback_text,
+                    fallback_announce=fallback,
+                    role=LOCAL_NARRATOR_ROLE,
+                ),
+                fallback_announce,
+            )
+            return self.output_held() or handled
         self.panel.deliver_reply(
             text,
             agent_engine=engine,
             fallback_text=fallback_text,
             fallback_announce=fallback_announce,
         )
+        self.output_held()
         return True
 
     def close(self) -> None:
         if not self.closed:
             self.closed = True
+            self._output_privacy.close()
             if self.continuous is not None:
                 self.continuous.stop()
             self.timer.Stop()
@@ -274,7 +373,11 @@ class AgentVoiceViewsMixin:
         return bool(self._available_key(self._chord_for, "Ctrl+F9"))
 
     def attach_voice(
-        self, hooks: AgentVoiceHooks | None, *, continuous_send: Callable[[], bool] | None = None
+        self,
+        hooks: AgentVoiceHooks | None,
+        *,
+        continuous_send: Callable[[], bool] | None = None,
+        stop_task: Callable[[], None] | None = None,
     ) -> None:
         if hooks is None or self._voice is not None:
             return
@@ -301,10 +404,41 @@ class AgentVoiceViewsMixin:
         from quill.ui.agent_brief_host import install_brief_actions
 
         actions = install_brief_actions(self, hooks)
-        from quill.ui.agent_voice_command_host import dispatch_local_command
+        from quill.ui.agent_voice_command_host import command_aliases, dispatch_local_command
 
+        def command_context() -> tuple[object, ...]:
+            # Keep the objects alive with their identity keys so a recycled
+            # id cannot make an old review appear to belong to a new turn.
+            owner = hooks.owner
+            settings = getattr(owner, "settings", hooks.settings)
+            model = self.model
+            runner = getattr(self.window, "_runner", None)
+            return (
+                id(self._voice),
+                self._voice,
+                id(owner),
+                owner,
+                id(settings),
+                settings,
+                id(model),
+                model,
+                model.turns[-1].number if model.turns else 0,
+                id(runner),
+                runner,
+            )
+
+        binding.panel.command_context = command_context
+        binding.panel.alias_commands = lambda: command_aliases(
+            self, stop_task=stop_task is not None, continuous=continuous_send is not None
+        )
         binding.panel.command = lambda intent: dispatch_local_command(
-            self, intent, brief=actions.brief
+            self,
+            intent,
+            brief=actions.brief,
+            stop_task=stop_task,
+            expected_pending=binding.panel._expected.pending_approval
+            if binding.panel._expected
+            else None,
         )
         if continuous_send is not None:
             from quill.ui.agent_voice_conversation_host import install_voice_conversation
@@ -341,13 +475,26 @@ def deliver_native_reply(
     *,
     engine: str,
     fallback_announce: Callable[[str], None],
+    window: Any = None,
 ) -> bool:
+    if native_voice_output_held(views, window):
+        return True
     deliver = getattr(views, "deliver_local_reply", None)
     # Only the native adapter's explicit True means it handled the reply.
     # Unknown adapter objects must not silence the ordinary announcement.
-    return callable(deliver) and (
+    handled = callable(deliver) and (
         deliver(text, fallback_text, engine=engine, fallback_announce=fallback_announce) is True
     )
+    return native_voice_output_held(views, window) or handled
+
+
+def native_voice_output_held(views: Any, window: Any = None) -> bool:
+    binding = getattr(views, "_voice", None)
+    if isinstance(binding, AgentVoiceBinding) and binding.output_held():
+        return True
+    # An explicitly protected window without a native binding must not fall
+    # through to a raw external announcement callback.
+    return presenting(window if window is not None else getattr(views, "window", None))
 
 
 def _conversation_store(host: Any) -> Path | None:
@@ -376,16 +523,38 @@ def _talk_to_it(frame: Any, host: Any) -> None:
 
 def speak_task_outcome(window: Any, outcome: Any, said: str, paused: bool) -> None:
     """Mirror the normal outcome path; errors, limits and silence stay unchanged."""
+    views = getattr(window, "_views", None)
+    if said and native_voice_output_held(views, window):
+        return
     if (
         outcome.error
         or paused
         or not said
         or not deliver_native_reply(
-            getattr(window, "_views", None),
+            views,
             window._turn_reply,
             said,
             engine=window._hooks.connection,
             fallback_announce=window._tell,
+            window=window,
         )
     ):
         window._tell(said)
+
+
+def speak_hosted_reply(window: Any, text: str, spoken: str) -> None:
+    """Guard both the hosted callback and the ordinary fallback before output."""
+    views = getattr(window, "_views", None)
+    if native_voice_output_held(views, window):
+        return
+    if window.on_reply is not None:
+        window.on_reply(spoken)
+    if not deliver_native_reply(
+        views,
+        text,
+        spoken,
+        engine=str(getattr(window._service, "connection_in_use", "") or ""),
+        fallback_announce=window._announce,
+        window=window,
+    ):
+        window._announce(spoken)

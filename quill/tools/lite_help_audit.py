@@ -109,6 +109,7 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/agent_changes_panel.py",
     "quill/ui/agent_braille_panel.py",
     "quill/ui/agent_guided_panel.py",
+    "quill/ui/agent_live_task_search.py",
     "quill/ui/agent_learning_dialog.py",
     "quill/ui/agent_practice_dialog.py",
     "quill/ui/agent_practice_reader.py",
@@ -118,6 +119,8 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/agent_voice_conversation_host.py",
     "quill/ui/agent_release_send_host.py",
     "quill/ui/agent_brief_host.py",
+    "quill/ui/agent_text_relay_dialog.py",
+    "quill/ui/agent_fork_draft_frame.py",
     # The prompt box every AI window shares, and the task window's reply row (#2549, #2530).
     "quill/ui/ai_prompt_box.py",
     "quill/ui/agent_window_replies.py",

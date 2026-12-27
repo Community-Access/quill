@@ -67,6 +67,16 @@ def test_exit_saves_the_place_and_closes(player: Any, monkeypatch: pytest.Monkey
     assert player.trayed == []
 
 
+def test_exit_takes_down_the_tray_icon(player: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A live TaskBarIcon keeps wx's main loop running: File > Exit closed the
+    window and left the Player running in the tray (2026-12-26)."""
+    removed: list[bool] = []
+    monkeypatch.setattr(player, "_remove_tray_icon", lambda: removed.append(True))
+    event = _close(player)
+    assert not event.GetVeto()
+    assert removed == [True]
+
+
 def test_minimize_goes_to_the_tray_and_keeps_playing(
     player: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:

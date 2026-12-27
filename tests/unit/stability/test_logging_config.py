@@ -82,3 +82,16 @@ def test_the_log_formatter_removes_a_remembered_value_and_a_url_password() -> No
     assert phrase not in line
     assert "hunter22" not in line
     assert "host.example" in line
+
+
+def test_stopping_the_listener_closes_quill_log(tmp_path: Path) -> None:
+    """An app that drops its listener after stop must not leave quill.log open
+    (QUILL Lite, Scan and Social printed "ResourceWarning: unclosed file")."""
+    listener = configure_logging(tmp_path)
+    try:
+        logging.getLogger("quill.test").warning("before-stop")
+        listener.stop()
+        assert all(getattr(h, "stream", None) is None for h in listener.handlers)
+        assert "before-stop" in (tmp_path / "quill.log").read_text(encoding="utf-8")
+    finally:
+        logging.getLogger().handlers.clear()

@@ -262,6 +262,11 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.group_caption_audit"),
     ),
     Gate(
+        "static-box-parents",
+        "GATE-BOXPARENT: a control in a static box sizer is a child of its box",
+        (sys.executable, "-m", "quill.tools.static_box_parent_audit"),
+    ),
+    Gate(
         "menubar-mnemonics",
         "GATE-15: no window control shares an Alt letter with its menu bar",
         (sys.executable, "-m", "quill.tools.check_menubar_mnemonics"),
@@ -386,6 +391,12 @@ GATES: tuple[Gate, ...] = (
         "release-feeds",
         "GATE-FEED: signed v2 update feeds; warns 14 days before one expires",
         (sys.executable, "-m", "quill.tools.release_feed_audit"),
+    ),
+    Gate(
+        "plain-notes",
+        "GATE-PLAINNOTES: published release notes and news are plain text, never "
+        "Markdown, \\r or U+FFFD (docs/release/RELEASE.md)",
+        (sys.executable, "-m", "quill.tools.plain_notes_audit"),
     ),
     Gate(
         "upgrade-paths",

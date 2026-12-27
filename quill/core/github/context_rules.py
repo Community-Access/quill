@@ -172,6 +172,7 @@ RULES.update({
         "unwatch_pull_request",
         "review_watched_failures",
         "inspect_watched_failure_log",
+        "review_local_repair_setup",
         "watch_readiness",
         "why",
         "why_cant_merge",

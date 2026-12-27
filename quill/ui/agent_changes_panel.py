@@ -42,6 +42,8 @@ class AgentChangesPanel(wx.Panel):
         self._files: tuple[ChangeFileRow, ...] = ()
         self._hunks: tuple[ChangeHunkRow, ...] = ()
         self._reviewing: wx.Window | None = None
+        self._pending_review: Callable[[ConversationModel, str], bool] | None = None
+        self._review_button: wx.Button | None = None
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.caption = wx.StaticText(self, label="No recorded file review decisions.")
         sizer.Add(self.caption, 0, wx.ALL, dip(self, 8))
@@ -79,6 +81,53 @@ class AgentChangesPanel(wx.Panel):
         for control in (self.files, self.hunks, self.style):
             control.Bind(wx.EVT_KILL_FOCUS, self._blur)
 
+    def install_pending_review(self, review: Callable[[ConversationModel, str], bool]) -> None:
+        """Project host only: opt in to reopening its real pending review."""
+        self._pending_review = review
+        button = wx.Button(self, label="Review pending changes...")
+        button.SetHelpText(
+            "Opens the existing Review Changes dialog for the selected file's waiting "
+            "request. Review all changes in that request there, and choose Apply, Reject "
+            "All, or Answer later. Recorded or settled changes cannot be applied here."
+        )
+        button.Bind(wx.EVT_BUTTON, lambda _event: self._open_pending_review())
+        self.GetSizer().Add(button, 0, wx.ALL, dip(self, 8))
+        self._review_button = button
+        self.Layout()
+
+    def _open_pending_review(self) -> None:
+        record_id = self._file_rows.selected()
+        if (
+            self._pending_review is None
+            or not record_id
+            or self._reviewing is not None
+            or not self.IsShownOnScreen()
+            or self._review_button is None
+            or not self._review_button.IsShownOnScreen()
+        ):
+            self._announce("Select a file with a waiting review first.")
+            return
+        button = self._review_button
+        model = self._model
+        self._reviewing = self.files
+        try:
+            opened = self._pending_review(model, record_id)
+        finally:
+            self._reviewing = None
+        if not opened:
+            self._announce("That file has no available pending review.")
+        if (
+            self
+            and model is self._model
+            and button
+            and button.IsShownOnScreen()
+            and wx.Window.FindFocus() is not button
+            and wx.GetTopLevelParent(self).IsActive()
+        ):
+            focus = wx.Window.FindFocus()
+            if focus is None or self.IsDescendant(focus):
+                button.SetFocus()
+
     def reset(self, model: ConversationModel) -> None:
         self._model = model
         self._turn = None
@@ -104,13 +153,16 @@ class AgentChangesPanel(wx.Panel):
     def _refresh_files(self, *, explicit: bool = False) -> None:
         selected = self._file_rows.selected()
         focus = self._focus()
+        controls = tuple(
+            c for c in (self.files, self.hunks, self.style, self._review_button) if c is not None
+        )
         if not explicit:
-            if focus in (self.files, self.hunks, self.style) and selected:
+            if focus in controls and selected:
                 try:
                     self._turn = self._model.record(selected).turn
                 except KeyError:
                     self._turn = None
-            elif focus not in (self.files, self.hunks, self.style):
+            elif focus not in controls:
                 self._turn = None
         rows = change_file_rows(self._model, turn=self._turn)
         delta = reconcile_rows(
@@ -160,6 +212,7 @@ class AgentChangesPanel(wx.Panel):
         if (
             event.GetKeyCode() == wx.WXK_TAB
             and not (event.ControlDown() or event.AltDown() or event.ShiftDown())
+            and self._review_button is None
             and (composer := self._composer()) is not None
         ):
             composer.SetFocus()
@@ -168,6 +221,8 @@ class AgentChangesPanel(wx.Panel):
 
     def capture(self, focus: Any = None) -> ViewPosition:
         focus = wx.Window.FindFocus() if focus is None else focus
+        if self._review_button is not None and focus is self._review_button:
+            return ViewPosition(self._file_rows.selected(), "changes_review")
         if focus in (self.files, self.style):
             return ViewPosition(
                 self._file_rows.selected(),
@@ -195,6 +250,8 @@ class AgentChangesPanel(wx.Panel):
             _, _, index = position.pane.partition(":")
             self._hunk_rows.select(f"{position.record_id}:hunk:{index}")
             self.hunks.SetFocus()
+        elif position.pane == "changes_review" and self._review_button is not None:
+            self._review_button.SetFocus()
         elif position.pane == "changes_style":
             self.style.SetFocus()
         else:

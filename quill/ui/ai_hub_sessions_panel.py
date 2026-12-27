@@ -80,7 +80,7 @@ class SessionsPanel:
         )
         options.Add(
             wx.StaticText(
-                self.panel,
+                options.GetStaticBox(),
                 label=_(
                     "These choices apply only to GitHub Copilot. Your selected provider "
                     "never changes automatically."
@@ -92,13 +92,15 @@ class SessionsPanel:
         )
 
         options.Add(
-            wx.StaticText(self.panel, label=str(_("When Copilot uses Auto, prioritize:"))),
+            wx.StaticText(
+                options.GetStaticBox(), label=str(_("When Copilot uses Auto, prioritize:"))
+            ),
             0,
             wx.LEFT | wx.RIGHT | wx.TOP,
             6,
         )
         self.auto_tier = wx.Choice(
-            self.panel,
+            options.GetStaticBox(),
             choices=[
                 str(_("Efficiency")),
                 str(_("Balanced (recommended)")),
@@ -112,14 +114,15 @@ class SessionsPanel:
         options.Add(self.auto_tier, 0, wx.EXPAND | wx.ALL, 6)
 
         self.keep_sessions = wx.CheckBox(
-            self.panel, label=str(_("Keep Copilot sessions on this device"))
+            options.GetStaticBox(), label=str(_("Keep Copilot sessions on this device"))
         )
         self.keep_sessions.SetName("Keep Copilot sessions on this device")
         self.keep_sessions.SetValue(self._preferences.keep_sessions)
         options.Add(self.keep_sessions, 0, wx.ALL, 6)
 
         self.long_context = wx.CheckBox(
-            self.panel, label=str(_("Let Copilot summarize older context for longer tasks"))
+            options.GetStaticBox(),
+            label=str(_("Let Copilot summarize older context for longer tasks")),
         )
         self.long_context.SetName("Allow Copilot long-task context summaries")
         self.long_context.SetHelpText(
@@ -138,7 +141,7 @@ class SessionsPanel:
         options.Add(self.long_context, 0, wx.ALL, 6)
 
         self.share_skills = wx.CheckBox(
-            self.panel,
+            options.GetStaticBox(),
             label=str(_("Let Copilot use enabled skills from the AI Library")),
         )
         self.share_skills.SetName("Share enabled AI Library skills with Copilot")
@@ -148,7 +151,7 @@ class SessionsPanel:
 
         options.Add(
             wx.StaticText(
-                self.panel,
+                options.GetStaticBox(),
                 label=_(
                     "Session retention is off by default. When enabled, Copilot session "
                     "history can remain in this app's local data folder until you delete "
@@ -167,7 +170,7 @@ class SessionsPanel:
         )
         saved.Add(
             wx.StaticText(
-                self.panel,
+                saved.GetStaticBox(),
                 label=_(
                     "Session IDs and last-updated times only are shown here; conversation "
                     "content stays in Copilot's local session store."
@@ -177,16 +180,18 @@ class SessionsPanel:
             wx.ALL,
             6,
         )
-        self.sessions_list = wx.ListBox(self.panel, style=wx.LB_SINGLE)
+        self.sessions_list = wx.ListBox(saved.GetStaticBox(), style=wx.LB_SINGLE)
         self.sessions_list.SetName("Saved Copilot sessions, identifiers and update times")
         saved.Add(self.sessions_list, 1, wx.EXPAND | wx.ALL, 6)
 
         session_buttons = wx.BoxSizer(wx.HORIZONTAL)
-        self.refresh_sessions_btn = wx.Button(self.panel, label=str(_("&Refresh saved sessions")))
+        self.refresh_sessions_btn = wx.Button(
+            saved.GetStaticBox(), label=str(_("&Refresh saved sessions"))
+        )
         self.refresh_sessions_btn.SetName("Refresh saved Copilot sessions")
         session_buttons.Add(self.refresh_sessions_btn, 0, wx.RIGHT, 6)
         self.resume_session_btn = wx.Button(
-            self.panel, label=str(_("&Use selected session for the next task"))
+            saved.GetStaticBox(), label=str(_("&Use selected session for the next task"))
         )
         self.resume_session_btn.SetName("Use selected Copilot session for the next task")
         self.resume_session_btn.Disable()
@@ -194,14 +199,14 @@ class SessionsPanel:
         saved.Add(session_buttons, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
         self.confirm_delete = wx.CheckBox(
-            self.panel,
+            saved.GetStaticBox(),
             label=str(_("&Confirm permanent deletion of the selected session")),
         )
         self.confirm_delete.SetName("Confirm permanent deletion of selected Copilot session")
         saved.Add(self.confirm_delete, 0, wx.ALL, 6)
         describe_group(saved, self.confirm_delete)
         self.delete_session_btn = wx.Button(
-            self.panel, label=str(_("&Delete selected session permanently"))
+            saved.GetStaticBox(), label=str(_("&Delete selected session permanently"))
         )
         self.delete_session_btn.SetName("Delete selected Copilot session permanently")
         self.delete_session_btn.Disable()

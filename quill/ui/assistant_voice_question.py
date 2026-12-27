@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import threading
 
+from quill.ui.assistant_pending_proposal import WAITING_APPROVAL
+
 #: Said when Ctrl+F9 is pressed while Quill is still answering.
 STILL_ANSWERING = "Quill is still answering. Ask again when the answer arrives."
 
@@ -33,6 +35,9 @@ class AssistantVoiceQuestionMixin:
             )
             return
         if not self._recording:
+            if getattr(self, "_pending", None) is not None:
+                self._announce(WAITING_APPROVAL)
+                return
             if self._turn_in_flight or self._transcribing_question:
                 # Nothing is recorded and nothing changes: the composer stays
                 # as it is and the thinking cue keeps running.
@@ -79,6 +84,14 @@ class AssistantVoiceQuestionMixin:
         text = (text or "").strip()
         if not text:
             self._announce("I didn't catch that. Please try again.")
+            return
+        if getattr(self, "_pending", None) is not None:
+            composer = getattr(self, "input", None)
+            if composer is not None and not composer.GetValue():
+                composer.SetValue(text)
+                self._announce("Your question is in the message box. " + WAITING_APPROVAL)
+            else:
+                self._announce(WAITING_APPROVAL)
             return
         if self._turn_in_flight:
             # A reply is pending, so this question waits rather than racing it.

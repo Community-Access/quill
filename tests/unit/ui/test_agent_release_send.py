@@ -25,6 +25,8 @@ class Draft:
     def __init__(self):
         self.value = ""
         self.selection = (0, 0)
+        self.deleted = False
+        self._bound = None
 
     def GetValue(self):
         return self.value
@@ -47,8 +49,17 @@ class Draft:
     def IsEnabled(self):
         return True
 
-    def Bind(self, *_):
-        pass
+    def IsBeingDeleted(self):
+        return self.deleted
+
+    def Bind(self, _event, handler):
+        self._bound = handler
+
+    def Unbind(self, _event, *, handler):
+        if self._bound == handler:
+            self._bound = None
+            return True
+        return False
 
 
 class Lock:
@@ -130,6 +141,8 @@ def rig(monkeypatch):
         _status=notes.append,
         _update_buttons=lambda: None,
         command=lambda _: pytest.fail("local command dispatch"),
+        command_context=lambda: (id(conversation.model), len(conversation.model.turns)),
+        _command_context=None,
         _hold=HoldToTalk(hold_enabled=True),
     )
     view = SimpleNamespace(window=window, model=conversation.model)
@@ -233,6 +246,7 @@ def test_action_and_ambiguous_text_never_dispatch(monkeypatch, text):
     [
         "draft",
         "focus",
+        "destroyed",
         "service",
         "connection",
         "model",
@@ -251,6 +265,8 @@ def test_stale_release_and_stop_never_submit(monkeypatch, change):
         r.draft.value = "new draft"
     elif change == "focus":
         r.focus[0] = None
+    elif change == "destroyed":
+        r.draft.deleted = True
     elif change == "service":
         r.window._service = object()
     elif change == "connection":

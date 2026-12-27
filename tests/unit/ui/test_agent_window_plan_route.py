@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.ai.activity_stream import PendingQueue
 from quill.core.ai.conversation_model import ConversationModel, RecordKind, SessionState
 from quill.core.ai.plan_first import PlanChoice, PlanFirst
@@ -10,6 +12,7 @@ from quill.ui import agent_window_plan
 from quill.ui.agent_plan_review import PlanReviewResult
 from quill.ui.agent_window import AgentWindow
 from quill.ui.agent_window_queue import AgentQueueMixin
+from quill.ui.project_restore_window import ProjectRestoreWindowMixin
 from quill.ui.project_task_window import ProjectTaskWindow
 
 
@@ -32,7 +35,7 @@ class FakeRunner:
         return object()
 
 
-class FakeHost(agent_window_plan.AgentPlanFirstMixin):
+class FakeHost(ProjectRestoreWindowMixin, agent_window_plan.AgentPlanFirstMixin):
     def __init__(self):
         self._model = ConversationModel()
         self._runner = FakeRunner()
@@ -208,7 +211,10 @@ def test_queued_send_now_refuses_pending_plan_without_deleting_row():
     assert not host.jobs
 
 
-def test_actual_project_send_plan_review_and_execution_use_attachment_once(tmp_path, monkeypatch):
+@pytest.mark.parametrize("plan_checked", [False, True])
+def test_actual_project_send_plan_review_and_execution_use_attachment_once(
+    tmp_path, monkeypatch, plan_checked
+):
     from quill.core.ai.harness import HarnessResult
     from quill.core.ai.project import Project
     from quill.core.ai.project_context_draft import ProjectContextDraft
@@ -223,6 +229,7 @@ def test_actual_project_send_plan_review_and_execution_use_attachment_once(tmp_p
     draft = ProjectContextDraft(project)
     draft.add_file(project, "notes.txt", pinned=True)
     host = FakeHost()
+    host._plan_checkbox.GetValue = lambda: plan_checked
     host._runner = None
     host._start = lambda text, **kwargs: ProjectTaskWindow._start(host, text, **kwargs)
     host._launch = lambda session: (host.launched.append(session), setattr(host, "_running", True))
@@ -314,6 +321,154 @@ def test_actual_project_send_plan_review_and_execution_use_attachment_once(tmp_p
     assert marker not in host._runner.transcript_markdown()
     assert value == ["Keep draft"]
     assert [row.text for row in host._queue.items()] == ["Keep queued"]
+
+
+def test_app_plan_review_routing_with_real_app_runner_keeps_draft_and_queue(monkeypatch):
+    from quill.core.ai.app_task import AppTaskRunner, AppTaskSpec
+    from quill.core.ai.harness import HarnessResult
+
+    host = FakeHost()
+    starts = []
+    app = AppTaskSpec(
+        "radio",
+        "radio-task",
+        "Find and Record",
+        "Record safely",
+        plan_reads=frozenset({"radio.list_favorites"}),
+    )
+
+    def start_tool_session(agent, ctx, tools, *_a, **_k):
+        starts.append((agent, ctx, tools))
+        return SimpleNamespace(
+            run=lambda: HarnessResult("completed", "1. Record the selected station")
+        )
+
+    host._runner = AppTaskRunner(
+        SimpleNamespace(id="test", start_tool_session=start_tool_session),
+        object(),
+        app,
+        tools=lambda: [],
+    )
+    host._model.start_turn("Record")
+    AgentWindow._start(host, "Record")
+    args, _callbacks = host.jobs[0]
+    outcome = args[1]()
+    host._running = False
+    assert host._review_pending_plan(outcome)
+    host.instruction = SimpleNamespace(GetValue=lambda: "Leave this draft alone")
+    host._queue.add("Leave this queued")
+    AgentWindow.send(host)  # must not call Clear, or launch work
+    assert host.pending.waiting()
+    assert host.instruction.GetValue() == "Leave this draft alone"
+    AgentQueueMixin._after_turn(host, outcome)
+    assert [row.text for row in host._queue.items()] == ["Leave this queued"]
+    assert len(starts) == 1 and len(host.jobs) == 1
+    review = host._runner.plan_first.review
+    token = host._runner.plan_first.decide(review, PlanChoice.APPROVE_START, confirmed=True)
+    monkeypatch.setattr(
+        agent_window_plan,
+        "show_agent_plan_review",
+        lambda *_a, **_k: PlanReviewResult(PlanChoice.APPROVE_START, review, token),
+    )
+    host.answer_pending(host.pending.waiting()[0])
+    assert len(starts) == 2
+    assert starts[1][2].gate.supervised
+    assert host.instruction.GetValue() == "Leave this draft alone"
+    assert [row.text for row in host._queue.items()] == ["Leave this queued"]
+
+
+def test_actual_shared_app_opener_enables_plan_only_for_audited_apps(monkeypatch):
+    from quill.ui import agent_window
+    from quill.ui.audio_studio.studio_ai_task import PREFLIGHT
+    from quill.ui.hosted_ai_task_commands import AgentTaskMixin
+    from quill.ui.podcasts.cast_ai_task import FIND_AND_FOLLOW
+    from quill.ui.radio.radio_ai_task_words import FIND_AND_RECORD
+
+    hooks = []
+    monkeypatch.setattr(agent_window, "AgentWindow", lambda _p, config: hooks.append(config))
+    owner = SimpleNamespace(
+        _ai_task_engine=lambda: ("fake", object()),
+        _announce=lambda _text: None,
+        _ai_parent=lambda: None,
+        _ai_task_notifier=lambda: None,
+        _ai_task_insight_for_window=lambda: None,
+        _open_ai_window=lambda _name, create: create(),
+    )
+    for spec, supported in ((FIND_AND_RECORD, True), (FIND_AND_FOLLOW, True), (PREFLIGHT, False)):
+        AgentTaskMixin._open_app_task(owner, spec, lambda _ctx: [], instruction_help="Test")
+        assert hooks[-1].plan_first_available is supported
+        assert hooks[-1].make_runner(object(), object()).spec is spec
+
+
+def test_real_initial_project_plan_route_is_protected_with_checkbox_off(tmp_path, monkeypatch):
+    from quill.core.ai.harness import HarnessResult
+    from quill.core.ai.project import Project
+    from quill.ui.project_task_commands import ProjectTaskMixin
+
+    host = FakeHost()
+    host._plan_checkbox.GetValue = lambda: False
+    host._runner = None
+    host._start = lambda text, **kwargs: ProjectTaskWindow._start(host, text, **kwargs)
+    host._model.start_turn("Inspect project")
+    owner = SimpleNamespace(
+        _project_data_dir=lambda: tmp_path / "data",
+        _ai_task_budgets=lambda: {},
+    )
+    project = Project(tmp_path)
+    sessions = []
+
+    def start_session(_agent, ctx, registry, *_args, **_kwargs):
+        session = SimpleNamespace(
+            run=lambda: HarnessResult("completed", "1. Inspect the source"),
+            cancel=lambda: None,
+        )
+        sessions.append((session, ctx, registry))
+        return session
+
+    harness = SimpleNamespace(id="test", start_tool_session=start_session)
+    host._hooks.make_runner = lambda approval, ui: ProjectTaskMixin._project_runner(
+        owner, harness, approval, ui, project
+    )
+    host._start("Inspect project")
+    assert host._runner.review_initial_plan and host._runner.planning_active
+    assert host._plan_running and host._plan_protected
+    assert host._last_plan_mode
+    assert "project.run" not in sessions[0][2].names()
+    assert "project.edit" not in sessions[0][2].names()
+    assert len(host.launched) == 1
+    host._queue.add("Queued instruction")
+    host.instruction = SimpleNamespace(GetValue=lambda: "Unsent draft")
+    outcome = host._runner.finish(sessions[0][0].run())
+    host._running = False
+    assert host._review_pending_plan(outcome)
+    AgentWindow.send(host)  # a pending review blocks Send without clearing the draft
+    AgentQueueMixin._after_turn(host, outcome)  # must leave queued text held
+    assert host.instruction.GetValue() == "Unsent draft"
+    assert [row.text for row in host._queue.items()] == ["Queued instruction"]
+    assert len(sessions) == 1
+    review = host._runner.plan_first.review
+    monkeypatch.setattr(
+        agent_window_plan,
+        "show_agent_plan_review",
+        lambda *_a, **_k: PlanReviewResult(PlanChoice.ANSWER_LATER, review),
+    )
+    host.review_plan()
+    assert host._plan_review_waiting() and len(sessions) == 1
+    edited = host._runner.plan_first.edit(review, "# Plan\n1. Preserve existing files")
+    token = host._runner.plan_first.decide(edited, PlanChoice.APPROVE_START, confirmed=True)
+    monkeypatch.setattr(
+        agent_window_plan,
+        "show_agent_plan_review",
+        lambda *_a, **_k: PlanReviewResult(PlanChoice.APPROVE_START, edited, token),
+    )
+    host.review_plan()
+    assert len(sessions) == 2 and len(host.launched) == 2
+    assert sessions[1][2].gate.supervised
+    assert "project.edit" in sessions[1][2].names()
+    assert edited.text in sessions[1][1].prompt
+    assert not host._plan_review_waiting()
+    assert host.instruction.GetValue() == "Unsent draft"
+    assert [row.text for row in host._queue.items()] == ["Queued instruction"]
 
 
 def test_actual_document_plan_launch_uses_app_owner_when_registered():

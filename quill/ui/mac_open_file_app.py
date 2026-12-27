@@ -22,6 +22,12 @@ from typing import Any
 
 import wx  # type: ignore[import-not-found]
 
+# wx.adv (tray icon, toasts, sounds) must load before the wx.App exists: imported
+# afterwards, its extension registers wx's image and animation handlers a second
+# time and wx prints "Adding duplicate image handler for 'Windows bitmap file'"
+# and three animation lines to the console on every launch.
+import wx.adv  # type: ignore[import-not-found]  # noqa: F401
+
 from quill.core.ipc import OpenRequest
 
 

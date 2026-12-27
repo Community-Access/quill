@@ -28,6 +28,7 @@ Wording rules, so the entries stay worth reading:
 
 from __future__ import annotations
 
+from quill.core.audiobookshelf import help_text as _abs_help
 from quill.core.control_help import (
     compose_control_body as compose_control_body,
 )
@@ -253,6 +254,12 @@ PURPOSES: dict[str, str] = {
         "with the window tucked away; Cancel returns to the app. The "
         "checkbox makes your answer permanent -- changeable later in "
         "Preferences."
+    ),
+    "Download Audiobook List": (
+        "Asked once, while Project Gutenberg's audiobook list is not on this "
+        "computer yet. Download fetches it in the background, and you can keep "
+        "listening; Not now leaves it and does not ask again. Refresh Audiobook "
+        "List on the Station menu fetches it at any time."
     ),
     "Download Preferences": (
         "Where downloads land, how they are filed, and whether the queue "
@@ -497,6 +504,8 @@ from quill.core.updater.wording import window_titles as _channel_windows  # noqa
 PURPOSES.update(_channel_windows("Quill Radio"))
 # QUILL Lineups: one window, one help text, in both apps (core/lineups/help_text).
 PURPOSES.update(LINEUP_PURPOSES)
+# Audiobookshelf: shared windows, shared words (core/audiobookshelf/help_text).
+PURPOSES.update(_abs_help.PURPOSES)
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
@@ -542,7 +551,7 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "closes it.",
     ),
 )
-PREFIX_PURPOSES = (*PREFIX_PURPOSES, *LINEUP_PREFIX_PURPOSES)
+PREFIX_PURPOSES = (*PREFIX_PURPOSES, *LINEUP_PREFIX_PURPOSES, *_abs_help.PREFIX_PURPOSES)
 
 #: The honest fallback for a surface the catalogue does not know. The gate
 #: keeps this from being reachable from any surface in the tree; it exists so

@@ -105,6 +105,7 @@ def preview_files_before(
     checkpoint_number: int,
     *,
     open_turn: bool,
+    max_paths: int | None = None,
 ) -> RestorePreview:
     """File-only readiness evidence, not permission or conversation readiness."""
 
@@ -124,6 +125,8 @@ def preview_files_before(
         return refused("That checkpoint is no longer retained.")
     chosen = turns[start:]
     touched = sorted({rel for turn in chosen for rel in turn.changed()})
+    if max_paths is not None and len(touched) > max_paths:
+        return refused("Too many affected files for this bounded review. Choose a later turn.")
     candidates = []
     blocked = []
     for relative in touched:

@@ -14,75 +14,31 @@ from quill.core.ai.agent_preferences import VoiceRef
 from quill.core.ai.agent_release_send import ReleaseSend
 from quill.core.ai.agent_voice_aliases import read_voice_aliases
 from quill.core.ai.agent_voice_review_buffer import PriorVoiceReview, VoiceReviewUpdate
-from quill.core.ai.agent_voice_scope import VoiceScope, set_voice_choice, voice_choice
+from quill.core.ai.agent_voice_scope import (
+    AGENT_ANSWER_ROLE,
+    LOCAL_NARRATOR_ROLE,
+    VoiceScope,
+    set_voice_choice,
+    voice_choice,
+)
 from quill.core.ai.voice_capture import CaptureResult, CaptureRoute, ComposerTarget
-from quill.core.ai.voice_commands import VoiceIntent
+from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
 from quill.core.announce.service import AnnouncementService
 from quill.core.dictation_owner import MicrophoneLock
 from quill.core.transcription_settings import EditorDictationSettings
 from quill.core.windows_dictation.hold import HoldAction, HoldToTalk
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_voice_command_host import (
+    command_context_current,
+    edit_host_voice_commands,
+    finish_pending_review,
+)
+from quill.ui.agent_voice_composer_target import (
+    NativeComposerVoiceTarget as NativeComposerVoiceTarget,
+)
 from quill.ui.agent_voice_layout import AgentVoiceScrollPanel
 from quill.ui.dpi import dip
 from quill.ui.read_only_text import add_reading_field, reading_field
-
-
-class NativeComposerVoiceTarget:
-    def __init__(
-        self, composer: Callable[[], wx.TextCtrl | None], pending: Callable[[], object | None]
-    ) -> None:
-        self.composer = composer
-        self.pending = pending
-        self._revision = 0
-        self._control: wx.TextCtrl | None = None
-        self._snapshot: tuple[str, tuple[int, int]] | None = None
-        self._empty = object()
-
-    def changed(self) -> None:
-        self._revision += 1
-
-    def _on_text(self, event: wx.CommandEvent) -> None:
-        self.changed()
-        event.Skip()
-
-    def target(self) -> ComposerTarget:
-        control = self.composer()
-        if control is not self._control:
-            self.close()
-            self._control = control
-            self.changed()
-            if control is not None:
-                control.Bind(wx.EVT_TEXT, self._on_text)
-        snapshot = (control.GetValue(), control.GetSelection()) if control is not None else None
-        if snapshot != self._snapshot:
-            self._snapshot = snapshot
-            self.changed()
-        return ComposerTarget(
-            control if control is not None else self._empty, self._revision, self.pending()
-        )
-
-    def append(self, expected: ComposerTarget, text: str) -> bool:
-        if not expected.same_as(self.target()) or expected.pending_approval is not None:
-            return False
-        control = self._control
-        if control is None or not control.IsEditable() or not control.IsEnabled():
-            return False
-        value = control.GetValue()
-        selection = control.GetSelection()
-        control.SetInsertionPointEnd()
-        control.WriteText(("\n" if value and not value.endswith("\n") else "") + text)
-        control.SetSelection(*selection)
-        self.changed()
-        return True
-
-    def close(self) -> None:
-        previous, self._control = self._control, None
-        if previous is not None:
-            try:
-                previous.Unbind(wx.EVT_TEXT, handler=self._on_text)
-            except RuntimeError:
-                pass
-        self._snapshot = None
 
 
 class AgentVoiceControls(AgentVoiceScrollPanel):
@@ -104,6 +60,9 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self._announce = announce
         self._target = NativeComposerVoiceTarget(composer, pending)
         self.command: Callable[[VoiceIntent], bool] = lambda _: False
+        self.alias_commands: Callable[[], tuple[VoiceCommand, ...]] = lambda: ()
+        self.command_context: Callable[[], object] = lambda: None
+        self._command_context: object = None
         self.continuous_result: Callable[[CaptureResult, bool], bool] = lambda *_: False
         self.on_voice_pref_disabled: Callable[[], None] = lambda: None
         self.on_manual_start: Callable[[], object] = self.start_listening
@@ -138,7 +97,8 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self.command_mode = wx.CheckBox(self, label="Recognize local voice commands")
         self.command_mode.SetHelpText(
             "Explicit session-only mode: read the last answer, status, changes, Brief Me, "
-            "or switch looks. It never sends, steers, undoes or grants an approval."
+            "switch looks, read a waiting request, or stop a running task where supported. "
+            "It never sends, steers, undoes or grants an approval."
         )
         root.Add(self.command_mode, 0, wx.ALL, pad)
         self.my_commands = wx.Button(self, label="My voice commands...")
@@ -166,12 +126,21 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             self, name="Provisional and final voice review", min_lines=4, min_chars=55
         )
         self.review.SetHelpText(
-            "Provisional text is never inserted. Copy or explicitly append final review."
+            "Provisional text is never inserted. Copy, append, or explicitly insert "
+            "at the original selection."
         )
         add_reading_field(root, self.review, border=pad)
         self.insert = wx.Button(self, label="Append reviewed text to draft")
         self.insert.SetHelpText("Append only if the original composer and draft are unchanged.")
-        root.Add(self.insert, 0, wx.ALL, pad)
+        self.insert_selection = wx.Button(self, label="Insert reviewed text at original selection")
+        self.insert_selection.SetHelpText(
+            "Replace the selection or insert at its caret only if the original composer, draft, "
+            "and selection are unchanged. Nothing is sent."
+        )
+        actions = wx.WrapSizer(wx.HORIZONTAL)
+        actions.Add(self.insert, 0, wx.ALL, pad)
+        actions.Add(self.insert_selection, 0, wx.ALL, pad)
+        root.Add(actions, 0, wx.EXPAND)
         self.create_voice_selector(root, pad)
         self.finish_layout(root)
         self.capture = AgentLocalCapture(
@@ -186,25 +155,22 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self.readback = AgentLocalReadback(
             announcements=announcements, post=wx.CallAfter, status=self._status
         )
-        self.my_commands.Bind(wx.EVT_BUTTON, self._edit_voice_commands)
+        self.my_commands.Bind(wx.EVT_BUTTON, lambda _: edit_host_voice_commands(self))
         self.input_enabled.Bind(wx.EVT_CHECKBOX, self._input)
         self.output_enabled.Bind(wx.EVT_CHECKBOX, self._output)
         self.start.Bind(wx.EVT_BUTTON, lambda _: self.on_manual_start())
         self.stop.Bind(wx.EVT_BUTTON, lambda _: self.on_manual_finish())
         self.cancel.Bind(wx.EVT_BUTTON, lambda _: self.on_manual_cancel())
         self.insert.Bind(wx.EVT_BUTTON, self._insert)
+        self.insert_selection.Bind(
+            wx.EVT_BUTTON, lambda event: self._insert(event, at_selection=True)
+        )
         self.refresh.Bind(wx.EVT_BUTTON, self._find_voices)
         self.voice.Bind(wx.EVT_CHOICE, self._select_voice)
         self.voice_scope.Bind(wx.EVT_CHOICE, lambda _event: self._render_voice_choices())
         self.stop_reply.Bind(wx.EVT_BUTTON, lambda _: self.on_manual_stop_reply())
         self.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
         self._update_buttons()
-
-    def _edit_voice_commands(self, _event: wx.CommandEvent) -> None:
-        if not self.capture.active:
-            from quill.ui.agent_voice_alias_dialog import edit_voice_commands
-
-            edit_voice_commands(self, self.settings, save=self._save, announce=self._announce)
 
     def _set_pref(self, name: str, value: bool | str) -> bool:
         old = getattr(self.settings, name)
@@ -281,7 +247,11 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
                 self._result = CaptureResult(CaptureRoute.REVIEW, result.text)
             self._status("Voice review ready. Check the draft or status; no automatic retry.")
             return
-        update = self._prior_review.finish(self._target.target(), result)
+        if finish_pending_review(self, result):
+            return
+        update = self._prior_review.finish(
+            self._target.target(), result, context_current=command_context_current(self)
+        )
         if update is not None:
             self._apply_review_update(update)
             return
@@ -291,6 +261,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             and self._expected is not None
             and self._expected.pending_approval is None
             and self._expected.same_as(self._target.target())
+            and command_context_current(self)
             and self.command(result.intent)
         ):
             self._result = None
@@ -298,13 +269,19 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             self.label_status("Local voice command completed. Nothing sent.")
             self._update_buttons()
             return
-        self._status("Voice review ready. Append unchanged draft or copy the text.")
+        self._status(
+            "Voice review ready. Append, insert at the original selection, or copy the text."
+        )
 
     def _apply_review_update(self, update: VoiceReviewUpdate, *, notify: bool = True) -> None:
         self._result, self._expected = update.result, update.expected
         self.review.ChangeValue(update.result.text if update.result is not None else "")
         if notify:
-            if update.command is not None and self.command(update.command):
+            if (
+                update.command is not None
+                and command_context_current(self)
+                and self.command(update.command)
+            ):
                 self.label_status("Local voice command completed. Previous review kept.")
                 self._update_buttons()
             else:
@@ -319,7 +296,9 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         if self.release_send:
             self.release_send.clear()
         self._release_capture = False
-        update = self._prior_review.cancel(self._target.target())
+        update = self._prior_review.cancel(
+            self._target.target(), context_current=command_context_current(self)
+        )
         if update is None:
             return False
         self._apply_review_update(update, notify=notify)
@@ -334,13 +313,15 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self.start.Enable(self.settings.agent_voice_input_enabled and not active)
         self.stop.Enable(active)
         self.cancel.Enable(active)
-        self.insert.Enable(
+        reviewed = (
             not active
             and self._result is not None
             and self._expected is not None
             and self._result.route is CaptureRoute.DRAFT
             and self._expected.pending_approval is None
         )
+        self.insert.Enable(reviewed)
+        self.insert_selection.Enable(reviewed)
 
     def start_listening(
         self,
@@ -355,24 +336,37 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             self._status("No native composer is available.")
             return False
         expected = self._target.target()
-        if expected.pending_approval is not None:
-            self._status("Answer the waiting question before starting voice input.")
+        waiting = expected.pending_approval is not None
+        if waiting and (
+            on_silence is not None or not self.command_mode.GetValue() or self._result is not None
+        ):
+            self._status(
+                "Use local command mode with an empty review to read the waiting question."
+            )
             return False
         self.readback.stop()
         if not self.readback.ready_to_listen():
             self._status("Playback is still stopping. Start listening again when it is quiet.")
             return False
         self._release_capture = bool(
-            from_key and self._result is None and self.release_send and self.release_send.arm()
+            not waiting
+            and from_key
+            and self._result is None
+            and self.release_send
+            and self.release_send.arm()
         )
+        previous_context_current = command_context_current(self)
+        self._command_context = self.command_context()
         self._prior_review.begin(
             expected,
             self._expected,
             self._result,
-            enabled=self.settings.agent_voice_review_corrections
+            enabled=not waiting
+            and self.settings.agent_voice_review_corrections
             and self.command_mode.GetValue()
             and on_silence is None
             and not self._release_capture,
+            context_current=previous_context_current,
         )
         self._result = None
         self._expected = expected
@@ -384,6 +378,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             language=self.settings.windows_dictation_language or "en",
             voice_mode=self._continuous_capture or self.command_mode.GetValue(),
             send_on_release=self._release_capture,
+            pending_read_only=waiting,
             aliases=read_voice_aliases(self.settings.agent_voice_aliases),
             silence_seconds=silence_seconds,
             on_silence=on_silence,
@@ -445,17 +440,28 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
     def composer_changed(self) -> None:
         self._target.changed()
 
-    def _insert(self, _event: wx.CommandEvent) -> None:
+    def _insert(self, _event: wx.CommandEvent, *, at_selection: bool = False) -> None:
         result, expected = self._result, self._expected
-        if result is None or expected is None or result.route is not CaptureRoute.DRAFT:
+        if (
+            self._closed
+            or self.capture.active
+            or result is None
+            or expected is None
+            or result.route is not CaptureRoute.DRAFT
+        ):
             return
-        if self._target.append(expected, result.text):
+        apply = self._target.insert_selection if at_selection else self._target.append
+        if command_context_current(self) and apply(expected, result.text):
             self._result = None
             self._expected = None
-            self._status("Reviewed text added to draft. Nothing sent.")
+            self._status(
+                "Reviewed text inserted at original selection. Nothing sent."
+                if at_selection
+                else "Reviewed text added to draft. Nothing sent."
+            )
         else:
             self._expected = None
-            self._status("The draft or question changed. Copy reviewed text if needed.")
+            self._status("Conversation or draft changed. Copy reviewed text if needed.")
         self._update_buttons()
 
     def _scope(self) -> VoiceScope:
@@ -474,8 +480,10 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
                 pass
             else:
                 labels.append("AI connection: " + engine)
-        scopes.append(VoiceScope("by_role", "agent"))
+        scopes.append(VoiceScope("by_role", AGENT_ANSWER_ROLE))
         labels.append("Agent answer role (overrides connection)")
+        scopes.append(VoiceScope("by_role", LOCAL_NARRATOR_ROLE))
+        labels.append("Brief and recap narrator")
         self._scopes = scopes
         self.voice_scope.SetItems(labels)
         self.voice_scope.SetSelection(scopes.index(previous) if previous in scopes else 0)
@@ -551,16 +559,18 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         agent_engine: str,
         fallback_text: str = "",
         fallback_announce: Callable[[str], None] | None = None,
-    ) -> None:
+        role: str = AGENT_ANSWER_ROLE,
+    ) -> bool:
         if not self._closed and not self.capture.active:
-            self.readback.deliver(
+            return self.readback.deliver(
                 text,
                 self.settings,
                 agent_engine=agent_engine,
-                role="agent",
+                role=role,
                 fallback_text=fallback_text,
                 fallback_announce=fallback_announce,
             )
+        return False
 
     def _destroyed(self, event: wx.WindowDestroyEvent) -> None:
         if event.GetEventObject() is self:

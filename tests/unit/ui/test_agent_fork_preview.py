@@ -15,6 +15,8 @@ class Reader:
         self._model = model
         self.identity = identity
         self._review_only_exit = None
+        self._restore_review = None
+        self._fork_draft = None
         self._tab_to_review = True
         self.notes, self.selected, self.focused, self.help = [], [], [], []
         self._messages = SimpleNamespace(

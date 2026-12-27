@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Keyboard Reference (default bindings)</title>
   <style>
@@ -11,10 +11,7 @@
     */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +36,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +54,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,11 +87,8 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -119,7 +112,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +129,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -179,6 +172,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -255,7 +249,7 @@ cannot drift from the code. Bindings shown as
 release, then the second key. Every binding here is a <em>default</em> –
 the in-app reference (Help &gt; Open Keyboard Reference) always shows
 your own customised keymap.</p>
-<p>Editor commands with default bindings: 571.</p>
+<p>Editor commands with default bindings: 574.</p>
 <h2 id="the-quill-editor">The QUILL editor</h2>
 <h3 id="files">Files</h3>
 <table>
@@ -1639,8 +1633,23 @@ your own customised keymap.</p>
 <tbody>
 <tr>
 <td>(unbound by default)</td>
+<td>Find Messages in Open Agent Tasks…</td>
+<td><code>tools.ai_find_open_tasks</code></td>
+</tr>
+<tr>
+<td>(unbound by default)</td>
 <td>Grammar and Style Check…</td>
 <td><code>tools.ai_grammar_style</code></td>
+</tr>
+<tr>
+<td>(unbound by default)</td>
+<td>Originating Agent Status</td>
+<td><code>tools.ai_originating_agent_status</code></td>
+</tr>
+<tr>
+<td>(unbound by default)</td>
+<td>Return to Agent</td>
+<td><code>tools.ai_return_to_agent</code></td>
 </tr>
 <tr>
 <td>(unbound by default)</td>
@@ -3568,6 +3577,11 @@ never inside the QUILL editor.</p>
 <td><code>quillville.check_updates</code></td>
 </tr>
 <tr>
+<td>Ctrl+D</td>
+<td>Clear This Notification</td>
+<td><code>quillville.news_clear</code></td>
+</tr>
+<tr>
 <td>Ctrl+F</td>
 <td>Find the Right App</td>
 <td><code>quillville.find_app</code></td>
@@ -3631,6 +3645,11 @@ never inside the QUILL editor.</p>
 <td>Ctrl+Shift+C</td>
 <td>Release Channel for This App…</td>
 <td><code>quillville.app_channel</code></td>
+</tr>
+<tr>
+<td>Ctrl+Shift+D</td>
+<td>Clear All Read Notifications</td>
+<td><code>quillville.news_clear_read</code></td>
 </tr>
 <tr>
 <td>Ctrl+Shift+Delete</td>
@@ -3708,6 +3727,11 @@ never inside the QUILL editor.</p>
 <td><code>quillville.update_all</code></td>
 </tr>
 <tr>
+<td>Ctrl+Shift+V</td>
+<td>Show Cleared Notifications</td>
+<td><code>quillville.news_show_cleared</code></td>
+</tr>
+<tr>
 <td>Ctrl+Shift+W</td>
 <td>Start QuillVille with Windows</td>
 <td><code>quillville.start_with_windows</code></td>
@@ -3721,6 +3745,11 @@ never inside the QUILL editor.</p>
 <td>Ctrl+Shift+Y</td>
 <td>Put New Apps on Beta</td>
 <td><code>quillville.default_beta</code></td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Z</td>
+<td>Restore This Notification</td>
+<td><code>quillville.news_restore</code></td>
 </tr>
 <tr>
 <td>Ctrl+U</td>
@@ -3877,6 +3906,11 @@ never inside the QUILL editor.</p>
 <td><code>radio.station_details</code></td>
 </tr>
 <tr>
+<td>Alt+Shift+K</td>
+<td>Audiobookshelf servers</td>
+<td><code>radio.audiobookshelf_servers</code></td>
+</tr>
+<tr>
 <td>Alt+Shift+L</td>
 <td>Favorites display name</td>
 <td><code>radio.favorites_display_name</code></td>
@@ -3997,6 +4031,11 @@ never inside the QUILL editor.</p>
 <td><code>radio.tutorials</code></td>
 </tr>
 <tr>
+<td>Ctrl+Alt+F11</td>
+<td>Refresh audiobooks</td>
+<td><code>radio.refresh_audiobooks</code></td>
+</tr>
+<tr>
 <td>Ctrl+Alt+F5</td>
 <td>Save all songs</td>
 <td><code>radio.save_all_songs</code></td>
@@ -4015,6 +4054,11 @@ never inside the QUILL editor.</p>
 <td>Ctrl+Alt+F8</td>
 <td>Save current song</td>
 <td><code>radio.save_current_song</code></td>
+</tr>
+<tr>
+<td>Ctrl+Alt+F9</td>
+<td>Add audiobook collection</td>
+<td><code>podcasts.add_audiobook_collection</code></td>
 </tr>
 <tr>
 <td>Ctrl+Alt+H</td>
@@ -4402,6 +4446,11 @@ never inside the QUILL editor.</p>
 <td><code>radio.toggle_playing_favorite</code></td>
 </tr>
 <tr>
+<td>Ctrl+Shift+F12</td>
+<td>Arrange Stations…</td>
+<td><code>radio.arrange_stations</code></td>
+</tr>
+<tr>
 <td>Ctrl+Shift+F8</td>
 <td>Choose Your AI…</td>
 <td><code>tools.hosted_ai_choose</code></td>
@@ -4661,6 +4710,11 @@ never inside the QUILL editor.</p>
 <td><code>tools.hosted_ai_image</code></td>
 </tr>
 <tr>
+<td>Ctrl+Alt+F9</td>
+<td>Add audiobook collection</td>
+<td><code>podcasts.add_audiobook_collection</code></td>
+</tr>
+<tr>
 <td>Ctrl+Alt+G</td>
 <td>Free AI Assistant</td>
 <td><code>tools.hosted_ai_assistant</code></td>
@@ -4702,7 +4756,7 @@ never inside the QUILL editor.</p>
 </tr>
 <tr>
 <td>Ctrl+Alt+Shift+F8</td>
-<td>Open Episode Link… (J)</td>
+<td>Open Episode Link…</td>
 <td><code>podcasts.open_episode_link</code></td>
 </tr>
 <tr>

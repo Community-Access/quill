@@ -145,3 +145,26 @@ def virtual_key(chord: str | None) -> int | None:
     if token.startswith("F") and token[1:].isdigit() and 1 <= int(token[1:]) <= 12:
         return 0x70 + int(token[1:]) - 1  # VK_F1 is 0x70
     return _NAMED_VIRTUAL_KEYS.get(token)
+
+
+def register_system_hotkey(window: Any, hotkey_id: int, flags: int, key_code: int) -> bool:
+    """``window.RegisterHotKey`` answered by its return value alone.
+
+    A chord another program already holds is an ordinary outcome that every
+    caller handles -- it says which chord was refused, or leaves it to its
+    owner. wx also writes its own line to the console for that outcome
+    ("'RegisterHotKey' failed with error 0x00000581 (Hot key is already
+    registered.)"), which is the same news a second time, so the one call runs
+    under ``wx.LogNull``: wx's log only, for this call only. Every other
+    failure still raises or returns False exactly as before.
+    """
+    try:
+        import wx  # type: ignore[import-not-found]
+
+        quiet = wx.LogNull()
+    except Exception:  # noqa: BLE001 - no wx (a test stand-in window): just register
+        quiet = None
+    try:
+        return bool(window.RegisterHotKey(hotkey_id, flags, key_code))
+    finally:
+        del quiet

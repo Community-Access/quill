@@ -24,13 +24,16 @@ from typing import Any
 
 def handle(controller: Any) -> None:
     """Decide what an end-of-playback means, and act on it."""
-    from quill.ui.radio import book_playback, live_reconnect
+    from quill.ui.radio import abs_radio, book_playback, live_reconnect
     from quill.ui.radio.playback_state import RadioPlayerState
 
     controller._remember_resume_point()
     if live_reconnect.handle_finished(controller):
         return
     if book_playback.handle_finished(controller):
+        return
+    # An Audiobookshelf book: its next file, or marked finished on the server.
+    if abs_radio.handle_finished(controller):
         return
     # A Lineup playing through: the next item, any kind. Asked before Local Media,
     # and starting a Lineup clears any Local Media session, so at most one answers.

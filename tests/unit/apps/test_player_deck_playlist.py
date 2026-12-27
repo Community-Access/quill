@@ -56,7 +56,8 @@ def test_the_version_is_2_0_0_and_the_name_is_quill_player() -> None:
     from quill.apps import player as module
 
     assert module._VERSION == "1.0.0"
-    assert module._BUILD == 1
+    # Build 2: build 1 went to the owner's test round on 2026-12-26.
+    assert module._BUILD == 2
     assert module._TITLE == "QUILL Player"
 
 

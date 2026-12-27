@@ -9,8 +9,46 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
+from weakref import WeakValueDictionary
 
 from quill.core.ai.conversation_model import ConversationModel, EventKind, ModelEvent, Record
+
+# A single weak registry, shared with the native views. It holds no permission,
+# runner or persisted session state. Queries never open or focus a window.
+LIVE_AGENT_VIEWS: WeakValueDictionary[str, Any] = WeakValueDictionary()
+
+
+def register_live_agent_view(view: Any) -> None:
+    LIVE_AGENT_VIEWS[view.model.session.id] = view
+
+
+def unregister_live_agent_view(view: Any) -> None:
+    identity = view.model.session.id
+    if LIVE_AGENT_VIEWS.get(identity) is view:
+        del LIVE_AGENT_VIEWS[identity]
+
+
+def agent_window_is_live(window: Any, view: Any = None) -> bool:
+    """A destroyed native wrapper or a closed reader is never a candidate."""
+    if not window or getattr(
+        view if view is not None else getattr(window, "_views", None), "_closed", False
+    ):
+        return False
+    deleting = getattr(window, "IsBeingDeleted", None)
+    try:
+        return not (callable(deleting) and deleting())
+    except RuntimeError:
+        return False  # a wx wrapper whose native window was destroyed
+
+
+def live_agent_windows() -> tuple[Any, ...]:
+    """Snapshot the actual registered readers, without changing focus."""
+    return tuple(
+        view.window
+        for view in list(LIVE_AGENT_VIEWS.values())
+        if agent_window_is_live(view.window, view)
+    )
 
 
 @dataclass(frozen=True, slots=True)

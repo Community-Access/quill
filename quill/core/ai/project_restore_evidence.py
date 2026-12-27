@@ -6,11 +6,11 @@ and its current model. It cannot resurrect a provider session or grant.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from quill.core.ai.checkpoints import CheckpointStore, TurnRecord
 from quill.core.ai.project_transcript import TurnLog
-from quill.core.ai.restore_identity import TurnAnchor, TurnRestoreEvidence
+from quill.core.ai.restore_identity import DirectRestoreLaunch, TurnAnchor, TurnRestoreEvidence
 
 
 @dataclass
@@ -26,6 +26,39 @@ class RestoreEvidenceMixin:
     def restore_evidence(self) -> tuple[TurnRestoreEvidence, ...]:
         return tuple(self._restore_evidence.values())
 
+    def direct_restore_anchor(
+        self, launch: DirectRestoreLaunch, instruction: str, *, coach: bool
+    ) -> TurnAnchor | None:
+        """Only an actual ordinary single-stage route may bind readiness."""
+        requires_plan = getattr(self, "requires_initial_plan", None)
+        if coach or not callable(requires_plan) or requires_plan(coach=coach) is not False:
+            return None
+        return launch.anchor_for(instruction)
+
+    def _check_restore_launch(
+        self,
+        anchor: TurnAnchor | None,
+        *,
+        planning: bool,
+        coach: bool | None,
+        reviewed_context: object,
+        tools: object,
+    ) -> None:
+        if anchor is None:
+            return
+        requires_plan = getattr(self, "requires_initial_plan", None)
+        coaching = getattr(self, "coach", False) if coach is None else coach
+        if (
+            planning
+            or coaching
+            or reviewed_context is not None
+            or tools is not None
+            or not callable(requires_plan)
+            or requires_plan(coach=coach) is not False
+            or getattr(self, "_supervised_before_plan", None) is not None
+        ):
+            raise ValueError("Restore evidence requires a direct ordinary task.")
+
     def _bind_restore_anchor(self, anchor: TurnAnchor | None) -> None:
         if self._restore_anchor is not None:
             raise RuntimeError("The preceding restore-bound turn has not settled.")
@@ -35,6 +68,28 @@ class RestoreEvidenceMixin:
             self.checkpoints.bind_turn(anchor)
         self._restore_anchor = anchor
         self._restore_incomplete = False
+
+    def invalidate_restore_evidence(self, anchor: TurnAnchor) -> None:
+        """A compound stage cannot be represented by its first instruction alone."""
+        if self._restore_anchor == anchor:
+            self._restore_incomplete = True
+        evidence = self._restore_evidence.get(anchor)
+        if evidence is not None:
+            self._restore_evidence[anchor] = replace(evidence, complete=False)
+
+    def abandon_restore_launch(self, anchor: TurnAnchor) -> bool:
+        """A failed initialization must not leave an unopened capture bound."""
+        if self._restore_anchor != anchor:
+            return False
+        self._restore_incomplete = True
+        if not self.checkpoints.abandon_unopened_binding(anchor):
+            # An open capture is preserved; never erase its evidence or call undo.
+            return False
+        self._restore_evidence[anchor] = TurnRestoreEvidence(
+            anchor, None, closed=False, complete=False
+        )
+        self._restore_anchor = None
+        return True
 
     def _finish_restore_evidence(
         self, turn: TurnLog, checkpoint: TurnRecord | None, *, completed: bool

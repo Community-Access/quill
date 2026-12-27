@@ -408,6 +408,9 @@ class WorkbenchCommandsMixin(WorkbenchDynamicMenusMixin):
         self.status.refresh()
 
     def _on_row_selected(self, _event: Any) -> None:
+        changed = getattr(self.provider, "review_local_repair_selection_changed", None)
+        if callable(changed):
+            changed()
         if getattr(self, "_select_all_suppress_refresh", False):
             return
         row = self.selected_row()
@@ -416,6 +419,9 @@ class WorkbenchCommandsMixin(WorkbenchDynamicMenusMixin):
         self.status.refresh()
 
     def _on_row_deselected(self, _event: Any) -> None:
+        changed = getattr(self.provider, "review_local_repair_selection_changed", None)
+        if callable(changed):
+            changed()
         if not getattr(self, "_select_all_suppress_refresh", False):
             self.status.refresh()
 

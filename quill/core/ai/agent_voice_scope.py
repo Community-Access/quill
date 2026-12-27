@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
 from quill.core.ai.agent_preferences import VoiceRef, read_local_voices, write_local_voices
 
 VoiceScopeKind = Literal["default", "by_engine", "by_role"]
+AGENT_ANSWER_ROLE = "agent"
+LOCAL_NARRATOR_ROLE = "narrator"
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,3 +57,25 @@ def set_voice_choice(raw: str, scope: VoiceScope, choice: VoiceRef | None) -> st
         else:
             roles[scope.key] = choice
     return write_local_voices(choices)
+
+
+def deliver_narration(
+    deliver: Callable[[Callable[[str], None]], bool],
+    fallback_announce: Callable[[str], None],
+) -> bool:
+    """Track real delivery, including synchronous screen-reader fallback.
+
+    The narrator is not a conversation turn. If local readback refuses to
+    start AND has not spoken the fallback, the caller may announce the brief
+    once. A local voice merely selected in settings does not count as delivery.
+    """
+    announced = False
+
+    def fallback(message: str) -> None:
+        nonlocal announced
+        if not announced:
+            fallback_announce(message)
+            announced = True
+
+    started = deliver(fallback)
+    return started or announced

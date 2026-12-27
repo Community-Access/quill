@@ -979,8 +979,8 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Ctrl+Shift+H
    - You should hear: Caught-up podcasts hidden, and how many.
 
-12. **Keep your favorites close.** Select one episode. Press Alt+Shift+G to add it to Favorites. Press Alt+Shift+M, choose New Collection and type For the car. Press Enter. Open Favorites with Alt+Shift+V. Press Enter on For the car to check the episode, then Backspace to go back.
-   - Keys: Alt+Shift+G, Alt+Shift+M, Alt+Shift+V, Enter, Backspace
+12. **Keep your favorites close.** Select one episode. Press Alt+Shift+G to add it to Favorites. Press Alt+Shift+U, choose New Collection and type For the car. Press Enter. Open Favorites with Alt+Shift+V. Press Enter on For the car to check the episode, then Backspace to go back.
+   - Keys: Alt+Shift+G, Alt+Shift+U, Alt+Shift+V, Enter, Backspace
    - You should hear: Your episode in the collection.
 
 13. **Give a favorite collection a number.** On For the car, press Alt+Shift+L to add it to Places. Select that shortcut in Places. Pin it with Alt+Shift+End, then press Alt+Home. From another place press Alt+1 and Tab. The first nine visible places have keys in your order.

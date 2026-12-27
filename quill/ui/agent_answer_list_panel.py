@@ -13,7 +13,7 @@ from typing import Any
 
 import wx
 
-from quill.core.ai.agent_fork import prepare_fork
+from quill.core.ai.agent_fork import ForkContext, prepare_fork
 from quill.core.ai.agent_row_projection import RowChanges
 from quill.core.ai.agent_session_projection import SessionListProjection
 from quill.core.ai.answer_list import (
@@ -26,8 +26,8 @@ from quill.core.ai.answer_list import (
 from quill.core.ai.chat_navigation import ChatMessage
 from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Session
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_answer_list_position import AnswerListPositionMixin
 from quill.ui.agent_presenting_output import presenting, reader_for_output
-from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text, view_message
 from quill.ui.dpi import dip, dip_size
 from quill.ui.list_stay_still import capture_report, restore_report
@@ -118,7 +118,7 @@ def _fit_column(control: wx.ListCtrl, event: Any) -> None:
     event.Skip()
 
 
-class AgentAnswerListPanel(wx.Panel):
+class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
     """Sessions, Messages and a native read-only review field in Tab order."""
 
     def __init__(
@@ -145,6 +145,8 @@ class AgentAnswerListPanel(wx.Panel):
         self._open_session = open_session
         self._tab_to_review = tab_to_review
         self._review_only_exit = review_only_exit
+        self._fork_draft: Callable[[ForkContext, str, Callable[[], bool]], bool] | None = None
+        self._restore_review: Callable[[str, Callable[[], bool]], None] | None = None
         self._projection = AnswerListProjection(model)
         self._session_projection = SessionListProjection()
         self._review_id = ""
@@ -157,6 +159,7 @@ class AgentAnswerListPanel(wx.Panel):
             "Open tasks and conversations in this app, and saved chats where available. "
             "Needs you comes first. "
             "Arrow to browse; Enter brings the chosen session forward. "
+            "Alt F2 reads its current status. "
             "The rows stay still while you read them.",
             height=70,
         )
@@ -213,9 +216,43 @@ class AgentAnswerListPanel(wx.Panel):
             "Messages oldest first, each with position, speaker, and text. "
             + route
             + " C copies, B lists code blocks, Q jumps to a waiting question, "
-            "D reviews file changes, R quotes in the composer, and F reviews fork context. "
+            "D reviews file changes, R quotes in the composer, F reviews fork context "
+            "or prepares a separate draft where available. "
             "Alt F2 opens accessible view."
+            + (" Context menu: Review Restore Readiness." if self._restore_review else "")
         )
+
+    def set_restore_review(self, callback: Callable[[str, Callable[[], bool]], None]) -> None:
+        if self._review_only_exit is not None:
+            return
+        if self._restore_review is None:
+            self.messages.Bind(wx.EVT_CONTEXT_MENU, self._restore_review_menu)
+        self._restore_review = callback
+        self._set_message_help()
+
+    def _restore_review_menu(self, event: Any) -> None:
+        identity = self._messages.selected()
+        callback = self._restore_review
+        if not identity or callback is None:
+            event.Skip()
+            return
+        menu = wx.Menu()
+        item = menu.Append(wx.ID_ANY, "Review Restore Readiness")
+        menu.Bind(
+            wx.EVT_MENU,
+            lambda _event: wx.CallAfter(
+                callback,
+                identity,
+                lambda: bool(
+                    self and self.IsShownOnScreen() and self._messages.selected() == identity
+                ),
+            ),
+            id=item.GetId(),
+        )
+        try:
+            self.messages.PopupMenu(menu)
+        finally:
+            menu.Destroy()
 
     def reset(self, model: ConversationModel) -> None:
         """A deliberate New/Open Conversation action, never a new reply."""
@@ -393,6 +430,9 @@ class AgentAnswerListPanel(wx.Panel):
             self.focus_messages()
 
     def accessible_view(self) -> None:
+        if wx.Window.FindFocus() is self.sessions:
+            self._review_session()
+            return
         message = self._message()
         if message is None:
             self._announce("No message selected.")
@@ -406,6 +446,27 @@ class AgentAnswerListPanel(wx.Panel):
             and previous.IsShownOnScreen()
         ):
             previous.SetFocus()
+
+    def _review_session(self) -> None:
+        if presenting(self):
+            self._announce("Exit Presenting before reviewing a session status.")
+            return
+        identity = self._session_rows.selected()
+        row = self._session_projection.review_selected(
+            identity, self._sessions(), self._saved_sessions()
+        )
+        if row is None:
+            self._announce("No current session selected.")
+            return
+        model = self._model
+        read_message_as_text(self, ChatMessage(1, 1, "Session status", row.label))
+        if self and self._model is model:
+            if self._session_projection.review_selected(
+                identity, self._sessions(), self._saved_sessions()
+            ):
+                self._session_rows.select(identity)
+            if self.sessions.IsShownOnScreen():
+                self.sessions.SetFocus()
 
     def copy_message(self) -> None:
         if presenting(self):
@@ -441,6 +502,11 @@ class AgentAnswerListPanel(wx.Panel):
         elif self._messages.select(identity):
             self._show_review()
 
+    def set_fork_draft(
+        self, callback: Callable[[ForkContext, str, Callable[[], bool]], bool]
+    ) -> None:
+        self._fork_draft = callback
+
     def review_fork_context(self) -> None:
         """Read the bounded context for an actual selected completed turn, without launching."""
         if presenting(self):
@@ -455,6 +521,12 @@ class AgentAnswerListPanel(wx.Panel):
             preview = prepare_fork(self._model, turn)
         except (KeyError, ValueError, UnicodeError) as error:
             self._announce(str(error))
+            return
+        if self._fork_draft is not None and self._fork_draft(
+            preview,
+            identity,
+            lambda: bool(self and self.IsShownOnScreen() and self._messages.selected() == identity),
+        ):
             return
         description = (
             f"Fork context preview, through turn {preview.turn}. "
@@ -516,38 +588,3 @@ class AgentAnswerListPanel(wx.Panel):
             composer.SetInsertionPointEnd()
             composer.WriteText(prefix + reply_quote(self._model, identity))
             composer.SetFocus()
-
-    def capture(self, focus: Any = None) -> ViewPosition:
-        focus = wx.Window.FindFocus() if focus is None else focus
-        identity = self._messages.selected()
-        if focus is self.review:
-            start, end = self.review.GetSelection()
-            return ViewPosition(
-                identity,
-                "review",
-                len(self.review.GetRange(0, self.review.GetInsertionPoint()).replace("\r\n", "\n")),
-                (
-                    len(self.review.GetRange(0, start).replace("\r\n", "\n")),
-                    len(self.review.GetRange(0, end).replace("\r\n", "\n")),
-                ),
-            )
-        pane = (
-            "messages" if focus is self.messages else "sessions" if focus is self.sessions else ""
-        )
-        return ViewPosition(identity, pane)
-
-    def restore(self, position: ViewPosition) -> None:
-        matched = bool(position.record_id and self._messages.select(position.record_id))
-        if not matched and position.pane in ("review", "classic"):
-            self.focus_messages()
-            return
-        self._show_review()
-        if position.pane in ("review", "classic"):
-            from quill.ui.agent_look_position import restore_text_range
-
-            restore_text_range(self.review, position.caret, position.selection)
-            self.review.SetFocus()
-        elif position.pane == "messages":
-            self.focus_messages()
-        elif position.pane == "sessions":
-            self.sessions.SetFocus()

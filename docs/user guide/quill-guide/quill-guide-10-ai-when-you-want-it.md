@@ -1453,6 +1453,12 @@ The buttons below the lists:
 
 **Answer Waiting Request** (`Ctrl+Shift+Grave, Shift+W`) works from the document. If an AI task is waiting for you, it opens Agent Activity with the cursor on the oldest request, and your screen reader reads that request. Choose **Go Back** there to return to the exact place you were. If nothing is waiting, QUILL says "Nothing is waiting for you." It never answers a request for you, and it does nothing in Safe Mode.
 
+## Returning to the agent from its originating editor
+
+In a document or project task, open the task window's own **View** menu (not the editor's menu bar), choose **Agent Look...**, and select **Workbench**. When the task is idle and does not need approval, choose **Go to Originating Editor** in that same task window's View menu to return to the exact document from which you opened the task.
+
+Choose **Return to Agent** from the originating editor's top-level **AI** menu to return to the same task and reading position. This is a menu command, not a global shortcut. The return works once for that trip; it does not switch to an unrelated task or send the unsent instruction. If the originating document or task has closed, changed identity, or now has pending work, QUILL refuses the stale return. No document or prompt text is replaced.
+
 ## How much an AI task says aloud
 
 An AI task can take dozens of small steps. You choose how many of them QUILL speaks, with one setting: **Spoken progress of AI tasks**.
@@ -2577,11 +2583,13 @@ reader's heading keys. New replies are announced as they arrive, and the
 message box sits inside the page. Press `Escape` to close the chat. It has
 been checked with NVDA, JAWS and VoiceOver.
 
-The older Ask Quill Chat also offers **Answer List Review...**. This opens
-a native read-only review of the same conversation. Close it to return to the
-original chat and draft. It does not switch the embedded composer to another
-look. For the shared native look chooser, voice and learning controls, use
-Ask AI a Question (Ctrl+6) instead.
+The older Ask Quill Chat also offers **Answer List Review...**. It opens a
+native read-only review of the same conversation. In that review, choose
+Answer List, Outline, Document or Braille-first using **Review look** and
+**Apply Look**. Close the review to return to the original chat and draft.
+This does not replace the embedded composer or answer a waiting approval.
+For the shared native agent look chooser and its optional voice and learning
+controls, use Ask AI a Question (Ctrl+6) instead.
 
 A bar at the top always shows the **active provider and model**, so you know
 what is answering. Select **Change provider or model** to open the picker
@@ -3361,9 +3369,11 @@ it does not run a shell. Ctrl+R searches prompt history where available.
 The menu and controls remain available when a shortcut conflicts with your
 own binding.
 
-Inside an agent window only, Alt+F2 opens Accessible View with the focused
-message as text, and Alt+F1 gives Accessibility Help for the place you are
-reading. These are not global editor shortcuts: Alt+F2 elsewhere still
+Inside an agent window only, Alt+F2 opens Accessible View for the current
+reading area: the selected message, the selected session's current status,
+Braille-first status or the conversation document as plain text. In Document,
+Enter opens a separate formatted read-only review. Alt+F1 gives Accessibility
+Help for the place you are reading. These are not global editor shortcuts: Alt+F2 elsewhere still
 opens Use My Own AI Key. Use F1 for the controls' help, and the ordinary
 Stop and approval controls rather than treating a reader as a command.
 Switching look does not start a task. Guided cannot be entered or left
@@ -3371,8 +3381,10 @@ during an active turn; it does not silently change an ongoing turn's permissions
 
 ### Review a plan before work starts
 
-In a document or project task, select **Plan First** before sending an
-instruction. The planning stage reads only and produces a plan; it does not
+In a document task, select **Plan First** before sending an instruction.
+The first ordinary non-Coach project task plans read-only for review; Plan First
+repeats that review on a later turn. The planning stage reads only and produces
+a plan; it does not
 run commands, edit your document or files, or give the agent permission to
 do those things. Open **Review Plan...** when the plan is ready.
 
@@ -3394,9 +3406,10 @@ send its content again; another send needs a fresh context review.
 Answer List and Workbench include a Sessions reader. You can return to an
 open conversation, and, where saved chats are offered, open a saved chat.
 Opening a saved chat will not replace an unsent draft or an active reply.
-**Find in Saved Conversations** takes you to the matching message in the
-active reading look. **Answer Waiting Request** in the AI menu takes you to
-a waiting question or approval; answer it deliberately, or leave it waiting.
+**Find in Saved Conversations** takes you to a matching message using the
+current reading look where supported, or Answer List otherwise. **Answer Waiting
+Request** in the AI menu takes you to an available waiting question or approval
+from the editor; answer it deliberately, or leave it waiting.
 The needs-you ordering is a reading convenience, not permission to act.
 
 Task windows can keep a prepared task registered while another window is in
@@ -3405,6 +3418,83 @@ An available restore preview is not a full undo: closing, restoring arbitrary
 commands, and resuming across an application restart cannot be assumed.
 Continue to use the existing task stop, review and undo controls with their
 stated limits.
+
+### Quick local instructions in Terminal
+
+Type a slash command as the whole instruction and use the usual Send control.
+In a compatible idle task, `/plan` or `/plan your instruction` turns on
+Plan First and leaves the instruction in the editable main composer, unsent.
+Review it, then press Send again explicitly to request the read-only plan.
+It does not start work, grant permissions or replace an independently edited
+draft. Ordinary prose containing a slash is not a local command.
+
+Where Ask Aside is offered, `/btw` or a single-line `/btw your question` opens
+its existing side-question dialog, with the question editable and unsent.
+Review it and choose **Ask** separately; closing the dialog does not send
+anything. The main draft and selection are preserved. Aside is a read-only
+question route, not a task or a way to grant tools. It refuses a busy, waiting,
+held or changed conversation, or a protected presentation state.
+Use /help to see what the current window actually supports.
+
+### Find and review work without changing it
+
+From the editor, choose **Find Messages in Open Agent Tasks...** or
+**Originating Agent Status**. QUILL puts these commands in its top-level
+**AI** menu; QUILL Lite puts them in the **AI** submenu of **Tools**
+(with AI help enabled). These are editor commands, not menus of the task
+window, and have no new global shortcut.
+
+Find Messages in Open Agent Tasks searches the recorded messages of open,
+visible tasks in this same application, not saved conversations or the other
+editor. Enter a query, select a result and open it to that message if its
+current reading look supports navigation. It will not switch looks, replace
+a draft or activate a stale, busy, waiting or protected result. The search
+is bounded; previews mask recognized sensitive details but private prose can
+remain. Use it privately. Originating Agent Status reports only the state and
+number of waiting requests for the single task belonging to your exact
+current document, if that identity is still valid. It does not activate a
+task, read its draft or answer a request.
+
+In a project task's Changes look, select the file whose review is still
+waiting and choose **Review pending changes...** if offered. This opens
+the existing Review Changes dialog for that exact waiting request, including
+all changes in the request. Review them there; Apply, Reject All and Answer
+later remain explicit choices in that dialog. Choosing the file or reopening
+review does not apply any changes. A recorded, settled or stale review
+cannot be reopened as a live decision.
+
+In Guided, choose **What happened?** to read the recorded turn behind the
+answer shown, including actual recorded review decisions. It does not ask
+the AI again or claim evidence that was not recorded. **Ask something else**
+returns to this conversation's composer when idle, preserving unsent text
+and selection. Neither button sends, approves or undoes anything. Existing
+task approvals and undo retain their separate controls and limits. F1 gives
+the focused control's help; Alt+F1 gives the current look's reading help.
+
+### Review a text exchange between two AIs
+
+In a reviewed, settled forked AI Conversation, with no unsent draft and
+exactly two ready text-only AI connections, choose **Send Last Answer to
+Another Agent...** if offered. The relay is a separate dialog. The outgoing
+text, named AI, actual destination and remaining request count are visible.
+Recognized sensitive details are masked, but personal prose may remain;
+review privately and edit or shorten the text before sharing it.
+
+There are at most two additional requests in this exchange: one to the
+other AI and one back to the fork's original AI. Each can consume your
+subscription or billing. For each request, review or edit the exact outgoing
+text and choose **Send Reviewed Text** yourself. Nothing is forwarded just
+because an answer arrives. No other history, files, tools, context or
+automatic follow-up are sent. Stop Relay or Close ends the exchange, and a
+changed owner, source, permission or protected state makes the relay
+unavailable. This is a bounded text exchange, not a multi-agent task host.
+
+Read **Relay status** at any time. In QUILL, where the original editor's
+announcement service can be verified, semantic status changes can also be
+announced through its existing safe announcement path. QUILL Lite leaves
+the same status readable without adding a separate speech path. No new
+global Presenting switch or permission to expose protected content is
+provided by these readers.
 
 ### Optional local voice controls
 

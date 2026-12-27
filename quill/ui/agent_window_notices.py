@@ -32,6 +32,7 @@ class AgentNoticesMixin:
     _needs_you_told: bool
     #: What a turn said while the app was in the background, said on return.
     _held_words: str = ""
+    _held_protected: bool = False
 
     # -- speech, only in front -- #
 
@@ -42,7 +43,10 @@ class AgentNoticesMixin:
         if _app_in_front():
             self._hooks.announce(protected_text(self, words))
             return
-        self._held_words = protected_text(self, words)
+        self._held_protected = presenting(self)
+        self._held_words = (
+            "A task update was held while presenting." if self._held_protected else words
+        )
 
     def _say_in_front(self, words: str) -> None:
         """For a dialog's own cue: in front it is said; outside, the reader has the title."""
@@ -61,12 +65,15 @@ class AgentNoticesMixin:
         if event.GetActive() and self._held_words:
             import wx
 
-            wx.CallAfter(self._say_held)
+            wx.CallAfter(self._say_held, presenting(self))
 
-    def _say_held(self) -> None:
+    def _say_held(self, protected_on_return: bool = False) -> None:
         if not self or not self._held_words or not _app_in_front():
             return
         words, self._held_words = self._held_words, ""
+        if self._held_protected or protected_on_return or presenting(self):
+            words = "A task update was held while presenting."
+        self._held_protected = False
         self._hooks.announce(protected_text(self, words))
 
     # -- notices -- #
@@ -81,7 +88,10 @@ class AgentNoticesMixin:
     def _notify(self, event: str) -> bool:
         """Tell the app's notifier; it records and raises only in the background."""
         notifier = self._hooks.notifier
-        if notifier is None or (presenting(self) and event == task_notify.EVENT_FINISHED):
+        if notifier is None:
+            return False
+        if presenting(self) and event == task_notify.EVENT_FINISHED:
+            self._close_notice()
             return False
         try:
             return bool(

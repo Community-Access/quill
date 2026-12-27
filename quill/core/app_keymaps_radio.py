@@ -187,8 +187,14 @@ RADIO_KEYMAPS: dict[str, str] = {
     "media.sound_enhancements": "",
     "media.sleep_timer": "Ctrl+Shift+Z",
     "radio.update_catalog": "Ctrl+Alt+Shift+G",
+    # Beside Update Radio Reading Services (Ctrl+Alt+F10): both fetch a
+    # directory on request. A rare command gets a key, not a short one (rule 9).
+    "radio.refresh_audiobooks": "Ctrl+Alt+F11",
     "radio.catalog_status": "Ctrl+Alt+Shift+S",
     "radio.browse_sources": "Ctrl+Alt+Shift+O",
+    # Station > Audiobookshelf Servers... (2026-12-26). The family's chords that
+    # read as the name were all taken in Radio; K was free here.
+    "radio.audiobookshelf_servers": "Alt+Shift+K",
     "radio.download_preferences": "Ctrl+Alt+Shift+D",
     # The transport verbs the palette lists as "Radio: ...": the keys the
     # transport table gives every window, which the main window's Playback
@@ -280,6 +286,13 @@ RADIO_KEYMAPS: dict[str, str] = {
     # rethink rather than a chord hunt.
     "radio.community_picks": "Ctrl+Alt+0",
     "radio.suggest_pick": "Ctrl+Alt+9",
+    # Community > Add an Audiobook Collection... (2026-12-26): LibriVox
+    # books, a podcast each. Something done a few times ever, so rule 9: an
+    # F-key, not a short letter. Ctrl+Alt+F9 is free on this bar, on Cast's,
+    # and system-wide nowhere; Cast's row is the same command on the same
+    # chord (rule 2). The editors' Add Word to Dictionary never shares a
+    # window with this one (rule 7).
+    "podcasts.add_audiobook_collection": "Ctrl+Alt+F9",
     # ...and a fourth: go and re-read ACB's feed, now.
     #
     # F5, and F5 is not a compromise. Every Ctrl+Alt+Shift letter on this
@@ -290,6 +303,17 @@ RADIO_KEYMAPS: dict[str, str] = {
     # unused in Quill Radio, and it is one key rather than four: the whole
     # complaint was that re-reading the schedule took too much finding.
     "radio.refresh_calendar": "F5",
+    # Browse > Arrange Stations... (the Browse Stations window's own menu,
+    # 2026-12-26). It was Ctrl+Shift+O from 2026-12-23, which is Mute in
+    # every window of this app (the transport table and radio_main_keys), so
+    # in Browse the menu advertised a key that only ever muted. Cast's
+    # Rearrange key, Ctrl+Shift+R, is Recordings here, and every
+    # Ctrl+Alt+Shift letter is spent or a family show/hide key. Arranging a
+    # folder is occasional, so rule 9: an F-key past F9. Ctrl+Shift+F12 is
+    # free on this bar and in every Radio window; it is the editors' Print,
+    # which has no meaning here (rule 7). Not a Ctrl+Alt digit: on many
+    # layouts Ctrl+Alt is AltGr, and Browse has a Find box to type in.
+    "radio.arrange_stations": "Ctrl+Shift+F12",
     # The guided tutorials, in the F1 family: F1 answers about the control
     # you are on, Ctrl+F1 opens the book, and this opens the lessons. It
     # took Ctrl+Alt+F1 from Product Requirements (now Alt+Shift+F1) on the

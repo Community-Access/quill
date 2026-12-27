@@ -472,4 +472,9 @@ PR_WATCH_ROWS = (
         "Inspect Watched Failure Log...",
         help="Choose one verified failed Actions job and confirm a bounded local log review.",
     ),
+    _a(
+        "review_local_repair_setup",
+        "Review Local Repair Setup...",
+        help="Verify a selected local checkout and proposed separate folder; review only.",
+    ),
 )

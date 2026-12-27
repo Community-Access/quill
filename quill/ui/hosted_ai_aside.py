@@ -67,6 +67,8 @@ class AsideDialog(wx.Dialog):
         ceiling: int,
         direct: bool = False,
         about: str = "",
+        starter: str = "",
+        review_current: Callable[[], bool] | None = None,
     ) -> None:
         super().__init__(parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._service = service
@@ -74,6 +76,7 @@ class AsideDialog(wx.Dialog):
         self._history = history
         self._announce = announce
         self._ceiling = ceiling
+        self._review_current = review_current
         #: The request on its way, or None. Set means "stop": nothing is delivered.
         self._pending: Any = None
 
@@ -84,16 +87,23 @@ class AsideDialog(wx.Dialog):
             if direct
             else "It uses one of your free requests, like any message."
         )
+        description = about or (
+            "A side question is sent to the AI with this conversation so far, so it can "
+            f"answer about it. {uses} Neither the question nor the answer is added to the "
+            "conversation, its transcript or the saved conversation, and an aside cannot "
+            "change anything. Asides are kept in this list only until the conversation "
+            "window is closed."
+        )
+        if review_current is not None:
+            description += (
+                " Review or edit the staged question here. Nothing is sent until you "
+                "choose Ask. Your main instruction is unchanged."
+            )
         _read_only(
             self,
             sizer,
             "About asides",
-            about  # a task's aside says what it may read (agent_window_replies)
-            or "A side question is sent to the AI with this conversation so far, so it can "
-            f"answer about it. {uses} Neither the question nor the answer is added to the "
-            "conversation, its transcript or the saved conversation, and an aside cannot "
-            "change anything. Asides are kept in this list only until the conversation "
-            "window is closed.",
+            description,
             "What an aside is: what is sent, what it uses, and what is not recorded.",
             grow=False,
         )
@@ -111,6 +121,9 @@ class AsideDialog(wx.Dialog):
             announce=announce,
             lines=2,
         )
+        if starter:
+            self.question.ChangeValue(starter)
+            self.question.SetInsertionPointEnd()
         sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.question, 0, wx.EXPAND | wx.ALL, _PAD)
         add_send_key_toggle(self, sizer, border=_PAD)
@@ -182,11 +195,38 @@ class AsideDialog(wx.Dialog):
         self._cancel_pending()  # an answer never arrives in a window that has gone
         event.Skip()
 
+    def _review_is_current(self) -> bool:
+        check = getattr(self, "_review_current", None)
+        if check is None:
+            return True  # ordinary Ask Aside retains its existing contract
+        try:
+            return bool(check()) and not (
+                wx.GetApp()
+                and any(
+                    dialog is not self and isinstance(dialog, wx.Dialog) and dialog.IsModal()
+                    for dialog in wx.GetTopLevelWindows()
+                )
+            )
+        except (AttributeError, RuntimeError):
+            return False
+
+    def _review_changed(self) -> None:
+        self._say_in_answer(
+            "The original conversation changed or is unavailable. Nothing was sent."
+        )
+
+    def _discard_stale_answer(self) -> None:
+        self._pending = None
+        self._announce("The original conversation changed or is unavailable. Nothing was kept.")
+
     # -- asking ------------------------------------------------------------------ #
 
     def ask(self) -> None:
         if self.busy:
             self._announce("Still working. Escape stops.")  # not a dead key
+            return
+        if not self._review_is_current():
+            self._review_changed()
             return
         question = self.question.GetValue().strip()
         if not question:
@@ -231,6 +271,9 @@ class AsideDialog(wx.Dialog):
 
         if not self._mine(holder):
             return  # stopped, or the window closed: nothing is shown or kept
+        if not self._review_is_current():
+            self._discard_stale_answer()
+            return
         self._pending = None
         self._history.add(question, text)
         self.answer.SetValue(text)
@@ -242,6 +285,9 @@ class AsideDialog(wx.Dialog):
 
     def _failed(self, holder: dict[str, Any], problem: str) -> None:
         if not self._mine(holder):
+            return
+        if not self._review_is_current():
+            self._discard_stale_answer()
             return
         self._pending = None
         self._say_in_answer(problem)
@@ -286,10 +332,20 @@ def ask_aside(
     *,
     ceiling: int,
     direct: bool = False,
+    starter: str = "",
+    review_current: Callable[[], bool] | None = None,
 ) -> None:
-    """Show the Ask Aside window over *parent*."""
+    """Show the Ask Aside window over *parent*, with an optional unsent question."""
     dialog = AsideDialog(
-        parent, service, conversation, history, announce, ceiling=ceiling, direct=direct
+        parent,
+        service,
+        conversation,
+        history,
+        announce,
+        ceiling=ceiling,
+        direct=direct,
+        starter=starter,
+        review_current=review_current,
     )
     try:
         show_modal_dialog(dialog, TITLE)

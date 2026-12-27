@@ -39,11 +39,14 @@ class AnnounceCommandsMixin:
 
     def repeat_last_announcement(self) -> None:
         """Say the most recent announcement again, on every channel (#1304)."""
+        service = self._announce_service()
+        epoch = getattr(service, "presentation_epoch", 0)
         text = self._last_announcement_text()
+        if epoch != getattr(service, "presentation_epoch", 0):
+            return
         if not text:
             self._announce(NOTHING_TO_REPEAT)
             return
-        service = self._announce_service()
         if service is None:
             self._announce(text, force=True)
             return

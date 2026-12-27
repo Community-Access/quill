@@ -17,18 +17,34 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable
 from concurrent.futures import Future
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import wx
 
-from quill.core.ai.project_diagnostics import ProblemRun
-from quill.ui.agent_window_activity import REVIEW_REQUEST
+from quill.core.ai.activity_stream import PendingItem
+from quill.core.ai.conversation_model import (
+    ConversationModel,
+    RecordKind,
+    RecordState,
+    SessionState,
+)
 
 if TYPE_CHECKING:
+    from quill.core.ai.project_diagnostics import ProblemRun
     from quill.ui.project_task_window import ProjectTaskWindow
 
 __all__ = ["ProjectWindowUi"]
+
+
+@dataclass(frozen=True, slots=True)
+class _ReviewIdentity:
+    model: ConversationModel
+    session_id: str
+    record_ids: tuple[str, ...]
+    item: PendingItem
+    item_id: int
 
 
 class _Waiting:
@@ -49,6 +65,7 @@ class _Waiting:
         self.item: Any = None
         self.changes = changes
         self.model_change_ids: list[str] = []
+        self.review_identity: _ReviewIdentity | None = None
         self.future: Future[Any] = Future()
 
     def answer(self, value: Any) -> None:
@@ -93,6 +110,95 @@ class ProjectWindowUi:
                 if waiting in self._waiting:
                     self._waiting.remove(waiting)
 
+    def bind_review(self, waiting: _Waiting, model: ConversationModel) -> None:
+        """Capture the actual newly presented request, never infer it from a file name."""
+        if waiting.changes is not None and waiting.item is not None:
+            waiting.review_identity = _ReviewIdentity(
+                model,
+                model.session.id,
+                tuple(waiting.model_change_ids),
+                waiting.item,
+                waiting.item.id,
+            )
+
+    def pending_review_item(self, model: ConversationModel, record_id: str) -> PendingItem | None:
+        """Match the selected file to exactly one still-live review in this worker bridge."""
+        window = self._window
+        if model is not window._model or model.session.state is not SessionState.NEEDS_YOU:
+            return None
+        try:
+            record = model.record(record_id)
+        except KeyError:
+            return None
+        change = model.change_for(record_id)
+        if record.kind is not RecordKind.FILE_CHANGE or record.state is not RecordState.PENDING:
+            return None
+        if change is None or change.accepted is not None:
+            return None
+        with self._lock:
+            if self._cancelled:
+                return None
+            waiting_reviews = tuple(self._waiting)
+        matches = []
+        for waiting in waiting_reviews:
+            identity = waiting.review_identity
+            if (
+                identity is None
+                or identity.model is not model
+                or identity.session_id != model.session.id
+                or record_id not in identity.record_ids
+                or identity.record_ids != tuple(waiting.model_change_ids)
+                or identity.item is not waiting.item
+                or identity.item.id != identity.item_id
+                or not identity.item.waiting
+                or waiting.future.done()
+                or waiting.changes is None
+                or len(identity.record_ids) != len(waiting.changes.files)
+                or not any(item is identity.item for item in window.pending.waiting())
+            ):
+                continue
+            file = waiting.changes.files[identity.record_ids.index(record_id)]
+            if (
+                file.path == change.path
+                and str(file.kind) == change.kind
+                and len(file.hunks) == len(change.hunks)
+                and all(
+                    (live.old_start, tuple(live.old), tuple(live.new))
+                    == (stored.old_line_no, stored.old_lines, stored.new_lines)
+                    for live, stored in zip(file.hunks, change.hunks, strict=True)
+                )
+            ):
+                matches.append(identity.item)
+        return matches[0] if len(matches) == 1 else None
+
+    def review_selected(self, model: ConversationModel, record_id: str) -> bool:
+        """Open the broker's existing review dialog, not an acceptance or write."""
+        from quill.ui.agent_presenting_output import presenting
+
+        window = self._window
+        if (
+            not window
+            or not window._running
+            or not window.IsActive()
+            or presenting(window)
+            or getattr(window._views.look, "look", None) != "changes"
+            or getattr(window, "_explicit_presenting", None) is not None
+            or getattr(window, "_answering_one", False)
+            or any(
+                isinstance(dialog, wx.Dialog) and dialog.IsModal()
+                for dialog in wx.GetTopLevelWindows()
+            )
+        ):
+            return False
+        item = self.pending_review_item(model, record_id)
+        if item is None:
+            return False
+        # The actual answer_pending path revalidates the parked entry/future and
+        # presents its original dialog. Neither this method nor the reader marks
+        # a hunk, chooses Apply, answers the worker, or writes a file.
+        window.answer_pending(item)
+        return True
+
     def cancel(self) -> None:
         """Stop: every question still waiting is answered with its default."""
         with self._lock:
@@ -106,6 +212,7 @@ class ProjectWindowUi:
             self._cancelled = False
 
     def review(self, changes: Any) -> bool:
+        from quill.ui.agent_window_activity import REVIEW_REQUEST
         from quill.ui.project_review_dialog import review_project_changes
 
         window = self._window

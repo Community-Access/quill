@@ -168,6 +168,13 @@ UNBOUND_WITH_REASON: dict[str, str] = {
     "with F7 as the real spell checker.",
     "tools.ai_switch_engine": "Reached another way: the AI Hub, which is where the "
     "engines are configured in the first place.",
+    "tools.ai_find_open_tasks": "Menu-only (rules 2, 8 and 9): explicit scoped open-task "
+    "search, then selection of an existing recorded message. No global chord.",
+    "tools.ai_originating_agent_status": "Menu-only (rules 2, 8 and 9): explicit read-only "
+    "status of the exact originating task, not another task or global activation.",
+    "tools.ai_return_to_agent": "Menu-only in both editors (rules 2, 8 and 9): a one-use "
+    "receipt from the idle Workbench task that opened its originating editor, not a global "
+    "task switch. Tools > AI > Return to Agent reaches it; no unverified chord is assigned.",
     "tools.csv_studio": "Experimental and opt-in (Preferences > Experimental). A "
     "chord for a feature most people have switched off is a chord spent.",
     "tools.table_studio": "As csv_studio: experimental and opt-in, so a chord would be spent on "

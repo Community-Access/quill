@@ -34,6 +34,18 @@ from quill.ui.agent_window_cues import AgentWindowCuesMixin
 
 __all__ = ["AgentWindowActivityMixin", "answer_words"]
 
+#: Events whose summary belongs in the transcript as a line of its own.
+STEP_EVENTS = frozenset({
+    AgentEventKind.AGENT_THINKING_SUMMARY,
+    AgentEventKind.TOOL_CALL_REQUESTED,
+    AgentEventKind.TOOL_CALL_COMPLETED,
+    AgentEventKind.TOOL_CALL_DENIED,
+    AgentEventKind.PATCH_APPLIED,
+    AgentEventKind.WARNING,
+    AgentEventKind.ERROR,
+})
+
+
 _EVENT_KINDS: dict[AgentEventKind, str] = {
     AgentEventKind.AGENT_THINKING_SUMMARY: streams.ACTION,
     AgentEventKind.TOOL_CALL_REQUESTED: streams.ACTION,

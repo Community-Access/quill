@@ -90,13 +90,13 @@ class SpeechModelsDialog(wx.Dialog):
         self.models = wx.ListBox(self, choices=[self._row_text(row) for row in self._rows])
         self.models.SetName("Speech models")
         self.models.SetHelpText(
-            "The optional speech models, the ones VS Code offers first and then the rest of "
+            "The optional speech models, the main ones first and then the rest of "
             "the Whisper family. Each row says its tier (Lightweight, Balanced or High "
             "accuracy), what the model is good for, its size and whether it is on this "
             "computer. Details below say more. Speaker finding (Nemotron) is used only by Find "
-            "speakers in Transcribe a Recording, never for dictation. A computer that ran a test "
-            "build may also list Earlier speaker finding models: Find speakers no longer uses "
-            "them, and Remove frees their space."
+            "speakers in Transcribe a Recording, never for dictation. If the list shows "
+            "Earlier speaker finding models, they are an older pair that Find speakers no "
+            "longer uses: choose them and Remove to free their space."
         )
         if recording:
             self.models.SetHelpText(

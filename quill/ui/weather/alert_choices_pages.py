@@ -207,12 +207,12 @@ class AlertChoicesPages:
         self._sev_boxes: dict[str, Any] = {}
         sevs = wx.StaticBoxSizer(wx.HORIZONTAL, inner, "Severity")
         for sev in ar.SEVERITIES:
-            box = wx.CheckBox(sevs.GetStaticBox(), label=sev)
-            set_accessible_name(box, f"Include {sev} severity")
-            box.SetHelpText(f"Tell me about alerts the weather service rates {sev}.")
-            sevs.Add(box, 0, wx.ALL, 6)
-            self._sev_boxes[sev] = box
-            describe_group(sevs, box)
+            sev_box = wx.CheckBox(sevs.GetStaticBox(), label=sev)
+            set_accessible_name(sev_box, f"Include {sev} severity")
+            sev_box.SetHelpText(f"Tell me about alerts the weather service rates {sev}.")
+            sevs.Add(sev_box, 0, wx.ALL, 6)
+            self._sev_boxes[sev] = sev_box
+            describe_group(sevs, sev_box)
         sevs.Add(
             wx.StaticText(sevs.GetStaticBox(), label="This severity and above:"),
             0,

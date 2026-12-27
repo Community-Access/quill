@@ -178,17 +178,20 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Export as KNOBE: File, Export, KNOBE File.
 - Export with Scribe: File, Export.
 - Find in Saved Conversations: AI, Find in Saved Conversations.
+- Find Messages in Open Agent Tasks: AI, Find Messages in Open Agent Tasks.
 - Import with Scribe: File, Import.
 - Language Servers: Navigate, Code, Language Servers.
 - Mastodon Accounts: Tools, Share, Mastodon Accounts.
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
+- Originating Agent Status: AI, Originating Agent Status.
 - Preferences Hub: Tools, Preferences Hub.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
 - Replace All: Edit, Replace.
 - Replace with Finished Document: Tools, Scribe for Documents.
 - Report the Editor Surface: Help, Troubleshooting.
 - Restore a Backup: File, Restore a Backup.
+- Return to Agent: AI, Return to Agent.
 - Save as KNOBE Adaptation: File, Export, KNOBE Adaptation.
 - Save to Remote: File, Save to Remote.
 - Say or Type a Command: F11.
@@ -351,11 +354,14 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Exit: File, Exit.
 - Export with Scribe: File, Export.
 - Find in Saved Conversations: AI, Find in Saved Conversations.
+- Find Messages in Open Agent Tasks: AI, Find Messages in Open Agent Tasks.
 - Language Servers: Navigate, Code, Language Servers.
 - Mastodon Accounts: Tools, Share, Mastodon Accounts.
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
+- Originating Agent Status: AI, Originating Agent Status.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
+- Return to Agent: AI, Return to Agent.
 - Say or Type a Command: F11.
 - Scribe Options: Tools, Scribe for Documents.
 - Scribe Status: Tools, Scribe for Documents.
@@ -476,6 +482,9 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 These are never done from a sentence, because they send, delete, sign in, change settings or leave the app. Each is still on its menu and its key.
 
+- Add an Audiobook Collection: the Community menu.
+- Arrange Stations: the Browse menu in Browse Stations.
+- Audiobookshelf Servers: the Station menu.
 - ChatGPT Account: the AI menu, Accounts and Usage.
 - Connect YouTube Account: the Station menu.
 - Disconnect YouTube Account: the Station menu.
@@ -497,6 +506,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Previous Receiver Preset: the Station menu, Receiver Dial.
 - Process with Auphonic in Quill Converter: the Recordings window.
 - Radio Receivers: the Station menu.
+- Refresh the Audiobook List: the Stations menu.
 - Reset the Favorites View: the View menu.
 - Save the Favorites View: the View menu.
 - Say or Type a Command: the Help menu, Alt+F11.

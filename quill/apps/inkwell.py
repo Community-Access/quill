@@ -492,14 +492,14 @@ class QuillInkwellFrame(
             self.take_dictation_handoff()  # an editor's Dictate in Other Programs
 
     def _on_close(self, event: wx.CloseEvent) -> None:
-        # Closing the window must not stop expansion: the service is the point,
-        # the window is only its manager.
-        if self._settings.close_to_tray and event.CanVeto():
+        # Close keeps expansion running in the tray; File > Exit and the tray's Exit quit.
+        if self._settings.close_to_tray and event.CanVeto() and not self._exit_requested:
             event.Veto()
             self.toggle_window_to_tray()
             self._announce("Quill Inkwell is still expanding, in the tray.")
             return
         self._stop_expansion()
+        self._remove_tray_icon()  # a live tray icon kept the process running
         event.Skip()
 
     def _exit_application(self) -> None:

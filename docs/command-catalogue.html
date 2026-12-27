@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What you can say in each app</title>
   <style>
@@ -11,10 +11,7 @@
     */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +36,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +54,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,11 +87,8 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -119,7 +112,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +129,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -179,6 +172,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -479,17 +473,21 @@ Mastodon List.</li>
 <li>Export as KNOBE: File, Export, KNOBE File.</li>
 <li>Export with Scribe: File, Export.</li>
 <li>Find in Saved Conversations: AI, Find in Saved Conversations.</li>
+<li>Find Messages in Open Agent Tasks: AI, Find Messages in Open Agent
+Tasks.</li>
 <li>Import with Scribe: File, Import.</li>
 <li>Language Servers: Navigate, Code, Language Servers.</li>
 <li>Mastodon Accounts: Tools, Share, Mastodon Accounts.</li>
 <li>Open a Web Address: File, Open a Web Address.</li>
 <li>Open My Scribe Account: Tools, Scribe for Documents.</li>
+<li>Originating Agent Status: AI, Originating Agent Status.</li>
 <li>Preferences Hub: Tools, Preferences Hub.</li>
 <li>Repeat Last Scribe Message: Tools, Scribe for Documents.</li>
 <li>Replace All: Edit, Replace.</li>
 <li>Replace with Finished Document: Tools, Scribe for Documents.</li>
 <li>Report the Editor Surface: Help, Troubleshooting.</li>
 <li>Restore a Backup: File, Restore a Backup.</li>
+<li>Return to Agent: AI, Return to Agent.</li>
 <li>Save as KNOBE Adaptation: File, Export, KNOBE Adaptation.</li>
 <li>Save to Remote: File, Save to Remote.</li>
 <li>Say or Type a Command: F11.</li>
@@ -700,11 +698,15 @@ Mastodon List.</li>
 <li>Exit: File, Exit.</li>
 <li>Export with Scribe: File, Export.</li>
 <li>Find in Saved Conversations: AI, Find in Saved Conversations.</li>
+<li>Find Messages in Open Agent Tasks: AI, Find Messages in Open Agent
+Tasks.</li>
 <li>Language Servers: Navigate, Code, Language Servers.</li>
 <li>Mastodon Accounts: Tools, Share, Mastodon Accounts.</li>
 <li>Open a Web Address: File, Open a Web Address.</li>
 <li>Open My Scribe Account: Tools, Scribe for Documents.</li>
+<li>Originating Agent Status: AI, Originating Agent Status.</li>
 <li>Repeat Last Scribe Message: Tools, Scribe for Documents.</li>
+<li>Return to Agent: AI, Return to Agent.</li>
 <li>Say or Type a Command: F11.</li>
 <li>Scribe Options: Tools, Scribe for Documents.</li>
 <li>Scribe Status: Tools, Scribe for Documents.</li>
@@ -857,6 +859,9 @@ its menu or key</h3>
 in, change settings or leave the app. Each is still on its menu and its
 key.</p>
 <ul>
+<li>Add an Audiobook Collection: the Community menu.</li>
+<li>Arrange Stations: the Browse menu in Browse Stations.</li>
+<li>Audiobookshelf Servers: the Station menu.</li>
 <li>ChatGPT Account: the AI menu, Accounts and Usage.</li>
 <li>Connect YouTube Account: the Station menu.</li>
 <li>Disconnect YouTube Account: the Station menu.</li>
@@ -880,6 +885,7 @@ Dial.</li>
 <li>Process with Auphonic in Quill Converter: the Recordings
 window.</li>
 <li>Radio Receivers: the Station menu.</li>
+<li>Refresh the Audiobook List: the Stations menu.</li>
 <li>Reset the Favorites View: the View menu.</li>
 <li>Save the Favorites View: the View menu.</li>
 <li>Say or Type a Command: the Help menu, Alt+F11.</li>

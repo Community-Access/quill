@@ -31,6 +31,24 @@ class RedactingFormatter(logging.Formatter):
         return redact_source_tokens(redact_known_secrets(super().format(record)))
 
 
+class _ClosingQueueListener(logging.handlers.QueueListener):
+    """A ``QueueListener`` whose ``stop`` also closes the file it writes.
+
+    ``logging`` holds handlers only weakly, so an app that let its listener go
+    out of scope after ``stop`` (QUILL Lite, QUILL Scan, QUILL Social) dropped
+    a ``RotatingFileHandler`` with ``quill.log`` still open, and Python printed
+    "ResourceWarning: unclosed file ... quill.log" at every exit.
+    """
+
+    def stop(self) -> None:
+        super().stop()
+        for handler in self.handlers:
+            try:
+                handler.close()
+            except OSError:
+                pass
+
+
 def configure_logging(log_dir: Path) -> logging.handlers.QueueListener:
     log_dir.mkdir(parents=True, exist_ok=True)
 
@@ -50,7 +68,7 @@ def configure_logging(log_dir: Path) -> logging.handlers.QueueListener:
     )
     file_handler.setFormatter(RedactingFormatter(_LINE_FORMAT))
 
-    listener = logging.handlers.QueueListener(
+    listener = _ClosingQueueListener(
         log_queue,
         file_handler,
         respect_handler_level=True,

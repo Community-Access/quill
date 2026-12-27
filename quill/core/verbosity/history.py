@@ -12,10 +12,12 @@ Pure and wx-free.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+from quill.core.announce.presentation_transition import PresentationTransitions
 from quill.core.verbosity.explain import ExplanationTrace
 from quill.core.verbosity.verbs import Severity
 
@@ -84,10 +86,20 @@ class AnnouncementHistory:
         self._redact = redact_text
         self._entries: list[HistoryEntry] = []
         self._presenting = False
+        self._presentation_transitions = PresentationTransitions()
 
     def set_presenting(self, enabled: bool) -> None:
         """Only project old history; leave the actual stored entries unchanged."""
-        self._presenting = enabled
+        if self._presenting != enabled:
+            self._presenting = enabled
+            self._presentation_transitions.advance()
+
+    @property
+    def presentation_epoch(self) -> int:
+        return self._presentation_transitions.epoch
+
+    def subscribe_presentation_change(self, changed: Callable[[], None]) -> Callable[[], None]:
+        return self._presentation_transitions.subscribe(changed)
 
     def _read_entry(self, entry: HistoryEntry) -> HistoryEntry:
         if not self._presenting:
@@ -131,7 +143,7 @@ class AnnouncementHistory:
 
     def record(self, entry: HistoryEntry) -> None:
         """Append an entry, trimming the oldest past ``max_entries``."""
-        self._entries.append(entry)
+        self._entries.append(self._read_entry(entry))
         if len(self._entries) > self._max:
             self._entries.pop(0)
 

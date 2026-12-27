@@ -81,6 +81,7 @@ class LocalVoiceConversation:
         stop_playback: Callable[[], None],
         report: Callable[[str], None],
         silence_seconds: float = 1.2,
+        context_current: Callable[[], bool] = lambda: True,
     ) -> None:
         self.turns = VoiceTurns(silence_seconds)
         self._model = model
@@ -92,6 +93,9 @@ class LocalVoiceConversation:
         self._play = play
         self._stop_playback = stop_playback
         self._report = report
+        self._context_current = context_current
+        self._session_model: ConversationModel | None = None
+        self._revoked = False
         self.expected: ExpectedReply | None = None
         self.last_receipt: ReplyReceipt | None = None
         self.submitting = False
@@ -100,13 +104,38 @@ class LocalVoiceConversation:
     def active(self) -> bool:
         return self.turns.state is not VoiceTurnState.OFF
 
+    @property
+    def consent_revoked(self) -> bool:
+        return self._revoked
+
     def start(self) -> bool:
-        if self.active or not self._idle():
+        if self.active or not self._idle() or not self._context_current():
             return False
+        self._session_model = self._model()
+        self._revoked = False
         self.turns.enable()
         return self._next()
 
+    def _guard(self, *, cancel: bool = True) -> bool:
+        try:
+            valid = (
+                not self._revoked
+                and self._session_model is self._model()
+                and self._context_current()
+            )
+        except (AttributeError, RuntimeError):
+            valid = False
+        if not valid:
+            self._revoked = True
+            self.pause(
+                "Voice conversation context changed. End and start again explicitly.",
+                cancel=cancel,
+            )
+        return valid
+
     def _next(self) -> bool:
+        if not self._guard():
+            return False
         if not self._idle():
             self.pause("Voice conversation paused. Review the draft or waiting turn.")
             return False
@@ -115,6 +144,8 @@ class LocalVoiceConversation:
             return False
 
         def silence() -> None:
+            if generation != self.turns.generation or not self._guard():
+                return
             self.turns.speech_heard(generation)
             if self.turns.silence(generation, self.turns.silence_seconds):
                 if not self._finish_capture():
@@ -126,7 +157,7 @@ class LocalVoiceConversation:
         return True
 
     def finish_now(self) -> bool:
-        if not self.turns.end_turn(self.turns.generation):
+        if not self._guard() or not self.turns.end_turn(self.turns.generation):
             return False
         if self._finish_capture():
             return True
@@ -135,7 +166,7 @@ class LocalVoiceConversation:
 
     def captured(self, result: CaptureResult, *, unchanged: bool) -> bool:
         """True means the result is handled; False leaves it in native review."""
-        if self.turns.state is not VoiceTurnState.REVIEW:
+        if self.turns.state is not VoiceTurnState.REVIEW or not self._guard(cancel=False):
             return False
         intent = result.intent
         if intent is not None and result.route is CaptureRoute.COMMAND:
@@ -156,6 +187,8 @@ class LocalVoiceConversation:
             self.pause("Review the recognized text. Voice conversation paused.", cancel=False)
             return False
         text = result.text.strip()
+        if not self._guard(cancel=False):
+            return False
         self.expected = ExpectedReply.before_send(self._model(), text)
         if not self.turns.submitted():
             self.expected = None
@@ -176,7 +209,7 @@ class LocalVoiceConversation:
 
     def reply(self, answer: str) -> bool:
         expected = self.expected
-        if self.turns.state is not VoiceTurnState.WAITING or expected is None:
+        if self.turns.state is not VoiceTurnState.WAITING or expected is None or not self._guard():
             return False
         receipt = expected.receipt(self._model(), answer)
         if receipt is None:
@@ -188,10 +221,13 @@ class LocalVoiceConversation:
             return False
 
         def ended(success: bool) -> None:
-            if generation != self.turns.generation:
+            if generation != self.turns.generation or not self._guard():
                 return
             if not success:
                 self.pause("Local playback did not finish. Resume explicitly.")
+                return
+            if expected.receipt(self._model(), answer) != receipt:
+                self.pause("The completed reply changed. Resume explicitly.")
                 return
             if self.turns.reply_done(generation):
                 self.expected = None
@@ -203,7 +239,7 @@ class LocalVoiceConversation:
         return True
 
     def model_changed(self) -> None:
-        if not self.active:
+        if not self.active or not self._guard():
             return
         model = self._model()
         if (
@@ -239,7 +275,7 @@ class LocalVoiceConversation:
         self._report(message)
 
     def resume(self) -> bool:
-        if not self._idle() or not self.turns.resume():
+        if not self._guard() or not self._idle() or not self.turns.resume():
             return False
         return self._next()
 
@@ -247,6 +283,7 @@ class LocalVoiceConversation:
         if not self.active:
             return
         self.turns.end()
+        self._session_model = None
         self.expected = None
         self._cancel_capture()
         self._stop_playback()

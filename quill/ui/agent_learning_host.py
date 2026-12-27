@@ -13,6 +13,7 @@ from quill.core.ai.agent_learning_commit import (
     preference_snapshot,
     restore_preferences,
 )
+from quill.core.ai.agent_learning_scope import LearningScope
 from quill.core.ai.agent_local_capture import installed_local_engines
 from quill.core.ai.agent_local_voice_runtime import installed_agent_voices
 from quill.core.ai.agent_look_preferences import LookPreference, save_preference
@@ -20,6 +21,8 @@ from quill.core.ai.agent_practice_guide import practice_guides
 from quill.ui.agent_guided_host import can_switch_guided
 from quill.ui.agent_learning_dialog import choose_learning_preset
 from quill.ui.agent_practice_dialog import open_practice
+from quill.ui.agent_presenting_output import presenting
+from quill.ui.agent_views_host import agent_window_is_live
 
 
 def capabilities_for(view: Any) -> LearningCapabilities:
@@ -37,11 +40,16 @@ def capabilities_for(view: Any) -> LearningCapabilities:
         )
     except Exception:  # noqa: BLE001
         local_output = False
+    try:
+        current_signals = view._voice.hooks.current_sound_available()
+    except Exception:  # noqa: BLE001
+        current_signals = False
     return LearningCapabilities(
         frozenset(("classic", *view._panels)),
         local_voice_input=local_input,
         local_voice_output=local_output,
         vscode_signals=False,
+        current_signals=current_signals,
     )
 
 
@@ -59,6 +67,18 @@ def screen_reader_active() -> bool:
 
 
 def open_learning(view: Any, hooks: Any, *, first_run: bool = False) -> bool:
+    if view._voice is None:
+        return False
+    scope = LearningScope.capture(view, hooks)
+
+    def current_context() -> bool:
+        return scope.current(live=agent_window_is_live, presenting=presenting)
+
+    if not current_context():
+        return False
+    if view._voice.panel.capture.active or getattr(view._voice.continuous, "active", False):
+        view._announce("Stop local voice input before opening learning presets.")
+        return False
     settings = hooks.settings
     previous = preference_snapshot(settings)
     current = view.look
@@ -70,8 +90,13 @@ def open_learning(view: Any, hooks: Any, *, first_run: bool = False) -> bool:
         first_run=first_run,
         screen_reader_active=screen_reader_active() if first_run else False,
         announce=view._announce,
+        current_capabilities=lambda: capabilities_for(view),
+        current_context=current_context,
     )
     if result is None:
+        return False
+    if not current_context():
+        restore_preferences(settings, previous)
         return False
     if not can_switch_guided(view, result.look):
         restore_preferences(settings, previous)
@@ -97,10 +122,34 @@ def open_learning(view: Any, hooks: Any, *, first_run: bool = False) -> bool:
     return True
 
 
+def explain_selected_record(view: Any) -> None:
+    """Read the selected actual stable record; do not ask a provider to guess."""
+    from quill.core.ai.agent_record_explanation import explain_record
+    from quill.core.ai.chat_navigation import ChatMessage
+    from quill.ui.agent_brief_host import private_summary
+    from quill.ui.ai_conversation_tools import read_message_as_text
+
+    position = view._capture_active(view.active_panel)
+    text = (
+        explain_record(view.model, position.record_id, redact=private_summary)
+        if position.record_id
+        else None
+    )
+    if not text:
+        view._announce("Select a recorded plan, step, command, change or error first.")
+        return
+    previous = wx.Window.FindFocus()
+    read_message_as_text(view.window, ChatMessage(1, 1, "Recorded explanation", text))
+    if previous and view.window.IsDescendant(previous) and previous.IsShownOnScreen():
+        previous.SetFocus()
+
+
 def install_learning_actions(view: Any, hooks: Any) -> None:
     menu = view._view_menu
     item = menu.Append(wx.ID_ANY, "Agent learning presets...")
     view.window.Bind(wx.EVT_MENU, lambda _: open_learning(view, hooks), item)
+    item = menu.Append(wx.ID_ANY, "Why did it do that? (recorded step)...")
+    view.window.Bind(wx.EVT_MENU, lambda _: explain_selected_record(view), item)
     practice = wx.Menu()
     for guide in practice_guides(("classic", *view._panels)):
         item = practice.Append(wx.ID_ANY, f"Practice {guide.label}...")

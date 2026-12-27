@@ -169,6 +169,20 @@ def test_never_rows_are_never_offered() -> None:
         assert spec.offered is (spec.risk is not Risk.NEVER)
 
 
+def test_return_to_agent_is_named_but_never_runs_from_a_sentence_or_agent() -> None:
+    for app, identity in (
+        ("quill", "tools.ai_return_to_agent"),
+        ("lite", "lite.cmd_ai_return_to_agent"),
+    ):
+        spec = cat.row(identity, app)
+        assert spec is not None
+        assert spec.title == "Return to Agent"
+        assert spec.where == "AI, Return to Agent"
+        assert spec.risk is Risk.NEVER
+        assert not spec.offered and not spec.agent_ok
+        assert identity not in cat.agent_ok_ids(app)
+
+
 def test_words_are_lower_case_title_aliases_and_examples() -> None:
     spec = CommandSpec("x.y", "Title", aliases=("One",), examples=("Two Three",))
     assert spec.words() == ("title", "one", "two three")

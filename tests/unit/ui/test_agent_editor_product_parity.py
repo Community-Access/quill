@@ -38,6 +38,8 @@ def test_both_editor_guides_describe_the_same_agent_workflow():
         "Agent voice controls...",
         "Practice an Agent Look",
         "Alt+F2",
+        "selected session's current status",
+        "Enter opens a separate formatted read-only review",
         "not an automatic permission",
     ):
         assert label in sections[0]
@@ -45,6 +47,7 @@ def test_both_editor_guides_describe_the_same_agent_workflow():
 
 def test_actual_editor_classes_share_agent_commands():
     from quill.apps.lite_window import DocumentFrame
+    from quill.ui.agent_origin_navigation import AgentOriginNavigationMixin
     from quill.ui.hosted_ai_answers import AiAnswersMixin
     from quill.ui.hosted_ai_commands import HostedAiMixin
     from quill.ui.hosted_ai_conversation_tools import AiConversationToolsMixin
@@ -53,6 +56,7 @@ def test_actual_editor_classes_share_agent_commands():
     from quill.ui.project_task_commands import ProjectTaskMixin
 
     for cls in (MainFrame, DocumentFrame):
+        assert cls.cmd_ai_return_to_agent is AgentOriginNavigationMixin.cmd_ai_return_to_agent
         assert cls.cmd_ai_task is ProjectTaskMixin.cmd_ai_task
         assert cls._open_document_task is AgentTaskMixin._open_document_task
         assert cls._ai_task_runner is AgentTaskMixin._ai_task_runner
@@ -92,7 +96,23 @@ def test_editor_command_opens_real_agent_window_on_its_native_parent(
         editor = object.__new__(MainFrame)
         editor.frame = outer
         editor.settings = Settings(agent_first_run_seen=True)
-        editor.editor = wx.TextCtrl(outer, value="Original document")
+        editor.notebook = wx.Notebook(outer)
+        editor._document_tabs = []
+        for title in ("Original document", "Other document"):
+            tab_panel = wx.Panel(editor.notebook)
+            control = wx.TextCtrl(tab_panel, value=title)
+            tab_sizer = wx.BoxSizer(wx.VERTICAL)
+            tab_sizer.Add(control, 1, wx.EXPAND)
+            tab_panel.SetSizer(tab_sizer)
+            editor.notebook.AddPage(tab_panel, title)
+            editor._document_tabs.append(SimpleNamespace(editor=control, document=object()))
+
+        def activate(index):
+            tab = editor._document_tabs[index]
+            editor.editor, editor.document = tab.editor, tab.document
+
+        editor._activate_tab = activate
+        editor._select_tab(0)
         editor._announce_service = lambda: AnnouncementService([])
     else:
         app = SimpleNamespace(
@@ -116,6 +136,8 @@ def test_editor_command_opens_real_agent_window_on_its_native_parent(
             style=wx.DEFAULT_FRAME_STYLE & ~wx.SYSTEM_MENU,
         )
         editor.control = wx.TextCtrl(editor, value="Original document")
+        editor.path = None
+        editor._loading = False
         editor.app = app
         app.frames.append(editor)
         app.active_frame = editor
@@ -139,6 +161,10 @@ def test_editor_command_opens_real_agent_window_on_its_native_parent(
         assert task.GetParent() is parent
         assert task._runtime_owner is parent._quill_agent_runtime_owner
         assert task._runtime_key
+        assert task._hooks.editor_origin is not None
+        assert task._hooks.editor_origin.valid()
+        assert task._hooks.editor_origin.current()
+        assert task._hooks.editor_origin.control() is editor._ai_control()
         assert task._hooks.voice is not None
         assert task._hooks.voice.settings is editor._ai_host().settings
         assert task._hooks.voice.app == product

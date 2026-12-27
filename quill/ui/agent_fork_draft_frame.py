@@ -1,0 +1,114 @@
+"""Actual existing native text conversation with no inherited task authority."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+import wx
+
+from quill.core.ai.fork_comparison import ForkLineage
+from quill.core.ai.fork_text_draft import ForkConnection, ForkTextService, new_fork_conversation
+from quill.ui.hosted_ai_chat import AiChatFrame
+from quill.ui.live_fork_comparison import LiveForkSource, review_related_fork
+
+
+class ForkDraftFrame(AiChatFrame):
+    """Nothing is sent by constructing this new unsaved editable conversation."""
+
+    def __init__(
+        self,
+        parent: wx.Window,
+        service: Any,
+        choice: ForkConnection,
+        draft: str,
+        *,
+        consent: Callable[[], bool],
+        announce: Callable[[str], None],
+        source: LiveForkSource | None = None,
+    ) -> None:
+        conversation = new_fork_conversation(choice)
+        self._fork_source = source
+        self._relay_route = service
+        self._relay_choice = choice
+        self._relay_consent = consent
+        self._comparison_model = conversation.model
+        self._lineage = (
+            ForkLineage.bind_fresh(source.reviewed, conversation.model) if source else None
+        )
+        self._compare_button: wx.Button | None = None
+        self._fork_service = ForkTextService(service, choice, consent)
+        super().__init__(
+            parent,
+            self._fork_service,
+            announce=announce,
+            conversation=conversation,
+            # Deliberately no context, old history, tools, store, voice or first_message.
+        )
+        self.SetTitle("Forked AI Conversation")
+        self.message_box.ChangeValue(draft)
+        self.message_box.SetInsertionPointEnd()
+
+    def _more_buttons(self, panel: wx.Window) -> list[wx.Button]:
+        # No links, aside, second opinion, document tools or old saved sessions.
+        if self._lineage is None:
+            return []
+        button = self._compare_button = wx.Button(panel, label="Compare Source and Fork...")
+        button.SetHelpText(
+            "Read the redacted original selected answer and first actual fork reply "
+            "if the exact reviewed context and owner are still current. This is not "
+            "a same-task benchmark. Nothing is sent or applied."
+        )
+        button.Bind(wx.EVT_BUTTON, lambda _event: self._compare_related())
+        relay = wx.Button(panel, label="Send Last Answer to Another Agent...")
+        relay.SetHelpText(
+            "Opens a separate reviewed text relay with at most two more AI requests. "
+            "Each must be reviewed and explicitly sent. Nothing is sent by opening."
+        )
+        relay.Bind(wx.EVT_BUTTON, lambda _event: self._open_relay())
+        return [button, relay]
+
+    def _open_relay(self) -> None:
+        from quill.ui.agent_text_relay_dialog import open_text_relay
+
+        open_text_relay(
+            self, self._relay_route, self._relay_choice, self._relay_consent, self._announce
+        )
+
+    def _compare_related(self) -> None:
+        from quill.core.ai.chat_navigation import ChatMessage
+        from quill.ui.ai_conversation_tools import read_message_as_text
+        from quill.ui.external_change_timer import modal_window_open
+
+        if modal_window_open(self):
+            self._announce("Dismiss the active dialog before comparing the fork.")
+            return
+
+        review_related_fork(
+            self,
+            self._fork_source,
+            self._lineage,
+            self._comparison_model,
+            announce=self._announce,
+            show=lambda text: read_message_as_text(
+                self, ChatMessage(1, 1, "Related source and fork answers", text)
+            ),
+        )
+
+    def _send(self, *, local_commands: bool = True, continuous: bool = False) -> None:
+        # The existing text-only route bypasses local setup and slash commands.
+        # This frame has no dictation/continuous host: only the ordinary Send invokes it.
+        super()._send(local_commands=False, continuous=True)
+
+    def _on_closing(self, event: Any) -> None:
+        self._fork_service.cancel_pending()
+        super()._on_closing(event)
+
+    def _start_over(self) -> None:
+        self._fork_service.cancel_pending()
+        super()._start_over()
+        self._lineage = None
+        self._fork_source = None
+        self._comparison_model = self._conversation.model
+        if self._compare_button is not None:
+            self._compare_button.Disable()

@@ -4,8 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quill Radio - the next generation of the ACB Radio Tuner</title>
-  <meta name="description" content="Quill Radio 3.0.4 is a free internet radio app for Windows, made for people who use a screen reader. ACB Media plays the moment you install it, and more than 62,000 stations, podcasts and audiobooks are a few keys away.">
+  <meta name="description" content="Quill Radio is a free internet radio app for Windows, made for people who use a screen reader. ACB Media plays the moment you install it, and more than 62,000 stations, podcasts and audiobooks are a few keys away.">
   <link rel="stylesheet" href="/assets/style.css">
+  <style>
+    /* The release switch, as on the QUILL Player page. Until Quill Radio 4.0
+       is published, #get-released carries the hidden attribute: everything
+       marked until-release (the 3.0.4 downloads) shows, and everything marked
+       after-release (the 4.0 downloads) does not. Removing hidden from
+       #get-released swaps them all at once. A browser without :has() shows
+       both sets; every current browser has it. */
+    body:has(#get-released:not([hidden])) .until-release { display: none; }
+    body:not(:has(#get-released:not([hidden]))) .after-release { display: none; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -21,9 +31,12 @@
             <details class="nav-dropdown">
               <summary>Download Quill Radio</summary>
               <ul>
-                <li><a href="https://github.com/Community-Access/quill/releases/download/quill-radio-v3.0.4/Quill-Radio-Setup-Shared-3.0.4.exe">Quill Radio 3.0.4 installer for Windows</a></li>
-                <li><a href="https://github.com/Community-Access/quill/releases/download/quill-radio-v3.0.4/Quill-Radio-Portable-3.0.4.zip">Quill Radio 3.0.4 portable ZIP for Windows</a></li>
-                <li><a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4">Quill Radio 3.0.4 release page on GitHub</a></li>
+                <li class="until-release"><a href="https://github.com/Community-Access/quill/releases/download/quill-radio-v3.0.4/Quill-Radio-Setup-Shared-3.0.4.exe">Quill Radio 3.0.4 installer for Windows</a></li>
+                <li class="until-release"><a href="https://github.com/Community-Access/quill/releases/download/quill-radio-v3.0.4/Quill-Radio-Portable-3.0.4.zip">Quill Radio 3.0.4 portable ZIP for Windows</a></li>
+                <li class="until-release"><a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4">Quill Radio 3.0.4 release page on GitHub</a></li>
+                <li class="after-release"><a href="https://github.com/Community-Access/quill/releases/download/quill-radio-v4.0.0-build.2/Quill-Radio-Setup-Shared-4.0.0.exe">Quill Radio 4.0 installer for Windows</a></li>
+                <li class="after-release"><a href="https://github.com/Community-Access/quill/releases/download/quill-radio-v4.0.0-build.2/Quill-Radio-Portable-4.0.0.zip">Quill Radio 4.0 portable ZIP for Windows</a></li>
+                <li class="after-release"><a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v4.0.0-build.2">Quill Radio 4.0 release page on GitHub</a></li>
               </ul>
             </details>
           </li>
@@ -31,9 +44,9 @@
             <details class="nav-dropdown">
               <summary>Download QUILL Scan</summary>
               <ul>
-                <li><a href="https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.2.0-build.1/QuillScan-Setup-1.2.0-x64os.exe">QUILL Scan 1.2 installer for Windows</a></li>
-                <li><a href="https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.2.0-build.1/QuillScan-Portable-1.2.0-amd64.zip">QUILL Scan 1.2 portable ZIP for Windows</a></li>
-                <li><a href="/scan/">About QUILL Scan 1.2</a></li>
+                <li><a href="https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.3.0-build.1/QuillScan-Setup-1.3.0-x64os.exe">QUILL Scan 1.3 installer for Windows</a></li>
+                <li><a href="https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.3.0-build.1/QuillScan-Portable-1.3.0-amd64.zip">QUILL Scan 1.3 portable ZIP for Windows</a></li>
+                <li><a href="/scan/">About QUILL Scan 1.3</a></li>
               </ul>
             </details>
           </li>
@@ -41,7 +54,8 @@
           <li><a href="/docs/radio-userguide.html">User guide</a></li>
           <li><a href="/docs/radio-release-notes.html">Release notes</a></li>
           <li><a href="/docs/radio-tutorials.html">Tutorials</a></li>
-          <li><a href="/docs/radio-announcement-4.0.html">4.0 announcement</a></li>
+          <li><a href="/docs/whats-new-radio-4.0.0.html">What's new in 4.0</a></li>
+          <li class="after-release"><a href="/docs/radio-announcement-4.0.html">4.0 announcement</a></li>
           <li><a href="/docs/radio-announcement.html">3.0 announcement</a></li>
           <li><a href="/docs/radio-pr.html">Press release</a></li>
           <li><a href="/picks/suggest/">Suggest a station</a></li>
@@ -62,14 +76,22 @@
           and record a show. You do it all with the keyboard, and Quill Radio tells you
           what is happening as it happens.
         </p>
-        <div class="cta">
+        <div class="cta until-release">
           <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-radio-v3.0.4/Quill-Radio-Setup-Shared-3.0.4.exe">Download the Quill Radio 3.0.4 installer (recommended)</a>
           <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-radio-v3.0.4/Quill-Radio-Portable-3.0.4.zip">Download the Quill Radio 3.0.4 portable ZIP</a>
-          <a class="btn secondary" href="/docs/radio-userguide.html">Read the user guide (includes a 4.0 preview)</a>
+        </div>
+        <div class="cta after-release" id="get-released" hidden>
+          <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-radio-v4.0.0-build.2/Quill-Radio-Setup-Shared-4.0.0.exe">Download the Quill Radio 4.0 installer (recommended)</a>
+          <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-radio-v4.0.0-build.2/Quill-Radio-Portable-4.0.0.zip">Download the Quill Radio 4.0 portable ZIP</a>
+        </div>
+        <div class="cta">
+          <a class="btn secondary" href="/docs/radio-userguide.html">Read the user guide</a>
           <a class="btn secondary" href="/docs/radio-tutorials.html">Browse the tutorials</a>
           <a class="btn secondary" href="/docs/radio-pr.html">Read the press release</a>
         </div>
-        <p class="req-note">Version 3.0.4, released 2026-09-28. You need Windows 10 or later, 64-bit. If you are not sure which download to pick, choose the installer. It adds Quill Radio to your Start Menu and gives you an uninstaller. The portable ZIP is for carrying the radio on a USB stick, or for a computer where you cannot install things. It keeps everything in its own folder. Both downloads include everything the app needs, so nothing else downloads later. Both files are digitally signed, and you can check them against the SHA-256 checksums on the <a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4">Quill Radio 3.0.4 release page</a>.</p>
+        <p class="req-note until-release">Version 3.0.4, released 2026-09-28. You need Windows 10 or later, 64-bit. If you are not sure which download to pick, choose the installer. It adds Quill Radio to your Start Menu and gives you an uninstaller. The portable ZIP is for carrying the radio on a USB stick, or for a computer where you cannot install things. It keeps everything in its own folder. Both downloads include everything the app needs, so nothing else downloads later. Both files are digitally signed, and you can check them against the SHA-256 checksums on the <a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4">Quill Radio 3.0.4 release page</a>.</p>
+        <p class="req-note until-release">Quill Radio 4.0 is the next version. The user guide, the release notes and the tutorials on this site already describe it, so if Help &gt; About says 3.0.4, some of what they describe is not in your copy yet.</p>
+        <p class="req-note after-release">Version 4.0. You need Windows 10 or later, 64-bit. If you are not sure which download to pick, choose the installer. It adds Quill Radio to your Start Menu and gives you an uninstaller. The portable ZIP is for carrying the radio on a USB stick, or for a computer where you cannot install things. It keeps everything in its own folder. Updating from 3.0.4? Run the 4.0 installer yourself this one time; every update after it installs itself. The <a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v4.0.0-build.2">Quill Radio 4.0 release page</a> has both files and their SHA-256 checksums.</p>
       </div>
     </div>
 
@@ -81,30 +103,34 @@
           <li>Download the installer and open it from your Downloads folder. Press Enter on each page to accept the choices it offers, then choose Install.</li>
           <li>On the last page, press Space on the Launch Quill Radio checkbox, then choose Finish. Next time, press the Windows key, type Quill Radio, and press Enter.</li>
           <li>The first time, a short welcome of three screens opens. Press Alt+N to move through it, or Escape to skip it. It will not come back.</li>
+          <li class="after-release">Quill Radio then asks once whether to download the list of Project Gutenberg audiobooks. Choose Download to browse them, or Not now. Station &gt; Refresh Audiobook List (Ctrl+Alt+F11) gets it whenever you like.</li>
           <li>Press Ctrl+B to open Browse Stations. Arrow down to a branch, such as ACB Media or Popular Stations, and press Right Arrow to open it.</li>
           <li>Arrow to a station and press Enter. You will hear "Playing" and then the station. Press Enter again to stop it.</li>
           <li>Like what you hear? Press Ctrl+Shift+F to save it to your favorites. Next time, it is waiting in the list when the app opens. Just arrow to it and press Enter.</li>
         </ol>
         <p>A few keys that help right away: Ctrl+Up and Ctrl+Down change the volume. Ctrl+T tells you what is playing. Escape closes the window you are in. If you forget a key, press Ctrl+Shift+P and type what you want, such as "record". F1 explains whatever window you are in.</p>
-        <p>Want more help? Help &gt; Tutorials (Ctrl+Alt+F1) has 41 short lessons that walk you through the app one step at a time. The <a href="/docs/radio-userguide.html">user guide</a> has a "Your first half hour" chapter too.</p>
+        <p>Want more help? Help &gt; Tutorials (Ctrl+Alt+F1) has 50 short lessons that walk you through the app one step at a time. The <a href="/docs/radio-userguide.html">user guide</a> has a "Your first half hour" chapter too.</p>
       </div>
     </section>
 
     <section class="band">
       <div class="wrap">
-        <h2 id="whats-new-h">What's new in 3.0</h2>
+        <h2 id="whats-new-h">What's new in Quill Radio 4.0</h2>
+        <p class="intro until-release">Quill Radio 4.0 follows 3.0.4, which is the version you can download today. Here is what 4.0 adds.</p>
+        <p class="intro after-release">Quill Radio 4.0 follows 3.0.4, and your favorites, settings and recordings come with you. Here is what it adds.</p>
         <ul class="intro">
-          <li><strong>Two downloads.</strong> An installer, and a portable ZIP that leaves nothing behind on the computer. Help &gt; Check for Updates (Ctrl+Alt+U) offers you the kind you already have, and lets you read what changed first.</li>
-          <li><strong>One place to browse.</strong> Browse Stations (Ctrl+B) puts everything in one tree. You can look by country, language or genre, or try the reading services, podcasts, audiobook libraries, and even TV. If there is a branch you never use, Station &gt; Choose Browse Sources hides it.</li>
-          <li><strong>Works without the internet, for finding things.</strong> More than 62,000 stations come with the app. Browsing and searching answer right away, even when you are offline.</li>
-          <li><strong>Search the way you talk.</strong> Search Stations (Ctrl+F) understands names, frequencies, call signs and places. Typing "Sunny 105.7 Gulf Shores Alabama" finds that station.</li>
-          <li><strong>Missed something? Rewind live radio.</strong> Ctrl+Shift+Left goes back 30 seconds. Ctrl+Shift+L takes you back to live. For podcasts, recordings and files, Ctrl+Space pauses.</li>
-          <li><strong>Find your place in long listening.</strong> Podcasts and audiobooks have chapters. Go to Position (Ctrl+Alt+J) jumps to a time, and Where Am I (Ctrl+Shift+W) tells you where you are. You can also speed up, slow down, and skip silence.</li>
-          <li><strong>Described audio.</strong> When a video has a described audio track, Play Described Audio (Ctrl+Alt+D) switches to it.</li>
-          <li><strong>Easy to get around.</strong> Ctrl+Tab moves between Quill Radio's windows. Go To (Ctrl+G) lists every place in the app. If you delete something by mistake, Ctrl+Z brings it back.</li>
-          <li><strong>Your top ten favorites on one key.</strong> Alt+1 through Alt+0 play your first ten favorites without opening anything.</li>
+          <li><strong>Ask who is singing.</strong> Press Ctrl+Shift+8 and ask about the station or the song, on the AI you choose in Choose Your AI (Ctrl+Shift+F8). Ask sees only the text the station sends. Ask never listens and never records.</li>
+          <li><strong>Catch the song you missed.</strong> Live radio rewinds up to five hours. Previous Song (Alt+Shift+Left) steps back a song at a time, and Ctrl+Alt+F5 to Ctrl+Alt+F8 save songs to their own files. Identify This Song (Ctrl+K) names a song the station does not.</li>
+          <li><strong>Your own music, beside your stations.</strong> Local Media (Ctrl+O) plays the music and audiobooks on your computer without copying or moving a file. Lineups (Ctrl+U) mix stations, episodes, videos and files in one list.</li>
+          <li><strong>More of the world to hear.</strong> By Place in Browse Stations works like a map: a country, then a city, then its stations. You choose the city, so Quill Radio never looks up where you are. Twenty broadcasters' networks play straight from the source, and Radio Receivers (Ctrl+Alt+Shift+F7) tunes public online receivers around the world.</li>
+          <li><strong>Free audiobooks, always current.</strong> Quill Radio asks once, the first time it opens, whether to download the Project Gutenberg list. Station &gt; Refresh Audiobook List (Ctrl+Alt+F11) gets the newest one at any time, and Community &gt; Add an Audiobook Collection (Ctrl+Alt+F9) adds a whole shelf of LibriVox books, such as Children's Classics, in one step.</li>
+          <li><strong>Your own audiobook server.</strong> If you run Audiobookshelf, Station &gt; Audiobookshelf Servers (Alt+Shift+K) connects it, and its books play from Browse Stations. Stop a book on your phone, and Quill Radio starts it where you stopped.</li>
+          <li><strong>YouTube, done properly.</strong> Search YouTube (Ctrl+Shift+6) finds videos, playlists and channels. Read the comments, follow a channel, or join a live chat at your own pace.</li>
+          <li><strong>Nothing slips past.</strong> Quill Radio can check your podcasts for new episodes by itself, as often as you choose. Notifications (Ctrl+Alt+Shift+F3) keeps everything Quill Radio has told you, and F9 says the last result again.</li>
+          <li><strong>Just say what you want.</strong> Press Alt+F11 and type it in your own words, such as "a lot louder".</li>
         </ul>
-        <p><a href="/docs/radio-release-notes.html">Read the full 3.0 release notes</a>.</p>
+        <p>Two things are gone in 4.0. Open the other apps from the Start menu, because the QuillVille menu has left. SomaFM is no longer built in, because its terms no longer allow new apps; a SomaFM favorite stays in your list but will not play.</p>
+        <p><a href="/docs/whats-new-radio-4.0.0.html">Read what's new in Quill Radio 4.0</a>, or <a href="/docs/radio-release-notes.html">read the full Quill Radio 4.0 release notes</a>.</p>
       </div>
     </section>
 
@@ -157,7 +183,7 @@
         </details>
 
         <details class="deep">
-          <summary><h3>It talks to you</h3></summary>
+          <summary><h3>Quill Radio talks to you</h3></summary>
           <div>
             <p>Quill Radio speaks through JAWS, NVDA or Narrator, and shows the same
             messages on a braille display. It does this without moving your focus.
@@ -224,11 +250,11 @@
           </div>
           <div class="card">
             <h3><a href="/docs/radio-tutorials.html">Tutorials</a></h3>
-            <p>The 41 lessons from Help &gt; Tutorials, step by step, with the key for each step and what you should hear.</p>
+            <p>The 50 lessons from Help &gt; Tutorials, step by step, with the key for each step and what you should hear.</p>
           </div>
           <div class="card">
             <h3><a href="/docs/radio-release-notes.html">Release notes</a></h3>
-            <p>What is new in 3.0, starting with your first hour.</p>
+            <p>The whole story of Quill Radio 4.0, one task at a time.</p>
           </div>
           <div class="card">
             <h3><a href="/docs/radio-changelog.html">Changelog</a></h3>
@@ -236,7 +262,7 @@
           </div>
           <div class="card">
             <h3><a href="/docs/radio-pr.html">Press release</a></h3>
-            <p>The 3.0 announcement, and where Quill Radio came from.</p>
+            <p>The 1.0 press release, and where Quill Radio came from.</p>
           </div>
           <div class="card">
             <h3><a href="/docs/radio-prd.html">Product requirements</a></h3>
@@ -253,8 +279,8 @@
         <strong class="quill" style="color:var(--accent)">Quill Radio</strong> -
         free internet radio for Windows, made for screen reader users. Part of the QUILL family.
       </p>
-      <nav aria-label="Documentation">
-        <h2>Documentation</h2>
+      <nav aria-labelledby="footer-docs-h">
+        <h2 id="footer-docs-h">More Quill Radio documents</h2>
         <ul>
           <li><a href="/docs/radio-userguide.html">User guide</a></li>
           <li><a href="/docs/radio-release-notes.html">Release notes</a></li>
@@ -264,7 +290,8 @@
       <nav aria-label="Project">
         <h2>Project</h2>
         <ul>
-          <li><a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4">Quill Radio 3.0.4 release</a></li>
+          <li class="until-release"><a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4">Quill Radio 3.0.4 release</a></li>
+          <li class="after-release"><a href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v4.0.0-build.2">Quill Radio 4.0 release</a></li>
           <li><a href="mailto:support@community-access.org">Email QUILL support</a></li>
         </ul>
       </nav>
@@ -272,7 +299,7 @@
         <h2>The QUILL family</h2>
         <ul>
           <li><a href="/index.html">QUILL writing environment</a></li>
-          <li><a href="/podcast/index.html">The QUILL Cast (learn QUILL by ear)</a></li>
+          <li><a href="/podcast/index.html">The QUILL Cast podcast: learn QUILL by ear</a></li>
         </ul>
       </nav>
     </div>

@@ -224,6 +224,11 @@ class VisualSink(BaseSink):
         self._shown_at = self._clock()
         self._show(announcement.text)
 
+    def forget_cached_message(self) -> None:
+        """Invalidate the transient visual slot, not a hardware or native cache purge."""
+        self._message = ""
+        self._shown_at = 0.0
+
     def last_message(self) -> str:
         """The announcement still inside its persistence window, else ""."""
         if not self._message:

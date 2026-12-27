@@ -20,6 +20,8 @@ import wx
 from quill.core.lite.textfile import ENCODING_CHOICES, NEWLINE_CHOICES
 from quill.core.status_cell_width import ratchet_width
 from quill.core.status_message import IDLE_MESSAGE, StatusMessage, current_message
+from quill.ui.agent_presenting_output import presenting
+from quill.ui.presentation_status import owner_status_text
 
 __all__ = [
     "CELLS",
@@ -94,6 +96,11 @@ def _widen_to_label(button: wx.Button) -> bool:
     return True
 
 
+def cache_status_message(window: Any, message: str) -> str:
+    window._status_message_protected = presenting(window)
+    return owner_status_text(window, message)
+
+
 def live_status_message(window: Any) -> str:
     """Render an outstanding settings failure or the unexpired action message.
 
@@ -105,11 +112,12 @@ def live_status_message(window: Any) -> str:
         from quill.apps.lite_settings_persistence import SETTINGS_NOT_SAVED
 
         return SETTINGS_NOT_SAVED
+    message = window._status_message
+    if message and presenting(window) and not getattr(window, "_status_message_protected", False):
+        message = "Earlier status hidden while presenting"
     if window._status_message_at is None:
-        return str(window._status_message or IDLE_MESSAGE)
-    stamped = StatusMessage(
-        window._status_message, window._status_message_at, window._status_message_revision
-    )
+        return str(message or IDLE_MESSAGE)
+    stamped = StatusMessage(message, window._status_message_at, window._status_message_revision)
     return current_message(stamped, now=time.monotonic(), revision=window._document_revision())
 
 

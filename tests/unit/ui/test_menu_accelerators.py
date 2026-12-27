@@ -86,14 +86,27 @@ def radio_menu_bar(_isolated_profile):
         )
         favorites.add(station, folder="Morning" if index == 12 else "")
     frame._build_menu_bar()
-    yield frame.frame.GetMenuBar()
-    # Close the way the app closes: only its shutdown stops its timers, and a
-    # timer whose owner window is deleted fires into freed memory later.
-    frame._radio_shutdown()
-    # Building the app installs a process-global dialog-transition policy;
-    # leaving it set leaks this app's preference into every later test.
-    set_transition_announcement_policy(None)
-    del app
+    try:
+        yield frame.frame.GetMenuBar()
+    finally:
+        # Close the way the app closes. Capture the real wake watcher first:
+        # shutdown signals it, but the test must also join any in-flight check
+        # before another test installs its own profile or read probes.
+        watcher = frame._radio_wake_watcher
+        try:
+            frame._radio_shutdown()
+            if watcher is not None:
+                assert watcher._stop.is_set()
+                watcher._thread.join(2)
+                assert not watcher._thread.is_alive()
+        finally:
+            # Even a failed teardown assertion must not leave another worker.
+            if watcher is not None and watcher._thread.is_alive():
+                watcher.shutdown()
+                watcher._thread.join(2)
+            # Building the app installs a process-global dialog policy.
+            set_transition_announcement_policy(None)
+            del app
 
 
 @pytest.fixture

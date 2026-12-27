@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 571.
+Editor commands with default bindings: 574.
 
 ## The QUILL editor
 
@@ -306,7 +306,10 @@ Editor commands with default bindings: 571.
 
 | Key | Command | Command id |
 | --- | --- | --- |
+| (unbound by default) | Find Messages in Open Agent Tasks... | `tools.ai_find_open_tasks` |
 | (unbound by default) | Grammar and Style Check... | `tools.ai_grammar_style` |
+| (unbound by default) | Originating Agent Status | `tools.ai_originating_agent_status` |
+| (unbound by default) | Return to Agent | `tools.ai_return_to_agent` |
 | (unbound by default) | Spell Check... | `tools.ai_spell_check` |
 | (unbound by default) | Spell Check Interactive... | `tools.ai_spell_check_interactive` |
 | (unbound by default) | Switch AI Engine | `tools.ai_switch_engine` |
@@ -715,6 +718,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+I | About QuillVille | `quillville.about` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+U | Check for Updates... | `quillville.check_updates` |
+| Ctrl+D | Clear This Notification | `quillville.news_clear` |
 | Ctrl+F | Find the Right App | `quillville.find_app` |
 | Ctrl+F1 | QuillVille User Guide | `quillville.user_guide` |
 | Ctrl+I | Install | `quillville.app_install` |
@@ -728,6 +732,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+A | Check for Updates Automatically | `quillville.check_automatically` |
 | Ctrl+Shift+B | Back Up Family Settings... | `quillville.backup` |
 | Ctrl+Shift+C | Release Channel for This App... | `quillville.app_channel` |
+| Ctrl+Shift+D | Clear All Read Notifications | `quillville.news_clear_read` |
 | Ctrl+Shift+Delete | Uninstall... | `quillville.app_uninstall` |
 | Ctrl+Shift+E | Install with Installer | `quillville.app_install_installed` |
 | Ctrl+Shift+F | Open Its Folder | `quillville.app_folder` |
@@ -743,9 +748,11 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+R | Restore Family Settings... | `quillville.restore` |
 | Ctrl+Shift+T | Install as Portable | `quillville.app_install_portable` |
 | Ctrl+Shift+U | Update All | `quillville.update_all` |
+| Ctrl+Shift+V | Show Cleared Notifications | `quillville.news_show_cleared` |
 | Ctrl+Shift+W | Start QuillVille with Windows | `quillville.start_with_windows` |
 | Ctrl+Shift+X | Emergency Removal... | `quillville.emergency_removal` |
 | Ctrl+Shift+Y | Put New Apps on Beta | `quillville.default_beta` |
+| Ctrl+Shift+Z | Restore This Notification | `quillville.news_restore` |
 | Ctrl+U | Update | `quillville.app_update` |
 | Ctrl+W | Minimize to Tray | `quillville.to_tray` |
 | F5 | Refresh | `quillville.refresh` |
@@ -781,6 +788,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Alt+Shift+H | Internet Radio: What the Station Played... | `radio.station_playlist` |
 | Alt+Shift+I | Station details | `radio.station_details` |
+| Alt+Shift+K | Audiobookshelf servers | `radio.audiobookshelf_servers` |
 | Alt+Shift+L | Favorites display name | `radio.favorites_display_name` |
 | Alt+Shift+Left | Previous song | `radio.previous_song` |
 | Alt+Shift+N | Whats new | `radio.whats_new` |
@@ -805,10 +813,12 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+B | Internet Radio: Lyrics... | `radio.lyrics` |
 | Ctrl+Alt+F1 | Internet Radio: Tutorials... | `radio.tutorials` |
+| Ctrl+Alt+F11 | Refresh audiobooks | `radio.refresh_audiobooks` |
 | Ctrl+Alt+F5 | Save all songs | `radio.save_all_songs` |
 | Ctrl+Alt+F6 | Save previous song | `radio.save_previous_song` |
 | Ctrl+Alt+F7 | Save next song | `radio.save_next_song` |
 | Ctrl+Alt+F8 | Save current song | `radio.save_current_song` |
+| Ctrl+Alt+F9 | Add audiobook collection | `podcasts.add_audiobook_collection` |
 | Ctrl+Alt+H | What Is On Now | `radio.on_now` |
 | Ctrl+Alt+I | ACB Media Podcasts... | `radio.acb_podcasts` |
 | Ctrl+Alt+N | Internet Radio: Add YouTube Link... | `radio.add_youtube_link` |
@@ -886,6 +896,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+C | Transport.chapter list | `radio.transport.chapter_list` |
 | Ctrl+Shift+Down | Transport.speed down | `radio.transport.speed_down` |
 | Ctrl+Shift+F | Add Playing Station to Favorites | `radio.toggle_playing_favorite` |
+| Ctrl+Shift+F12 | Arrange Stations... | `radio.arrange_stations` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+F9 | Stop Watching for Changes | `radio.ai_watch_stop` |
 | Ctrl+Shift+G | Transport.go to player | `radio.transport.go_to_player` |
@@ -942,6 +953,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+F10 | Carry My Place Between Machines... | `media.sync_places` |
 | Ctrl+Alt+F12 | Restore | `app.restore` |
 | Ctrl+Alt+F5 | Ask About an Image... | `tools.hosted_ai_image` |
+| Ctrl+Alt+F9 | Add audiobook collection | `podcasts.add_audiobook_collection` |
 | Ctrl+Alt+G | Free AI Assistant | `tools.hosted_ai_assistant` |
 | Ctrl+Alt+J | Podcasts: Go to Position... | `podcasts.go_to_position` |
 | Ctrl+Alt+Shift+B | Backup | `app.backup` |
@@ -950,7 +962,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+Shift+F4 | Connect or Sign Out... | `tools.hosted_ai_sign_in` |
-| Ctrl+Alt+Shift+F8 | Open Episode Link... (J) | `podcasts.open_episode_link` |
+| Ctrl+Alt+Shift+F8 | Open Episode Link... | `podcasts.open_episode_link` |
 | Ctrl+Alt+Shift+F9 | Browse | `podcasts.browse` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
 | Ctrl+Alt+Shift+K | Shortcut sheet | `app.shortcut_sheet` |

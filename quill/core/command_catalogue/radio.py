@@ -508,6 +508,14 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         apps=_R,
     ),
     CommandSpec(
+        "radio.refresh_audiobooks",
+        "Refresh the Audiobook List",
+        risk=_N,
+        group="Stations",
+        where="the Stations menu",
+        apps=_R,
+    ),
+    CommandSpec(
         "radio.download_preferences",
         "Download Preferences",
         risk=_N,
@@ -545,6 +553,36 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         risk=_N,
         group="AI",
         where="the AI menu",
+        apps=_R,
+    ),
+    CommandSpec(
+        # Adds dozens of subscriptions after a question only a person answers,
+        # so it is named and pointed to, never run for somebody.
+        "podcasts.add_audiobook_collection",
+        "Add an Audiobook Collection",
+        risk=_N,
+        group="Stations",
+        where="the Community menu",
+        apps=_R,
+    ),
+    # Sign-ins and server credentials stay a deliberate menu choice (NEVER), as
+    # ChatGPT Account is: Say or Type a Command does not open them.
+    CommandSpec(
+        "radio.audiobookshelf_servers",
+        "Audiobookshelf Servers",
+        risk=_N,
+        group="Stations",
+        where="the Station menu",
+        apps=_R,
+    ),
+    # Arranges the folder focused in Browse Stations, so it means nothing
+    # outside that window: named and pointed to, never run for somebody.
+    CommandSpec(
+        "radio.arrange_stations",
+        "Arrange Stations",
+        risk=_N,
+        group="Stations",
+        where="the Browse menu in Browse Stations",
         apps=_R,
     ),
     *RECEIVER_ROWS,

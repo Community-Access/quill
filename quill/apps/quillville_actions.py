@@ -7,7 +7,9 @@ half:
 * **On the task manager.** A download and an installer can take minutes, so
   each runs on a worker; its progress goes to the status bar and the row says
   *Working* until it ends, through ``wx.CallAfter``. One action at a time per
-  app.
+  app. Install, Update and Repair also open the download window
+  (:mod:`quill.apps.quillville_progress`, QuillVille 1.1.0), which says in
+  words what the download is doing and whose Cancel stops it.
 * **One sentence at the end**, spoken through the announcement service (so it
   is brailled too, GATE-BRAILLE) -- the result the reader cannot know.
 * **Asked first.** Uninstall names the app, and a portable copy's folder is
@@ -20,12 +22,14 @@ half:
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import wx
 
 from quill.apps.quillville_model import AppRow
+from quill.apps.quillville_progress import cancelled_sentence, no_phase
 from quill.core.quillville.actions import ActionResult, UpdateAllResult, UpdateItem
 
 __all__ = ["QuillVilleActionsMixin"]
@@ -74,38 +78,19 @@ class QuillVilleActionsMixin:
         )
         return bool(answer == wx.YES)
 
-    def _progress(self, row: AppRow, verb: str) -> Callable[[int, int], None]:
-        """A progress callback for a worker: every 5 percent, to the Download cell."""
-        last = {"shown": -1}
-        name = row.app.name
-
-        def report(done: int, total: int) -> None:
-            percent = int(done * 100 / total) if total > 0 else -1
-            step = percent // 5 if percent >= 0 else done // (1024 * 1024)
-            if step == last["shown"]:
-                return
-            last["shown"] = step
-            text = (
-                f"{verb.capitalize()} {name}: {percent}%"
-                if percent >= 0
-                else f"{verb.capitalize()} {name}: {done // (1024 * 1024)} MB"
-            )
-            wx.CallAfter(self._note_progress, row.key, text)  # type: ignore[attr-defined]
-
-        return report
-
     def _run(
         self,
         row: AppRow,
         action: str,
-        work: Callable[[Callable[[int, int], None]], ActionResult],
+        work: Callable[[Callable[[int, int], None], Callable[[str], None]], ActionResult],
         *,
         after: Callable[[ActionResult], bool] | None = None,
+        download: tuple[str, bool] | None = None,
     ) -> bool:
-        """Run *work* on the task manager with *row* Working; say its sentence at the end.
+        """Run *work* (given progress and phase callbacks) on the task manager; say its end.
 
-        *after* may take the result over (an update that must ask first) and
-        return True to say nothing more.
+        *after* may take the result over and return True to say nothing more.
+        *download*, ("QUILL Scan 1.3.0", portable?), opens the download window.
         """
         if row.key in self._working:  # type: ignore[attr-defined]
             self._announce(f"{row.app.name} is already being worked on.")  # type: ignore[attr-defined]
@@ -114,23 +99,33 @@ class QuillVilleActionsMixin:
         self._working[row.key] = gerund  # type: ignore[attr-defined]
         self._rebuild(select_key=row.key)  # type: ignore[attr-defined]
         self._set_status(f"{gerund.capitalize()} {row.app.name}...")  # type: ignore[attr-defined]
-        progress = self._progress(row, gerund)
+        progress = self._progress(row, gerund)  # type: ignore[attr-defined]
+        phase: Callable[[str], None] = no_phase
+        if download is not None:
+            name, portable = download
+            progress, phase = self._download_reporters(  # type: ignore[attr-defined]
+                row.key, name, portable=portable, status_progress=progress
+            )
 
         def job(**_kw: Any) -> ActionResult:
-            return work(progress)
+            return work(progress, phase)
 
         def done(_name: str, result: ActionResult) -> None:
             self._working.pop(row.key, None)  # type: ignore[attr-defined]
+            if result.detail == "cancelled" and download is not None:
+                result = replace(result, message=cancelled_sentence(download[0]))
             if after is not None and after(result):
+                self._download_finished(row.key, result.message, ok=result.ok)  # type: ignore[attr-defined]
                 self._rebuild(select_key=row.key)  # type: ignore[attr-defined]
                 return
+            self._download_finished(row.key, result.message, ok=result.ok)  # type: ignore[attr-defined]
             self._finish(row.key, result.message)
 
         def failed(_name: str, error: BaseException) -> None:
             self._working.pop(row.key, None)  # type: ignore[attr-defined]
-            self._finish(
-                row.key, f"{row.app.name} could not be {_PAST.get(action, action)}: {error}"
-            )
+            sentence = f"{row.app.name} could not be {_PAST.get(action, action)}: {error}"
+            self._download_finished(row.key, sentence, ok=False)  # type: ignore[attr-defined]
+            self._finish(row.key, sentence)
 
         self._task_manager.submit(  # type: ignore[attr-defined]
             f"quillville-{action}-{row.key}", job, on_success=done, on_failure=failed
@@ -248,10 +243,11 @@ class QuillVilleActionsMixin:
         self._run(
             row,
             "install",
-            lambda progress: install_app(
-                row.app, release, local_env=env, env=recording, progress=progress
+            lambda progress, phase: install_app(
+                row.app, release, local_env=env, env=recording, progress=progress, phase=phase
             ),
             after=offer_installer,
+            download=(f"{row.app.name} {release.version}", release.kind == "portable"),
         )
 
     def _after_portable_refused(self, key: str, refusal: str) -> None:
@@ -339,7 +335,7 @@ class QuillVilleActionsMixin:
         self._run(
             row,
             "update",
-            lambda progress: update_app(
+            lambda progress, phase: update_app(
                 row.app,
                 release,
                 row.local,
@@ -347,8 +343,15 @@ class QuillVilleActionsMixin:
                 env=recording,
                 progress=progress,
                 confirmed_close=confirmed_close,
+                phase=phase,
             ),
             after=ask_first,
+            # An open app is asked about before anything downloads: no window yet.
+            download=(
+                (f"{row.app.name} {release.version}", release.kind == "portable")
+                if confirmed_close or row.local.running is not True
+                else None
+            ),
         )
 
     def _confirm_running_update(self, key: str, question: str) -> None:
@@ -389,14 +392,21 @@ class QuillVilleActionsMixin:
         self._run(
             row,
             "repair",
-            lambda progress: repair_app(
+            lambda progress, phase: repair_app(
                 row.app,
                 releases,
                 row.local,
                 local_env=env,
                 env=recording,
                 progress=progress,
+                phase=phase,
             ),
+            download=(
+                f"{row.app.name} {row.local.version}".strip(),
+                row.local.kind == "portable",
+            )
+            if row.local.running is not True
+            else None,
         )
 
     # -- uninstall ---------------------------------------------------------------------- #
@@ -427,7 +437,7 @@ class QuillVilleActionsMixin:
         self._run(
             row,
             "uninstall",
-            lambda _progress: uninstall_app(
+            lambda _progress, _phase: uninstall_app(
                 row.app,
                 row.local,
                 local_env=env,

@@ -200,6 +200,7 @@ def preset_cards(
     local_voice_input: bool = False,
     local_voice_output: bool = False,
     vscode_signals: bool = False,
+    current_signals: bool = False,
 ) -> tuple[PresetAvailability, ...]:
     available = {look.id for look in available_looks(supported)}
     result = []
@@ -213,7 +214,18 @@ def preset_cards(
         elif options.voice_output and not local_voice_output:
             reason = "No installed local voice output is available."
         elif options.signal_pack == "vscode_signals" and not vscode_signals:
-            reason = "The VS Code Signals sound scheme is not available."
+            if current_signals:
+                preset = replace(
+                    preset,
+                    label="VS Code style (current sounds)",
+                    description=preset.description + " The VS Code Signals pack is unavailable. "
+                    "Keep using the installed current scheme; global sound settings do not change.",
+                    settings=replace(options, signal_pack="current"),
+                )
+            else:
+                reason = (
+                    "VS Code Signals and a verified current agent sound scheme are unavailable."
+                )
         result.append(PresetAvailability(preset, not reason, reason))
     return tuple(result)
 
@@ -234,6 +246,7 @@ def preview_preset(
     local_voice_input: bool = False,
     local_voice_output: bool = False,
     vscode_signals: bool = False,
+    current_signals: bool = False,
 ) -> PresetProposal:
     card = next(
         (
@@ -243,6 +256,7 @@ def preview_preset(
                 local_voice_input=local_voice_input,
                 local_voice_output=local_voice_output,
                 vscode_signals=vscode_signals,
+                current_signals=current_signals,
             )
             if row.preset.id == preset_id
         ),
@@ -266,6 +280,7 @@ def apply_preset(
     local_voice_input: bool = False,
     local_voice_output: bool = False,
     vscode_signals: bool = False,
+    current_signals: bool = False,
 ) -> LookSettings:
     if current != proposal.before or not set(selected) <= set(proposal.changed_fields):
         raise ValueError("Settings changed; review the preset again.")
@@ -278,6 +293,7 @@ def apply_preset(
             local_voice_input=local_voice_input,
             local_voice_output=local_voice_output,
             vscode_signals=vscode_signals,
+            current_signals=current_signals,
         )
         != proposal
     ):

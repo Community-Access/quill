@@ -13,6 +13,7 @@ from quill.core.ai.conversation_compact_views import BrailleProjection, braille_
 from quill.core.ai.conversation_model import ConversationModel, ModelEvent
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_answer_list_panel import _report, _StableReport
+from quill.ui.agent_look_position import restore_text_range, text_chars
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text
 from quill.ui.dpi import dip
@@ -37,11 +38,17 @@ class AgentBraillePanel(wx.Panel):
         self._reviewing = False
         self._reviewing_status = False
         sizer = wx.BoxSizer(wx.VERTICAL)
-        sizer.Add(wx.StaticText(self, label="Braille status"), 0, wx.LEFT | wx.TOP, dip(self, 8))
+        sizer.Add(
+            wx.StaticText(self, label="Braille status"),
+            0,
+            wx.LEFT | wx.TOP,
+            dip(self, 8),
+        )
         self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
         set_accessible_name(self.status, "Braille status")
         self.status.SetHelpText(
-            "W means working, question mark means waiting, OK means done. Alt F2 reads full status."
+            "W means working, question mark means waiting; a number counts steps or requests. "
+            "OK means done, IDLE idle, STOP stopped, LIMIT at a limit. Alt F2 reads full status."
         )
         sizer.Add(self.status, 0, wx.EXPAND | wx.ALL, dip(self, 8))
         self.rows = _report(
@@ -98,10 +105,19 @@ class AgentBraillePanel(wx.Panel):
     def capture(self, focus: Any = None) -> ViewPosition:
         focus = wx.Window.FindFocus() if focus is None else focus
         if focus is self.status:
-            return ViewPosition(pane="braille_status")
+            start, end = self.status.GetSelection()
+            return ViewPosition(
+                pane="braille_status",
+                caret=text_chars(self.status, self.status.GetInsertionPoint()),
+                selection=(
+                    text_chars(self.status, start),
+                    text_chars(self.status, end),
+                ),
+            )
         if focus is self.rows:
             row = next(
-                (row for row in self._projection.rows if row.id == self._rows.selected()), None
+                (row for row in self._projection.rows if row.id == self._rows.selected()),
+                None,
             )
             if row is not None:
                 return ViewPosition(row.record_id, f"braille:{row.part}")
@@ -113,15 +129,31 @@ class AgentBraillePanel(wx.Panel):
     def restore(self, position: ViewPosition) -> None:
         if position.pane == "braille_status":
             self.status.SetFocus()
+            restore_text_range(self.status, position.caret, position.selection)
         elif position.pane:
-            _, _, part = position.pane.partition(":")
-            if not self._rows.select(f"{position.record_id}:braille:{part or '0'}"):
-                self.select_message(position.record_id)
-            self.focus_messages()
+            if not position.record_id:
+                self.focus_messages()
+                return
+            try:
+                self._model.record(position.record_id)
+            except KeyError:
+                self._announce("That conversation record is no longer available.")
+                return
+            part = (
+                position.pane.removeprefix("braille:")
+                if position.pane.startswith("braille:")
+                else "0"
+            )
+            if not self._rows.select(f"{position.record_id}:braille:{part}"):
+                if not self.select_message(position.record_id):
+                    self._announce("That conversation record is no longer available.")
+                    return
+            self.rows.SetFocus()
 
     def accessible_view(self) -> None:
         focus = wx.Window.FindFocus()
         selected = self._rows.selected()
+        position = self.capture(focus)
         if focus is self.status:
             message = ChatMessage(1, 1, "Task status", braille_status(self._model).accessible)
         else:
@@ -129,7 +161,11 @@ class AgentBraillePanel(wx.Panel):
             if row is None:
                 self._announce("No conversation record selected.")
                 return
-            message = chat_message_for(self._model, row.record_id)
+            try:
+                message = chat_message_for(self._model, row.record_id)
+            except KeyError:
+                self._announce("That conversation record is no longer available.")
+                return
         model = self._model
         self._reviewing = True
         self._reviewing_status = focus is self.status
@@ -139,8 +175,10 @@ class AgentBraillePanel(wx.Panel):
             self._reviewing = False
             self._reviewing_status = False
         if self and model is self._model:
-            self._rows.select(selected)
-            (self.status if focus is self.status else self.rows).SetFocus()
+            if focus is self.status:
+                self.restore(position)
+            elif self._rows.select(selected):
+                self.rows.SetFocus()
 
     def _key(self, event: Any) -> None:
         if (

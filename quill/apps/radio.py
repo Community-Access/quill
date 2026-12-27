@@ -40,7 +40,7 @@ _TITLE = "Quill Radio"
 from quill.core.app_version import describe_version, installed_version  # noqa: E402
 
 _VERSION = "4.0.0"
-_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_BUILD = 3  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 #: Two downloads since 3.0.0 (installer, portable zip): Check for Updates asks "portable,
 #: or not" and nothing else, as QUILL Lite does (AppShell.check_for_app_updates says why).
@@ -420,6 +420,12 @@ class RadioAppFrame(
         the menu bar is reachable straight away (#1193): a pre-show SetFocus does
         not stick, which left the window opening with no control focused -- the
         first Alt then opened the window's system menu instead of the app menu."""
+        enabled = getattr(self.frame, "IsEnabled", None)
+        if callable(enabled) and not enabled():  # a launch modal is up: focus once it closes
+            from quill.ui.startup_launch import focus_when_usable
+
+            focus_when_usable(self.frame, self._focus_initial_control)
+            return
         host = getattr(self, "_main_view_host", None)
         if host is not None:
             host.focus_current()
