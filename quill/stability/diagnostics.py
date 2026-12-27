@@ -66,8 +66,23 @@ def _prune_diagnostic_logs(diagnostics_dir: Path) -> None:
                 pass  # held open by another running app of the family, or already gone
 
 
-def setup_fault_handler() -> Path:
-    diagnostics_dir = _diagnostics_dir()
+def setup_fault_handler(diagnostics_dir: Path | None = None) -> Path:
+    """Send faulthandler's dumps to a log file in ``diagnostics_dir``.
+
+    ``None`` means QUILL's own ``diagnostics`` folder. A sibling app with a store
+    of its own (QUILL Lite) passes its folder, so its crashes land beside its
+    logs rather than in a QUILL folder it promises never to create.
+
+    A file rather than the console, for every app, because on Windows
+    faulthandler reports *every* structured exception as it is raised -- before
+    anyone has had a chance to handle it -- and calls each one "fatal". A
+    first-chance exception that Windows (or a hook injected into the process)
+    raises and catches itself is therefore printed exactly like a crash, while
+    the process carries on unharmed. In a file it costs nothing and is still
+    there for the one time it really was the crash.
+    """
+    if diagnostics_dir is None:
+        diagnostics_dir = _diagnostics_dir()
     diagnostics_dir.mkdir(parents=True, exist_ok=True)
     if not _OPEN_HANDLES:  # once per process, before this launch's log exists
         _prune_diagnostic_logs(diagnostics_dir)

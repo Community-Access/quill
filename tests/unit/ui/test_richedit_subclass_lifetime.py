@@ -29,6 +29,9 @@ runners where the real subclass never installs at all.
 
 from __future__ import annotations
 
+import subprocess
+import sys
+
 import pytest
 
 from quill.ui import richedit_line_fix as fix
@@ -209,3 +212,192 @@ def test_the_entry_survives_a_removal_that_did_not_take(registry) -> None:
     assert fix.remove_final_line_fix(55) is False
     assert fix._INSTALLED.get(55) is sentinel, "a failed removal must not forget the window"
     assert sentinel in fix._RETIRED
+
+
+# --- a COM refusal is not a fault -------------------------------------------
+#
+# 0x8001010D (RPC_E_CANTCALLOUT_ININPUTSYNCCALL) was traced to a hook another
+# product injects into every GUI process: it detours CoCreateInstance and calls
+# out from inside a screen reader's cross-process WM_GETOBJECT, and COM refuses.
+# The refusal is about that moment, not about the chain, so it must never cost
+# the user the final-empty-line correction for the rest of the session.
+
+_RPC_E_CANTCALLOUT_ININPUTSYNCCALL = 0x8001010D
+_RPC_E_WRONG_THREAD = 0x8001010E
+_WM_GETOBJECT = 0x003D
+_UIA_ROOT_OBJECT_ID = -25
+
+
+def _seh(code: int) -> OSError:
+    """The ``OSError`` ctypes raises for an unknown structured exception.
+
+    ctypes passes the code through ``PyErr_SetFromWindowsErr``, so ``winerror``
+    is the code as a *signed* 32-bit value. Built by hand so the shape holds on
+    the Linux and macOS runners too, where ``OSError`` has no ``winerror``.
+    """
+    signed = code - (1 << 32) if code & 0x80000000 else code
+    exc = OSError(22, f"[WinError {signed}] structured exception")
+    exc.winerror = signed  # type: ignore[attr-defined]
+    return exc
+
+
+class _RefusingComctl(_StubComctl):
+    """A chain whose next link raises ``exc`` from ``DefSubclassProc``."""
+
+    def __init__(self, exc: BaseException) -> None:
+        super().__init__()
+        self._exc = exc
+        self.def_calls = 0
+
+    def DefSubclassProc(self, hwnd, msg, wparam, lparam):  # noqa: N802,ANN001
+        self.def_calls += 1
+        raise self._exc
+
+
+def _installed_proc(monkeypatch, stub, hwnd: int):
+    """Install against ``stub`` and hand back the Python window procedure."""
+    monkeypatch.setattr(fix, "_comctl32", stub)
+    monkeypatch.setattr(fix, "_AVAILABLE", True)
+    monkeypatch.setattr(fix, "_INSTALLED", {})
+    monkeypatch.setattr(fix, "_RETIRED", [])
+    monkeypatch.setattr(fix, "_FAULTED", set())
+    monkeypatch.setattr(fix, "_user32", None)
+    monkeypatch.setattr(fix, "_SUBCLASSPROC", lambda proc: proc)  # keep the Python callable
+
+    class _Surface:
+        def GetHandle(self):  # noqa: N802
+            return hwnd
+
+    assert fix.install_final_line_fix(_Surface()) is True
+    return fix._INSTALLED[hwnd]
+
+
+def test_an_input_sync_com_refusal_keeps_the_correction(monkeypatch, caplog) -> None:
+    """The regression: a transient refusal used to detach for good."""
+    stub = _RefusingComctl(_seh(_RPC_E_CANTCALLOUT_ININPUTSYNCCALL))
+    proc = _installed_proc(monkeypatch, stub, 9001)
+
+    with caplog.at_level("WARNING", logger=fix.__name__):
+        answer = proc(9001, _WM_GETOBJECT, 0, _UIA_ROOT_OBJECT_ID, fix._SUBCLASS_ID, 0)
+
+    assert answer == 0, "an unanswered WM_GETOBJECT is 0: use the default object"
+    assert stub.def_calls == 1
+    assert fix.is_installed(9001), "a COM refusal must not take the correction off"
+    assert 9001 not in fix._FAULTED, "nor bar it from coming back"
+    assert stub.removed == []
+    assert not [r for r in caplog.records if "faulted" in r.getMessage()], (
+        "a refusal is not a fault and must not be reported as one"
+    )
+
+
+def test_a_genuine_fault_still_detaches(monkeypatch, caplog) -> None:
+    """An access violation arrives with no ``winerror`` and still costs the control."""
+    stub = _RefusingComctl(OSError("exception: access violation reading 0x0000000000000077"))
+    proc = _installed_proc(monkeypatch, stub, 9002)
+
+    with caplog.at_level("WARNING", logger=fix.__name__):
+        assert proc(9002, _WM_GETOBJECT, 0, _UIA_ROOT_OBJECT_ID, fix._SUBCLASS_ID, 0) == 0
+
+    assert 9002 in fix._FAULTED
+    assert not fix.is_installed(9002)
+    assert any("faulted" in r.getMessage() for r in caplog.records)
+
+
+def test_wrong_thread_is_treated_as_a_fault(monkeypatch) -> None:
+    """RPC_E_WRONG_THREAD fails the same way on every retry, so it is not transient."""
+    stub = _RefusingComctl(_seh(_RPC_E_WRONG_THREAD))
+    proc = _installed_proc(monkeypatch, stub, 9003)
+
+    proc(9003, _WM_GETOBJECT, 0, _UIA_ROOT_OBJECT_ID, fix._SUBCLASS_ID, 0)
+
+    assert 9003 in fix._FAULTED
+    assert not fix.is_installed(9003)
+
+
+def test_the_transient_set_is_exactly_the_cant_call_out_family() -> None:
+    """A new code here is a deliberate decision, not a widening by accident."""
+    assert fix._TRANSIENT_COM_REFUSALS == frozenset({0x80010004, 0x80010005, 0x8001010D})
+    assert _RPC_E_WRONG_THREAD not in fix._TRANSIENT_COM_REFUSALS
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="ctypes turns SEH into OSError only on Windows")
+def test_the_classifier_matches_what_ctypes_really_raises() -> None:
+    """Raise the real structured exceptions through ctypes and classify the result.
+
+    In a child process with faulthandler off, so the deliberate exceptions do not
+    print "Windows fatal exception" into this run's output.
+    """
+    probe = (
+        "import ctypes\n"
+        "for code in (0x8001010D, 0x8001010E, 0xC0000005):\n"
+        "    try:\n"
+        "        if code == 0xC0000005:\n"
+        "            ctypes.string_at(0x77, 1)\n"
+        "        else:\n"
+        "            ctypes.windll.kernel32.RaiseException(code, 0, 0, None)\n"
+        "    except OSError as exc:\n"
+        "        print(exc.winerror)\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-I", "-X", "faulthandler=0", "-c", probe],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    )
+    values = done.stdout.split()
+    assert len(values) == 3, done.stdout + done.stderr
+
+    def classify(raw: str) -> bool:
+        exc = OSError("from ctypes")
+        exc.winerror = None if raw == "None" else int(raw)  # type: ignore[attr-defined]
+        return fix._is_transient_refusal(exc)
+
+    assert classify(values[0]) is True, "RPC_E_CANTCALLOUT_ININPUTSYNCCALL is a refusal"
+    assert classify(values[1]) is False, "RPC_E_WRONG_THREAD is not"
+    assert classify(values[2]) is False, "an access violation is a fault"
+
+
+# --- EM_POSFROMCHAR in the EDIT control's form ------------------------------
+
+
+class _PositionComctl(_StubComctl):
+    """Records what reaches the control, and answers the Rich Edit form."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.calls: list[tuple[int, int, int]] = []
+
+    def DefSubclassProc(self, hwnd, msg, wparam, lparam):  # noqa: N802,ANN001
+        self.calls.append((msg, wparam, lparam))
+        if msg == 0x00D6 and wparam >= 0x10000:
+            import ctypes
+
+            point = (ctypes.c_long * 2).from_address(wparam)
+            point[0], point[1] = 91, -30  # scrolled: y is negative
+        return 0
+
+
+def test_edit_form_posfromchar_is_asked_the_rich_edit_way(monkeypatch) -> None:
+    """The control never sees an index where it expects a pointer."""
+    stub = _PositionComctl()
+    proc = _installed_proc(monkeypatch, stub, 9100)
+
+    answer = proc(9100, 0x00D6, 35, 0, fix._SUBCLASS_ID, 0)
+
+    assert answer == ((-30 & 0xFFFF) << 16) | 91, "packed as the EDIT control packs it"
+    [(msg, wparam, lparam)] = stub.calls
+    assert msg == 0x00D6, "the control is still asked the same question"
+    assert lparam == 35 and wparam >= 0x10000, "pointer in wParam, index in lParam"
+
+
+def test_rich_form_posfromchar_goes_straight_through(monkeypatch) -> None:
+    stub = _PositionComctl()
+    proc = _installed_proc(monkeypatch, stub, 9101)
+    import ctypes
+
+    point = (ctypes.c_long * 2)()
+    proc(9101, 0x00D6, ctypes.addressof(point), 7, fix._SUBCLASS_ID, 0)
+
+    assert stub.calls == [(0x00D6, ctypes.addressof(point), 7)]
+    assert (point[0], point[1]) == (91, -30)

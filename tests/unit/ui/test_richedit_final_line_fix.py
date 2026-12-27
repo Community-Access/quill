@@ -208,3 +208,33 @@ def test_no_subclass_is_installed_when_the_braille_fix_is_off(wx_app) -> None:
     finally:
         frame.Destroy()
         _pump()
+
+
+def test_edit_form_position_questions_get_the_controls_own_answer(wx_app) -> None:
+    """EM_POSFROMCHAR asked the EDIT way is answered without the control faulting.
+
+    Rich Edit answers ``EM_POSFROMCHAR(index, 0)`` by dereferencing the index as a
+    ``POINTL*`` and catching the access violation -- one "Windows fatal exception"
+    in the fault log per question a screen reader asks. The subclass now asks
+    the Rich Edit way instead; this pins that the answer is the same point.
+    """
+    em_posfromchar = 0x00D6
+    frame = wx.Frame(None, size=(300, 120))
+    try:
+        frame.Show()
+        _pump()
+        control = _editor(frame, emulate=True)
+        control.SetValue("This is a test.\n\nalpha beta gamma\n" * 4)
+        _pump()
+        hwnd = control.GetHandle()
+        from quill.ui.richedit_line_fix import is_installed
+
+        assert is_installed(hwnd)
+        for index in range(0, control.GetLastPosition() + 3):
+            point = (ctypes.c_long * 2)()
+            _send(hwnd, em_posfromchar, ctypes.addressof(point), index)
+            expected = ((point[1] & 0xFFFF) << 16) | (point[0] & 0xFFFF)
+            assert _send(hwnd, em_posfromchar, index, 0) & 0xFFFFFFFF == expected, index
+    finally:
+        frame.Destroy()
+        _pump()

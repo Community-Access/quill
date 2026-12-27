@@ -535,7 +535,23 @@ def _allow_foreground(pid: int) -> None:
         pass
 
 
+def _record_faults_in_data_folder() -> None:
+    """Send faulthandler to the data folder's ``diagnostics``, as QUILL does.
+
+    On the console it printed "Windows fatal exception" for exceptions Windows
+    raises and handles itself (0x8001010D while a screen reader reads a window);
+    see quill.stability.diagnostics.setup_fault_handler. Real crashes still land.
+    """
+    try:
+        from quill.stability.diagnostics import setup_fault_handler
+
+        setup_fault_handler(data_dir() / "diagnostics")
+    except Exception:  # noqa: BLE001 - diagnostics must never block startup
+        logging.getLogger(__name__).debug("fault log unavailable", exc_info=True)
+
+
 def main() -> int:
+    # The console only until the data folder is known (_record_faults_in_data_folder).
     try:
         import faulthandler
 
@@ -597,6 +613,7 @@ def main() -> int:
     from quill.stability.logging_config import configure_logging
 
     log_listener = configure_logging(data_dir() / "logs")
+    _record_faults_in_data_folder()
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
     enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)

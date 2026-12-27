@@ -105,6 +105,10 @@ _EM_LINELENGTH = 0x00C1
 _EM_LINEFROMCHAR = 0x00C9
 _EM_EXLINEFROMCHAR = _WM_USER + 54
 _EM_GETTEXTLENGTHEX = _WM_USER + 95
+_EM_POSFROMCHAR = 0x00D6
+
+#: Below this, a ``WPARAM`` cannot be a pointer: Windows never maps the first 64 KB.
+_LOWEST_POINTER = 0x10000
 
 # EM_GETTEXTLENGTHEX flags (richedit.h). NUMCHARS|PRECISE is the only length that
 # can be trusted here: WM_GETTEXTLENGTH is allowed to over-count, because it has
@@ -117,7 +121,8 @@ _CP_UNICODE = 1200
 #: Our subclass slot on the window. Any constant will do; this one is "QL".
 _SUBCLASS_ID = 0x514C
 
-#: The four questions this module answers; everything else goes straight through.
+#: The four questions this module answers; everything else goes straight through
+#: (bar EM_POSFROMCHAR asked the EDIT control's way, see _edit_form_position).
 _WATCHED = frozenset({_EM_EXLINEFROMCHAR, _EM_LINEFROMCHAR, _EM_LINEINDEX, _EM_LINELENGTH})
 
 
@@ -199,6 +204,48 @@ _RETIRED: list[Any] = []
 _FAULTED: set[int] = set()
 
 
+#: COM's "not now" answers: an outgoing call refused because of what this thread
+#: is in the middle of, not because anything is broken. Each is raised on the
+#: same thread that would retry, and the next message finds the thread free.
+#:
+#: 0x8001010D, RPC_E_CANTCALLOUT_ININPUTSYNCCALL, is the one seen in the field.
+#: A screen reader (or a test harness) reading the editor from another process
+#: sends WM_GETOBJECT; the Rich Edit hands it to UI Automation; UI Automation
+#: creates a COM object; and a hook that another product injects into every GUI
+#: process detours ``CoCreateInstance`` and makes a call out of its own, which
+#: COM must refuse inside a cross-process sent message. Traced 2026-12-27 on a
+#: machine running Admin By Request (``ShellHelper64.dll``) with JAWS:
+#: msftedit -> uiahooks -> UIAutomationCore -> ShellHelper64 -> combase ->
+#: RPCRT4, which raised it and caught it again, so nothing reached ctypes. Should
+#: it ever escape, it is still the refusal of one call -- not a broken chain --
+#: and coming off the window for it would cost the user the final-empty-line
+#: correction for the rest of the session over something that never recurs on
+#: the next message.
+#:
+#: RPC_E_WRONG_THREAD (0x8001010E) is deliberately *not* here. It is not about
+#: timing: an interface marshalled for one thread was called from another, and
+#: it fails identically on every retry. That is a chain that misbehaves, which
+#: is exactly what :data:`_FAULTED` exists to stop us re-entering.
+_TRANSIENT_COM_REFUSALS = frozenset({
+    0x80010004,  # RPC_E_CANTCALLOUT_INASYNCCALL
+    0x80010005,  # RPC_E_CANTCALLOUT_INEXTERNALCALL
+    0x8001010D,  # RPC_E_CANTCALLOUT_ININPUTSYNCCALL
+})
+
+
+def _is_transient_refusal(exc: OSError) -> bool:
+    """Whether ``exc`` is COM declining one call rather than the chain faulting.
+
+    ctypes turns a structured exception whose code it does not know into an
+    ``OSError`` carrying the code as a *signed* ``winerror``; an access
+    violation, the genuine fault, arrives with ``winerror`` ``None``.
+    """
+    code = getattr(exc, "winerror", None)
+    if not isinstance(code, int):
+        return False
+    return (code & 0xFFFFFFFF) in _TRANSIENT_COM_REFUSALS
+
+
 def _fault_detach(hwnd: Any) -> None:
     """Come off a window whose subclass chain has faulted, and stay off.
 
@@ -266,6 +313,30 @@ def _correction(hwnd: Any, msg: int, wparam: int, lparam: int) -> int | None:
     return None
 
 
+def _edit_form_position(hwnd: Any, index: int) -> int:
+    """``EM_POSFROMCHAR`` asked the EDIT control's way, answered without a fault.
+
+    The classic EDIT control takes the character index in ``wParam`` and returns
+    the point packed into the result. Rich Edit's own form takes a ``POINTL*``
+    in ``wParam`` and the index in ``lParam``. Rich Edit accepts both -- by
+    *dereferencing* ``wParam`` first and catching the access violation when it
+    is an index. Screen readers ask the EDIT way (it is an edit control as far
+    as they can tell, and ``SES_EMULATESYSEDIT`` says so), so every such
+    question raised and swallowed an access violation inside msftedit; seen
+    2026-12-27 as ``EM_POSFROMCHAR(35, 0)`` arriving cross-process while JAWS
+    read QUILL Lite. Harmless to the control, but faulthandler reports each one
+    as "Windows fatal exception: access violation".
+
+    Asking the Rich Edit way and packing the point as the EDIT control would
+    gives the same answer without the fault: identical to the control's own
+    fallback for every index of a 1,400-character document, past its end and
+    scrolled, with the flag on and off (measured on Riched20 10.0.26100).
+    """
+    point = (ctypes.c_long * 2)()
+    _default(hwnd, _EM_POSFROMCHAR, ctypes.addressof(point), index)
+    return ((point[1] & 0xFFFF) << 16) | (point[0] & 0xFFFF)
+
+
 def install_final_line_fix(surface: Any) -> bool:
     """Correct the caret line for ``surface``; return whether the subclass took.
 
@@ -307,9 +378,28 @@ def install_final_line_fix(surface: Any) -> bool:
                 answer = None
             if answer is not None:
                 return answer
+        elif msg == _EM_POSFROMCHAR and 0 <= wparam < _LOWEST_POINTER:
+            try:
+                return _edit_form_position(hwnd_, wparam)
+            except Exception:  # noqa: BLE001 - never take the message loop down
+                pass  # let the control answer it, fault and all
         try:
             return int(_comctl32.DefSubclassProc(hwnd_, msg, wparam, lparam))
         except OSError as exc:
+            if _is_transient_refusal(exc):
+                # COM said "not now" to a call made below us, which is not a
+                # fault in the chain (see _TRANSIENT_COM_REFUSALS). Stay on the
+                # window; this one message goes unanswered, and 0 is the
+                # unanswered reply for every message we forward -- for
+                # WM_GETOBJECT it means "use the default accessible object".
+                _log.debug(
+                    "RichEdit message 0x%04X for hwnd %s refused by COM (%s); "
+                    "keeping the correction",
+                    msg,
+                    hwnd_,
+                    exc,
+                )
+                return 0
             # The subclass chain faulted underneath us. ctypes turns the
             # structured exception into an OSError, which is the only reason
             # this is catchable at all -- and catching it is the difference
