@@ -25,6 +25,11 @@ where QuillVille acts on them, every time the catalogue is applied:
 * **Help > Notifications and Help > Family News open that page** (Jeff,
   2026-12-23): in QuillVille the page *is* the list of its messages, so there
   is no second window for them.
+* **What you have read, you can clear** (:mod:`quill.apps.quillville_news_clear`):
+  cleared in every app's Family News too, never counted new, and restorable.
+* **Each row is its name, then its date** (Jeff, 2026-12-26): Title first and
+  Date after it, the date said as "26 December 2026", the same words Family
+  News reads (:func:`quill.ui.family_news.row_label`).
 
 QuillVille hears the messages for **every installed app** (plus its own); each
 app's Help > Family News hears only its own.
@@ -80,6 +85,9 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         #: the next time it is opened, not when focus merely comes back.
         self._messages_put_off: set[str] = set()
         self._message_toasts: list[Any] = []
+        #: View > Show Cleared Notifications: for this session only.
+        self._show_cleared_news = False
+        self._news_cleared: set[str] = set()
         # A second handler on the same event: each Skips, so both run.
         self.frame.Bind(wx.EVT_ACTIVATE, self._on_messages_activate)  # type: ignore[attr-defined]
         self.frame.Bind(wx.EVT_SHOW, self._on_messages_show)  # type: ignore[attr-defined]
@@ -134,7 +142,7 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         )
 
         try:
-            arrivals = plan_arrivals(self._news_items, self._messages_audience(), load_state())  # type: ignore[attr-defined]
+            arrivals = plan_arrivals(self._all_news(), self._messages_audience(), load_state())
         except Exception:  # noqa: BLE001 - never worth a crash
             self._refresh_unseen()
             return
@@ -215,9 +223,7 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         from quill.core.quillville.messages import load_state, plan_arrivals
 
         try:
-            arrivals = plan_arrivals(
-                getattr(self, "_news_items", []), self._messages_audience(), load_state()
-            )
+            arrivals = plan_arrivals(self._all_news(), self._messages_audience(), load_state())
         except Exception:  # noqa: BLE001
             return []
         return [item for item in arrivals.to_show if item.id not in self._messages_put_off]
@@ -251,14 +257,23 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         self._news_list.SetName("Messages")
         self._news_list.SetHelpText(
             "The QUILL family's messages for the apps on this computer, newest first, in "
-            "two columns, Date and Title: news, tips, and notices or urgent messages; "
+            "two columns, Title and Date: news, tips, and notices or urgent messages; "
             "selecting one shows it in full in Summary, below. A tip, a notice or an urgent "
             "message says so first. Reading one takes it off the count on this page's "
-            "tab, and a tip is never counted. Enter opens its page on the QUILL website."
+            "tab, and a tip is never counted. Enter opens its page on the QUILL website. "
+            "Delete clears the selected message from the list, in every QUILL app; Clear "
+            "All Read Notifications, on the View menu, clears every one you have read, "
+            "and Show Cleared Notifications brings them back to restore. The "
+            "Applications key lists all of these."
         )
-        for index, (title, width) in enumerate((("Date", 120), ("Title", 400))):
+        for index, (title, width) in enumerate((("Title", 400), ("Date", 160))):
             self._news_list.InsertColumn(index, title, width=dip(page, width))
         self._news_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_news_selected)
+        self._news_list.Bind(wx.EVT_CONTEXT_MENU, self._on_news_context_menu)
+        from quill.ui.list_stay_still import select_follows_focus
+
+        # The row the reader is on is the row that is selected (quillville_view).
+        select_follows_focus(wx, self._news_list)
         self._news_list.Bind(wx.EVT_SET_FOCUS, self._on_news_focus)
         self._news_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self.cmd_open_news())
         summary_label = wx.StaticText(page, label="&Summary:")
@@ -309,23 +324,74 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
             self._show_news(index)
         self.show_page(NOTIFICATIONS_PAGE)  # type: ignore[attr-defined]
 
+    def _all_news(self) -> list[Any]:
+        """Every message for this window, the cleared ones too (the counts' input)."""
+        everything = getattr(self, "_news_all", None)
+        if everything is None:
+            everything = getattr(self, "_news_items", [])
+        return list(everything)
+
     def _populate_news(self) -> None:
         # Only the messages tagged for QuillVille and aimed at this computer.
-        news = self._news_for_window()
-        self._news_items = news
-        lst = self._news_list
-        lst.DeleteAllItems()
-        from quill.core.quillville.messages import KIND_LABELS
-
-        for index, item in enumerate(news):
-            lst.InsertItem(index, item.date)
-            # The kind leads, so "Urgent" is heard before the title.
-            kind = KIND_LABELS.get(item.kind, "")
-            lst.SetItem(index, 1, f"{kind}: {item.title}" if kind else item.title)
-        if news:
-            lst.SetItemState(0, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
-        self._show_news(0 if news else -1)
+        self._news_all = self._news_for_window()
+        self._fill_news()
         self._deliver_messages()
+
+    def _fill_news(self, *, target: int | None = None) -> None:
+        """Put the messages on screen, keeping the reader on the same one.
+
+        A refresh lands here with the list possibly focused, so the message the
+        reader was on is found again by its id and is focused *and* selected
+        (``list_stay_still``) -- the first row selected and no row focused was
+        the "not selected" bug. *target* is the row to land on instead, after
+        a clear. Never moves keyboard focus and never speaks.
+        """
+        from quill.core.quillville.messages import load_state
+        from quill.ui.family_news import row_title, spoken_date
+        from quill.ui.list_stay_still import capture_report, restore_report
+
+        lst = self._news_list
+        old = list(getattr(self, "_news_items", []))
+        anchor = capture_report(lst)
+        keep = old[anchor.index].id if 0 <= anchor.index < len(old) else ""
+        everything = self._all_news()
+        try:
+            cleared = set(load_state().cleared)
+        except Exception:  # noqa: BLE001 - a message is never worth a crash
+            cleared = set()
+        self._news_cleared = {item.id for item in everything if item.id in cleared}
+        show = bool(getattr(self, "_show_cleared_news", False))
+        news = [item for item in everything if show or item.id not in self._news_cleared]
+        self._news_items = news
+        cells = [
+            (
+                # Cleared is said first, as a kind is: the reason the row differs.
+                f"Cleared: {row_title(item)}" if item.id in self._news_cleared else row_title(item),
+                spoken_date(item),
+            )
+            for item in news
+        ]
+        lst.Freeze()  # one repaint, not an empty list the reader might hear first
+        try:
+            while lst.GetItemCount() > len(cells):
+                lst.DeleteItem(lst.GetItemCount() - 1)
+            while lst.GetItemCount() < len(cells):
+                lst.InsertItem(lst.GetItemCount(), "")
+            for index, row in enumerate(cells):
+                for column, text in enumerate(row):
+                    if lst.GetItemText(index, column) != text:
+                        lst.SetItem(index, column, text)
+        finally:
+            lst.Thaw()
+        if not news:
+            self._show_news(-1)
+            return
+        if target is None:  # gone (cleared elsewhere, expired): the one now in its place
+            fallback = anchor.index if anchor.index >= 0 else 0
+            target = next((i for i, item in enumerate(news) if item.id == keep), fallback)
+        target = max(0, min(target, len(news) - 1))
+        restore_report(wx, lst, anchor, target)
+        self._show_news(target)
 
     def _show_news(self, index: int) -> None:
         news = getattr(self, "_news_items", [])
@@ -336,9 +402,13 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
             self._set_box(self._news_summary, message_text(item))  # type: ignore[attr-defined]
             self._news_button.Enable(True)
         else:
-            self._set_box(  # type: ignore[attr-defined]
-                self._news_summary, "There are no messages for the apps on this computer."
-            )
+            text = "There are no messages for the apps on this computer."
+            if getattr(self, "_news_cleared", None):
+                text = (
+                    "All notifications cleared. Show Cleared Notifications, on the View "
+                    "menu, lists them again to restore any of them."
+                )
+            self._set_box(self._news_summary, text)  # type: ignore[attr-defined]
             self._news_button.Enable(False)
         more = 0 <= index < len(news) and bool(news[index].more_url)
         if self._news_more.Show(more):  # no second link, no button
@@ -411,7 +481,7 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         from quill.core.quillville.messages import load_state, unseen
 
         try:
-            items = getattr(self, "_news_items", [])
+            items = self._all_news()
             return len(unseen(items, self._messages_audience(), load_state()))
         except Exception:  # noqa: BLE001 - a count is never worth a crash
             return 0

@@ -61,11 +61,12 @@ class ExtraRules:
         self._announce = announce or (lambda _m: None)
 
         box = wx.StaticBoxSizer(wx.VERTICAL, dialog, "More rules")
+        parent = box.GetStaticBox()  # the box's controls are its children
         grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
         grid.AddGrowableCol(1, 1)
 
         self._match = self._choice(
-            dialog,
+            parent,
             grid,
             "&Match:",
             _MATCH_LABELS,
@@ -79,7 +80,7 @@ class ExtraRules:
             ),
         )
         self._download = self._choice(
-            dialog,
+            parent,
             grid,
             "&Downloads:",
             _DOWNLOAD_LABELS,
@@ -93,7 +94,7 @@ class ExtraRules:
             ),
         )
         self._note = self._choice(
-            dialog,
+            parent,
             grid,
             "&Notes:",
             _NOTE_LABELS,
@@ -108,7 +109,7 @@ class ExtraRules:
             ),
         )
         self._progress = self._choice(
-            dialog,
+            parent,
             grid,
             "&Progress:",
             _PROGRESS_LABELS,
@@ -124,11 +125,11 @@ class ExtraRules:
         )
 
         grid.Add(
-            wx.StaticText(dialog, label="Title or notes con&tain:"),
+            wx.StaticText(parent, label="Title or notes con&tain:"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
-        self._text = wx.TextCtrl(dialog, value=rules.text_contains)
+        self._text = wx.TextCtrl(parent, value=rules.text_contains)
         self._text.SetName(
             "Words to look for in the episode title or its show notes. Leave "
             "empty to match everything."
@@ -141,11 +142,11 @@ class ExtraRules:
         grid.Add(self._text, 1, wx.EXPAND)
 
         grid.Add(
-            wx.StaticText(dialog, label="Most episodes (&0 = no limit):"),
+            wx.StaticText(parent, label="Most episodes (&0 = no limit):"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
-        self._limit = wx.SpinCtrl(dialog, min=0, max=500, initial=rules.item_limit)
+        self._limit = wx.SpinCtrl(parent, min=0, max=500, initial=rules.item_limit)
         self._limit.SetName(
             "At most this many episodes, taken after sorting -- so ten, sorted "
             "newest first, is the ten newest."
@@ -157,7 +158,7 @@ class ExtraRules:
         grid.Add(self._limit, 0)
         box.Add(grid, 0, wx.EXPAND | wx.ALL, 6)
 
-        self._preview = wx.StaticText(dialog, label="")
+        self._preview = wx.StaticText(parent, label="")
         self._preview.SetName("How many episodes these rules match right now")
         box.Add(self._preview, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         root.Add(box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)

@@ -27,6 +27,7 @@ from quill.core.updater.feed import ReleaseFeed  # noqa: E402
 from quill.core.versioning import ReleaseVersion  # noqa: E402
 from quill.tools import dev_release  # noqa: E402
 from quill.tools import release_feed as rf  # noqa: E402
+from quill.tools import release_feed_dev as rfd  # noqa: E402
 from scripts import promote_release, publish_release  # noqa: E402
 
 FULL_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
@@ -65,7 +66,12 @@ class AuditRow:
 
 
 def catalogue_apps() -> tuple[str, ...]:
-    """The ordered channel-enabled catalogue, cross-checked with feed APPS."""
+    """The ordered channel-enabled catalogue, cross-checked with feed APPS.
+
+    A batch promotes the nightly Dev builds, so an app the nightly build leaves
+    out (``rfd.DEV_BUILD_EXCLUDED``: QUILL Scan, which needs the native PageScan
+    wheel) is not in it.
+    """
     enabled = tuple(product.key for product in PRODUCTS if product.channels_enabled)
     feed_apps = tuple(rf.APPS)
     if enabled != feed_apps:
@@ -75,7 +81,7 @@ def catalogue_apps() -> tuple[str, ...]:
             "release catalogue and release-feed app sets differ: "
             f"missing from feed APPS={missing or 'none'}, extra in feed APPS={extra or 'none'}"
         )
-    return enabled
+    return tuple(app for app in enabled if app not in rfd.DEV_BUILD_EXCLUDED)
 
 
 def normalize_sha(value: str) -> str:

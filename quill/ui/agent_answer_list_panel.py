@@ -155,6 +155,7 @@ class AgentAnswerListPanel(wx.Panel):
             "Open tasks and conversations in this app, and saved chats where available. "
             "Needs you comes first. "
             "Arrow to browse; Enter brings the chosen session forward. "
+            "Alt F2 reads its current status. "
             "The rows stay still while you read them.",
             height=70,
         )
@@ -387,6 +388,9 @@ class AgentAnswerListPanel(wx.Panel):
             self.focus_messages()
 
     def accessible_view(self) -> None:
+        if wx.Window.FindFocus() is self.sessions:
+            self._review_session()
+            return
         message = self._message()
         if message is None:
             self._announce("No message selected.")
@@ -400,6 +404,24 @@ class AgentAnswerListPanel(wx.Panel):
             and previous.IsShownOnScreen()
         ):
             previous.SetFocus()
+
+    def _review_session(self) -> None:
+        identity = self._session_rows.selected()
+        row = self._session_projection.review_selected(
+            identity, self._sessions(), self._saved_sessions()
+        )
+        if row is None:
+            self._announce("No current session selected.")
+            return
+        model = self._model
+        read_message_as_text(self, ChatMessage(1, 1, "Session status", row.label))
+        if self and self._model is model:
+            if self._session_projection.review_selected(
+                identity, self._sessions(), self._saved_sessions()
+            ):
+                self._session_rows.select(identity)
+            if self.sessions.IsShownOnScreen():
+                self.sessions.SetFocus()
 
     def copy_message(self) -> None:
         message = self._message()
@@ -472,6 +494,8 @@ class AgentAnswerListPanel(wx.Panel):
 
     def capture(self, focus: Any = None) -> ViewPosition:
         focus = wx.Window.FindFocus() if focus is None else focus
+        if focus is self.sessions:
+            return ViewPosition(self._session_rows.selected(), "sessions")
         identity = self._messages.selected()
         if focus is self.review:
             start, end = self.review.GetSelection()
@@ -484,12 +508,17 @@ class AgentAnswerListPanel(wx.Panel):
                     len(self.review.GetRange(0, end).replace("\r\n", "\n")),
                 ),
             )
-        pane = (
-            "messages" if focus is self.messages else "sessions" if focus is self.sessions else ""
-        )
+        pane = "messages" if focus is self.messages else ""
         return ViewPosition(identity, pane)
 
     def restore(self, position: ViewPosition) -> None:
+        if position.pane == "sessions":
+            if self._session_projection.review_selected(
+                position.record_id, self._sessions(), self._saved_sessions()
+            ):
+                self._session_rows.select(position.record_id)
+            self.sessions.SetFocus()
+            return
         matched = bool(position.record_id and self._messages.select(position.record_id))
         if not matched and position.pane in ("review", "classic"):
             self.focus_messages()
@@ -502,5 +531,3 @@ class AgentAnswerListPanel(wx.Panel):
             self.review.SetFocus()
         elif position.pane == "messages":
             self.focus_messages()
-        elif position.pane == "sessions":
-            self.sessions.SetFocus()

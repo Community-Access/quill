@@ -13,6 +13,7 @@ from quill.ui import agent_learning_host as learning
 
 def test_preset_commits_actual_settings_only_when_idle(tmp_path, monkeypatch):
     settings = Settings()
+    settings.agent_narration = "quiet"
     model = ConversationModel(Session(title="Synthetic"))
     notes, saved, selected = [], [], []
     view = SimpleNamespace(

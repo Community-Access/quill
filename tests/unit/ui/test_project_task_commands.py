@@ -268,3 +268,10 @@ def test_a_folder_without_git_is_announced_at_once(tmp_path: Path) -> None:
     editor.open_project_at(root)
     assert editor.jobs == []
     assert editor.said == [words.project_opened("plain")]
+
+
+def test_shared_project_runner_enables_initial_read_only_review(tmp_path, project):
+    editor = _Editor(tmp_path / "data")
+    runner = editor._project_runner(object(), object(), object(), project)
+    assert runner.review_initial_plan and runner.requires_initial_plan(coach=False)
+    assert not runner.requires_initial_plan(coach=True)

@@ -4,17 +4,18 @@
 #ifndef CaptureBuild
 #define CaptureBuild "1"
 #endif
+#define AppName "QUILL Capture"
 #ifndef CaptureFileVersion
 #define CaptureFileVersion "1.0.0.1"
 #endif
 
 [Setup]
 AppId={{1DF20025-73A5-4D55-AEE8-76A7B193AB07}
-AppName=QUILL Capture
+AppName={#AppName}
 AppVersion={#CaptureVersion}
 VersionInfoVersion={#CaptureFileVersion}
 AppPublisher=Community Access
-DefaultDirName={localappdata}\Programs\QUILL Capture
+DefaultDirName={localappdata}\Programs\{#AppName}
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
@@ -40,7 +41,14 @@ Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\QuillCapture\*"; DestDir: "{app}"; Excludes: "\capture-portable.flag,\data\*,\LICENSE.txt,\THIRD-PARTY-NOTICES.txt"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\QUILL Capture"; Filename: "{app}\QuillCapture.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\QuillCapture.exe"; WorkingDir: "{app}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillCapture.exe"; WorkingDir: "{app}"; Check: WantsDesktopIcon
+
+; The desktop icon and "Launch ... now" boxes every family installer offers
+; (Additional Tasks page and Finished page). Native checkboxes, not [Tasks] or
+; postinstall [Run] entries: test_installer_accessible_checkboxes.py says why.
+#define FamilyLaunchExe "QuillCapture.exe"
+#include "..\..\..\installer\desktop-and-launch.isi"
 
 [Code]
 function PrepareToInstall(var NeedsRestart: Boolean): String;

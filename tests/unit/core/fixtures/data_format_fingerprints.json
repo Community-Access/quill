@@ -578,6 +578,7 @@
             "agent_local_voice_choices": "str",
             "agent_voice_aliases": "str",
             "agent_voice_review_corrections": "bool",
+            "agent_voice_silence_tenths": "int",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -671,7 +672,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "Add backward-compatible shared optional agent learning and local voice preferences; older builds ignore unknown settings"
+      "note": "Backward-compatible optional agent learning and local voice preferences, including silence threshold; older builds ignore unknown settings; no implicit voice activation."
     },
     "quill.keymap": {
       "current": 1,
@@ -747,6 +748,7 @@
             "agent_local_voice_choices": "str",
             "agent_voice_aliases": "str",
             "agent_voice_review_corrections": "bool",
+            "agent_voice_silence_tenths": "int",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -1183,6 +1185,7 @@
           "agent_local_voice_choices": "ai",
           "agent_voice_aliases": "ai",
           "agent_voice_review_corrections": "ai",
+          "agent_voice_silence_tenths": "ai",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",
@@ -1560,7 +1563,7 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
-      "note": "Add backward-compatible shared optional agent learning and local voice preferences; older builds ignore unknown settings"
+      "note": "Backward-compatible optional agent learning and local voice preferences, including silence threshold; older builds ignore unknown settings; no implicit voice activation."
     },
     "quillville.settings": {
       "current": 1,
@@ -1571,6 +1574,7 @@
             "check_interval_hours": "int",
             "install_automatically": "bool",
             "seen_app_keys": "list[str]",
+            "offered_app_keys": "list[str]",
             "last_checked": "str",
             "welcome_shown": "bool",
             "default_edition": "str",
@@ -1581,11 +1585,11 @@
             "read_only": "bool"
           }
         },
-        "function:quill.core.quillville.settings:save_settings": "sha256:e4947abbe4bc208e",
+        "function:quill.core.quillville.settings:save_settings": "sha256:f1a3151229d5b0b1",
         "constant:quill.core.quillville.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": "show_status_bar added 2026-12-23; load_settings reads every key with a default, so older builds ignore it and newer builds default it to True"
+      "note": ""
     },
     "radio.favorites": {
       "current": 2,

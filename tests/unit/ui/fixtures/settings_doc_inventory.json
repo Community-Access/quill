@@ -16,6 +16,7 @@
   "agent_voice_input_enabled": "documented",
   "agent_voice_output_enabled": "documented",
   "agent_voice_review_corrections": "documented",
+  "agent_voice_silence_tenths": "documented",
   "ai_answer_delivery": "documented",
   "ai_chat_default_model": "documented",
   "ai_chat_default_provider": "documented",

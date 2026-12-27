@@ -58,6 +58,11 @@ FIND_AND_RECORD = AppTaskSpec(
         "not add a recording that is already there. Times are this computer's "
         "local time. Say station names as the lists give them."
     ),
+    plan_reads=frozenset({
+        f"{APP}.list_favorites",
+        f"{APP}.recent_songs",
+        f"{APP}.list_scheduled",
+    }),
     done_words={
         f"{APP}.play_station": "Played a station",
         f"{APP}.record_station": "Started a recording",

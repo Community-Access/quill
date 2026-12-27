@@ -395,6 +395,7 @@ class ProjectTaskMixin(AgentTaskMixin):
             project=project,
             ui=ui,
             data_dir=self._project_data_dir(),
+            review_initial_plan=True,
             git_reader=(lambda: git_status_text(project.root)) if project.is_git else None,
             **self._ai_task_budgets(),
         )

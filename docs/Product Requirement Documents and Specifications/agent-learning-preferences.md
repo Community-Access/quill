@@ -19,6 +19,7 @@ native UI must only offer a capability its current host can actually provide.
 | `agent_local_voice_choices` | Validated machine-local voice identifiers only, excluded from portable backups. |
 | `agent_voice_aliases` | Validated exact phrases for safe local commands; reserved safety phrases are not editable. |
 | `agent_voice_review_corrections` | Optional correction of the previous unchanged manual voice review only. |
+| `agent_voice_silence_tenths` | Silence interval for an explicitly started local text conversation, in tenths of a second: 2 to 100 (0.2 to 10 seconds), default 12 (1.2 seconds). This saved preference never starts the microphone or enables voice conversation. |
 
 Presets preview a proposed setting change and apply only checked settings to
 the existing live settings object. Existing narration and prompt-send keys

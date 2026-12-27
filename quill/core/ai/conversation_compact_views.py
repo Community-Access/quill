@@ -67,13 +67,15 @@ def braille_status(model: ConversationModel) -> BrailleStatus:
         )
         return BrailleStatus(
             f"W{steps}" if steps else "W",
-            f"Working, {steps} recorded steps" if steps else "Working",
+            f"Working, {steps} recorded step" + ("s" if steps != 1 else "") if steps else "Working",
         )
     if state is SessionState.NEEDS_YOU:
         pending = len(waiting_requests([model]))
         return BrailleStatus(
             f"?{pending}" if pending else "?",
-            f"Needs you, {pending} requests waiting" if pending else "Needs you",
+            f"Needs you, {pending} request" + ("s" if pending != 1 else "") + " waiting"
+            if pending
+            else "Needs you",
         )
     return {
         SessionState.IDLE: BrailleStatus("IDLE", "Idle"),
@@ -112,19 +114,17 @@ def braille_rows(model: ConversationModel, *, max_chars: int = 80) -> tuple[Brai
                 RecordState.DONE: " settled",
                 RecordState.DECLINED: " declined",
             }[record.state]
-        for i, part in enumerate(
-            whole_word_parts(
-                change.label if change else speakable_answer(record.full_text), max_chars
-            )
-            or ("(empty)",)
-        ):
+        body = (change.label if change else speakable_answer(record.full_text)) or "(empty)"
+        # Count the actual speaker/status words within the requested compact
+        # width, not just the body. Indivisible tokens remain whole.
+        for i, part in enumerate(whole_word_parts(f"{prefix}: {body}", max_chars)):
             rows.append(
                 BrailleRow(
                     f"{record.id}:braille:{i}",
                     record.id,
                     record.turn,
                     i,
-                    f"{prefix}: {part}" if i == 0 else part,
+                    part,
                 )
             )
     return tuple(rows)
@@ -138,7 +138,9 @@ class BrailleProjection:
 
     def refresh(self, *, focused_id: str = "") -> RowChanges[BrailleRow]:
         delta = reconcile_rows(
-            self.rows, braille_rows(self.model, max_chars=self.max_chars), focused_id=focused_id
+            self.rows,
+            braille_rows(self.model, max_chars=self.max_chars),
+            focused_id=focused_id,
         )
         self.rows = delta.rows
         return delta
@@ -160,7 +162,10 @@ def guided_answer(model: ConversationModel, *, record_id: str = "") -> GuidedAns
     record = (
         model.record(record_id)
         if record_id
-        else next((row for row in reversed(model.turns[-1].records) if row.kind in relevant), None)
+        else next(
+            (row for row in reversed(model.turns[-1].records) if row.kind in relevant),
+            None,
+        )
         if model.turns
         else None
     )

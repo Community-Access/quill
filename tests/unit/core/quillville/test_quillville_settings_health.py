@@ -83,7 +83,8 @@ def test_a_newer_file_is_never_written_back(tmp_path: Path) -> None:
 
 
 def test_new_marker_until_seen() -> None:
-    settings = QuillVilleSettings(seen_app_keys=["radio"])
+    # offered_app_keys set: seeded already, so an app offered and not seen is new.
+    settings = QuillVilleSettings(seen_app_keys=["radio"], offered_app_keys=["radio"])
     assert new_app_keys(settings, frozenset({"radio", "beacon"})) == frozenset({"beacon"})
     assert mark_seen(settings, {"beacon"})
     assert new_app_keys(settings, frozenset({"radio", "beacon"})) == frozenset()

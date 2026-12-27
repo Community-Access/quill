@@ -103,6 +103,26 @@ class SessionListProjection:
     def __init__(self) -> None:
         self.rows: tuple[SessionRow, ...] = ()
 
+    def review_selected(
+        self,
+        identity: str,
+        models: Iterable[ConversationModel],
+        saved: Iterable[Session] = (),
+    ) -> SessionRow | None:
+        """Resolve a visible row against fresh owner-supplied sessions, without sorting."""
+        index = next((i for i, row in enumerate(self.rows) if row.id == identity), None)
+        if index is None:
+            return None
+        matches = [
+            session
+            for session in [*(model.session for model in models), *saved]
+            if session.id == identity
+        ]
+        if len(matches) != 1:
+            return None
+        session = matches[0]
+        return _row(session, index, len(self.rows), _group(session))
+
     def refresh(
         self,
         models: Iterable[ConversationModel],

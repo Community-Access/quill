@@ -40,7 +40,8 @@ class AgentDocumentPanel(wx.Panel):
         self.text.SetHelpText(
             "Read-only live Markdown conversation document. H moves to the next heading, "
             "Shift H to the previous heading. Arrow through or select text. Alt F2 opens "
-            "Accessible View. Escape or Tab goes to the instruction prompt."
+            "Accessible View as plain text. Enter opens formatted read-only review. "
+            "Escape or Tab goes to the instruction prompt."
         )
         self.text.Bind(wx.EVT_CHAR_HOOK, self._key)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -119,26 +120,43 @@ class AgentDocumentPanel(wx.Panel):
             self.text.SetInsertionPoint(native_position(self.text, target))
 
     def accessible_view(self) -> None:
+        """The shared Accessible View always opens native plain text."""
+        self._show_view(formatted=False)
+
+    def formatted_view(self) -> None:
+        """An explicit separate reading view; never edits the original."""
+        self._show_view(formatted=True)
+
+    def _show_view(self, *, formatted: bool) -> None:
         model = self._model
         selection = self.text.GetSelection()
         message = ChatMessage(1, 1, "Conversation document", self.text.GetValue())
         self._reviewing = True
         try:
-            try:
-                view_message(self, message)
-            except (ImportError, RuntimeError):
+            if formatted:
+                try:
+                    view_message(self, message)
+                except (ImportError, RuntimeError):
+                    read_message_as_text(self, message)
+            else:
                 read_message_as_text(self, message)
         finally:
             self._reviewing = False
-        if self and model is self._model:
-            self.text.SetSelection(*selection)
+        if self and model is self._model and self.text.IsShownOnScreen():
+            # MSW focus can select the whole native text field; restore after focus.
             self.focus_messages()
+            self.text.SetSelection(*selection)
 
     def _key(self, event: Any) -> None:
         if event.ControlDown() or event.AltDown():
             event.Skip()
         elif event.GetKeyCode() == ord("H"):
             self.heading(forward=not event.ShiftDown())
+        elif not event.ShiftDown() and event.GetKeyCode() in (
+            wx.WXK_RETURN,
+            wx.WXK_NUMPAD_ENTER,
+        ):
+            self.formatted_view()
         elif (
             not event.ShiftDown()
             and event.GetKeyCode() in (wx.WXK_ESCAPE, wx.WXK_TAB)

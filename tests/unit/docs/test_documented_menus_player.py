@@ -25,6 +25,12 @@ DOCS = [
     ROOT / "standalone" / "player" / "docs" / "userguide.md",
     # The key card (#2217) names each command beside its key: the claim this gate reads.
     ROOT / "standalone" / "player" / "docs" / "key-card.md",
+    ROOT / "standalone" / "player" / "docs" / "CHANGELOG.md",
+    # Its What's new page, a copy of docs/release/whats-new (sync_whats_new_copies.py).
+    ROOT / "standalone" / "player" / "docs" / "whats-new-1.0.0.md",
+    # The release notes and announcement for the coming release name menus too.
+    ROOT / "standalone" / "player" / "docs" / "release-notes-1.0.md",
+    ROOT / "standalone" / "player" / "docs" / "announcement-1.0.md",
 ]
 
 #: Findings allowed on purpose, each with its reason. Empty: fix the document.
@@ -49,5 +55,5 @@ def test_player_guide_promises_only_what_its_menus_show(
             "&Window",
         ]
         findings, used = check_documents(DOCS, items, ALLOW)
-    assert findings == []
+    assert findings == [], "\n".join(findings)
     assert used == set(ALLOW), f"stale allowlist entries: {sorted(set(ALLOW) - used)}"

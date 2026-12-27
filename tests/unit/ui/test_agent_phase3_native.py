@@ -25,7 +25,8 @@ from quill.ui.agent_outline_panel import AgentOutlinePanel
 
 
 @pytest.mark.skipif(
-    sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="native wx test needs display"
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="native wx test needs display",
 )
 def test_native_phase3_panels_keep_selected_record_and_draft(wx_session_app, tmp_path):
     sample = tmp_path / "doc.md"
@@ -41,7 +42,9 @@ def test_native_phase3_panels_keep_selected_record_and_draft(wx_session_app, tmp
     pending = model.append(RecordKind.APPROVAL, "May I edit?", state=RecordState.PENDING)
     hunk = DiffHunk(0, "changed", ("before",), ("after",), 1)
     changed = model.append(
-        RecordKind.FILE_CHANGE, "Review proposal", change=Change("doc.md", "edit", (hunk,))
+        RecordKind.FILE_CHANGE,
+        "Review proposal",
+        change=Change("doc.md", "edit", (hunk,)),
     )
     announcements = []
     readers = [
@@ -174,3 +177,112 @@ def test_guided_is_unavailable_without_explicit_supervision_capability(monkeypat
     fake = SimpleNamespace(_panels=panels, look=current)
     NativeAgentViews.use(fake, LookPreference(GUIDED))
     assert fake.look == current
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="native wx test needs display",
+)
+def test_document_accessible_view_is_native_text_then_separate_formatted_review(
+    wx_session_app, monkeypatch
+):
+    from quill.ui import agent_document_panel, ai_conversation_tools
+
+    frame = wx.Frame(None, title="Document look accessible review")
+    composer = wx.TextCtrl(frame, value="Unsent draft")
+    model = ConversationModel()
+    model.start_turn("Question")
+    answer = model.append(RecordKind.ANSWER, "## Heading\n\n**Read-only** answer.")
+    reader = AgentDocumentPanel(frame, model, composer=lambda: composer, announce=lambda _: None)
+    sizer = wx.BoxSizer(wx.VERTICAL)
+    sizer.Add(reader, 1, wx.EXPAND)
+    sizer.Add(composer, 0, wx.EXPAND)
+    frame.SetSizer(sizer)
+    frame.SetSize((800, 600))
+    frame.Show()
+    frame.Raise()
+    reader.on_model_event(ModelEvent(EventKind.APPENDED, tuple(r.id for r in model.records)))
+    reader.select_message(answer.id)
+    reader.text.SetSelection(1, 5)
+    original = reader.text.GetSelection()
+    text = reader.text.GetValue()
+    calls = []
+
+    def inspect_plain(dialog, _title):
+        assert dialog.text.GetValue() == text
+        assert not dialog.text.IsEditable()
+        calls.append("plain")
+        # A new turn while reviewing must not change the returned reading place.
+        model.append(RecordKind.STEP, "New background event")
+        reader.on_model_event(ModelEvent(EventKind.APPENDED))
+
+    def inspect_formatted(parent, message):
+        assert parent is reader
+        assert "New background event" in message.text
+        calls.append("formatted")
+
+    monkeypatch.setattr(ai_conversation_tools, "show_modal_dialog", inspect_plain)
+    monkeypatch.setattr(agent_document_panel, "view_message", inspect_formatted)
+    try:
+        assert not reader.text.IsEditable()
+        reader.accessible_view()
+        assert calls == ["plain"]
+        assert reader.text.GetSelection() == original
+        assert wx.Window.FindFocus() is reader.text
+        assert "New background event" in reader.text.GetValue()
+        assert composer.GetValue() == "Unsent draft"
+
+        event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+        event.SetKeyCode(wx.WXK_RETURN)
+        reader._key(event)
+        assert calls == ["plain", "formatted"]
+        assert reader.text.GetSelection() == original
+        assert composer.GetValue() == "Unsent draft"
+    finally:
+        frame.Destroy()
+        wx.Yield()
+
+
+def test_document_plain_and_formatted_dispatch_have_distinct_routes(monkeypatch):
+    from types import SimpleNamespace
+
+    from quill.ui import agent_document_panel
+
+    calls = []
+    text = SimpleNamespace(
+        GetValue=lambda: "# Exact **Markdown**",
+        GetSelection=lambda: (1, 4),
+        IsShownOnScreen=lambda: True,
+        SetSelection=lambda start, end: calls.append(("selection", start, end)),
+    )
+    reader = SimpleNamespace(
+        _model=ConversationModel(),
+        _reviewing=False,
+        text=text,
+        focus_messages=lambda: calls.append("focus"),
+    )
+    reader._show_view = lambda *, formatted: AgentDocumentPanel._show_view(
+        reader, formatted=formatted
+    )
+
+    def plain(parent, message):
+        assert parent is reader and reader._reviewing
+        calls.append(("plain", message.text))
+
+    def formatted(parent, message):
+        assert parent is reader and reader._reviewing
+        calls.append(("formatted", message.text))
+
+    monkeypatch.setattr(agent_document_panel, "read_message_as_text", plain)
+    monkeypatch.setattr(agent_document_panel, "view_message", formatted)
+    AgentDocumentPanel.accessible_view(reader)
+    AgentDocumentPanel.formatted_view(reader)
+    assert calls == [
+        ("plain", "# Exact **Markdown**"),
+        "focus",
+        ("selection", 1, 4),
+        ("formatted", "# Exact **Markdown**"),
+        "focus",
+        ("selection", 1, 4),
+    ]
+    assert not reader._reviewing

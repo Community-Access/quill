@@ -96,8 +96,12 @@ class ContentPane:
             heading.SetLabel(text)
 
     def focus(self) -> None:
+        # The launch view is chosen while the window is still being built;
+        # focusing then fails on wxMSW (error 0x57), so the move waits for it.
+        from quill.ui.focus_when_shown import focus_when_shown
+
         try:
-            self.control.SetFocus()
+            focus_when_shown(self.control)
         except Exception:  # noqa: BLE001 - mid-teardown
             pass
 

@@ -171,7 +171,11 @@ def open_episode_link(host: Any, *, link: str = "") -> None:
 
 def append_open_episode_link(host: Any, menu: Any) -> None:
     ident = wx.NewIdRef()
-    label = host._menu_label("Open Episode Link... (&J)", "podcasts.open_episode_link")
+    # No access letter: every letter of the title is taken on the Podcasts
+    # menu, and an appended "(&J)" read as a stray letter beside the chord.
+    # The label's route is its chord (GATE-14: no mnemonic rather than a
+    # duplicate or a letter the title does not have).
+    label = host._menu_label("Open Episode Link...", "podcasts.open_episode_link")
     menu.Append(ident, label)
     host.frame.Bind(wx.EVT_MENU, lambda _e: open_episode_link(host), id=ident)
     host._keep_menu_ids(ident)

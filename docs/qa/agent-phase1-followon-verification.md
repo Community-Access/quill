@@ -1,6 +1,6 @@
 # Agent Phase 1 follow-on verification
 
-This follow-on adds saved conversation navigation, shared oldest-waiting routing, a native read-only Answer List for legacy Ask, and Plan First in the document and project task windows.
+This follow-on adds saved conversation navigation, shared oldest-waiting routing, a native read-only Answer List for legacy Ask, and Plan First in the document, project, Radio and Cast task windows.
 
 ## Saved conversations and waiting decisions
 
@@ -12,7 +12,7 @@ Legacy full-editor Ask retains its original WebView or fallback composer. Its **
 
 ## Plan First
 
-Open Do a Document Task or Do a Project Task in either editor. Choose Plan First on the task's checkbox or local Task menu, enter an instruction and Send. This stage uses the existing permission broker tightened to allow only read/search tools, no document or project mutations, no commands and no vendor tools. Coach mode is separate and cannot be used to silently authorize an execution.
+Open Do a Document Task or Do a Project Task in either editor. For a document task, choose Plan First on the task's checkbox or local Task menu, enter an instruction and Send. A first ordinary project task does the same read-only stage even with Plan First unchecked, unless Coach mode is on. Until an exact plan has been explicitly approved and started, subsequent ordinary instructions remain read-only. The Plan First checkbox requests another plan review on a later turn. This stage uses the existing permission broker tightened to allow only read/search tools, no document or project mutations, no commands and no vendor tools. Coach mode is separate and cannot be used to silently authorize an execution.
 
 When the plan is ready, its actual text remains in the conversation. A real pending decision appears in Agent Activity and the shared oldest-waiting route. Review Plan opens the editable, read-only-task review with these explicit choices:
 
@@ -23,10 +23,10 @@ When the plan is ready, its actual text remains in the conversation. A real pend
 
 Reading, editing, pressing Enter in the plan text or opening the review doesn't authorize execution. The ordinary screen-reader status and pending queue describe the stage. An unsent draft is preserved during review, and queued messages remain waiting across the protected plan/execution boundary instead of launching another task automatically. If the provider pauses an approved turn, resuming goes through read-only planning and a new explicit review instead of reusing its approval token.
 
-App-specific tasks do not expose Plan First until their own compatible read-only runner is implemented. The full project/task session resume, legacy WebView look parity, and atomic Restore to Before Turn are outside this verified follow-on.
+Radio's **Find and Record** and Cast's **Find and Follow** expose the same Plan First controls. Planning is restricted to explicitly audited local reads: Radio favorites, recent songs and recording schedules; Cast followed podcasts and their already available episode lists. No directory or feed requests, playback, recordings, queue changes, following, folder changes, automatic context callbacks or vendor tools are offered during this stage. An approved execution creates a fresh supervised tool session, rechecks current app information and still asks before each protected action. Temporary IDs from planning must not be reused to identify a station, podcast or episode. Studio's preflight and mixer task does not yet offer this option. On a later ordinary project turn after the initial reviewed start, an informational plan message is not another approval; normal tool permissions still apply. The optional Plan First control requests a new protected review. The full project/task session resume, legacy WebView look parity, and atomic Restore to Before Turn are outside this verified follow-on.
 
 ## Verification
 
-Core and fake-worker host tests exercise the actual document/project registries, one-time edited review authorization, read-only broker floor, Guided supervised policy prerequisite, draft retention, saved identity revalidation, global oldest pending broker ordering and protected queued-message behavior. No live AI service, microphone or cloud account was invoked.
+Core and fake-worker host tests exercise the actual document/project and Radio/Cast registries, the real shared project task factory in both editors, initial ordinary pre-action review, one-time edited review authorization, read-only broker floor, Guided supervised policy prerequisite, draft retention, saved identity revalidation, global oldest pending broker ordering and protected queued-message behavior. No live AI service, microphone or cloud account was invoked.
 
 The Windows native suites must run before claiming native accessibility/packaging success. In this checkout, real wx display tests cannot initialize the X display; an isolated virtual display also failed to establish local sockets. Native test cases remain present for Windows CI, not falsely reported as passing.

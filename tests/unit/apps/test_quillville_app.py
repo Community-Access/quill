@@ -392,7 +392,8 @@ def test_every_app_is_a_row_with_its_state_and_versions(make_frame, world) -> No
         ("QUILL Cast", "Running, update available", "1.0.0", "1.1.0"),
         ("QUILL Studio", "Not installed", "No", "2.0.0"),
         ("Quill Weather", "Installed", "3.0.1", "3.0.1"),
-        ("Quill Lantern", "New, not installed, not released", "No", "None published"),
+        # Offered or not, every app here at the first check is old news.
+        ("Quill Lantern", "Not installed, not released", "No", "None published"),
         ("Quill Future", "Needs a newer QuillVille", "No", "1.0.0"),
     ]
 
@@ -901,15 +902,32 @@ def test_a_background_result_lands_through_call_after(
 
 
 def test_new_is_shown_until_the_app_has_been_seen(make_frame, world, quill_data_dir) -> None:
+    """An app offered after the first check is New until its row is selected once."""
     from quill.core.quillville.settings import load_settings
 
     frame = make_frame(world)
-    _select(frame, "lantern")
-    assert frame.selected_row().status_cell == "New, not installed, not released"
+    _light_a_new_app(world, frame)
+    frame.cmd_refresh()
+    _select(frame, "beacon")
+    assert frame.selected_row().status_cell == "New, not installed"
     frame._on_app_selected(_Skippable())  # the person arrowed to it
-    assert "lantern" in load_settings(quill_data_dir).seen_app_keys
+    assert "beacon" in load_settings(quill_data_dir).seen_app_keys
     frame._rebuild()
-    assert _cells(frame)[4][1] == "Not installed, not released"
+    assert frame.selected_row().status_cell == "Not installed"
+
+
+def _light_a_new_app(world: World, frame: Any, *rows: dict[str, Any]) -> None:
+    """The catalogue lights an app (or *rows*) with a published release."""
+    added = list(rows) or [
+        _app("beacon", "Quill Beacon", "Quill-Beacon", order=70, summary="Save exact places.")
+    ]
+    world.catalogue = parse_catalogue({"schema": 1, "apps": [*_ROWS, *added], "news": []})
+    for row in added:
+        prefix = row["asset_prefix"]
+        world.payload = [
+            *(world.payload or []),
+            _release(f"quill-{row['key']}-v1.0.0", f"{prefix}-Setup-Shared-1.0.0.exe", "08"),
+        ]
 
 
 class _Skippable:

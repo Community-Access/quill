@@ -71,6 +71,23 @@ def _label(host: Any, text: str, command_id: str, fallback: str) -> str:
     return f"{text}\t{fallback}" if fallback else text
 
 
+def radio_label(host: Any, text: str, command_id: str) -> str:
+    """A surface's own menu label for a Quill Radio keymap command.
+
+    The host's ``_menu_label`` when the host's keymap knows *command_id*, so a
+    rebind (or a clear) shows. Otherwise -- QUILL's editor keymap, or a test
+    double -- Quill Radio's default from ``APP_KEYMAPS``, so the row still
+    carries the key the window answers to rather than none.
+    """
+    keymap = getattr(host, "keymap", None)
+    if isinstance(keymap, dict) and command_id in keymap:
+        return _label(host, text, command_id, "")
+    from quill.core.app_keymaps import APP_KEYMAPS
+
+    fallback = APP_KEYMAPS["radio"].get(command_id, "")
+    return f"{text}\t{fallback}" if fallback else text
+
+
 def host_of(dialog: Any) -> Any:
     """The app shell behind *dialog*, whatever this surface calls it.
 

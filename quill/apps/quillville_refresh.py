@@ -17,6 +17,15 @@
 * **Quiet.** A background check says one thing only -- that updates are ready,
   once per version -- and Install Updates Automatically installs them for apps
   that are not running, then says what it did in one sentence.
+* **New apps are news, on Refresh** (Jeff, 2026-12-26). An app offered for the
+  first time is marked New in its Status cell until its row is selected, and
+  the next Refresh (F5) leads with it -- "New in QuillVille: QUILL Scan. Scan
+  paper and turn it into ..." -- in the catalogue's own summary, with the
+  family's "something new arrived" cue. A background check only marks the
+  row: it never says so (GATE-13), and the next Refresh still does. What has
+  been offered is remembered in QuillVille's settings, seeded on the first
+  check with everything offered then, so the apps already there are never new
+  (:func:`quill.core.quillville.settings.seed_offered`).
 """
 
 from __future__ import annotations
@@ -30,12 +39,43 @@ from quill.core.quillville.catalog import MergeResult
 from quill.core.quillville.fetch import CatalogueCheck
 from quill.core.quillville.local import LocalInstall
 
-__all__ = ["CHECK_TIMER_MS", "LOCAL_REFRESH_SECONDS", "QuillVilleRefreshMixin", "RefreshOutcome"]
+__all__ = [
+    "CHECK_TIMER_MS",
+    "LOCAL_REFRESH_SECONDS",
+    "QuillVilleRefreshMixin",
+    "RefreshOutcome",
+    "new_apps_sentence",
+]
 
 #: How often the background timer asks whether a check is due (milliseconds).
 CHECK_TIMER_MS = 10 * 60 * 1000
 #: The least time between two reads of the computer when the window is activated.
 LOCAL_REFRESH_SECONDS = 3.0
+
+
+def _sentence(text: str) -> str:
+    text = text.strip()
+    return text if not text or text[-1] in ".!?" else f"{text}."
+
+
+def new_apps_sentence(apps: list[Any]) -> str:
+    """What Refresh leads with when apps appeared: each by name, then its summary.
+
+    The summary is the catalogue's own one line, never words written here, so
+    a new app is introduced the way its own page introduces it.
+    """
+    if not apps:
+        return ""
+    if len(apps) == 1:
+        app = apps[0]
+        return " ".join(
+            part for part in (f"New in QuillVille: {app.name}.", _sentence(app.summary)) if part
+        )
+    names = [app.name for app in apps]
+    joined = ", ".join(names[:-1]) + f" and {names[-1]}"
+    lines = [f"{len(apps)} new apps: {joined}."]
+    lines += [f"{app.name}: {_sentence(app.summary)}" for app in apps if app.summary.strip()]
+    return " ".join(lines)
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,13 +204,10 @@ class QuillVilleRefreshMixin:
     # -- applying ---------------------------------------------------------------- #
 
     def _apply_outcome(self, outcome: RefreshOutcome) -> None:
-        from quill.core.quillville.settings import new_app_keys
-
         before = self._update_markers()
         self._merge = outcome.merge
         self._catalogue = outcome.merge.catalogue
         self._locals = outcome.locals_by_key
-        self._new_keys = new_app_keys(self._settings, outcome.merge.remote_only)  # type: ignore[attr-defined]
         sentence = ""
         if outcome.networked:
             check = outcome.check
@@ -200,7 +237,20 @@ class QuillVilleRefreshMixin:
         fresh = self._update_markers() - before - self._announced_updates
         self._announced_updates |= fresh
         if not outcome.quiet:
-            self._announce(self._refresh_sentence(sentence))  # type: ignore[attr-defined]
+            # Only a check that read the releases, with no problem to say, tells of new apps:
+            # one told over a problem would be lost, never said again.
+            fresh_apps = (
+                self._take_new_apps() if outcome.payload is not None and not sentence else []
+            )
+            said = self._refresh_sentence(sentence, fresh_apps)
+            if fresh_apps and not sentence:
+                from quill.core.sound_events import SoundEvent
+
+                # The family's "something new arrived" cue (Cast's new episodes),
+                # with the words, through the announcement service: braille too.
+                self._announce(said, sound=SoundEvent.CAST_NEW_EPISODES)  # type: ignore[attr-defined]
+            else:
+                self._announce(said)  # type: ignore[attr-defined]
         elif fresh and not self._auto_install_due():
             self._announce(self._updates_sentence())  # type: ignore[attr-defined]
         if outcome.quiet and self._auto_install_due():
@@ -276,9 +326,51 @@ class QuillVilleRefreshMixin:
             prereleases_for=services.prereleases_for,
             unread=unread,
         )
+        self._mark_new_rows()
         self._populate_list(select_key=select_key)  # type: ignore[attr-defined]
         self._populate_releases()  # type: ignore[attr-defined]
         self._update_tray_name()
+
+    # -- new apps ------------------------------------------------------------------ #
+
+    def _offered_keys(self) -> frozenset[str]:
+        """The apps offered now: listed, and not dark (a dark house offers nothing)."""
+        return frozenset(row.key for row in getattr(self, "_rows", []) if not row.dark)
+
+    def _mark_new_rows(self) -> None:
+        """Seed what has been offered, then mark each newly offered row New.
+
+        Seeded only from rows whose releases were read: before that a house's
+        signs are not known, and seeding from a guess would make the first real
+        check call an old app new. Silent: the Status cell carries the word.
+        """
+        from dataclasses import replace
+
+        from quill.core.quillville.settings import new_app_keys, seed_offered
+
+        settings = self._settings  # type: ignore[attr-defined]
+        offered = self._offered_keys()
+        if self._releases_checked and seed_offered(settings, offered):
+            self._save_settings()  # type: ignore[attr-defined]
+        self._new_keys = new_app_keys(settings, offered)
+        self._rows = [
+            row
+            if row.is_new == (row.key in self._new_keys)
+            else replace(row, is_new=row.key in self._new_keys)
+            for row in self._rows
+        ]
+
+    def _take_new_apps(self) -> list[Any]:
+        """The apps offered that nobody has told this person about: now told."""
+        from quill.core.quillville.settings import mark_offered, unannounced_app_keys
+
+        settings = self._settings  # type: ignore[attr-defined]
+        fresh = unannounced_app_keys(settings, self._offered_keys())
+        if not fresh:
+            return []
+        if mark_offered(settings, fresh):
+            self._save_settings()  # type: ignore[attr-defined]
+        return [row.app for row in self._rows if row.key in fresh]
 
     # -- sentences ---------------------------------------------------------------- #
 
@@ -298,15 +390,19 @@ class QuillVilleRefreshMixin:
         joined = ", ".join(names[:-1]) + f" and {names[-1]}"
         return f"{len(names)} updates are ready: {joined}."
 
-    def _refresh_sentence(self, problem: str) -> str:
+    def _refresh_sentence(self, problem: str, fresh_apps: list[Any] | None = None) -> str:
         if problem:
             return problem
         # A house that lost a sign is said here, at the end of the Refresh the
         # listener asked for, and never by a background check (GATE-13).
         lost = " ".join(getattr(self, "_lost_sentences", []))
-        return " ".join(
-            part for part in ("The app list is up to date.", self._updates_sentence(), lost) if part
+        parts = (
+            new_apps_sentence(fresh_apps or []),
+            "The app list is up to date.",
+            self._updates_sentence(),
+            lost,
         )
+        return " ".join(part for part in parts if part)
 
     # -- the background check ------------------------------------------------------- #
 

@@ -237,8 +237,9 @@ class SoundEnhanceDialog:
             # while turned off, a Mode choice, an Input trim (0 dB by default),
             # and an Auto-Adapt amount.
             optilab_box = wx.StaticBoxSizer(wx.VERTICAL, self.dialog, "Broadcast polish (OptiLab)")
+            optilab_parent = optilab_box.GetStaticBox()  # its controls are its children
             self._optilab_check = wx.CheckBox(
-                self.dialog, label="&Apply broadcast polish (OptiLab)"
+                optilab_parent, label="&Apply broadcast polish (OptiLab)"
             )
             self._optilab_check.SetName(
                 "Apply broadcast polish -- a one-touch leveling, density, and "
@@ -251,10 +252,10 @@ class SoundEnhanceDialog:
 
             mode_row = wx.BoxSizer(wx.HORIZONTAL)
             mode_row.Add(
-                wx.StaticText(self.dialog, label="&Polish mode:"), 0, wx.ALIGN_CENTER_VERTICAL
+                wx.StaticText(optilab_parent, label="&Polish mode:"), 0, wx.ALIGN_CENTER_VERTICAL
             )
             self._optilab_mode_choice = wx.Choice(
-                self.dialog, choices=[OPTILAB_MODE_LABELS[m] for m in _OPTILAB_ORDER]
+                optilab_parent, choices=[OPTILAB_MODE_LABELS[m] for m in _OPTILAB_ORDER]
             )
             self._optilab_mode_choice.SetName(
                 "Broadcast polish mode -- Podcast Leveler for speech, Stream Polish "
@@ -268,10 +269,10 @@ class SoundEnhanceDialog:
 
             input_row = wx.BoxSizer(wx.HORIZONTAL)
             input_row.Add(
-                wx.StaticText(self.dialog, label="&Input (dB):"), 0, wx.ALIGN_CENTER_VERTICAL
+                wx.StaticText(optilab_parent, label="&Input (dB):"), 0, wx.ALIGN_CENTER_VERTICAL
             )
             self._optilab_input_ctrl = wx.SpinCtrl(
-                self.dialog,
+                optilab_parent,
                 min=int(OPTILAB_INPUT_MIN_DB),
                 max=int(OPTILAB_INPUT_MAX_DB),
                 initial=int(round(optilab_input_db)),
@@ -284,10 +285,10 @@ class SoundEnhanceDialog:
 
             adapt_row = wx.BoxSizer(wx.HORIZONTAL)
             adapt_row.Add(
-                wx.StaticText(self.dialog, label="A&uto-Adapt:"), 0, wx.ALIGN_CENTER_VERTICAL
+                wx.StaticText(optilab_parent, label="A&uto-Adapt:"), 0, wx.ALIGN_CENTER_VERTICAL
             )
             self._optilab_adapt_slider = wx.Slider(
-                self.dialog,
+                optilab_parent,
                 value=max(0, min(100, int(optilab_auto_adapt))),
                 minValue=0,
                 maxValue=100,
@@ -318,11 +319,11 @@ class SoundEnhanceDialog:
 
             exact_row = wx.BoxSizer(wx.HORIZONTAL)
             exact_row.Add(
-                wx.StaticText(self.dialog, label="E&xact OptiLab processing:"),
+                wx.StaticText(optilab_parent, label="E&xact OptiLab processing:"),
                 0,
                 wx.ALIGN_CENTER_VERTICAL,
             )
-            self._optilab_exact_choice = wx.Choice(self.dialog, choices=list(_EXACT_LABELS))
+            self._optilab_exact_choice = wx.Choice(optilab_parent, choices=list(_EXACT_LABELS))
             available = _exact.available()
             self._optilab_exact_choice.SetName(
                 "Exact OptiLab processing -- runs the real OptiLab engine instead of "
@@ -344,7 +345,7 @@ class SoundEnhanceDialog:
             optilab_box.Add(exact_row, 0, wx.EXPAND | wx.ALL, 6)
 
             exact_note = wx.StaticText(
-                self.dialog,
+                optilab_parent,
                 label=(
                     "Exact processing runs OptiLab Core itself. Saved files are "
                     "processed after they finish. Listening through it means the "
