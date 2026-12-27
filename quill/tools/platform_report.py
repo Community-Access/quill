@@ -262,6 +262,11 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.group_caption_audit"),
     ),
     Gate(
+        "static-box-parents",
+        "GATE-BOXPARENT: a control in a static box sizer is a child of its box",
+        (sys.executable, "-m", "quill.tools.static_box_parent_audit"),
+    ),
+    Gate(
         "menubar-mnemonics",
         "GATE-15: no window control shares an Alt letter with its menu bar",
         (sys.executable, "-m", "quill.tools.check_menubar_mnemonics"),

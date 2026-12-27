@@ -123,7 +123,10 @@ class FirstRunDialog:
             self._dialog, affirmative_id=wx.ID_OK, affirmative_label="Done", cancel_id=wx.ID_CANCEL
         )
         self._add_btn.Bind(wx.EVT_BUTTON, lambda _e: self.add_podcast())
-        self._body.SetFocus()
+        # Not SetFocus now: the dialog is not shown until ShowModal (error 0x57).
+        from quill.ui.focus_when_shown import focus_when_shown
+
+        focus_when_shown(self._body)
 
     @property
     def dialog(self) -> Any:

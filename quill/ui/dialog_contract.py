@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterable, Sequence
 from quill.ui.accessible_names import accessible_label as accessible_label
 from quill.ui.accessible_names import ensure_accessible_names
 from quill.ui.accessible_names import set_accessible_name as set_accessible_name
+from quill.ui.focus_when_shown import focus_when_shown
 
 # Control classes that should receive initial keyboard focus when a custom
 # dialog opens, in priority order. These are the "content" controls a user came
@@ -327,12 +328,10 @@ def focus_primary_control(
     target = find_primary_focus_target(dialog, preferred=preferred)
     if target is None:
         return None
-    set_focus = getattr(target, "SetFocus", None)
-    if callable(set_focus):
-        try:
-            set_focus()
-        except Exception:
-            return None
+    try:
+        focus_when_shown(target)  # before ShowModal SetFocus fails (wxMSW error 0x57)
+    except Exception:
+        return None
     return target
 
 
