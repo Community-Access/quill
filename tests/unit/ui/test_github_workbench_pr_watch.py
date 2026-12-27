@@ -7,8 +7,9 @@ from types import SimpleNamespace
 from quill.core.github.item_actions import GITHUB_ACTIONS
 from quill.core.github.items_provider import GitHubItem
 from quill.core.github.navigation_state import account_key_for_token
-from quill.ui import github_workbench_pr_watch as ui
 from quill.ui.github_workbench_actions import GitHubWorkbenchActionsMixin
+
+from quill.ui import github_workbench_pr_watch as ui
 
 PREFIX = "github.workbench."
 PULL = GitHubItem(42, "Test", "open", "https://github.com/owner/repo/pull/42", True)
@@ -166,8 +167,9 @@ def test_consent_account_and_head_change(monkeypatch):
 
 
 def test_explicit_selected_log_read_and_no_automatic_agent(monkeypatch):
-    from quill.core.github import workflow_job_logs
     from quill.core.github.rest_transport import RestResponse
+
+    from quill.core.github import workflow_job_logs
 
     monkeypatch.setattr(ui, "should_enable_safe_mode", lambda *_: False)
     window = Window()
@@ -242,8 +244,9 @@ def test_explicit_selected_log_read_and_no_automatic_agent(monkeypatch):
 
 
 def test_inspection_refuses_wrong_job_link_and_head_drift(monkeypatch):
-    from quill.core.github import workflow_job_logs
     from quill.core.github.rest_transport import RestResponse
+
+    from quill.core.github import workflow_job_logs
 
     monkeypatch.setattr(ui, "should_enable_safe_mode", lambda *_: False)
     window = Window()
@@ -295,3 +298,103 @@ def test_inspection_refuses_wrong_job_link_and_head_drift(monkeypatch):
     window.api.head = "b" * 40
     window.finish()
     assert not log_calls and not window.shown
+
+
+def test_local_repair_review_actual_selected_command(monkeypatch, tmp_path):
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    from quill.ui import github_workbench_repair_setup as setup
+
+    git = shutil.which("git")
+    if not git:
+        import pytest
+
+        pytest.skip("Git unavailable")
+    root = tmp_path / "original"
+    root.mkdir()
+
+    def run(*args):
+        return subprocess.run(
+            [git, *args], cwd=root, text=True, capture_output=True, check=True
+        ).stdout.strip()
+
+    run("init")
+    run("config", "user.email", "fixture@example.invalid")
+    run("config", "user.name", "Fixture")
+    (root / "a.txt").write_text("original", encoding="utf-8")
+    run("add", "a.txt")
+    run("commit", "-m", "fixture")
+    run("remote", "add", "origin", "https://github.com/owner/repo.git")
+    head = run("rev-parse", "HEAD")
+    before = run("worktree", "list", "--porcelain")
+    destination = tmp_path / "repair"
+    monkeypatch.setattr(ui, "should_enable_safe_mode", lambda *_: False)
+    monkeypatch.setattr(setup, "should_enable_safe_mode", lambda *_: False)
+    monkeypatch.setattr(setup, "resolve_git", lambda: Path(git))
+    monkeypatch.setattr(setup, "choose_repair_folders", lambda *_: (root, destination))
+    window = Window()
+    window.api.head = head
+    window.start_worktree = lambda *_: (_ for _ in ()).throw(AssertionError("No creation"))
+    window.frame.frame = SimpleNamespace()
+    window.frame.current = REF
+    window.frame._generation = 1
+    window.frame.selected_indices = lambda: [0]
+    shown = []
+    monkeypatch.setattr(
+        setup, "show_local_repair_review", lambda _parent, intent: shown.append(intent) or True
+    )
+    command = PREFIX + "review_local_repair_setup"
+    assert command in {row.command_id for row in GITHUB_ACTIONS.rows_for("pull_request")}
+    assert not window.supports(command)
+    window.run_action(PREFIX + "watch_pull_request", REF, PULL)
+    window.finish()
+    assert window.supports(command)
+    window.accept = False
+    window.run_action(command, REF, PULL)
+    assert not window.jobs and len(window.api.reads) == 1
+    window.accept = True
+    window.run_action(command, REF, PULL)
+    assert len(window.jobs) == 1
+    window.finish()
+    assert shown[0].head == head and not shown[0].can_execute
+    window.finish()
+    assert len(window.api.reads) == 3
+    assert window._local_repair_review is None
+    assert "Supervised Start is unavailable" in window.said[-1]
+    assert not destination.exists()
+    assert run("worktree", "list", "--porcelain") == before
+    assert run("rev-parse", "HEAD") == head
+    assert run("status", "--porcelain") == ""
+
+    # Selection loss is permanent even if the original row is reselected.
+    window.run_action(command, REF, PULL)
+    window.row = None
+    window.review_local_repair_selection_changed()
+    window.row = PULL
+    window.finish()
+    assert len(window.api.reads) == 3 and len(shown) == 1
+    assert window._local_repair_review is None
+    # Stale head after the affirmative local review is not accepted.
+    window.run_action(command, REF, PULL)
+    window.finish()
+    assert len(shown) == 2
+    window.api.head = "b" * 40
+    window.finish()
+    assert "Could not verify" in window.said[-1]
+    assert not destination.exists()
+    assert window._local_repair_review is None
+    window.api.head = head
+    reads = len(window.api.reads)
+    window.run_action(command, REF, PULL)
+    window.blocked = "Consent revoked"
+    window.finish()
+    assert len(window.api.reads) == reads
+    assert window._local_repair_review is None
+    window.blocked = ""
+    window.run_action(command, REF, PULL)
+    window.stop_pr_watches()
+    window.finish()
+    assert len(window.api.reads) == reads and len(shown) == 2
+    assert window._local_repair_review is None
