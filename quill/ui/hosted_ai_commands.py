@@ -40,6 +40,7 @@ from typing import Any
 import wx
 
 from quill.ui.agent_insight_commands import AgentInsightCommandsMixin
+from quill.ui.agent_origin_navigation import AgentOriginNavigationMixin
 from quill.ui.atomic_edit import replace_as_one_undo
 from quill.ui.describe_screen_commands import DescribeScreenMixin
 from quill.ui.hosted_ai_answers import AiAnswersMixin
@@ -53,6 +54,7 @@ __all__ = ["HostedAiMixin"]
 
 
 class HostedAiMixin(
+    AgentOriginNavigationMixin,
     AgentInsightCommandsMixin,
     DescribeScreenMixin,
     ProjectTaskMixin,
@@ -538,12 +540,3 @@ class HostedAiMixin(
         position = self._ai_control().GetInsertionPoint()
         end = self._paragraph_end(text, position)
         replace_as_one_undo(self._ai_control(), end, end, f"\n\n{answer}")
-
-    @staticmethod
-    def _paragraph_end(text: str, position: int) -> int:
-        """Where the paragraph containing *position* stops."""
-        if not text:
-            return 0
-        position = max(0, min(position, len(text)))
-        break_at = text.find("\n\n", position)
-        return len(text) if break_at < 0 else break_at

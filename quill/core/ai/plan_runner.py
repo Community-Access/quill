@@ -4,9 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from quill.core.ai.plan_first import ApprovedPlan, PlanFirst
+from quill.core.ai.project_store import (
+    find_instruction_files,
+    instruction_choice,
+    instructions_text,
+)
 
 if TYPE_CHECKING:
     from quill.core.ai.document_task import DocumentTaskOutcome
@@ -62,6 +67,11 @@ class PlanRunnerMixin:
             self._supervised_before_plan = None
             raise
 
+    def _restore_supervised_policy(self) -> None:
+        if self._supervised_before_plan is not None:
+            self.supervised = self._supervised_before_plan
+            self._supervised_before_plan = None
+
     def abandon_plan_after_worker_failure(self) -> None:
         """Fail closed when a worker errors without reaching runner.finish."""
         if self._registry is not None:
@@ -77,6 +87,34 @@ class ProjectContextPlanMixin(PlanRunnerMixin):
     """A reviewed attachment belongs only to this particular planning request."""
 
     _used_context_ids: set[str]
+    project: Any
+    data_dir: Any
+    git_reader: Any
+    turns: list[TurnLog]
+    loaded_notes: list[Any]
+    loaded_earlier_turns: int
+
+    def _context(self) -> str:
+        parts = [f"Project: {self.project.name}, at {self.project.root}."]
+        if self.git_reader is not None:
+            try:
+                branch = self.git_reader().splitlines()[0]
+                parts.append(branch)
+            except Exception:  # noqa: BLE001 - git is a help, never a blocker
+                pass
+        sent: list[Any] = []
+        if instruction_choice(self.data_dir, self.project) == "yes":
+            notes = instructions_text(self.project, find_instruction_files(self.project), sent)
+            if notes:
+                parts.append(notes)
+        earlier = [line for turn in self.turns[:-1] for line in turn.context_lines()]
+        if earlier:
+            text = "\n".join(earlier)
+            parts.append("Earlier in this task:\n" + text[-8000:])
+        # What this turn was actually given, for What Shapes the AI (#2538).
+        self.loaded_notes = sent
+        self.loaded_earlier_turns = len(self.turns) - 1 if earlier else 0
+        return "\n\n".join(parts)
 
     def _take_reviewed_context(
         self, context: PreparedProjectContext | None, project_key: str

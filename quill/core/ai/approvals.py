@@ -498,10 +498,14 @@ class UiApprovalBridge:
         present_user_input: (
             Callable[[str, tuple[str, ...], bool], UserInputAnswer | None] | None
         ) = None,
+        present_user_input_deferred: (
+            Callable[[str, tuple[str, ...], bool, Future[UserInputAnswer | None]], None] | None
+        ) = None,
     ) -> None:
         self._bridge = UiThreadBridge(post)
         self._present = present
         self._present_user_input = present_user_input
+        self._present_user_input_deferred = present_user_input_deferred
 
     @property
     def thread_bridge(self) -> UiThreadBridge:
@@ -552,6 +556,13 @@ class UiApprovalBridge:
         self, question: str, choices: Sequence[str], allow_freeform: bool
     ) -> UserInputAnswer | None:
         """Ask an agent's question on the UI thread; ``None`` means cancelled."""
+        deferred = self._present_user_input_deferred
+        if deferred is not None:
+
+            def present(future: Future[UserInputAnswer | None]) -> None:
+                deferred(question, tuple(choices), allow_freeform, future)
+
+            return self._bridge.call_with_answer(present, default=None)
         present_user_input = self._present_user_input
         if present_user_input is None:
             raise RuntimeError("This task has no accessible user-input dialog.")

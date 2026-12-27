@@ -20,6 +20,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.ai import task_notify
+from quill.ui.agent_presenting_output import presenting, protected_text
 
 __all__ = ["AgentNoticesMixin"]
 
@@ -31,6 +32,7 @@ class AgentNoticesMixin:
     _needs_you_told: bool
     #: What a turn said while the app was in the background, said on return.
     _held_words: str = ""
+    _held_protected: bool = False
 
     # -- speech, only in front -- #
 
@@ -39,14 +41,17 @@ class AgentNoticesMixin:
         if not words:
             return
         if _app_in_front():
-            self._hooks.announce(words)
+            self._hooks.announce(protected_text(self, words))
             return
-        self._held_words = words
+        self._held_protected = presenting(self)
+        self._held_words = (
+            "A task update was held while presenting." if self._held_protected else words
+        )
 
     def _say_in_front(self, words: str) -> None:
         """For a dialog's own cue: in front it is said; outside, the reader has the title."""
         if _app_in_front():
-            self._hooks.announce(words)
+            self._hooks.announce(protected_text(self, words))
 
     def _bind_return(self) -> None:
         import wx
@@ -60,13 +65,16 @@ class AgentNoticesMixin:
         if event.GetActive() and self._held_words:
             import wx
 
-            wx.CallAfter(self._say_held)
+            wx.CallAfter(self._say_held, presenting(self))
 
-    def _say_held(self) -> None:
+    def _say_held(self, protected_on_return: bool = False) -> None:
         if not self or not self._held_words or not _app_in_front():
             return
         words, self._held_words = self._held_words, ""
-        self._hooks.announce(words)
+        if self._held_protected or protected_on_return or presenting(self):
+            words = "A task update was held while presenting."
+        self._held_protected = False
+        self._hooks.announce(protected_text(self, words))
 
     # -- notices -- #
 
@@ -82,11 +90,16 @@ class AgentNoticesMixin:
         notifier = self._hooks.notifier
         if notifier is None:
             return False
+        if presenting(self) and event == task_notify.EVENT_FINISHED:
+            self._close_notice()
+            return False
         try:
             return bool(
                 notifier.tell(
                     event,
-                    self._notice_name(),
+                    "Task details hidden while presenting"
+                    if presenting(self)
+                    else self._notice_name(),
                     project=self._notice_is_project(),
                     window=self if self else None,
                 )

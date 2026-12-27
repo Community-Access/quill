@@ -12,6 +12,7 @@ from quill.ui import agent_window_plan
 from quill.ui.agent_plan_review import PlanReviewResult
 from quill.ui.agent_window import AgentWindow
 from quill.ui.agent_window_queue import AgentQueueMixin
+from quill.ui.project_restore_window import ProjectRestoreWindowMixin
 from quill.ui.project_task_window import ProjectTaskWindow
 
 
@@ -34,7 +35,7 @@ class FakeRunner:
         return object()
 
 
-class FakeHost(agent_window_plan.AgentPlanFirstMixin):
+class FakeHost(ProjectRestoreWindowMixin, agent_window_plan.AgentPlanFirstMixin):
     def __init__(self):
         self._model = ConversationModel()
         self._runner = FakeRunner()
@@ -468,3 +469,71 @@ def test_real_initial_project_plan_route_is_protected_with_checkbox_off(tmp_path
     assert not host._plan_review_waiting()
     assert host.instruction.GetValue() == "Unsent draft"
     assert [row.text for row in host._queue.items()] == ["Queued instruction"]
+
+
+def test_actual_document_plan_launch_uses_app_owner_when_registered():
+    from queue import SimpleQueue
+
+    from quill.ui.agent_runtime_owner import AgentRuntimeOwner
+    from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
+    posts = SimpleQueue()
+    owner = AgentRuntimeOwner(posts.put)
+    host = FakeHost()
+    host._hooks.submit = None
+    host._hooks.runtime_owner = owner
+    host._end_idle_runtime = lambda: None
+    host._halt = lambda: None
+    observed = []
+
+    def start_plan(instruction):
+        host._runner.calls.append(("plan", instruction))
+        host._runner.plan_first.begin(instruction)
+        return SimpleNamespace(run=lambda: "actual result")
+
+    host._runner.start_plan = start_plan
+    host._runner.finish = lambda result: result
+    host._finished = lambda result: (observed.append(result), host._model.finish("completed"))
+    host._failed = lambda error: observed.append(error)
+    AgentRuntimeMixin._register_runtime(host)
+    host._model.start_turn("Inspect")
+    try:
+        AgentWindow._start(host, "Inspect")
+        posts.get(timeout=5)()
+        assert observed == ["actual result"]
+        assert host._runner.calls == [("plan", "Inspect")]
+        assert len(host._model.turns) == 1 and not host.jobs
+    finally:
+        AgentRuntimeMixin._release_runtime(host)
+        owner.close()
+
+
+def test_actual_project_prepared_launch_uses_same_app_scheduler():
+    from queue import SimpleQueue
+
+    from quill.ui.agent_runtime_owner import AgentRuntimeOwner
+    from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
+    posts = SimpleQueue()
+    owner = AgentRuntimeOwner(posts.put)
+    host = FakeHost()
+    host._hooks.submit = None
+    host._hooks.runtime_owner = owner
+    host._end_idle_runtime = lambda: None
+    host._halt = lambda: None
+    observed = []
+    host._runner.finish = lambda result: result
+    host._turn_finished = lambda result: (observed.append(result), host._model.finish("completed"))
+    host._failed = lambda error: observed.append(error)
+    AgentRuntimeMixin._register_runtime(host)
+    original = host._model.start_turn("Project instruction")
+    try:
+        ProjectTaskWindow._launch(host, SimpleNamespace(run=lambda: "project result"))
+        posts.get(timeout=5)()
+        assert observed == ["project result"]
+        assert len(host._model.turns) == 1
+        assert host._model.turns[0].records[0].id == original.id
+        assert not host.jobs
+    finally:
+        AgentRuntimeMixin._release_runtime(host)
+        owner.close()

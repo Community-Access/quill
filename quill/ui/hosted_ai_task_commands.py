@@ -81,11 +81,14 @@ class AgentTaskMixin:
         if engine is None:
             return
         connection, harness = engine
+        from quill.ui.agent_origin_navigation import EditorOrigin
+        from quill.ui.agent_runtime_owner import runtime_for
         from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 
         hooks = AgentTaskHooks(
             announce=self._announce,
+            runtime_owner=runtime_for(self._ai_parent()),
             connection=connection,
             make_runner=lambda approver, host: self._ai_task_runner(
                 harness, approver, host, connection=connection
@@ -94,13 +97,22 @@ class AgentTaskMixin:
             starter=starter,
             plan_first_available=True,
             guided_available=True,
+            editor_origin=EditorOrigin.capture(self),
             notifier=self._ai_task_notifier(),
             insight=self._ai_task_insight_for_window(),
             # Read in QUILL (#2530): the same door the conversation window is lent.
             chat_tools=self._ai_chat_tools() if hasattr(self, "_ai_chat_tools") else None,
             voice=voice_hooks_for(self),
         )
-        self._open_ai_window(_TASK_WINDOW, lambda: AgentWindow(self._ai_parent(), hooks))
+
+        def build() -> AgentWindow:
+            from quill.ui.agent_fork_draft_owner import bind_fork_draft
+
+            window = AgentWindow(self._ai_parent(), hooks)
+            bind_fork_draft(window, self)
+            return window
+
+        self._open_ai_window(_TASK_WINDOW, build)
 
     def _open_app_task(
         self,
@@ -122,11 +134,13 @@ class AgentTaskMixin:
             return
         connection, harness = engine
         from quill.core.ai.app_task import AppTaskRunner
+        from quill.ui.agent_runtime_owner import runtime_for
         from quill.ui.agent_window import AgentTaskHooks, AgentWindow
         from quill.ui.app_agent_task import AppTaskContext
 
         hooks = AgentTaskHooks(
             announce=self._announce,
+            runtime_owner=runtime_for(self._ai_parent()),
             connection=connection,
             make_runner=lambda approver, ctx: AppTaskRunner(
                 harness=harness,

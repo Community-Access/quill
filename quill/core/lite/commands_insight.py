@@ -24,6 +24,8 @@ INSIGHT_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_AI, "Agent Acti&vity...", "", "cmd_ai_agent_activity", ""),
     # Turn Status (#2607).
     (_AI, "Tur&n Status", "", "cmd_ai_turn_status", ""),
+    # Exact one-use Workbench return receipt, menu-only as in QUILL (rules 2, 8 and 9).
+    (_AI, "Return to A&gent", "", "cmd_ai_return_to_agent", ""),
 )
 
 #: QUILL Lite handler -> QUILL command id, for parity.py's COMMAND_EQUIVALENTS.
@@ -32,4 +34,5 @@ INSIGHT_EQUIVALENTS: dict[str, str] = {
     "cmd_ai_answer_waiting": "tools.ai_answer_waiting",
     "cmd_ai_agent_activity": "tools.ai_agent_activity",
     "cmd_ai_turn_status": "tools.ai_turn_status",
+    "cmd_ai_return_to_agent": "tools.ai_return_to_agent",
 }

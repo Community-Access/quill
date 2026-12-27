@@ -507,6 +507,11 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
             )
             + chooser
             + " Alt F2 opens Accessible View for the current reading area."
+            + (
+                " View: Return to Open Idle Task."
+                if getattr(self.window, "_idle_revisit_installed", False)
+                else ""
+            )
         )
 
     def _on_key(self, event: Any) -> None:

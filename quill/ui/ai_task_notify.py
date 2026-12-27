@@ -33,6 +33,8 @@ from typing import Any
 from uuid import uuid4
 
 from quill.core.ai import task_notify
+from quill.ui.agent_presenting_output import presenting
+from quill.ui.ai_task_notice_privacy import protected_notice, show_task_toast
 
 __all__ = [
     "BUTTON_LABEL",
@@ -100,11 +102,22 @@ def set_level(ai_host: Any, level: str) -> None:
         save = getattr(ai_host, "save_settings", None)
         if callable(save):
             save()
+            _configure_saved_reminders(ai_host)
             return
     # No settings field, or none that this host can save: the per-app store.
     from quill.core.paths import app_data_dir
 
     task_notify.save_level(app_data_dir(), _app_name(ai_host), value)
+    _configure_saved_reminders(ai_host)
+
+
+def _configure_saved_reminders(ai_host: Any) -> None:
+    notifier = getattr(ai_host, "ai_task_notifier", None)
+    main_window = getattr(notifier, "_main_window", None)
+    if callable(main_window):
+        parent = main_window()
+        for owner in getattr(parent, "_saved_placement_owners", {}).values():
+            owner.configure()
 
 
 def choose_level(owner: Any) -> None:
@@ -393,10 +406,22 @@ class TaskNotifier:
         Never speaks, wherever the person is: in front, nothing happens here at
         all, because the window's own announcement already told them.
         """
+        protected = protected_notice(self, window)
+        if protected:
+            self.close(window if window is not None else APP_KEY)
+            if event == task_notify.EVENT_FINISHED:
+                return False
+            name = "Task details hidden while presenting"
         level = self.level()
         in_front = _in_front()
         if not task_notify.should_record(event, level=level, in_front=in_front):
             return False
+        if protected_notice(self, window):
+            self.close(window if window is not None else APP_KEY)
+            protected = True
+            name = "Task details hidden while presenting"
+            if event == task_notify.EVENT_FINISHED:
+                return False
         key = self.key_for(window)
         from quill.core import notification_targets
 
@@ -411,16 +436,7 @@ class TaskNotifier:
             held_back=_held_back(task_notify.quiet_kind(event)),
             accepts=_accepts(),
         ):
-            self.close(key)  # one toast per window: the newest replaces the older
-            note = _show_toast(
-                notice.title,
-                notice.body,
-                parent=self._main_window(),
-                on_click=lambda: _after(self.open, key),
-            )
-            if note:
-                self._live[key] = note
-                self._cue(event)
+            show_task_toast(self, key, notice, event, window, protected, _show_toast, _after)
         return True
 
     def _notices_path(self) -> Any:
@@ -450,6 +466,37 @@ class TaskNotifier:
             return  # a record that cannot be written must not stop the task
         if entries:
             self._unread.setdefault(key, []).append(entries[-1].id)
+
+    def saved_reminder_due(self, count: int) -> None:
+        """A due saved-conversation snooze, never an instruction or running task."""
+        if count < 1 or self.level() == task_notify.LEVEL_OFF:
+            return
+        title = "Saved AI conversation reminder"
+        noun = "conversation is" if count == 1 else "conversations are"
+        body = f"{count} saved {noun} ready to revisit."
+        # Generic content only: saved conversation titles can contain the prompt.
+        notice = task_notify.TaskNotice(title, body, task_notify.EVENT_FINISHED)
+        key = "saved-conversation-reminders"
+        self._record(key, notice)
+        if _in_front():
+            announce = getattr(self._owner, "_announce", None)
+            if callable(announce):
+                announce(notice.sentence)
+            return
+        if (
+            self._toasts_on()
+            and _accepts()
+            and not _held_back(task_notify.quiet_kind(task_notify.EVENT_FINISHED))
+        ):
+            self.close(key)
+            toast = _show_toast(
+                title,
+                body,
+                parent=self._main_window(),
+                on_click=lambda: _after(rise, self._main_window()),
+            )
+            if toast:
+                self._live[key] = toast
 
     # -- after -- #
 
@@ -482,8 +529,12 @@ class TaskNotifier:
     def open(self, key: str) -> bool:
         """Bring *key*'s window forward, or the app's main window when it has gone."""
         entry = _WINDOWS.get(key)
+        if entry is not None and entry[1] is not self:
+            return False
         window = entry[0] if entry is not None else None
         self.close(key)
+        if protected_notice(self, window):
+            return False
         if window is not None and rise(window):
             return True
         _WINDOWS.pop(key, None)
@@ -532,6 +583,8 @@ def open_target(host: Any, target: str) -> bool:
     app_name, key = notification_targets.ai_task_parts(target)
     if not app_name:
         return False
+    if presenting(host):
+        return True
     entry = _WINDOWS.get(key)
     if entry is not None and entry[1].app_name == app_name:
         return entry[1].open(key)

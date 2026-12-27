@@ -69,6 +69,13 @@ AI_ENTRIES: dict[str, str] = {
     # Native agent look and review-key preference, per window kind. The shared
     # running app store is schema-stamped and preserves newer unknown rows.
     "core/ai/agent_look_preferences.py::save_preference": "versioned",
+    # Existing saved writing-session content, not a new task store. Placement
+    # edits and claimed snoozes preserve the exact conversation and unknown
+    # top-level fields; the additive versioned placement refuses future/corrupt
+    # metadata. The ordinary writer retains newer placement under the same lock.
+    "core/ai/saved_task_placement.py::save_conversation_payload": "content",
+    "core/ai/saved_task_placement.py::edit_placement": "content",
+    "core/ai/saved_task_placement.py::take_due_snooze": "content",
     # AI task notifications: one level for each app (Off, only when a task needs me,
     # every finished turn) in one small file. An unknown or missing value reads
     # as Off, the default, so a lost file costs one visit to Preferences.

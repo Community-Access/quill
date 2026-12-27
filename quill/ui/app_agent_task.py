@@ -23,6 +23,7 @@ share is :meth:`quill.ui.hosted_ai_task_commands.AgentTaskMixin._open_app_task`.
 from __future__ import annotations
 
 from collections.abc import Callable
+from concurrent.futures import Future
 from typing import Any
 
 import wx
@@ -100,6 +101,19 @@ class AppTaskContext:
         self._bridge = bridge
         self._note = note
         self._parent = parent
+        self._review_presenter: Callable[[Callable[[], bool], Future[bool]], None] | None = None
+        self._review_parent = parent
+
+    def set_review_presenter(
+        self,
+        presenter: Callable[[Callable[[], bool], Future[bool]], None],
+        *,
+        parent: Callable[[], Any] | None = None,
+    ) -> None:
+        """Bind app-owned previews to the actual task window, never another active app."""
+        self._review_presenter = presenter
+        if parent is not None:
+            self._review_parent = parent
 
     @property
     def bridge(self) -> UiThreadBridge:
@@ -122,4 +136,19 @@ class AppTaskContext:
             parent = wx.GetActiveWindow() or self._parent()
             return preview_text(parent, title, text)
 
-        return bool(self._bridge.call(on_ui, default=False))
+        presenter = self._review_presenter
+        if presenter is None:
+            return bool(self._bridge.call(on_ui, default=False))
+
+        def prepare(future: Future[bool]) -> None:
+            def ask() -> bool:
+                if future.done() or self._bridge.cancelled:
+                    return False
+                parent = self._review_parent()
+                if not parent:
+                    return False
+                return bool(preview_text(parent, title, text)) and not future.done()
+
+            presenter(ask, future)
+
+        return bool(self._bridge.call_with_answer(prepare, default=False))

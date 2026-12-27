@@ -189,6 +189,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Replace with Finished Document: Tools, Scribe for Documents.
 - Report the Editor Surface: Help, Troubleshooting.
 - Restore a Backup: File, Restore a Backup.
+- Return to Agent: AI, Return to Agent.
 - Save as KNOBE Adaptation: File, Export, KNOBE Adaptation.
 - Save to Remote: File, Save to Remote.
 - Say or Type a Command: F11.
@@ -356,6 +357,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
+- Return to Agent: AI, Return to Agent.
 - Say or Type a Command: F11.
 - Scribe Options: Tools, Scribe for Documents.
 - Scribe Status: Tools, Scribe for Documents.

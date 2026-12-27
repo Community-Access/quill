@@ -936,3 +936,62 @@ def test_reviewed_ordinary_plan_enables_real_approved_diagnostic_route(
     assert ui.reports[0] is None
     assert ui.reports[1].project_key == project.key
     assert ui.reports[1].report.problems[0].document == "cli.py"
+
+
+def test_actual_project_runner_records_bound_checkpoint_evidence(project, tmp_path):
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+    from quill.core.ai.restore_readiness import preview_project_restore
+
+    model = ConversationModel()
+    instruction = model.start_turn("Rename main")
+    anchor = TurnAnchor(model.session.id, instruction.id)
+    runner, _harness = _runner(
+        project,
+        [("project_edit", {"path": "cli.py", "edits": [{"old": "main", "new": "start"}]})],
+        _Ui(),
+        tmp_path,
+    )
+    session = runner.start("Rename main", restore_anchor=anchor)
+    runner.finish(session.run())
+    model.finish("done")
+    assert len(runner.restore_evidence) == 1
+    item = runner.restore_evidence[0]
+    assert item.anchor == anchor and item.closed and item.complete and item.checkpoint_id
+    result = preview_project_restore(
+        model, runner.checkpoints, runner.restore_evidence, anchor, task_idle=True
+    )
+    assert result.ok and result.files and not result.can_execute
+    assert "def start()" in (project.root / "cli.py").read_text(encoding="utf-8")
+
+
+def test_restore_anchor_cannot_bypass_initial_or_explicit_planning(project, tmp_path):
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+
+    model = ConversationModel()
+    record = model.start_turn("Review")
+    anchor = TurnAnchor(model.session.id, record.id)
+    runner, harness = _runner(project, [], _Ui(), tmp_path, review_initial_plan=True)
+    with pytest.raises(ValueError, match="direct ordinary task"):
+        runner.start("Review", restore_anchor=anchor)
+    with pytest.raises(ValueError, match="direct ordinary task"):
+        runner.start("Review", planning=True, restore_anchor=anchor)
+    assert not runner.turns and not harness.sessions and not runner.restore_evidence
+    assert runner.requires_initial_plan()
+
+
+def test_stopped_bound_restore_never_becomes_complete(project, tmp_path):
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+
+    model = ConversationModel()
+    record = model.start_turn("Review")
+    anchor = TurnAnchor(model.session.id, record.id)
+    runner, _harness = _runner(project, [], _Ui(), tmp_path)
+    session = runner.start("Review", restore_anchor=anchor)
+    result = session.run()
+    runner.cancel()  # a late completed result cannot claim the stopped turn is ready
+    runner.finish(result)
+    assert runner.restore_evidence[0].closed
+    assert not runner.restore_evidence[0].complete

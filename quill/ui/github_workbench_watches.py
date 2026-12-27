@@ -24,6 +24,11 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.github.explore_models import ExploreRow
+from quill.ui.github_workbench_pr_watch import (
+    PR_WATCH_REASONS,
+    PR_WATCH_VERBS,
+    GitHubWorkbenchPullWatchMixin,
+)
 
 __all__ = [
     "WATCH_PREFIX",
@@ -39,6 +44,7 @@ _TIMER_MS = 60_000
 
 #: Workbench verbs for watches, and the row kinds each needs ("view": anywhere).
 WATCH_VERBS: dict[str, frozenset[str]] = {
+    **PR_WATCH_VERBS,
     "add_watch": frozenset({"view"}),
     "check_watches": frozenset({"view"}),
     "edit_watch": frozenset({"watch"}),
@@ -47,6 +53,7 @@ WATCH_VERBS: dict[str, frozenset[str]] = {
 }
 
 WATCH_REASONS: dict[str, str] = {
+    **PR_WATCH_REASONS,
     "check_watches": "Sign in to GitHub first: Account, Manage GitHub Accounts.",
 }
 
@@ -92,7 +99,7 @@ def _target_text(watch: Any) -> str:
     return f"{watch.repository} {watch.branch}".strip()
 
 
-class GitHubWorkbenchWatchesMixin:
+class GitHubWorkbenchWatchesMixin(GitHubWorkbenchPullWatchMixin):
     """Loading the watches node, its five commands and the round timer."""
 
     items: Any
@@ -287,11 +294,16 @@ class GitHubWorkbenchWatchesMixin:
             return
         wx = frame._wx
         timer = wx.Timer(frame.frame)
-        frame.frame.Bind(wx.EVT_TIMER, lambda _event: self.run_watch_round(), timer)
+        frame.frame.Bind(wx.EVT_TIMER, lambda _event: self._watch_tick(), timer)
         timer.Start(_TIMER_MS)
         self._watch_timer = timer
 
+    def _watch_tick(self) -> None:
+        self.run_pr_watch_round()
+        self.run_watch_round()
+
     def stop_watch_timer(self) -> None:
+        self.stop_pr_watches()
         timer, self._watch_timer = self._watch_timer, None
         if timer is not None:
             try:

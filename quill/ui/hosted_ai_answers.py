@@ -64,6 +64,15 @@ class AiAnswersMixin:
     # Where answers go
     # ------------------------------------------------------------------ #
 
+    @staticmethod
+    def _paragraph_end(text: str, position: int) -> int:
+        """Where the paragraph containing *position* stops."""
+        if not text:
+            return 0
+        position = max(0, min(position, len(text)))
+        break_at = text.find("\n\n", position)
+        return len(text) if break_at < 0 else break_at
+
     def _ai_delivery(self) -> str:
         """The stored delivery mode, or the AI Result window."""
         from quill.core.ai.answer_delivery import normalise

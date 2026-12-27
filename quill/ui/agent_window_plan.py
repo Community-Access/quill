@@ -14,6 +14,7 @@ import wx
 from quill.core.ai.conversation_model import RecordKind, SessionState
 from quill.core.ai.plan_first import ApprovedPlan, PlanChoice
 from quill.ui.agent_plan_review import plan_ready_sentence, show_agent_plan_review
+from quill.ui.agent_presenting_output import REVIEW_HELD, presenting
 
 
 class AgentPlanFirstMixin:
@@ -147,6 +148,9 @@ class AgentPlanFirstMixin:
         super().answer_pending(item)  # type: ignore[misc]
 
     def review_plan(self) -> None:
+        if presenting(self):
+            self._hooks.announce(REVIEW_HELD)
+            return
         if self._running or not self._plan_review_waiting():
             self._hooks.announce("No plan is waiting for review.")
             return

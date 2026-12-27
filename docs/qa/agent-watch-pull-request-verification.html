@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Watch This Pull Request: core and integration checks
+(#5206)</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="watch-this-pull-request-core-and-integration-checks-5206">Watch
+This Pull Request: core and integration checks (#5206)</h1>
+<p>Watch This Pull Request is an opt-in, active-window read-only action,
+separate from the existing saved general Workbench Watches. It is never
+offered as an automatic repair or merge. The core policy and its
+existing-client adapter are tested. The native Workbench PR list now
+offers Watch This Pull Request, Stop Watching This Pull Request, Review
+Watched Failures and Inspect Watched Failure Log. The real owner timer
+and existing TaskManager lane deliver one meaningful result via the
+existing F9 feedback route. No watch starts automatically. The in-window
+cap is eight.</p>
+<h2 id="integration-contract">Integration contract</h2>
+<ul>
+<li>From an actual selected pull-request row in GitHub Workbench, show
+the repository and PR number and ask to watch this PR. Explain the
+approximately two-minute interval, signed-in account, and that it reads
+check status only until checks finish or the watch/window closes.
+Construct PullWatchTarget from the actual current account key (existing
+TokenApi.local_key), verified repository and number. Call start only on
+explicit watch selection and after the Workbench’s GitHub network
+consent, signed-in and Safe Mode checks. Nothing automatically starts at
+launch or from persisted settings.</li>
+<li>Keep this live watch with the window, not the saved watch store. The
+Workbench owner schedules monotonic begin_poll intervals, no more
+frequently than 120 seconds per actual round; it cannot issue a second
+outstanding ticket. Schedule the existing GitHubApi worker exactly for
+this ticket. Its still_authorized callback must check that the watch and
+account are still current, the window is alive and signed in, network
+access is allowed and Safe Mode is off. Recheck just before every page;
+dispose of results after unwatch, account/consent loss, completion or
+window close. A read already in flight may finish, but must not be
+announced or followed by extra reads. Finish_poll on the Workbench UI
+thread rechecks the same conditions.</li>
+<li>The worker uses the existing merge-readiness GraphQL shape and
+client, including actual PR head OID, check rollup state, and context
+IDs, names, results and page counts. At most five checked pages of 100
+contexts per round; check all returned pages match the same head, rollup
+and total. Refuse a terminal verdict for incomplete pages, mismatched
+heads, empty or inconsistent data. Report only meaningful changed
+failures once and one terminal state. Failures/outages keep a bounded
+backoff and no raw provider error text is shown. The watch stops on
+terminal completed check result or merged/closed PR. A new head needs
+fresh observation, and a completed watch is not restarted without an
+explicit new user choice.</li>
+<li>Use one existing announcement delivery only for a nonempty
+WatchNotice: the core announcement projection has the same text in
+speech and braille and no routine sound. The Workbench’s established
+notification/announcement route should own actual delivery; don’t
+announce from the worker or from every timer interval. Include a clear
+Unwatch action and accessible status.</li>
+<li>A failure offer contains the scoped account, actual PR and head plus
+opaque failed check context IDs. Enable Ask the Agent to Fix It only
+after the person explicitly chooses the action, and after obtaining a
+fresh exact-head check result and passing repair_offer_is_current
+against it. The implemented Review Watched Failures action checks the
+exact complete failed set again and displays only the redacted check
+names and commit in the existing text results dialog. Inspect Watched
+Failure Log resolves a bounded page of current commit check runs against
+the exact opaque check context IDs, then verifies up to eight candidate
+GitHub Actions jobs against their returned check-run URL, exact head,
+job ID, completed failure and workflow run ID. The URL is evidence, not
+a destination. External, stale or unmapped contexts are not guessed. The
+person selects one verified job and separately confirms a bounded 64 KB
+log read. Before and after that read, the actual PR head and failed set
+must still match, and account, consent and Safe Mode are checked. The
+existing log reader keeps credentials away from redirects. A bounded
+redacted tail (40 lines, at most 12,000 characters), with suspected
+private key material omitted, is presented as untrusted local diagnostic
+evidence. No agent request or attachment occurs. The actual supervised
+repair launch remains future integration; there is no Ask the Agent to
+Fix It command yet. The automated watch never starts an agent, fetches a
+log, reruns a check, modifies a repository or merges. Resolve actual
+selected failed check/run IDs through the existing authorized Workbench
+log path, never match redacted/display names or assume a check context
+is a run. Show the exact redacted selected log material and ask
+permission to attach it to a newly prepared supervised task. No
+credentials, unrelated logs or background log fetching. The existing
+task broker handles any later commands/edits; outward steps need their
+own review.</li>
+</ul>
+<p>The existing network egress inventory documents this opt-in read-only
+path, the 120-second minimum interval and bounded page count. The
+underlying Workbench client retains its existing account-specific host,
+TLS, pacing and redirect rules. This feature adds no credential handling
+or endpoint.</p>
+<h2 id="native-and-safety-verification">Native and safety
+verification</h2>
+<ul>
+<li>Keyboard and screen reader access to actual selected PR
+Watch/Unwatch controls and their local status. Verify focus is not
+stolen on timer updates, and a passing/failing result is spoken and
+brailled once. No hidden row action, no duplicate notification, no
+auto-start. Disabled in Safe Mode and without signed-in/consent
+state.</li>
+<li>Fake client: pending, partial, no checks, stale commit, multiple
+pages, one failed check changing to another, later failure reappearing,
+completed all pass/fail, PR closed or merged, and network outage. Verify
+exact account/PR/head, 120-second minimum spacing, outstanding ticket
+exclusion, bounded retries, and no later read or notice after unwatch or
+close.</li>
+<li>Repair offer: change head or selection, revoke consent or switch
+account, choose Cancel before log sharing, verify no agent launch or
+attachment. Verify only the explicitly selected log is read and no AI
+request is made. The actual supervised task attachment/launch remains
+unavailable. No automatic push, merge, notification-inbox mutation, or
+retry command.</li>
+<li>Existing merge readiness and network egress gates must stay green.
+Native full/Lite Windows and assistive-technology verification still
+required. Headless tests run actual Workbench action dispatch and the
+timer-owner lifecycle through a fake background lane and recorded GitHub
+API; no live GitHub polling or repair executed. No display available for
+native GUI testing. The existing confirmation/results dialogs are reused
+and no new controls or keyboard accelerators are introduced.</li>
+</ul>
+</main>
+</body>
+</html>

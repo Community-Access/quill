@@ -4601,6 +4601,8 @@ class MainFrame(
             self._announce_in_progress = False
 
     def _announce_locked(self, message: str, *, force: bool = False, sound: str = "") -> None:
+        protect = getattr(getattr(self, "_announcement_service", None), "safe_output_text", str)
+        message = protect(message)
         self._status_message = message
         self._record_spoken(message)
         self._refresh_statusbar()
@@ -4611,18 +4613,20 @@ class MainFrame(
         if not force and getattr(self, "_verbosity_controller", None) is not None:
             speech, suppressed = self._route_verbosity_announcement(message)
             if suppressed:
-                log_unspoken(self.frame, message, "Quiet Mode or Meeting Mode")
+                log_unspoken(self.frame, protect(message), "Quiet Mode or Meeting Mode")
                 return
-            message = speech or message
+            message = protect(speech or message)
         service = self._announce_service()
         if service is None:
             return
         report = service.announce(build_announcement(message, force=force, sound_event=sound))
         if AnnounceChannel.SPEECH in getattr(report, "skipped", ()):
-            log_unspoken(self.frame, message, "a repeat, the settings, or no speech output")
+            log_unspoken(
+                self.frame, protect(message), "a repeat, the settings, or no speech output"
+            )
         backend_error = report.failed.get(AnnounceChannel.SPEECH, "")
         if backend_error:
-            log_unspoken(self.frame, message, f"speech failed: {backend_error}")
+            log_unspoken(self.frame, protect(message), f"speech failed: {backend_error}")
         if backend_error and backend_error != self._announcement_error_reported:
             self._announcement_error_reported = backend_error
             self._record_notification(backend_error, "accessibility")
@@ -4659,7 +4663,8 @@ class MainFrame(
         if history is None:
             history = new_history()
             self._spoken_echo_history = history
-        record_spoken(history, message)
+        protect = getattr(getattr(self, "_announcement_service", None), "safe_output_text", str)
+        record_spoken(history, protect(str(message)) if message is not None else message)
 
     def show_spoken_echo(self) -> None:
         """Virtualise the recent spoken announcements into a read-only dialog.
@@ -4670,9 +4675,18 @@ class MainFrame(
         navigable, selectable, copyable control so the text can be re-read at
         leisure instead of chasing it in speech.
         """
+        from quill.core.announce.presentation_transition import ReplayLease
+
         wx = self._wx
+        service = self._announce_service()
+        epoch = getattr(service, "presentation_epoch", 0)
+        lease = None
         history = getattr(self, "_spoken_echo_history", None)
-        text = spoken_echo_text(list(history) if history else [], getattr(self, "settings", None))
+        text = spoken_echo_text(
+            list(history) if history else [],
+            getattr(self, "settings", None),
+            presenting=bool(getattr(service, "presentation_active", False)),
+        )
         title = "Spoken Echo"
         dialog = wx.Dialog(
             self.frame,
@@ -4709,13 +4723,31 @@ class MainFrame(
             dialog.SetSizer(inner)
             close_button.SetDefault()
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
+
+            def invalidate() -> None:
+                review.ChangeValue("")
+                if dialog.IsModal():
+                    dialog.EndModal(wx.ID_CANCEL)
+                else:
+                    dialog.Hide()
+
+            if callable(getattr(service, "subscribe_presentation_change", None)):
+                lease = ReplayLease(service, epoch, invalidate)
+
+            def focus_review() -> None:
+                if lease is None or lease.valid:
+                    review.SetFocus()
+
             call_after = getattr(wx, "CallAfter", None)
-            if callable(call_after):
-                call_after(review.SetFocus)
-            else:
-                review.SetFocus()
-            self._show_modal_dialog(dialog, title)
+            if lease is None or lease.valid:
+                if callable(call_after):
+                    call_after(focus_review)
+                else:
+                    focus_review()
+                self._show_modal_dialog(dialog, title)
         finally:
+            if lease is not None:
+                lease.close()
             dialog.Destroy()
             self.editor.SetFocus()
 

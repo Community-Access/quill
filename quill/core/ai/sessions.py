@@ -22,8 +22,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from quill.core.ai.saved_task_placement import (
+    SavedTaskPlacement,
+    delete_conversation_payload,
+    placement_from_payload,
+    save_conversation_payload,
+)
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import read_json
 
 ROLE_USER = "user"
 ROLE_ASSISTANT = "assistant"
@@ -94,6 +100,7 @@ class WritingSession:
     updated_at: str
     turns: tuple[SessionTurn, ...]
     current_turn_id: str | None
+    placement: SavedTaskPlacement | None = SavedTaskPlacement()
 
     # -- lookups ---------------------------------------------------------
 
@@ -128,6 +135,7 @@ class WritingSession:
             created_at=str(data.get("created_at", "")),
             updated_at=str(data.get("updated_at", "")),
             turns=turns,
+            placement=placement_from_payload(data),
             current_turn_id=(
                 None if data.get("current_turn_id") is None else str(data["current_turn_id"])
             ),
@@ -143,6 +151,7 @@ class SessionSummary:
     updated_at: str
     turn_count: int
     branch_count: int
+    placement: SavedTaskPlacement | None = SavedTaskPlacement()
 
 
 # ---------------------------------------------------------------------------
@@ -470,7 +479,7 @@ def save_session(session: WritingSession, *, directory: Path | None = None) -> P
     """Persist a session atomically and return its path."""
 
     path = _session_path(session.session_id, directory)
-    write_json_atomic(path, session.to_dict())
+    save_conversation_payload(path, session.to_dict())
     return path
 
 
@@ -520,16 +529,13 @@ def load_session(session_id: str, *, directory: Path | None = None) -> WritingSe
     except _DAMAGED_SESSION:
         return None
     if session.session_id != session_id:
-        session = replace(session, session_id=session_id)
+        session = replace(session, session_id=session_id, placement=None)
     return session
 
 
 def delete_session(session_id: str, *, directory: Path | None = None) -> bool:
     path = _session_path(session_id, directory)
-    if path.exists():
-        path.unlink()
-        return True
-    return False
+    return delete_conversation_payload(path)
 
 
 def list_sessions(*, directory: Path | None = None) -> tuple[SessionSummary, ...]:
@@ -555,6 +561,7 @@ def list_sessions(*, directory: Path | None = None) -> tuple[SessionSummary, ...
                 updated_at=session.updated_at,
                 turn_count=len(session.turns),
                 branch_count=branch_count,
+                placement=session.placement,
             )
         )
     summaries.sort(key=lambda item: item.updated_at, reverse=True)

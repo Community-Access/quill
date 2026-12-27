@@ -42,8 +42,11 @@ from typing import Any
 import wx
 
 from quill.core.ai import agent_task_words as words
+from quill.core.ai.activity_stream import PendingItem
 from quill.core.ai.approvals import ApprovalChoice, ApprovalRequest
+from quill.core.ai.parked_presentations import ParkedPresentation, ParkedPresentations
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_presenting_output import REVIEW_HELD, presenting
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 
@@ -181,6 +184,11 @@ class AgentApprovalsMixin:
         """On the UI thread: ask, and answer the waiting worker unless it is kept for later."""
         if request.answered:
             return  # Stop answered it first: it never opens (#2622)
+        item = self.__dict__.get("_pending_requests", {}).get(id(request))
+        if self and not self._can_present_now(item):
+            self._notify_needs_you()  # type: ignore[attr-defined]
+            self._park(lambda: self._present(request), item=item, done=lambda: request.answered)
+            return
         choice: Any = ApprovalChoice.DENY
         try:
             if self:
@@ -190,7 +198,7 @@ class AgentApprovalsMixin:
                 choice = agent_window.ask_approval(self, request.summary)
         finally:
             if choice == LATER and self and self._running:
-                self._park(lambda: self._present(request))
+                self._park(lambda: self._present(request), item=item, done=lambda: request.answered)
             else:
                 request.answer(ApprovalChoice.DENY if choice == LATER else choice)
                 self._notice_answered()  # type: ignore[attr-defined]
@@ -200,29 +208,67 @@ class AgentApprovalsMixin:
             self._write(words.task_grant_note(request.summary))  # type: ignore[attr-defined]
             self._set_status(words.WORKING)  # type: ignore[attr-defined]
 
-    def _park(self, ask_again: Callable[[], None]) -> None:
-        """Keep one question for later (rule 2): nothing is allowed, nothing refused."""
-        self._parked.append(ask_again)
-        self.answer_button.Enable()
-        self._set_status(words.QUESTION_WAITING_STATUS)  # type: ignore[attr-defined]
-        self.announce(words.QUESTION_KEPT)
+    def _can_present_now(self, item: PendingItem | None = None) -> bool:
+        # Legacy/custom schedulers retain their existing synchronous contract.
+        # Actual app-owned tasks park while another window/app owns focus.
+        if presenting(self):
+            return False  # never authorize from a masked executable request
+        if not getattr(self, "_runtime_key", ""):
+            return True
+        explicit = getattr(self, "_explicit_presenting", None)
+        if explicit is not None:
+            return item is not None and item is explicit
+        return bool(self and self.IsShown() and self.IsActive())  # type: ignore[attr-defined]
 
-    def answer_question(self) -> None:
-        """Answer Question: ask the oldest question kept for later again."""
-        if not self._parked:
-            self.announce(words.NO_QUESTION_WAITING)
-            return
-        ask_again = self._parked.pop(0)
+    def _park(
+        self,
+        ask_again: Callable[[], None],
+        *,
+        item: PendingItem | None = None,
+        done: Callable[[], bool] = lambda: False,
+        announce_kept: bool = True,
+    ) -> None:
+        """Keep the actual request for later; no approval or denial is synthesized."""
+        self._parked.park(ParkedPresentation(item, ask_again, done))
         self.answer_button.Enable(bool(self._parked))
+        self._set_status(words.QUESTION_WAITING_STATUS)  # type: ignore[attr-defined]
+        say = (
+            getattr(self, "_say_in_front", self.announce)
+            if getattr(self, "_runtime_key", "")
+            else self.announce
+        )
+        if announce_kept:
+            say(words.QUESTION_KEPT)
+
+    def _answer_parked(self, item: PendingItem | None = None) -> bool:
+        if presenting(self) and self._parked:
+            self.announce(REVIEW_HELD)
+            return True  # do not consume or replace the exact pending request
+        entry = self._parked.take(item)
+        self.answer_button.Enable(bool(self._parked))
+        if entry is None:
+            return False
         if self._running:
             self._set_status(words.WORKING)  # type: ignore[attr-defined]
-        ask_again()
+        previous = getattr(self, "_explicit_presenting", None)
+        self._explicit_presenting = entry.item
+        try:
+            if not entry.done():
+                entry.ask()
+        finally:
+            self._explicit_presenting = previous
+        return True
+
+    def answer_question(self) -> None:
+        """Answer Question: ask the oldest existing parked request again."""
+        if not self._answer_parked():
+            self.announce(words.NO_QUESTION_WAITING)
 
     def _forget_questions(self) -> None:
-        """Stop or the task's end answered them (Don't allow): none is left to ask."""
-        self._parked = []
+        """Stop or task completion has answered the actual bridge futures."""
+        self._parked.clear()
         if self:
             self.answer_button.Disable()
 
-    _parked: list[Callable[[], None]]
+    _parked: ParkedPresentations
     _granted: bool

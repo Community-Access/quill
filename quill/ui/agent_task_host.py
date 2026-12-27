@@ -28,10 +28,12 @@ follows is then a no-op for that turn, so nothing is applied twice.
 from __future__ import annotations
 
 from collections.abc import Callable
+from concurrent.futures import Future
 from typing import Any
 
 from quill.core.ai.approvals import UiThreadBridge
 from quill.core.ai.diff_review import DiffReview
+from quill.ui.agent_document_review_scope import DocumentReviewTarget
 from quill.ui.atomic_edit import replace_as_one_undo
 
 __all__ = ["AgentTaskHost"]
@@ -57,6 +59,20 @@ class AgentTaskHost:
         self._run_command = run_command
         self._title = title
         self._applied_in_preview = False
+        self._review_presenter: Callable[[Callable[[], bool], Future[bool]], None] | None = None
+        self._review_control: Any = None
+
+    def set_review_presenter(
+        self,
+        presenter: Callable[[Callable[[], bool], Future[bool]], None],
+        *,
+        parent: Callable[[], Any] | None = None,
+    ) -> None:
+        """Bind the actual owner while on the editor thread, pin this document identity."""
+        self._review_control = self._control()
+        self._review_presenter = presenter
+        if parent is not None:
+            self._parent = parent
 
     @property
     def bridge(self) -> UiThreadBridge:
@@ -151,14 +167,26 @@ class AgentTaskHost:
         """Review AI Changes on the proposed text; apply what is accepted, there."""
         self._applied_in_preview = False
 
-        def on_ui() -> bool:
+        def on_ui(
+            target: DocumentReviewTarget | None = None,
+            allowed: Callable[[], bool] = lambda: True,
+        ) -> bool:
             from quill.ui.ai_diff_review_dialog import DiffReviewDialog
+
+            if target is not None and (not allowed() or not target.current(self._control())):
+                self._note("The document or selection changed. No changes were applied.")
+                return False
 
             applied: dict[str, bool] = {"yes": False}
 
-            def accept(text: str) -> None:
+            def accept(text: str) -> bool:
                 control = self._control()
-                if review.original == control.GetValue():
+                if target is not None:
+                    if not allowed() or not target.current(control):
+                        self._note("The document or selection changed. No changes were applied.")
+                        return False
+                    start, end = target.start, target.end
+                elif review.original == control.GetValue():
                     start, end = 0, control.GetLastPosition()  # the whole document
                 elif not review.original:
                     start = end = control.GetInsertionPoint()  # an insert at the caret
@@ -166,6 +194,7 @@ class AgentTaskHost:
                     start, end = control.GetSelection()  # a change to the selection
                 replace_as_one_undo(control, start, end, text)
                 applied["yes"] = True
+                return True
 
             DiffReviewDialog(
                 self._parent(),
@@ -177,7 +206,29 @@ class AgentTaskHost:
             ).show_modal()
             return applied["yes"]
 
-        approved = bool(self._bridge.call(on_ui, default=False))
+        presenter = self._review_presenter
+        if presenter is None:
+            approved = bool(self._bridge.call(on_ui, default=False))
+        else:
+
+            def prepare(future: Future[bool]) -> None:
+                control = self._control()
+                target = (
+                    DocumentReviewTarget.capture(control, review.original)
+                    if control is self._review_control
+                    else None
+                )
+                if target is None:
+                    self._note("The document or selection changed. No changes were applied.")
+                    if not future.done():
+                        future.set_result(False)
+                    return
+                presenter(
+                    lambda: on_ui(target, lambda: not future.done() and not self._bridge.cancelled),
+                    future,
+                )
+
+            approved = bool(self._bridge.call_with_answer(prepare, default=False))
         self._applied_in_preview = approved
         return approved
 

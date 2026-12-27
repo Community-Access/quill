@@ -68,15 +68,16 @@ from quill.core.ai.plan_first import (
 from quill.core.ai.plan_runner import ProjectPlanRunnerMixin, finish_project_planning
 from quill.core.ai.project import Project
 from quill.core.ai.project_context_draft import PreparedProjectContext
+from quill.core.ai.project_restore_evidence import RestoreEvidenceMixin
 from quill.core.ai.project_store import (
     find_instruction_files,
     instruction_choice,
-    instructions_text,
     project_data_dir,
     set_instruction_choice,
 )
 from quill.core.ai.project_tools import PROJECT_APP, project_tools
 from quill.core.ai.project_transcript import TurnLog, render_markdown
+from quill.core.ai.restore_identity import TurnAnchor
 from quill.core.ai.task_failures import settle
 from quill.core.ai.task_usage import BudgetWatch, TaskUsage, steps_question
 from quill.core.ai.test_summary import summarize_output, trim_for_model
@@ -116,7 +117,7 @@ def default_project_agent() -> AgentSpec:
 
 
 @dataclass
-class ProjectTaskRunner(ProjectPlanRunnerMixin):
+class ProjectTaskRunner(ProjectPlanRunnerMixin, RestoreEvidenceMixin):
     """One project task: its turns, its change set, its checkpoints and commands."""
 
     harness: ToolHarness
@@ -206,8 +207,16 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
         tools: list[FamilyTool] | None = None,
         planning: bool = False,
         reviewed_context: PreparedProjectContext | None = None,
+        restore_anchor: TurnAnchor | None = None,
     ) -> ToolSession:
         """Build this turn's tools and session. Does not launch anything."""
+        self._check_restore_launch(
+            restore_anchor,
+            planning=planning,
+            coach=coach,
+            reviewed_context=reviewed_context,
+            tools=tools,
+        )
         if (planning or self.review_initial_plan) and tools is not None:
             raise ValueError("Plan review cannot accept injected tools.")
         if not planning and self.requires_initial_plan(coach=coach):
@@ -219,6 +228,7 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
             if self._planning:
                 raise RuntimeError("Finish the planning turn before starting execution.")
             self.plan_first.cancel()
+        self._bind_restore_anchor(restore_anchor)
         self._planning = planning
         coaching = False if planning else (self.coach if coach is None else coach)
         carried = None if planning else self.allow_list.take_migration_summary()
@@ -312,7 +322,7 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
             self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
         if self.changes.pending and result.status != "error":
             self._review_pending()
-        self.checkpoints.close_turn()
+        checkpoint = self.checkpoints.close_turn()
         settled = settle(
             result.status,
             result.error,
@@ -321,6 +331,7 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
             acted=bool(turn.written or turn.created or turn.deleted or turn.commands),
             reset_at=result.reset_at,
         )
+        self._finish_restore_evidence(turn, checkpoint, completed=settled.status == "completed")
         remember_settled("Project task", settled)  # raw words for a bug report (#2612)
         summary = words.turn_summary(
             turn.number,
@@ -335,9 +346,7 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
         turn.answer = result.final_text.strip()
         self._save_history()
         changed = (*turn.written, *turn.created, *turn.deleted)
-        if self._supervised_before_plan is not None:
-            self.supervised = self._supervised_before_plan
-            self._supervised_before_plan = None
+        self._restore_supervised_policy()
         return DocumentTaskOutcome(
             status=settled.status,
             summary=summary,
@@ -366,6 +375,8 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
         """Stop: the session, and the running command with its whole tree."""
         with self._plan_lock:
             self.plan_first.cancel()
+            if self._restore_anchor is not None:
+                self._restore_incomplete = True
             if self._registry is not None:
                 self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         self.commands.stop()
@@ -545,6 +556,7 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
         ]
         report = self.changes.apply(self.project.resolve)
         if not report.ok:
+            self._restore_incomplete = True
             self.ui.note(report.error)
             self.changes.clear()
             return f"{outcome} But writing failed, so nothing changed: {report.error}"
@@ -561,28 +573,6 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
             for sentence in sizes:
                 edit_applied(sentence)  # in the outline; spoken in Steps (#2607)
         return outcome
-
-    def _context(self) -> str:
-        parts = [f"Project: {self.project.name}, at {self.project.root}."]
-        if self.git_reader is not None:
-            try:
-                branch = self.git_reader().splitlines()[0]
-                parts.append(branch)
-            except Exception:  # noqa: BLE001 - git is a help, never a blocker
-                pass
-        sent: list[Any] = []
-        if instruction_choice(self.data_dir, self.project) == "yes":
-            notes = instructions_text(self.project, find_instruction_files(self.project), sent)
-            if notes:
-                parts.append(notes)
-        earlier = [line for turn in self.turns[:-1] for line in turn.context_lines()]
-        if earlier:
-            text = "\n".join(earlier)
-            parts.append("Earlier in this task:\n" + text[-8000:])
-        # What this turn was actually given, for What Shapes the AI (#2538).
-        self.loaded_notes = sent
-        self.loaded_earlier_turns = len(self.turns) - 1 if earlier else 0
-        return "\n\n".join(parts)
 
     def save_history(self) -> None:
         """Write the headed transcript to the project's task history in app data."""

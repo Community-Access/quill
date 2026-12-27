@@ -48,6 +48,7 @@ from quill.ui.dialog_contract import (
 from quill.ui.dpi import dip_size
 from quill.ui.keybinding_parse import KeybindingParseMixin
 from quill.ui.menu_lifetime import MenuLifetimeMixin
+from quill.ui.presentation_status import owner_status_text, shell_announcement_service
 from quill.ui.show_hide_key_picker import ShowHideKeyMixin
 from quill.ui.tray_hotkey import register_system_hotkey
 
@@ -199,12 +200,14 @@ class AppShellFrame(
         also arrives *before* the words, which is what makes it a confirmation
         rather than an echo.
         """
+        message = owner_status_text(self, message)
         self._status_message = message
         self._set_status(message)
         self._speak_announcement(message, force=force, sound=sound)
 
     def _speak_announcement(self, message: str, *, force: bool = False, sound: str = "") -> None:
         service = self._announce_service()
+        message = owner_status_text(self, message)
         if service is None:
             self._announcement_engine.announce(message, force_speech=force)
             return
@@ -232,19 +235,14 @@ class AppShellFrame(
 
     def _announce_service(self):
         """The announcement service for this app, built on first use."""
-        service = getattr(self, "_announcement_service", None)
-        if service is None:
-            from quill.ui.announce_wiring import build_announcement_service
-
-            service = build_announcement_service(self)
-            self._announcement_service = service
-        return service
+        return shell_announcement_service(self)
 
     def _set_status(self, message: str) -> None:
         # A held update's one line stays after whatever the app writes, until
         # the offer opens (FUX-15, quill/ui/updates/quiet.py).
+        message = owner_status_text(self, message)
         self._status_base = message
-        note = getattr(self, "_maintenance_note", "")
+        note = owner_status_text(self, getattr(self, "_maintenance_note", ""))
         bar = self.frame.GetStatusBar()
         if bar is not None:
             bar.SetStatusText(f"{message}  {note}".strip() if note else message)

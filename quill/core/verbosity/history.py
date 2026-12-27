@@ -12,10 +12,12 @@ Pure and wx-free.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+from quill.core.announce.presentation_transition import PresentationTransitions
 from quill.core.verbosity.explain import ExplanationTrace
 from quill.core.verbosity.verbs import Severity
 
@@ -83,6 +85,57 @@ class AnnouncementHistory:
         self._max = max_entries
         self._redact = redact_text
         self._entries: list[HistoryEntry] = []
+        self._presenting = False
+        self._presentation_transitions = PresentationTransitions()
+
+    def set_presenting(self, enabled: bool) -> None:
+        """Only project old history; leave the actual stored entries unchanged."""
+        if self._presenting != enabled:
+            self._presenting = enabled
+            self._presentation_transitions.advance()
+
+    @property
+    def presentation_epoch(self) -> int:
+        return self._presentation_transitions.epoch
+
+    def subscribe_presentation_change(self, changed: Callable[[], None]) -> Callable[[], None]:
+        return self._presentation_transitions.subscribe(changed)
+
+    def _read_entry(self, entry: HistoryEntry) -> HistoryEntry:
+        if not self._presenting:
+            return entry
+        # Earlier rendered derivatives may contain only part of a secret.
+        # Retain severity/time and boolean explanation flags, hide all text.
+        hidden = "Announcement details hidden while presenting"
+        trace = replace(
+            entry.trace,
+            verb_id=hidden,
+            trigger=hidden,
+            profile=hidden,
+            channels=hidden,
+            template_source=hidden,
+            speech=hidden,
+            braille=hidden,
+            visual=hidden,
+            sound_event=None,
+            suppressed_reason="",
+            qvp_source=None,
+            sound_suppressed=True,
+        )
+        return replace(
+            entry,
+            verb_id=hidden,
+            trigger=hidden,
+            profile=hidden,
+            channels=hidden,
+            speech=hidden,
+            braille=hidden,
+            visual=hidden,
+            sound_event=None,
+            template_source=hidden,
+            trace=trace,
+            token_values={},
+        )
 
     @property
     def redact_text(self) -> bool:
@@ -90,7 +143,7 @@ class AnnouncementHistory:
 
     def record(self, entry: HistoryEntry) -> None:
         """Append an entry, trimming the oldest past ``max_entries``."""
-        self._entries.append(entry)
+        self._entries.append(self._read_entry(entry))
         if len(self._entries) > self._max:
             self._entries.pop(0)
 
@@ -102,14 +155,14 @@ class AnnouncementHistory:
             rendered, token_values=token_values, redact=self._redact
         )
         self.record(entry)
-        return entry
+        return self._read_entry(entry)
 
     def last(self) -> HistoryEntry | None:
         """The most recent entry, or ``None`` when history is empty."""
-        return self._entries[-1] if self._entries else None
+        return self._read_entry(self._entries[-1]) if self._entries else None
 
     def all(self) -> tuple[HistoryEntry, ...]:
-        return tuple(self._entries)
+        return tuple(self._read_entry(entry) for entry in self._entries)
 
     def filter(
         self,
@@ -121,7 +174,7 @@ class AnnouncementHistory:
     ) -> tuple[HistoryEntry, ...]:
         """Return entries matching every supplied criterion."""
         result = []
-        for entry in self._entries:
+        for entry in self.all():
             if verb_id is not None and entry.verb_id != verb_id:
                 continue
             if profile is not None and entry.profile != profile:

@@ -385,9 +385,9 @@ PURPOSES.update({
     # 2026-10-15: QUILL's saved conversations, Prompt Library and word-level
     # review, reached from the free AI in both editors.
     "Saved AI Conversations": (
-        "Your saved AI conversations, newest first. Every conversation with the AI "
-        "is saved on this computer as it goes. Press Enter on one to open it and "
-        "carry on where it left off; Delete removes one after asking."
+        "Your saved AI conversations, pinned, active, settled, then snoozed, newest "
+        "first within each group. Enter opens one; Delete removes one after asking. "
+        "Placement lets you pin, settle, or snooze a closed saved conversation when available."
     ),
     "Delete Conversation": (
         "Asks whether to delete the saved conversation. Yes deletes it from this "

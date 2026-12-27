@@ -16,6 +16,7 @@ __all__ = [
     "AUTHORING_ROWS",
     "COLLAB_ROWS",
     "PROJECT_ROWS",
+    "PR_WATCH_ROWS",
     "PROPERTIES_COMMAND",
 ]
 
@@ -441,3 +442,39 @@ AUTHORING_ROWS: dict[str, tuple[ActionRow, ...]] = {
     "file": (_a("who_owns", "Who Owns This?", help="Its code owners, from CODEOWNERS."),),
     "folder": (_a("who_owns", "Who Owns This?", help="Its code owners, from CODEOWNERS."),),
 }
+
+
+_FAVORITE = _a("favorite", "Add to or Remove from Favorites", _O, "", "Keep it in Favorites.")
+
+# Opt-in pull request watch and its explicitly scoped failure review commands.
+PR_WATCH_ROWS = (
+    _a(
+        "watch_pull_request",
+        "Watch This Pull Request...",
+        _O,
+        "",
+        "Check this pull request about every two minutes while this window is open.",
+    ),
+    _a(
+        "unwatch_pull_request",
+        "Stop Watching This Pull Request",
+        _O,
+        "",
+        "Stop this window's pull request watch.",
+    ),
+    _a(
+        "review_watched_failures",
+        "Review Watched Failures...",
+        help="Verify the same commit and failed checks, then read their names.",
+    ),
+    _a(
+        "inspect_watched_failure_log",
+        "Inspect Watched Failure Log...",
+        help="Choose one verified failed Actions job and confirm a bounded local log review.",
+    ),
+    _a(
+        "review_local_repair_setup",
+        "Review Local Repair Setup...",
+        help="Verify a selected local checkout and proposed separate folder; review only.",
+    ),
+)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from quill.core.github.context_menu import resolve
 from quill.core.github.item_actions import TREE_ACTIONS
 from quill.ui.workbench_frame_actions import lettered
@@ -12,7 +14,32 @@ def snapshot(frame):
     ctx = source() if callable(source) else None
     if ctx is None:
         return None
-    return resolve(ctx)
+    menu = resolve(ctx)
+    # These ephemeral window-owned commands additionally need actual local
+    # watch state (the pure tree resolver only knows cached GitHub facts).
+    verbs = {
+        "watch_pull_request",
+        "unwatch_pull_request",
+        "review_watched_failures",
+        "inspect_watched_failure_log",
+        "review_local_repair_setup",
+    }
+    supports = getattr(frame.provider, "supports", None) if hasattr(frame, "provider") else None
+    if not callable(supports):
+        return menu
+    entries = []
+    for entry in menu.rows:
+        command = entry.action.command_id
+        if command.removeprefix("github.workbench.") in verbs and entry.verdict.enabled:
+            if not supports(command):
+                entry = replace(
+                    entry,
+                    verdict=replace(
+                        entry.verdict, enabled=False, reason=frame.provider.reason(command)
+                    ),
+                )
+        entries.append(entry)
+    return replace(menu, rows=tuple(entries))
 
 
 def decision(frame, command):

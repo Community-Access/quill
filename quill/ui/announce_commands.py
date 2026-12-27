@@ -39,11 +39,14 @@ class AnnounceCommandsMixin:
 
     def repeat_last_announcement(self) -> None:
         """Say the most recent announcement again, on every channel (#1304)."""
+        service = self._announce_service()
+        epoch = getattr(service, "presentation_epoch", 0)
         text = self._last_announcement_text()
+        if epoch != getattr(service, "presentation_epoch", 0):
+            return
         if not text:
             self._announce(NOTHING_TO_REPEAT)
             return
-        service = self._announce_service()
         if service is None:
             self._announce(text, force=True)
             return
@@ -53,22 +56,23 @@ class AnnounceCommandsMixin:
 
     def _last_announcement_text(self) -> str:
         """The last thing announced, from the echo history or the visual slot."""
+        service = self._announce_service()
+        protect = getattr(service, "protected_cached_text", lambda text: text)
         history = getattr(self, "_spoken_echo_history", None)
         if history:
             try:
-                return str(list(history)[-1])
+                return protect(str(list(history)[-1]))
             except (IndexError, TypeError):
                 pass
-        service = self._announce_service()
         if service is None:
-            return str(getattr(self, "_status_message", "") or "")
+            return protect(str(getattr(self, "_status_message", "") or ""))
         for sink in getattr(service, "_sinks", []):  # noqa: SLF001 - documented seam
             last = getattr(sink, "last_message", None)
             if callable(last):
                 text = last()
                 if text:
-                    return str(text)
-        return str(getattr(self, "_status_message", "") or "")
+                    return protect(str(text))
+        return protect(str(getattr(self, "_status_message", "") or ""))
 
     def last_announcement(self) -> str:
         """The message still inside its persistence window, else "" (#1303).
@@ -84,7 +88,8 @@ class AnnounceCommandsMixin:
         for sink in getattr(service, "_sinks", []):  # noqa: SLF001 - documented seam
             last = getattr(sink, "last_message", None)
             if callable(last):
-                return str(last() or "")
+                protect = getattr(service, "protected_cached_text", lambda text: text)
+                return protect(str(last() or ""))
         return ""
 
     def announce_visually(self, message: str) -> None:

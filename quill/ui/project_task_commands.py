@@ -344,10 +344,13 @@ class ProjectTaskMixin(AgentTaskMixin):
         connection, harness = engine
         if not self._ask_about_instruction_files(project):
             return
+        from quill.ui.agent_origin_navigation import EditorOrigin
+        from quill.ui.agent_runtime_owner import runtime_for
         from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
 
         hooks = ProjectTaskHooks(
+            runtime_owner=runtime_for(self._ai_parent()),  # type: ignore[attr-defined]
             announce=self._announce,  # type: ignore[attr-defined]
             connection=connection,
             make_runner=lambda approver, ui: self._project_runner(harness, approver, ui, project),
@@ -363,6 +366,7 @@ class ProjectTaskMixin(AgentTaskMixin):
             guided_available=True,
             current_project=self._ai_project,
             context_data=self._project_data_dir(),
+            editor_origin=EditorOrigin.capture(self),
             explain_first=explain,
             edit_allowed=lambda _runner: self.cmd_project_allowed_commands(),
             edit_engine_tools=lambda _runner: self.cmd_project_engine_tools(),
@@ -374,6 +378,9 @@ class ProjectTaskMixin(AgentTaskMixin):
         window = ProjectTaskWindow(self._ai_parent(), hooks)  # type: ignore[attr-defined]
         host = self._ai_host()  # type: ignore[attr-defined]
         host.ai_project_window = window
+        from quill.ui.agent_fork_draft_owner import bind_fork_draft
+
+        bind_fork_draft(window, self, project=project)
 
         def _forget(event: Any) -> None:
             if getattr(host, "ai_project_window", None) is window:

@@ -102,6 +102,7 @@ from quill.apps.lite_status_cells import (
     StatusCell,
     _clip_message,
     _widen_to_label,
+    cache_status_message,
     encoding_name,
     first_shown_index,
     live_status_message,
@@ -151,7 +152,6 @@ class DocumentStatusMixin:
         screen reader reads, focuses and activates without being taught how.
         """
         self._status_message = ""
-        #: When the message was set, and what the document's revision was then.
         #: ``None`` means nothing has been said yet, which is not the same as a
         #: message set a long time ago -- see :meth:`_live_status_message`.
         self._status_message_at: float | None = None
@@ -460,7 +460,7 @@ class DocumentStatusMixin:
         Stamped with the clock and the revision, because it is only worth
         reading back for as long as it is still true.
         """
-        self._status_message = message
+        self._status_message = cache_status_message(self, message)
         self._status_message_at = time.monotonic()
         self._status_message_revision = self._document_revision()
         self._arm_message_expiry()

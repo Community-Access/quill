@@ -1054,6 +1054,62 @@ def watch_readiness(run: Any) -> str:
     return f"{first.last_result}; then {second.last_result}"
 
 
+def watch_pull_request(run: Any) -> str:
+    """Explicit local watch of the actual test PR; one real read, no GitHub write."""
+    from quill.core.github.pull_request_watch import (
+        PullRequestWatch,
+        PullWatchTarget,
+        read_pull_request_watch,
+    )
+
+    account = run.api.local_key
+    target = PullWatchTarget(account, run.repo, int(run.ids["pull"]))
+    watch = PullRequestWatch(target)
+    _expect(not watch.start(0.0, opted_in=False, authorized=True), "started without opt-in")
+    _expect(watch.start(0.0, opted_in=True, authorized=True), "did not start")
+    try:
+        ticket = watch.begin_poll(0.0, account=account, authorized=True)
+        _expect(ticket is not None, "no poll ticket")
+        _expect(watch.begin_poll(0.0, account=account, authorized=True) is None, "double poll")
+        observed = read_pull_request_watch(run.api, ticket, still_authorized=watch.is_current)
+        _expect(
+            not observed.unavailable
+            and observed.readiness is not None
+            and observed.readiness.number == target.number,
+            "the test pull request was not read",
+        )
+        watch.finish_poll(observed, 0.0, account=account, authorized=True)
+        _expect(watch.begin_poll(1.0, account=account, authorized=True) is None, "polled too soon")
+    finally:
+        watch.stop()
+    return "opted in; read the test pull request once; stopped without a GitHub write"
+
+
+def unwatch_pull_request(run: Any) -> str:
+    """A stopped watch refuses its queued request and ignores any late result."""
+    from quill.core.github.pull_request_watch import (
+        PollObservation,
+        PullRequestWatch,
+        PullWatchTarget,
+        read_pull_request_watch,
+    )
+
+    account = run.api.local_key
+    watch = PullRequestWatch(PullWatchTarget(account, run.repo, int(run.ids["pull"])))
+    _expect(watch.start(0.0, opted_in=True, authorized=True), "did not start")
+    ticket = watch.begin_poll(0.0, account=account, authorized=True)
+    _expect(ticket is not None, "no poll ticket")
+    watch.stop()
+    _expect(not watch.is_current(ticket), "stopped watch retained its ticket")
+    skipped = read_pull_request_watch(run.api, ticket, still_authorized=watch.is_current)
+    _expect(skipped.unavailable and skipped.readiness is None, "stopped watch read GitHub")
+    late = watch.finish_poll(
+        PollObservation(ticket, None, True), 1.0, account=account, authorized=True
+    )
+    _expect(not late.sentence and not watch.active, "late result revived the watch")
+    return "stopped a queued watch; no read, late announcement, or repeat poll"
+
+
 def why_cant_merge_named(run: Any) -> str:
     """Why Can't I Merge? with the rules named: reads the branch's rules, never writes."""
     from quill.core.github.merge_readiness import load_readiness
@@ -1695,6 +1751,8 @@ VERBS: dict[str, Scenario | str] = {
     "pause_watch": watches,
     "remove_watch": "with pause_watch: watched, paused, removed",
     "watch_readiness": watch_readiness,
+    "watch_pull_request": watch_pull_request,
+    "unwatch_pull_request": unwatch_pull_request,
     "api_console": api_console,
     "across_edit_set": sets,
     "across_set_filter": "with across_edit_set",

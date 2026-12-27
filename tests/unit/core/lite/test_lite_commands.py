@@ -183,6 +183,9 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "cmd_ai_turn_status": "No plain chord is free in both editors and the rest are AltGr "
     "characters, so QUILL has it on its leader (rule 6). Turn Status: a button in the task "
     "window, and F9 repeats the last result anywhere. Alt+T, A, N.",
+    "cmd_ai_return_to_agent": "As in QUILL (rules 2, 8 and 9): this occasional return "
+    "requires a one-use receipt from the exact idle Workbench task that opened its originating "
+    "editor, not a global task switch. Its explicit menu route is Alt+T, A, G.",
     **{
         handler: "As in QUILL (rule 2), where the four Describe commands have no in-app key "
         "either: every Ctrl+Alt+Shift letter and digit is taken in one editor or the other "

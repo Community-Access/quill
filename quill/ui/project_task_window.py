@@ -22,8 +22,9 @@ hears what the earlier ones did and Undo Last Turn knows which turn was last.
 **Focus (5.3).** Nothing here moves focus except a question the person is
 waiting on in this window. When the task needs an answer while the person is
 elsewhere in QUILL, it says once "The project task is waiting for your answer,
-in its own window." and waits; the question opens when the window is active
-again. When QUILL itself is in the background, nothing is spoken at all: the
+in its own window." and waits. App-owned tasks require a selected pending
+question or Answer Question, rather than opening dialogs on activation.
+When QUILL itself is in the background, nothing is spoken at all: the
 opt-in AI task notification is the telling (#2559, :mod:`quill.ui.ai_task_notify`),
 and coming back to QUILL says the waiting sentence once.
 
@@ -47,12 +48,16 @@ from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
 from quill.core.ai.project import Project
 from quill.core.ai.project_diagnostics import ProblemRun, problem_destination
+from quill.core.ai.restore_identity import DirectRestoreLaunch
 from quill.core.problems.model import Problem
 from quill.ui.agent_approval import LATER
+from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 from quill.ui.agent_window_activity import answer_words
 from quill.ui.ai_prompt_box import set_purpose
+from quill.ui.project_restore_window import ProjectRestoreWindowMixin
 from quill.ui.project_task_layout import ProjectTaskPanel, fit_project_task
+from quill.ui.project_task_output import ProjectTaskOutputMixin
 from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
@@ -89,7 +94,7 @@ class ProjectTaskHooks(AgentTaskHooks):
     undo_refused: Callable[[Any], None] = field(default=lambda _r: None)
 
 
-class ProjectTaskWindow(AgentWindow):
+class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, AgentWindow):
     """The agent window on a project, with its plan, changes, output and undo."""
 
     def __init__(self, parent: Any, hooks: ProjectTaskHooks) -> None:
@@ -221,6 +226,7 @@ class ProjectTaskWindow(AgentWindow):
         planning: bool | None = None,
         approved: Any = None,
         reviewed_context: Any = None,
+        direct_restore: DirectRestoreLaunch | None = None,
     ) -> None:
         """Start a turn; the runner, and so the task's history, lives with the window."""
         self._approval.reset()
@@ -229,6 +235,14 @@ class ProjectTaskWindow(AgentWindow):
 
         coach = self.coach.GetValue()
         read_only = self._plan_launch(planning=planning, approved=approved)
+        anchor = None
+        if (
+            direct_restore is None
+            or read_only
+            or approved is not None
+            or reviewed_context is not None
+        ):
+            self._invalidate_direct_restore()
         try:
             if self._runner is None:
                 from quill.core.ai.approvals import UiThreadBridge
@@ -248,6 +262,13 @@ class ProjectTaskWindow(AgentWindow):
             elif read_only:
                 session = self._runner.start_plan(instruction, **context_args)
             else:
+                check = getattr(self._runner, "direct_restore_anchor", None)
+                if direct_restore is not None and not context_args and callable(check):
+                    anchor = check(direct_restore, instruction, coach=coach)
+                if anchor is None:
+                    self._invalidate_direct_restore()
+                else:
+                    context_args["restore_anchor"] = anchor
                 session = self._runner.start(instruction, coach=coach, **context_args)
             # The real runner may have routed the first ordinary task into its
             # read-only stage even when Plan First is unchecked. Park the queue
@@ -255,6 +276,8 @@ class ProjectTaskWindow(AgentWindow):
             if not read_only and getattr(self._runner, "planning_active", False):
                 read_only = self._plan_launch(planning=True, approved=None)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
+            if anchor is not None:
+                self._runner.abandon_restore_launch(anchor)
             self._plan_launch_failed()
             said = str(error) or task_words.NO_ENGINE
             from quill.core.ai.conversation_model import RecordKind
@@ -263,6 +286,7 @@ class ProjectTaskWindow(AgentWindow):
             self._model.finish("error", error=True)
             self._hooks.announce(said)
             return
+        self._remember_direct_restore(anchor)
         self._write(words.turn_started(len(self._runner.turns), coach and not read_only))
         self._stream_begin(instruction)
         if self._bypass_on() and not self._plan_protected:
@@ -283,12 +307,13 @@ class ProjectTaskWindow(AgentWindow):
         self._needs_you_told = False
         self.stop_button.Enable()
         self._set_status(task_words.WORKING)
-        submit = self._hooks.submit or _thread_submit
-        submit(
+        AgentWindow._submit_prepared_runtime(
+            self,
             "quill-ai-project-task",
-            lambda **_k: runner.finish(session.run()),
-            on_success=lambda _n, outcome: wx.CallAfter(self._turn_finished, outcome),
-            on_failure=lambda _n, error: wx.CallAfter(self._failed, error),
+            lambda: runner.finish(session.run()),
+            on_success=lambda outcome: self._turn_finished(outcome),
+            on_failure=lambda error: self._failed(error),
+            fallback_submit=_thread_submit,
         )
 
     def _turn_finished(self, outcome: Any) -> None:
@@ -316,6 +341,7 @@ class ProjectTaskWindow(AgentWindow):
         if self._runner is None or not self._runner.turns:
             self._hooks.announce(words.NOTHING_TO_EXPLAIN)
             return
+        self._invalidate_direct_restore()
         self._approval.reset()
         self.ui.reset()
         self._write_message("You", words.EXPLAIN_REQUEST)
@@ -331,6 +357,7 @@ class ProjectTaskWindow(AgentWindow):
         if self._runner is None:
             self._hooks.announce(words.NOTHING_TO_UNDO)
             return
+        self._invalidate_direct_restore()
         report = self._runner.undo_last_turn()
         self._write(report.sentence)
         if report.edited_since:
@@ -352,10 +379,19 @@ class ProjectTaskWindow(AgentWindow):
             from quill.core.ai.conversation_changes import add_review
 
             waiting.model_change_ids = list(add_review(self._model, waiting.changes))
-        if self.IsActive():
+        owned = bool(getattr(self, "_runtime_key", ""))
+        if self.IsActive() and self._can_present_now():
             self._ask_now(waiting)
             return
-        self._present_next.append(waiting)
+        if owned:
+            self._park(
+                lambda: self._ask_now(waiting),
+                item=waiting.item,
+                done=waiting.future.done,
+                announce_kept=False,
+            )
+        else:
+            self._present_next.append(waiting)
         self._set_status(words.WAITING_STATUS)
         if self._told_waiting:
             return
@@ -379,7 +415,7 @@ class ProjectTaskWindow(AgentWindow):
             wx.CallAfter(self._waiting_on_return)
 
     def _waiting_on_return(self) -> None:
-        if not self or self._told_waiting or not self._present_next:
+        if not self or self._told_waiting or not (self._present_next or self._parked):
             return
         if self.IsActive() or not _app_in_front():
             return  # in this window its activation asks; still outside, say nothing
@@ -398,6 +434,9 @@ class ProjectTaskWindow(AgentWindow):
             # Stop (or closing the window) already answered this question with
             # "no" while its CallAfter was still queued: it must not open now.
             return
+        if presenting(self):
+            self._park(lambda: self._ask_now(waiting), item=waiting.item, done=waiting.future.done)
+            return
         value = waiting.default
         try:
             value = waiting.ask()
@@ -405,7 +444,11 @@ class ProjectTaskWindow(AgentWindow):
             if isinstance(value, str) and value == LATER and self and self._running:
                 # Answered "later" (#2541): nothing allowed, nothing refused.
                 # Its row in the queue stays waiting (#2576).
-                self._park(lambda: self._ask_now(waiting))
+                self._park(
+                    lambda: self._ask_now(waiting),
+                    item=waiting.item,
+                    done=waiting.future.done,
+                )
             else:
                 value = waiting.default if value == LATER else value
                 # Snapshot reviewed hunk choices before releasing the worker.
@@ -418,16 +461,23 @@ class ProjectTaskWindow(AgentWindow):
                         waiting.model_change_ids,
                         approved=bool(value) and not waiting.future.done(),
                     )
-                waiting.answer(value)
+                withdrawn = waiting.future.done()
                 self._pending_done(
-                    waiting.item, answer_words(value), accepted=bool(value) and str(value) != "deny"
+                    waiting.item,
+                    answer_words(value),
+                    accepted=not withdrawn and bool(value) and str(value) != "deny",
+                    withdrawn=withdrawn,
                 )
+                waiting.answer(value)
+
                 self._notice_answered()  # its notice is no longer New (#2559)
                 if self and self._running:
                     self._set_status(task_words.WORKING)
 
     def _on_activate(self, event: Any) -> None:
         event.Skip()
+        if getattr(self, "_runtime_key", ""):
+            return  # Activation is not an answer to a parked request.
         if event.GetActive() and self._present_next and not getattr(self, "_answering_one", 0):
             queued, self._present_next = self._present_next, []
             for waiting in queued:
@@ -504,61 +554,6 @@ class ProjectTaskWindow(AgentWindow):
         self._project_hooks.files_changed(paths)
 
     # -- keys ------------------------------------------------------------------------- #
-
-    def _mark(self, name: str) -> None:
-        """Remember where the next block starts, for Plan and Changes."""
-        end = self.transcript.GetLastPosition()
-        self._marks[name] = end + (2 if end else 0)
-
-    def _go_to(self, name: str, missing: str) -> None:
-        where = self._marks.get(name)
-        if where is None:
-            self._hooks.announce(missing)
-            return
-        self._views.show_classic_for_navigation()
-        self.transcript.SetFocus()
-        self.transcript.SetInsertionPoint(min(where, self.transcript.GetLastPosition()))
-
-    def go_to_plan(self) -> None:
-        self._go_to("plan", words.NO_PLAN_YET)
-
-    def go_to_changes(self) -> None:
-        self._go_to("changes", words.NO_CHANGES_YET)
-
-    def open_output(self) -> None:
-        output = getattr(self._runner, "last_output", None)
-        if output is None or not Path(output).is_file():
-            self._hooks.announce(words.NO_OUTPUT)
-            return
-        self._project_hooks.open_file(Path(output))
-
-    def open_transcript(self) -> None:
-        runner = self._runner
-        if runner is None or not runner.turns:
-            self._hooks.announce(words.NO_TRANSCRIPT_YET)
-            return
-        runner.save_history()
-        self._project_hooks.open_file(runner.history_path)
-
-    def _set_status(self, state: str) -> None:
-        hooks = self._project_hooks if hasattr(self, "_project_hooks") else None
-        if hooks is None:
-            super()._set_status(state)
-            return
-        parts = [state] if state else []
-        if self._granted:
-            parts.append(task_words.GRANTS_STATUS)
-        if self._plan_running:
-            parts.append("Read-only planning")
-        elif self._bypass_on() and not (self._plan_protected or self._plan_review_waiting()):
-            parts.append(words.BYPASS_ON_STATUS)
-        if self.coach.GetValue():
-            parts.append(words.COACH_STATUS)
-        self.status.SetValue(
-            words.status_line(
-                hooks.connection, hooks.project, ". ".join(p.rstrip(".") for p in parts)
-            )
-        )
 
     def _queue_feeds_engine(self) -> bool:
         """A queued message is a turn of its own here: its heading, its own undo."""

@@ -14,6 +14,11 @@ from __future__ import annotations
 __all__ = ["CONVERSATION_PURPOSES"]
 
 CONVERSATION_PURPOSES: dict[str, str] = {
+    "Saved Conversation Placement": (
+        "Choose how to organize the selected closed saved conversation. Pin, settle, or return "
+        "it to active; snooze is available when AI task notifications are on. No new work "
+        "starts, and the saved messages remain unchanged."
+    ),
     "Choose how you work with an AI agent": (
         "Review a preset and keep only the changes you want. The sample is illustrative "
         "and plays only when you choose Play; nothing is sent to the AI."

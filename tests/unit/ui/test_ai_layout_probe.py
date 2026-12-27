@@ -198,7 +198,7 @@ def _ask_image() -> Any:
 def _saved_chats(tmp: Path) -> Any:
     from quill.ui.hosted_ai_saved_chats import SavedConversationsDialog
 
-    return SavedConversationsDialog(None, tmp, lambda _text: None)
+    return SavedConversationsDialog(None, tmp, lambda _text: None, placement_owner=object())
 
 
 def _usage() -> Any:
@@ -372,6 +372,17 @@ def _in_tmp(build: Callable[[Path], Any]) -> Callable[[], Any]:
 
 #: Every probe surface: the inventory key it covers ("" for a frame, which the
 #: dialog inventory does not list), and how to build it on made-up data.
+def _fork_draft_review() -> Any:
+    from quill.core.ai.agent_fork import ForkContext
+    from quill.core.ai.fork_text_draft import ForkConnection
+    from quill.ui.agent_fork_draft_dialog import ForkDraftReviewDialog
+
+    draft = "Reviewed sample conversation. Nothing has been sent.\n" + LONG
+    preview = ForkContext("synthetic", 2, ("record",), draft, 0, False)
+    choices = [ForkConnection("own_key", "Own key", "Example AI", "Local test model")]
+    return ForkDraftReviewDialog(None, draft, choices, preview)
+
+
 SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
     "allow-this-step": (
         "quill/ui/agent_approval.py::ApprovalDialog::subclass:wx.Dialog",
@@ -480,6 +491,10 @@ SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
         voice_layout.practice("guided", 2),
     ),
     "do-a-document-task-with-voice-controls": ("", voice_layout.voice_task),
+    "review-fork-draft": (
+        "quill/ui/agent_fork_draft_dialog.py::ForkDraftReviewDialog::subclass:wx.Dialog",
+        _fork_draft_review,
+    ),
     "review-plan": (
         "quill/ui/agent_plan_review.py::AgentPlanReviewDialog::subclass:wx.Dialog",
         _plan_review,
@@ -542,6 +557,45 @@ def test_every_control_is_whole_at_every_scale(
     assert json.loads(saved.read_text(encoding="utf-8"))["controls"]  # geometry, as JSON
     assert report["client"][0] > 0 and report["client"][1] > 0
     assert layout.problems(report) == []
+
+
+@DISPLAY_REQUIRED
+@pytest.mark.parametrize("scale", layout.SCALES, ids=lambda s: f"{round(s * 100)}pct")
+def test_fork_review_scrolls_actual_readers_and_keeps_cancel_default(wx_session_app, scale):
+    from quill.ui.dpi import fit_to_work_area
+
+    with layout.at_scale(scale):
+        dialog = _fork_draft_review()
+        try:
+            layout.measure(dialog, "review-fork-draft", scale)
+            fit_to_work_area(dialog)
+            dialog.Show()
+            dialog.Raise()
+            dialog.Layout()
+            body = dialog.body
+            body.Layout()
+            assert dialog.chosen() is None
+            assert not dialog.FindWindowById(wx.ID_OK).IsEnabled()
+            assert dialog.FindWindowById(wx.ID_CANCEL).IsEnabled()
+            assert all(rate > 0 for rate in body.GetScrollPixelsPerUnit())
+            for control in (dialog.scope, dialog.choice, dialog.destination, dialog.preview):
+                control.SetFocus()
+                wx.Yield()
+                assert wx.Window.FindFocus() is control
+                size = control.GetSize()
+                needed = layout._needed(control)
+                assert size.width + 2 >= needed[0] and size.height + 2 >= needed[1]
+                origin = body.ScreenToClient(control.GetScreenPosition())
+                viewport = body.GetClientSize()
+                assert -2 <= origin.x < viewport.width
+                assert -2 <= origin.y < viewport.height
+                if size.height <= viewport.height:
+                    assert origin.y + size.height <= viewport.height + 2
+                if size.width <= viewport.width:
+                    assert origin.x + size.width <= viewport.width + 2
+            assert dialog.chosen() is None
+        finally:
+            dialog.Destroy()
 
 
 @DISPLAY_REQUIRED

@@ -47,10 +47,15 @@ from quill.core.ai import task_notify
 from quill.core.ai.approvals import UiApprovalBridge
 from quill.core.ai.conversation_model import ConversationModel, RecordKind, Session, SessionState
 from quill.core.ai.events import AgentEvent, AgentEventKind
+from quill.core.ai.parked_presentations import ParkedPresentations
 from quill.core.ai.plan_first import ApprovedPlan
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
+from quill.ui.agent_origin_navigation import install_origin_navigation
+from quill.ui.agent_presenting_output import protected_text
+from quill.ui.agent_runtime_window import AgentRuntimeMixin
 from quill.ui.agent_voice_host import AgentVoiceHooks, notify_composer_changed, speak_task_outcome
+from quill.ui.agent_window_activity import STEP_EVENTS
 from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
@@ -64,17 +69,6 @@ from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
 from quill.ui.native_agent_views import NativeAgentViews
 
 __all__ = ["AgentTaskHooks", "AgentWindow", "ApprovalDialog", "ask_approval"]
-
-#: Events whose summary belongs in the transcript as a line of its own.
-_STEP_EVENTS = frozenset({
-    AgentEventKind.AGENT_THINKING_SUMMARY,
-    AgentEventKind.TOOL_CALL_REQUESTED,
-    AgentEventKind.TOOL_CALL_COMPLETED,
-    AgentEventKind.TOOL_CALL_DENIED,
-    AgentEventKind.PATCH_APPLIED,
-    AgentEventKind.WARNING,
-    AgentEventKind.ERROR,
-})
 
 
 @dataclass
@@ -111,9 +105,12 @@ class AgentTaskHooks:
     plan_first_available: bool = False
     guided_available: bool = False
     voice: AgentVoiceHooks | None = None
+    runtime_owner: Any = None
+    editor_origin: Any = None
 
 
 class AgentWindow(
+    AgentRuntimeMixin,
     AgentRepliesMixin,
     AgentPlanFirstMixin,
     AgentQueueMixin,
@@ -135,6 +132,7 @@ class AgentWindow(
             post=wx.CallAfter,
             present=self._present,  # the question, and its row in the queue (#2576)
             present_user_input=self._present_user_input,
+            present_user_input_deferred=self._present_user_input_deferred,
         )
         self._runner: Any = None
         self._host_bridge: Any = None
@@ -156,7 +154,7 @@ class AgentWindow(
         self._held = ""
         #: Whether "Allow for this task" was chosen in the task running now (#2578).
         self._granted = False
-        self._parked: list[Callable[[], None]] = []
+        self._parked = ParkedPresentations()
         #: Whether this turn has already raised its one "needs you" notice (#2559).
         self._needs_you_told = False
 
@@ -195,6 +193,7 @@ class AgentWindow(
             chord_for=getattr(hooks.insight, "chord_for", None),
             guided_available=hooks.guided_available,
         )
+        install_origin_navigation(self._views, hooks.editor_origin)
         field_label = wx.StaticText(panel, label="&Instruction")
         self.instruction = make_prompt_box(  # the send key and its rules (#2549)
             panel,
@@ -240,7 +239,7 @@ class AgentWindow(
         ask_first, grants = self._build_grant_buttons(panel)  # Ask First, Allowed for This Task
         self.answer_button = wx.Button(panel, label="A&nswer Question")
         self.answer_button.SetHelpText(
-            "Asks again the question you left for later. While it waits, nothing is "
+            "Opens the oldest waiting question or review. While it waits, nothing is "
             "allowed or refused, and the task does not go on."
         )
         self.answer_button.Bind(wx.EVT_BUTTON, lambda _e: self.answer_question())
@@ -267,6 +266,7 @@ class AgentWindow(
 
         # An update must not restart under this window's unfinished work (#2560).
         hold_while_open(self, self._unfinished)
+        self._register_runtime()
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroyed)
         size = dip_size(self, 780, 520)
         # Never narrower than the button row: eight buttons were cut off (#2590).
@@ -309,13 +309,17 @@ class AgentWindow(
             return
         self.instruction.Clear()
         if prepared is None:
-            self._write_message("You", text)
+            record = self._write_message("You", text)
         else:
-            self._write_message("You", text, attachments=prepared.labels)
+            record = self._write_message("You", text, attachments=prepared.labels)
         self._release_hold()  # a new instruction replaces a held one
         self._last_instruction = text
         if prepared is None:
-            self._start(text)
+            start_direct = getattr(self, "_start_direct_restore", None)
+            if callable(start_direct) and record is not None:
+                start_direct(text, record)
+            else:
+                self._start(text)
         else:
             self._start(text, reviewed_context=prepared)
         if prepared is not None and self._running:
@@ -375,13 +379,13 @@ class AgentWindow(
             return
         self._hold_queue()  # what is queued stays queued; Stop sends nothing
         self._forget_cues()  # no cue that was waiting plays after Stop (#2587)
-        self._halt()
+        AgentRuntimeMixin._stop_runtime(self)
         self._forget_questions()
         self._set_status(words.STOPPING)
 
     def _halt(self) -> None:
         """End the task touching no control: Stop's work, and a window destroyed under it."""
-        self._parked = []  # each is answered Don't allow just below
+        self._parked.clear()  # each is answered Don't allow just below
         self._approval.cancel()
         self._pending_withdraw_all()
         if self._host_bridge is not None:
@@ -395,6 +399,7 @@ class AgentWindow(
             self._running = False
             self._halt()
         if event.GetEventObject() is self:
+            AgentRuntimeMixin._release_runtime(self)
             self._views.close()
         self._forget_notice(event)
         event.Skip()
@@ -409,7 +414,6 @@ class AgentWindow(
         approved: ApprovedPlan | None = None,
         reviewed_context: Any = None,
     ) -> None:
-        from quill.core.ai.approvals import UiThreadBridge
         from quill.ui.agent_guided_host import configure_supervision
 
         self._approval.reset()
@@ -423,8 +427,7 @@ class AgentWindow(
                 self._host_bridge.reset()
                 session = runner.start_approved_plan(approved)
             else:
-                self._host_bridge = UiThreadBridge(wx.CallAfter)
-                host = self._hooks.make_host(self._host_bridge, self._write)
+                host = AgentRuntimeMixin._prepare_runtime_host(self)
                 runner = self._hooks.make_runner(self._approval, host)
                 configure_supervision(self, runner)
                 runner.emit = self._emit
@@ -448,12 +451,13 @@ class AgentWindow(
         self._speech_budget = self._new_budget()  # Outcomes, Steps or Quiet (#2607)
         self.stop_button.Enable()
         self._set_status(words.WORKING)
-        submit = self._hooks.submit or _thread_submit
-        submit(
+        AgentRuntimeMixin._submit_prepared_runtime(
+            self,
             "quill-ai-document-task",
-            lambda **_k: runner.finish(session.run()),
-            on_success=lambda _n, outcome: wx.CallAfter(self._finished, outcome),
-            on_failure=lambda _n, error: wx.CallAfter(self._failed, error),
+            lambda: runner.finish(session.run()),
+            on_success=lambda outcome: self._finished(outcome),
+            on_failure=lambda error: self._failed(error),
+            fallback_submit=_thread_submit,
         )
 
     def _emit(self, event: AgentEvent) -> None:
@@ -466,7 +470,7 @@ class AgentWindow(
         if event.kind is AgentEventKind.AGENT_TEXT_DELTA:
             self._reply.append(event.summary)
             self._replied = True
-        elif event.kind in _STEP_EVENTS and event.summary:
+        elif event.kind in STEP_EVENTS and event.summary:
             self._flush_reply()
             self._record_event(event, visible=True)
             self._stream_event(event)
@@ -574,19 +578,7 @@ class AgentWindow(
         if self._granted:
             parts.append(words.GRANTS_STATUS)
         line = ". ".join(parts) + ("." if parts and state.endswith(".") else "")
-        self.status.SetValue(words.status_line(self._hooks.connection, line))
-
-    def _unfinished(self) -> str:
-        """What an update restart would lose here, as a clause, or "" (#2560)."""
-        if not self or self.IsBeingDeleted() or not self.IsShown():
-            return ""  # closing (a closed window has already stopped its task)
-        if self._running:
-            return f"{self.GetTitle()} is still running a task"
-        if self._plan_review_waiting():
-            return f"A proposed plan in {self.GetTitle()} is waiting for review"
-        if self.instruction.GetValue().strip():
-            return f"An instruction typed in {self.GetTitle()} has not been sent"
-        return self._queue_unfinished()
+        self.status.SetValue(protected_text(self, words.status_line(self._hooks.connection, line)))
 
     def _on_close(self, event: Any) -> None:
         if self._running or self._plan_review_waiting():

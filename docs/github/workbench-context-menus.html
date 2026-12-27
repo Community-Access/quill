@@ -2,10 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>GitHub Workbench issue tree menus</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
       background-color: #fdfdfd;
@@ -88,6 +91,7 @@
       color: #606060;
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -107,8 +111,8 @@
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -151,10 +155,13 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -697,6 +704,16 @@ comparison per file.</li>
 repository allows.</li>
 <li><strong>More &gt; Why Can’t I Merge?</strong>. Whether it can merge,
 or each rule that blocks it, for the commit it is at.</li>
+<li><strong>More &gt; Watch This Pull Request…</strong>. Check this pull
+request about every two minutes while this window is open.</li>
+<li><strong>More &gt; Stop Watching This Pull Request</strong>. Stop
+this window’s pull request watch.</li>
+<li><strong>More &gt; Review Watched Failures…</strong>. Verify the same
+commit and failed checks, then read their names.</li>
+<li><strong>More &gt; Inspect Watched Failure Log…</strong>. Choose one
+verified failed Actions job and confirm a bounded local log review.</li>
+<li><strong>More &gt; Review Local Repair Setup…</strong>. Verify a
+selected local checkout and proposed separate folder; review only.</li>
 <li><strong>More &gt; Watch Readiness</strong>. Say when it can merge,
 or stops.</li>
 <li><strong>More &gt; Merge Selected…</strong>. Merge the selected pull

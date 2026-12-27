@@ -33,6 +33,7 @@ from typing import Any
 import wx
 
 from quill.core.speakable import speakable_controls
+from quill.ui.presentation_status import owner_status_text
 
 __all__ = ["NO_DOCUMENT_COMMANDS", "ShellMenuMixin"]
 
@@ -86,7 +87,9 @@ class ShellMenuMixin:
 
     def _announce(self, message: str, *, interrupt: bool = True) -> None:
         """Say *message* through the app's voice, which brailles what it speaks."""
-        self.app.voice.speak(speakable_controls(message), interrupt=interrupt)
+        self.app.voice.speak(
+            owner_status_text(self, speakable_controls(message)), interrupt=interrupt
+        )
 
     def _default_document_folder(self) -> str:
         from quill.apps.lite_window_commands import DocumentCommandsMixin

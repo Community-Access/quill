@@ -12,6 +12,7 @@ from quill.core.github.item_action_parts import (
     _COMMENT,
     _COPY_LINK,
     _D,
+    _FAVORITE,
     _LABELS,
     _O,
     _OPEN_WEB,
@@ -26,6 +27,7 @@ from quill.core.github.item_action_parts import (
     ACCOUNT_ROWS,
     AUTHORING_ROWS,
     COLLAB_ROWS,
+    PR_WATCH_ROWS,
     PROJECT_ROWS,
     PROPERTIES_COMMAND,
     _a,
@@ -58,8 +60,7 @@ _CODESPACES = ActionRow(
     "Open GitHub's Codespaces page for this. Starting a Codespace can cost money, "
     "so QUILL asks first.",
 )
-# One row per field (decision 11: no key of its own; each opens the sheet with
-# focus on its field, and Alt+Enter remembers the page for next time).
+# Decision 11: open each field’s sheet; Alt+Enter remembers the last page.
 _EDIT_TITLE = _a("edit_title", "Edit Title...", _W, "sign_in", "Open its sheet at the title.")
 _MILESTONE = _a("milestone", "Milestone...", _W, "triage", "Set or clear its milestone.")
 _PROJECTS = _a(
@@ -67,7 +68,6 @@ _PROJECTS = _a(
 )
 _TIMELINE = _a("timeline", "View Timeline...", help="Everything that happened to it, in order.")
 _SUMMARIZE = _a("summarize", "Summarize Discussion", _R, "ai", "An AI summary of the thread.")
-_FAVORITE = _a("favorite", "Add to or Remove from Favorites", _O, "", "Keep it in Favorites.")
 _COMMIT_COMMENTS = _a(
     "commit_comments", "Commit Comments...", help="Comments on the commit and its lines."
 )
@@ -156,6 +156,7 @@ _ROWS: dict[str, tuple[ActionRow, ...]] = {
             "Why Can't I Merge?",
             help="Whether it can merge, or each rule that blocks it, for the commit it is at.",
         ),
+        *PR_WATCH_ROWS,
         _a("watch_readiness", "Watch Readiness", _O, "", "Say when it can merge, or stops."),
         _a(
             "merge_selected",
