@@ -1,93 +1,103 @@
-# QUILL Cast 2.0: your podcasts, one window, every key
+# QUILL Cast 2.0.0: your podcasts, one window, every key
 
-*QUILL Cast 2.0.0 is being prepared. It will be a free update.*
+You open Cast in the morning, and before you touch a key it tells you what
+came in overnight: "Since yesterday: 4 new episodes from 3 podcasts. They are
+in the Inbox." You press Enter and the first one plays. The guest talks
+slowly, so you nudge the speed up, and Cast keeps that speed for that podcast
+alone. Later you want one line from a long interview, so you turn the episode
+into words on your own computer and read it like a book. QUILL Cast 2.0.0 is
+a free podcast app for Windows, made for people who listen with JAWS, NVDA or
+Narrator.
 
-Picture your morning. You open your podcast app, and before you have touched
-a key it tells you, in one sentence, what came in overnight. You press Enter
-and the first new episode plays. The guest talks slowly, so you nudge the
-speed up, and the app remembers that speed for that podcast alone. You pause
-to answer the door, come back, and it carries on from the same sentence.
+## One window, and it talks to you
 
-That is QUILL Cast 2.0, a free podcast app for Windows made for people who
-listen with JAWS, NVDA or Narrator. It is one window. Every list in it works
-from the keyboard. Every button says what it will act on, so you hear "Play
-Blind Abilities", never a bare "Play". And whenever something happens, Cast
-tells you in a plain sentence.
+Cast is one window. Every list in it works from the keyboard. Every button
+says what it will act on, so you hear "Play Blind Abilities", never a bare
+"Play". When something happens, Cast tells you in a plain sentence. Your
+Inbox, the Play Queue, Downloads and Continue Listening are all places in that
+one window, and **Go To** (Ctrl+G) reaches any of them.
 
 ## Your library, in a minute
 
-Getting started takes about as long as making a cup of tea. Press **Ctrl+N**
-for Add Podcast, type a name, and press Enter on a result. Before you follow
-anything, Cast tells you what the podcast is about and what its last ten
-episodes were called, so you know you have the right one.
+Press Ctrl+N for **Add Podcast**, type a name and press Enter on a result.
+Before you follow anything, Cast tells you what the podcast is about and what
+its last ten episodes were called, so you know you have the right one.
 
 Coming from another app? Bring your list across as an OPML file, folders and
-all, and leave out the podcasts you have stopped caring about with a press of
-Space. Or press **Ctrl+Alt+B** and follow the American Council of the Blind's
-whole podcast directory in one go.
+all. In the list of podcasts to import, press Space on any you want to leave
+behind. Or press Ctrl+Alt+B to follow the American Council of the Blind's
+whole podcast directory in one step.
 
-Not sure what you are after? **Browse Podcasts** (Ctrl+Alt+Shift+F9) lays out
-the charts, the categories and what is trending as one tree you can arrow
-through, and you can play an episode from it before you follow anything. When
-a friend sends you a link to one episode, **Open Episode Link**
-(Ctrl+Alt+Shift+F8) opens exactly that episode, and **Copy QUILL Cast Link**
-gives you a link to send back.
+Fancy a book? **Add an Audiobook Collection** (Ctrl+Alt+F9) brings in a shelf
+of free LibriVox audiobooks, such as Children's Classics or Science Fiction.
+Each book arrives as a podcast, with one episode for each chapter.
+
+## Find something new
+
+**Browse Podcasts** (Ctrl+Alt+Shift+F9) lays out Apple's charts, its
+categories and what is trending on Podcast Index as one tree you can arrow
+through. You can play an episode before you follow anything. When a friend
+sends you a link to one episode, **Open Episode Link** (Ctrl+Alt+Shift+F8)
+opens exactly that episode.
 
 ## Listening that feels natural
 
-Once something is playing, a few keys do almost everything. **Ctrl+Right**
-skips ahead and **Ctrl+Left** goes back. Hold **Shift+Right** to race ahead
-at four times speed, and let go to drop back to your own pace.
-**Ctrl+Shift+W** tells you exactly where you are, chapter and all. When an
-episode has chapters, **Ctrl+Alt+Right** and **Ctrl+Alt+Left** hop between
-them, or you can use the Previous Chapter and Next Chapter buttons right in
-the main window.
+A few keys do almost everything. Ctrl+Right Arrow skips ahead and Ctrl+Left
+Arrow goes back. Ctrl+Shift+W tells you exactly where you are, chapter and
+all. When an episode has chapters, Ctrl+Alt+Right Arrow and Ctrl+Alt+Left
+Arrow move between them. In **Now Playing** (Ctrl+Alt+2), hold down Shift and
+Right Arrow to race ahead at four times speed through an ad break. Let go, and
+Cast drops back to your own pace.
 
-Speed goes up to 5 times out of the box, and you can choose a faster top
-speed, up to 100 times. **Set Speed** (Ctrl+Alt+Shift+Up) understands plain
-requests like "double" or "+20%". Earlier builds quietly stopped at 4 times
-while announcing more; now the speed you hear is the speed Cast names.
+Speed goes up to five times normal. In Preferences you can raise the top
+speed as high as 100 times. **Set Speed** (Ctrl+Alt+Shift+Up Arrow)
+understands a plain number like 2.5, or words like "double" or "+20%".
 
-And when you want to find one line in a long interview, select the downloaded
-episode and press **Alt+Shift+T**. Pick a speech model that runs on your own
-computer and Cast makes a transcript without going online. Press
-**Alt+Shift+R** when it is ready, then read at your own pace, jump between
-speakers if you asked Cast to label them, or save a Word copy.
+## Read what was said
+
+Select a downloaded episode and press Alt+Shift+T to make a transcript. Cast
+comes with speech models for English and Spanish, so this works with no
+internet connection, and the audio never leaves your computer. Press
+Alt+Shift+R to read it. In the reader, S moves to the next change of speaker,
+and Ctrl+Period takes you to the words being spoken now. If you want to know
+who said what, turn on **Find speakers**, an optional download.
 
 ## Cast keeps watch, so you do not have to
 
 New episodes wait in your Inbox, filed into the same folders as your podcasts
-if you like. Your Play Queue is easy to steer: an episode's menu moves it to
-the top of the queue or takes it out again, from whichever list you meet it
-in, and you can browse a long queue by podcast folder without changing what
-plays next. Notifications remember what arrived while you were busy.
+if you like. From any list, an episode's context menu can put it at the top of
+the Play Queue or take it out again. Notifications remember what arrived while
+you were busy.
 
-If a podcast quietly moves to a new home, Cast goes looking for it, checks
-that the new address really plays, and offers it back to you with everything
-you have heard kept. And if you change your mind about almost anything,
-**Ctrl+Z** takes it back.
+If a podcast quietly moves to a new address, Cast goes looking for it. It
+checks that the new address really plays, then offers it to you, with
+everything you have heard kept. And if you change your mind about almost
+anything, Ctrl+Z takes it back.
 
 ## AI, only when you ask
 
-If you would like help from AI, it is there when you ask and not before.
-Cast can summarise show notes, answer a question about them, or suggest
-folders for a messy library. The answers come from the AI you pick in
-**Choose Your AI** (Ctrl+Shift+F8): the free AI the QUILL project hosts, your
-ChatGPT plan, or your own key. Nothing is sent until you ask, and nothing in
-your library changes until you say so.
+AI can summarise show notes, answer a question about them, or suggest folders
+for a messy library. It answers on the AI you pick in **Choose Your AI**
+(Ctrl+Shift+F8): the free AI the QUILL project hosts, your ChatGPT plan, or
+your own key. Nothing is sent until you ask, and nothing in your library
+changes until you say so.
 
-## Getting it
+## Update or install Cast 2.0.0
 
-When Cast 2.0 is ready, choose **Help > Check for Updates** (Ctrl+Alt+U) in
-the Cast you have, or download the installer or the portable ZIP from the
-QUILL Cast page on [the QUILL for All website](https://www.quillforall.org/).
-Everything you have carries over.
+If you have QUILL Cast already, choose **Check for Updates** on the Help menu
+(Ctrl+Alt+U), or install 2.0.0 over the version you have. Your podcasts,
+folders, places in episodes, notes, bookmarks and settings all carry over.
+QUILL Cast 2.0.0 runs on Windows 10 or later, 64-bit, as an installer or a
+portable ZIP. It is free.
 
-New to Cast? A short welcome says hello the first time, **F1** explains any
-window you are in, and **Ctrl+Alt+F1** opens guided lessons that notice what
-you do and move on with you. The release notes (Ctrl+Alt+R) are the friendly
-tour of everything else.
+New to Cast? A short welcome says hello the first time. F1 explains any window
+you are in, and **Tutorials** on the Help menu (Ctrl+Alt+F1) opens guided
+lessons that notice what you do and move on with you.
 
-Thank you to everyone who tested the previews, sent in a feed that would not
-load, and told us where they got stuck. You made Cast better for every
-listener. Happy listening.
+The [QUILL Cast 2.0 release notes](release-notes-2.0.html) tour every part of
+this release, and the [QUILL Cast user guide](userguide.html) walks through
+each task. Every change is in the [QUILL Cast changelog](CHANGELOG.html).
+
+Thank you to everyone who sent in a feed that would not load and told us
+where they got stuck. You made Cast better for every listener. Happy
+listening.

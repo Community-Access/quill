@@ -104,3 +104,10 @@ CAST_FIELD_CHECK_SUBPROCESS_EGRESS: dict[str, str] = {
 from quill.tools.network_egress_entries_download import DOWNLOAD_EGRESS  # noqa: E402
 
 CAST_EXTRAS_EGRESS = {**CAST_EXTRAS_EGRESS, **DOWNLOAD_EGRESS}
+
+# Add an Audiobook Collection (Cast and Radio), in its own module for the same reason.
+from quill.tools.network_egress_entries_audiobooks import (  # noqa: E402
+    AUDIOBOOK_COLLECTIONS_EGRESS,
+)
+
+CAST_EXTRAS_EGRESS = {**CAST_EXTRAS_EGRESS, **AUDIOBOOK_COLLECTIONS_EGRESS}

@@ -266,7 +266,7 @@ separately in <a href="CONTROL_REFERENCE.md">CONTROL_REFERENCE.md</a>,
 generated from <code>topics.json</code> by
 <code>quill/tools/build_docs.py</code>.</p>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>Control coverage: 396 audited sites (396 helped).</p>
+<p>Control coverage: 413 audited sites (413 helped).</p>
 <h3 id="every-window-and-what-it-is-for">Every window, and what it is
 for</h3>
 <p><strong>ACB Media Podcasts.</strong> Everything ACB Media publishes,
@@ -324,6 +324,14 @@ with a button to fetch anything missing.</p>
 plays when what you are watching or listening to carries more than one –
 the described-audio track, a different language, a commentary. For
 described video, this is where the description lives.</p>
+<p><strong>Audiobookshelf Library.</strong> Your Audiobookshelf server’s
+books, as a tree: open a library, then a book. Its first row resumes
+where you left off, on any device; the rows after it start at a chapter.
+Your place is sent back to the server as you listen.</p>
+<p><strong>Audiobookshelf Servers.</strong> The Audiobookshelf servers
+this computer is connected to, shared by Quill Radio and Quill Player.
+Add another, sign in to one again, or remove one; nothing on the server
+itself changes.</p>
 <p><strong>Browse Sources.</strong> Choose which sources appear in the
 Browse Stations tree. A source that is off is not merely hidden – it is
 never contacted at all.</p>
@@ -363,6 +371,12 @@ window says so and shows the copy that came with the app, so it always
 opens. Anything you have already added says so, and an entry the
 curators retire simply stops being offered – nothing you added is ever
 removed for you.</p>
+<p><strong>Connect an Audiobookshelf Server.</strong> Connect your own
+Audiobookshelf server, so its audiobooks and podcasts appear in Quill
+Radio and Quill Player with your place kept in step with its phone apps.
+Type the server’s address, choose how to sign in, and press Connect; the
+Result box says what happened. Plain http is allowed only on your own
+network, after a warning.</p>
 <p><strong>Connect to Receiver.</strong> A question before Radio first
 connects to a remote receiver. It says who can see your internet address
 and what is sent. Connect starts listening; Don’t Connect, the default,
@@ -371,6 +385,11 @@ receiver.</p>
 <p><strong>Delete Lineup.</strong> Deleting a lineup removes its rules
 and its order, never the stations, episodes or files in it. Undo brings
 it back.</p>
+<p><strong>Download Audiobook List.</strong> Asked once, while Project
+Gutenberg’s audiobook list is not on this computer yet. Download fetches
+it in the background, and you can keep listening; Not now leaves it and
+does not ask again. Refresh Audiobook List on the Station menu fetches
+it at any time.</p>
 <p><strong>Download Preferences.</strong> Where downloads land, how they
 are filed, and whether the queue keeps going when the window closes.
 These settings govern every download, from any source.</p>
@@ -718,9 +737,20 @@ lineup, each as a sentence: what it brings in, how long its items stay,
 and what it finds now. Anything any rule finds is in the lineup. Below
 them, where new items go, a play-through budget, and whether live items
 are skipped when the lineup plays through.</p>
+<p><strong>Windows titled “Sign In to …”.</strong> Sign in to an
+Audiobookshelf server again, for when its sign-in has expired, its
+password changed, or its certificate was replaced. The address is filled
+in; type the password or paste a new API token, and press Connect. The
+Result box says what happened.</p>
 <p><strong>Windows titled “Song History…”.</strong> What each station
 has played while you listened: every title the stream reported, newest
 first, with the time it was heard.</p>
+<p><strong>Windows titled “Trust …”.</strong> Decide whether to trust a
+server certificate Windows does not recognize, which is normal for a
+server you set up yourself. The details box shows who it was issued to
+and its SHA-256 fingerprint; Trust pins exactly that certificate, and
+Quill refuses to connect if it ever changes. Don’t Trust sends
+nothing.</p>
 <p><strong>Windows titled “What the Station Played…”.</strong> What the
 station says it played, from the playlist it publishes itself, newest
 first, with the time each song started when the station gives one. It is
@@ -1039,6 +1069,21 @@ at the end. Ten places at most – the number row is the ceiling.</li>
 immediately.</li>
 <li><code>cancel_btn</code>: Closes without changing your Go To
 menu.</li>
+</ul>
+<h4 id="module-level-quilluiradiogutenberg_shelf_uipy">(module level)
+(<code>quill/ui/radio/gutenberg_shelf_ui.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Quill Radio can list Project Gutenberg’s
+audiobooks, human-read recordings of public-domain books, in Browse
+Stations. Download fetches the list now, in the background; Not now
+leaves it, and Refresh Audiobook List on the Station menu fetches it
+whenever you like.</li>
+<li><code>download</code>: Fetches the list of audiobooks from Project
+Gutenberg now, in the background. You hear how many books arrived when
+it finishes.</li>
+<li><code>not_now</code>: Leaves the list for now and does not ask
+again. Refresh Audiobook List on the Station menu downloads it whenever
+you like.</li>
 </ul>
 <h4 id="module-level-quilluiradioimport_stations_dialogpy">(module
 level) (<code>quill/ui/radio/import_stations_dialog.py</code>)</h4>
@@ -1940,8 +1985,62 @@ newest first. The box below shows the whole of the selected row.</li>
 Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
+<h4 id="browsewindow-quilluiaudiobookshelf_browsepy">BrowseWindow
+(<code>quill/ui/audiobookshelf_browse.py</code>)</h4>
+<ul>
+<li><code>self.tree</code>: Your Audiobookshelf libraries. Right opens a
+folder. Inside a book, the first row resumes where you left off and the
+others start at a chapter; Enter plays it and closes this window. Enter
+on a row ending in three dots does what it says.</li>
+<li><code>play</code>: Plays the highlighted row, the same as
+Enter.</li>
+<li><code>close</code>: Closes this window without playing
+anything.</li>
+</ul>
+<h4 id="module-level-quilluiaudiobookshelf_connectpy">(module level)
+(<code>quill/ui/audiobookshelf_connect.py</code>)</h4>
+<ul>
+<li><code>details</code>: What the server presented, one fact per line.
+The fingerprint identifies this exact certificate; compare its last four
+pairs with the one your server shows (in its own settings, or the
+reverse proxy’s). Copy it with Ctrl+C.</li>
+<li><code>trust</code>: Trusts this certificate for this server only.
+Quill then connects to it, and refuses to connect if the certificate
+ever changes.</li>
+<li><code>refuse</code>: Leaves the certificate untrusted. Nothing is
+sent to the server.</li>
+</ul>
+<h4 id="connectdialog-quilluiaudiobookshelf_connectpy">ConnectDialog
+(<code>quill/ui/audiobookshelf_connect.py</code>)</h4>
+<ul>
+<li><code>self._method</code>: How to sign in. A username and password
+are exchanged for a token once and never stored. An API token is one you
+make in Audiobookshelf (called API Keys in newer versions, under
+Settings); it is stored in Windows’ credential store.</li>
+<li><code>self._result</code>: What the last connection attempt found,
+in full, so you can read it again.</li>
+<li><code>self._connect</code>: Checks the address and signs in. Nothing
+is saved until the server answers.</li>
+<li><code>cancel</code>: Closes without connecting. A check that is
+running is abandoned.</li>
+</ul>
+<h4 id="serversdialog-quilluiaudiobookshelf_serverspy">ServersDialog
+(<code>quill/ui/audiobookshelf_servers.py</code>)</h4>
+<ul>
+<li><code>self._list</code>: The Audiobookshelf servers this computer is
+connected to, in Quill Radio and Quill Player alike. Press Delete to
+remove the selected one.</li>
+<li><code>self._add</code>: Connects another Audiobookshelf server.</li>
+<li><code>self._sign_in</code>: Signs in to the selected server again,
+for when its sign-in has expired or you changed your password or
+token.</li>
+<li><code>self._remove</code>: Forgets the selected server and its
+sign-in on this computer, in every app that shares it. Nothing on the
+server changes.</li>
+<li><code>close</code>: Closes this window.</li>
+</ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 441 audited sites (441 helped).</p>
+<p>Control coverage: 444 audited sites (444 helped).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1957,6 +2056,11 @@ Palette to add to My Commands.</p>
 directories by name, or paste a feed address you already have. What you
 add lands in your library, and its episodes appear the first time the
 feed is read.</p>
+<p><strong>Add an Audiobook Collection.</strong> Choose a set of free
+LibriVox audiobooks to add. LibriVox volunteers read books in the public
+domain. Each book becomes a podcast with one episode per chapter, in the
+Audiobooks folder. Books already in your list are skipped, and you are
+asked before anything is added. Escape closes it.</p>
 <p><strong>Add to Collection.</strong> Put a podcast or episode in an
 existing collection or create one in Favorites. The original stays in
 your library.</p>
@@ -2578,6 +2682,16 @@ accept just a few.</li>
 <li><code>apply_btn</code>: Does every suggestion marked Accept, and
 nothing else.</li>
 <li><code>cancel</code>: Closes this window. Nothing changes.</li>
+</ul>
+<h4
+id="module-level-quilluipodcastsaudiobook_collections_commandpy">(module
+level)
+(<code>quill/ui/podcasts/audiobook_collections_command.py</code>)</h4>
+<ul>
+<li><code>add_button</code>: Adds the selected collection. You are asked
+first.</li>
+<li><code>cancel_button</code>: Closes this window without adding
+anything.</li>
 </ul>
 <h4
 id="chapterlistwindow-quilluipodcastschapter_list_windowpy">ChapterListWindow
@@ -3770,7 +3884,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 97 audited sites (97 helped).</p>
+<p>Control coverage: 101 audited sites (101 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -3790,6 +3904,14 @@ character is and a few more.</p>
 <p><strong>Ask for Human Review.</strong> Tell Scribe’s people what is
 wrong with the document. Human review is Scribe’s paid remediation;
 Scribe tells you the cost.</p>
+<p><strong>Audiobookshelf Library.</strong> Your Audiobookshelf server’s
+books, as a tree: open a library, then a book. Its first row resumes
+where you left off, on any device; the rows after it start at a chapter.
+Your place is sent back to the server as you listen.</p>
+<p><strong>Audiobookshelf Servers.</strong> The Audiobookshelf servers
+this computer is connected to, shared by Quill Radio and Quill Player.
+Add another, sign in to one again, or remove one; nothing on the server
+itself changes.</p>
 <p><strong>Book Library.</strong> Search LibriVox, the free
 public-domain audiobook catalog, and choose a book. Type a title, press
 Search, pick a result, and Play streams the book’s sections here in
@@ -3818,6 +3940,12 @@ do while something is playing: exit, saving your place, or keep playing
 with QUILL Player tucked into the system tray. Cancel leaves everything
 as it was. Don’t ask me again remembers your answer, and Preferences
 &gt; General can set it back to asking.</p>
+<p><strong>Connect an Audiobookshelf Server.</strong> Connect your own
+Audiobookshelf server, so its audiobooks and podcasts appear in Quill
+Radio and Quill Player with your place kept in step with its phone apps.
+Type the server’s address, choose how to sign in, and press Connect; the
+Result box says what happened. Plain http is allowed only on your own
+network, after a warning.</p>
 <p><strong>Conversions on This Computer.</strong> Every Scribe for
 Documents job on this computer, from every QUILL app, with its formats
 and stage. Details below the list has the percent, time left and
@@ -3980,6 +4108,17 @@ press Say Current Line. Escape closes it.</p>
 <p><strong>Windows titled “Password for …”.</strong> The password for
 this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
+<p><strong>Windows titled “Sign In to …”.</strong> Sign in to an
+Audiobookshelf server again, for when its sign-in has expired, its
+password changed, or its certificate was replaced. The address is filled
+in; type the password or paste a new API token, and press Connect. The
+Result box says what happened.</p>
+<p><strong>Windows titled “Trust …”.</strong> Decide whether to trust a
+server certificate Windows does not recognize, which is normal for a
+server you set up yourself. The details box shows who it was issued to
+and its SHA-256 fingerprint; Trust pins exactly that certificate, and
+Quill refuses to connect if it ever changes. Don’t Trust sends
+nothing.</p>
 <h3 id="every-authored-control-help-sentence-2">Every authored control
 help sentence</h3>
 <h4 id="module-level-quilluimediaarrange_positionpy">(module level)
@@ -4234,6 +4373,22 @@ again.</li>
 with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_speech_prefspy">(module level)
+(<code>quill/apps/player_speech_prefs.py</code>)</h4>
+<ul>
+<li><code>show_line</code>: Show playback status on the braille display
+after each key: after a playback key, your braille display shows the
+play state, position, speed and chapter or track, starting with whatever
+changed, while speech says only what changed. It stays until your screen
+reader’s message time runs out, then the display returns to where you
+were. It updates by itself, when a chapter or track changes, only while
+the Player is the active window. NVDA and JAWS show it; Narrator cannot
+braille without speaking, so under Narrator the display shows the spoken
+words. Ctrl+F6 shows the line at any time. Saved for next time.</li>
+<li><code>sample</code>: Play a Sample: says a sentence in the voice and
+at the rate chosen above, so you can hear them before you press OK. It
+plays even with a screen reader running.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
 <p>Control coverage: 417 audited sites (417 helped).</p>
@@ -6387,7 +6542,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 32 audited sites (32 helped).</p>
+<p>Control coverage: 35 audited sites (35 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -6461,6 +6616,20 @@ Welcome Again brings it back.</p>
 <p><strong>Your First Apps (4 of 4).</strong> Check any app you would
 like now; Finish installs the checked ones with the choices you made.
 Finish with nothing checked just opens the list.</p>
+<p><strong>Windows titled “Downloading…”.</strong> What each download
+QuillVille is doing, in words: one line per app, saying how much has
+arrived and about how long is left, then checking the download and
+starting the installer, and at the end the result, with a bar beside it.
+QuillVille’s main window stays usable; Alt+Tab goes between them.
+Cancel, or Escape, stops every download still going and deletes what had
+arrived.</p>
+<p><strong>Windows titled “Finished downloading…”.</strong> What each
+download QuillVille is doing, in words: one line per app, saying how
+much has arrived and about how long is left, then checking the download
+and starting the installer, and at the end the result, with a bar beside
+it. QuillVille’s main window stays usable; Alt+Tab goes between them.
+Cancel, or Escape, stops every download still going and deletes what had
+arrived.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -6489,11 +6658,15 @@ id="quillvillemessagesmixin-quillappsquillville_messagespy">QuillVilleMessagesMi
 (<code>quill/apps/quillville_messages.py</code>)</h4>
 <ul>
 <li><code>self._news_list</code>: The QUILL family’s messages for the
-apps on this computer, newest first, in two columns, Date and Title:
+apps on this computer, newest first, in two columns, Title and Date:
 news, tips, and notices or urgent messages; selecting one shows it in
 full in Summary, below. A tip, a notice or an urgent message says so
 first. Reading one takes it off the count on this page’s tab, and a tip
-is never counted. Enter opens its page on the QUILL website.</li>
+is never counted. Enter opens its page on the QUILL website. Delete
+clears the selected message from the list, in every QUILL app; Clear All
+Read Notifications, on the View menu, clears every one you have read,
+and Show Cleared Notifications brings them back to restore. The
+Applications key lists all of these.</li>
 <li><code>self._news_summary</code>: The selected message in full: its
 title, its date and all of its text, to read with the arrow keys.</li>
 <li><code>self._news_button</code>: Opens the selected message’s own
@@ -6502,6 +6675,13 @@ Every message has one.</li>
 <li><code>self._news_more</code>: Opens the page the selected message
 points to for more, such as an app’s page or a download. Only a message
 with such a page has this button.</li>
+</ul>
+<h4 id="downloadwindow-quillappsquillville_progresspy">DownloadWindow
+(<code>quill/apps/quillville_progress.py</code>)</h4>
+<ul>
+<li><code>self._panel</code>: Each download QuillVille is doing, one
+line and one bar each. QuillVille’s own window stays usable while it
+works.</li>
 </ul>
 <h4
 id="emergencyremovaldialog-quillappsquillville_removalpy">EmergencyRemovalDialog
@@ -6663,6 +6843,15 @@ Escape closes this report.</p>
 of Quill Weather on or off – alert monitoring, NOAA Weather Radio.
 Turning one off removes its menu items and Command Palette rows at the
 next launch; nothing you have saved is deleted.</p>
+<p><strong>Go back to Stable?.</strong> How to come back to Stable from
+a newer version. When Stable can read everything you have saved, you can
+go back now. When it can’t, you can wait for Stable to catch up, or go
+back to the copy saved when you joined. Close changes nothing.</p>
+<p><strong>Going straight back isn’t safe yet.</strong> How to come back
+to Stable from a newer version. When Stable can read everything you have
+saved, you can go back now. When it can’t, you can wait for Stable to
+catch up, or go back to the copy saved when you joined. Close changes
+nothing.</p>
 <p><strong>Hazardous Weather Outlook.</strong> The forecasters’ own
 outlook of hazardous weather expected over the coming days, from the
 National Weather Service office for your primary place. Read it with the
@@ -6670,6 +6859,12 @@ arrow keys; Copy puts it on the clipboard.</p>
 <p><strong>Listen on GWES.</strong> Choose a listed community weather
 radio stream and press Enter to open it in your browser. Escape closes
 without opening a stream.</p>
+<p><strong>Move Quill Weather to Beta?.</strong> Says plainly what could
+go wrong on Beta or Dev, how your settings are protected, and how to
+come back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>Move Quill Weather to Dev?.</strong> Says plainly what could
+go wrong on Beta or Dev, how your settings are protected, and how to
+come back. Nothing changes unless you check the box and choose Move.</p>
 <p><strong>NOAA Weather Radio.</strong> Read the county’s listed NOAA
 transmitters and frequencies. If a listed station has a matching stream
 listed, Listen on GWES opens it in your browser. Keep official weather
@@ -6701,6 +6896,11 @@ accumulation window, local and UTC valid times, and raw and displayed
 units. For a place in the United States they also list up to three
 nearby CoCoRaHS volunteer rain gauges and what each one measured. Copy
 Rain Details puts the same evidence on the clipboard.</p>
+<p><strong>Release Channel: Quill Weather.</strong> Choose which
+versions this app offers you: Stable, the one we recommend; Beta, new
+features a few weeks early; or Dev, work in progress for testers.
+Arrowing through the choices only explains them – nothing changes until
+you choose Switch.</p>
 <p><strong>Report Fields.</strong> Choose extra details from Open-Meteo
 to add to the end of the current conditions in Weather Now, and the
 order they are read in. Add puts a field on the list, Move Up and Move
@@ -6725,6 +6925,10 @@ closes itself once you are signed in.</p>
 this place first, followed by nearby storm-center information when
 available. A storm center is not an arrival forecast. Escape closes this
 report.</p>
+<p><strong>Update History: Quill Weather.</strong> A plain record of
+what the updater did for this app: checks, downloads, channel changes
+and the copies of your settings it saved. Read-only; nothing here
+changes anything.</p>
 <p><strong>Weather Around Me.</strong> Rain and snow within about 50
 miles (80 kilometres) of your primary place, one line for each
 direction, and whether it is moving toward you. It comes from the
@@ -7324,6 +7528,15 @@ alone, then choose its file name.</p>
 <p><strong>Failed recognition jobs.</strong> Pages that background
 reading could not read after three tries. Retry queues a page again;
 Remove forgets the job and keeps the page.</p>
+<p><strong>Go back to Stable?.</strong> How to come back to Stable from
+a newer version. When Stable can read everything you have saved, you can
+go back now. When it can’t, you can wait for Stable to catch up, or go
+back to the copy saved when you joined. Close changes nothing.</p>
+<p><strong>Going straight back isn’t safe yet.</strong> How to come back
+to Stable from a newer version. When Stable can read everything you have
+saved, you can go back now. When it can’t, you can wait for Stable to
+catch up, or go back to the copy saved when you joined. Close changes
+nothing.</p>
 <p><strong>Library and processing settings.</strong> Where saved
 sessions are kept, how much disk space Scan leaves free, how many
 threads reading uses, and how Braille files are laid out. None of these
@@ -7334,6 +7547,12 @@ not blur, glare or text, and nothing is sent anywhere.</p>
 <p><strong>Misspellings.</strong> Every word on this page the dictionary
 does not know, in reading order. Choose one to go to it in the page
 text.</p>
+<p><strong>Move QUILL Scan to Beta?.</strong> Says plainly what could go
+wrong on Beta or Dev, how your settings are protected, and how to come
+back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>Move QUILL Scan to Dev?.</strong> Says plainly what could go
+wrong on Beta or Dev, how your settings are protected, and how to come
+back. Nothing changes unless you check the box and choose Move.</p>
 <p><strong>Page labels.</strong> Choose what each row of the page list
 says after its page number, and in what order. Add an item, move it up
 or down, or remove it.</p>
@@ -7367,6 +7586,11 @@ phone to Scan over your Wi-Fi. Open the address shown, or scan its QR
 code, in the phone’s browser, then take or choose pictures and send
 them. They arrive as pages here; the code changes each time this window
 opens.</p>
+<p><strong>Release Channel: QUILL Scan.</strong> Choose which versions
+this app offers you: Stable, the one we recommend; Beta, new features a
+few weeks early; or Dev, work in progress for testers. Arrowing through
+the choices only explains them – nothing changes until you choose
+Switch.</p>
 <p><strong>Review AI quality check.</strong> Check the masked card
 picture before it goes to an AI for a quality check. Only the picture
 shown is sent, and only after you approve it; Cancel sends nothing.</p>
@@ -7408,6 +7632,10 @@ as it is.</p>
 <p><strong>Suggest Table Structure with AI.</strong> The AI’s suggestion
 for how the table on this page is laid out. Read it, then correct the
 table yourself in Review table.</p>
+<p><strong>Update History: QUILL Scan.</strong> A plain record of what
+the updater did for this app: checks, downloads, channel changes and the
+copies of your settings it saved. Read-only; nothing here changes
+anything.</p>
 <p><strong>Verify Mail Fields with AI.</strong> The AI’s check of the
 fields Scan found on this letter or bill. Use it to decide what to
 correct in Review mail fields.</p>
@@ -15460,14 +15688,14 @@ so it does not show this box.</li>
 id="speechmodelsdialog-quilluidictation_models_dialogpy">SpeechModelsDialog
 (<code>quill/ui/dictation_models_dialog.py</code>)</h4>
 <ul>
-<li><code>self.models</code>: The optional speech models, the ones VS
-Code offers first and then the rest of the Whisper family. Each row says
-its tier (Lightweight, Balanced or High accuracy), what the model is
-good for, its size and whether it is on this computer. Details below say
-more. Speaker finding (Nemotron) is used only by Find speakers in
-Transcribe a Recording, never for dictation. A computer that ran a test
-build may also list Earlier speaker finding models: Find speakers no
-longer uses them, and Remove frees their space.</li>
+<li><code>self.models</code>: The optional speech models, the main ones
+first and then the rest of the Whisper family. Each row says its tier
+(Lightweight, Balanced or High accuracy), what the model is good for,
+its size and whether it is on this computer. Details below say more.
+Speaker finding (Nemotron) is used only by Find speakers in Transcribe a
+Recording, never for dictation. If the list shows Earlier speaker
+finding models, they are an older pair that Find speakers no longer
+uses: choose them and Remove to free their space.</li>
 <li><code>self.details</code>: About the chosen model: what it is better
 at, its languages, download and disk size, what computer suits it and
 whether this one should keep up, its published accuracy, its licence and

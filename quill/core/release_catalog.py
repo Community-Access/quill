@@ -319,8 +319,14 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "quill/apps/scan_version.py",
         "BUILD",
         "standalone/quillscan/docs/CHANGELOG.md",
-        wave="held",
-        shared_runtime=False,
+        # Released on the signed v2 feed and in QuillVille from 1.3.0 (owner,
+        # 2026-12-26). It still builds from its own script with its own Python
+        # and the native PageScan wheel, so the nightly Dev build leaves it out
+        # (release_feed_dev.DEV_BUILD_EXCLUDED).
+        "standalone/quillscan/scripts/build_release.ps1",
+        "companion",
+        False,
+        release_menu_file="quill/apps/scan_help_commands.py",
     ),
     ReleaseProduct(
         "player",

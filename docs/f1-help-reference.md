@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 396 audited sites (396 helped).
+Control coverage: 413 audited sites (413 helped).
 
 ### Every window, and what it is for
 
@@ -50,6 +50,10 @@ Control coverage: 396 audited sites (396 helped).
 
 **Audio and Described Audio.** Choose which audio track plays when what you are watching or listening to carries more than one -- the described-audio track, a different language, a commentary. For described video, this is where the description lives.
 
+**Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
+
+**Audiobookshelf Servers.** The Audiobookshelf servers this computer is connected to, shared by Quill Radio and Quill Player. Add another, sign in to one again, or remove one; nothing on the server itself changes.
+
 **Browse Sources.** Choose which sources appear in the Browse Stations tree. A source that is off is not merely hidden -- it is never contacted at all.
 
 **Browse Stations.** A search-free tree for wandering: every source Quill Radio knows -- your favorites, world directories, podcasts, audiobooks, NOAA weather, free music -- as branches you expand to reveal stations. Enter plays the highlighted row, Shift+F10 offers everything else you can do to it, and Ctrl+F finds within the folder you are in.
@@ -68,9 +72,13 @@ Control coverage: 396 audited sites (396 helped).
 
 **Community Picks.** Stations and podcasts the community recommends, kept as a list on the web so it grows without waiting for an update. It works the same way as ACB Media Podcasts: choose from the left, arrange on the right, and Add These puts them in your Favorites and Subscriptions in that order. When the list cannot be fetched the window says so and shows the copy that came with the app, so it always opens. Anything you have already added says so, and an entry the curators retire simply stops being offered -- nothing you added is ever removed for you.
 
+**Connect an Audiobookshelf Server.** Connect your own Audiobookshelf server, so its audiobooks and podcasts appear in Quill Radio and Quill Player with your place kept in step with its phone apps. Type the server's address, choose how to sign in, and press Connect; the Result box says what happened. Plain http is allowed only on your own network, after a warning.
+
 **Connect to Receiver.** A question before Radio first connects to a remote receiver. It says who can see your internet address and what is sent. Connect starts listening; Don't Connect, the default, sends nothing. Check Remember my choice to stop being asked for that one receiver.
 
 **Delete Lineup.** Deleting a lineup removes its rules and its order, never the stations, episodes or files in it. Undo brings it back.
+
+**Download Audiobook List.** Asked once, while Project Gutenberg's audiobook list is not on this computer yet. Download fetches it in the background, and you can keep listening; Not now leaves it and does not ask again. Refresh Audiobook List on the Station menu fetches it at any time.
 
 **Download Preferences.** Where downloads land, how they are filed, and whether the queue keeps going when the window closes. These settings govern every download, from any source.
 
@@ -232,7 +240,11 @@ Control coverage: 396 audited sites (396 helped).
 
 **Windows titled "Rules for ...".** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
+**Windows titled "Sign In to ...".** Sign in to an Audiobookshelf server again, for when its sign-in has expired, its password changed, or its certificate was replaced. The address is filled in; type the password or paste a new API token, and press Connect. The Result box says what happened.
+
 **Windows titled "Song History...".** What each station has played while you listened: every title the stream reported, newest first, with the time it was heard.
+
+**Windows titled "Trust ...".** Decide whether to trust a server certificate Windows does not recognize, which is normal for a server you set up yourself. The details box shows who it was issued to and its SHA-256 fingerprint; Trust pins exactly that certificate, and Quill refuses to connect if it ever changes. Don't Trust sends nothing.
 
 **Windows titled "What the Station Played...".** What the station says it played, from the playlist it publishes itself, newest first, with the time each song started when the station gives one. It is the station's own record, not Song History, which is what Quill Radio heard while you listened. Copy, Send to Clip Library, Song Details and Lyrics work on the highlighted song.
 
@@ -364,6 +376,11 @@ Control coverage: 396 audited sites (396 helped).
 - `add_btn`: Puts the highlighted pool entry into the menu, at the end. Ten places at most -- the number row is the ceiling.
 - `ok_btn`: Saves this arrangement; Ctrl+G shows it immediately.
 - `cancel_btn`: Closes without changing your Go To menu.
+#### (module level) (`quill/ui/radio/gutenberg_shelf_ui.py`)
+
+- `dialog`: Quill Radio can list Project Gutenberg's audiobooks, human-read recordings of public-domain books, in Browse Stations. Download fetches the list now, in the background; Not now leaves it, and Refresh Audiobook List on the Station menu fetches it whenever you like.
+- `download`: Fetches the list of audiobooks from Project Gutenberg now, in the background. You hear how many books arrived when it finishes.
+- `not_now`: Leaves the list for now and does not ask again. Refresh Audiobook List on the Station menu downloads it whenever you like.
 #### (module level) (`quill/ui/radio/import_stations_dialog.py`)
 
 - `combo`: Where the imported stations land in your favorites: pick an existing folder, or type a new name to create one.
@@ -728,10 +745,33 @@ Control coverage: 396 audited sites (396 helped).
 - `self._list`: Everything the updater did for this app, newest first. The box below shows the whole of the selected row.
 - `self._details`: Every detail of the row selected above. Read-only.
 - `close`: Close Update History.
+#### BrowseWindow (`quill/ui/audiobookshelf_browse.py`)
+
+- `self.tree`: Your Audiobookshelf libraries. Right opens a folder. Inside a book, the first row resumes where you left off and the others start at a chapter; Enter plays it and closes this window. Enter on a row ending in three dots does what it says.
+- `play`: Plays the highlighted row, the same as Enter.
+- `close`: Closes this window without playing anything.
+#### (module level) (`quill/ui/audiobookshelf_connect.py`)
+
+- `details`: What the server presented, one fact per line. The fingerprint identifies this exact certificate; compare its last four pairs with the one your server shows (in its own settings, or the reverse proxy's). Copy it with Ctrl+C.
+- `trust`: Trusts this certificate for this server only. Quill then connects to it, and refuses to connect if the certificate ever changes.
+- `refuse`: Leaves the certificate untrusted. Nothing is sent to the server.
+#### ConnectDialog (`quill/ui/audiobookshelf_connect.py`)
+
+- `self._method`: How to sign in. A username and password are exchanged for a token once and never stored. An API token is one you make in Audiobookshelf (called API Keys in newer versions, under Settings); it is stored in Windows' credential store.
+- `self._result`: What the last connection attempt found, in full, so you can read it again.
+- `self._connect`: Checks the address and signs in. Nothing is saved until the server answers.
+- `cancel`: Closes without connecting. A check that is running is abandoned.
+#### ServersDialog (`quill/ui/audiobookshelf_servers.py`)
+
+- `self._list`: The Audiobookshelf servers this computer is connected to, in Quill Radio and Quill Player alike. Press Delete to remove the selected one.
+- `self._add`: Connects another Audiobookshelf server.
+- `self._sign_in`: Signs in to the selected server again, for when its sign-in has expired or you changed your password or token.
+- `self._remove`: Forgets the selected server and its sign-in on this computer, in every app that shares it. Nothing on the server changes.
+- `close`: Closes this window.
 
 ## QUILL Cast
 
-Control coverage: 441 audited sites (441 helped).
+Control coverage: 444 audited sites (444 helped).
 
 ### Every window, and what it is for
 
@@ -742,6 +782,8 @@ Control coverage: 441 audited sites (441 helped).
 **Add My Command.** Choose a command from the Command Palette to add to My Commands.
 
 **Add Podcast.** Follow a new show. Search the directories by name, or paste a feed address you already have. What you add lands in your library, and its episodes appear the first time the feed is read.
+
+**Add an Audiobook Collection.** Choose a set of free LibriVox audiobooks to add. LibriVox volunteers read books in the public domain. Each book becomes a podcast with one episode per chapter, in the Audiobooks folder. Books already in your list are skipped, and you are asked before anything is added. Escape closes it.
 
 **Add to Collection.** Put a podcast or episode in an existing collection or create one in Favorites. The original stays in your library.
 
@@ -1053,6 +1095,10 @@ Control coverage: 441 audited sites (441 helped).
 - `skip_all`: Marks every suggestion Skip, so you can accept just a few.
 - `apply_btn`: Does every suggestion marked Accept, and nothing else.
 - `cancel`: Closes this window. Nothing changes.
+#### (module level) (`quill/ui/podcasts/audiobook_collections_command.py`)
+
+- `add_button`: Adds the selected collection. You are asked first.
+- `cancel_button`: Closes this window without adding anything.
 #### ChapterListWindow (`quill/ui/podcasts/chapter_list_window.py`)
 
 - `self.list`: This episode's chapters, title first and then the time. Enter plays from the start of the selected chapter. Type a title to jump to it. Shift and Ctrl select several. The Applications key opens the menu of things to do with the chapter. The list follows playback without moving your place.
@@ -1519,7 +1565,7 @@ Control coverage: 441 audited sites (441 helped).
 
 ## QUILL Player
 
-Control coverage: 97 audited sites (97 helped).
+Control coverage: 101 audited sites (101 helped).
 
 ### Every window, and what it is for
 
@@ -1530,6 +1576,10 @@ Control coverage: 97 audited sites (97 helped).
 **Ask.** A conversation about the book you are listening to, on whichever AI is in use: the book's title, the chapter, your place in it and the list of chapters go with every message, and the audio never does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Remind me who this character is and a few more.
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
+
+**Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
+
+**Audiobookshelf Servers.** The Audiobookshelf servers this computer is connected to, shared by Quill Radio and Quill Player. Add another, sign in to one again, or remove one; nothing on the server itself changes.
 
 **Book Library.** Search LibriVox, the free public-domain audiobook catalog, and choose a book. Type a title, press Search, pick a result, and Play streams the book's sections here in order. No account is involved and nothing is saved to disk.
 
@@ -1542,6 +1592,8 @@ Control coverage: 97 audited sites (97 helped).
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
 **Closing QUILL Player.** What closing the window should do while something is playing: exit, saving your place, or keep playing with QUILL Player tucked into the system tray. Cancel leaves everything as it was. Don't ask me again remembers your answer, and Preferences > General can set it back to asking.
+
+**Connect an Audiobookshelf Server.** Connect your own Audiobookshelf server, so its audiobooks and podcasts appear in Quill Radio and Quill Player with your place kept in step with its phone apps. Type the server's address, choose how to sign in, and press Connect; the Result box says what happened. Plain http is allowed only on your own network, after a warning.
 
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
@@ -1612,6 +1664,10 @@ Control coverage: 97 audited sites (97 helped).
 **Windows titled "Lyrics:...".** The words of the song that is playing, from LRCLIB (lrclib.net), as text to arrow through and copy. When the words are timed, Current line shows the line being sung and Follow playback keeps the cursor on it; nothing is spoken unless you press Say Current Line. Escape closes it.
 
 **Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
+
+**Windows titled "Sign In to ...".** Sign in to an Audiobookshelf server again, for when its sign-in has expired, its password changed, or its certificate was replaced. The address is filled in; type the password or paste a new API token, and press Connect. The Result box says what happened.
+
+**Windows titled "Trust ...".** Decide whether to trust a server certificate Windows does not recognize, which is normal for a server you set up yourself. The details box shows who it was issued to and its SHA-256 fingerprint; Trust pins exactly that certificate, and Quill refuses to connect if it ever changes. Don't Trust sends nothing.
 
 ### Every authored control help sentence
 
@@ -1720,6 +1776,10 @@ Control coverage: 97 audited sites (97 helped).
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.
+#### (module level) (`quill/apps/player_speech_prefs.py`)
+
+- `show_line`: Show playback status on the braille display after each key: after a playback key, your braille display shows the play state, position, speed and chapter or track, starting with whatever changed, while speech says only what changed. It stays until your screen reader's message time runs out, then the display returns to where you were. It updates by itself, when a chapter or track changes, only while the Player is the active window. NVDA and JAWS show it; Narrator cannot braille without speaking, so under Narrator the display shows the spoken words. Ctrl+F6 shows the line at any time. Saved for next time.
+- `sample`: Play a Sample: says a sentence in the voice and at the rate chosen above, so you can hear them before you press OK. It plays even with a screen reader running.
 
 ## QUILL Studio
 
@@ -2602,7 +2662,7 @@ Control coverage: 49 audited sites (49 helped).
 
 ## QuillVille
 
-Control coverage: 32 audited sites (32 helped).
+Control coverage: 35 audited sites (35 helped).
 
 ### Every window, and what it is for
 
@@ -2642,6 +2702,10 @@ Control coverage: 32 audited sites (32 helped).
 
 **Your First Apps (4 of 4).** Check any app you would like now; Finish installs the checked ones with the choices you made. Finish with nothing checked just opens the list.
 
+**Windows titled "Downloading...".** What each download QuillVille is doing, in words: one line per app, saying how much has arrived and about how long is left, then checking the download and starting the installer, and at the end the result, with a bar beside it. QuillVille's main window stays usable; Alt+Tab goes between them. Cancel, or Escape, stops every download still going and deletes what had arrived.
+
+**Windows titled "Finished downloading...".** What each download QuillVille is doing, in words: one line per app, saying how much has arrived and about how long is left, then checking the download and starting the installer, and at the end the result, with a bar beside it. QuillVille's main window stays usable; Alt+Tab goes between them. Cancel, or Escape, stops every download still going and deletes what had arrived.
+
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "QuillVille, ...".** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the new releases of the apps QuillVille offers, and the Notifications page the family's messages. F6 reaches the status bar.
@@ -2656,10 +2720,13 @@ Control coverage: 32 audited sites (32 helped).
 
 #### QuillVilleMessagesMixin (`quill/apps/quillville_messages.py`)
 
-- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first, in two columns, Date and Title: news, tips, and notices or urgent messages; selecting one shows it in full in Summary, below. A tip, a notice or an urgent message says so first. Reading one takes it off the count on this page's tab, and a tip is never counted. Enter opens its page on the QUILL website.
+- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first, in two columns, Title and Date: news, tips, and notices or urgent messages; selecting one shows it in full in Summary, below. A tip, a notice or an urgent message says so first. Reading one takes it off the count on this page's tab, and a tip is never counted. Enter opens its page on the QUILL website. Delete clears the selected message from the list, in every QUILL app; Clear All Read Notifications, on the View menu, clears every one you have read, and Show Cleared Notifications brings them back to restore. The Applications key lists all of these.
 - `self._news_summary`: The selected message in full: its title, its date and all of its text, to read with the arrow keys.
 - `self._news_button`: Opens the selected message's own page on the QUILL website, with the same full text, in your browser. Every message has one.
 - `self._news_more`: Opens the page the selected message points to for more, such as an app's page or a download. Only a message with such a page has this button.
+#### DownloadWindow (`quill/apps/quillville_progress.py`)
+
+- `self._panel`: Each download QuillVille is doing, one line and one bar each. QuillVille's own window stays usable while it works.
 #### EmergencyRemovalDialog (`quill/apps/quillville_removal.py`)
 
 - `self.box`: What the Emergency Removal Tool does and when to use it, to read with the arrow keys. Nothing is changed until you choose Run the Tool.
@@ -2722,9 +2789,17 @@ Control coverage: 148 audited sites (148 helped).
 
 **Customize Quill Weather Features.** Turn whole areas of Quill Weather on or off -- alert monitoring, NOAA Weather Radio. Turning one off removes its menu items and Command Palette rows at the next launch; nothing you have saved is deleted.
 
+**Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
+**Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
 **Hazardous Weather Outlook.** The forecasters' own outlook of hazardous weather expected over the coming days, from the National Weather Service office for your primary place. Read it with the arrow keys; Copy puts it on the clipboard.
 
 **Listen on GWES.** Choose a listed community weather radio stream and press Enter to open it in your browser. Escape closes without opening a stream.
+
+**Move Quill Weather to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
+
+**Move Quill Weather to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
 **NOAA Weather Radio.** Read the county’s listed NOAA transmitters and frequencies. If a listed station has a matching stream listed, Listen on GWES opens it in your browser. Keep official weather warnings separate.
 
@@ -2733,6 +2808,8 @@ Control coverage: 148 audited sites (148 helped).
 **Quill Weather Tutorials.** Guided lessons, one step at a time, that can run the step for you and notice when you have done it. The contents list is grouped by track and remembers where you stopped; typing 'here' in the filter box narrows it to the tutorials about the window you came from. Follow me watches what the app is doing -- never which key you pressed -- and moves you on by itself.
 
 **Recent Rain Details.** Review the source and exact evidence behind Recent Rain. The window-end choice selects a 24-hour observation window, including 7 a.m. local time for a common morning gauge reading. The read-only details name the place and coordinate basis, sample point, NOAA source and product, raster or item ID, accumulation window, local and UTC valid times, and raw and displayed units. For a place in the United States they also list up to three nearby CoCoRaHS volunteer rain gauges and what each one measured. Copy Rain Details puts the same evidence on the clipboard.
+
+**Release Channel: Quill Weather.** Choose which versions this app offers you: Stable, the one we recommend; Beta, new features a few weeks early; or Dev, work in progress for testers. Arrowing through the choices only explains them -- nothing changes until you choose Switch.
 
 **Report Fields.** Choose extra details from Open-Meteo to add to the end of the current conditions in Weather Now, and the order they are read in. Add puts a field on the list, Move Up and Move Down reorder it, Remove takes one out, and OK saves.
 
@@ -2745,6 +2822,8 @@ Control coverage: 148 audited sites (148 helped).
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
 **Tropical Systems.** Read official tropical alerts for this place first, followed by nearby storm-center information when available. A storm center is not an arrival forecast. Escape closes this report.
+
+**Update History: Quill Weather.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
 **Weather Around Me.** Rain and snow within about 50 miles (80 kilometres) of your primary place, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
 
@@ -2988,11 +3067,19 @@ Control coverage: 156 audited sites (156 helped).
 
 **Failed recognition jobs.** Pages that background reading could not read after three tries. Retry queues a page again; Remove forgets the job and keeps the page.
 
+**Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
+**Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
 **Library and processing settings.** Where saved sessions are kept, how much disk space Scan leaves free, how many threads reading uses, and how Braille files are laid out. None of these change or delete your originals.
 
 **Local border diagram.** How much margin the page has on each side, worked out on this computer. It describes framing only, not blur, glare or text, and nothing is sent anywhere.
 
 **Misspellings.** Every word on this page the dictionary does not know, in reading order. Choose one to go to it in the page text.
+
+**Move QUILL Scan to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
+
+**Move QUILL Scan to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
 **Page labels.** Choose what each row of the page list says after its page number, and in what order. Add an item, move it up or down, or remove it.
 
@@ -3009,6 +3096,8 @@ Control coverage: 156 audited sites (156 helped).
 **QUILL Scan status.** What Scan is doing now, which reading model is chosen, and which one read the current page. Copy Text puts the current page's text on the clipboard.
 
 **Receive from phone.** Send photos and files from your phone to Scan over your Wi-Fi. Open the address shown, or scan its QR code, in the phone's browser, then take or choose pictures and send them. They arrive as pages here; the code changes each time this window opens.
+
+**Release Channel: QUILL Scan.** Choose which versions this app offers you: Stable, the one we recommend; Beta, new features a few weeks early; or Dev, work in progress for testers. Arrowing through the choices only explains them -- nothing changes until you choose Switch.
 
 **Review AI quality check.** Check the masked card picture before it goes to an AI for a quality check. Only the picture shown is sent, and only after you approve it; Cancel sends nothing.
 
@@ -3033,6 +3122,8 @@ Control coverage: 156 audited sites (156 helped).
 **Spelling suggestions.** Spellings for the word at the caret. Choose one to replace the word in the page text; Escape leaves it as it is.
 
 **Suggest Table Structure with AI.** The AI's suggestion for how the table on this page is laid out. Read it, then correct the table yourself in Review table.
+
+**Update History: QUILL Scan.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
 **Verify Mail Fields with AI.** The AI's check of the fields Scan found on this letter or bill. Use it to decide what to correct in Review mail fields.
 
@@ -7505,7 +7596,7 @@ Control coverage: 402 audited sites (402 helped).
 - `self.polish`: When this is on, saying QUILL polish that, or pressing Polish in Review Dictation, asks the AI to fix punctuation, capital letters and small slips in your words, keeping your words. The words open in Review Dictation first, you are asked once before anything is sent, you hear what changed, and nothing is inserted until you insert it. Off by default; it needs AI. Quill Inkwell has no Review Dictation, so it does not show this box.
 #### SpeechModelsDialog (`quill/ui/dictation_models_dialog.py`)
 
-- `self.models`: The optional speech models, the ones VS Code offers first and then the rest of the Whisper family. Each row says its tier (Lightweight, Balanced or High accuracy), what the model is good for, its size and whether it is on this computer. Details below say more. Speaker finding (Nemotron) is used only by Find speakers in Transcribe a Recording, never for dictation. A computer that ran a test build may also list Earlier speaker finding models: Find speakers no longer uses them, and Remove frees their space.
+- `self.models`: The optional speech models, the main ones first and then the rest of the Whisper family. Each row says its tier (Lightweight, Balanced or High accuracy), what the model is good for, its size and whether it is on this computer. Details below say more. Speaker finding (Nemotron) is used only by Find speakers in Transcribe a Recording, never for dictation. If the list shows Earlier speaker finding models, they are an older pair that Find speakers no longer uses: choose them and Remove to free their space.
 - `self.details`: About the chosen model: what it is better at, its languages, download and disk size, what computer suits it and whether this one should keep up, its published accuracy, its licence and where it is saved.
 - `self.progress`: How far the current download has got, or how it ended. Open a download notification to find the job in Progress. If it failed, check the details there and choose Retry.
 - `self.gauge`: How far the current download has got.

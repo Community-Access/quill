@@ -47,6 +47,8 @@ from quill.apps.quillville_handoff import QuillVilleHandoffMixin
 from quill.apps.quillville_menus import build_menu_bar, build_tray_menu
 from quill.apps.quillville_messages import QuillVilleMessagesMixin
 from quill.apps.quillville_model import Filter, QuillVilleServices
+from quill.apps.quillville_news_clear import QuillVilleNewsClearMixin
+from quill.apps.quillville_progress import QuillVilleProgressMixin
 from quill.apps.quillville_refresh import QuillVilleRefreshMixin
 from quill.apps.quillville_removal import QuillVilleRemovalMixin
 from quill.apps.quillville_status import QuillVilleStatusMixin
@@ -58,8 +60,8 @@ from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
 
 _TITLE = "QuillVille"
-_VERSION = "1.0.0"
-_BUILD = 3  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_VERSION = "1.1.0"
+_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 _IPC_SLOT = "quillville"
 _DOC_REPO = "quill-quillville"
@@ -77,10 +79,12 @@ class QuillVilleFrame(
     QuillVilleStatusMixin,
     QuillVilleRefreshMixin,
     QuillVilleActionsMixin,
+    QuillVilleProgressMixin,
     QuillVilleAppCommandsMixin,
     QuillVilleToolsMixin,
     QuillVilleRemovalMixin,
     QuillVilleMessagesMixin,
+    QuillVilleNewsClearMixin,
     QuillVilleWelcomeMixin,
     QuillVilleHandoffMixin,
 ):

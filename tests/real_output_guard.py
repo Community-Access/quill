@@ -236,6 +236,11 @@ def _install_speech() -> None:
         _patch(prism_bridge, "_screen_reader_active", lambda: False)
         _patch(prism_bridge, "_build_tts_voice", RecordingVoice)
         drop_real_voice()
+    self_voice = _optional("quill.platform.windows.self_voice")
+    if self_voice is not None:
+        # Windows' "screen reader in use" flag is the machine's, like the reader
+        # itself: the suite sees none unless a test says otherwise.
+        _patch(self_voice, "screen_reader_flag", lambda: False)
     narrator = _optional("quill.platform.windows.narrator_announce")
     if narrator is not None:
         _patch(narrator, "_own_top_level_hwnd", lambda: 0)

@@ -1,18 +1,12 @@
 # Quill Radio User Guide
 
-The published Stable version is 3.0.4. This guide includes a 4.0 preview.
-Help > About (Alt+F1) shows the exact build you have.
+This guide describes Quill Radio 4.0. Help > About (Alt+F1) shows the
+version and build you have. Coming from 3.0.4? **Help > Release Notes**
+(Shift+F1) tells you what 4.0 adds, one task at a time.
 
-**Installing Stable?** The [Radio 3.0.4 release page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4)
-has the installer, portable ZIP and checksums. The rest of this guide previews
-4.0 features. If you already use 3.0.4 on Stable, keep it until a newer Stable
-release is offered. You do not need to switch channels to use Radio.
-
-**Source change in 4.0.0:** The built-in SomaFM source has been retired in
-the shared Radio code in response to its published third-party-client terms.
-Known catalogue entries and direct playback and recording paths are filtered
-or blocked; indirect paths, existing user data and previously published
-packages remain under review.
+**SomaFM is no longer built in.** Its terms no longer allow new apps to play
+its streams, so its stations are gone from Browse Stations and Search. A
+SomaFM favorite you saved stays in your list, but it does not play.
 
 ## Welcome
 
@@ -87,6 +81,9 @@ The chapters follow the order you are likely to want things.
 17. **Chapter 17: QUILL Lineups.** Lists of anything Quill Radio and QUILL Cast
     can play, filled by rules you write and by hand, in your own order, and
     played straight through.
+18. **Chapter 18: Audiobookshelf, your own audiobook server.** Connecting
+    your own Audiobookshelf server, setting one up, reaching it from away from
+    home, and keeping your place in step with its phone app.
 
 After the chapters comes the **Keyboard reference**: every key worth knowing,
 in small tables grouped by task.
@@ -147,11 +144,9 @@ for most people the answer is simply "use the installer".
 
 ### The two downloads
 
-For Stable, choose version 3.0.4 on the
-[Radio download page](https://quillforall.org/radio). Both downloads below
-use that version number in place of `<version>`. If you are testing a preview,
-follow the instructions for the exact build you received. A reference to
-4.0.0 in this guide does not mean that version is available for download.
+Both downloads are on the
+[Radio download page](https://quillforall.org/radio). Each file name carries
+the version number, shown below as `<version>`.
 
 1. **The installer**, `Quill-Radio-Setup-Shared-<version>.exe`. This is the
    right choice for most people. It puts Quill Radio in your Start menu and
@@ -177,11 +172,13 @@ follow the instructions for the exact build you received. A reference to
    user profile.
 4. The setup wizard opens. Press Enter on each page to accept the usual
    choices. The full installation includes this guide and the release notes.
-   Then choose **Install**.
+   Setup offers **Create a desktop icon**; it starts unchecked, and an update
+   keeps whatever you chose last time. Then choose **Install**.
 5. If the QuillVille Runtime is not on this computer yet, the installer copies
    it first. NVDA, JAWS and Narrator read the progress bar as a percentage.
-6. On the last page, the **Launch Quill Radio** checkbox starts unchecked.
-   Press **Space** to check it, then choose **Finish**.
+6. The last page has **Launch Quill Radio now**, already checked, so Quill
+   Radio opens when you choose **Finish**. Press **Space** to uncheck it if you
+   would rather start Quill Radio later.
 7. Quill Radio opens with your cursor in the Favorite stations list. The very
    first time, a short welcome comes first. Chapter 2 walks you through it.
 
@@ -244,7 +241,7 @@ Good to know:
 
 - The earlier profile stays where it is. After choosing **Yes**, check the
   favorites list before you retire the earlier copy.
-- In the 4.0 preview, if you hear "Could not finish copying favorites", keep
+- If you hear "Could not finish copying favorites", keep
   the earlier profile. Check free space and whether Radio can write to the
   portable `data` folder. A failed copy does not count as a completed import.
   Choosing **No** deliberately skips the import.
@@ -926,7 +923,7 @@ question offers Jev or this computer only. To change your answer later, open
 **What Can I Say Here?** (**Ctrl+Alt+Shift+F1**) and press **Change How
 Requests Are Understood...** (**Alt+H**). Escape keeps the answer you had.
 
-Two requests the matcher gets wrong for now, because it is sure of itself and
+Two requests the matcher gets wrong, because it is sure of itself and
 never asks Jev: "turn the radio off in half an hour" stops the radio rather
 than setting the Sleep Timer, and "save this station to my list" opens Browse.
 Ask for the Sleep Timer and Favourite This Station by name, or use their keys.
@@ -985,6 +982,8 @@ rather than something to learn.
   Stations shows.
 - **Update Station Catalog** (Ctrl+Alt+Shift+G): bring the station catalog on
   your computer up to date now.
+- **Refresh Audiobook List** (Ctrl+Alt+F11): download the newest list of
+  Project Gutenberg audiobooks for Browse Stations, in the background.
 - **Connect to Spotify...** (Ctrl+Alt+P) and **Browse Spotify...**
   (Ctrl+Alt+O): experimental, and on the menu from the start; nothing is sent
   to Spotify until you connect. See "Spotify (experimental)" in Chapter 9.
@@ -1193,6 +1192,8 @@ See Chapter 8, Recording.
 - **ACB Media Podcasts...** (Ctrl+Alt+I).
 - **Community Picks...** (Ctrl+Alt+0) and **Suggest a Station or Podcast...**
   (Ctrl+Alt+9).
+- **Add an Audiobook Collection...** (Ctrl+Alt+F9): free LibriVox
+  audiobooks, a podcast for each book.
 
 See Chapter 12, The ACB Media schedule and reminders, and Chapter 13, The
 Community menu.
@@ -2767,7 +2768,17 @@ described later in this chapter.
 - **LibriVox Audiobooks** offers **Recently Added**, **By Genre** (43 genres)
   and **By Author**, A to Z. A book with chapters is a folder of chapters.
 - **Project Gutenberg Audiobooks** offers All Audiobooks, twelve topics and
-  eight languages, with a "More audiobooks" row to see the next page.
+  eight languages. A book is a folder of its recordings, in order, looked up
+  the first time you open it. The list of audiobooks is downloaded to your
+  computer when you ask, not built in, so it is always current. The first
+  time you open Quill Radio, it asks once whether to download it: choose
+  **Download** (Enter) or **Not now** (Escape). The download takes up to a
+  minute in the background, and you can keep listening. If you choose Not
+  now, you are not asked again. Until the list is downloaded, the branch
+  has one row, **Download the Audiobook List**; press Enter on it. To get the
+  newest list at any time, use **Station > Refresh Audiobook List**
+  (Ctrl+Alt+F11). If a download fails, Quill Radio says why and keeps the list
+  you already have.
 - **AudioPub (Community Audio)** has one shelf, **Discover**: a random fifty,
   different every time. Nothing from AudioPub is stored on your computer.
 - **Audius** offers Trending Now and 27 genres, and leaves out tracks you have
@@ -3042,7 +3053,7 @@ address with no stream on it gets "Nothing found on that website."
 
 ### Arrange station directory results
 
-From a folder of already loaded stations in Browse Stations, use **Browse > Arrange Stations** (Ctrl+Shift+O) or the context menu. This shares station-result preferences with Search Stations, whose **Arrange Stations** button is also reachable when every result is hidden. Pin or unpin, hide or restore, reveal hidden stations, choose a display name, save or switch named views, or reset the current view. Directory station IDs are used privately; names and stream addresses do not change.
+From a folder of already loaded stations in Browse Stations, use **Browse > Arrange Stations** (Ctrl+Shift+F12) or the context menu. This shares station-result preferences with Search Stations, whose **Arrange Stations** button is also reachable when every result is hidden. Pin or unpin, hide or restore, reveal hidden stations, choose a display name, save or switch named views, or reset the current view. Directory station IDs are used privately; names and stream addresses do not change.
 
 Only loaded station-only folders with unique, playable identities are arranged. Folders containing subfolders, menu actions or unresolved station identities retain their directory order so navigation and lazy loading cannot be disrupted. The Favorites tree uses its own presentation state. Existing Source filters, column chooser, and sorting remain independent from named station views.
 
@@ -3326,8 +3337,8 @@ server is often in no directory at all. You can add it yourself.
 ### The Station Catalog
 
 Quill Radio comes with a directory of working stations built in: more than
-62,000 stations from 240 countries, plus the Project Gutenberg
-audiobook shelf. It keeps them in a catalog on your own computer. That makes a
+62,000 stations from 240 countries. It keeps them in a catalog on your own
+computer. That makes a
 real difference:
 
 - **Browsing answers at once, with or without the internet.** By Country, By
@@ -3349,12 +3360,14 @@ real difference:
 
 #### What is stored, and what is not
 
-The catalog holds Radio Browser's stations and every way of browsing them,
-and the Project Gutenberg audiobook shelf. Everything else stays live
+The catalog holds Radio Browser's stations and every way of browsing them.
+The Project Gutenberg audiobook list is kept on your computer too, but it is
+downloaded when you ask (Station > Refresh Audiobook List) rather than built
+in. Everything else stays live
 and needs the internet, each for a reason: **Apple Podcasts** (Apple's terms
 do not allow storing its charts), **TuneIn** (its folders may not be stored),
 **iHeart** (Radio looks up listings online), the **Internet
-Archive** (far too large), **LibriVox** (live for now), and the **music
+Archive** (far too large), **LibriVox** (far too many chapters to store), and the **music
 charts** (out of date the moment they are stored).
 
 In Browse Stations, the details box tells you for each branch: "Answers from
@@ -3753,9 +3766,9 @@ after it, such as 7200 LSB. Broadcast AM uses a 9 kHz grid in most of the world
 and 10 kHz in the Americas; the AM Step command switches between them, and
 Radio starts with 9 kHz each time it opens. Saved presets remember their mode.
 
-Radio has been written against the public KiwiSDR protocol and a built-in
-test receiver. It has not yet been checked against a live KiwiSDR on every
-build, so an unusual receiver may behave differently; tell us which one.
+Radio uses the public KiwiSDR protocol. If a receiver behaves differently
+from the others, tell support which one, with **Help > Get Help from
+Support...** (Ctrl+Alt+F2).
 
 **Listen inside Radio (OpenWebRX).** An OpenWebRX receiver is played the way a
 Kiwi is: highlight it, press **Listen**, answer the same **Connect to Receiver**
@@ -3869,8 +3882,7 @@ where, and keeps the result in **Activity** (Shift+F9), where you can open
 the folder. If the file cannot be written, for example because the card was
 removed, Radio says so and nothing is claimed as saved.
 
-This export has not yet been verified on a Stream 2, Stream 3 or Trek. To
-bring the file back into Radio, use **Import Stations from Playlist**
+To bring the file back into Radio, use **Import Stations from Playlist**
 (Ctrl+I) and choose a Favorites folder.
 
 ### What you learned, and where to go next
@@ -4092,7 +4104,7 @@ brings those stations back. M3U has no folders, so your folders
 are not carried across. To export one folder, use **Export This Folder...** in
 Manage Favorite Stations.
 
-**In the 4.0 preview**, the count is the number actually saved. A message
+The count is the number actually saved. A message
 such as "Skipped 2 streams without a usable address" means those entries
 are missing from the playlist. Check the stream addresses in your favorites,
 correct any missing or broken address and export again. You can also hear
@@ -4166,7 +4178,7 @@ keep your backups in the same folder as your recordings.
    restoring onto a computer that still has your OneDrive folder does not copy
    everything twice.
 
-**If the preview cannot open the backup**, it tells you before it asks to
+**If Quill Radio cannot open the backup**, it tells you before it asks to
 replace your data. Make sure the file has finished downloading or copying.
 If Radio says the manifest is corrupt, the list of contents inside the
 backup is damaged. Keep your current settings and the original file. Use
@@ -5230,7 +5242,7 @@ the lines go away.
 4. In Browse Stations, arrow to a channel the guide covers. The details box,
    after the tree, now has a "Now: ... Next: ..." line.
 
-If the line is missing in the preview, check that the guide covers the
+If the line is missing, check that the guide covers the
 channel and today's date. Radio skips programmes with unusable times.
 You can still browse and search for channels if the guide cannot be read.
 Replace the damaged file with a complete copy under the same name, then
@@ -5257,8 +5269,10 @@ be heard on the internet.
 ### Spotify (experimental)
 
 Quill Radio can search Spotify, browse your library and playlists, and play
-through Spotify's own player. This is **experimental**: it works, but it is
-newer and less tested than the rest of Quill Radio, and it may change. It is
+through Spotify's own player. It needs Spotify Premium to play, your own
+Spotify Client ID to sign in, and the Microsoft Edge WebView2 runtime, and it
+may change when Spotify changes its service. Spotify audio is copy-protected,
+so it can never be recorded. Spotify is
 **on to begin with**, so **Connect to Spotify...** (Ctrl+Alt+P) and **Browse
 Spotify...** (Ctrl+Alt+O) are on the **Station** menu from the first time you
 open Quill Radio. Being visible does not mean anything is sent: nothing reaches
@@ -7264,6 +7278,40 @@ fails, Quill Radio uses the copy that came with it instead, and notes why in
 Recent Problems. Anything already in your library tells you so, rather than
 being added twice.
 
+### Add an Audiobook Collection, step by step
+
+An audiobook collection is a set of free audiobooks, such as Children's
+Classics, Mystery and Detective, or Science Fiction. Each book becomes a
+podcast, with one episode for each chapter.
+
+The books come from LibriVox. LibriVox volunteers read books that are in the
+public domain, so anyone can hear them for free. Each collection holds the
+books LibriVox listeners download most.
+
+1. Press **Ctrl+Alt+F9** (**Community > Add an Audiobook Collection...**). The
+   Add an Audiobook Collection window opens.
+2. Arrow through the **Collections** list. Each row says the collection's
+   name, how many books it has, and what it is.
+3. Press **Enter** on the one you want.
+4. Quill Radio tells you how many books it is about to add, and how many you
+   already have. Press **Enter** to add them, or **Escape** to add nothing.
+5. Quill Radio says what it did, for example "Added 48 audiobooks from
+   Children's Classics. 2 were already in your list."
+
+The books are podcasts you follow, so they appear under **Subscriptions** in
+Browse Stations, each collection in its own folder inside **Audiobooks**, and
+in QUILL Cast too. They play without downloading anything first. Books you
+already have are skipped, so it is safe to add a collection again later. If
+Quill Radio cannot reach the collections, it uses the copy it saved the last
+time it could, and says so. Nothing is fetched in Safe Mode.
+
+#### One book from LibriVox or Loyal Books
+
+Every book on LibriVox and on Loyal Books has its own podcast feed. On the
+book's page, copy its RSS or podcast feed address. Then, in Browse Stations,
+press **Shift+F10** on **Subscriptions** and choose **Add a Podcast by
+URL...**, and paste the address.
+
 ### Suggest a Station or Podcast, step by step
 
 Know a station or podcast other listeners should hear? Suggest it for the
@@ -8087,10 +8135,6 @@ names a station you marked for move, and reads your note.
 
 ### Check for Updates, step by step
 
-These steps describe the 4.0 preview. If you run Stable 3.0.4, check the
-published Stable version first and read the manual update section below if
-the old updater closes without restarting.
-
 Help > About shows your version with a build number, such as 4.0.0 (build 2). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
@@ -8220,7 +8264,7 @@ you about a new version and downloads it only when you ask.
   version) **now**. Quill Radio downloads Stable and offers to install it, and your
   favorites and settings come with you.
 - If Stable can't read something yet, Quill Radio says so and gives you two safe
-  choices. **Wait for Stable** keeps the version you have, stops test versions,
+  choices. **Wait for Stable** keeps the version you have, stops Beta and Dev versions,
   and moves you to Stable by itself when Stable catches up. **Use the copy
   from** (the day you joined) puts back the copy of your favorites and settings saved
   when you joined, then installs Stable. Anything you added since then won't be
@@ -8281,12 +8325,11 @@ Quill Radio says nothing about any of this.
 
 - **User Guide** (Ctrl+F1) opens this guide in your web browser. Use your
   browser's heading keys to move between chapters, and Ctrl+F to find a word.
-- **Release Notes** (Shift+F1) opens the 4.0 preview notes. Check
-  **Help > About** (Alt+F1) before following the instructions. A feature
-  described in the preview may be missing from an earlier copy.
-- **What's New** (Ctrl+Shift+F1) opens the changelog. Entries under
-  **Unreleased** describe preview work. To see what shipped, find the
-  heading for your installed version.
+- **Release Notes** (Shift+F1) opens the Quill Radio 4.0 release notes: what
+  is new, one task at a time.
+- **What's New** (Ctrl+Shift+F1) opens the changelog, every change in every
+  version, newest first. **Help > About** (Alt+F1) tells you which version you
+  have.
 - If a document is missing from an installed copy, check whether you chose
   **Documentation** in the installer. For a portable copy, check that you
   extracted the entire ZIP, including the `docs` folder.
@@ -8386,13 +8429,12 @@ address you sent from. To close the window without writing anything, press
 
 **Report Bad Station** (Shift+F10 on a station in Browse Stations or Search
 Stations) opens this same window. Check **Subject** (Alt+U) and **What
-happened** (Alt+H) before choosing **Send**. Older versions, including
-3.0.4, may fill in an address that gives access to a private feed. Remove
-any private links or personal details. A station's public name and what you
+happened** (Alt+H) before choosing **Send**, and remove any private links or
+personal details. A station's public name and what you
 heard when you tried to play it can help support investigate.
 
-In the **4.0 preview**, Radio leaves stream, homepage and podcast feed
-addresses out of the generated report. On the **Stream URL** line,
+Radio leaves stream, homepage and podcast feed addresses out of the
+generated report. On the **Stream URL** line,
 **(withheld for privacy)** means Radio had an address. **(none resolved)**
 means it could not find one. Neither tells you whether playback succeeded.
 Radio also filters the station details and app title. If the name appears
@@ -8532,7 +8574,7 @@ site.
   a station is simply dead, press **Shift+F10** on it in Browse Stations or
   Search Stations and choose **Report Bad Station...**. Review **Subject**
   and **What happened** and remove private links before choosing **Send**.
-  If the preview says **(withheld for privacy)**, leave the address out.
+  If the message says **(withheld for privacy)**, leave the address out.
   Describe what happened when you tried to play the station.
 - **A station plays for twenty or thirty seconds, then stops.** This was a
   real problem, fixed in 3.0. Some stations, iHeart's especially, arrive in
@@ -9123,8 +9165,8 @@ item you chose to start from always plays.
 A saved place from Browse Stations, such as a genre or a country, and a YouTube
 channel are somewhere to browse rather than something to play. Enter on one
 opens Browse Stations, and if you saved it in Favorites, it is under Favorites
-there. Browse Stations opens at the top of its tree; it cannot yet open on that
-exact place. A play-through skips them.
+there. Browse Stations opens at the top of its tree, not on that exact place.
+A play-through skips them.
 
 ### Start Here: open Quill Radio in a Lineup
 
@@ -9245,6 +9287,365 @@ Cast.
 The tutorial **Build a lineup that fills itself**, in the **More than radio**
 track, walks through it with you. The Keyboard reference below has the keys
 for the whole of Quill Radio.
+
+## Chapter 18: Audiobookshelf, your own audiobook server
+
+### What Audiobookshelf is
+
+Audiobookshelf is a free, open-source server for your own audiobooks and
+podcasts. You run it yourself, at home or on a rented computer. You put your
+book files in a folder, and Audiobookshelf turns them into a library. Every
+device you listen on reads from it: this computer, through Quill Radio and
+QUILL Player, and your phone, through the Audiobookshelf app.
+
+The part most people want is **your place, kept in step**. Stop a book on the
+phone in the car, open it in Quill Radio at home, and it starts where you
+stopped. Quill Radio tells the server where you are every 30 seconds while a
+book plays, and again when you pause or stop, so the phone knows too.
+
+Quill Radio and QUILL Player share one connection. Connect a server in either
+and it is there in both, with one sign-in. Remove it in either and it is gone
+from both.
+
+### Setting up a server
+
+You need Audiobookshelf running somewhere before Quill Radio can connect to
+it. If someone already runs one for you, skip to **Connecting Quill Radio**:
+all you need from them is the address, and a username and password or an API
+token.
+
+Audiobookshelf's own documentation is the authority on installing it, and it
+changes as Audiobookshelf does. What follows is a map of the choices, written
+for doing them with a screen reader. Each one names the official page.
+
+#### On a Windows computer
+
+Audiobookshelf's documentation points Windows users to a Windows installer
+from a separate community project. Its release page is linked under
+**Resources** at the end of this chapter. It needs Windows 10, 64-bit, or
+later. Download the newest installer, run it, and follow its setup wizard,
+which is a standard Windows installer.
+
+The documentation warns that a backup from one way of installing cannot be
+loaded into another without losing listening progress, and suggests Docker if
+you expect to move the server to another drive or computer later.
+
+#### With Docker
+
+Docker runs Audiobookshelf in a container: one command, and the same setup on
+any computer. Audiobookshelf's Docker page gives the command. In outline, it
+starts the image `ghcr.io/advplyr/audiobookshelf`, with the server answering
+on **port 13378** of your computer, and four folders on your computer linked
+into it:
+
+- a **config** folder, for Audiobookshelf's database. It must be on a local
+  drive, not a network share.
+- a **metadata** folder, for covers, logs and backups.
+- your **audiobooks** folder.
+- your **podcasts** folder.
+
+On Windows, type the command as one line. The documentation splits it over
+several lines only to make it easier to read.
+
+#### With Docker Compose
+
+Docker Compose keeps the same settings in a file, `docker-compose.yml`, so
+starting, stopping and upgrading are short commands rather than one long one.
+The Docker page has a Docker Compose section with a ready file: the same
+image, port 13378 and the same four folders. Save the file, change the four
+folder paths to yours, and start it from that folder with
+`docker compose up --detach`. To upgrade later: `docker compose pull`, then
+`docker compose down`, then `docker compose up --detach`.
+
+#### On a NAS
+
+A network storage box that runs containers (Synology, Unraid, TrueNAS and
+others) can run the same Docker image, with the same four folders and port.
+Audiobookshelf's documentation has no separate install guide for each NAS, so
+use your NAS's own instructions for running a container, with the values from
+the Docker page. Its documentation does include a guide for giving a Synology
+NAS an HTTPS address (under its reverse proxy guides).
+
+#### The first visit: the admin account
+
+Open the server's address in your web browser: on the computer running it,
+`http://localhost:13378`; from another computer at home, the server
+computer's name or network address and `:13378`. The first visit asks you to
+create the **root** user, the server's first administrator. Choose a username
+and a password you will remember. This account can change everything.
+
+#### Adding a library, and how to arrange the files
+
+In the web page, open Settings, then Libraries, and add a library: give it a
+name such as Audiobooks, choose **Books** (or **Podcasts**) as its type, and
+add the folder your books are in. With Docker that is the folder as the
+container sees it, `/audiobooks` or `/podcasts`.
+
+Audiobookshelf treats **each folder as one book**, so give every book its own
+folder. The arrangement it reads best is:
+
+- `Author/Title/` with the book's audio files inside, or
+- `Author/Series/Title/` for a book in a series, where the title folder may
+  start with its number in the series, such as `1 - The Fellowship of the
+  Ring`.
+
+A book that is a single file may sit at the top of the library. A podcast
+library holds one folder per show.
+
+#### Users and API tokens
+
+Rather than listening as the root user, an administrator can make an
+ordinary account for each listener: Settings, then Users. An account can be
+limited to some libraries.
+
+Quill Radio can sign in either with a username and password, or with an **API
+token**. An API token is a long code that stands for an account; you paste it
+instead of typing a password. In Audiobookshelf 2.26 and later these are called
+**API Keys**, and an administrator makes them under Settings, then Users, then
+API Keys. The key is shown **once**, when it is made: copy it then. In older
+versions, an administrator can copy a user's token from that user's page under
+Settings, then Users.
+
+#### When the web page is hard to use
+
+Audiobookshelf's web page is built for sighted use first, and some of it reads
+poorly with a screen reader: buttons that are only pictures, menus that open on
+hover, and drag-and-drop for ordering. Some ways through:
+
+- Use your screen reader's browse mode and its list of form fields or buttons
+  (in JAWS, Ctrl+Insert+B lists buttons and Insert+F5 form fields; in NVDA,
+  Insert+F7 opens the elements list, and F and B move by form field and
+  button). Settings pages are mostly ordinary forms.
+- Where a button has no name, it is often the only button in its row; your
+  screen reader's object navigation or OCR can identify the picture.
+- Setting up is mostly a once-only job. If one step defeats you, a sighted
+  helper for ten minutes gets you to the point where everything after it
+  happens in Quill Radio and the phone app: listening, and keeping your place.
+- Audiobookshelf's community (Discord, linked under **Resources**) is the place
+  to ask, and to report a control that has no name.
+
+### Reaching your server from outside your home
+
+At home, Quill Radio can use the server's local address. To listen away from
+home, the server needs an address the internet can reach, and it needs
+**HTTPS**, the encrypted kind.
+
+**Why plain http is refused over the internet.** Signing in sends your
+password, and every request after it carries your token. Over plain http,
+anyone on the networks in between can read them. A token lets whoever holds it
+listen as you and change your library. So Quill Radio allows plain http only
+to an address on your own network, and asks you once first. For a public
+address it refuses, and says: "Audiobookshelf can be
+reached over HTTPS with a reverse proxy or Tailscale; see your server's
+documentation." The three usual ways to get there:
+
+#### Tailscale: the easiest, with no open ports
+
+Tailscale joins your devices into a private network of their own, wherever
+they are. Install Tailscale on the server and on this computer (and the
+phone), sign in to the same account on each, and the server has a Tailscale
+address that works from anywhere, without opening anything on your router.
+Quill Radio treats Tailscale addresses (those starting 100.64 to 100.127, and
+names ending `.ts.net`) as your own network. Tailscale can also give the server
+an HTTPS name ending `.ts.net`; its documentation calls this HTTPS
+certificates.
+
+#### A reverse proxy with HTTPS
+
+A reverse proxy is a small web server in front of Audiobookshelf that gives it
+a proper HTTPS address with a certificate, such as
+`https://books.example.org`. It needs a domain name and a port opened on your
+router. Two common ones:
+
+- **Caddy** gets and renews its certificate by itself; its reverse proxy
+  quick-start is a one-line configuration.
+- **Nginx Proxy Manager** does the same through a web page.
+
+Audiobookshelf's documentation has a guide for each of these and several
+more. Two things it stresses: the proxy must pass **websockets** through, and
+if you put Audiobookshelf under a path rather than its own name, the path must
+be exactly `/audiobookshelf`, as in `https://example.org/audiobookshelf`.
+Quill Radio keeps that path on every request.
+
+#### Cloudflare Tunnel
+
+Cloudflare Tunnel connects the server out to Cloudflare, which then answers
+on an HTTPS address of yours, again without an open port. It needs a domain
+managed by Cloudflare.
+
+### Connecting Quill Radio
+
+Open **Browse Stations** (Ctrl+B) and arrow to **Audiobookshelf**. With no
+server connected yet, its only row is **Connect an Audiobookshelf Server...**;
+press Enter. You can also use **Station > Audiobookshelf Servers...**
+(Alt+Shift+K), then **Add Server**.
+
+The Connect window, in Tab order:
+
+- **Server address.** For example `books.example.org`,
+  `https://example.org/audiobookshelf`, or at home `192.168.1.20:13378`.
+  Without `http://` or `https://` in front, Quill Radio uses HTTPS. If you paste
+  the address of the server's login page, that works too.
+- **Sign in with.** Username and password, or API token. Only the fields for
+  your choice are shown.
+- **Username** and **Password**. The password is sent once, to get a token,
+  and never stored.
+- **API token**, when you chose that: paste it.
+- **Display name (optional).** What Quill Radio calls the server, such as Home.
+  Left empty, it uses the address.
+- **Result.** What the last attempt found, in full, to read again.
+- **Connect** and **Cancel**.
+
+Press Connect. Quill Radio says "Connecting to" and the address. When it works,
+the window closes and you hear, for example, "Connected to Home as jeff. 2
+libraries: Audiobooks, Podcasts." The token is kept in Windows' Credential
+Manager, never in a file, and Quill Radio never writes it to its logs.
+
+**Plain http at home.** An `http://` address on your own network asks first:
+"Connect over plain http?", with No as the default. Yes is remembered for that
+server.
+
+**A certificate Windows does not recognize.** A server you set up yourself
+with its own certificate (a self-signed one, or one from your own certificate
+authority) is not one Windows knows, so Quill Radio stops and asks whether to
+trust it. The **Trust Home's Certificate?** window opens on a details box
+listing who the certificate was issued to, who issued it, when it expires, and
+its SHA-256 **fingerprint**, the code that identifies exactly this
+certificate. Its last four pairs are on a line of their own. Compare them
+with the fingerprint your server or proxy shows. **Trust** pins this one
+certificate to this one server: Quill Radio connects to it, and only to it.
+**Don't Trust** is the default, and sends nothing.
+
+If you run your own certificate authority, install its root certificate in
+Windows instead. Some proxies renew their certificates every few hours, and
+each new one would otherwise have to be trusted again.
+
+**When it does not work**, focus goes to the field to fix, and you hear what
+happened. The Result box has the same words to re-read:
+
+- **Wrong address**: the name could not be found, or nothing answered there.
+  Check the spelling and the port.
+- **Not an Audiobookshelf server**: something answered, but not
+  Audiobookshelf. Often a missing port number or path.
+- **"The username or password was not accepted."** or **"The API token was
+  not accepted."**: they are said separately, so you know which to fix.
+- **Not allowed** (403): the account exists but may not use the server.
+- **"The address answered, but its proxy could not reach Audiobookshelf"**
+  (502 or 504): your
+  reverse proxy answered, but Audiobookshelf behind it did not. Audiobookshelf
+  is stopped, or the proxy points at the wrong place.
+- **Too old**: Quill Radio needs Audiobookshelf 2.0 or later.
+- **Redirected elsewhere**: the server sent Quill Radio to a different
+  address. Quill Radio follows only a move from http to https on the same
+  name, and says when it did; anything else it refuses, and names where it was
+  sent.
+- **"Home's certificate has changed since you trusted it."** Quill Radio refuses to
+  connect, because that is also what someone pretending to be your server
+  looks like. If you renewed or replaced the certificate yourself, use **Sign
+  In Again** in Audiobookshelf Servers to trust the new one.
+
+### Using it
+
+**Browsing.** Under Audiobookshelf in Browse Stations are your libraries (with
+several servers, a folder for each server first). A book library has
+**Continue Listening**, **Titles**, **Authors**, **Recently Added** and **Search
+This Library...**. Long lists come 50 at a time, with a row such as "More
+books, 51 to 100 of 340" at the end.
+
+A book row reads its title, author, then either how far you have to go ("4
+hours 10 minutes left", or "finished") or its length, then its narrator. Open a
+book (Right Arrow) for its rows: the first is **Resume at** your place, with
+its chapter, or **Play from the beginning** for a book you have not started;
+then one row per chapter.
+
+**Playing.** Enter on a row plays it in Quill Radio's player, with all the
+keys you already use: pause, seeking, speed and the sleep timer. You hear
+"Opening...", then one sentence as it starts, such as "Resuming Middlemarch at 3 hours 12 minutes." A book in
+several files plays straight through, one file after another.
+
+**Chapters.** The book's chapters, as the server knows them, work with Quill
+Radio's chapter commands and the Chapters list, exactly as a podcast's do.
+
+**Your place.** Quill Radio tells the server where you are every 30 seconds
+while you listen, when you pause, and when you stop or play something else.
+Your phone's Audiobookshelf app reads the same place. At the end of a book it
+is marked finished on the server, and you hear "Finished Middlemarch. Marked
+finished on Home." Quill Radio's own resume points and history never hold the
+token.
+
+If the server does not answer (you are on a train, or the server is off),
+playback carries on. Your place is saved on this computer and sent when the
+server answers again. You hear once, "Home is not answering. Your
+place is saved here and will be sent later." A place waiting to be sent never
+overwrites a newer one from another device: if you listened further on the
+phone in the meantime, the phone's place wins. **Send Waiting Progress Now** at
+the top of the Audiobookshelf branch sends them at once.
+
+**Podcasts.** An Audiobookshelf podcast library lists its shows; open a show
+for its episodes, newest first, and press Enter to play one. Your place in each
+episode is kept in step the same way.
+
+**Audiobookshelf Servers** (Station menu, Alt+Shift+K) lists your servers,
+for example "Home, signed in as jeff, https://books.example.org". **Add
+Server...**, **Sign In Again...** for one whose sign-in has expired or whose
+password changed, and **Remove** (or Delete), which forgets the server and its
+sign-in on this computer, in Quill Radio and QUILL Player alike. Nothing on the
+server itself changes.
+
+**Safe Mode** turns Audiobookshelf off: nothing is sent to any server.
+
+### Troubleshooting
+
+- **Cannot connect at all.** Open the same address in your web browser on
+  this computer. If the browser cannot reach it either, the problem is the
+  server or the network: is the server running, and is this computer on the
+  same network (or on Tailscale)?
+- **"The API token was not accepted."** The token was mistyped, revoked, or made
+  for another server. Make a new API key and paste it with Sign In Again.
+- **"Sign In to Home Again..." in Browse.** The server no longer accepts the
+  saved sign-in (a changed password, or an expired token). Press Enter on it.
+- **"Home's certificate has changed since you trusted it."** Expected after you replaced the
+  certificate yourself: Sign In Again, and trust the new one after checking
+  its fingerprint. Not expected otherwise: do not trust it, and check the
+  server.
+- **"The address answered, but its proxy could not reach Audiobookshelf"
+  (502).** Audiobookshelf
+  behind your reverse proxy is stopped or moved. Restart it, and check the
+  address the proxy sends to.
+- **Plain http refused.** The address is a public one. Use HTTPS through a
+  reverse proxy, or Tailscale, as described above.
+- **Streaming is slow or stops.** Audiobookshelf streams the book's own files,
+  so a slow upload at the server's end is the limit. Quill Radio waits longer
+  for audio than for a page of the library, and a slow report of your place
+  never holds up playback.
+
+Audiobookshelf servers differ from one setup to the next. If something does
+not work with yours, please tell us with **Help > Get Help from Support...**
+(Ctrl+Alt+F2), and say which version of Audiobookshelf you run.
+
+### Resources
+
+- [Audiobookshelf's website](https://www.audiobookshelf.org/)
+- [Audiobookshelf documentation](https://www.audiobookshelf.org/docs)
+- [Audiobookshelf installation guides](https://www.audiobookshelf.org/docs/category/installation)
+- [Audiobookshelf's Docker and Docker Compose guide](https://www.audiobookshelf.org/docs/documentation/install/docker)
+- [Audiobookshelf's Windows install page](https://www.audiobookshelf.org/docs/documentation/install/windows-install), and the [Audiobookshelf Windows releases](https://github.com/mikiher/audiobookshelf-windows/releases/latest)
+- [How Audiobookshelf wants book folders arranged](https://www.audiobookshelf.org/docs/documentation/libraries/book-library/directory-structure)
+- [Audiobookshelf user accounts](https://www.audiobookshelf.org/docs/documentation/server-management/user-management) and [Audiobookshelf API keys](https://www.audiobookshelf.org/docs/documentation/server-management/api-keys)
+- [Audiobookshelf's reverse proxy guides](https://www.audiobookshelf.org/docs/category/reverse-proxy)
+- [Audiobookshelf's API reference](https://api.audiobookshelf.org/) (its own front page says it is out of date)
+- [Audiobookshelf's source code on GitHub](https://github.com/audiobookshelf/audiobookshelf)
+- [Audiobookshelf's Discord community](https://discord.gg/HQgCbd6E75)
+- [The Audiobookshelf app for Android, on Google Play](https://play.google.com/store/apps/details?id=com.audiobookshelf.app)
+- [The Audiobookshelf app for iPhone, through Apple's TestFlight](https://testflight.apple.com/join/wiic7QIW) (it takes a limited number of people, and it has been full)
+- [The Audiobookshelf phone app's source code](https://github.com/advplyr/audiobookshelf-app)
+- [Tailscale's quick start](https://tailscale.com/kb/1017/install)
+- [Caddy's reverse proxy quick start](https://caddyserver.com/docs/quick-starts/reverse-proxy)
+- [Nginx Proxy Manager's guide](https://nginxproxymanager.com/guide/)
+- [Cloudflare Tunnel documentation](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+- Free, legal audiobooks to fill a library: [LibriVox public-domain audiobooks](https://librivox.org/) and [Loyal Books](https://www.loyalbooks.com/)
+
+These links were checked on 26 December 2026.
 
 ## Licences and notices
 
@@ -9379,7 +9780,9 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Play Random Favorite | Alt+Shift+R |
 | Search Sources | Ctrl+Alt+Shift+U |
 | Choose Browse Sources | Ctrl+Shift+Alt+O |
+| Audiobookshelf Servers | Alt+Shift+K |
 | Update Station Catalog | Ctrl+Alt+Shift+G |
+| Refresh Audiobook List | Ctrl+Alt+F11 |
 | Update Radio Reading Services | Ctrl+Alt+F10 |
 | Station Catalog Status | Ctrl+Alt+Shift+S |
 | Station Details | Alt+Shift+I |

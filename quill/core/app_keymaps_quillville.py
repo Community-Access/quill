@@ -39,6 +39,16 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     "quillville.page_apps": "Alt+1",
     "quillville.page_whats_new": "Alt+2",
     "quillville.page_notifications": "Alt+3",
+    # The Notifications page's Messages list (Jeff, 2026-12-26: "a way to clear
+    # notifications"). Delete on the list is the list's own key, as on the app
+    # list; the menu rows take Ctrl+D, Outlook's key for deleting the selected
+    # message (rule 1), and its Ctrl+Shift sibling for every read one. Restore
+    # is Ctrl+Shift+Z, the family's redo-shaped "put it back", and Show Cleared
+    # is Ctrl+Shift+V for View -- occasional, so a key and not a short one (rule 9).
+    "quillville.news_clear": "Ctrl+D",
+    "quillville.news_clear_read": "Ctrl+Shift+D",
+    "quillville.news_restore": "Ctrl+Shift+Z",
+    "quillville.news_show_cleared": "Ctrl+Shift+V",
     "quillville.app_launch": "Ctrl+O",
     "quillville.app_install": "Ctrl+I",
     "quillville.app_update": "Ctrl+U",

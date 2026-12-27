@@ -62,6 +62,7 @@ __all__ = [
     "load_seed",
     "new_feed",
     "page_budget_problems",
+    "plain_releases",
     "promote",
     "promotion_checks",
     "promotion_page_problems",
@@ -101,11 +102,35 @@ def new_feed(app: str, app_name: str) -> ReleaseFeed:
     return ReleaseFeed(app=app, app_name=app_name, sequence=0, generated_at="", expires_at="")
 
 
+def plain_releases(feed: ReleaseFeed) -> ReleaseFeed:
+    """*feed* with every build's ``notes_summary`` as plain text.
+
+    Every box that shows a feed's notes -- each app's Check for Updates, and
+    QuillVille's Update notes through the catalogue -- is a plain-text box, so
+    Markdown, HTML and ``\\r\\n`` are converted here, by the family's one
+    converter (:func:`quill.core.text_utils.plain_notes`), before anything is
+    signed (``docs/release/RELEASE.md``, "Published notes are plain text").
+    """
+    from quill.core.text_utils import plain_notes
+
+    releases = tuple(
+        replace(r, notes_summary=plain_notes(r.notes_summary)[:4000])
+        if plain_notes(r.notes_summary)[:4000] != r.notes_summary
+        else r
+        for r in feed.releases
+    )
+    return replace(feed, releases=releases)
+
+
 def refresh(feed: ReleaseFeed, now: datetime) -> ReleaseFeed:
-    """Bump the sequence, stamp the time, set a fresh expiry, recompute rollbacks."""
+    """Bump the sequence, stamp the time, set a fresh expiry, recompute rollbacks.
+
+    Every publish, promotion, revocation and ``--refresh-all`` passes through
+    here, so this is also where the notes become plain text (:func:`plain_releases`).
+    """
     return with_rollback(
         replace(
-            feed,
+            plain_releases(feed),
             sequence=feed.sequence + 1,
             generated_at=_iso(now),
             expires_at=_iso(now + timedelta(days=EXPIRY_DAYS)),

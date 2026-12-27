@@ -30,7 +30,10 @@ refuses to publish one that does not.
 **Every app's signed release notes** (:mod:`quill.core.quillville.update_notes`):
 each row's ``release_notes`` is copied from the app's v2 feed when that feed
 verifies against the bundled key, so the release-feeds workflow, which runs
-this script after every feed change, keeps them current.
+this script after every feed change, keeps them current. They are copied as
+**plain text** (:func:`quill.core.text_utils.plain_notes`), and the script
+writes nothing when any notes or news text still carries markup
+(GATE-PLAINNOTES, :mod:`quill.tools.plain_notes_audit`).
 
 **Every message's page** (:mod:`quill.core.quillville.news_pages`): this
 script also writes ``docs/site/news/<id>.html`` for every message in
@@ -71,6 +74,7 @@ from quill.core.quillville.signature import (  # noqa: E402
 )
 from quill.core.quillville.signs import SIGNS_PATH, read_all_signs, signs_payload  # noqa: E402
 from quill.core.quillville.update_notes import feed_release_notes  # noqa: E402
+from quill.tools.plain_notes_audit import catalogue_problems  # noqa: E402
 
 DEFAULT_OUTPUT = ROOT / "docs" / "site" / "updates" / "quillville-catalog-v1.json"
 DEFAULT_PAGES = ROOT / "docs" / "site" / "news"
@@ -227,6 +231,13 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"{output} is current ({'signed' if signed else 'unsigned'}).")
         return 0
+    markup = catalogue_problems(fresh)
+    if markup:
+        # GATE-PLAINNOTES: every box that shows these is plain text.
+        for line in markup:
+            print(f"Markup in published text: {line}", file=sys.stderr)
+        print(f"{output}: published notes must be plain text; nothing written.", file=sys.stderr)
+        return 1
     payload, how = build(
         existing,
         signing_key=os.environ.get("QUILL_FEED_SIGNING_KEY", "").strip(),

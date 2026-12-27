@@ -82,11 +82,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 ; Both put their checkboxes in the wizard's TNewCheckListBox, a custom-drawn
 ; control that does not expose its checked state: a screen reader announces
 ; every box as "not checked" whatever it is. The [Code] section builds the
-; same choices, with the same defaults (all unchecked), out of native Windows
-; checkboxes (TNewCheckBox), which announce checked and not checked: the
-; four former tasks on an Additional Tasks page (WantsFileAssoc,
-; WantsShellVerbs, WantsCompanionIcons, WantsAddToPath) and the three
-; former run entries on the Finished page.
+; same choices out of native Windows checkboxes (TNewCheckBox), which
+; announce checked and not checked: the four former tasks on an Additional
+; Tasks page (WantsFileAssoc, WantsShellVerbs, WantsCompanionIcons,
+; WantsAddToPath), all unchecked, and the former run entries on the Finished
+; page. The desktop icon box at the top of that page and the Launch box on
+; the Finished page are the family's, from desktop-and-launch.isi, worded
+; and defaulted as in every family installer.
 ; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.
 
 ; No [Types] or [Components] section: every optional component is fetched
@@ -152,8 +154,9 @@ Name: "{group}\{#AppName} README"; Filename: "{app}\README.txt"
 Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"
 Name: "{group}\{#AppName} GitHub Guide"; Filename: "{app}\docs\github-guide\github-guide.html"
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{code:BundledLauncherPath}"; Parameters: "-m quill"; WorkingDir: "{app}"; Check: HasBundledLauncher
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Check: not HasBundledLauncher
+; The desktop icon is the family's opt-in box (desktop-and-launch.isi).
+Name: "{autodesktop}\{#AppName}"; Filename: "{code:BundledLauncherPath}"; Parameters: "-m quill"; WorkingDir: "{app}"; Check: WantsDesktopIcon and HasBundledLauncher
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Check: WantsDesktopIcon and not HasBundledLauncher
 ; Explorer's Send To > Convert with Scribe for Documents (Scribe PRD 8.10),
 ; opt-in: QUILL starts (or the running QUILL comes forward) with the files
 ; and opens the Convert dialog, which asks before anything is sent.
@@ -693,6 +696,25 @@ begin
   Result := BundledLauncherPath('') <> '';
 end;
 
+// -- The family's desktop icon and Launch boxes ---------------------------
+// desktop-and-launch.isi builds both, as in every family installer; QUILL
+// starts through its bundled launcher, so it says how to launch.
+#define FamilyLaunchCustom
+procedure FamilyLaunchApp();
+var
+  ErrorCode: Integer;
+begin
+  if HasBundledLauncher() then
+    ExecAsOriginalUser(BundledLauncherPath(''), '-m quill', ExpandConstant('{app}'),
+      SW_SHOWNORMAL, ewNoWait, ErrorCode)
+  else
+    ExecAsOriginalUser(ExpandConstant('{app}\{#AppExeName}'), '',
+      ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, ErrorCode);
+end;
+
+#include "desktop-and-launch.isi"
+
+[Code]
 // -- Native checkboxes (no [Tasks], no postinstall [Run]) -----------------
 // TNewCheckBox is a real Windows BUTTON control, so a screen reader hears
 // 'checked' and 'not checked'. The check list box that [Tasks] and
@@ -706,7 +728,6 @@ var
   AddToPathCheck: TNewCheckBox;
   ViewReadmeCheck: TNewCheckBox;
   ViewGuideCheck: TNewCheckBox;
-  LaunchCheck: TNewCheckBox;
 
 // One checkbox and, under it, a wrapped line of detail. TNewCheckBox cannot
 // wrap, so the caption -- which is what a screen reader speaks -- is kept
@@ -742,10 +763,10 @@ var
   Top: Integer;
 begin
   // Where the [Tasks] page was (after the Start Menu folder page), with the
-  // same four choices, all unchecked by default as the tasks were.
-  TasksPage := CreateCustomPage(wpSelectProgramGroup,
-    SetupMessage(msgWizardSelectTasks), SetupMessage(msgSelectTasksDesc));
-  Top := ScaleY(8);
+  // same four choices, all unchecked by default as the tasks were, under
+  // the family's desktop icon box (desktop-and-launch.isi).
+  TasksPage := FamilyTasksPage();
+  Top := DesktopIconCheck.Top + DesktopIconCheck.Height + ScaleY(10);
   FileAssocCheck := AddTaskCheck(TasksPage, Top,
     'Add Quill to the &Open With menu for text files',
     'Common text and document formats (.txt, .md, .rst, .log, .csv, .json' +
@@ -758,7 +779,7 @@ begin
     'Sends the files you choose to Scribe for Documents, an online service.' +
     ' QUILL shows what will be sent and asks first, every time.');
   CompanionIconsCheck := AddTaskCheck(TasksPage, Top,
-    'Create a &desktop icon for Quill Radio',
+    'Create a desktop icon for Quill &Radio',
     'Quill Radio is the standalone internet radio app.');
   // community#941: launching quill from a terminal or a shortcut's Target
   // field needs the install directory on PATH. Opt-in, like the others --
@@ -807,19 +828,18 @@ end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
-  // The three former postinstall run entries, built when the Finished page
+  // The two former postinstall view entries, built when the Finished page
   // is reached (its label is only laid out by then), each unchecked as the
-  // entries were. Never in a silent install (they were skipifsilent), nor
-  // when the page is asking to restart (Setup hides its run list then too).
-  if (CurPageID = wpFinished) and (LaunchCheck = nil) and not WizardSilent
-     and not WizardForm.YesRadio.Visible then
+  // entries were, under the family's Launch box (desktop-and-launch.isi).
+  // FamilyLaunchCheck is nil in a silent install (they were skipifsilent)
+  // and when the page is asking to restart (Setup hides its run list then).
+  if (CurPageID = wpFinished) and (ViewReadmeCheck = nil)
+     and (FamilyLaunchCheck() <> nil) then
   begin
-    ViewReadmeCheck := AddFinishedCheck(WizardForm.FinishedLabel.Top +
-      WizardForm.FinishedLabel.Height + ScaleY(16), 'View the Quill &README');
+    ViewReadmeCheck := AddFinishedCheck(LaunchCheck.Top +
+      LaunchCheck.Height + ScaleY(8), 'View the Quill &README');
     ViewGuideCheck := AddFinishedCheck(ViewReadmeCheck.Top +
       ViewReadmeCheck.Height + ScaleY(8), 'View the User &Guide');
-    LaunchCheck := AddFinishedCheck(ViewGuideCheck.Top +
-      ViewGuideCheck.Height + ScaleY(8), '&Launch {#AppName}');
   end;
 end;
 
@@ -830,8 +850,9 @@ begin
   Result := True;
   // The Finish button arrives here as wpFinished. As the original
   // (non-elevated) user and without waiting, which is what Setup did for
-  // the postinstall nowait / shellexec entries these replace.
-  if (CurPageID <> wpFinished) or (LaunchCheck = nil) or WizardSilent then
+  // the postinstall nowait / shellexec entries these replace. The Launch box
+  // is desktop-and-launch.isi's, and starts QUILL through FamilyLaunchApp.
+  if (CurPageID <> wpFinished) or (ViewReadmeCheck = nil) or WizardSilent then
     Exit;
   if ViewReadmeCheck.Checked then
     ShellExecAsOriginalUser('', ExpandConstant('{app}\README.txt'), '', '',
@@ -839,15 +860,6 @@ begin
   if ViewGuideCheck.Checked then
     ShellExecAsOriginalUser('', ExpandConstant('{app}\docs\userguide.html'), '', '',
       SW_SHOWNORMAL, ewNoWait, ErrorCode);
-  if LaunchCheck.Checked then
-  begin
-    if HasBundledLauncher() then
-      ExecAsOriginalUser(BundledLauncherPath(''), '-m quill', ExpandConstant('{app}'),
-        SW_SHOWNORMAL, ewNoWait, ErrorCode)
-    else
-      ExecAsOriginalUser(ExpandConstant('{app}\{#AppExeName}'), '',
-        ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, ErrorCode);
-  end;
 end;
 
 // -- PATH management (opt-in WantsAddToPath checkbox, #941) ----------------
@@ -955,7 +967,8 @@ begin
     // (beta 1) or, in the nested layout, quill.exe inside the old python
     // subfolder -- both now invalid (the runtime is flattened into {app}
     // and the stale python subfolder is wiped by [InstallDelete] above).
-    // [Icons] then recreates the shortcut pointing at the flat,
+    // [Icons] then recreates the shortcut, when the desktop icon box is
+    // checked (it starts checked when one was there), pointing at the flat,
     // self-running {app}\quill.exe (via BundledLauncherPath).
     StaleShortcut := ExpandConstant('{autodesktop}\{#AppName}.lnk');
     if FileExists(StaleShortcut) then

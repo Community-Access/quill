@@ -28,8 +28,11 @@ from quill.ui.menu_lifetime import pin_menu
 __all__ = [
     "APP_ROWS",
     "FILTER_ROWS",
+    "NEWS_ROWS",
+    "SHOW_CLEARED_ROW",
     "build_context_menu",
     "build_menu_bar",
+    "build_news_context_menu",
     "build_tray_menu",
 ]
 
@@ -81,6 +84,49 @@ FILTER_ROWS: tuple[tuple[str, str, str], ...] = (
     ("&Updates Available", "quillville.view_updates", "updates"),
     ("&Not Installed", "quillville.view_not_installed", "not_installed"),
 )
+
+#: The Messages list's rows, on the View menu and its context menu:
+#: (label, command id, host method). Show Cleared is the check row after them.
+NEWS_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("C&lear This Notification", "quillville.news_clear", "cmd_clear_news"),
+    ("Clear All Rea&d Notifications", "quillville.news_clear_read", "cmd_clear_read_news"),
+    ("Res&tore This Notification", "quillville.news_restore", "cmd_restore_news"),
+)
+SHOW_CLEARED_ROW: tuple[str, str] = (
+    "Show Clear&ed Notifications",
+    "quillville.news_show_cleared",
+)
+
+
+def build_news_context_menu(host: Any) -> Any:
+    """The Messages list's context menu: each row enabled when it can act."""
+    _index, item = host._selected_news()
+    cleared = item is not None and item.id in host._news_cleared
+    enabled = {
+        "quillville.news_clear": item is not None and not cleared,
+        "quillville.news_restore": cleared,
+        "quillville.news_clear_read": True,
+    }
+    menu = wx.Menu()
+    for label, command_id, method in NEWS_ROWS:
+        item_id = wx.NewIdRef()
+        menu.Append(item_id, host._menu_label(label, command_id))
+        menu.Enable(item_id, enabled[command_id])
+        handler = getattr(host, method)
+        menu.Bind(wx.EVT_MENU, lambda _e, h=handler: wx.CallAfter(h), id=item_id)
+        pin_menu(menu, item_id)
+    item_id = wx.NewIdRef()
+    label, command_id = SHOW_CLEARED_ROW
+    menu.AppendCheckItem(item_id, host._menu_label(label, command_id))
+    menu.Check(item_id, bool(host._show_cleared_news))
+    menu.Bind(
+        wx.EVT_MENU,
+        lambda e: wx.CallAfter(host.cmd_show_cleared_news, e.IsChecked()),
+        id=item_id,
+    )
+    pin_menu(menu, item_id)
+    return menu
+
 
 _PAGE_ROWS: tuple[tuple[str, str, int], ...] = (
     ("Apps &Page", "quillville.page_apps", 0),
@@ -177,6 +223,20 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     view.AppendSeparator()
     for label, command_id, page in _PAGE_ROWS:
         _add(host, view, label, command_id, lambda p=page: host.show_page(p))
+    view.AppendSeparator()
+    # The Notifications page's Messages list (quillville_messages.py): Delete on
+    # the list is its own key; these rows carry the chords.
+    for label, command_id, method in NEWS_ROWS:
+        _add(host, view, label, command_id, getattr(host, method))
+    label, command_id = SHOW_CLEARED_ROW
+    host._show_cleared_item_id = _check(
+        host,
+        view,
+        label,
+        command_id,
+        bool(getattr(host, "_show_cleared_news", False)),
+        host.cmd_show_cleared_news,
+    )
     view.AppendSeparator()
     host._status_bar_item_id = _check(
         host,

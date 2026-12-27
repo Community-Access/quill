@@ -544,6 +544,9 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         from quill.ui.radio import playback_status, stats_session, youtube_ui
 
         dial_tuning.on_state_changed(self, state)  # dial tuning follows playback
+        from quill.ui.radio import abs_radio  # Audiobookshelf: report the place
+
+        abs_radio.on_state(self, state)
         self._radio_track_history_and_volume(state)
         # Time only counts while audio is actually coming out (stats_session).
         stats_session.on_state_changed(self, state)

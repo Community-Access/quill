@@ -204,29 +204,22 @@ Type: filesandordirs; Name: "{app}"
 ; Converter shares its settings store (%APPDATA%\Quill) with QUILL and the other
 ; apps; uninstall never touches that data, and never touches converted files.
 
+; The desktop icon and "Launch ... now" boxes every family installer offers.
+#define FamilyLaunchExe "QuillConverter.exe"
+#include "..\..\..\installer\desktop-and-launch.isi"
+
 [Code]
 var
   { Native checkboxes; see the note at the top of [Icons]. }
-  DesktopIconCheck: TNewCheckBox;
   ExplorerVerbCheck: TNewCheckBox;
-  LaunchCheck: TNewCheckBox;
 
 procedure InitializeWizard;
 var
   TasksPage: TWizardPage;
 begin
-  { The page a [Tasks] section would produce, in the place the family puts it
-    (after the Start Menu folder page, which follows Select Destination), built
-    from announcing controls. Unchecked by default. }
-  TasksPage := CreateCustomPage(wpSelectProgramGroup,
-    SetupMessage(msgWizardSelectTasks), SetupMessage(msgSelectTasksDesc));
-  DesktopIconCheck := TNewCheckBox.Create(TasksPage);
-  DesktopIconCheck.Parent := TasksPage.Surface;
-  DesktopIconCheck.Left := 0;
-  DesktopIconCheck.Top := ScaleY(8);
-  DesktopIconCheck.Width := TasksPage.SurfaceWidth;
-  DesktopIconCheck.Caption := 'Create a &desktop icon';
-  DesktopIconCheck.Checked := False;
+  { The Additional Tasks page and its desktop icon box come from
+    installer\desktop-and-launch.isi; this script's own boxes go under it. }
+  TasksPage := FamilyTasksPage();
   ExplorerVerbCheck := TNewCheckBox.Create(TasksPage);
   ExplorerVerbCheck.Parent := TasksPage.Surface;
   ExplorerVerbCheck.Left := 0;
@@ -239,49 +232,6 @@ end;
 function WantsExplorerVerb(): Boolean;
 begin
   Result := (ExplorerVerbCheck = nil) or ExplorerVerbCheck.Checked;
-end;
-
-function WantsDesktopIcon(): Boolean;
-begin
-  Result := (DesktopIconCheck <> nil) and DesktopIconCheck.Checked;
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-begin
-  { Built when the Finished page is reached, because its label is only laid
-    out by then. Unchecked by default. Never offered in a silent install, nor
-    when the page is asking to restart (Setup hides its run list then too). }
-  if (CurPageID = wpFinished) and (LaunchCheck = nil) and not WizardSilent
-     and not WizardForm.YesRadio.Visible then
-  begin
-    LaunchCheck := TNewCheckBox.Create(WizardForm);
-    LaunchCheck.Parent := WizardForm.FinishedPage;
-    LaunchCheck.Left := WizardForm.FinishedLabel.Left;
-    LaunchCheck.Top := WizardForm.FinishedLabel.Top +
-      WizardForm.FinishedLabel.Height + ScaleY(16);
-    LaunchCheck.Width := WizardForm.FinishedLabel.Width;
-    LaunchCheck.Caption := '&Launch {#AppName}';
-    LaunchCheck.Checked := False;
-  end;
-end;
-
-{ The Finish button arrives in NextButtonClick as wpFinished. ewNoWait, so the
-  installer closes rather than waiting on the app, and as the original
-  (non-elevated) user, which is what Setup does for a postinstall entry. }
-procedure LaunchIfChosen(CurPageID: Integer);
-var
-  LaunchResult: Integer;
-begin
-  if (CurPageID = wpFinished) and (LaunchCheck <> nil) and LaunchCheck.Checked
-     and not WizardSilent then
-    ExecAsOriginalUser(ExpandConstant('{app}\QuillConverter.exe'), '', ExpandConstant('{app}'),
-      SW_SHOWNORMAL, ewNoWait, LaunchResult);
-end;
-
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  LaunchIfChosen(CurPageID);
 end;
 
 #include "..\..\..\installer\license-radio-group.isi"

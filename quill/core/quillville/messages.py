@@ -18,8 +18,13 @@
   *deferred* (Remind Me Later was chosen once: the next showing is the last,
   so nothing is shown more than twice) and *recorded* (written to the
   Notifications list), so no app repeats what
-  another already said. Written with :func:`quill.core.storage.write_json_atomic`,
-  re-read before every write so two apps marking at once both stick.
+  another already said. It also remembers which were *cleared* -- taken off
+  the list by the person who read them (QuillVille's Notifications page, Clear
+  This Notification) -- and a cleared message is cleared in every app: it is
+  left out of Family News, never counted new, never toasted and never shown
+  in the once-only dialog, until it is restored. Written with
+  :func:`quill.core.storage.write_json_atomic`, re-read before every write so
+  two apps marking at once both stick.
 * **Every message that arrives is recorded** in :mod:`quill.core.notifications`,
   once, with a target the family's Notifications window knows how to open.
   News older than :data:`RECORD_NEWS_WITHIN_DAYS` is not recorded on a first
@@ -60,6 +65,7 @@ __all__ = [
     "state_path",
     "target_for",
     "remind_later",
+    "restore",
     "today",
     "unseen",
 ]
@@ -257,6 +263,9 @@ class MessageState:
     recorded: list[str] = field(default_factory=list)
     #: Remind Me Later was chosen for these once; the next showing is the last.
     deferred: list[str] = field(default_factory=list)
+    #: Taken off the list by the person (Clear This Notification): left out
+    #: everywhere until restored.
+    cleared: list[str] = field(default_factory=list)
 
 
 def state_path() -> Path:
@@ -291,33 +300,13 @@ def load_state(path: Path | None = None) -> MessageState:
         toasted=_ids(raw.get("toasted")),
         recorded=_ids(raw.get("recorded")),
         deferred=_ids(raw.get("deferred")),
+        cleared=_ids(raw.get("cleared")),
     )
 
 
-def mark(
-    *,
-    seen: Iterable[str] = (),
-    toasted: Iterable[str] = (),
-    recorded: Iterable[str] = (),
-    deferred: Iterable[str] = (),
-    path: Path | None = None,
-) -> MessageState:
-    """Add ids to the shared lists and save. Re-reads first. Never raises."""
+def _save(target: Path, state: MessageState) -> None:
     from quill.core.storage import write_json_atomic
 
-    target = path if path is not None else state_path()
-    state = load_state(target)
-    for name, new in (
-        ("seen", seen),
-        ("toasted", toasted),
-        ("recorded", recorded),
-        ("deferred", deferred),
-    ):
-        current: list[str] = getattr(state, name)
-        for item in new:
-            if item and item not in current:
-                current.append(item)
-        setattr(state, name, current[-_MAX_IDS:])
     try:
         write_json_atomic(
             target,
@@ -327,10 +316,49 @@ def mark(
                 "toasted": state.toasted,
                 "recorded": state.recorded,
                 "deferred": state.deferred,
+                "cleared": state.cleared,
             },
         )
     except (OSError, TypeError, ValueError):
         pass
+
+
+def mark(
+    *,
+    seen: Iterable[str] = (),
+    toasted: Iterable[str] = (),
+    recorded: Iterable[str] = (),
+    deferred: Iterable[str] = (),
+    cleared: Iterable[str] = (),
+    path: Path | None = None,
+) -> MessageState:
+    """Add ids to the shared lists and save. Re-reads first. Never raises."""
+    target = path if path is not None else state_path()
+    state = load_state(target)
+    for name, new in (
+        ("seen", seen),
+        ("toasted", toasted),
+        ("recorded", recorded),
+        ("deferred", deferred),
+        ("cleared", cleared),
+    ):
+        current: list[str] = getattr(state, name)
+        for item in new:
+            if item and item not in current:
+                current.append(item)
+        setattr(state, name, current[-_MAX_IDS:])
+    _save(target, state)
+    return state
+
+
+def restore(ids: Iterable[str], *, path: Path | None = None) -> MessageState:
+    """Take *ids* off the cleared list, so they are listed again. Re-reads first."""
+    target = path if path is not None else state_path()
+    state = load_state(target)
+    gone = set(ids)
+    if gone & set(state.cleared):
+        state.cleared = [item for item in state.cleared if item not in gone]
+        _save(target, state)
     return state
 
 
@@ -374,7 +402,8 @@ def plan_arrivals(
 ) -> Arrivals:
     """Decide, from the messages and what has been said, what is still to say."""
     day = on or today()
-    mine = for_audience(items, audience, on=day)
+    cleared = set(state.cleared)
+    mine = [item for item in for_audience(items, audience, on=day) if item.id not in cleared]
     to_record = tuple(  # a tip is only listed: never a Notifications record
         item
         for item in mine
@@ -417,10 +446,11 @@ def unseen(
     once it has been shown in its dialog or read in Family News or on
     QuillVille's Notifications page -- the same shared list every app marks, so the
     count falls wherever it was read. News older than
-    :data:`RECORD_NEWS_WITHIN_DAYS` is never new, and a tip never is.
+    :data:`RECORD_NEWS_WITHIN_DAYS` is never new, a tip never is, and neither
+    is a message the person cleared.
     """
     day = on or today()
-    seen = set(state.seen)
+    seen = set(state.seen) | set(state.cleared)
     return tuple(
         item
         for item in for_audience(items, audience, on=day)

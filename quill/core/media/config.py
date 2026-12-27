@@ -105,12 +105,19 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     "media_mark_finished_threshold": 95,
     "media_series_autoadvance": False,
     # Announcements & sound
+    # Minimal, Normal or Verbose (quill/core/media/player_verbosity.py).
     "media_verbosity": "normal",
-    "media_self_voicing": False,
+    # When the Windows voice speaks: auto, always or never; which voice, and
+    # SAPI's -10..10 rate (quill/platform/windows/self_voice.py).
+    "media_self_voicing": "auto",
+    "media_self_voice_id": "",
+    "media_self_voice_rate": 0,
     "media_announce_value_changes": True,
     "media_position_ticks": False,
     "media_earcon_pack": "classic",
+    # The braille status line, and its fields (quill/core/media/braille_status_line.py).
     "media_braille_status": True,
+    "media_braille_status_fields": "state,position,speed,place",
     # Voice control
     "media_voice_control": False,
     # Sleep timer

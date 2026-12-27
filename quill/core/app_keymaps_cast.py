@@ -52,6 +52,11 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     # Episode > Process with Auphonic in Quill Converter... (#2189): Q for
     # Queue, the chord QUILL Studio and Quill Radio give the same command (rule 2).
     CAST_COMMAND: CHORD,
+    # Podcasts > Add an Audiobook Collection... (2026-12-26), beside Follow
+    # ACB Media Podcasts. Done a few times ever, so an F-key (rule 9), and
+    # Quill Radio's chord for the same command (rule 2). Free in Cast and
+    # system-wide nowhere.
+    "podcasts.add_audiobook_collection": "Ctrl+Alt+F9",
     # Help > Key Card (#2217): the key it has in every app of the family.
     "app.key_card": "Alt+Shift+/",
 }

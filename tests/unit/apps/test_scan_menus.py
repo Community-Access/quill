@@ -289,3 +289,37 @@ def test_image_menu_rows_each_have_a_key_and_spelling_takes_f7(window):
     page = bar.GetMenu(bar.FindMenu("Page"))
     labels = [item.GetItemLabelText() for item in page.GetMenuItems()]
     assert "Rotate" not in labels  # the Image menu is the only home (wv.md Q5)
+
+
+def test_help_offers_the_familys_release_channel_after_check_for_updates(window):
+    """Help > Release Channel... is the shared row (release_channel_menu), on
+    Alt+H then a letter no other Help row uses, right after Check for updates."""
+    bar = window.GetMenuBar()
+    help_menu = bar.GetMenu(bar.FindMenu("Help"))
+    labels = [item.GetItemLabel() for item in help_menu.GetMenuItems()]
+    updates = next(i for i, label in enumerate(labels) if label.startswith("Check for up&dates"))
+    channel = labels[updates + 1]
+    assert channel.startswith("&Release Channel...") and channel.endswith("(Alt+H, R)")
+    assert sum(label.lower().count("&r") for label in labels) == 1
+    assert int(window.release_channel_ref) == help_menu.GetMenuItems()[updates + 1].GetId()
+
+
+def test_the_release_channel_row_opens_the_shared_window_after_a_rebuild(window, monkeypatch):
+    from quill.ui.updates import shell
+
+    monkeypatch.setattr(window, "update", lambda: None)  # no preview in this bare window
+    before = int(window.release_channel_ref)
+    window.build_menu_bar()
+    after = int(window.release_channel_ref)
+    assert after != before
+    opened = []
+    monkeypatch.setattr(shell, "open_for_shell", lambda _shell, key, *a, **k: opened.append(key))
+    event = wx.CommandEvent(wx.wxEVT_MENU, after)
+    window.ProcessEvent(event)
+    assert opened == ["quillscan"]
+
+
+def test_f1_knows_the_release_channel_windows():
+    from quill.io.scanning import surface_help
+
+    assert surface_help.is_known_title("Release Channel: QUILL Scan")

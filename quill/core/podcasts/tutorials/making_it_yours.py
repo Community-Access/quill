@@ -168,11 +168,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Keep your favorites close",
                 body=(
                     "Select one episode. Press Alt+Shift+G to add it to Favorites. "
-                    "Press Alt+Shift+M, choose New Collection and type For the car. "
+                    "Press Alt+Shift+U, choose New Collection and type For the car. "
                     "Press Enter. Open Favorites with Alt+Shift+V. Press Enter on "
                     "For the car to check the episode, then Backspace to go back."
                 ),
-                keys=("Alt+Shift+G", "Alt+Shift+M", "Alt+Shift+V", "Enter", "Backspace"),
+                keys=("Alt+Shift+G", "Alt+Shift+U", "Alt+Shift+V", "Enter", "Backspace"),
                 hear="Your episode in the collection.",
             ),
             Step(

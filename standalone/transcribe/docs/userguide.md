@@ -29,6 +29,13 @@ Help > About shows the exact build you have.
 
 ## Getting started
 
+### Installing
+
+The installer offers **Create a desktop icon**; it starts unchecked, and an
+update keeps whatever you chose last time. The installer's last page has
+**Launch QUILL Transcribe now**, already checked, so QUILL Transcribe opens when
+you choose **Finish** there.
+
 ### The first time
 
 The first time QUILL Transcribe opens, it shows **Set Up QUILL Transcribe**.
