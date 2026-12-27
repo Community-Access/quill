@@ -4254,6 +4254,34 @@ The file is an ordinary ZIP with a list inside saying what it holds.
 passwords and unlock codes stay on the old computer, and you type them again
 on the new one.
 
+#### One backup for every QUILL app
+
+**Station > Back Up Family Settings...** (Ctrl+Shift+F10) saves the
+settings of every QUILL app on this computer in one zip file, not only Quill
+Radio's: your favorites and saved places, settings and recently played
+stations, recording schedule and recording settings, Go To list, station tags,
+your own servers, saved YouTube items and channels, and Quick Actions order,
+with QUILL Cast's podcasts, your quiet hours, bookmarks and keys, and the
+settings of QUILL, QUILL Lite, Quill Weather and the rest. QuillVille and the
+other QUILL apps make the very same file, so a backup made in any of them
+restores in any of them, and you never need QuillVille for it.
+
+On the new computer, press **Ctrl+Shift+F11** (**Station > Restore Family
+Settings...**) and choose the file. Quill Radio says which apps' settings it
+will change. If another QUILL app is open, it asks you to close that app first
+and stops. Then it asks Yes or No, and writes nothing until you choose Yes.
+Because Quill Radio itself is open, the restore is made ready rather than
+written straight away: close Quill Radio, and your settings are put back the
+next time a QUILL app starts while no other QUILL app is open. A message then
+says which apps were restored and reminds you to sign in again.
+
+The difference from Back Up Stations and Settings (Ctrl+Shift+U): that backup
+is Quill Radio's own and can include your recordings, while the family backup
+carries every QUILL app's settings but never recordings or downloads. Copy your
+recordings folder yourself if you want them on the new computer. Passwords and
+sign-ins stay behind either way. The whole story, with where each app keeps its
+data, is on the website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+
 ### Sharing data with QUILL
 
 An installed Quill Radio keeps its things in the same place as QUILL and QUILL

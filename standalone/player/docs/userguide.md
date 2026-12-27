@@ -120,7 +120,8 @@ to need them, and the things you do most come first in each.
   (Shift+L), Open Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book
   Library (Alt+L), Audiobookshelf Library (Alt+Shift+K), Open Playlist
   (Ctrl+Alt+O), Save Playlist (Ctrl+S) and File Info (Alt+3). Then
-  Bookmarks & Sync (export and import), Preferences
+  Bookmarks & Sync (export and import), Back Up Family Settings
+  (Ctrl+Shift+F10), Restore Family Settings (Ctrl+Shift+F11), Preferences
   (Ctrl+,), Minimize to Tray (Ctrl+W), the Show and Hide Key
   (Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).
 - **View** (Alt+V) — what the window shows: the Playlist (Alt+E), the Tabs
@@ -1745,6 +1746,40 @@ in, and the one you leave stops at once, because you asked to move now. Your
 volume setting never moves: only the sound fades.
 
 ---
+
+## 14a. Moving to a new computer
+
+QUILL Player can take your settings, and those of every other QUILL app on this
+computer, to a new computer in one file.
+
+1. On the old computer, choose **File > Back Up Family Settings...**
+   (Ctrl+Shift+F10) and save the zip file. Copy it to the new computer by
+   memory stick, email or a cloud folder.
+2. On the new computer, install QUILL Player and choose **File > Restore Family
+   Settings...** (Ctrl+Shift+F11). Pick the file. QUILL Player says which apps'
+   settings it will change. If another QUILL app is open, it asks you to close
+   that app first and stops. Then it asks Yes or No, and writes nothing until
+   you choose Yes.
+3. Close QUILL Player. Because it was open, the restore is made ready rather than
+   written straight away: your settings are put back the next time a QUILL app
+   starts while no other QUILL app is open, and a message says which apps were
+   restored.
+
+It is the same file QuillVille's **Tools > Back Up Family Settings...** makes,
+and the same file the other QUILL apps make, so a backup made in any of them
+restores in any of them, and you never need QuillVille for it. For QUILL Player it
+carries your sound and speed choices, your places in what you were listening to, your bookmarks and your plugin choices. The music and book folders the player watches belong to the old computer, so you choose them again. Caches, logs, recordings and downloads stay behind, and so
+do passwords, keys and sign-ins: Windows protects them for the old computer
+only, so you sign in again on the new one.
+
+QUILL Player keeps its data in the family's shared data folder, so it follows
+the **Data Folder...** choice made in the Preferences of Quill Radio or QUILL
+Cast, or QUILL's Data location setting. Point that at a folder OneDrive or
+Dropbox keeps in sync, and two computers share one set of settings. Do not use
+QUILL apps on two computers with the same folder at the same time.
+
+The whole story, with where each app keeps its data, is on the website:
+[Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
 
 ## 15. Privacy and safety
 

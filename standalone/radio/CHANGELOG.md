@@ -2,6 +2,10 @@
 
 All notable changes to Quill Radio are documented here. See `docs/release-notes-4.0.md` (Help > Release Notes, Shift+F1) for the fuller narrative version of the latest release.
 
+## [4.0.1]
+
+- **Moving to a new computer.** Station > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: your favorites, history, recording schedule and recording settings, Go To list, station tags, servers, YouTube saved items and quick actions, and the other apps' settings too. On the new computer, Station > Restore Family Settings... (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close Quill Radio, and the settings are put back when it next starts. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Recordings, caches and logs stay behind, and so do passwords and sign-ins, which Windows keeps for one computer only. Back Up Stations and Settings (Ctrl+Shift+U) still makes Quill Radio's own backup, with recordings if you want them. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+
 ## [4.0.0]
 
 Quill Radio 4.0.0 follows 3.0.4. There was never a public 3.1 or 3.2: the work first prepared under those numbers is part of 4.0.0, and is listed below with the rest, newest first.

@@ -42,6 +42,40 @@ The `data` folder is what makes a copy portable. Delete the `data` folder from
 the bundle, and QUILL Lite goes back to keeping its files in your Windows user
 folder on this computer.
 
+## Moving to a new computer
+
+QUILL Lite can take your settings, and those of every other QUILL app on this
+computer, to a new computer in one file.
+
+1. On the old computer, choose **File > Back Up Family Settings...**
+   (**Ctrl+Alt+;**) and save the zip file. Copy it to the new computer by
+   memory stick, email or a cloud folder.
+2. On the new computer, install QUILL Lite and choose **File > Restore Family
+   Settings...** (**Ctrl+Alt+'**). Pick the file. QUILL Lite says which apps'
+   settings it will change. If another QUILL app is open, it asks you to close
+   that app first and stops. Then it asks Yes or No, and writes nothing until
+   you choose Yes.
+3. Close QUILL Lite. Because it was open, the restore is made ready rather than
+   written straight away: your settings are put back the next time a QUILL app
+   starts while no other QUILL app is open, and a message says which apps were
+   restored.
+
+It is the same file QuillVille and the other QUILL apps make, so a backup made
+in any of them restores in any of them. For QUILL Lite it carries your
+preferences and the keys you changed. Caches, logs and recovered documents stay
+behind, and so do passwords, keys and sign-ins: Windows protects them for the
+old computer only, so you sign in again on the new one. If you only want QUILL
+Lite's own preferences, *Taking your settings with you*, in Chapter 11, covers
+Back Up Settings.
+
+**Data Folder...**, in Preferences, points the family's shared data folder at a
+folder that OneDrive or Dropbox keeps in sync, so two computers share it. For
+QUILL Lite that carries only what it shares with QUILL: the personal
+dictionary, abbreviations and sound schemes. Its own settings stay in its own
+folder, so use Back Up Family Settings to take those along. The whole story,
+with where each app keeps its data, is on the website: [Moving to a new
+computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+
 ## Keeping QUILL Lite up to date
 
 To find out whether there is a newer QUILL Lite, open

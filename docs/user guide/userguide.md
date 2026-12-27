@@ -298,6 +298,7 @@ apps that live alongside QUILL.
 - [Vault](quill-guide/quill-guide-14-projects-notes-and-the-quillville-family.html#vault)
 - [One Editor, Every Format](quill-guide/quill-guide-14-projects-notes-and-the-quillville-family.html#one-editor-every-format)
 - [Table Studio (experimental)](quill-guide/quill-guide-14-projects-notes-and-the-quillville-family.html#table-studio-experimental)
+- [Moving to a new computer](quill-guide/quill-guide-14-projects-notes-and-the-quillville-family.html#moving-to-a-new-computer)
 - [QUILL Sync](quill-guide/quill-guide-14-projects-notes-and-the-quillville-family.html#quill-sync)
 - [Publishing](quill-guide/quill-guide-14-projects-notes-and-the-quillville-family.html#publishing)
 - [Local Git](quill-guide/quill-guide-14-projects-notes-and-the-quillville-family.html#local-git)

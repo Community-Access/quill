@@ -5695,6 +5695,32 @@ there.
 > well. Export My Data is for reading, and can't be put back. Export OPML,
 > from Chapter 4, is only the list of podcasts you follow, for another app.
 
+#### One backup for every QUILL app
+
+A fifth command goes further than all four. **Podcasts > Back Up Family
+Settings...** (**Ctrl+Shift+F10**) saves the settings of every QUILL app on
+this computer in one zip file: Cast's podcast subscriptions, folders and
+playlists, podcast settings and Quick Actions order, with Quill Radio's
+stations, your quiet hours, bookmarks and keys, and the settings of QUILL, QUILL
+Lite, Quill Weather and the rest. QuillVille and the other QUILL apps make the
+very same file, so a backup made in any of them restores in any of them, and
+you never need QuillVille for it.
+
+On the new computer, press **Ctrl+Shift+F11** (**Podcasts > Restore Family
+Settings...**) and choose the file. Cast says which apps' settings it will
+change. If another QUILL app is open, it asks you to close that app first and
+stops. Then it asks Yes or No, and writes nothing until you choose Yes. Because
+Cast itself is open, the restore is made ready rather than written straight
+away: close Cast, and your settings are put back the next time a QUILL app
+starts while no other QUILL app is open. A message then says which apps were
+restored and reminds you to sign in again.
+
+The difference from Back Up My Podcasts: that backup is Cast's own, while the
+family backup carries every QUILL app's settings but never downloaded episodes
+or recordings. Private feed sign-ins stay behind either way. The whole story,
+with where each app keeps its data, is on the website: [Moving to a new
+computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+
 ### Keeping your place on more than one computer
 
 If you listen on a laptop in the kitchen and a desktop in the study, you want

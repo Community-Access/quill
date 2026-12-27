@@ -458,6 +458,39 @@ NVDA and JAWS announce the column as you cross a row. Builds that include the
 optional native provider give richer cell announcements; without it QUILL
 uses a built-in fallback, and the feature works either way.
 
+## Moving to a new computer
+
+QUILL can take your settings, and those of every other QUILL app on this
+computer, to a new computer in one file.
+
+1. On the old computer, choose **File > Back Up Family Settings...**
+   (`Ctrl+Alt+;`) and save the zip file. Copy it to the new computer by
+   memory stick, email or a cloud folder.
+2. On the new computer, install QUILL and choose **File > Restore Family
+   Settings...** (`Ctrl+Alt+'`). Pick the file. QUILL says which apps' settings
+   it will change. If another QUILL app is open, it asks you to close that app
+   first and stops. Then it asks Yes or No, and writes nothing until you choose
+   Yes.
+3. Close QUILL. Because QUILL itself was open, the restore is made ready rather
+   than written straight away: your settings are put back the next time a QUILL
+   app starts while no other QUILL app is open, and a message says which apps
+   were restored.
+
+It is the same file QuillVille's **Tools > Back Up Family Settings...** makes,
+and the same file the other QUILL apps make, so a backup made in any of them
+restores in any of them. For QUILL it carries your preferences and the keys you
+changed. Your abbreviations, personal dictionary and other word lists are not in
+it; copy them from QUILL's data folder if you want them. Caches, logs, recordings, downloaded episodes and media libraries stay
+behind, and so do passwords, keys and sign-ins, including your AI accounts:
+Windows protects them for the old computer only, so you sign in again on the new
+one.
+
+To keep two computers in step all the time instead, use the Data location
+setting, described under QUILL Sync below: Preferences (`Ctrl+Comma`), the
+General page, **Store QUILL's data**, **Custom folder**, then **Choose
+Folder...**. The whole story, with where each app keeps its data, is on the
+website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+
 ## QUILL Sync
 
 QUILL has no sync service of its own: no QUILL cloud account and no

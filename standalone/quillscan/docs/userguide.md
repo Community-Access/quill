@@ -21,6 +21,7 @@
 - [Recover an interrupted session](#recover-an-interrupted-session)
 - [Stop, retry or leave](#stop-retry-or-leave)
 - [Start a new session](#start-a-new-session)
+- [Move to a new computer](#move-to-a-new-computer)
 - [Troubleshoot a Windows setup](#troubleshoot-a-windows-setup)
 - [Offline use and credits](#offline-use-and-credits)
 - [Choose a local OCR model](#choose-a-local-ocr-model)
@@ -513,6 +514,40 @@ If the pages have unsaved work (pages scanned or added, or text edited, since yo
 With no unsaved work, Scan starts the new session without asking. With no pages at all, it says "Already a new session" and does nothing else.
 
 A new session clears every page, its text, the page list and the page arrangement undo history, and Scan's own temporary copies of the page pictures. Pictures, PDFs and documents you added from your own folders are never touched: Scan copied them in when you added them, and the files stay where they are. Your scanner, your settings, your AI sign-in and the window stay as they are. Scan puts you back where it starts, on the Get pages from choice, and says "New session. No pages."
+
+## Move to a new computer
+
+QUILL Scan can take your settings, and those of every other QUILL app on this
+computer, to a new computer in one file.
+
+1. On the old computer, choose **File > Back Up Family Settings...**
+   (Ctrl+Shift+F10) and save the zip file. Copy it to the new computer by
+   memory stick, email or a cloud folder.
+2. On the new computer, install QUILL Scan and choose **File > Restore Family
+   Settings...** (Ctrl+Shift+F11). Pick the file. QUILL Scan says which apps'
+   settings it will change. If another QUILL app is open, it asks you to close
+   that app first and stops. Then it asks Yes or No, and writes nothing until
+   you choose Yes.
+3. Close QUILL Scan. Because it was open, the restore is made ready rather than
+   written straight away: your settings are put back the next time a QUILL app
+   starts while no other QUILL app is open, and a message says which apps were
+   restored.
+
+It is the same file QuillVille's **Tools > Back Up Family Settings...** makes,
+and the same file the other QUILL apps make, so a backup made in any of them
+restores in any of them, and you never need QuillVille for it. For QUILL Scan it
+carries your options, reading and describing choices, the folders it uses, page labels and system tray choices. The scanner you set up and a paired phone belong to the old computer, so you set them up again. Your session library is in the folder you chose for it: copy that folder yourself. Caches, logs, recordings and downloads stay behind, and so
+do passwords, keys and sign-ins: Windows protects them for the old computer
+only, so you sign in again on the new one.
+
+**Scan > Scanning options > Data folder...** points the family's shared data
+folder at a folder that OneDrive or Dropbox keeps in sync, so two computers
+share it. For QUILL Scan that carries only what it shares with the family, such
+as sounds and AI choices. Its own settings stay in its own folder, so use Back
+Up Family Settings to take those along.
+
+The whole story, with where each app keeps its data, is on the website:
+[Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
 
 ## Troubleshoot a Windows setup
 

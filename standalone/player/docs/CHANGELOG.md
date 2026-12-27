@@ -13,6 +13,17 @@ work first prepared under the name Quill Media Player, which was never
 published, is at the end ("First prepared as Quill Media Player"). Where a
 later entry changed a key or a menu, the later entry is what 1.0.0 does.
 
+- **Moving to a new computer.** **File > Back Up Family Settings...**
+  (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in
+  one zip file: QUILL Player's sound, speed, where you left off and plug-in
+  choices, and the other apps' settings too. On the new computer, **File >
+  Restore Family Settings...** (Ctrl+Shift+F11) says which apps' settings the
+  backup changes, asks you to close any other QUILL app that is open, and
+  writes nothing until you choose Yes; then close QUILL Player, and the
+  settings are put back when it next starts. It is the same file QuillVille's
+  Tools menu makes, and QuillVille is not needed. Caches and logs stay behind,
+  and so do passwords and sign-ins, which Windows keeps for one computer only.
+  The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
 - **The AI recaps are on the AI menu.** Summarize This Chapter (AI)
   (Ctrl+Alt+C) and AI Recap of Where I Am (Ctrl+Alt+R) are on the AI menu,
   after Find the Part Where, on the same keys. **Lyrics...** (Ctrl+Alt+L) is
