@@ -131,12 +131,10 @@
     "quillscan": {
       "lit": false,
       "missing_signs": [
-        "held by its owner",
-        "a What's New page for 1.2.0",
-        "a screen-reader sign-off for 1.2.0"
+        "held by its owner"
       ],
-      "published": "1.2.0-build.1",
-      "version": "1.2.0",
+      "published": "1.3.0+1",
+      "version": "1.3.0",
       "waived": []
     },
     "quillville": {
