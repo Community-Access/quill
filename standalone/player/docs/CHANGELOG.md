@@ -13,6 +13,10 @@ work first prepared under the name Quill Media Player, which was never
 published, is at the end ("First prepared as Quill Media Player"). Where a
 later entry changed a key or a menu, the later entry is what 1.0.0 does.
 
+- **The AI recaps are on the AI menu.** Summarize This Chapter (AI)
+  (Ctrl+Alt+C) and AI Recap of Where I Am (Ctrl+Alt+R) are on the AI menu,
+  after Find the Part Where, on the same keys. **Lyrics...** (Ctrl+Alt+L) is
+  on the Play menu, after Play History. The Play menu's last submenu is gone.
 - **The installer asks two things, in plain check boxes.** **Create a desktop
   icon**, on the page after the Start menu folder, is off on a first install;
   on an update it starts as you left it, and turning it off removes the icon.
@@ -54,12 +58,6 @@ later entry changed a key or a menu, the later entry is what 1.0.0 does.
   Pause, Stop, Next Track, Previous Track, Faster, Slower, Mute or Unmute,
   and Exit. Each row shows its key and runs a moment after the menu closes, so
   its answer is heard. The tray icon's tooltip says what is playing too.
-- **Speed past 5 after raising Fastest Speed, for voice commands too.** The
-  speed keys, Set Speed and the Speed choice already went from a quarter speed
-  to 5 times, and to your Fastest Speed (up to 100 times) once raised. Voice
-  commands stopped at the old top until the player was restarted; "speed 8"
-  and "faster" now go as far as Fastest Speed straight away. The fix is in the
-  shared player, so QUILL's Media Player and QUILL Audio Studio have it too.
 
 ### Plugins (2026-12-24)
 
@@ -354,9 +352,8 @@ later entry changed a key or a menu, the later entry is what 1.0.0 does.
 - **The menus are in the order you need them.** File, View, Play, Bookmarks,
   Playlist, Sound, AI, Help and Window. The Navigation menu is gone: its
   chapter and position rows are in Play, its bookmark rows in the new
-  Bookmarks menu, and Go to the Deck and the status bar keys in View. Voice
-  commands, Lyrics and the AI recaps are in **Play > Voice Commands and
-  More**. No key changed; **Ctrl+J** now opens Go to Position, the same
+  Bookmarks menu, and Go to the Deck and the status bar keys in View. No
+  key changed; **Ctrl+J** now opens Go to Position, the same
   window Jump to Time opened.
 - **The keyboard's media keys work.** Play/Pause, Stop, Next and Previous
   control QUILL Player from any program. **Use the keyboard's media keys**, in
@@ -364,8 +361,8 @@ later entry changed a key or a menu, the later entry is what 1.0.0 does.
   Windows** decides whether the title appears in the Windows media panel and
   on the lock screen.
 - **Help > Release Channel...** chooses Stable, Beta or Dev updates.
-- **"QUILL Player", everywhere you hear it.** Scribe for Documents' results
-  and Find the Part Where said "Media Player".
+- **"QUILL Player", everywhere you hear it.** Find the Part Where said
+  "Media Player".
 - **Volume boost has no Alt letter.** Alt+B now opens the Bookmarks menu; Tab
   to Volume boost on the Audio page.
 
@@ -454,8 +451,6 @@ so.
   numbers up to it. **Speed Steps...** beside it chooses how far the speed
   keys move in the Quill apps that have them. Both are shared by every Quill
   app.
-- **Say a speed**: with voice commands on, "speed 2.5" or "play at four and a
-  half times" sets it, and "faster" and "slower" move one row.
 - Without the mpv playback engine, Windows plays up to 4 times; asking for
   more says so instead of quietly playing slower.
 
@@ -538,23 +533,12 @@ so.
   are kept in Help > Activity... (Shift+F9, new on the Help menu with Repeat
   Last Result, F9) with Open Folder.
 
-### Listen to a document with Scribe for Documents (2026-11-21)
+### A DAISY book handed to the Player opens as a book (2026-11-21)
 
-- **File > Listen to a Document with Scribe for Documents...** (Alt+Shift+F6)
-  sends a document you choose to Scribe for Documents, with MP3 audio and
-  DAISY (text and audio) checked, and opens the DAISY book with its headings
-  as chapters when it is ready: "The DAISY book is open in QUILL Player, 24
-  headings, at the start. Press Alt+A to play." It opens by itself only when
-  the Player is the window you are in, with no dialog open and nothing
-  playing; otherwise the sentence says to open it from Conversions on This Computer.
-- **File > Scribe for Documents** holds Conversions on This Computer, Documents in My Scribe
-  Account, Scribe Status, Repeat Last Scribe Message and Scribe for
-  Documents Options, on Alt+Shift+F7 to F11.
 - **A DAISY zip or `.ncx` on the command line opens as a book.** QUILL's Send
   to Media Player used to hand the Player a `.ncx` it tried to play as audio.
   A zip that is not a DAISY book is left alone and named; a DAISY 2 book is
   named as one.
-- F1 in every Scribe window says what the window is for.
 
 ### A setting that cannot be saved is said (2026-11-20)
 
@@ -595,8 +579,7 @@ so.
   to the Window menu here. A new AI line in the main window says which AI is in
   use; Enter on it opens Choose Your AI.
 - **Summarize This Chapter (AI) and AI Recap of Where I Am work on any AI.**
-  Same keys (Ctrl+Alt+C and Ctrl+Alt+R), now on **Play > Voice Commands and
-  More**, but
+  Same keys (Ctrl+Alt+C and Ctrl+Alt+R), now on the **AI** menu, but
   they no longer need a key set up in QUILL's AI Hub. The answer is read aloud
   and shown in a window you can copy from, instead of a message box. The text
   still comes from the book or a transcript made on your computer, audio never
@@ -644,7 +627,7 @@ above say how it works now, and this section says so beside it.
 - **Go to Position** (Ctrl+G): Hours, Minutes and Seconds fields, or a timecode typed as `1:23:45`, `83:45`, `5025` or `1h23m45s`. A time past the end says so and moves you to the end.
 - **Picking up where you left off.** A book you have heard before resumes where you stopped, announced as a welcome back. Your place is saved every fifteen seconds and again when you close the player, and it is tied to the audio itself, so a moved or renamed copy of the same recording resumes while a different recording of the same title keeps its own place. A position in the first few seconds is not kept.
 - **Sleep timer.** **Play > Sleep Timer** stops after 15, 30 or 60 minutes, or at the end of the chapter, then pauses, saves your place and says goodnight. (It now also has 45 and 90 minutes, Custom Minutes and End of This Track, and fades out first; see "Time, chapters and the end" above.)
-- **Lyrics** (2026-10-15). **Play > Voice Commands and More > Lyrics...** (Ctrl+Alt+L) shows the words of the playing song from LRCLIB, found from the file's tags or an "Artist - Title" file name. With timed words, **Current line** shows the line being sung and **Follow playback** keeps the cursor on it; nothing is read out as lines change, and **Say Current Line** speaks the line once. Lyrics are looked up only when you ask, never in Safe Mode, and kept in memory only.
+- **Lyrics** (2026-10-15). **Play > Lyrics...** (Ctrl+Alt+L) shows the words of the playing song from LRCLIB, found from the file's tags or an "Artist - Title" file name. With timed words, **Current line** shows the line being sung and **Follow playback** keeps the cursor on it; nothing is read out as lines change, and **Say Current Line** speaks the line once. Lyrics are looked up only when you ask, never in Safe Mode, and kept in memory only.
 
 ### Bookmarks and notes
 
@@ -668,10 +651,9 @@ above say how it works now, and this section says so beside it.
 - **Mini Player and views.** **View > Mini Player** (Ctrl+Shift+M), **Compact Mode** (Ctrl+Alt+K), **Magical Mode** (Ctrl+Shift+G, a spoken welcome-back recap) and **Always on Top** (Ctrl+Shift+T).
 - **Preferences** (Ctrl+,) gathers the sound card, App Sounds Play On..., Slider Keys, a "This session only" box, and a **Find a setting** box that also reaches the Audio page. (Since 2026-12-24 they are in categories; see "Preferences is in categories" above.)
 
-### AI and voice
+### AI
 
-- **Summarize This Chapter (AI)** and **AI Recap of Where I Am**, now on **Play > Voice Commands and More** and on the AI you choose (see "Choose Your AI" above); for pure audio they transcribe the passage first. Off in Safe Mode, and never run on protected BARD content.
-- **Voice commands**, on **Play > Voice Commands and More**. **Listen for a Command** (Ctrl+Shift+L) transcribes a spoken command offline with a small speech model while the book is ducked, never paused; **Type a Voice Command** (Ctrl+Shift+V) takes it typed. Commands such as "next chapter", "go to 1:20:00", "bookmark this" or "sleep in twenty" all also have a key or menu row.
+- **Summarize This Chapter (AI)** and **AI Recap of Where I Am**, now on the **AI** menu and on the AI you choose (see "Choose Your AI" above); for pure audio they transcribe the passage first. Off in Safe Mode, and never run on protected BARD content.
 
 ### Help
 

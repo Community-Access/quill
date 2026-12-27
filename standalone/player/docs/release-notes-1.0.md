@@ -139,9 +139,6 @@ newest first. Press Enter on one to play it again from where you left it.
   Your place goes back to the server as you listen, so the phone app keeps
   up. A finished book is marked finished there. Quill Radio shares the same
   connection and plays the server's podcasts.
-- **Listen to a Document with Scribe for Documents** (Alt+Shift+F6) turns a
-  document you choose into a book to listen to. You see what will be sent,
-  and where, before anything is sent.
 
 ## The Playlist
 
@@ -222,17 +219,9 @@ plays on without it, from the same place.
 - On the File menu, **Show and Hide Key** sets one key that shows and hides
   the player from anywhere.
 
-## Voice commands and lyrics
+## Lyrics
 
-**Play > Voice Commands and More** has two ways to tell the player what to do.
-**Listen for a Command** (Ctrl+Shift+L) listens for "next chapter", "skip back
-thirty" or "sleep in twenty". What you say is understood on your own
-computer, and the book goes quieter while you speak but never pauses. It needs
-a small speech model, which you download once in QUILL; the user guide says
-how. **Type a Voice Command**
-(Ctrl+Shift+V) takes the same commands typed.
-
-**Lyrics** (Ctrl+Alt+L) shows the words of the song you are playing, from the
+**Play > Lyrics** (Ctrl+Alt+L) shows the words of the song you are playing, from the
 free LRCLIB catalogue, only when you ask, and follows the line being sung.
 
 ## AI, only if you want it
@@ -241,7 +230,7 @@ The AI menu (Alt+I) does nothing until you use it, and it uses the AI you
 choose in **Choose Your AI** (Ctrl+Shift+F8). **Find the Part Where**
 (Ctrl+F3) finds a place in a book from its chapters and your notes, and asks
 before it moves. **Summarize This Chapter** (Ctrl+Alt+C) and **AI Recap of
-Where I Am** (Ctrl+Alt+R) are in **Play > Voice Commands and More**. They send
+Where I Am** (Ctrl+Alt+R) are on the same menu. They send
 text, such as the title, the chapter names and your place. Your audio never
 leaves your computer.
 

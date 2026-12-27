@@ -260,6 +260,11 @@ was never published, is at the end (“First prepared as Quill Media
 Player”). Where a later entry changed a key or a menu, the later entry
 is what 1.0.0 does.</p>
 <ul>
+<li><p><strong>The AI recaps are on the AI menu.</strong> Summarize This
+Chapter (AI) (Ctrl+Alt+C) and AI Recap of Where I Am (Ctrl+Alt+R) are on
+the AI menu, after Find the Part Where, on the same keys.
+<strong>Lyrics…</strong> (Ctrl+Alt+L) is on the Play menu, after Play
+History. The Play menu’s last submenu is gone.</p></li>
 <li><p><strong>The installer asks two things, in plain check
 boxes.</strong> <strong>Create a desktop icon</strong>, on the page
 after the Start menu folder, is off on a first install; on an update it
@@ -319,13 +324,6 @@ QUILL Player, Play or Pause, Stop, Next Track, Previous Track, Faster,
 Slower, Mute or Unmute, and Exit. Each row shows its key and runs a
 moment after the menu closes, so its answer is heard. The tray icon’s
 tooltip says what is playing too.</li>
-<li><strong>Speed past 5 after raising Fastest Speed, for voice commands
-too.</strong> The speed keys, Set Speed and the Speed choice already
-went from a quarter speed to 5 times, and to your Fastest Speed (up to
-100 times) once raised. Voice commands stopped at the old top until the
-player was restarted; “speed 8” and “faster” now go as far as Fastest
-Speed straight away. The fix is in the shared player, so QUILL’s Media
-Player and QUILL Audio Studio have it too.</li>
 </ul>
 <h3 id="plugins-2026-12-24">Plugins (2026-12-24)</h3>
 <ul>
@@ -689,10 +687,8 @@ them.</li>
 View, Play, Bookmarks, Playlist, Sound, AI, Help and Window. The
 Navigation menu is gone: its chapter and position rows are in Play, its
 bookmark rows in the new Bookmarks menu, and Go to the Deck and the
-status bar keys in View. Voice commands, Lyrics and the AI recaps are in
-<strong>Play &gt; Voice Commands and More</strong>. No key changed;
-<strong>Ctrl+J</strong> now opens Go to Position, the same window Jump
-to Time opened.</li>
+status bar keys in View. No key changed; <strong>Ctrl+J</strong> now
+opens Go to Position, the same window Jump to Time opened.</li>
 <li><strong>The keyboard’s media keys work.</strong> Play/Pause, Stop,
 Next and Previous control QUILL Player from any program. <strong>Use the
 keyboard’s media keys</strong>, in Preferences, leaves them to other
@@ -701,8 +697,8 @@ whether the title appears in the Windows media panel and on the lock
 screen.</li>
 <li><strong>Help &gt; Release Channel…</strong> chooses Stable, Beta or
 Dev updates.</li>
-<li><strong>“QUILL Player”, everywhere you hear it.</strong> Scribe for
-Documents’ results and Find the Part Where said “Media Player”.</li>
+<li><strong>“QUILL Player”, everywhere you hear it.</strong> Find the
+Part Where said “Media Player”.</li>
 <li><strong>Volume boost has no Alt letter.</strong> Alt+B now opens the
 Bookmarks menu; Tab to Volume boost on the Audio page.</li>
 </ul>
@@ -817,9 +813,6 @@ sets any top speed up to 100 times, and the Speed choice goes on in
 whole numbers up to it. <strong>Speed Steps…</strong> beside it chooses
 how far the speed keys move in the Quill apps that have them. Both are
 shared by every Quill app.</li>
-<li><strong>Say a speed</strong>: with voice commands on, “speed 2.5” or
-“play at four and a half times” sets it, and “faster” and “slower” move
-one row.</li>
 <li>Without the mpv playback engine, Windows plays up to 4 times; asking
 for more says so instead of quietly playing slower.</li>
 </ul>
@@ -921,27 +914,13 @@ once the file is written: “Exported 4 bookmarks to marks.md in
 Documents.” Both are kept in Help &gt; Activity… (Shift+F9, new on the
 Help menu with Repeat Last Result, F9) with Open Folder.</li>
 </ul>
-<h3
-id="listen-to-a-document-with-scribe-for-documents-2026-11-21">Listen to
-a document with Scribe for Documents (2026-11-21)</h3>
+<h3 id="a-daisy-book-handed-to-the-player-opens-as-a-book-2026-11-21">A
+DAISY book handed to the Player opens as a book (2026-11-21)</h3>
 <ul>
-<li><strong>File &gt; Listen to a Document with Scribe for
-Documents…</strong> (Alt+Shift+F6) sends a document you choose to Scribe
-for Documents, with MP3 audio and DAISY (text and audio) checked, and
-opens the DAISY book with its headings as chapters when it is ready:
-“The DAISY book is open in QUILL Player, 24 headings, at the start.
-Press Alt+A to play.” It opens by itself only when the Player is the
-window you are in, with no dialog open and nothing playing; otherwise
-the sentence says to open it from Conversions on This Computer.</li>
-<li><strong>File &gt; Scribe for Documents</strong> holds Conversions on
-This Computer, Documents in My Scribe Account, Scribe Status, Repeat
-Last Scribe Message and Scribe for Documents Options, on Alt+Shift+F7 to
-F11.</li>
 <li><strong>A DAISY zip or <code>.ncx</code> on the command line opens
 as a book.</strong> QUILL’s Send to Media Player used to hand the Player
 a <code>.ncx</code> it tried to play as audio. A zip that is not a DAISY
 book is left alone and named; a DAISY 2 book is named as one.</li>
-<li>F1 in every Scribe window says what the window is for.</li>
 </ul>
 <h3 id="a-setting-that-cannot-be-saved-is-said-2026-11-20">A setting
 that cannot be saved is said (2026-11-20)</h3>
@@ -985,12 +964,12 @@ because Ctrl+1 to Ctrl+9 belong to the Window menu here. A new AI line
 in the main window says which AI is in use; Enter on it opens Choose
 Your AI.</li>
 <li><strong>Summarize This Chapter (AI) and AI Recap of Where I Am work
-on any AI.</strong> Same keys (Ctrl+Alt+C and Ctrl+Alt+R), now on
-<strong>Play &gt; Voice Commands and More</strong>, but they no longer
-need a key set up in QUILL’s AI Hub. The answer is read aloud and shown
-in a window you can copy from, instead of a message box. The text still
-comes from the book or a transcript made on your computer, audio never
-leaves, and protected BARD content is still refused.</li>
+on any AI.</strong> Same keys (Ctrl+Alt+C and Ctrl+Alt+R), now on the
+<strong>AI</strong> menu, but they no longer need a key set up in
+QUILL’s AI Hub. The answer is read aloud and shown in a window you can
+copy from, instead of a message box. The text still comes from the book
+or a transcript made on your computer, audio never leaves, and protected
+BARD content is still refused.</li>
 <li><strong>Ask</strong> (Ctrl+Shift+8) about the book you’re listening
 to: the title, the chapter, your place and the chapter list go with each
 question.</li>
@@ -1068,14 +1047,14 @@ stops after 15, 30 or 60 minutes, or at the end of the chapter, then
 pauses, saves your place and says goodnight. (It now also has 45 and 90
 minutes, Custom Minutes and End of This Track, and fades out first; see
 “Time, chapters and the end” above.)</li>
-<li><strong>Lyrics</strong> (2026-10-15). <strong>Play &gt; Voice
-Commands and More &gt; Lyrics…</strong> (Ctrl+Alt+L) shows the words of
-the playing song from LRCLIB, found from the file’s tags or an “Artist -
-Title” file name. With timed words, <strong>Current line</strong> shows
-the line being sung and <strong>Follow playback</strong> keeps the
-cursor on it; nothing is read out as lines change, and <strong>Say
-Current Line</strong> speaks the line once. Lyrics are looked up only
-when you ask, never in Safe Mode, and kept in memory only.</li>
+<li><strong>Lyrics</strong> (2026-10-15). <strong>Play &gt;
+Lyrics…</strong> (Ctrl+Alt+L) shows the words of the playing song from
+LRCLIB, found from the file’s tags or an “Artist - Title” file name.
+With timed words, <strong>Current line</strong> shows the line being
+sung and <strong>Follow playback</strong> keeps the cursor on it;
+nothing is read out as lines change, and <strong>Say Current
+Line</strong> speaks the line once. Lyrics are looked up only when you
+ask, never in Safe Mode, and kept in memory only.</li>
 </ul>
 <h3 id="bookmarks-and-notes">Bookmarks and notes</h3>
 <ul>
@@ -1175,20 +1154,13 @@ Sounds Play On…, Slider Keys, a “This session only” box, and a
 (Since 2026-12-24 they are in categories; see “Preferences is in
 categories” above.)</li>
 </ul>
-<h3 id="ai-and-voice">AI and voice</h3>
+<h3 id="ai-1">AI</h3>
 <ul>
 <li><strong>Summarize This Chapter (AI)</strong> and <strong>AI Recap of
-Where I Am</strong>, now on <strong>Play &gt; Voice Commands and
-More</strong> and on the AI you choose (see “Choose Your AI” above); for
-pure audio they transcribe the passage first. Off in Safe Mode, and
-never run on protected BARD content.</li>
-<li><strong>Voice commands</strong>, on <strong>Play &gt; Voice Commands
-and More</strong>. <strong>Listen for a Command</strong> (Ctrl+Shift+L)
-transcribes a spoken command offline with a small speech model while the
-book is ducked, never paused; <strong>Type a Voice Command</strong>
-(Ctrl+Shift+V) takes it typed. Commands such as “next chapter”, “go to
-1:20:00”, “bookmark this” or “sleep in twenty” all also have a key or
-menu row.</li>
+Where I Am</strong>, now on the <strong>AI</strong> menu and on the AI
+you choose (see “Choose Your AI” above); for pure audio they transcribe
+the passage first. Off in Safe Mode, and never run on protected BARD
+content.</li>
 </ul>
 <h3 id="help">Help</h3>
 <ul>

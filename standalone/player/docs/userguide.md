@@ -24,8 +24,7 @@ to Position (H:M:S)**, **Open Location** for a web address, your own
 Library** (LibriVox), the **sleep timer**, the **mini-player**, the
 **multi-field status bar** (F6 review) and a **braille status line**, a
 **Verbosity** choice, its own **speech without a screen reader**, the Magical
-**welcome-back** recap, the **AI chapter summary and recap**, and **voice
-commands**, both hands-free (offline) and typed.
+**welcome-back** recap, and the **AI chapter summary and recap**.
 
 ---
 
@@ -120,9 +119,8 @@ to need them, and the things you do most come first in each.
 - **File** (Alt+F) — opening things: Open File (Ctrl+O), Open Folder as Book
   (Shift+L), Open Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book
   Library (Alt+L), Audiobookshelf Library (Alt+Shift+K), Open Playlist
-  (Ctrl+Alt+O), Save Playlist (Ctrl+S) and File Info (Alt+3). Then Listen to
-  a Document with Scribe for Documents (Alt+Shift+F6) and the Scribe for
-  Documents submenu, Bookmarks & Sync (export and import), Preferences
+  (Ctrl+Alt+O), Save Playlist (Ctrl+S) and File Info (Alt+3). Then
+  Bookmarks & Sync (export and import), Preferences
   (Ctrl+,), Minimize to Tray (Ctrl+W), the Show and Hide Key
   (Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).
 - **View** (Alt+V) — what the window shows: the Playlist (Alt+E), the Tabs
@@ -139,9 +137,8 @@ to need them, and the things you do most come first in each.
   and Play Order** submenu has the time and play-order readouts
   (Alt+Shift+1, 2, 3 and 5), Say Title (Alt+Shift+6), Review the End (Shift+R), Jump By (Alt+Shift+J),
   Repeat Last Jump (Alt+J), Go to the Playing Track (Ctrl+Alt+Down) and
-  Continue After a Stop (F12); then Play History (Ctrl+H). The voice
-  commands, Lyrics and the two AI recaps are in its last submenu, **Voice
-  Commands and More**.
+  Continue After a Stop (F12); then Play History (Ctrl+H) and Lyrics
+  (Ctrl+Alt+L).
 - **Bookmarks** (Alt+B) — Add Bookmark (Ctrl+B), Add Bookmark with Note
   (Ctrl+Shift+B), Next Bookmark (F2), Previous Bookmark (Shift+F2), Go to
   Bookmarks List (Ctrl+Alt+M), Edit Bookmark Note (Ctrl+Alt+N), Copy Bookmark
@@ -165,7 +162,8 @@ to need them, and the things you do most come first in each.
   (Ctrl+Shift+E), and the **Plugins** submenu: Use Plugins
   (Ctrl+Alt+Shift+U), Plugin Chain (Ctrl+Alt+G) and Get Plugins
   (Ctrl+Alt+Shift+G).
-- **AI** (Alt+I) — Ask (Ctrl+Shift+8), Find the Part Where (Ctrl+F3), Which
+- **AI** (Alt+I) — Ask (Ctrl+Shift+8), Find the Part Where (Ctrl+F3),
+  Summarize This Chapter (Ctrl+Alt+C), AI Recap of Where I Am (Ctrl+Alt+R), Which
   AI Am I Using (Ctrl+F8) and Choose Your AI (Ctrl+Shift+F8), then an
   **Accounts and Usage** submenu (Section 13b).
 - **Help** (Alt+H) — Find a Setting or Command (Ctrl+Shift+P), Check for
@@ -468,7 +466,7 @@ Each one says the new speed, for example "Speed 1.25".
 **How fast it goes.** QUILL Player plays from a quarter speed up to 5 times
 by default, and faster if you raise **Fastest Speed** (up to 100 times): open
 **File > Preferences...** (Ctrl+,), choose **Playback** and press **Fastest
-Speed...**. The speed keys, Set Speed, the Speed choice and voice commands all
+Speed...**. The speed keys, Set Speed and the Speed choice all
 go as far as your Fastest Speed. The pitch stays the same at every speed. If
 the mpv playback engine is not installed, the Windows playback engine stops at
 4 times, and the player tells you so when you ask for more.
@@ -782,8 +780,7 @@ Playback speed, the **Speed** choice in the player controls, goes from 0.25×
 to 5× in quarter steps (twenty speeds) and preserves pitch so voices don't turn
 squeaky. To go faster than 5×, open Preferences (Ctrl+Comma) and press
 **Fastest Speed...**: any speed up to 100 times. The Speed choice then goes on
-in whole numbers up to it. You can also say a speed with voice commands, such
-as "speed 2.5" or "play at four and a half times". **Speed Steps...**, beside
+in whole numbers up to it. **Speed Steps...**, beside
 it, sets how far the speed keys move (Section 4, "Speed"); it is one choice
 for every Quill app.
 
@@ -1531,46 +1528,23 @@ the **General** category.
 
 ---
 
-## 13. Mini-player, Magical Mode, and voice control
+## 13. Mini-player and Magical Mode
 
 - **Mini-player** — **View > Mini Player** opens a compact, always-on-top window
   (Play/Pause, Previous/Next chapter) so playback stays reachable while you work
   elsewhere. **View > Compact Mode** shrinks the main window to just the transport.
 - **Summarize This Chapter (AI)** and **AI Recap of Where I Am** are in
-  **Play > Voice Commands and More**. They use whichever AI you chose; see
+  the **AI** menu. They use whichever AI you chose; see
   Section 13b.
 - **Magical Mode** — **View > Magical Mode** gives a warm spoken
   **welcome-back recap** when you reopen a book ("Welcome back. The Return,
   resuming at 6 hours 42 minutes"). It lasts until the player closes.
-- **Voice control** — two ways to command the player by voice:
-  - **Hands-free: Listen for a Command (Ctrl+Shift+L).** Press once and the player starts
-    listening (you'll hear a "Listening" cue and the book quietens); say your command; press
-    Ctrl+Shift+L again to stop. The player transcribes what you said **on your own computer**
-    (offline, with a small, fast speech model) and carries it out — announcing the result.
-    The book is *ducked, never paused*, so you don't lose your place, and it restores the
-    moment the command finishes. If nothing is recognized the player tells you what it heard so
-    you can try again. A safety timer closes the microphone automatically if you forget to stop.
-    It uses the speech engine you chose in QUILL (Tools > Speech > Speech and Dictation...) and
-    that engine's smallest fast model, because a command is only a few words. If that engine has no
-    model, it tries Whisper.cpp, then the QUILL speech models (where it prefers the built-in
-    Moonshine tiny), then Faster Whisper. If none has a model, you hear "Voice listening needs a
-    microphone and an installed speech model. Open QUILL and download a small Whisper model
-    first." Open QUILL, press Alt+T, H, S, and download Whisper.cpp's Tiny or Base model once.
-    Vosk is not used for voice commands.
-  - **Type it: Type a Voice Command (Ctrl+Shift+V).** Opens a box; type the command — or speak
-    it in with your operating system's dictation — for when you'd rather not talk aloud.
-  - Either way the commands are the same: *"next chapter"*, *"skip back thirty"*,
-    *"go to 1:20:00"*, *"bookmark this"*, *"how much is left"*, *"sleep in twenty"*,
-    *"summarize"*, *"recap"*. Unrecognized input is announced, never guessed, and every voice
-    command also has a key or a menu row (the sleep timer, for one, is **Play > Sleep
-    Timer**), so voice is purely additive. Listening starts only when you press
-    Ctrl+Shift+L: the player never listens on its own.
 
 ---
 
 ## 13a. Lyrics
 
-**Play > Voice Commands and More > Lyrics...** (Ctrl+Alt+L) shows the words of the song you are
+**Play > Lyrics...** (Ctrl+Alt+L) shows the words of the song you are
 playing, from LRCLIB (lrclib.net), a free community catalogue of song
 lyrics. The song is found from the file's own tags (artist, title, album
 and length), or from a file name shaped like "Artist - Title".
@@ -1627,7 +1601,7 @@ and **Privacy Agreement...** (**Ctrl+Alt+Shift+K**).
   to your place in the book, without giving away anything further on. It's
   handy after a few days away from a book.
 
-Both are in **Play > Voice Commands and More**. The answer is read
+Both are in the **AI** menu. The answer is read
 aloud and also shown in a window you can read again and copy. Ask for the same
 chapter again and you get the same answer straight away, without sending
 anything.
@@ -1635,8 +1609,7 @@ anything.
 The AI can only read text, so the player finds some first. For pure audio it
 makes a short transcript of the passage, at most five minutes, right here on
 your computer; that needs QUILL's offline speech engine installed. Only that
-text goes to the AI. You can also say "summarize" or "recap" to the voice
-command bar.
+text goes to the AI.
 
 Neither one works in Safe Mode.
 
@@ -1669,191 +1642,6 @@ switch instead of sending anything. Nothing is sent but the book's title, the
 chapter titles, your bookmark notes and times; never the audio.
 
 ---
-
-## 13c. Listening to a document with Scribe for Documents
-
-QUILL Player can turn a document into a book you listen to. Scribe for
-Documents, a service from Pneuma Solutions, reads the document aloud with a
-natural voice and sends back MP3 audio and a DAISY book, which is the audio
-with the document's headings as chapters. The Player then opens the book
-with those chapters, ready to play. This part of the Player is Powered by
-Scribe for Documents.
-
-Nothing leaves your computer until you say so. Before each upload the Player
-shows you what will be sent, and where, and waits for you to press **Send
-and Convert**.
-
-### Where it is
-
-| Menu | What is there |
-|---|---|
-| **File > Listen to a Document with Scribe for Documents...** | Choose a document; it comes back as a DAISY book and MP3 audio |
-| **File > Scribe for Documents** | Conversions on This Computer, Documents in My Scribe Account, Scribe Status, Repeat Last Scribe Message, Scribe for Documents Options |
-
-### Signing in
-
-The first time you use a Scribe command, your browser opens at Scribe's
-own sign-in page, and you hear "Your browser is open at Scribe for
-Documents. Sign in there, then come back to QUILL Player." Sign in, come back, and
-press **Continue**. One sign-in covers every QUILL app on this computer, and
-QUILL Player never sees your Scribe password. You use your own Scribe account and
-pay Scribe for your own pages; a new account has 100 free pages.
-
-### Listening to a document, step by step
-
-1. Choose **File > Listen to a Document with Scribe for Documents...**, or
-   press Alt+Shift+F6.
-2. A file picker opens. It shows only the files Scribe takes: PDF, pictures,
-   Word and other text documents, spreadsheets, presentations, EPUB and
-   MOBI, up to 500 MB. Choose one, here "Biology.pdf", and press Open.
-3. The Convert with Scribe for Documents dialog opens on **What will be
-   sent**. Read it with the arrow keys: it says the file goes to Scribe for
-   Documents in the United States and stays in your Scribe account under your
-   retention setting.
-4. Press Tab. **MP3 audio** and **DAISY (text and audio)** are already
-   checked. Uncheck one if you only want the other.
-5. Tab to **Voice**, choose a voice, and press **Play Sample** to hear it.
-   Escape stops the sample without closing the dialog. Choose a **Speed**.
-6. Tab to **Pages** to see how many of your pages it uses, then press
-   **Send and Convert**. You hear "Scribe for Documents: sending Biology.pdf,
-   for MP3 audio and DAISY (text and audio)."
-7. You hear each stage once, such as "Biology.pdf, converting to MP3 audio.",
-   and a quarter, half and three quarters of the way. A long book takes a
-   while; use Scribe Status (Alt+Shift+F9) at any time.
-8. When it is done you hear one sentence, for example: "Scribe for Documents
-   made Biology.mp3 and Biology.zip in Documents\Scribe for
-   Documents\Biology. The DAISY 3 book is open in QUILL Player, 24 headings,
-   at the start. Press Alt+A to play."
-9. Press Alt+A to play. The chapters are in the Chapters page, and resume
-   and bookmarks work as for any book.
-
-### When the book does not open by itself
-
-The Player opens a finished book by itself only when it is safe to:
-
-- the Player is the window you are in, with no dialog open over it;
-- nothing is playing (a result never stops what you are listening to);
-- **Open each result when it is ready** in Options is **Open it**; and
-- this Player started the job. If another QUILL app is running Scribe's
-  queue, that app says the result.
-
-Otherwise the result sentence ends "Open it from the Conversions on This Computer window." Open
-**File > Scribe for Documents > Conversions on This Computer**, choose the row and
-press Enter, or press **Next Steps...** and choose **Play in QUILL Player
-(DAISY (text and audio))**. Next Steps also offers **Play in QUILL Player
-(MP3 audio)**, and **Open in QUILL** for any Word, HTML or EPUB made with it.
-
-### DAISY books from QUILL
-
-When QUILL's Next Steps send a DAISY book to the Media Player, or you open a
-DAISY zip or its `.ncx` file with the Player from Explorer, the Player
-unpacks the zip into a folder beside it and opens the book with its
-chapters. A zip that is not a DAISY book is left alone and you are told so.
-The Player reads DAISY 3, which is what Scribe makes; a DAISY 2 book is
-named as one, and not opened.
-
-### Keys and commands
-
-| Command | Menu | Key | What it does |
-|---|---|---|---|
-| Listen to a Document with Scribe for Documents | File | **Alt+Shift+F6** | Chooses a document and makes it a book to listen to |
-| Conversions on This Computer | File > Scribe for Documents | **Alt+Shift+F7** | Every Scribe job on this computer, and what it is doing |
-| Documents in My Scribe Account | File > Scribe for Documents | **Alt+Shift+F8** | Your documents on Scribe, and the Trash |
-| Scribe Status | File > Scribe for Documents | **Alt+Shift+F9** | Says what the running job is doing, once |
-| Repeat Last Scribe Message | File > Scribe for Documents | **Alt+Shift+F10** | Says the last Scribe message again |
-| Scribe for Documents Options | File > Scribe for Documents | **Alt+Shift+F11** | Sign in or out, your account, the download folder, how much is spoken |
-
-Inside the Scribe windows:
-
-| Where | Key | What it does |
-|---|---|---|
-| Conversions on This Computer list | Enter | Open Result |
-| Conversions on This Computer list | Delete | Remove from List |
-| Conversions on This Computer and Documents in My Scribe Account lists | Applications key or Shift+F10 | Every command for the row |
-| Conversions on This Computer | Escape | Closes it, back to where you were |
-| Documents in My Scribe Account list | Enter | Download Formats |
-| Convert dialog, What will be sent | Enter | Send and Convert |
-| Convert dialog, while a voice sample plays | Escape | Stops the sample |
-| Any Scribe window | F1 | The control you are on, then what the window is for |
-
-These keys are the same in QUILL Player, Quill Converter, QUILL
-Studio, QUILL Cast, Quill Beacon and QUILL Social. QUILL and QUILL Lite are
-different: there Alt+Shift with F6 to F11 are editing commands, and the
-Scribe commands have no key until you give them one in the Keymap Editor.
-
-### Troubleshooting
-
-When something goes wrong, you hear one sentence that names Scribe for
-Documents and the file, and usually Scribe's own reason. QUILL Player adds a code,
-such as QUILL-SCRIBE-PAGES, which you never hear. It is in the Details box in
-Conversions on This Computer and in **Copy Details**, for when you ask for help.
-
-| Code | What you hear | What to do |
-|---|---|---|
-| QUILL-SCRIBE-SIGNIN | "Your Scribe for Documents sign-in has ended. Conversions are paused until you sign in again." | In Conversions on This Computer, press **Sign In...** on the job. It carries on when you are signed in. |
-| QUILL-SCRIBE-SIGNIN-LOCAL | That no port could be opened to receive the sign-in, or that the browser could not be opened | Allow QUILL apps in your security software, then **Try Again**. Or press **Copy Sign-in Link** and paste it into any browser. |
-| QUILL-SCRIBE-PAGES | "Scribe for Documents could not convert Notes.pdf:", Scribe's message, then "Use Buy Pages in the Conversions on This Computer window, then Retry." | Press **Buy Pages**, buy pages in your browser, then **Retry**. Without pages, Scribe still makes a free preview of the first two pages. |
-| QUILL-SCRIBE-PASSWORD | "Notes.pdf needs its password. Open the Conversions on This Computer window to enter it." | Press **Enter Password...** on the job. After three wrong tries, press **Retry** for three more. |
-| QUILL-SCRIBE-BUSY | "Scribe for Documents asked QUILL Player to slow down; trying again in a minute." | Nothing. QUILL Player waits a minute and carries on. |
-| QUILL-SCRIBE-NOTDOC | "Scribe for Documents cannot convert Data.xml: it takes PDF, pictures, Office, OpenDocument, text, EPUB and MOBI files, not web pages." | Save the file as Word or PDF and send that. |
-| QUILL-SCRIBE-TOOBIG | "Video.pdf is 612 MB. Scribe for Documents takes files up to 500 MB." | Split the document, or save a copy with smaller pictures. Nothing was sent. |
-| QUILL-SCRIBE-GONE | Scribe's reason; the row says "No longer in your Scribe account" | Press **Remove from List**, and convert the file again if you need it. |
-| QUILL-SCRIBE-OFFLINE | "Reconnecting to Scribe for Documents; your conversion is still running there." | Nothing, usually. QUILL Player reconnects by itself without uploading again, and says nothing when it is back. |
-| QUILL-SCRIBE-SAVE | That the download folder is not writable or could not be made | Free some space or choose another **Download folder** in Options, then **Retry**. No more pages are used. |
-| QUILL-SCRIBE-OFF | "Scribe for Documents is disabled in Safe Mode." | Start QUILL Player normally. Nothing was queued. |
-| QUILL-SCRIBE-FAILED | "Scribe for Documents could not convert Notes.pdf:" and Scribe's reason | Press **Retry**. If it fails again, press **Copy Details** and send that to support. |
-
-**The book did not open.** See [When the book does not open by
-itself](#when-the-book-does-not-open-by-itself). If the DAISY book's
-navigation cannot be read, use the MP3 instead: Next Steps, **Play in QUILL
-Player (MP3 audio)**.
-
-### Questions people ask
-
-**Does QUILL Player send anything without asking?** No. Every upload needs **Send
-and Convert** in the Convert dialog, which first says exactly what will be
-sent and where. There is no "don't ask again".
-
-**Will a second format cost more pages?** No. Pages are charged once for each
-document. Use **Download Formats...** in Documents in My Scribe Account for another
-format of a document already in your account.
-
-**Can I use QUILL Player and QUILL at the same time?** Yes. Every QUILL app on this
-computer shares one sign-in, one queue and one Options window. Only one
-sends at a time, and only the app running the job speaks; the others show
-the same rows quietly. If another QUILL app is running the job, the result
-sentence ends "Open it from the Conversions on This Computer window."
-
-**Can I stop a conversion?** Scribe cannot be stopped once it starts.
-**Cancel Waiting** stops QUILL Player waiting and downloading, and says so.
-
-**What happens if I close QUILL Player during a conversion?** Nothing is lost. The
-next QUILL app to start downloads what was made and tells you once.
-
-**Where is the privacy information?** In Scribe for Documents Options, under
-**Powered by Scribe for Documents**, and in the QUILL user guide's Scribe for
-Documents chapter: where documents go, how long they are kept, and how to
-delete them.
-
-**Why are there two files?** The MP3 is one long recording for any player
-or phone. The DAISY book is the same speech with the document's headings
-as chapters, which is what the Player opens. A second format of the same
-document uses no pages.
-
-### F1 in the Scribe windows
-
-Press F1 in any Scribe window for what it is for, then the control you are
-on:
-
-| Window | What F1 tells you |
-|---|---|
-| Convert with Scribe for Documents | What is sent and where, the formats, the settings, and the pages it uses |
-| Conversions on This Computer | The jobs, their stages, and every command on a job |
-| Documents in My Scribe Account | Your documents and the Trash, and what each button does |
-| Scribe for Documents Options | The family's one set of Scribe choices |
-| Sign In to Scribe for Documents | Signing in on Scribe's own page, in your browser |
-| Password for Notes.pdf | A PDF's password, used once and never saved |
-
 
 ## 14. Settings
 
@@ -2038,10 +1826,9 @@ volume setting never moves: only the sound fades.
 | Verbosity, the braille status line and speech without a screen reader | Section 10 |
 | The status bar (F6) | Section 11 |
 | Media keys and the tray | Section 12 |
-| Mini-player, compact mode, Magical welcome-back and voice commands | Section 13 |
+| Mini-player, compact mode and Magical welcome-back | Section 13 |
 | Lyrics | Section 13a |
 | Summarize This Chapter, AI Recap, Ask and Find the Part Where (AI) | Section 13b |
-| Listening to a document with Scribe for Documents | Section 13c |
 | Book Library (LibriVox) | Section 3 |
 
 ## Finding a setting or a command

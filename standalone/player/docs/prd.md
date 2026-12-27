@@ -912,8 +912,7 @@ Help and Window (Section 9.0), and every row shows its key:
 - **File:** Open File... (Ctrl+O), Open Folder as Book... (Shift+L), Open Location...
   (Ctrl+L), Open DAISY Book... (Ctrl+Alt+D), Book Library... (Alt+L), Audiobookshelf
   Library... (Alt+Shift+K), Open Playlist... (Ctrl+Alt+O), Save Playlist... (Ctrl+S),
-  File Info... (Alt+3), Listen to a Document with Scribe for Documents...
-  (Alt+Shift+F6), the Scribe for Documents submenu, Bookmarks & Sync (Export
+  File Info... (Alt+3), Bookmarks & Sync (Export
   Bookmarks..., Export Sync Bundle..., Import Sync Bundle..., Import Bookmarks from a
   File...), Preferences... (Ctrl+,), Minimize to Tray (Ctrl+W), Show and Hide Key...
   (Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).
@@ -926,9 +925,7 @@ Help and Window (Section 9.0), and every row shows its key:
   Track (Z), Next Track (B), Previous and Next Chapter (Ctrl+Alt+Left and Right), Go to
   Position... (Ctrl+G), Back to Where I Was (Alt+Left), Jump to File... (J), Repeat
   (R), Shuffle (S), the Sleep Timer and Time and Play Order submenus, Play History...
-  (Ctrl+H), and Voice Commands and More (Listen for a Command, Ctrl+Shift+L; Type a
-  Voice Command..., Ctrl+Shift+V; Lyrics..., Ctrl+Alt+L; Summarize This Chapter (AI),
-  Ctrl+Alt+C; AI Recap of Where I Am, Ctrl+Alt+R).
+  (Ctrl+H) and Lyrics... (Ctrl+Alt+L).
 - **Bookmarks:** Add Bookmark (Ctrl+B), Add Bookmark with Note... (Ctrl+Shift+B),
   Next and Previous Bookmark (F2, Shift+F2), Go to Bookmarks List (Ctrl+Alt+M), Edit
   Bookmark Note... (Ctrl+Alt+N), Copy Bookmark to Clipboard (Ctrl+Shift+C), Read My
@@ -945,7 +942,8 @@ Help and Window (Section 9.0), and every row shows its key:
   Volume Presets, Balance, Sound Effects, Say Equalizer and Effects (Ctrl+Shift+E) and
   Plugins (Use Plugins, Ctrl+Alt+Shift+U; Plugin Chain..., Ctrl+Alt+G; Get Plugins...,
   Ctrl+Alt+Shift+G).
-- **AI:** Ask... (Ctrl+Shift+8), Find the Part Where... (Ctrl+F3), Which AI Am I
+- **AI:** Ask... (Ctrl+Shift+8), Find the Part Where... (Ctrl+F3), Summarize This
+  Chapter (AI) (Ctrl+Alt+C), AI Recap of Where I Am (Ctrl+Alt+R), Which AI Am I
   Using (Ctrl+F8), Choose Your AI... (Ctrl+Shift+F8) and Accounts and Usage.
 - **Help:** Find a Setting or Command... (Ctrl+Shift+P), Check for Updates...
   (Ctrl+Alt+U), Winamp Keys... (Ctrl+F1), Key Card (Alt+Shift+/), Family News...
@@ -964,7 +962,7 @@ it that are not in the list above are **Not in 1.0**.
 - **Playback** — Play/Pause (Space) · Stop · Skip Back (Left) · Skip Forward (Right) ·
   Previous Chapter (`[`) · Next Chapter (`]`) · Go to Position… (Ctrl+G) · Go to
   Percentage… · Restart Book · Speed ▸ (Slower `,` / Faster `.` / Reset / 1×, 1.25×, 1.5×, 1.75×, 2×, 2.5×, 3×, 4×, 5× / Speed... with all of them) ·
-  Smart Rewind (toggle) · A–B Repeat ▸ (Set A / Set B / Clear) · Voice Control (toggle) ·
+  Smart Rewind (toggle) · A–B Repeat ▸ (Set A / Set B / Clear) ·
   Sleep Timer ▸ (Off / 5 / 15 / 30 / 60 min / End of Chapter / Custom…).
 - **Audio** — Volume Up (Up) · Volume Down (Down) · Mute (M) · Volume Boost ▸ (Off /
   +3 dB / +6 dB / Normalize) · Equalizer… (E) · EQ Preset ▸ (Flat / Voice / Bass /
@@ -1022,7 +1020,7 @@ status-bar strip) is **Not in 1.0**.
 
 Off by default. **As built in 1.0:** one switch, View > Magical Mode (Ctrl+Shift+G),
 which speaks the welcome-back recap (chapter and place) when a book resumes; the two
-AI recaps are on Play > Voice Commands and More and work with or without it. The
+AI recaps are on the AI menu and work with or without it. The
 **Magical** menu, the sub-toggles and the other items below are **Not in 1.0**.
 The rule for everything here: **dual-channel** (anything shown is also spoken/earconed),
 **opt-in**, **Safe-Mode-aware** (AI features vanish in Safe Mode), and it never blocks or
@@ -1104,15 +1102,6 @@ These are the features that make this more than "a competent player" — each is
 accessibility-first and reuses infrastructure QUILL already has. All are additive: every
 one also exists as a plain key/menu item, so a feature being off never removes a route.
 
-- **Hands-free voice control.** Drive the player by voice — "play", "next chapter",
-  "skip back thirty", "bookmark this", "how much is left", "sleep in twenty", "go to one
-  twenty-three". Reuses QUILL's dictation/speech-recognition stack (Whisper / Nemotron;
-  Vosk until 2026-10-13, now QUILL's podcast chapter engine only), so it runs **offline**
-  with no cloud. Off by default; opt-in with a
-  push-to-talk key (an always-on wake word is **Not in 1.0**). A confirmation earcon marks a recognized
-  command; unrecognized input is announced, never guessed. Menu: **Play > Voice
-  Commands and More > Listen for a Command** (Ctrl+Shift+L) and **Type a Voice
-  Command...** (Ctrl+Shift+V). Voice is purely additive — every command has a key too.
 - **Bookmark → your document or Sticky Note (Not in 1.0).** Send a time-stamped bookmark straight
   into the open QUILL document or a Sticky Note as `[1:23:45] your note — Title`. This is
   the player-meets-writing bridge no standalone app has; it reuses the Beacon capture
@@ -1306,11 +1295,6 @@ is the design; 1.0 has the rows on the pages listed in 10.1, and a row not there
   (play, pause, bookmark, chapter, end).
 - Braille status line — **On** where a display is present; choose which fields appear.
 
-**Voice control**
-- Enable — **off**; Push-to-talk key; Wake word — **off** / phrase.
-- Recognition engine — **Auto** (offline: Whisper / Nemotron); Confirmation earcon — **On**;
-  Command language.
-
 **Sleep timer**
 - Default duration — 5 / 15 / **30** / 60 min / End of chapter.
 - Fade-out length — **5 s**; "Still awake?" prompt before stop — **On**.
@@ -1488,32 +1472,9 @@ Each phase ends green on `ruff`, scoped `mypy`, and its targeted tests before th
 Each item below is marked: built in 1.0, or **Not in 1.0**. The player is fully usable
 without the ones that are not.
 
-- **Voice control — built in 1.0, including push-to-talk.** Drive the player by voice ("play",
-  "next chapter", "skip back thirty", "bookmark this", "how much is left", "go to one
-  twenty-three", "sleep in twenty"). Two entry points:
-  - **Listen for a Command (Ctrl+Shift+L)** — hands-free push-to-talk. A `wx.ITEM_CHECK`
-    toggle: first press starts the microphone, second press stops and transcribes. Capture
-    and transcription reuse QUILL's shipping **offline** stack (#617) — `MicRecorder` +
-    `VoiceServices` on a **small Whisper model** (Base/Tiny/Small; short commands favour
-    latency over accuracy, `service.preferred_command_model`). The recognized text is fed
-    to the same `parse_voice_command` → `apply_voice_intent` used by the typed path.
-    Accessibility is first-class (Desktop A11y spec): a distinct earcon and announcement at
-    every state (Listening / Working / result / not-recognized / no-speech / mic-unavailable /
-    error), success queued and failures interrupting; the audiobook is **ducked** (not paused)
-    while listening; actual capture starts a beat after the "Listening" cue so the screen
-    reader's own speech isn't recorded; a hard time cap closes a forgotten-open mic; and the
-    menu item's check state mirrors the live listening state.
-  - **Type a Voice Command (Ctrl+Shift+V)** — the say-or-type command bar (keyboard- or
-    OS-dictation-friendly), for when speaking aloud isn't wanted.
-  - The command grammar and dispatch are pure, engine-free, unit-tested modules
-    (`quill/core/media/voice.py`, `quill/ui/media/voice_control.py`); the capture glue and
-    event styling are `quill/ui/media/voice_capture.py` + `quill/ui/media/listen_mixin.py`.
-    Every voice command also has a key, so voice is purely additive.
-  - **Not in 1.0:** an always-on hotword ("hey player") so no key press is needed to start
-    listening. QUILL has the wake-word groundwork (#663); the Player does not use it.
 - **Full DAISY 3 read-along — Not in 1.0** (audio + text sync / highlighting); 1.0 is
   audio-navigation only (Open Question 2). Multi-file DAISY *navigation and playback* ships.
-- **AI recaps — built in 1.0.** Play > Voice Commands and More > AI Recap of Where I Am
+- **AI recaps — built in 1.0.** AI > AI Recap of Where I Am
   (Ctrl+Alt+R) and Summarize This Chapter (AI) (Ctrl+Alt+C) run on the AI in use
   (`quill/apps/player_ai.py`), from the book's own text or a transcript of at most five
   minutes made on this computer; audio never leaves, and protected BARD content is
@@ -1556,7 +1517,7 @@ source of truth where it differs from earlier prose):
   Effects and Advanced pages and the menus, with the full `media_*` catalogue
   defaulted in `quill/core/media/config.py`; catalogue rows of Section 10.2 that are
   on neither are **Not in 1.0**.
-- **Timed lyrics.** **Play > Voice Commands and More > Lyrics...** (Ctrl+Alt+L) looks
+- **Timed lyrics.** **Play > Lyrics...** (Ctrl+Alt+L) looks
   the playing file up on LRCLIB through the shared client
   (`quill/core/lyrics/lrclib.py`, the same one Quill Radio uses): the exact
   lookup by the file's artist, title, album and length first, then the

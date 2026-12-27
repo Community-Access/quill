@@ -995,7 +995,6 @@ it speaks.
 
 | App | Where | What it does |
 |---|---|---|
-| Quill Media Player | File, Listen to a Document with Scribe for Documents | A document comes back as a DAISY book and MP3 audio, and opens as a book to listen to |
 | Quill Converter | File, Convert Documents with Scribe for Documents | Documents as a source type; results go to Converter's output folder, and audio can go on through Converter |
 | QUILL Studio | Studio, Narration from Scribe for Documents | A document read aloud, with a chapter marker at each heading, opened in the Chapter Workbench. Scribe's DAISY book splits its audio into many files; Studio adds up their lengths to find where each heading starts in the MP3 |
 | QUILL Cast | Episode, Convert Linked Document with Scribe for Documents | A document the episode's show notes link |

@@ -1711,12 +1711,10 @@ row shows its key:</p>
 <li><strong>File:</strong> Open File… (Ctrl+O), Open Folder as Book…
 (Shift+L), Open Location… (Ctrl+L), Open DAISY Book… (Ctrl+Alt+D), Book
 Library… (Alt+L), Audiobookshelf Library… (Alt+Shift+K), Open Playlist…
-(Ctrl+Alt+O), Save Playlist… (Ctrl+S), File Info… (Alt+3), Listen to a
-Document with Scribe for Documents… (Alt+Shift+F6), the Scribe for
-Documents submenu, Bookmarks &amp; Sync (Export Bookmarks…, Export Sync
-Bundle…, Import Sync Bundle…, Import Bookmarks from a File…),
-Preferences… (Ctrl+,), Minimize to Tray (Ctrl+W), Show and Hide Key…
-(Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).</li>
+(Ctrl+Alt+O), Save Playlist… (Ctrl+S), File Info… (Alt+3), Bookmarks
+&amp; Sync (Export Bookmarks…, Export Sync Bundle…, Import Sync Bundle…,
+Import Bookmarks from a File…), Preferences… (Ctrl+,), Minimize to Tray
+(Ctrl+W), Show and Hide Key… (Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).</li>
 <li><strong>View:</strong> Playlist (Alt+E), Tabs (Chapters, Bookmarks
 and Audio) (Ctrl+Alt+T), Elapsed or Remaining Time (T), Mini Player
 (Ctrl+Shift+M), Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G),
@@ -1727,10 +1725,8 @@ Field (F6), Read Status Bar (Shift+F6) and Braille Status Line
 Current (Ctrl+V), Previous Track (Z), Next Track (B), Previous and Next
 Chapter (Ctrl+Alt+Left and Right), Go to Position… (Ctrl+G), Back to
 Where I Was (Alt+Left), Jump to File… (J), Repeat (R), Shuffle (S), the
-Sleep Timer and Time and Play Order submenus, Play History… (Ctrl+H),
-and Voice Commands and More (Listen for a Command, Ctrl+Shift+L; Type a
-Voice Command…, Ctrl+Shift+V; Lyrics…, Ctrl+Alt+L; Summarize This
-Chapter (AI), Ctrl+Alt+C; AI Recap of Where I Am, Ctrl+Alt+R).</li>
+Sleep Timer and Time and Play Order submenus, Play History… (Ctrl+H) and
+Lyrics… (Ctrl+Alt+L).</li>
 <li><strong>Bookmarks:</strong> Add Bookmark (Ctrl+B), Add Bookmark with
 Note… (Ctrl+Shift+B), Next and Previous Bookmark (F2, Shift+F2), Go to
 Bookmarks List (Ctrl+Alt+M), Edit Bookmark Note… (Ctrl+Alt+N), Copy
@@ -1750,7 +1746,8 @@ Presets, Balance, Sound Effects, Say Equalizer and Effects
 (Ctrl+Shift+E) and Plugins (Use Plugins, Ctrl+Alt+Shift+U; Plugin
 Chain…, Ctrl+Alt+G; Get Plugins…, Ctrl+Alt+Shift+G).</li>
 <li><strong>AI:</strong> Ask… (Ctrl+Shift+8), Find the Part Where…
-(Ctrl+F3), Which AI Am I Using (Ctrl+F8), Choose Your AI…
+(Ctrl+F3), Summarize This Chapter (AI) (Ctrl+Alt+C), AI Recap of Where I
+Am (Ctrl+Alt+R), Which AI Am I Using (Ctrl+F8), Choose Your AI…
 (Ctrl+Shift+F8) and Accounts and Usage.</li>
 <li><strong>Help:</strong> Find a Setting or Command… (Ctrl+Shift+P),
 Check for Updates… (Ctrl+Alt+U), Winamp Keys… (Ctrl+F1), Key Card
@@ -1775,8 +1772,8 @@ Chapter (<code>]</code>) · Go to Position… (Ctrl+G) · Go to Percentage…
 · Restart Book · Speed ▸ (Slower <code>,</code> / Faster <code>.</code>
 / Reset / 1×, 1.25×, 1.5×, 1.75×, 2×, 2.5×, 3×, 4×, 5× / Speed… with all
 of them) · Smart Rewind (toggle) · A–B Repeat ▸ (Set A / Set B / Clear)
-· Voice Control (toggle) · Sleep Timer ▸ (Off / 5 / 15 / 30 / 60 min /
-End of Chapter / Custom…).</li>
+· Sleep Timer ▸ (Off / 5 / 15 / 30 / 60 min / End of Chapter /
+Custom…).</li>
 <li><strong>Audio</strong> — Volume Up (Up) · Volume Down (Down) · Mute
 (M) · Volume Boost ▸ (Off / +3 dB / +6 dB / Normalize) · Equalizer… (E)
 · EQ Preset ▸ (Flat / Voice / Bass / Treble / Night / Podcast / your
@@ -1897,14 +1894,14 @@ id="95-magical-mode-opt-in-delight-never-at-accessibilitys-expense">9.5
 Magical Mode (opt-in delight, never at accessibility’s expense)</h3>
 <p>Off by default. <strong>As built in 1.0:</strong> one switch, View
 &gt; Magical Mode (Ctrl+Shift+G), which speaks the welcome-back recap
-(chapter and place) when a book resumes; the two AI recaps are on Play
-&gt; Voice Commands and More and work with or without it. The
-<strong>Magical</strong> menu, the sub-toggles and the other items below
-are <strong>Not in 1.0</strong>. The rule for everything here:
-<strong>dual-channel</strong> (anything shown is also spoken/earconed),
-<strong>opt-in</strong>, <strong>Safe-Mode-aware</strong> (AI features
-vanish in Safe Mode), and it never blocks or slows a core control. Magic
-for the ears first, then the eyes.</p>
+(chapter and place) when a book resumes; the two AI recaps are on the AI
+menu and work with or without it. The <strong>Magical</strong> menu, the
+sub-toggles and the other items below are <strong>Not in 1.0</strong>.
+The rule for everything here: <strong>dual-channel</strong> (anything
+shown is also spoken/earconed), <strong>opt-in</strong>,
+<strong>Safe-Mode-aware</strong> (AI features vanish in Safe Mode), and
+it never blocks or slows a core control. Magic for the ears first, then
+the eyes.</p>
 <ul>
 <li><strong>Cinematic Now Playing.</strong> A calm, full-window focus
 view. For sighted users: ambient album-art background, a live waveform,
@@ -2008,19 +2005,6 @@ features (the QUILL-only greatness)</h3>
 has. All are additive: every one also exists as a plain key/menu item,
 so a feature being off never removes a route.</p>
 <ul>
-<li><strong>Hands-free voice control.</strong> Drive the player by voice
-— “play”, “next chapter”, “skip back thirty”, “bookmark this”, “how much
-is left”, “sleep in twenty”, “go to one twenty-three”. Reuses QUILL’s
-dictation/speech-recognition stack (Whisper / Nemotron; Vosk until
-2026-10-13, now QUILL’s podcast chapter engine only), so it runs
-<strong>offline</strong> with no cloud. Off by default; opt-in with a
-push-to-talk key (an always-on wake word is <strong>Not in
-1.0</strong>). A confirmation earcon marks a recognized command;
-unrecognized input is announced, never guessed. Menu: <strong>Play &gt;
-Voice Commands and More &gt; Listen for a Command</strong>
-(Ctrl+Shift+L) and <strong>Type a Voice Command…</strong>
-(Ctrl+Shift+V). Voice is purely additive — every command has a key
-too.</li>
 <li><strong>Bookmark → your document or Sticky Note (Not in
 1.0).</strong> Send a time-stamped bookmark straight into the open QUILL
 document or a Sticky Note as <code>[1:23:45] your note — Title</code>.
@@ -2305,14 +2289,6 @@ earcon toggles (play, pause, bookmark, chapter, end).</li>
 <li>Braille status line — <strong>On</strong> where a display is
 present; choose which fields appear.</li>
 </ul>
-<p><strong>Voice control</strong></p>
-<ul>
-<li>Enable — <strong>off</strong>; Push-to-talk key; Wake word —
-<strong>off</strong> / phrase.</li>
-<li>Recognition engine — <strong>Auto</strong> (offline: Whisper /
-Nemotron); Confirmation earcon — <strong>On</strong>; Command
-language.</li>
-</ul>
 <p><strong>Sleep timer</strong></p>
 <ul>
 <li>Default duration — 5 / 15 / <strong>30</strong> / 60 min / End of
@@ -2565,52 +2541,16 @@ Future expansion (deferred beyond the first release)</h2>
 1.0</strong>. The player is fully usable without the ones that are
 not.</p>
 <ul>
-<li><strong>Voice control — built in 1.0, including
-push-to-talk.</strong> Drive the player by voice (“play”, “next
-chapter”, “skip back thirty”, “bookmark this”, “how much is left”, “go
-to one twenty-three”, “sleep in twenty”). Two entry points:
-<ul>
-<li><strong>Listen for a Command (Ctrl+Shift+L)</strong> — hands-free
-push-to-talk. A <code>wx.ITEM_CHECK</code> toggle: first press starts
-the microphone, second press stops and transcribes. Capture and
-transcription reuse QUILL’s shipping <strong>offline</strong> stack
-(#617) — <code>MicRecorder</code> + <code>VoiceServices</code> on a
-<strong>small Whisper model</strong> (Base/Tiny/Small; short commands
-favour latency over accuracy,
-<code>service.preferred_command_model</code>). The recognized text is
-fed to the same <code>parse_voice_command</code> →
-<code>apply_voice_intent</code> used by the typed path. Accessibility is
-first-class (Desktop A11y spec): a distinct earcon and announcement at
-every state (Listening / Working / result / not-recognized / no-speech /
-mic-unavailable / error), success queued and failures interrupting; the
-audiobook is <strong>ducked</strong> (not paused) while listening;
-actual capture starts a beat after the “Listening” cue so the screen
-reader’s own speech isn’t recorded; a hard time cap closes a
-forgotten-open mic; and the menu item’s check state mirrors the live
-listening state.</li>
-<li><strong>Type a Voice Command (Ctrl+Shift+V)</strong> — the
-say-or-type command bar (keyboard- or OS-dictation-friendly), for when
-speaking aloud isn’t wanted.</li>
-<li>The command grammar and dispatch are pure, engine-free, unit-tested
-modules (<code>quill/core/media/voice.py</code>,
-<code>quill/ui/media/voice_control.py</code>); the capture glue and
-event styling are <code>quill/ui/media/voice_capture.py</code> +
-<code>quill/ui/media/listen_mixin.py</code>. Every voice command also
-has a key, so voice is purely additive.</li>
-<li><strong>Not in 1.0:</strong> an always-on hotword (“hey player”) so
-no key press is needed to start listening. QUILL has the wake-word
-groundwork (#663); the Player does not use it.</li>
-</ul></li>
 <li><strong>Full DAISY 3 read-along — Not in 1.0</strong> (audio + text
 sync / highlighting); 1.0 is audio-navigation only (Open Question 2).
 Multi-file DAISY <em>navigation and playback</em> ships.</li>
-<li><strong>AI recaps — built in 1.0.</strong> Play &gt; Voice Commands
-and More &gt; AI Recap of Where I Am (Ctrl+Alt+R) and Summarize This
-Chapter (AI) (Ctrl+Alt+C) run on the AI in use
-(<code>quill/apps/player_ai.py</code>), from the book’s own text or a
-transcript of at most five minutes made on this computer; audio never
-leaves, and protected BARD content is refused. The welcome-back recap of
-chapter and place is Magical Mode’s (Section 9.5).</li>
+<li><strong>AI recaps — built in 1.0.</strong> AI &gt; AI Recap of Where
+I Am (Ctrl+Alt+R) and Summarize This Chapter (AI) (Ctrl+Alt+C) run on
+the AI in use (<code>quill/apps/player_ai.py</code>), from the book’s
+own text or a transcript of at most five minutes made on this computer;
+audio never leaves, and protected BARD content is refused. The
+welcome-back recap of chapter and place is Magical Mode’s (Section
+9.5).</li>
 <li><strong>Embedded in-QUILL player window — Not in 1.0.</strong> QUILL
 opens the player via <strong>Tools &gt; Media &gt; Media
 Player…</strong>, which launches the standalone <strong>QUILL
@@ -2664,19 +2604,18 @@ live on the Audio, Effects and Advanced pages and the menus, with the
 full <code>media_*</code> catalogue defaulted in
 <code>quill/core/media/config.py</code>; catalogue rows of Section 10.2
 that are on neither are <strong>Not in 1.0</strong>.</li>
-<li><strong>Timed lyrics.</strong> <strong>Play &gt; Voice Commands and
-More &gt; Lyrics…</strong> (Ctrl+Alt+L) looks the playing file up on
-LRCLIB through the shared client
-(<code>quill/core/lyrics/lrclib.py</code>, the same one Quill Radio
-uses): the exact lookup by the file’s artist, title, album and length
-first, then the ranked search, preferring timed words. The Lyrics window
-(<code>quill/ui/media/lyrics_window.py</code>) shows the words in one
-read-only text control; with timed words, <strong>Current line</strong>
-shows the line <code>line_at()</code> reports for the playhead and
-<strong>Follow playback</strong> puts the caret on it, Captions-window
-style. Nothing is announced per line; <strong>Say Current Line</strong>
-speaks it on request. Lookups happen only on request, are refused in
-Safe Mode, and are cached in memory only
+<li><strong>Timed lyrics.</strong> <strong>Play &gt; Lyrics…</strong>
+(Ctrl+Alt+L) looks the playing file up on LRCLIB through the shared
+client (<code>quill/core/lyrics/lrclib.py</code>, the same one Quill
+Radio uses): the exact lookup by the file’s artist, title, album and
+length first, then the ranked search, preferring timed words. The Lyrics
+window (<code>quill/ui/media/lyrics_window.py</code>) shows the words in
+one read-only text control; with timed words, <strong>Current
+line</strong> shows the line <code>line_at()</code> reports for the
+playhead and <strong>Follow playback</strong> puts the caret on it,
+Captions-window style. Nothing is announced per line; <strong>Say
+Current Line</strong> speaks it on request. Lookups happen only on
+request, are refused in Safe Mode, and are cached in memory only
 (<code>lrclib.CACHE_ON_DISK</code>, a default awaiting a decision).</li>
 <li><strong>Access keys and arrows.</strong> The transport row is the
 shared <code>PlayerPanel</code>, whose Chapter Workbench letters

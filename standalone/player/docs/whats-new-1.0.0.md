@@ -32,7 +32,7 @@ Ctrl+Up Arrow and Ctrl+Down Arrow change the volume, and Alt+Shift+7, 8 and 9 se
 
 ## AI, only if you want it
 
-The AI menu (Alt+I) does nothing until you use it. **Find the Part Where** finds a place in a book from its chapters and your notes, and asks before it moves. **Summarize This Chapter** and **AI Recap of Where I Am** are in **Play > Voice Commands and More**.
+The AI menu (Alt+I) does nothing until you use it. **Find the Part Where** finds a place in a book from its chapters and your notes, and asks before it moves. **Summarize This Chapter** and **AI Recap of Where I Am** are on the same menu.
 
 ## Updates and help
 
