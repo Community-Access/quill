@@ -132,7 +132,13 @@ Source: "..\dist\QUILLCast\dictation-models\*"; DestDir: "{app}\dictation-models
 ; Which edition this is, so Check for Updates offers THIS installer back
 ; (see core/install_edition.py).
 Source: "..\installer\edition-installer-full.txt"; DestDir: "{app}"; DestName: "quill-edition.txt"; Components: main; Flags: ignoreversion
-Source: "..\dist\QuillCast-shared\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
+Source: "..\dist\QuillCast-shared\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: "CHANGELOG.html,CHANGELOG.md"
+; The changelog is in the required component, not in docs: Help > What's New
+; opens it, and a Compact or Custom install without Documentation left What's
+; New with nothing to open (Quill Radio 4.0.0, 2026-12-27). It is excluded
+; from the docs line above so the two never fight over one file.
+Source: "..\dist\QuillCast-shared\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\dist\QuillCast-shared\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 ; The shared runtime (install-if-absent) + reference registration + orphan
 ; removal on uninstall. Defines RuntimeDir/RuntimeExe used by [Icons]/[Run].

@@ -52,11 +52,76 @@ def test_opening_announces_the_outcome(tmp_path: Path) -> None:
     assert said == ["Opened What's New in Quill Radio in your browser"]
 
 
-def test_a_missing_changelog_says_so_rather_than_doing_nothing(tmp_path: Path, monkeypatch) -> None:
+def test_a_missing_changelog_opens_the_online_one_and_says_so(tmp_path: Path, monkeypatch) -> None:
+    """Quill Radio 4.0.0 (2026-12-27): an installed copy with no changelog said
+    "What's New ... was not found in this build" and stopped there."""
     monkeypatch.setattr(whats_new, "_REPO_ROOT", tmp_path)
     said: list[str] = []
-    assert whats_new.open_whats_new("nowhere", "Nothing", said.append, folders=[tmp_path]) is False
-    assert said == ["What's New in Nothing was not found in this build."]
+    urls: list[str] = []
+    opened = whats_new.open_whats_new(
+        "radio",
+        "Quill Radio",
+        said.append,
+        folders=[tmp_path],
+        open_url=lambda url: urls.append(url) or True,
+    )
+    assert opened is True
+    assert urls == ["https://quillforall.org/docs/radio-changelog.html"]
+    assert said == [
+        "What's New in Quill Radio is not in this copy, so it opened online in your browser"
+    ]
+    assert not any("not found in this build" in line for line in said)
+
+
+def test_with_no_browser_the_online_address_is_said(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(whats_new, "_REPO_ROOT", tmp_path)
+    said: list[str] = []
+    opened = whats_new.open_whats_new(
+        "cast", "QUILL Cast", said.append, folders=[tmp_path], open_url=lambda _u: False
+    )
+    assert opened is False
+    assert said == [
+        "What's New in QUILL Cast is not in this copy. "
+        "Read it online at https://quillforall.org/docs/cast-changelog.html"
+    ]
+
+
+def test_an_app_with_no_changelog_page_gets_the_documentation_page(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(whats_new, "_REPO_ROOT", tmp_path)
+    urls: list[str] = []
+    whats_new.open_whats_new(
+        "nowhere",
+        "Nothing",
+        lambda _m: None,
+        folders=[tmp_path],
+        open_url=lambda url: urls.append(url) or True,
+    )
+    assert urls == [whats_new.ONLINE_DOCS_INDEX]
+
+
+def test_a_changelog_on_disk_is_preferred_to_the_online_one(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "CHANGELOG.html").write_text("<p>new</p>", encoding="utf-8")
+    urls: list[str] = []
+    whats_new.open_whats_new(
+        "radio",
+        "Quill Radio",
+        lambda _m: None,
+        folders=[tmp_path],
+        open_url=lambda url: urls.append(url) or True,
+    )
+    assert urls == [(docs / "CHANGELOG.html").as_uri()]
+
+
+def test_every_online_changelog_is_a_page_the_site_publishes() -> None:
+    site = whats_new._REPO_ROOT / "docs" / "site"
+    for app, url in whats_new.ONLINE_CHANGELOGS.items():
+        assert url.startswith("https://quillforall.org/"), (app, url)
+        page = site / url.removeprefix("https://quillforall.org/")
+        assert page.is_file(), (app, url, page)
 
 
 def test_a_markdown_only_changelog_is_rendered_to_html(tmp_path: Path, quill_data_dir) -> None:

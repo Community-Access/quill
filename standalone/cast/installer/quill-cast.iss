@@ -113,7 +113,13 @@ Source: "..\dist\QUILLCast\*"; DestDir: "{app}"; Components: main; Flags: ignore
 ; tools\ffmpeg\ffmpeg.exe without them. build_release.ps1 stages both.
 Source: "..\dist\QUILLCast\tools\ffmpeg\LICENSE.GPLv3.txt"; DestDir: "{app}\tools\ffmpeg"; Components: main; Flags: ignoreversion
 Source: "..\dist\QUILLCast\tools\ffmpeg\README-SOURCE.txt"; DestDir: "{app}\tools\ffmpeg"; Components: main; Flags: ignoreversion
-Source: "..\dist\QUILLCast\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\QUILLCast\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "CHANGELOG.html,CHANGELOG.md"
+; The changelog is in the required component, not in docs: Help > What's New
+; opens it, and a Compact or Custom install without Documentation left What's
+; New with nothing to open (Quill Radio 4.0.0, 2026-12-27). It is excluded
+; from the docs line above so the two never fight over one file.
+Source: "..\dist\QUILLCast\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
+Source: "..\dist\QUILLCast\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
 ; There is no [Tasks] section and no postinstall [Run] entry, on purpose.

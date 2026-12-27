@@ -17,6 +17,16 @@ HTML is preferred because that is what a browser shows properly. A Markdown
 changelog is the fallback, rendered through the same preview renderer the app
 shells use and cached in the data folder, so a dev run is not empty-handed.
 
+When no copy is on disk at all, What's New opens the app's changelog on
+quillforall.org instead (:data:`ONLINE_CHANGELOGS`) and says so. Until Quill
+Radio 4.0.1 it said "was not found in this build" and stopped: a dead end for a
+listener whose copy was installed without its documentation (the installers'
+Compact type, or a Custom install with Documentation unticked, which an upgrade
+then remembers), or who started the app from another QuillVille app, which
+handed it that app's folder (``quill.core.app_launcher.sibling_environment``).
+Since 4.0.1 the installers also put the changelog in the required component, so
+the online page is the last resort rather than the usual answer.
+
 The same lookup opens an app's other bundled documents by file stem
 (:func:`open_app_document`): QuillBeacon's Help > User Guide is the first, as
 its frame is not on the app shell whose ``open_app_document`` the others use.
@@ -36,11 +46,14 @@ from typing import Any
 
 __all__ = [
     "APP_MENU_LABEL",
+    "ONLINE_CHANGELOGS",
+    "ONLINE_DOCS_INDEX",
     "append_whats_new_item",
     "changelog_candidates",
     "doc_candidates",
     "find_changelog",
     "find_doc",
+    "online_changelog",
     "open_app_document",
     "open_whats_new",
 ]
@@ -55,6 +68,34 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 #: QUILL itself keeps its changelog at the repository root, not under standalone/.
 _QUILL_APP = "quill"
+
+#: The family's documentation page on quillforall.org (docs/site/docs.html).
+ONLINE_DOCS_INDEX = "https://quillforall.org/docs.html"
+
+#: Each app's published changelog (docs/site/docs/<slug>-changelog.html), the
+#: page What's New opens when this copy carries none. An app with no changelog
+#: page of its own gets the documentation page, which links every app's.
+#: tests/unit/ui/test_whats_new_changelog.py fails when an entry names a page
+#: the site does not have, or an app with What's New has no entry.
+ONLINE_CHANGELOGS: dict[str, str] = {
+    "radio": "https://quillforall.org/docs/radio-changelog.html",
+    "cast": "https://quillforall.org/docs/cast-changelog.html",
+    "converter": "https://quillforall.org/docs/converter-changelog.html",
+    "player": "https://quillforall.org/docs/player-changelog.html",
+    "quilllite": "https://quillforall.org/docs/quilllite-changelog.html",
+    "quillville": "https://quillforall.org/docs/quillville-changelog.html",
+    "transcribe": "https://quillforall.org/docs/transcribe-changelog.html",
+    "weather": "https://quillforall.org/docs/weather-changelog.html",
+    "beacon": ONLINE_DOCS_INDEX,
+    "inkwell": ONLINE_DOCS_INDEX,
+    "studio": ONLINE_DOCS_INDEX,
+    _QUILL_APP: ONLINE_DOCS_INDEX,
+}
+
+
+def online_changelog(app: str) -> str:
+    """The web page that holds *app*'s changelog: its own, else the docs page."""
+    return ONLINE_CHANGELOGS.get(app, ONLINE_DOCS_INDEX)
 
 
 def changelog_candidates(app: str, *, folders: list[Path] | None = None) -> list[Path]:
@@ -133,14 +174,22 @@ def open_whats_new(
     """Open *app*'s changelog in the browser; True when it opened.
 
     Every outcome is spoken through *announce*, because the browser taking focus
-    is the only other sign anything happened, and a missing changelog -- a
-    stripped build, a checkout without rendered docs -- must say so rather than
-    do nothing.
+    is the only other sign anything happened. A copy with no changelog on disk
+    opens the published one (:func:`online_changelog`) and says that it did,
+    rather than ending at "not found".
     """
+    title = f"What's New in {app_name}"
+    if find_doc(app, "CHANGELOG", folders=folders) is None:
+        url = online_changelog(app)
+        if open_url(url):
+            announce(f"{title} is not in this copy, so it opened online in your browser")
+            return True
+        announce(f"{title} is not in this copy. Read it online at {url}")
+        return False
     return open_app_document(
         app,
         "CHANGELOG",
-        f"What's New in {app_name}",
+        title,
         announce,
         folders=folders,
         open_url=open_url,
