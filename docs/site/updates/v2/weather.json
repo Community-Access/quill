@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 26,
-  "generated_at": "2026-12-27T20:22:20Z",
-  "expires_at": "2027-03-27T20:22:20Z",
+  "sequence": 27,
+  "generated_at": "2026-12-27T20:25:50Z",
+  "expires_at": "2027-03-27T20:25:50Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.2.2+1"
+      "current": "3.2.3+1"
     },
     "beta": {
       "current": "3.2.3+1"
@@ -19,6 +19,7 @@
       "version": "3.2.3+1",
       "tag": "quill-weather-v3.2.3-build.1",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,11 +27,17 @@
           "channel": "beta",
           "at": "2026-12-27T20:22:20Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-27T20:25:50Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval for Weather 3.2.3; Beta bypassed, sign-off docs/qa/signoffs/weather-3.2.3.md"
         }
       ],
       "published_at": "2026-12-27T20:22:20Z",
       "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.2.3-build.1",
-      "notes_summary": "What's new in Quill Weather 3.2.3\n\nYou are about to walk to the bus and want to know whether it will rain first. In Quill Weather 3.2.3 you choose Next hour in the Show weather list and hear clock times: \"This forecast covers 10:15 AM to 11:15 AM, in four 15-minute periods.\" Your places, alert choices and settings carry over when you update.\n\nNext hour in clock times\n\nThe short-range forecast comes in 15-minute periods that end on the quarter hour, so at 10:07 the period from 10:00 to 10:15 is already under way. Next hour used to call that \"the first partial forecast period\", and to say \"the final period\" for the last one, which a tester could not decode. It now says the times, in the place's own time zone:\n\n- \"The 15 minutes under way now, until 10:15 AM, are not counted in the total.\"\n- \"Precipitation is first forecast between 10:30 AM and 10:45 AM (23 to 38 minutes from now).\"\n- \"The last wet period ends at 11:00 AM, in about 53 minutes.\"\n- \"Precipitation is still forecast in the last period, 11:00 AM to 11:15 AM, so it may go on after 11:15 AM.\"\n\nWhen the model shows precipitation in the 15 minutes under way now, you hear, for example, \"Precipitation is forecast for the 15 minutes under way now, until 10:15 AM, but the model can't say how much will fall between now and 10:15 AM.\" The amounts, the peak rate and the total are worked out exactly as before.\n\nVolunteer gauges name their source\n\nFor a place in the United States, the nearby volunteer rain gauges in Recent Rain now end with \"Source: CoCoRaHS, the Community Collaborative Rain, Hail and Snow Network (volunteer observers).\", the same way NOAA's estimate above them names its source.\n\nFor every change, open Help > Release Notes (Ctrl+Alt+R). To learn the app, open Help > User Guide (Ctrl+Alt+G) or read the Quill Weather user guide (https://www.quillforall.org/docs/weather-userguide.html). If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.",
+      "notes_summary": "What's new since 3.2.2\n\n- Next hour speaks in clock times. The forecast comes in 15-minute periods that end on the quarter hour, and Next hour used to describe them as \"the first partial forecast period\" and \"the final period\", which was hard to follow. It now names the times, in the place's own time zone: \"This forecast covers 10:15 AM to 11:15 AM, in four 15-minute periods. The 15 minutes under way now, until 10:15 AM, are not counted in the total.\" When precipitation is first forecast, and when the last wet period ends, you hear the clock time and the minutes from now, for example \"between 10:30 AM and 10:45 AM (23 to 38 minutes from now)\". The amounts and the total are worked out as before.\n\n- Volunteer gauges name their source. The nearby rain gauge list in Recent Rain now ends with \"Source: CoCoRaHS, the Community Collaborative Rain, Hail and Snow Network (volunteer observers).\", the same way the NOAA estimate above it names its source.",
       "assets": [
         {
           "kind": "portable",
