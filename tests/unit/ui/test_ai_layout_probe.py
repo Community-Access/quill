@@ -601,14 +601,8 @@ def test_project_task_scrolls_whole_controls_into_view(
             window.transcript.SetSelection(2, 7)
             window.instruction.ChangeValue("Unsent draft")
             window.instruction.SetSelection(1, 4)
-            for target in (
-                window.transcript,
-                window.instruction,
-                window.send_button,
-                window.instruction,
-            ):
-                target.SetFocus()
-                wx.Yield()
+
+            def assert_focused_in_view(target: wx.Window) -> None:
                 assert wx.Window.FindFocus() is target
                 position = panel.ScreenToClient(target.GetScreenPosition())
                 size = target.GetSize()
@@ -619,17 +613,33 @@ def test_project_task_scrolls_whole_controls_into_view(
                     assert position.x + size.width <= viewport.width + 2
                 if size.height <= viewport.height:
                     assert position.y + size.height <= viewport.height + 2
+
+            for target in (
+                window.transcript,
+                window.instruction,
+                window.send_button,
+                window.instruction,
+            ):
+                target.SetFocus()
+                wx.Yield()
+                assert_focused_in_view(target)
             window.send_button.SetFocus()
             wx.Yield()
-            keys = wx.UIActionSimulator()
-            assert keys.Char(wx.WXK_TAB)
+            assert_focused_in_view(window.send_button)
+            # Invoke wx's actual keyboard navigation event with the Tab flags.
+            # UIActionSimulator's OS-key injection returns success on unattended
+            # Windows CI but sends no key to this window. Navigate is the native
+            # traversal path; only initial focus is set explicitly.
+            navigation = wx.NavigationKeyEvent
+            assert window.send_button.Navigate(navigation.IsForward | navigation.FromTab)
             wx.Yield()
             next_focus = wx.Window.FindFocus()
             assert next_focus is not None and next_focus is not window.send_button
             assert panel.IsDescendant(next_focus)
-            assert keys.Char(wx.WXK_TAB, wx.MOD_SHIFT)
+            assert_focused_in_view(next_focus)
+            assert next_focus.Navigate(navigation.IsBackward | navigation.FromTab)
             wx.Yield()
-            assert wx.Window.FindFocus() is window.send_button
+            assert_focused_in_view(window.send_button)
             assert window.instruction.GetValue() == "Unsent draft"
             assert window.instruction.GetSelection() == (1, 4)
             assert window.transcript.GetValue() == "Conversation to read."
