@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "quillville",
   "app_name": "QuillVille",
-  "sequence": 8,
-  "generated_at": "2026-12-27T17:18:51Z",
-  "expires_at": "2027-03-27T17:18:51Z",
+  "sequence": 9,
+  "generated_at": "2026-12-27T17:22:18Z",
+  "expires_at": "2027-03-27T17:22:18Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "1.0.0+3"
+      "current": "1.1.0+1"
     },
     "beta": {
       "current": "1.1.0+1"
@@ -19,6 +19,7 @@
       "version": "1.1.0+1",
       "tag": "quill-quillville-v1.1.0-build.1",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,11 +27,17 @@
           "channel": "beta",
           "at": "2026-12-27T17:18:51Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-27T17:22:18Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval: quillville 1.1.0 should also get released; Beta bypassed, sign-off docs/qa/signoffs/quillville-1.1.0.md"
         }
       ],
       "published_at": "2026-12-27T17:18:51Z",
       "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-quillville-v1.1.0-build.1",
-      "notes_summary": "What's new in QuillVille 1.1.0\n\nYou arrow up the app list and your screen reader says the app's name, not \"not selected\". QuillVille 1.1.0 fixes that in every list, tells you when the family adds an app, lets you clear the notifications you have read, and shows each download in a window of its own. Your apps, settings and choices carry over when you update.\n\nThe arrows always land on an app. In the app list, on the What's New page and on the Notifications page, the row you move to is selected, so your screen reader reads it. When QuillVille checks for updates while you are reading, you stay on the same row.\n\nNew apps are announced when you refresh. When the family adds an app, View, Refresh (F5) says so first, with what the app does, for example \"New in QuillVille: QUILL Scan. Scan paper and turn it into a page image and text you can read and edit. The app list is up to date.\" A check in the background stays quiet, and the new app's row says New until you select it.\n\nNotifications read the title first. Each row on the Notifications page is the message's title, then the date it was published, said as \"26 December 2026\". Help, Family News in the other QUILL apps reads them the same way.\n\nClear the notifications you have read. Press Delete in the list, or Ctrl+D, to clear a message; QuillVille tells you how many are left. Clear All Read Notifications (Ctrl+Shift+D) clears every message you have read, and asks first when there are more than five. Show Cleared Notifications (Ctrl+Shift+V) lists them again, and Restore This Notification (Ctrl+Shift+Z) puts one back. A message you clear is cleared in Family News in every QUILL app too, and is never counted as new.\n\nNotes read as plain text. Release notes and update notes no longer read out symbols such as number signs and asterisks.\n\nA window for each download. Install, Update and Repair open a window that says what is happening, for example \"Downloading the installer: 48 MB of 230 MB, about 1 minute left\", then \"Checking the download\" and \"Starting the installer\". Cancel, or Escape, stops the download and deletes what had arrived.\n\nTo learn the app, open Help, QuillVille User Guide (Ctrl+F1), or read the QuillVille user guide at https://www.quillforall.org/docs/quillville-userguide.html. If you get stuck, Help, Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.",
+      "notes_summary": "What's new since 1.0.0\n\nBuild 1 (2026-12-26)\n\n- The arrows always land on an app. Up Arrow to an earlier row made the screen reader say \"not selected\". The What's New and Notifications lists were rebuilt on every check with the first row selected but no row focused, so the first arrow press only focused that row and Up then moved nothing. Every QuillVille list now keeps the row you are on, by identity, focused and selected together across a refresh. Quill Beacon's Down Arrow from its search box had the same fault and is fixed too.\n- New apps are named on F5. View > Refresh says \"New in QuillVille: QUILL Scan.\" and what the app does, with a short sound, before the rest of the refresh sentence; two or more are named together. QuillVille remembers the apps it has offered you, so each is announced once. A background check says nothing, and the new row's status says New until you select it.\n- Each notification reads its title first, then its date, said as \"26 December 2026\". Family News in the other apps reads the same.\n- Clear notifications you have read. Clear This Notification (Delete in the list, or Ctrl+D), Clear All Read Notifications (Ctrl+Shift+D, which asks first above five), Show Cleared Notifications (Ctrl+Shift+V) and Restore This Notification (Ctrl+Shift+Z), on the View menu and the list's context menu. Cleared messages are kept in the family's shared messages file, so they are cleared in Family News in every app and never counted as new.\n- Notes read as plain text in the What's New box and the update notes.\n- A download window. Install, Update and Repair open a window titled for the download (\"Downloading QUILL Scan 1.3.0\") with a line that says what is happening, a progress bar, and Cancel, which stops the download and deletes what had arrived. Several downloads share the window, one line each. Progress is spoken only while you are in QuillVille's main window, at each quarter or every thirty seconds on a slow line.",
       "assets": [
         {
           "kind": "portable",
