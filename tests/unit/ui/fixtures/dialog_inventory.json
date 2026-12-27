@@ -400,6 +400,9 @@
   "quill/ui/autocorrect_entries_dialog.py::AutocorrectEntriesDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/autocorrect_entries_dialog.py::CorrectionEditDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/batch_wizard_pages.py::BatchWizardDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/blog_publish_dialogs.py::BlogPublishWindow.__init__::wx.Dialog": "hardened_custom",
+  "quill/ui/blog_publish_dialogs.py::BlogResultWindow.__init__::wx.Dialog": "hardened_custom",
+  "quill/ui/blog_publish_dialogs.py::BlogSignInWindow.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/bookmarks_dialog.py::show_bookmarks._on_export::wx.FileDialog": "native",
   "quill/ui/bookmarks_dialog.py::show_bookmarks._on_note::wx.TextEntryDialog": "native",
   "quill/ui/bookmarks_dialog.py::show_bookmarks::wx.Dialog": "hardened_custom",
@@ -1513,8 +1516,5 @@
   "quill/ui/workbench_help_dialogs.py::SearchHelpDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/workbench_properties_dialog.py::WorkbenchPropertiesDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/workbench_properties_sheet.py::PropertiesSheet.__init__::wx.Dialog": "hardened_custom",
-  "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor.__init__::wx.Dialog": "hardened_custom",
-  "quill/ui/writefreely_dialogs.py::WriteFreelyPublishDialog.__init__::wx.Dialog": "hardened_custom",
-  "quill/ui/writefreely_dialogs.py::WriteFreelyResultDialog.__init__::wx.Dialog": "hardened_custom",
-  "quill/ui/writefreely_dialogs.py::WriteFreelySignInDialog.__init__::wx.Dialog": "hardened_custom"
+  "quill/ui/workbench_sheet_editor.py::WorkbenchSheetEditor.__init__::wx.Dialog": "hardened_custom"
 }

@@ -6,6 +6,7 @@ from quill.core.error_codes import CodedError
 
 WORDPRESS_PROVIDER_ID = "wordpress"
 WRITEFREELY_PROVIDER_ID = "writefreely"
+MICROPUB_PROVIDER_ID = "micropub"
 
 PUBLISHING_OPERATION_VERIFY = "verify"
 PUBLISHING_OPERATION_BROWSE = "browse"
@@ -35,6 +36,7 @@ AUTH_METHOD_APP_PASSWORD = "app_password"
 AUTH_METHOD_PASSWORD = "password"
 AUTH_METHOD_BROWSER_SESSION = "browser_session"
 AUTH_METHOD_EMAIL_LINK = "email_link"
+AUTH_METHOD_ACCESS_TOKEN = "access_token"
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +90,12 @@ AUTH_METHOD_DEFINITIONS: dict[str, PublishingAuthMethodDefinition] = {
         description="Use a provider flow that sends a one-time sign-in link by email.",
         requires_identifier=True,
     ),
+    AUTH_METHOD_ACCESS_TOKEN: PublishingAuthMethodDefinition(
+        id=AUTH_METHOD_ACCESS_TOKEN,
+        name="App token",
+        description="Use a token the site gives you for one app, instead of a password.",
+        requires_secret=True,
+    ),
 }
 
 
@@ -121,6 +129,33 @@ PROVIDER_DEFINITIONS: dict[str, PublishingProviderDefinition] = {
         default_content_format="markdown",
         supported_auth_methods=(AUTH_METHOD_PASSWORD,),
         implemented_auth_methods=(AUTH_METHOD_PASSWORD,),
+        supported_content_kinds=("post",),
+        implemented_content_kinds=("post",),
+        supported_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        implemented_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        content_kind_labels={"post": "Post"},
+        content_kind_plural_labels={"post": "Posts"},
+    ),
+    # Micropub (quill/core/micropub): Micro.blog and IndieWeb sites. A pasted app
+    # token or an IndieAuth browser sign-in; the token is the secret either way.
+    MICROPUB_PROVIDER_ID: PublishingProviderDefinition(
+        id=MICROPUB_PROVIDER_ID,
+        name="Micropub",
+        help_text=(
+            "Works with Micro.blog and any site with a Micropub endpoint. Posts go "
+            "to your site, or to one of your Micro.blog blogs, published or as drafts."
+        ),
+        default_content_format="html",
+        supported_auth_methods=(AUTH_METHOD_ACCESS_TOKEN, AUTH_METHOD_BROWSER_SESSION),
+        implemented_auth_methods=(AUTH_METHOD_ACCESS_TOKEN, AUTH_METHOD_BROWSER_SESSION),
         supported_content_kinds=("post",),
         implemented_content_kinds=("post",),
         supported_operations=(

@@ -666,6 +666,71 @@ or it expired), QUILL says so and asks you to sign in again; nothing is lost.
 QUILL talks to your instance only when you sign in, publish or sign out, and
 never in Safe Mode.
 
+### Publishing to Micro.blog or a Micropub site
+
+Micro.blog is a home for short and long blog posts, and Micropub is the open
+standard it uses to take posts from apps. Many other IndieWeb sites speak
+Micropub too. QUILL can send the document you are writing to your site, or save
+it there as a draft, in a few keystrokes.
+
+1. Choose **Tools > Share > Publish to Micro.blog or Micropub...**
+   (`Alt+T`, `R`, `M`).
+2. The first time, QUILL asks you to sign in. The **Site address** box already
+   says `micro.blog`; for another site, type its address, such as
+   `example.com`. Then sign in one of two ways:
+   - **Paste an app token** into the **App token** box and press **Sign In**.
+     On Micro.blog, make a token on the website under **Account**, then **App
+     tokens**. Other sites put theirs in their settings, often under app
+     tokens or Micropub.
+   - Or press **Sign In with Browser**. Your site's own sign-in page opens in
+     your web browser, where you approve QUILL. Come back to QUILL afterwards:
+     it tells you whether the sign-in worked. Press Escape to stop waiting.
+   If the site turns the sign-in down, the window stays open, QUILL says why,
+   and the cursor goes back to the box to fix.
+3. QUILL says "Getting your blogs" and opens **Publish to Micro.blog or
+   Micropub**. The **Title** box holds the document's title, ready to change:
+   a first line such as `# My Post` becomes the title (and is not repeated in
+   the post), and otherwise it is the file's name. Clear it for a short post
+   with no title, which is how most Micro.blog posts look.
+4. In **Where it goes**, each of your blogs is listed twice: once to publish
+   now, and once as its drafts, where only you can see the post until you
+   publish it on the site. A site without several blogs is listed the same
+   way, under its own name. The button says **Publish** or **Save Draft** to
+   match.
+5. Press Enter. QUILL says where the post is going, then opens a window that
+   says where it went and gives its address. **Copy Link** puts the address on
+   the clipboard, **Open in Browser** shows the post, and Escape closes the
+   window.
+
+The first time, a drafts row is chosen, so nothing goes public by accident.
+After that, QUILL starts where your last post went.
+
+**Drafts.** QUILL asks the site to keep a draft as a draft, then checks. If the
+site published it anyway, the window says so plainly, because readers can then
+see it. If the site does not say, the window asks you to check the post before
+you share its link.
+
+**How the post is written.** Micro.blog takes Markdown, so a post to Micro.blog
+goes as Markdown. Every other site gets HTML, the form every Micropub site
+understands. Either way, headings, bold, italic, lists and links come through,
+and a rich text or HTML document is converted first.
+
+**No password is ever saved.** QUILL keeps only the token, in the Windows
+Credential Manager, so you do not have to sign in every time. With Sign In with
+Browser you type your password into your site's own page, never into QUILL.
+QUILL Lite uses the same sign-in, so signing in from either editor signs in both.
+
+**Signing out.** Choose **Tools > Share > Sign Out of Micro.blog or Micropub**
+(`Alt+T`, `R`, `U`), or press **Sign Out** in the Publish window. QUILL
+forgets the token on this computer and keeps your site's address for next
+time. The token itself still works until you delete it on the site; on
+Micro.blog that is under **Account**, then **App tokens**. QUILL says this when
+you sign out.
+
+If the site stops accepting the token, QUILL says your sign-in has ended and
+asks you to sign in again; nothing is lost. QUILL talks to your site only when
+you sign in or publish, and never in Safe Mode.
+
 ## Local Git
 
 **Tools > Local Git** brings the two hardest parts of

@@ -274,6 +274,8 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/replace_jobs*.py",
             "quill/ui/fill_in_dialog.py",
             "quill/ui/writefreely_*.py",
+            "quill/ui/micropub_*.py",
+            "quill/ui/blog_publish_*.py",
         ),
         "lite_help_inventory.json",
     ),

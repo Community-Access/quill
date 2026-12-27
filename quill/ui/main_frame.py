@@ -315,6 +315,7 @@ from quill.ui.main_frame_ai_actions import AiActionsMixin
 from quill.ui.main_frame_ai_menu import AiMenuMixin
 from quill.ui.main_frame_ai_reading_order import ReadingOrderMixin
 from quill.ui.main_frame_ai_status import AiStatusCellMixin
+from quill.ui.main_frame_blogs import BlogShareMenuMixin
 from quill.ui.main_frame_bookmarks import BookmarksFoldsMixin
 from quill.ui.main_frame_braille import BrailleCommandsMixin
 from quill.ui.main_frame_braille_phase2 import BraillePhase2CommandsMixin
@@ -459,7 +460,6 @@ from quill.ui.main_frame_wordpress import WordPressMenuMixin
 from quill.ui.main_frame_work_persona import WorkPersonaMixin
 from quill.ui.main_frame_worktrees import WorktreesMixin
 from quill.ui.main_frame_write_safety import WriteSafetyMixin
-from quill.ui.main_frame_writefreely import WriteFreelyMenuMixin
 from quill.ui.maintenance_moment_ui import note_launch
 from quill.ui.markdown_tag_row import MARKDOWN_TAG_REFUSAL, sync_menu_row
 from quill.ui.navigator_node import _NavigatorNode
@@ -679,7 +679,7 @@ class MainFrame(
     MenuBuilderMixin,
     MenuBindingsMixin,
     MastodonSocialMixin,
-    WriteFreelyMenuMixin,  # shared with QUILL Lite
+    BlogShareMenuMixin,  # WriteFreely and Micropub, shared with QUILL Lite
     TableNavMixin,
     CodeNavMixin,
     StructureAnnounceMixin,

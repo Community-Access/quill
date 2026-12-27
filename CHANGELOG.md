@@ -2,6 +2,22 @@
 
 ## 1.0.0
 
+### Publish to Micro.blog or Micropub (2026-12-27)
+
+- **Your document, on Micro.blog or your IndieWeb site.** Tools > Share >
+  Publish to Micro.blog or Micropub... (Alt+T, R, M) sends the document to
+  Micro.blog or any site with a Micropub endpoint. Sign in once: paste an app
+  token (on Micro.blog, Account, then App tokens), or press Sign In with
+  Browser and approve QUILL on your site's own page. Then check the title and
+  choose where it goes: each of your blogs, to publish now or as a draft. A
+  window says where the post went, with Copy Link and Open in Browser, and
+  says plainly if the site published a draft anyway.
+- **No password is ever saved.** QUILL keeps only the token, in the Windows
+  Credential Manager. Tools > Share > Sign Out of Micro.blog or Micropub
+  (Alt+T, R, U) forgets it, and says where to delete the token on the site.
+- **The same in QUILL Lite**, on Tools > Share, with the same windows and the
+  same sign-in.
+
 ### Publish to WriteFreely (2026-12-27)
 
 - **Your document, on your WriteFreely blog.** Tools > Share > Publish to

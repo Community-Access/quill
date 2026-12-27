@@ -906,6 +906,9 @@ COMMANDS: list[CommandRow] = [
         "",
     ),
     (f"&Tools|{SHARE}", "Sign &Out of WriteFreely", "", "cmd_writefreely_sign_out", ""),
+    (f"&Tools|{SHARE}", "", "", "", "sep"),  # Micropub: quill/ui/micropub_commands.py
+    (f"&Tools|{SHARE}", "Publish to &Micro.blog or Micropub...", "", "cmd_publish_to_micropub", ""),
+    (f"&Tools|{SHARE}", "Sign O&ut of Micro.blog or Micropub", "", "cmd_micropub_sign_out", ""),
     ("&Tools", "&Dictation", "", "", "sub"),
     *NOTE_SUBMENU_ROWS,  # Tools > Inline Notes (commands_review.py)
     ("&Tools", "", "", "", "sep"),

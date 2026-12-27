@@ -435,6 +435,8 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_mastodon_add_user_to_list": "tools.mastodon_add_user_to_list",
     "cmd_publish_to_writefreely": "tools.publish_to_writefreely",
     "cmd_writefreely_sign_out": "tools.writefreely_sign_out",
+    "cmd_publish_to_micropub": "tools.publish_to_micropub",
+    "cmd_micropub_sign_out": "tools.micropub_sign_out",
     "cmd_document_provenance": "power.document_provenance",  # no key in either (rule 9)
     "cmd_import_convert": "file.import_convert",  # no key in either (rule 9), 2026-10-17
     "cmd_open_review_buffer": "edit.open_review_buffer",

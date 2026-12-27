@@ -559,7 +559,7 @@ def create_publishing_remote_item(
     if content_kind not in provider_content_kinds(normalized.provider_id):
         return False, "That publishing content type is not supported for this provider.", None
     clean_title = title.strip() or "(untitled)"
-    if default_content_format_for_provider(normalized.provider_id) == "markdown":
+    if normalized.content_format == "markdown":  # WriteFreely; Micropub to Micro.blog
         body_html = _publishing_body_markdown(document_text, authoring_surface)
     else:
         body_html = _publishing_update_body_html(document_text, authoring_surface)

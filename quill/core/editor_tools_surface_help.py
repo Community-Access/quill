@@ -1,9 +1,10 @@
 """What the shared editing-tool windows are for: the F1 help's closing paragraph.
 
-Paste Copied Files, the saved replace jobs, the fill-in form and the WriteFreely
-windows are shared by QUILL and QUILL Lite (``quill/ui/paste_file.py``,
-``quill/ui/replace_jobs*.py``, ``quill/ui/fill_in_dialog.py``,
-``quill/ui/writefreely_*.py``), so their purposes are written once, here, and
+Paste Copied Files, the saved replace jobs, the fill-in form and the blog
+windows (WriteFreely, Micropub) are shared by QUILL and QUILL Lite
+(``quill/ui/paste_file.py``, ``quill/ui/replace_jobs*.py``,
+``quill/ui/fill_in_dialog.py``, ``quill/ui/writefreely_*.py``,
+``quill/ui/micropub_*.py``), so their purposes are written once, here, and
 merged into QUILL Lite's catalogue (:mod:`quill.core.lite_surface_help`) with the
 project-task windows -- whose gate (GATE-LITE-HELP) scans those modules -- and
 listed in its ``SHARED_WITH_QUILL``, so QUILL's F1 reads the same paragraph.
@@ -61,6 +62,21 @@ EDITOR_TOOL_PURPOSES: dict[str, str] = {
     "WriteFreely Post": (
         "Where the post went and its address. Copy Link puts the address on the "
         "clipboard; Open in Browser shows the post."
+    ),
+    # Micropub publishing, Tools > Share in both editors (quill/ui/micropub_*).
+    "Sign In to Micro.blog or Micropub": (
+        "Sign in to Micro.blog or your own IndieWeb site, once: paste an app token, "
+        "or approve QUILL in your browser. QUILL keeps only the token, never a "
+        "password, and Sign Out forgets it."
+    ),
+    "Publish to Micro.blog or Micropub": (
+        "Send this document as a post: check its title, then choose a blog to "
+        "publish it on now, or its drafts to keep it where only you can see it. "
+        "Nothing is sent until you press Publish or Save Draft."
+    ),
+    "Micropub Post": (
+        "Where the post went and its address, and whether a draft stayed a draft. "
+        "Copy Link puts the address on the clipboard; Open in Browser shows the post."
     ),
 }
 

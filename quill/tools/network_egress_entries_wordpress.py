@@ -176,4 +176,20 @@ WORDPRESS_EGRESS: dict[str, str] = {
         "loopback or private-network address), the token kept off redirects. Off "
         "in Safe Mode."
     ),
+    # Micropub, the third provider in the same registry (owner-approved
+    # 2026-12-27): Tools > Share > Publish to Micro.blog or Micropub in both editors.
+    "core/micropub/api.py::_request": (
+        "The single egress site for Micropub publishing (Micro.blog and IndieWeb "
+        "sites; W3C Micropub and IndieAuth): read the home page of the site address "
+        "the person typed for its micropub, authorization_endpoint, token_endpoint "
+        "and indieauth-metadata links (and that metadata document), ask the "
+        "endpoint for its configuration (q=config: destinations and media "
+        "endpoint), create a post or draft, ask a just-made draft's status "
+        "(q=source), and finish a browser sign-in by exchanging its one-time code "
+        "and PKCE verifier for a token. Only when the person presses Sign In, Sign "
+        "In with Browser or Publish, to the site they typed and the endpoints it "
+        "names; HTTPS over a verified TLS context (http only for a loopback or "
+        "private-network address), the Bearer token kept off redirects. No password "
+        "is ever sent or saved. Off in Safe Mode."
+    ),
 }

@@ -18,10 +18,9 @@ Publishing goes through the publishing registry
 which keeps the token and never the password. Every network call runs on the
 host's task manager and answers through ``wx.CallAfter``. Off in Safe Mode.
 
-A host provides ``frame``, ``_wx``, ``_safe_mode``, ``_task_manager``,
-``_announce_result`` (the announcement service, so speech is brailled too),
-``_show_modal_dialog`` and ``_writefreely_source`` -- the document as
-``(title, markdown)``, or ``None`` after saying why not.
+The host contract (``frame``, ``_task_manager``, ``_announce_result``,
+``_blog_post_source`` and the rest) is :class:`quill.ui.blog_publish_commands.BlogCommandsBase`,
+shared with the Micropub and Ghost commands.
 
 Announcements (rule 12): each is *routine* or *worth knowing* and fires once
 per press -- the busy line while blogs load or a post is sent, then one outcome.
@@ -34,56 +33,28 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from quill.ui.off_thread import run_off_thread
+from quill.ui.blog_publish_commands import BlogCommandsBase, split_title
 
-__all__ = ["WriteFreelyCommandsMixin", "split_title"]
+__all__ = ["WRITEFREELY_ROWS", "WriteFreelyCommandsMixin", "split_title"]
 
-
-def split_title(markdown: str, fallback: str) -> tuple[str, str]:
-    """``(title, body)``: a leading ``# Heading`` becomes the title, else *fallback*.
-
-    The heading leaves the body so the post does not show its title twice;
-    WriteFreely puts the title above the body itself.
-    """
-    lines = markdown.splitlines()
-    for index, line in enumerate(lines):
-        if not line.strip():
-            continue
-        stripped = line.strip()
-        if stripped.startswith("# ") and not stripped.startswith("##"):
-            body = "\n".join(lines[index + 1 :]).strip("\n")
-            return stripped[2:].strip().rstrip("#").strip(), body
-        break
-    return fallback, markdown
+#: ``(command id, menu label, handler)``, in Tools > Share after Mastodon, in
+#: both editors. Keyless, with the reason in test_family_rules_and_gates:
+#: publishing a post is occasional and opens a window that asks where it goes (rule 9).
+WRITEFREELY_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("tools.publish_to_writefreely", "Publish to &WriteFreely...", "publish_to_writefreely"),
+    ("tools.writefreely_sign_out", "Sign &Out of WriteFreely", "writefreely_sign_out"),
+)
 
 
-class WriteFreelyCommandsMixin:
-    """The two WriteFreely commands, for any host that provides the names above."""
-
-    frame: Any
-    _wx: Any
-    _safe_mode: bool
-    _task_manager: Any
-
-    def _announce_result(self, message: str) -> None: ...  # provided by host
-
-    def _show_modal_dialog(self, dialog: Any, label: str) -> int: ...  # provided by host
-
-    def _writefreely_source(self) -> tuple[str, str] | None: ...  # provided by host
+class WriteFreelyCommandsMixin(BlogCommandsBase):
+    """The two WriteFreely commands, for any host of :class:`BlogCommandsBase`."""
 
     # -- the commands ---------------------------------------------------------
 
     def publish_to_writefreely(self) -> None:
         """Tools > Share > Publish to WriteFreely: this document, as a post or a draft."""
-        if self._safe_mode:
-            self._announce_result("WriteFreely publishing is off in Safe Mode.")
-            return
-        source = self._writefreely_source()
+        source = self._blog_source_or_say("WriteFreely publishing is off in Safe Mode.")
         if source is None:
-            return
-        title, markdown = source
-        if not markdown.strip():
-            self._announce_result("This document is empty, so there is nothing to publish.")
             return
         from quill.core.writefreely import account
 
@@ -107,25 +78,6 @@ class WriteFreelyCommandsMixin:
         self._writefreely_sign_out_session(session)
 
     # -- the steps ------------------------------------------------------------
-
-    def _writefreely_off_thread(
-        self,
-        name: str,
-        work: Callable[[], Any],
-        done: Callable[[Any], None],
-        failed: Callable[[BaseException], None],
-        busy: str = "",
-    ) -> None:
-        run_off_thread(
-            work,
-            done,
-            failed=failed,
-            name=name,
-            announce=self._announce_result,
-            busy=busy or None,
-            submit=self._task_manager.submit,
-            call_after=self._wx.CallAfter,
-        )
 
     def _writefreely_sign_in(
         self,
@@ -152,7 +104,7 @@ class WriteFreelyCommandsMixin:
             done: Callable[[Any], None],
             failed: Callable[[str], None],
         ) -> None:
-            self._writefreely_off_thread(
+            self._blog_off_thread(
                 "writefreely-sign-in",
                 lambda: account.sign_in(address, user, password),
                 done,
@@ -182,7 +134,7 @@ class WriteFreelyCommandsMixin:
                 return
             self._announce_result(error_sentence(error))
 
-        self._writefreely_off_thread(
+        self._blog_off_thread(
             "writefreely-blogs",
             lambda: api.list_collections(session.instance_url, session.token),
             lambda blogs: self._writefreely_choose(session, source, blogs),
@@ -213,6 +165,7 @@ class WriteFreelyCommandsMixin:
             title=title,
             blogs=blogs,
             destination=session.profile.destination,
+            host=session.host,
         )
         answer = dialog.show(self._show_modal_dialog)
         if answer is None:
@@ -245,7 +198,7 @@ class WriteFreelyCommandsMixin:
             return message, document.remote_url
 
         where = f"{label} on {session.host}" if alias else f"your Drafts on {session.host}"
-        self._writefreely_off_thread(
+        self._blog_off_thread(
             "writefreely-publish",
             _work,
             lambda result: self._writefreely_show_result(*result),
@@ -259,19 +212,9 @@ class WriteFreelyCommandsMixin:
         self._announce_result(error_sentence(error))
 
     def _writefreely_show_result(self, message: str, url: str) -> None:
-        import webbrowser
+        from quill.ui import writefreely_dialogs
 
-        from quill.ui.wordpress_host import open_checked
-        from quill.ui.writefreely_dialogs import WriteFreelyResultDialog
-
-        WriteFreelyResultDialog(
-            self.frame,
-            message=message,
-            url=url,
-            announce=self._announce_result,
-            copy_text=_copy_to_clipboard,
-            open_url=lambda link: open_checked(link, self._announce_result, webbrowser.open),
-        ).show(self._show_modal_dialog)
+        self._blog_show_result(writefreely_dialogs.WriteFreelyResultDialog, message, url)
 
     def _writefreely_sign_out_session(self, session: Any) -> None:
         from quill.core.writefreely import account
@@ -287,19 +230,9 @@ class WriteFreelyCommandsMixin:
                     "its own record of the sign-in ends when it expires."
                 )
 
-        self._writefreely_off_thread(
+        self._blog_off_thread(
             "writefreely-sign-out",
             lambda: account.sign_out(session),
             _done,
             lambda error: self._announce_result(f"Could not sign out: {error}"),
         )
-
-
-def _copy_to_clipboard(text: str) -> None:
-    import wx
-
-    if wx.TheClipboard.Open():
-        try:
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-        finally:
-            wx.TheClipboard.Close()

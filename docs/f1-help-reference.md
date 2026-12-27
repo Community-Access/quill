@@ -6988,7 +6988,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 484 audited sites (484 helped).
+Control coverage: 487 audited sites (487 helped).
 
 ### Every window, and what it is for
 
@@ -7122,6 +7122,8 @@ Control coverage: 484 audited sites (484 helped).
 
 **Marks.** The places you have passed through, newest first, with the line each one is on. Choose one and press Enter to go there. A mark is not a bookmark: a bookmark is somewhere you meant to keep, a mark is where you were standing before you went to look something up.
 
+**Micropub Post.** Where the post went and its address, and whether a draft stayed a draft. Copy Link puts the address on the clipboard; Open in Browser shows the post.
+
 **More Dictation Settings.** The finer dictation choices: holding the key to talk, the quiet preview of what is being heard, profiles for writing and for talking to the AI, and My Dictation Instructions. Nothing changes until you choose OK.
 
 **More Formal.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -7161,6 +7163,8 @@ Control coverage: 484 audited sites (484 helped).
 **Prompt Library.** Prompts you keep for the AI: QUILL's own and the ones you write. Choose one and Run with AI to send it with your selection filled in where it says {selection}. New, Edit, Disable and Delete manage the list; Import and Export share prompts as a prompt pack file.
 
 **Proofread.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
+
+**Publish to Micro.blog or Micropub.** Send this document as a post: check its title, then choose a blog to publish it on now, or its drafts to keep it where only you can see it. Nothing is sent until you press Publish or Save Draft.
 
 **Publish to WriteFreely.** Send this document as a post: check its title, then choose one of your blogs to publish it for readers now, or Drafts to keep it where only you can see it. Nothing is sent until you press Publish or Save Draft.
 
@@ -7207,6 +7211,8 @@ Control coverage: 484 audited sites (484 helped).
 **Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Test asks before sending three seconds of generated silence. You must agree separately for every recording.
 
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
+
+**Sign In to Micro.blog or Micropub.** Sign in to Micro.blog or your own IndieWeb site, once: paste an app token, or approve QUILL in your browser. QUILL keeps only the token, never a password, and Sign Out forgets it.
 
 **Sign In to WriteFreely.** Sign in to Write.as or your own WriteFreely instance, once. QUILL keeps only the sign-in the instance gives back, never your password, and Sign Out forgets it.
 
@@ -7904,17 +7910,24 @@ Control coverage: 484 audited sites (484 helped).
 - `self.instance`: The address of your WriteFreely instance: write.as for Write.as itself, or your own instance's address. https is added for you.
 - `self.username`: Your WriteFreely username, the name you sign in with.
 - `self.password`: Your WriteFreely password. It is sent once, to sign in, and never saved.
-- `self.ok_button`: Signs in to the instance with this username and password. The window stays open and says what went wrong if the instance refuses.
-- `cancel`: Closes this window without signing in.
-#### WriteFreelyPublishDialog (`quill/ui/writefreely_dialogs.py`)
+#### MicropubSignInDialog (`quill/ui/micropub_dialogs.py`)
 
-- `self.title`: The post's title, taken from the document. Leave it empty and WriteFreely uses the post's first heading, if it has one.
-- `self.where`: Where the post goes. A blog publishes it there for readers now; Drafts keeps it unpublished, where only you can see it, until you publish it on WriteFreely.
-- `self.ok_button`: Sends the post to the place chosen in the list. The button says Save Draft when Drafts is chosen.
+- `self.site`: Your site's address: micro.blog for Micro.blog, or your own site's address. QUILL finds where the site takes posts. https is added for you.
+- `self.token`: A token your site made for QUILL. On Micro.blog it is under Account, then App tokens; on another site, look for app tokens or Micropub in its settings. Leave it empty and press Sign In with Browser instead.
+- `self.browser_button`: Opens your site's sign-in page in your web browser, where you approve QUILL. Then come back here: once the site answers, QUILL says so. Escape stops waiting and closes this window.
+#### BlogSignInWindow (`quill/ui/blog_publish_dialogs.py`)
+
+- `self.ok_button`: Signs in with what is typed above. The window stays open and says what went wrong if the site refuses.
+- `cancel`: Closes this window without signing in.
+#### BlogPublishWindow (`quill/ui/blog_publish_dialogs.py`)
+
+- `self.title`: The post's title, taken from the document's first heading or its file name. Change it here, or leave it empty for a post with no title.
+- `self.where`: Where the post goes. A row that publishes puts it in front of readers now; a Drafts row keeps it unpublished, where only you can see it, until you publish it on the site.
+- `self.ok_button`: Sends the post to the place chosen in the list. The button says Save Draft when a Drafts row is chosen.
 - `cancel`: Closes this window without sending anything.
-#### WriteFreelyResultDialog (`quill/ui/writefreely_dialogs.py`)
+#### BlogResultWindow (`quill/ui/blog_publish_dialogs.py`)
 
 - `self.report`: Where the post went, and its address. Read it line by line with the arrow keys; the buttons below copy or open the address, and Escape closes.
 - `self.copy_button`: Copies the post's address to the clipboard.
-- `self.open_button`: Opens the post in your web browser.
+- `self.open_button`: Opens the post's address in your web browser.
 - `close`: Closes this window. The post stays where it went.

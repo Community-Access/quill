@@ -48,7 +48,7 @@ class _Host(WriteFreelyCommandsMixin):
     def _show_modal_dialog(self, dialog: Any, label: str) -> int:  # pragma: no cover
         raise AssertionError("the fakes below stand in for every window")
 
-    def _writefreely_source(self) -> tuple[str, str] | None:
+    def _blog_post_source(self) -> tuple[str, str] | None:
         return self.source
 
 

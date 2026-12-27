@@ -719,6 +719,8 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # WriteFreely, shared with QUILL Lite: keyless in both, as above (rule 9).
     "tools.publish_to_writefreely": "",
     "tools.writefreely_sign_out": "",
+    "tools.publish_to_micropub": "",  # Micropub, the same again (rule 9)
+    "tools.micropub_sign_out": "",
     # #262: Batch Conversion wizard. QUILL-key chord (B is free in the
     # second-key space). The entry moved out of the Tools menu and now
     # sits in File > Import > Batch Conversion... and File > Export >

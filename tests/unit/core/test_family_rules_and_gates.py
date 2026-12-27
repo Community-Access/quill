@@ -143,6 +143,12 @@ UNBOUND_WITH_REASON: dict[str, str] = {
     "tools.publish_to_writefreely": "Reached another way: Tools > Share > Publish to "
     "WriteFreely, and Tools > Share via WriteFreely in QUILL Lite, keyless there too (rule 2). "
     "Publishing a post is occasional and opens a window that asks where it goes (rule 9).",
+    "tools.publish_to_micropub": "Reached another way: Tools > Share > Publish to "
+    "Micro.blog or Micropub, in QUILL Lite too and keyless there (rule 2). Publishing a "
+    "post is occasional and opens a window that asks where it goes (rule 9).",
+    "tools.micropub_sign_out": "Reached another way: Tools > Share > Sign Out of "
+    "Micro.blog or Micropub, and the Publish window's own Sign Out button. Once in a "
+    "long while (rule 9).",
     "tools.writefreely_sign_out": "Reached another way: Tools > Share > Sign Out of "
     "WriteFreely, and the Publish window's own Sign Out button. Once in a long while (rule 9).",
     "tools.windows_dictation_command": "Deliberately vacated: F11 is the Command Key now "

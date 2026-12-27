@@ -166,18 +166,30 @@ class DocumentSourcesMixin:
 
         LiteMastodon(self).mastodon_add_user_to_list()
 
-    # WriteFreely: QUILL's commands over this window (``lite_writefreely``).
+    # The blogs: QUILL's commands over this window (``lite_blogs``).
     def cmd_publish_to_writefreely(self) -> None:
         """Tools > Share > Publish to WriteFreely: this document, to a blog or Drafts."""
-        from quill.apps.lite_writefreely import LiteWriteFreely
+        from quill.apps.lite_blogs import LiteBlogs
 
-        LiteWriteFreely(self).publish_to_writefreely()
+        LiteBlogs(self).publish_to_writefreely()
 
     def cmd_writefreely_sign_out(self) -> None:
         """Tools > Share > Sign Out of WriteFreely: end the sign-in there and here."""
-        from quill.apps.lite_writefreely import LiteWriteFreely
+        from quill.apps.lite_blogs import LiteBlogs
 
-        LiteWriteFreely(self).writefreely_sign_out()
+        LiteBlogs(self).writefreely_sign_out()
+
+    def cmd_publish_to_micropub(self) -> None:
+        """Tools > Share > Publish to Micro.blog or Micropub: posted, or as a draft."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).publish_to_micropub()
+
+    def cmd_micropub_sign_out(self) -> None:
+        """Tools > Share > Sign Out of Micro.blog or Micropub: forget the token here."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).micropub_sign_out()
 
     def cmd_open_from_clipboard(self) -> None:
         """Open what the clipboard holds: files, a path, or a link."""

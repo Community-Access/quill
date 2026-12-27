@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 578.
+Editor commands with default bindings: 580.
 
 ## The QUILL editor
 
@@ -327,6 +327,8 @@ Editor commands with default bindings: 578.
 | (unbound by default) | Language Servers... | `tools.language_servers` |
 | (unbound by default) | Mastodon Accounts... | `tools.manage_mastodon_accounts` |
 | (unbound by default) | Add a User to a Mastodon List... | `tools.mastodon_add_user_to_list` |
+| (unbound by default) | Sign Out of Micro.blog or Micropub | `tools.micropub_sign_out` |
+| (unbound by default) | Publish to Micro.blog or Micropub... | `tools.publish_to_micropub` |
 | (unbound by default) | Publish to WriteFreely... | `tools.publish_to_writefreely` |
 | (unbound by default) | Read Transcript... | `tools.read_transcript` |
 | (unbound by default) | Table Studio (Experimental) | `tools.table_studio` |

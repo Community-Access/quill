@@ -1,24 +1,25 @@
-"""QUILL Lite's adapter for WriteFreely: QUILL's commands over one of its windows.
+"""QUILL Lite's adapter for the blog providers: QUILL's commands over one of its windows.
 
-Every command is :class:`quill.ui.writefreely_commands.WriteFreelyCommandsMixin`,
-the class QUILL's main frame mixes in (``quill/ui/main_frame_writefreely.py``).
-This adapter only names what a QUILL Lite window calls the things that class
-asks its host for, and it has no commands of its own
-(``tests/unit/ui/test_writefreely_shared_commands.py``). The sign-in is the one
-QUILL keeps, so signing in from either editor signs in both.
+Every command is a provider's commands mixin -- :mod:`quill.ui.writefreely_commands`,
+:mod:`quill.ui.micropub_commands` -- the classes QUILL's main frame mixes in
+(``quill/ui/main_frame_blogs.py``). This adapter only names what a QUILL Lite
+window calls the things those classes ask their host for, and it has no
+commands of its own (``tests/unit/ui/test_blog_shared_commands.py``). Each
+sign-in is the one QUILL keeps, so signing in from either editor signs in both.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.micropub_commands import MicropubCommandsMixin
 from quill.ui.writefreely_commands import WriteFreelyCommandsMixin
 
-__all__ = ["LiteWriteFreely"]
+__all__ = ["LiteBlogs"]
 
 
-class LiteWriteFreely(WriteFreelyCommandsMixin):
-    """The shared WriteFreely commands, hosted by one QUILL Lite window."""
+class LiteBlogs(WriteFreelyCommandsMixin, MicropubCommandsMixin):
+    """The shared blog commands, hosted by one QUILL Lite window."""
 
     def __init__(self, window: Any) -> None:
         import os
@@ -42,11 +43,11 @@ class LiteWriteFreely(WriteFreelyCommandsMixin):
 
         return int(show_modal_dialog(dialog, label))
 
-    def _writefreely_source(self) -> tuple[str, str] | None:
+    def _blog_post_source(self) -> tuple[str, str] | None:
         """``(title, Markdown)``: rich text through RTF, HTML through its reader."""
         from quill.core.format_transitions import convert_text
+        from quill.ui.blog_publish_commands import split_title
         from quill.ui.richedit_editing import RICH
-        from quill.ui.writefreely_commands import split_title
 
         window = self.frame
         markdown = ""
