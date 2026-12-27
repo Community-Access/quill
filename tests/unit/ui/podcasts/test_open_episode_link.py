@@ -16,6 +16,25 @@ def _press(button):
     button.GetEventHandler().ProcessEvent(event)
 
 
+def test_the_handover_poll_stops_when_the_frame_is_destroyed(wx_session_app):
+    """QUILL Cast's exit crash (0xC0000374): the 500 ms poll was stopped only
+    after MainLoop returned, and a tick after the frame went sent its timer
+    event to freed memory. The frame's destroy must stop it."""
+    from quill.apps.cast_episode_handover import start_poll
+
+    frame = wx.Frame(None)
+    try:
+        timer = start_poll(SimpleNamespace(frame=frame, _restore_from_tray=lambda: None))
+        assert timer.IsRunning()
+        event = wx.WindowDestroyEvent(frame)
+        event.SetId(frame.GetId())  # as wxWindowBase::SendDestroyEvent sends it
+        frame.GetEventHandler().ProcessEvent(event)
+        assert not timer.IsRunning()
+    finally:
+        timer.Stop()
+        frame.Destroy()
+
+
 def test_open_exact_link_requires_a_separate_play_or_queue_choice(wx_session_app, monkeypatch):
     parent = wx.Frame(None)
     said, pending, actions = [], [], []

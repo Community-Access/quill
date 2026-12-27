@@ -271,3 +271,43 @@ def test_the_filter_is_installed_once_and_removed_with_the_frame(
     if host._dictate_here_filter is not None:  # destroy is deferred on some builds
         host._remove_dictate_here_filter()
     assert host._dictate_here_filter is None
+
+
+class _FreshWrapperDestroy:
+    """A destroy event as wx delivers it while a frame is going: a fresh Python
+    wrapper for the event object, and the window's own ID."""
+
+    def __init__(self, window_id: int) -> None:
+        self._id = window_id
+        self.skipped = False
+
+    def GetId(self) -> int:  # noqa: N802 - wx's name
+        return self._id
+
+    def GetEventObject(self) -> object:  # noqa: N802
+        return object()
+
+    def Skip(self) -> None:  # noqa: N802
+        self.skipped = True
+
+
+def test_the_filter_goes_even_when_wx_hands_back_a_fresh_wrapper(
+    wx_app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """QUILL Cast's exit crash: matched by identity, the frame's own destroy
+    never removed the filter, so a freed wxEventFilter stayed in wx's list."""
+    monkeypatch.setattr(dictate_here_ui, "dictate_here_available", lambda: True)
+    host = _Host("cast")
+    host.commands = type("Commands", (), {"try_register": lambda *_a, **_k: None})()
+    try:
+        host._register_dictate_here_command()
+        assert host._dictate_here_filter is not None
+        child = _FreshWrapperDestroy(wx.NewIdRef().GetId())
+        host._on_dictate_here_frame_destroyed(child)
+        assert host._dictate_here_filter is not None and child.skipped  # not the frame
+        own = _FreshWrapperDestroy(host.frame.GetId())
+        host._on_dictate_here_frame_destroyed(own)
+        assert host._dictate_here_filter is None and own.skipped
+    finally:
+        host._remove_dictate_here_filter()
+        host.frame.Destroy()
