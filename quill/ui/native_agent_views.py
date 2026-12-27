@@ -19,6 +19,7 @@ import wx
 from quill.core.ai.agent_look_preferences import (
     ANSWER_LIST,
     CLASSIC,
+    GUIDED,
     TERMINAL,
     WORKBENCH,
     LookPreference,
@@ -32,6 +33,7 @@ from quill.core.ai.conversation_model import ConversationModel, Record, Session
 from quill.core.paths import running_app_data_dir
 from quill.ui.agent_answer_list_panel import AgentAnswerListPanel
 from quill.ui.agent_look_chooser import choose_agent_look as _chooser
+from quill.ui.agent_look_panels import phase3_panels
 from quill.ui.agent_look_position import classic_capture, classic_restore
 from quill.ui.agent_terminal_panel import AgentTerminalPanel
 from quill.ui.agent_views_host import AgentViewsHost, ViewPosition
@@ -101,6 +103,7 @@ class NativeAgentViews(AgentViewsHost):
         saved_directory: Path | None = None,
         saved_identity: Callable[[], str] | None = None,
         open_saved: Callable[[str], None] | None = None,
+        guided_available: bool = False,
     ) -> None:
         super().__init__(model, show_classic)
         self.window = window
@@ -158,6 +161,13 @@ class NativeAgentViews(AgentViewsHost):
             ANSWER_LIST: self.answer,
             TERMINAL: self.terminal,
             WORKBENCH: self.workbench,
+            **phase3_panels(
+                parent,
+                model,
+                composer=composer,
+                announce=announce,
+                guided_available=guided_available,
+            ),
         }
         self._positions: dict[str, ViewPosition] = {}
         for view_panel in self._panels.values():
@@ -279,7 +289,12 @@ class NativeAgentViews(AgentViewsHost):
 
     def choose(self) -> None:
         previous = wx.Window.FindFocus()
-        choice = _chooser(self.window, self.look, look_key=self._look_key)
+        choice = _chooser(
+            self.window,
+            self.look,
+            look_key=self._look_key,
+            guided_available=GUIDED in self._panels,
+        )
         if choice is not None:
             self.use(choice, origin=previous)
         elif previous and self.window.IsDescendant(previous) and previous.IsShownOnScreen():
@@ -434,9 +449,11 @@ class NativeAgentViews(AgentViewsHost):
         messages = [record for record in self.model.records if record.speaker]
         if not 0 <= index < len(messages):
             return False
-        if self.look.look not in (ANSWER_LIST, WORKBENCH):
-            self.use(LookPreference(ANSWER_LIST, self.look.tab_to_review), remember=False)
-        return self.active_panel.select_message(messages[index].id)
+        select = getattr(self.active_panel, "select_message", None)
+        if callable(select) and select(messages[index].id):
+            return True
+        self.use(LookPreference(ANSWER_LIST, self.look.tab_to_review), remember=False)
+        return self.answer.select_message(messages[index].id)
 
     def show_classic_for_navigation(self) -> None:
         """Existing explicit plan/change navigation needs its complete transcript."""
@@ -468,7 +485,7 @@ class NativeAgentViews(AgentViewsHost):
                 or "Read the conversation, review messages, and keep typing in the composer."
             )
             + chooser
-            + " Alt F2 opens the selected message as text."
+            + " Alt F2 opens Accessible View for the current reading area."
         )
 
     def _on_key(self, event: Any) -> None:

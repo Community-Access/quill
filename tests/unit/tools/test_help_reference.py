@@ -90,3 +90,15 @@ def test_native_agent_factory_help_uses_actual_inline_report_text() -> None:
         "self.problems",
         "Actual check results only. Enter jumps when authorized and known.",
     ) in entries
+
+
+def test_phase3_native_readers_are_documented_but_unavailable_guided_is_not() -> None:
+    text = build_help_reference.generate()
+    assert "Turns, categories and records." in text
+    assert "Compact whole-word rows." in text
+    assert "Enter or Alt F2 opens read-only review." in text
+    assert "Read-only live Markdown conversation document." in text
+    # Auditing is not conditional: the authored Guided field still has help.
+    guided = build_help_reference._REPO_ROOT / "quill/ui/agent_guided_panel.py"
+    assert build_help_reference._authored_help(guided)
+    assert "AgentGuidedPanel" not in text
