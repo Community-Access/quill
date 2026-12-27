@@ -14,7 +14,13 @@ from quill.core.ai.agent_preferences import VoiceRef
 from quill.core.ai.agent_release_send import ReleaseSend
 from quill.core.ai.agent_voice_aliases import read_voice_aliases
 from quill.core.ai.agent_voice_review_buffer import PriorVoiceReview, VoiceReviewUpdate
-from quill.core.ai.agent_voice_scope import VoiceScope, set_voice_choice, voice_choice
+from quill.core.ai.agent_voice_scope import (
+    AGENT_ANSWER_ROLE,
+    LOCAL_NARRATOR_ROLE,
+    VoiceScope,
+    set_voice_choice,
+    voice_choice,
+)
 from quill.core.ai.voice_capture import CaptureResult, CaptureRoute, ComposerTarget
 from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
 from quill.core.announce.service import AnnouncementService
@@ -470,8 +476,10 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
                 pass
             else:
                 labels.append("AI connection: " + engine)
-        scopes.append(VoiceScope("by_role", "agent"))
+        scopes.append(VoiceScope("by_role", AGENT_ANSWER_ROLE))
         labels.append("Agent answer role (overrides connection)")
+        scopes.append(VoiceScope("by_role", LOCAL_NARRATOR_ROLE))
+        labels.append("Brief and recap narrator")
         self._scopes = scopes
         self.voice_scope.SetItems(labels)
         self.voice_scope.SetSelection(scopes.index(previous) if previous in scopes else 0)
@@ -547,16 +555,18 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         agent_engine: str,
         fallback_text: str = "",
         fallback_announce: Callable[[str], None] | None = None,
-    ) -> None:
+        role: str = AGENT_ANSWER_ROLE,
+    ) -> bool:
         if not self._closed and not self.capture.active:
-            self.readback.deliver(
+            return self.readback.deliver(
                 text,
                 self.settings,
                 agent_engine=agent_engine,
-                role="agent",
+                role=role,
                 fallback_text=fallback_text,
                 fallback_announce=fallback_announce,
             )
+        return False
 
     def _destroyed(self, event: wx.WindowDestroyEvent) -> None:
         if event.GetEventObject() is self:

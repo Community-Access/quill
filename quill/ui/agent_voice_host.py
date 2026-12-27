@@ -9,6 +9,11 @@ from typing import Any
 
 import wx
 
+from quill.core.ai.agent_voice_scope import (
+    AGENT_ANSWER_ROLE,
+    LOCAL_NARRATOR_ROLE,
+    deliver_narration,
+)
 from quill.core.announce.adapters import BrailleSink
 from quill.core.announce.service import AnnouncementService
 from quill.core.dictation_owner import microphone_holder
@@ -30,6 +35,7 @@ class AgentVoiceHooks:
     app: str
     listening_cue: Callable[[bool], None] = lambda _: None
     current_sound_available: Callable[[], bool] = lambda: False
+    owner: Any = None
 
 
 def voice_hooks_for(editor: Any) -> AgentVoiceHooks | None:
@@ -66,7 +72,7 @@ def voice_hooks_for(editor: Any) -> AgentVoiceHooks | None:
             save_settings(settings)
 
         return AgentVoiceHooks(
-            settings, save, service, "quill", listening_cue, current_sound_available
+            settings, save, service, "quill", listening_cue, current_sound_available, owner=host
         )
     if isinstance(settings, LiteSettings):
         voice = getattr(host, "voice", None)
@@ -90,6 +96,7 @@ def voice_hooks_for(editor: Any) -> AgentVoiceHooks | None:
             "lite",
             listening_cue,
             current_sound_available,
+            owner=host,
         )
     return None
 
@@ -258,10 +265,13 @@ class AgentVoiceBinding:
         *,
         engine: str,
         fallback_announce: Callable[[str], None],
+        role: str = AGENT_ANSWER_ROLE,
     ) -> bool:
+        if role not in (AGENT_ANSWER_ROLE, LOCAL_NARRATOR_ROLE):
+            return False
         conversation = getattr(self, "continuous", None)
         if conversation is not None and conversation.active:
-            return conversation.reply(text)
+            return conversation.reply(text) if role == AGENT_ANSWER_ROLE else False
         if (
             self.closed
             or not self.hooks.settings.agent_voice_output_enabled
@@ -270,12 +280,23 @@ class AgentVoiceBinding:
         ):
             return False
         if self.panel.capture.active:
-            return True
+            return role == AGENT_ANSWER_ROLE
         try:
             if microphone_holder() is not None:
                 return False
         except Exception:  # noqa: BLE001
             return False
+        if role == LOCAL_NARRATOR_ROLE:
+            return deliver_narration(
+                lambda fallback: self.panel.deliver_reply(
+                    text,
+                    agent_engine=engine,
+                    fallback_text=fallback_text,
+                    fallback_announce=fallback,
+                    role=LOCAL_NARRATOR_ROLE,
+                ),
+                fallback_announce,
+            )
         self.panel.deliver_reply(
             text,
             agent_engine=engine,
