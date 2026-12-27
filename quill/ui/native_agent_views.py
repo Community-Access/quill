@@ -12,7 +12,6 @@ from collections.abc import Callable
 from pathlib import Path
 from threading import Thread
 from typing import Any
-from weakref import WeakValueDictionary
 
 import wx
 
@@ -32,11 +31,21 @@ from quill.core.ai.answer_list import chat_message_for
 from quill.core.ai.conversation_model import ConversationModel, Record, Session
 from quill.core.paths import running_app_data_dir
 from quill.ui.agent_answer_list_panel import AgentAnswerListPanel
+from quill.ui.agent_guided_host import can_switch_guided
 from quill.ui.agent_look_chooser import choose_agent_look as _chooser
 from quill.ui.agent_look_panels import phase3_panels
 from quill.ui.agent_look_position import classic_capture, classic_restore
 from quill.ui.agent_terminal_panel import AgentTerminalPanel
-from quill.ui.agent_views_host import AgentViewsHost, ViewPosition
+from quill.ui.agent_views_host import (
+    LIVE_AGENT_VIEWS as _LIVE,
+)
+from quill.ui.agent_views_host import (
+    AgentViewsHost,
+    ViewPosition,
+    register_live_agent_view,
+    unregister_live_agent_view,
+)
+from quill.ui.agent_voice_host import AgentVoiceBinding, AgentVoiceViewsMixin
 from quill.ui.agent_workbench_panel import AgentWorkbenchPanel
 from quill.ui.ai_conversation_tools import read_message_as_text
 from quill.ui.menu_lifetime import replace_menu_bar
@@ -54,7 +63,6 @@ _LOCAL_INSIGHT_IDS = (
     "tools.ai_answer_waiting",
     "app.repeat_last_result",
 )
-_LIVE: WeakValueDictionary[str, NativeAgentViews] = WeakValueDictionary()
 
 
 def _refresh_live() -> None:
@@ -83,7 +91,7 @@ def _open_session(identity: str) -> None:
             view.classic.SetFocus()
 
 
-class NativeAgentViews(AgentViewsHost):
+class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
     """The Phase 0 views host plus its native look controls and preference."""
 
     def __init__(
@@ -115,6 +123,8 @@ class NativeAgentViews(AgentViewsHost):
         self._announce = announce
         self._kind = window_kind
         self._root = data_dir if data_dir is not None else running_app_data_dir()
+        self._voice: AgentVoiceBinding | None = None
+        self._chord_for = chord_for
         self._look_key = self._available_key(chord_for)
         self._history_key = self._available_key(chord_for, "Ctrl+R")
         self._saved_directory = saved_directory
@@ -257,20 +267,24 @@ class NativeAgentViews(AgentViewsHost):
         return None
 
     def _register(self) -> None:
-        _LIVE[self.model.session.id] = self
-        self._registry_detach = self.model.subscribe(lambda _event: _refresh_live())
+        register_live_agent_view(self)
+        self._registry_detach = self.model.subscribe(self._model_changed)
         _refresh_live()
+
+    def _model_changed(self, _event: Any) -> None:
+        _refresh_live()
+        if self._voice is not None:
+            self._voice.pending_changed()
 
     def _unregister(self) -> None:
         self._registry_detach()
-        if _LIVE.get(self.model.session.id) is self:
-            del _LIVE[self.model.session.id]
+        unregister_live_agent_view(self)
         _refresh_live()
 
     def _menu(self) -> None:
         # Agent Activity already owns Alt+V in a task window, so View has no
         # competing mnemonic. F10 and the scoped chooser key reach it.
-        menu = wx.Menu()
+        menu = self._view_menu = wx.Menu()
         chooser = "Agent &Look..." + (f"\t{LOOK_KEY}" if self._look_key else "")
         for label, handler in (
             (chooser, self.choose),
@@ -322,6 +336,9 @@ class NativeAgentViews(AgentViewsHost):
     def use(self, choice: LookPreference, *, remember: bool = True, origin: Any = None) -> None:
         """One explicit look change; never recreates prompt, task or records."""
         if choice.look not in (CLASSIC, *self._panels):
+            return
+        if not can_switch_guided(self, choice.look):
+            self._announce("Finish or stop the current turn before entering or leaving Guided.")
             return
         previous = origin or wx.Window.FindFocus()
         initial = ViewPosition()
@@ -382,6 +399,9 @@ class NativeAgentViews(AgentViewsHost):
             and not initial.pane
         ):
             previous.SetFocus()
+        refresh = getattr(self.window, "refresh_guided_controls", None)
+        if callable(refresh):
+            refresh()
         if remember:
             try:
                 saved = save_preference(self._root, self._kind, choice)
@@ -417,6 +437,7 @@ class NativeAgentViews(AgentViewsHost):
     def reset_model(self, model: ConversationModel) -> None:
         """New/Open Conversation is an explicit replacement, not a background append."""
 
+        self.composer_changed()
         self._unregister()
         super().close()
         super().__init__(model, self._show_classic_callback)
@@ -489,6 +510,8 @@ class NativeAgentViews(AgentViewsHost):
         )
 
     def _on_key(self, event: Any) -> None:
+        if self._voice is not None and self._voice.handle_key(event):
+            return
         key = event.GetKeyCode()
         if (
             self.look.look == TERMINAL
@@ -552,6 +575,8 @@ class NativeAgentViews(AgentViewsHost):
     def close(self) -> None:
         if not self._closed:
             self._closed = True
+            if self._voice is not None:
+                self._voice.close()
             self._unregister()
             super().close()
 
@@ -559,34 +584,6 @@ class NativeAgentViews(AgentViewsHost):
 def hosted_chat_views(
     window: Any, panel: wx.Panel, sizer: wx.Sizer, *, ask: bool
 ) -> NativeAgentViews:
-    """Use the same native look for both hosted chat and application Ask."""
+    from quill.ui.agent_chat_views import build_hosted_chat_views
 
-    def open_saved(identity: str) -> None:
-        from quill.core.ai.agent_saved_session_index import load_selected_chat
-
-        if window._busy or window._message.GetValue().strip():
-            window._announce(
-                "Finish the current reply or clear your unsent draft "
-                "before opening a saved conversation."
-            )
-            return
-        selected = load_selected_chat(window._store, identity)
-        if selected is None:
-            window._announce("That saved conversation is no longer available.")
-        else:
-            window.load_session(selected)
-
-    return NativeAgentViews(
-        window._conversation.model,
-        lambda row: window._append_classic(row.classic_text or ""),
-        window=window,
-        parent=panel,
-        sizer=sizer,
-        classic=window._transcript,
-        composer=lambda: getattr(window, "_message", None),
-        announce=window._announce,
-        window_kind="ask" if ask else "conversation",
-        saved_directory=window._store,
-        saved_identity=lambda: getattr(window._session, "session_id", ""),
-        open_saved=open_saved if window._store is not None else None,
-    )
+    return build_hosted_chat_views(window, panel, sizer, ask=ask, factory=NativeAgentViews)

@@ -44,7 +44,9 @@ def look_choices(
         (LookPreference(BRAILLE_FIRST, tab), "Braille-first: compact text reader"),
     )
     if guided_available:
-        choices += ((LookPreference(GUIDED, tab), "Guided"),)
+        choices += (
+            (LookPreference(GUIDED, tab), "Guided: plain answers and supervised approvals"),
+        )
     return choices
 
 

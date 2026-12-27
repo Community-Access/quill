@@ -118,6 +118,10 @@ class ApprovalDialog(wx.Dialog):
             "again. The next task asks afresh."
         )
         self.task.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(wx.ID_YES))
+        from quill.ui.agent_guided_host import guided_selected
+
+        if guided_selected(parent):
+            self.task.Disable()
         self.deny = wx.Button(self, wx.ID_NO, "&Don't allow")
         self.deny.SetHelpText("Stops this step. The task carries on without it, or ends.")
         self.deny.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(wx.ID_NO))
@@ -154,7 +158,9 @@ def ask_approval(parent: Any, summary: str) -> ApprovalChoice | str:
     if result == wx.ID_OK:
         return ApprovalChoice.ONCE
     if result == wx.ID_YES:
-        return ApprovalChoice.TASK
+        from quill.ui.agent_guided_host import guided_selected
+
+        return ApprovalChoice.DENY if guided_selected(parent) else ApprovalChoice.TASK
     if result == wx.ID_NO:
         return ApprovalChoice.DENY
     return LATER  # Escape, the close box, Answer later: no answer at all

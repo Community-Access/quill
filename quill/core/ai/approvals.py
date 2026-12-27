@@ -40,8 +40,9 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, TypeVar, runtime_checkable
 
+from quill.core.ai.approval_evidence import ApprovalBoundary, ApprovalEvidence, evidence_for
 from quill.core.ai.permission_rules import ACTION_TOOL, Effect, Rule, evaluate, tighten
-from quill.core.ai.permissions import PermissionCategory
+from quill.core.ai.permissions import PermissionCategory, PermissionResult
 
 if TYPE_CHECKING:
     from quill.core.ai.family_tools import FamilyTool
@@ -51,6 +52,8 @@ __all__ = [
     "Approver",
     "UserInputAnswer",
     "ApprovalRequest",
+    "ApprovalEvidence",
+    "ApprovalBoundary",
     "ApprovalGate",
     "TaskGrant",
     "ApprovingEditorHost",
@@ -253,7 +256,14 @@ class ApprovalGate:
                 return True
         return False
 
-    def check(self, tool: FamilyTool, summary: str, call_id: str | None = None) -> bool:
+    def check(
+        self,
+        tool: FamilyTool,
+        summary: str,
+        call_id: str | None = None,
+        *,
+        broker_result: PermissionResult | None = None,
+    ) -> bool:
         """Decide one call: refused by a rule, allowed outright, or ask the approver."""
         effect = self.rule_effect(tool)
         if effect is Effect.DENY:
@@ -262,7 +272,7 @@ class ApprovalGate:
             return True
         if effect is Effect.ASK and self._spend_pass(tool, call_id):
             return True  # this very step was already asked about, and allowed
-        return self._ask(tool, summary)
+        return self._ask(tool, summary, broker_result=broker_result, rule_effect=effect)
 
     def _spend_pass(self, tool: FamilyTool, call_id: str | None) -> bool:
         key = (tool.name, self.current_call_id() if call_id is None else call_id)
@@ -272,7 +282,14 @@ class ApprovalGate:
                 return True
         return False
 
-    def authorize_ahead(self, tool: FamilyTool, summary: str, call_id: str = "") -> bool:
+    def authorize_ahead(
+        self,
+        tool: FamilyTool,
+        summary: str,
+        call_id: str = "",
+        *,
+        broker_result: PermissionResult | None = None,
+    ) -> bool:
         """Approve a call before the engine makes it, leaving one pass.
 
         Used by an engine whose own permission callback runs before the tool
@@ -288,17 +305,30 @@ class ApprovalGate:
             with self._lock:
                 if not self._supervised and tool.name in self._task_grants:
                     return True
-        if not self._ask(tool, summary):
+        if not self._ask(tool, summary, broker_result=broker_result, rule_effect=effect):
             return False
         with self._lock:
             self._passes[(tool.name, call_id)] += 1
         return True
 
-    def _ask(self, tool: FamilyTool, summary: str) -> bool:
+    def _ask(
+        self,
+        tool: FamilyTool,
+        summary: str,
+        *,
+        broker_result: PermissionResult | None,
+        rule_effect: Effect | None,
+    ) -> bool:
         approver = self._approver
         if approver is None:
             return False  # no one to ask means no
-        choice = approver.ask(tool, summary)
+        # Only the production bridge receives new snapshot metadata. The
+        # established two-argument protocol (including subclasses overriding
+        # ask) must continue to behave exactly as before.
+        if type(approver) is UiApprovalBridge:
+            choice = approver.ask_with_evidence(tool, summary, broker_result, rule_effect)
+        else:
+            choice = approver.ask(tool, summary)
         if choice is ApprovalChoice.TASK:
             with self._lock:
                 if self._supervised:
@@ -341,6 +371,11 @@ class ApprovalRequest:
     tool: FamilyTool
     summary: str
     _future: Future[ApprovalChoice] = field(default_factory=Future, repr=False)
+    _evidence: ApprovalEvidence = field(default_factory=ApprovalEvidence, repr=False)
+
+    @property
+    def evidence(self) -> ApprovalEvidence:
+        return self._evidence
 
     def answer(self, choice: ApprovalChoice) -> None:
         """Answer from the UI thread. A second answer is ignored.
@@ -473,8 +508,42 @@ class UiApprovalBridge:
         return self._bridge
 
     def ask(self, tool: FamilyTool, summary: str) -> ApprovalChoice:
+        return self._ask(tool, summary)
+
+    def ask_with_evidence(
+        self,
+        tool: FamilyTool,
+        summary: str,
+        broker_result: PermissionResult | None,
+        rule_effect: Effect | None,
+    ) -> ApprovalChoice:
+        """Receive the gate's observed result without changing any answer rules."""
+        return self._ask(
+            tool, summary, broker_result=broker_result, rule_effect=rule_effect, rule_checked=True
+        )
+
+    def _ask(
+        self,
+        tool: FamilyTool,
+        summary: str,
+        *,
+        broker_result: PermissionResult | None = None,
+        rule_effect: Effect | None = None,
+        rule_checked: bool = False,
+    ) -> ApprovalChoice:
         def _present(future: Future[ApprovalChoice]) -> None:
-            request = ApprovalRequest(tool=tool, summary=summary, _future=future)
+            # Each actual waiting Future has its own opaque identity. No raw
+            # call arguments, external call IDs, or reusable grants attached.
+            evidence = evidence_for(
+                tool,
+                broker_result,
+                rule_effect,
+                rule_checked=rule_checked,
+                read_category=is_read_tool(tool),
+            )
+            request = ApprovalRequest(
+                tool=tool, summary=summary, _future=future, _evidence=evidence
+            )
             self._present(request)
 
         return self._bridge.call_with_answer(_present, default=ApprovalChoice.DENY)

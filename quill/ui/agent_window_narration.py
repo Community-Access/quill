@@ -47,6 +47,10 @@ class AgentWindowNarrationMixin:
 
     def _narration_mode(self) -> str:
         """The app's mode, or the default for a window built without an app half."""
+        from quill.ui.agent_guided_host import guided_selected
+
+        if guided_selected(self):
+            return narration.OUTCOMES
         read = getattr(getattr(self._hooks, "insight", None), "narration", None)
         try:
             return narration.normalize_mode(read()) if callable(read) else narration.DEFAULT_MODE

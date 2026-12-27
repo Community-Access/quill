@@ -63,3 +63,11 @@ def test_classic_position_only_maps_verified_original_text():
     assert at_offset(rows, 6) == rows[0]
     assert at_offset(rows, len(text)) == rows[1]
     assert spans(model, "unexpected " + text) == ()
+
+
+def test_first_run_default_applies_only_without_window_override(tmp_path):
+    assert save_preference(tmp_path, "default", LookPreference(ANSWER_LIST))
+    assert load_preference(tmp_path, "conversation") == LookPreference(ANSWER_LIST)
+    assert save_preference(tmp_path, "conversation", LookPreference(CLASSIC))
+    assert load_preference(tmp_path, "conversation") == LookPreference(CLASSIC)
+    assert load_preference(tmp_path, "agent_task") == LookPreference(ANSWER_LIST)

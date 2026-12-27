@@ -46,6 +46,14 @@ import wx
 
 from quill.core.ai.conversation_model import SessionState
 from quill.core.ai.hosted_chat import Conversation, reads_as_declined
+from quill.ui.agent_voice_host import (
+    AgentVoiceHooks,
+    _conversation_store,
+    _talk_to_it,
+    deliver_native_reply,
+    notify_composer_changed,
+    voice_hooks_for,
+)
 from quill.ui.ai_conversation_tools import (
     RecentMessageReader,
     bind_recent_message_keys,
@@ -80,6 +88,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         store: Path | None = None,
         context: Callable[[], list[str]] | None = None,
         tools: Any = None,
+        voice: AgentVoiceHooks | None = None,
     ) -> None:
         super().__init__(parent, title="AI Conversation")
         self._tools = tools  # what the editor lends: Read in QUILL (hosted_ai_chat_more)
@@ -138,6 +147,9 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self._message, 0, wx.EXPAND | wx.ALL, _PAD)
         add_send_key_toggle(panel, sizer, border=_PAD)
+        from quill.ui.agent_voice_conversation_host import submit_text_only
+
+        self._views.attach_voice(voice, continuous_send=lambda: submit_text_only(self))
 
         self._send_button = wx.Button(panel, label="&Send")
         self._send_button.SetHelpText(
@@ -270,11 +282,12 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
     # -- sending ------------------------------------------------------------ #
 
-    def _send(self, *, local_commands: bool = True) -> None:
+    def _send(self, *, local_commands: bool = True, continuous: bool = False) -> None:
         if not self:
             return
         raw = self._message.GetValue()
         views = getattr(self, "_views", None)
+        notify_composer_changed(views)
         if local_commands and views is not None and views.handle_terminal_command(raw):
             return
         if self._busy:
@@ -286,7 +299,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             return
         from quill.ui.cloud_transcription_setup import offer_setup_in_ask
 
-        if offer_setup_in_ask(self, message):
+        if not continuous and offer_setup_in_ask(self, message):
             return
         reason = self._service.unavailable_reason("chat")
         if reason:
@@ -367,7 +380,14 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         # reply on its own: this is the one thing here the app must say.
         if self.on_reply is not None:
             self.on_reply(spoken)
-        self._announce(spoken)
+        if not deliver_native_reply(
+            getattr(self, "_views", None),
+            text,
+            spoken,
+            engine=str(getattr(self._service, "connection_in_use", "") or ""),
+            fallback_announce=self._announce,
+        ):
+            self._announce(spoken)
 
     def _append_classic(self, line: str) -> None:
         if self._gone():
@@ -533,6 +553,7 @@ def open_for(
         store=_conversation_store(host),
         context=context,
         tools=host._ai_chat_tools() if hasattr(host, "_ai_chat_tools") else None,
+        voice=voice_hooks_for(host),
     )
     _talk_to_it(frame, host)
 
@@ -542,30 +563,6 @@ def open_for(
             shown(frame)
 
     host._after_agreement(show)
-
-
-def _conversation_store(host: Any) -> Path | None:
-    """The editor's ``ai-sessions`` folder: QUILL's is the one Ask Quill writes."""
-    from quill.core.ai.sessions import SESSIONS_FOLDER
-
-    data_dir = getattr(host._ai_host(), "data_dir", None)
-    return Path(data_dir) / SESSIONS_FOLDER if data_dir else None
-
-
-def _talk_to_it(frame: AiChatFrame, host: Any) -> None:
-    """Dictation in the message box, on the Talking to AI profile (dict.md 3.2)."""
-    frame._setup_recordings = getattr(host, "cmd_cloud_transcription_setup", None)
-    if not callable(getattr(host, "cmd_dictation_into", None)):
-        return
-    from quill.ui.windows_dictation_tools import bind_field_dictation
-
-    box = frame.message_box
-    box._quill_dictation_profile = "ai"  # type: ignore[attr-defined]
-    box._quill_dictation_after_phrase = frame.send_dictated  # type: ignore[attr-defined]
-    bind_field_dictation(frame, [box], host)
-    mute = getattr(host, "_dictation_mute_for_reply", None)
-    if callable(mute):
-        frame.on_reply = lambda text: mute(text, box)
 
 
 def _direct_service(service: Any) -> bool:

@@ -569,6 +569,16 @@
             "agent_step_budget": "int",
             "agent_request_budget": "int",
             "ai_prompt_send_key": "str",
+            "agent_signal_mode": "str",
+            "agent_signal_pack": "str",
+            "agent_voice_input_enabled": "bool",
+            "agent_voice_output_enabled": "bool",
+            "agent_first_run_seen": "bool",
+            "agent_last_preset": "str",
+            "agent_local_voice_choices": "str",
+            "agent_voice_aliases": "str",
+            "agent_voice_review_corrections": "bool",
+            "agent_voice_silence_tenths": "int",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -662,7 +672,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Backward-compatible optional agent learning and local voice preferences, including silence threshold; older builds ignore unknown settings; no implicit voice activation."
     },
     "quill.keymap": {
       "current": 1,
@@ -729,6 +739,16 @@
             "agent_step_budget": "int",
             "agent_request_budget": "int",
             "ai_prompt_send_key": "str",
+            "agent_signal_mode": "str",
+            "agent_signal_pack": "str",
+            "agent_voice_input_enabled": "bool",
+            "agent_voice_output_enabled": "bool",
+            "agent_first_run_seen": "bool",
+            "agent_last_preset": "str",
+            "agent_local_voice_choices": "str",
+            "agent_voice_aliases": "str",
+            "agent_voice_review_corrections": "bool",
+            "agent_voice_silence_tenths": "int",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -1156,6 +1176,16 @@
           "agent_step_budget": "ai",
           "agent_request_budget": "ai",
           "ai_prompt_send_key": "ai",
+          "agent_signal_mode": "ai",
+          "agent_signal_pack": "ai",
+          "agent_voice_input_enabled": "ai",
+          "agent_voice_output_enabled": "ai",
+          "agent_first_run_seen": "ai",
+          "agent_last_preset": "ai",
+          "agent_local_voice_choices": "ai",
+          "agent_voice_aliases": "ai",
+          "agent_voice_review_corrections": "ai",
+          "agent_voice_silence_tenths": "ai",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",
@@ -1533,7 +1563,7 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Backward-compatible optional agent learning and local voice preferences, including silence threshold; older builds ignore unknown settings; no implicit voice activation."
     },
     "quillville.settings": {
       "current": 1,

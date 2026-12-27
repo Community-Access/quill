@@ -10,6 +10,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from quill.core.ai.agent_voice_turns import (
+    DEFAULT_SILENCE_TENTHS,
+    MAX_SILENCE_TENTHS,
+    MIN_SILENCE_TENTHS,
+)
 from quill.core.windows_dictation.settings_fields import DictationSettings, load_fields
 
 if TYPE_CHECKING:
@@ -29,19 +34,37 @@ class EditorDictationSettings(DictationSettings):
     agent_request_budget: int = 0
     #: The key that sends an AI prompt (#2549): enter | ctrl_enter.
     ai_prompt_send_key: str = "enter"
+    agent_signal_mode: str = "inherit"
+    agent_signal_pack: str = "current"
+    agent_voice_input_enabled: bool = False
+    agent_voice_output_enabled: bool = False
+    #: Only a genuinely absent profile starts with onboarding pending (False).
+    agent_first_run_seen: bool = True
+    agent_last_preset: str = ""
+    agent_local_voice_choices: str = "{}"
+    agent_voice_aliases: str = "{}"
+    agent_voice_review_corrections: bool = False
+    #: Pause for a deliberately confirmed text-only voice conversation, in tenths.
+    agent_voice_silence_tenths: int = DEFAULT_SILENCE_TENTHS
 
 
 def editor_fields(data: Mapping[str, Any]) -> dict[str, Any]:
     """Keep a saved False. A file from before these switches defaults to on."""
-    return load_fields(data) | {
-        "notify_transcription_finished": bool(data.get("notify_transcription_finished", True)),
-        "toasts_enabled": bool(data.get("toasts_enabled", True)),
-        "notify_ai_task": _ai_level(data.get("notify_ai_task")),
-        "agent_narration": _narration(data.get("agent_narration")),
-        "agent_step_budget": _budget(data.get("agent_step_budget")),
-        "agent_request_budget": _budget(data.get("agent_request_budget")),
-        "ai_prompt_send_key": _send_key(data.get("ai_prompt_send_key")),
-    }
+    from quill.core.ai.agent_preferences import normalize_fields
+
+    return (
+        load_fields(data)
+        | normalize_fields(data)
+        | {
+            "notify_transcription_finished": bool(data.get("notify_transcription_finished", True)),
+            "toasts_enabled": bool(data.get("toasts_enabled", True)),
+            "notify_ai_task": _ai_level(data.get("notify_ai_task")),
+            "agent_narration": _narration(data.get("agent_narration")),
+            "agent_step_budget": _budget(data.get("agent_step_budget")),
+            "agent_request_budget": _budget(data.get("agent_request_budget")),
+            "ai_prompt_send_key": _send_key(data.get("ai_prompt_send_key")),
+        }
+    )
 
 
 def _budget(value: Any) -> int:
@@ -75,6 +98,87 @@ def notification_specs(spec: type[SettingSpec]) -> tuple[SettingSpec, ...]:
     from quill.core.ai.task_notify import LEVEL_LABELS
 
     return (
+        spec(
+            "agent_signal_mode",
+            "Agent signal feedback",
+            "ai",
+            "choice",
+            "Agent-only signal feedback; inherit preserves the editor's preference.",
+            choices=(
+                ("inherit", "Inherit"),
+                ("sound", "Sound"),
+                ("speech", "Speech"),
+                ("both", "Both"),
+                ("silent", "Silent"),
+            ),
+        ),
+        spec(
+            "agent_signal_pack",
+            "Agent signal pack",
+            "ai",
+            "choice",
+            "Agent-only sound scheme, without changing the editor's scheme.",
+            choices=(("current", "Current scheme"), ("vscode_signals", "VS Code Signals")),
+        ),
+        spec(
+            "agent_voice_input_enabled",
+            "Prefer local agent voice input",
+            "ai",
+            "bool",
+            "Opt in to explicit local agent capture. No wake word or automatic recording.",
+        ),
+        spec(
+            "agent_voice_output_enabled",
+            "Prefer local agent voice output",
+            "ai",
+            "bool",
+            "Use an installed local agent voice for completed replies.",
+        ),
+        spec(
+            "agent_voice_silence_tenths",
+            "Agent conversation pause (tenths of a second)",
+            "ai",
+            "int",
+            "12 means 1.2 seconds. Applies only to an explicitly started text-only voice "
+            "conversation; changing it does not start listening.",
+            minimum=MIN_SILENCE_TENTHS,
+            maximum=MAX_SILENCE_TENTHS,
+        ),
+        spec(
+            "agent_first_run_seen",
+            "Agent learning chooser seen",
+            "ai",
+            "bool",
+            "Existing profiles are exempt; new profiles record the accepted or skipped chooser.",
+        ),
+        spec(
+            "agent_last_preset",
+            "Last agent learning preset",
+            "ai",
+            "text",
+            "History of the last explicitly applied preset, not a current settings assertion.",
+        ),
+        spec(
+            "agent_local_voice_choices",
+            "Installed local agent voices",
+            "ai",
+            "text",
+            "Machine-local validated voice identifiers; never audio or credentials.",
+        ),
+        spec(
+            "agent_voice_aliases",
+            "My agent voice commands",
+            "ai",
+            "text",
+            "Exact safe local command aliases. Built-in safety phrases cannot be replaced.",
+        ),
+        spec(
+            "agent_voice_review_corrections",
+            "Review-only spoken corrections",
+            "ai",
+            "bool",
+            "Allow corrections only to the previous unchanged voice review, never send or approve.",
+        ),
         spec(
             "ai_prompt_send_key",
             SEND_KEY_TITLE,

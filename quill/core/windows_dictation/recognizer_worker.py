@@ -158,6 +158,15 @@ class WorkerMixin:
             segment = vad.front
             samples = history.with_lead_in(segment)
             vad.pop()
+            # A forced maximum-length chunk is not a spoken turn ending. For
+            # automatic voice conversation, require a quiet detector, no explicit
+            # flush, and a segment safely below its maximum boundary.
+            lr = _lr()
+            silent_endpoint = (
+                not self._finishing()
+                and not bool(getattr(vad, "is_speech_detected", lambda: True)())
+                and len(samples) < (lr._MAX_PHRASE_SECONDS - 0.5) * lr.RATE
+            )
             any_done = True
             generation = self._generation
             # The listener starts its working tick's clock here: a heard phrase
@@ -191,6 +200,7 @@ class WorkerMixin:
                         previous_mark=mark,
                         keyword_heard=heard,
                         audio=samples,
+                        endpoint_silence=silent_endpoint,
                     ),
                 )
         return any_done

@@ -29,6 +29,8 @@ from quill.core.ai import project_task_words as project_words  # noqa: E402
 from quill.core.ai.approvals import ApprovalChoice  # noqa: E402
 from quill.core.ai.change_set import ChangeSet  # noqa: E402
 from quill.core.ai.command_runner import assess_command  # noqa: E402
+from quill.core.ai.family_tools import FamilyTool  # noqa: E402
+from quill.core.ai.permissions import PermissionCategory, RiskLevel  # noqa: E402
 from quill.ui.agent_approval import (  # noqa: E402
     LATER,
     ApprovalDialog,
@@ -332,8 +334,20 @@ def test_stop_answers_a_question_left_for_later_dont_allow(
 
         queued: list[Any] = []
         window._approval.thread_bridge._post = queued.append
+
+        def unexpected_handler(_args):
+            pytest.fail("Stop must never invoke the proposed mutation")
+
+        tool = FamilyTool(
+            "doc.replace_selection",
+            "Delete the heading",
+            unexpected_handler,
+            category=PermissionCategory.MODIFY_SELECTION,
+            risk=RiskLevel.MEDIUM,
+            mutating=True,
+        )
         worker = threading.Thread(
-            target=lambda: answers.append(window._approval.ask(None, "Delete the heading")),
+            target=lambda: answers.append(window._approval.ask(tool, "Delete the heading")),
             daemon=True,
         )
         worker.start()

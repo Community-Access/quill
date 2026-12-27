@@ -14133,7 +14133,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 419 audited sites (419 helped).</p>
+<p>Control coverage: 457 audited sites (457 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14206,6 +14206,9 @@ search the web, and Forget on This Computer.</p>
 QUILL’s free AI, your ChatGPT plan or your own key. The list says which
 is in use; Enter uses the selected one or signs in to it, and Delete
 signs a signed-in one out.</p>
+<p><strong>Choose how you work with an AI agent.</strong> Review a
+preset and keep only the changes you want. The sample is illustrative
+and plays only when you choose Play; nothing is sent to the AI.</p>
 <p><strong>Clear Recent Documents.</strong> Asks before the recent list
 is emptied. No is the default, so Enter keeps the list; pinned documents
 stay either way.</p>
@@ -14416,6 +14419,9 @@ back. Nothing changes unless you check the box and choose Move.</p>
 <p><strong>Move QUILL Lite to Dev?.</strong> Says plainly what could go
 wrong on Beta or Dev, how your settings are protected, and how to come
 back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>My Voice Commands.</strong> Manage your exact local voice
+phrases and optional review corrections. Nothing listens, sends, or
+approves an action until you explicitly use a supported control.</p>
 <p><strong>My Words and Phrases.</strong> Everything dictation has been
 taught: words spelled your way, phrases that write something longer, and
 corrections. Each change is saved at once. Import adds the new entries
@@ -14447,6 +14453,9 @@ are not text are left out and named.</p>
 read-only on purpose: nothing goes into your document until you choose
 Replace My Selection or Insert Below, and either of those is a single
 edit that Control Z takes back.</p>
+<p><strong>Practice an Agent Look.</strong> Learn the selected native
+reader using a synthetic newsletter. Review and decide each sample
+change, undo or close without changing any real file or task.</p>
 <p><strong>Preferences.</strong> Every setting QUILL Lite has, in one
 window. Two of them live only here: what Control N creates, and how
 often unsaved work is copied aside. The rest – theme, word wrap, and the
@@ -14555,6 +14564,10 @@ to review the last answer. Choose the AI, read exactly what will be
 sent, then choose Send for Review; nothing is sent before that. The
 review is labelled with which AI wrote it, is shown only here, and is
 not added to the conversation or sent to the first AI.</p>
+<p><strong>Send ordinary text on release.</strong> Enable automatic
+ordinary text requests only after a deliberate hold and release of the
+local dictation key in this conversation. Commands and approvals stay in
+review.</p>
 <p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
 your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
 Test asks before sending three seconds of generated silence. You must
@@ -14589,6 +14602,10 @@ your dictionary so it is never questioned again.</p>
 the cursor was in, closest first. Choose one and press Enter to replace
 the word; press Escape to leave it as you wrote it. Alt F7 adds it to
 your dictionary instead, if it was right all along.</p>
+<p><strong>Start local voice conversation.</strong> Choose whether
+recognized ordinary text may be submitted automatically in this
+text-only conversation. No microphone opens until you give consent and
+start.</p>
 <p><strong>Suggested Headings.</strong> What the AI sent back. It is
 read-only on purpose: nothing goes into your document until you choose
 Replace My Selection or Insert Below, and either of those is a single
@@ -14637,6 +14654,8 @@ command or a change.</p>
 be added to the list QUILL, QUILL Transcribe and Quill Inkwell share,
 before QUILL Lite starts using it. Use the Shared List goes ahead;
 Cancel keeps QUILL Lite’s own list.</p>
+<p><strong>Voice conversation silence.</strong> Choose how long ordinary
+speech must be quiet before a text-only request can send.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -16162,6 +16181,149 @@ STOP stopped, LIMIT at a limit. Alt F2 reads full status.</li>
 <li><code>self.rows</code>: Compact whole-word rows. Enter or Alt F2
 reads the full original message. Tab goes to the instruction
 prompt.</li>
+</ul>
+<h4 id="agentguidedpanel-quilluiagent_guided_panelpy">AgentGuidedPanel
+(<code>quill/ui/agent_guided_panel.py</code>)</h4>
+<ul>
+<li><code>self.answer</code>: Read the answer in plain words. Alt F2
+reads the original answer. Escape or Tab returns to the instruction
+prompt. A new answer does not move your reading position.</li>
+</ul>
+<h4
+id="agentlearningdialog-quilluiagent_learning_dialogpy">AgentLearningDialog
+(<code>quill/ui/agent_learning_dialog.py</code>)</h4>
+<ul>
+<li><code>self</code>: Review a preset and check only the settings to
+apply. No sample plays automatically.</li>
+<li><code>self.cards</code>: Arrow through the presets. Unavailable
+cards cannot be applied.</li>
+<li><code>self.description</code>: Read the sample and capability
+information. Nothing is sent.</li>
+<li><code>self.play</code>: Hear this illustrative sample with an
+installed local voice, or request a screen-reader announcement.</li>
+<li><code>self.stop</code>: Stop only this sample preview.</li>
+<li><code>self.check_panel</code>: Tab to each optional change. Scroll
+to reach more changes.</li>
+<li><code>self.apply</code>: Confirm only the checked setting
+changes.</li>
+<li><code>self.cancel</code>: Leave without applying the preset.</li>
+<li><code>box</code>: Uncheck to leave this setting unchanged.</li>
+</ul>
+<h4
+id="agentpracticedialog-quilluiagent_practice_dialogpy">AgentPracticeDialog
+(<code>quill/ui/agent_practice_dialog.py</code>)</h4>
+<ul>
+<li><code>self</code>: Practice with a sample newsletter. No real
+document or settings change.</li>
+<li><code>self.instruction</code>: This is the fixed, read-only
+instruction for the sample.</li>
+<li><code>self.pages</code>: Use Control Tab to change pages. Review the
+sample and the result.</li>
+<li><code>self.guidance</code>: Read the next sample step and the
+selected look’s reading keys.</li>
+<li><code>self.document</code>: Read the current in-memory sample;
+accepted and undone edits appear here.</li>
+<li><code>result</code>: Tab to each reader control; its focused area
+scrolls into view.</li>
+<li><code>self.review_text</code>: Read the original and proposed sample
+heading before deciding.</li>
+<li><code>self.hunks</code>: Select a change to read before accepting or
+rejecting it.</li>
+<li><code>close</code>: Discard all sample changes and close.</li>
+</ul>
+<h4
+id="classicsamplereader-quilluiagent_practice_readerpy">ClassicSampleReader
+(<code>quill/ui/agent_practice_reader.py</code>)</h4>
+<ul>
+<li><code>self.text</code>: Read the sample conversation. Nothing here
+can affect a real task.</li>
+</ul>
+<h4
+id="agentvoicecontrols-quilluiagent_voice_controlspy">AgentVoiceControls
+(<code>quill/ui/agent_voice_controls.py</code>)</h4>
+<ul>
+<li><code>self</code>: Enable local voice explicitly. Review final text
+before adding to the native draft. Text-only conversations have separate
+opt-in send modes. Voice never approves actions. Tab through these
+controls; the focused control scrolls into view.</li>
+<li><code>self.input_enabled</code>: Opt in to explicit local capture;
+never starts listening.</li>
+<li><code>self.command_mode</code>: Explicit session-only mode: read the
+last answer, status, changes, Brief Me, switch looks, read a waiting
+request, or stop a running task where supported. It never sends, steers,
+undoes or grants an approval.</li>
+<li><code>self.my_commands</code>: Edit safe voice aliases and optional
+review corrections. No recording starts.</li>
+<li><code>self.output_enabled</code>: Use installed local voice for
+completed replies.</li>
+<li><code>self.start</code>: Explicitly start local capture, after voice
+playback stops.</li>
+<li><code>self.stop</code>: Keep final local recognition for
+review.</li>
+<li><code>self.cancel</code>: Discard captured speech and close the
+microphone.</li>
+<li><code>self.review</code>: Provisional text is never inserted. Copy,
+append, or explicitly insert at the original selection.</li>
+<li><code>self.insert</code>: Append only if the original composer and
+draft are unchanged.</li>
+<li><code>self.insert_selection</code>: Replace the selection or insert
+at its caret only if the original composer, draft, and selection are
+unchanged. Nothing is sent.</li>
+</ul>
+<h4
+id="agentvoicescrollpanel-quilluiagent_voice_layoutpy">AgentVoiceScrollPanel
+(<code>quill/ui/agent_voice_layout.py</code>)</h4>
+<ul>
+<li><code>self.refresh</code>: List installed system voices only,
+without downloading anything.</li>
+<li><code>self.voice_scope</code>: Choose default, current AI
+connection, agent answer, or local brief and recap narrator. A role
+override takes precedence over a connection, then default.</li>
+<li><code>self.voice</code>: Choose an installed voice or remove this
+scope’s override.</li>
+<li><code>self.stop_reply</code>: Stop this agent’s local playback.</li>
+</ul>
+<h4
+id="agentvoicealiasdialog-quilluiagent_voice_alias_dialogpy">AgentVoiceAliasDialog
+(<code>quill/ui/agent_voice_alias_dialog.py</code>)</h4>
+<ul>
+<li><code>self</code>: Customize exact phrasing for safe local commands.
+No phrase grants or sends anything.</li>
+<li><code>self.rows</code>: Arrow through your assigned aliases. Remove
+deletes only that alias.</li>
+<li><code>self.phrase</code>: Enter a new whole-utterance phrase, up to
+120 characters.</li>
+<li><code>self.action</code>: Select an implemented safe local command.
+Fixed approval and send phrases cannot be changed.</li>
+<li><code>add</code>: Validate and add this exact phrase to the list,
+not the saved settings yet.</li>
+<li><code>self.remove</code>: Remove the selected custom phrase
+only.</li>
+<li><code>self.corrections</code>: In manual voice command mode, change
+quoted words if uniquely present; scratch that discards this review;
+read it back reads the review. The actual composer remains unchanged
+until Append is pressed.</li>
+<li><code>ok</code>: Save these aliases and review correction setting.
+Recording stays off.</li>
+<li><code>cancel</code>: Leave previous saved preferences
+unchanged.</li>
+</ul>
+<h4
+id="nativevoiceconversation-quilluiagent_voice_conversation_hostpy">NativeVoiceConversation
+(<code>quill/ui/agent_voice_conversation_host.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Choose Yes to opt into automatic text-only
+requests for this session.</li>
+<li><code>silence</code>: 12 means 1.2 seconds. 2 to 100 tenths are
+supported. Your accepted pause is remembered for this editor; Cancel
+does not start listening or change it.</li>
+</ul>
+<h4
+id="nativereleasesend-quilluiagent_release_send_hostpy">NativeReleaseSend
+(<code>quill/ui/agent_release_send_host.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Enable automatic ordinary text-only requests
+for this window only.</li>
 </ul>
 <h4 id="module-level-quilluiai_prompt_boxpy">(module level)
 (<code>quill/ui/ai_prompt_box.py</code>)</h4>
