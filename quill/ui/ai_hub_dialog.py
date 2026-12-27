@@ -416,10 +416,10 @@ class AIHubDialog:
             (_("Visit Auphonic We&bsite"), "https://auphonic.com"),  # W is Datalab's
             (_("Auphonic API D&ocumentation"), "https://auphonic.com/api-docs/"),
         ):
-            button = wx.Button(abox, label=str(label))
-            button.SetName(f"{label} (opens in your browser)")
-            button.Bind(wx.EVT_BUTTON, lambda _e, target=url: self._open_service_link(target))
-            auphonic_actions.Add(button, 0, wx.RIGHT, 6)
+            link_btn = wx.Button(abox, label=str(label))
+            link_btn.SetName(f"{label} (opens in your browser)")
+            link_btn.Bind(wx.EVT_BUTTON, lambda _e, target=url: self._open_service_link(target))
+            auphonic_actions.Add(link_btn, 0, wx.RIGHT, 6)
         auphonic_box.Add(auphonic_actions, 0, wx.ALL, 6)
         sizer.Add(auphonic_box, 0, wx.EXPAND | wx.ALL, 8)
 
