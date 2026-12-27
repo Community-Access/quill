@@ -70,7 +70,11 @@ def test_no_page_says_how_to_get_one():
 
 
 def test_scanner_sentence_depends_on_whether_any_were_found():
-    assert "No scanner was found" in why_not.reason(stand(), "default")
+    assert why_not.reason(stand(), "default") == (
+        "No scanner was found. Check that it is on and connected, then press F4. "
+        "PDFs, pictures and documents open without a scanner: "
+        "choose Batch, Add files (Ctrl+Shift+O)."
+    )
     found = stand(scanners=Scanners(count=2))
     assert why_not.reason(found, "default") == "Choose a scanner in the scanner list first."
     # F5 needs no scanner first: it looks for one itself (scan_go).

@@ -18,6 +18,11 @@ from quill.io.scanning.session import MAX_PAGES
 
 BUSY = "Scan is still working. Press Escape to stop it, or wait until it finishes."
 FALLBACK = "That is not available right now."
+#: Said wherever F5 or a scanner row finds no scanner: files need none, and a
+#: listener who only ever pressed F5 would not otherwise learn that.
+WITHOUT_SCANNER = (
+    "PDFs, pictures and documents open without a scanner: choose Batch, Add files (Ctrl+Shift+O)."
+)
 
 
 def _scanner_chosen(window: Any) -> bool:
@@ -28,7 +33,10 @@ def _scanner_chosen(window: Any) -> bool:
 
 def _scanner_message(window: Any) -> str:
     if window.scanners.GetCount() == 0:
-        return "No scanner was found. Check that it is on and connected, then press F4."
+        return (
+            "No scanner was found. Check that it is on and connected, then press F4. "
+            + WITHOUT_SCANNER
+        )
     return "Choose a scanner in the scanner list first."
 
 

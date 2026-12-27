@@ -103,6 +103,27 @@ def test_startup_update_has_a_command_for_every_enabled_state(window):
     window.update()
 
 
+def test_f5_with_no_scanner_chosen_reaches_go_not_the_fallback(window):
+    # F5 routes Get pages from and looks for a scanner itself (scan_go); gating
+    # it on a chosen scanner left a user with no scanner hearing only "That is
+    # not available right now." and never the way to open a PDF.
+    window.preview = SimpleNamespace(show_file=lambda *_args: None)
+    window.context.refresh = lambda: None
+    window.update_heading = lambda: None
+    window.refresh_page_rows = lambda: None
+    window.preferred = ()
+    window.handle = None
+    window.ocr_cancel = None
+    window.scribe_jobs_started = False
+    window.timed_flatbed = None
+    window.scanners.SetSelection(wx.NOT_FOUND)
+    window.update()
+    assert window.command_allowed("scan") and window.command_allowed("raw")
+    window.said.clear()
+    window.run_or_explain("scan", lambda: window.go(True))
+    assert window.said == ["Choose a scanner in Flatbed scanner, Alt+C, then press F5."]
+
+
 def access_key(label):
     text = label.split("\t")[0].replace("&&", "")
     return text[text.index("&") + 1].lower() if "&" in text else None

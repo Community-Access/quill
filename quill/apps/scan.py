@@ -252,9 +252,10 @@ class ScanWindow(
             "save_library": bool(self.pages) and not self.busy,
             "page_images": bool(self.pages) and not self.busy,
             "scanner_profiles": not self.busy,
-            "scan": selected and not self.busy,
+            # F5 and Shift+F5 need no scanner chosen: go() routes and looks.
+            "scan": not self.busy,
             "default": selected and not self.busy,
-            "raw": selected and not self.busy,
+            "raw": not self.busy,
             "get_ocr": not self.busy,
             "diagnose_blank": not self.busy and self.blank_target() is not None,
             "ocr": not self.busy,
@@ -423,7 +424,10 @@ class ScanWindow(
                 # choice alone until it does, rather than moving F5 to the camera.
                 self.say(message)
             else:
-                self.say(self.source.found(self.devices, failed, message))
+                message = self.source.found(self.devices, failed, message)
+                if then is not None and not self.devices:  # F5 found none
+                    message = f"{message} {why_not.WITHOUT_SCANNER}"
+                self.say(message)
             if then is not None and failed is None and index != wx.NOT_FOUND:
                 then()
 

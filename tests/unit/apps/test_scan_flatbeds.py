@@ -136,6 +136,20 @@ def test_lone_wia_is_still_chosen_and_saved_and_late_twain_is_only_appended(fram
     assert calls == [WIA[1:]]
 
 
+def test_f5_finding_no_scanner_says_files_open_without_one(frame):
+    from quill.apps.scan_why_not import WITHOUT_SCANNER
+
+    frame.options.use_twain = False
+    frame.wia = []
+    frame.go(True)
+    frame.answer_wia()
+    assert frame.messages[-1].endswith(" " + WITHOUT_SCANNER)
+    # F4 alone is a search, not a request for a page: it says only what it found.
+    frame.refresh()
+    frame.answer_wia()
+    assert WITHOUT_SCANNER not in frame.messages[-1]
+
+
 def test_twain_answering_first_is_merged_after_wia(frame):
     frame.refresh()
     frame.next_event()  # TWAIN first: nothing shown until WIA answers

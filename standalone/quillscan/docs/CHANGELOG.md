@@ -1,5 +1,9 @@
 # QUILL Scan changelog
 
+## 1.3.1
+
+- **F5 with no scanner says how to open files.** With no scanner chosen, F5 said only "That is not available right now." It now does what F5 is meant to: it gets a page from whichever **Get pages from** choice you made, so with **Pictures or PDFs on this computer** chosen it opens the file chooser, and with the flatbed it looks for a scanner. When none is found, and wherever Scan says no scanner was found, it adds: "PDFs, pictures and documents open without a scanner: choose Batch, Add files (Ctrl+Shift+O)."
+
 ## 1.3.0
 
 - **Email support copies first.** Help > Email support puts the address and the subject on the clipboard before it asks your mail program, and says both in one sentence. If no mail program opens, paste them into any email.

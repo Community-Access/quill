@@ -119,7 +119,7 @@ Flatbed scans are grayscale at 300 DPI unless a scanner profile chooses otherwis
 
 At the top of the main window is **Get pages from**, four choices that are always there: **Flatbed scanner**, **Camera**, **Phone over Wi-Fi** and **Pictures or PDFs on this computer**. **F5 gets the next page from the one chosen**: it scans on the flatbed, or opens the camera, Receive over Wi-Fi, or the file chooser. Tab or F6 arrives on the chosen one, and the arrow keys choose another. Scan remembers your choice. The **Flatbed scanner** list, for choosing which scanner, comes next only while Flatbed scanner is chosen; with the camera, the phone or files chosen it is not there, so Tab skips straight to the pages.
 
-**When no scanner is found**, the flatbed choice stays in the group and says so: "Flatbed scanner: none found, Scan is watching". If it was your choice, Scan moves to **Camera** for now and tells you once. You can still choose the flatbed; F5 then looks for a scanner again.
+**When no scanner is found**, the flatbed choice stays in the group and says so: "Flatbed scanner: none found, Scan is watching". If it was your choice, Scan moves to **Camera** for now and tells you once. You can still choose the flatbed; F5 then looks for a scanner again, and if it finds none it reminds you that PDFs, pictures and documents open without one: **Batch > Add files** (Ctrl+Shift+O).
 
 **Scan keeps watching for one, without checking over and over.** Windows tells Scan the moment a scanner is connected, switched on or removed, and only then does Scan look, once, a couple of seconds later, when Windows has finished setting it up. The scanner watch uses no polling timer, so it costs nothing at all while nothing changes, and Scan says nothing. If it happens while you are in another window or program, Scan looks when you come back. Coming back to Scan with no scanner found also looks once, for the rare network scanner Windows does not report, and F4 looks at any time.
 
@@ -301,13 +301,17 @@ and what to do instead, in one sentence. For example:
 
 - "There is no page yet. Press F5 to scan one, or choose Batch, Add files (Ctrl+Shift+O)."
 - "Choose a scanner in the scanner list first." or, when none was found, "No
-  scanner was found. Check that it is on and connected, then press F4."
+  scanner was found. Check that it is on and connected, then press F4. PDFs,
+  pictures and documents open without a scanner: choose Batch, Add files
+  (Ctrl+Shift+O)."
 - "This page has not been rotated, so there is nothing to undo."
 - "Scan is still working. Press Escape to stop it, or wait until it finishes."
 - "No AI is set up yet. In the AI menu, Choose Your AI sets one up."
 
-The shortcut keys work the same way: F5 with no scanner chosen tells you so
-instead of doing nothing. Press Shift+F12 to hear the last sentence again. Two
+The shortcut keys work the same way. F5 needs no scanner chosen first: it
+gets a page from your **Get pages from** choice, and with the flatbed it looks
+for a scanner; when none is found it says so and that PDFs, pictures and
+documents open with Batch, Add files (Ctrl+Shift+O). Press Shift+F12 to hear the last sentence again. Two
 places still follow the usual Windows habit: the Edit menu, whose Cut, Copy and
 Undo dim when the focused text has nothing to act on, and the AI menu's own
 rows, which dim together while no AI is set up.
