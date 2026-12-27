@@ -137,6 +137,10 @@ def register_surfaces(app: Any) -> None:
     from quill.ui.radio import gutenberg_shelf_ui
 
     gutenberg_shelf_ui.register(app)
+    # Add an Audiobook Collection: LibriVox books as podcasts, shared with Cast.
+    from quill.ui.radio import audiobook_collections_wiring
+
+    audiobook_collections_wiring.register(app)
     # System-wide keys the listener gave favourites (xradio2 4.9); none by default.
     from quill.ui.radio import favorite_hotkeys_ui
 
@@ -196,3 +200,7 @@ def append_calendar_menu(app: Any, menu: Any, wx: Any) -> None:
     # what most people came for and the general list is the "what else?".
     menu.AppendSeparator()
     community_picks_wiring.append_menu_items(app, menu, wx)
+    # Beside Community Picks: both are lists somebody gathered for you.
+    from quill.ui.radio import audiobook_collections_wiring
+
+    audiobook_collections_wiring.append_menu_item(app, menu, wx)

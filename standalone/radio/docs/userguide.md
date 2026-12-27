@@ -1195,6 +1195,8 @@ See Chapter 8, Recording.
 - **ACB Media Podcasts...** (Ctrl+Alt+I).
 - **Community Picks...** (Ctrl+Alt+0) and **Suggest a Station or Podcast...**
   (Ctrl+Alt+9).
+- **Add an Audiobook Collection...** (Ctrl+Alt+F9): free LibriVox
+  audiobooks, a podcast for each book.
 
 See Chapter 12, The ACB Media schedule and reminders, and Chapter 13, The
 Community menu.
@@ -7276,6 +7278,39 @@ really came from Community Access. If it cannot be fetched, or the check
 fails, Quill Radio uses the copy that came with it instead, and notes why in
 Recent Problems. Anything already in your library tells you so, rather than
 being added twice.
+
+### Add an Audiobook Collection, step by step
+
+An audiobook collection is a set of free audiobooks, such as Children's
+Classics, Mystery and Detective, or Science Fiction. Each book becomes a
+podcast, with one episode for each chapter.
+
+The books come from LibriVox. LibriVox volunteers read books that are in the
+public domain, so anyone can hear them for free. Each collection holds the
+books LibriVox listeners download most.
+
+1. Press **Ctrl+Alt+F9** (**Community > Add an Audiobook Collection...**). The
+   Add an Audiobook Collection window opens.
+2. Arrow through the **Collections** list. Each row says the collection's
+   name, how many books it has, and what it is.
+3. Press **Enter** on the one you want.
+4. Quill Radio tells you how many books it is about to add, and how many you
+   already have. Press **Enter** to add them, or **Escape** to add nothing.
+5. Quill Radio says what it did, for example "Added 48 audiobooks from
+   Children's Classics. 2 were already in your list."
+
+The books are podcasts you follow, so they appear under **Subscriptions** in
+Browse Stations, in the Audiobooks folder, and in QUILL Cast too. They play
+without downloading. Books you already have are skipped, so it is safe to add
+a collection again later. If Quill Radio cannot reach the collections, it uses
+the copy it saved the last time it could, and says so.
+
+#### One book from LibriVox or Loyal Books
+
+Every book on LibriVox and on Loyal Books has its own podcast feed. On the
+book's page, copy its RSS or podcast feed address. Then, in Browse Stations,
+press **Shift+F10** on **Subscriptions** and choose **Add a Podcast by
+URL...**, and paste the address.
 
 ### Suggest a Station or Podcast, step by step
 
