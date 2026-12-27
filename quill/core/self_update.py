@@ -595,16 +595,16 @@ def _begin_self_update(
     from quill.core.updater import apply as kept
     from quill.core.updater.profiles import PROFILES
 
-    # The version being replaced. The rollback books know it once one update has
-    # gone through; before that -- every copy's first update -- it is the
-    # installer's marker beside the app, or QUILL's own build. Left empty, the
-    # undo still happened but the app never recognised it as its own, so it
-    # never said so (found running the helper for real, 2026-10-15).
+    ours = kept.books_are_for(updates_dir, running_app_key())
+    # The version being replaced: the rollback books' (when they are this app's),
+    # else the installer's marker beside the app, or QUILL's own build. Left
+    # empty, the undo was never recognised as the app's own (2026-10-15).
     previous = (
-        kept.installed_version(updates_dir)
+        (kept.installed_version(updates_dir) if ours else "")
         or current_version
         or kept.running_version(install_dir, running_app_key())
     )
+    undo = None if portable or not ours else kept.rollback_setup_for(updates_dir, previous)
     health: dict[str, object] = {}
     # Only apps that confirm their start (quill.ui.updates.started) can be
     # health-checked; any other app would be undone for staying silent.
@@ -614,7 +614,7 @@ def _begin_self_update(
             "result_file": kept.result_path(updates_dir),
             "from_version": previous,
             "to_version": version,
-            "rollback_setup": None if portable else kept.rollback_setup_for(updates_dir, previous),
+            "rollback_setup": undo,
         }
     if version:
         kept.record_pending(

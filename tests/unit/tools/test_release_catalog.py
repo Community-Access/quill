@@ -18,7 +18,8 @@ def test_every_product_has_one_maintained_release_identity() -> None:
     assert capture.in_quillville
     assert not (capture.shared_runtime or is_lit("capture"))
     assert BY_KEY["quillpress"].wave == BY_KEY["quillgithub"].wave == "held"
-    assert BY_KEY["quillscan"].wave == "held"
+    # Un-held 2026-12-26 for 1.3.0: on the signed feed, with a release channel.
+    assert BY_KEY["quillscan"].wave == "companion" and BY_KEY["quillscan"].channels_enabled
     assert not BY_KEY["quillscan"].shared_runtime
     assert len(BY_KEY) == len(PRODUCTS)
     assert len({product.tag_prefix for product in PRODUCTS}) == len(PRODUCTS)
@@ -39,7 +40,7 @@ def test_preview_platform_wave_precedes_companions_social_and_beacon() -> None:
         "weather",
         "quillville",
     }
-    companion = {"studio", "inkwell"}
+    companion = {"studio", "inkwell", "quillscan"}
     assert {key for key, product in BY_KEY.items() if product.wave == "platform"} == first
     assert {key for key, product in BY_KEY.items() if product.wave == "companion"} == companion
     assert BY_KEY["social"].wave == BY_KEY["beacon"].wave == "later"

@@ -253,6 +253,12 @@
   QUILL Scan 1.3.0 says it has started as soon as it opens, so the wait ends
   at once and nothing of QUILL's is touched. Its own later updates keep
   Scan's records apart from QUILL's.
+- **Help > Release Channel, and QUILL Scan in QuillVille.** QUILL Scan is now on the
+  QUILL family's signed update list. Help > Check for updates (Ctrl+Alt+U)
+  reads that list, and checks each download against it before it is installed.
+  Help > Release Channel... (Alt+H, then R), the same window as in every QUILL
+  app, says which releases you are offered and lets you change that.
+  QuillVille now lists QUILL Scan, installs it and keeps it up to date.
 - **Tested with simulated devices.** Scanner profiles, manual duplex, timed
   flatbed sequences and connected phone photos were tested with simulated
   scanners and devices, not yet with physical scanners or phones. Please tell us

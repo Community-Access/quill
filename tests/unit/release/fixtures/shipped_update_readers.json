@@ -258,6 +258,33 @@
       "runtime": "own PyInstaller onedir, no shared runtime"
     },
     {
+      "app": "quillscan",
+      "versions": [
+        "1.3.0+1"
+      ],
+      "reader": "v2-feed",
+      "asset_prefix": "QuillScan",
+      "channel": "stable",
+      "reports_up_to": "1.3.0+1",
+      "reports_note": "quill-app-version.ini [app] version/version_build beside QuillScan.exe, else the code's own VERSION+BUILD",
+      "installer": {
+        "name": "QuillScan-Setup-{version}-x64os.exe",
+        "source": "standalone/quillscan/installer/quill-scan.iss"
+      },
+      "portable": {
+        "name": "QuillScan-Portable-{version}-amd64.zip",
+        "source": "standalone/quillscan/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/LOG="
+      ],
+      "runtime": "own PyInstaller onedir, no shared runtime",
+      "reader_note": "its first release on the signed v2 feed (2026-12-26): Help > Check for updates reads quillscan.json through feed_fetch.releases_for_check, falling back to the GitHub listing only when no feed is published"
+    },
+    {
       "app": "quill",
       "versions": [
         "0.1",

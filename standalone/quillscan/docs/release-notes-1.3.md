@@ -17,6 +17,8 @@ have.
   dates and amounts, each beside the words it came from.
 - **A library you can search.** File > Save to session library, and File >
   Search session library.
+- **In QuillVille.** QuillVille now installs QUILL Scan and keeps it up to
+  date, and Help > Release Channel... is the same as in every QUILL app.
 - **More ways out.** File > Save all text saves TXT, Markdown, HTML, Word,
   EPUB or braille-ready BRF, and File > Export as PDF can make an images-only
   PDF.
@@ -333,6 +335,13 @@ update.
 - **Get Help from Support says how speech reached you.** The report has a new Speech route line: whether the last announcement went through your screen reader, through a Windows voice because no screen reader was running, or was not spoken and why. It never includes what was said. If a screen reader is running and QUILL Scan cannot reach it, QUILL Scan tells you once, and still never starts a second voice over your screen reader.
 
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL Scan never asks for it anywhere else; once it is installed, the line and the button are gone. Every app in the family does the same.
+
+- **Help > Release Channel, and QUILL Scan in QuillVille.** QUILL Scan is now on the
+  QUILL family's signed update list. Help > Check for updates (**Ctrl+Alt+U**)
+  reads that list, and checks each download against it before it is installed.
+  Help > Release Channel... (Alt+H, then R), the same window as in every QUILL
+  app, says which releases you are offered and lets you change that.
+  QuillVille now lists QUILL Scan, installs it and keeps it up to date.
 
 - **A portable copy is now offered the portable ZIP, never the installer.** Help > Check for
   updates (**Ctrl+Alt+U**) now gives a portable copy the newest portable ZIP it

@@ -373,6 +373,14 @@ The speed keys are the same as in QUILL Cast and Quill Radio, and they move by
 your **Speed Steps** (a quarter, unless you chose otherwise in Preferences).
 Each one says the new speed, for example "Speed 1.25".
 
+**How fast it goes.** QUILL Player plays from a quarter speed up to 5 times
+by default, and faster if you raise **Fastest Speed** (up to 100 times): open
+**File > Preferences...** (Ctrl+,), choose **Playback** and press **Fastest
+Speed...**. The speed keys, Set Speed, the Speed choice and voice commands all
+go as far as your Fastest Speed. The pitch stays the same at every speed. If
+the mpv playback engine is not installed, the Windows playback engine stops at
+4 times, and the player tells you so when you ask for more.
+
 | Key | Action |
 | --- | --- |
 | Ctrl+Shift+Up / Ctrl+Shift+Down | Faster / slower |
@@ -1236,11 +1244,80 @@ since, you are told where it was. The history is kept for next time.
   display follows the same choices. Messages that something went wrong are
   always spoken.
 
-Not built yet in the standalone player, though they are planned: a
-verbosity choice (Minimal, Normal, Verbose), separate switches and a choice
-of personality for each earcon, a dedicated braille status line, and
-self-voicing without a screen reader. Nothing in its menus or Preferences
-sets these today.
+### How much it says: Verbosity
+
+In Preferences, in **Speech and Feedback**, **Verbosity** has three choices.
+It changes only what QUILL Player itself says after a key. It never repeats
+what your screen reader already says.
+
+- **Normal**, the choice it starts with, says what changed and where you are:
+  "Bravo, track 2 of 3", or "12 minutes of 1 hour" after a seek.
+- **Minimal** says only what changed: "Bravo", or "12 minutes".
+- **Verbose** adds more that only the player knows: "Paused, 48 minutes
+  left", "Bravo, track 2 of 3, MP3", the chapter after a seek, and, after a
+  speed change, how long the rest of the item takes at that speed.
+
+Messages that something went wrong, and anything you ask for (F6, Shift+F6,
+Enter on the Deck, Alt+Shift+1, 2 and 3), are the same at every level. To stop
+a kind of answer altogether, clear its box under **What the keys say**.
+
+### The braille status line
+
+If you read braille, QUILL Player can show its status on your display after
+each playback key: the play state, the position and length, the speed, and
+the track or chapter. For example, after you pause:
+`Paused 0:12:00/1:02:00 1.5x Ch 3/14 The Return`. Whatever the key changed
+comes first, so on a short display you see it without panning. Speech still
+says only the short answer, "Paused", so you never hear the line read aloud.
+
+- It is on to start with. In Preferences, in **Speech and Feedback**, the box
+  **Braille status line** has **Show playback status on the braille display
+  after each key**, and a check box for each part: **Play state**, **Position
+  and length**, **Speed**, and **Track or chapter**. What a key changed is
+  always shown, even when its box is clear. Volume, bookmarks and messages
+  that something went wrong show their own words, as before.
+- When a new chapter or track starts, or playback stops or pauses by itself
+  (at the end of a book, say), the line comes up on its own,
+  but only while QUILL Player is the active window, never while you have just
+  pressed a key, and never more than once every couple of seconds. The clock
+  moving on never brings it up.
+- **View > Braille Status Line** (Ctrl+F6) shows the line whenever you want
+  it, with every part you chose. It is not spoken; Shift+F6 reads the status
+  bar aloud instead. With Narrator, or with no screen reader, Ctrl+F6 says
+  "The braille status line needs NVDA or JAWS" instead.
+- The line is a message from your screen reader, not a part of the display
+  QUILL Player owns. It stays until your screen reader's message time runs
+  out, and then your display goes back to where you were. If NVDA's braille
+  setting **Show messages** is set to Disabled, or JAWS's message time is 0,
+  the line never appears.
+- NVDA and JAWS show it. Narrator cannot write braille without speaking it
+  too, so with Narrator your display shows the spoken words instead.
+
+### Speech without a screen reader
+
+QUILL Player can speak its own messages with the Windows voice, offline, so
+it is usable without a screen reader running. In Preferences, in **Speech and
+Feedback**, the box **Speech without a screen reader** has:
+
+- **Speak with the Windows voice**:
+  - **Only when no screen reader is running**, the choice it starts with.
+    With NVDA, JAWS, Narrator or another screen reader running, your screen
+    reader speaks the messages and the Windows voice stays silent. It never
+    talks over your screen reader.
+  - **Always, instead of the screen reader's voice**: the messages are spoken
+    in the Windows voice even with a screen reader running, and your screen
+    reader does not say them as well. The two voices can speak at the same
+    time, and these messages are not in your screen reader's speech history.
+    Any key you press in QUILL Player stops the Windows voice. Your braille
+    display still shows the messages, except with Narrator.
+  - **Never**: the Windows voice never speaks. With no screen reader running,
+    the messages are only in the status bar. Under Never, **Windows voice**,
+    **Speaking rate** and **Play a Sample** are unavailable.
+- **Windows voice**: the voice to use, from the Windows voices installed for
+  speech programs. Narrator's natural voices are not in this list.
+- **Speaking rate**: from minus 6 to 10, where 0 is the voice's normal rate.
+- **Play a Sample** says a sentence in the voice and rate you chose, so you
+  can hear them before you press OK.
 
 ---
 
@@ -1274,6 +1351,8 @@ are: the Deck itself holds no text.
   with the title; each is announced with its label ("Chapter: 12 of 14, The
   Return").
 - **Shift+F6** (**View > Read Status Bar**) speaks all fields at once.
+- **Ctrl+F6** (**View > Braille Status Line**) shows a short form of the
+  status on your braille display (see Section 10).
 
 ---
 
@@ -1281,7 +1360,9 @@ are: the Deck itself holds no text.
 
 On Windows, the player lives in the **notification-area tray**:
 
-- Its tooltip shows what's playing.
+- Its tooltip says what is playing, state first: "QUILL Player. Paused:
+  Bravo, track 2 of 9". Your screen reader reads it as you arrow through the
+  notification area.
 - Double-click the tray icon to bring the window back. You can also choose a
   key that shows and hides the player from any program: **File > Show and Hide
   Key...** (Ctrl+Alt+Shift+H). There is no key until you choose one. Type the
@@ -1290,9 +1371,27 @@ On Windows, the player lives in the **notification-area tray**:
   If you used an earlier version, Ctrl+Alt+Shift+P did this; other QuillVille
   apps use that key, so it is off now, and the player tells you once after you
   update.
-- Right-click it, or press the Applications key on it, for its menu: **Show
-  QUILL Player** and **Exit QUILL Player**. Playback commands are
-  not on the tray menu yet; use the window.
+- Right-click it, or press the Applications key on it, for its menu. The
+  first line says what is playing, such as "Paused: Bravo, track 2 of 9", or
+  "Nothing is loaded"; it is a readout, so your screen reader says it is
+  unavailable. Then come **Show QUILL Player**, the playback commands, and
+  **Exit QUILL Player**:
+
+  | Tray menu row | Its key in the window |
+  | --- | --- |
+  | Play or Pause | C |
+  | Stop | V |
+  | Next Track | B |
+  | Previous Track | Z |
+  | Faster | Ctrl+Shift+Up |
+  | Slower | Ctrl+Shift+Down |
+  | Mute or Unmute | Ctrl+M |
+
+  Each row does what its key does and says what it did, a moment after the
+  menu closes, so your screen reader has finished saying where focus went.
+  The keys shown work in the QUILL Player window, not in the tray menu or in
+  other programs; from other programs, use the media keys below. If a QUILL
+  Player window such as Preferences is open, a row brings it forward instead.
 - **File > Minimize to Tray** (Ctrl+W) tucks the window into the tray and
   playback carries on. What closing the window (Alt+F4) does is up to you:
   **When closing the window**, in Preferences > General, is Exit to start
@@ -1705,7 +1804,10 @@ The categories, and what is in each:
   the same for the Effects page; and **Restore Sound Defaults** sets the
   equalizer flat and every effect off at once, as Ctrl+Alt+Shift+0 does.
 - **Speech and Feedback.** A box labelled **What the keys say**, one check box
-  for each kind of key; see Section 10.
+  for each kind of key; **Verbosity** (Normal to start with); a box labelled
+  **Braille status line**; and a box labelled **Speech without a screen
+  reader**, with **Speak with the Windows voice**, **Windows voice**,
+  **Speaking rate** and **Play a Sample**. See Section 10.
 - **Keyboard.** **Use the keyboard's media keys** (on to start with; see
   Section 12), **Slider Keys...** (see "Arrows in the Chapters tree, sliders
   and page tabs"), and a box labelled **Winamp Keys** with **Use Winamp's keys
@@ -1796,6 +1898,14 @@ Per-book overrides and importing or exporting settings are not built yet.
   try another file, or ensure the bundled engines are present next to the app.
 - **EQ / boost / skip-silence are greyed out** — libmpv isn't loaded on this
   system; core playback still works.
+- **The braille status line never appears** — check that NVDA's braille
+  setting **Show messages** is not Disabled, or that JAWS's braille message
+  time is not 0, and that **Show playback status on the braille display after
+  each key** is checked (Section 10). With Narrator there is no status line.
+- **I hear two voices** — **Speak with the Windows voice** is set to Always;
+  choose **Only when no screen reader is running** (Section 10). If it
+  happens with **Only when no screen reader is running**, your screen reader
+  is one QUILL Player cannot detect; choose **Never**.
 - **No tray icon** — you're on macOS (which has no notification-area tray), or
   Windows has hidden it in the overflow area (press Windows+B, then the arrow
   keys); otherwise use the window itself.

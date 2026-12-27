@@ -17,3 +17,4 @@ Promotions log: every listing change made by scripts/promote_release.py, newest 
 2026-12-26 04:42 UTC  quillville 1.0.0+3 promoted to stable (shortened soak: urgent fix: Perspective Meetings could not be installed from the portable edition)
 2026-12-26 05:08 UTC  weather 3.2.1+2 promoted to stable (shortened soak: Weather fixes go straight to Stable)
 2026-12-26 22:58 UTC  weather 3.2.2+1 promoted to stable (shortened soak: Weather fixes go straight to Stable; owner approval 2026-12-26 (docs/qa/signoffs/weather-3.2.2.md))
+2026-12-27 00:04 UTC  quillscan 1.3.0+1 promoted to stable (shortened soak: Owner approval 2026-12-26 ('get scan and weather published'); Beta bypassed, sign-off docs/qa/signoffs/quillscan-1.3.0.md)

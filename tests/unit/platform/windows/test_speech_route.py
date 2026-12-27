@@ -411,11 +411,15 @@ def test_the_announcement_voice_is_only_queued_where_no_reader_runs() -> None:
             for call in ast.walk(node)
         )
 
-    assert sum(queues(call) for call in ast.walk(tree) if isinstance(call, ast.Call)) == 1
+    # Two queueing calls in the bridge since QUILL Player's Windows voice choice
+    # (quill/platform/windows/self_voice.py, which also holds the key-press
+    # purge and Play a Sample): the automatic fallback, which asks whether a
+    # reader runs, and Always, which the app chose. Each sits behind its reason.
+    assert sum(queues(call) for call in ast.walk(tree) if isinstance(call, ast.Call)) == 2
     around = [
-        node
+        ast.unparse(node.test)
         for node in ast.walk(tree)
         if isinstance(node, ast.If) and any(queues(stmt) for stmt in node.body)
     ]
-    innermost = max(around, key=lambda node: node.lineno)
-    assert "not _screen_reader_active()" in ast.unparse(innermost.test)
+    assert any("self_voice.may_speak(_screen_reader_active())" in test for test in around)
+    assert any("self_voice.ALWAYS" in test for test in around)

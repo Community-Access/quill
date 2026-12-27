@@ -11,10 +11,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, Literal
 
+from quill.core.announce.levels import LEVELS
+
 Verbosity = Literal["minimal", "normal", "verbose"]
 Problem = Literal["", "warning", "error"]
 
-_VERBOSITY_ORDER = {"minimal": 0, "normal": 1, "verbose": 2}
+#: The family's one order of the three levels (quill/core/announce/levels.py).
+_VERBOSITY_ORDER = {level: index for index, level in enumerate(LEVELS)}
 
 #: An identical routine message inside this window is spoken once. Beacon's
 #: result counts and filter read-outs repeat on every keystroke of a search, and
