@@ -889,6 +889,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+C | Transport.chapter list | `radio.transport.chapter_list` |
 | Ctrl+Shift+Down | Transport.speed down | `radio.transport.speed_down` |
 | Ctrl+Shift+F | Add Playing Station to Favorites | `radio.toggle_playing_favorite` |
+| Ctrl+Shift+F12 | Arrange Stations... | `radio.arrange_stations` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+F9 | Stop Watching for Changes | `radio.ai_watch_stop` |
 | Ctrl+Shift+G | Transport.go to player | `radio.transport.go_to_player` |

@@ -575,6 +575,16 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         where="the Station menu",
         apps=_R,
     ),
+    # Arranges the folder focused in Browse Stations, so it means nothing
+    # outside that window: named and pointed to, never run for somebody.
+    CommandSpec(
+        "radio.arrange_stations",
+        "Arrange Stations",
+        risk=_N,
+        group="Stations",
+        where="the Browse menu in Browse Stations",
+        apps=_R,
+    ),
     *RECEIVER_ROWS,
     *FAVORITES_VIEW_ROWS,
 )
