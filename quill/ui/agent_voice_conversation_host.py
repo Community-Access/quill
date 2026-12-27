@@ -30,6 +30,7 @@ class NativeVoiceConversation:
         self.panel = binding.panel
         self._send = send
         self.loop: LocalVoiceConversation | None = None
+        self._consent_current: Callable[[], bool] = lambda: False
         self.panel.continuous_result = self._captured
         self.panel.on_voice_pref_disabled = self.stop
         self.panel.capture.on_incomplete = self.incomplete
@@ -49,7 +50,12 @@ class NativeVoiceConversation:
             owner is None or getattr(owner, "settings", None) is hooks.settings
         )
 
+    def _scope_current(self) -> bool:
+        return not self.active or self._consent_current()
+
     def _idle(self) -> bool:
+        if not self._scope_current():
+            return False
         if self.binding.closed or not self.view.window.IsActive() or not self._settings_current():
             return False
         composer = self.binding.composer()
@@ -73,10 +79,20 @@ class NativeVoiceConversation:
         )
 
     def _submit(self, text: str) -> bool:
-        return self.panel.append_continuous(text) and self._send()
+        return (
+            self._consent_current()
+            and self.panel.append_continuous(text)
+            and self._consent_current()
+            and self._send()
+        )
 
     def _play(self, text: str, complete: Callable[[bool], None]) -> bool:
-        if self.binding.closed or not self.view.window.IsActive() or not self._settings_current():
+        if (
+            not self._consent_current()
+            or self.binding.closed
+            or not self.view.window.IsActive()
+            or not self._settings_current()
+        ):
             return False
         try:
             if microphone_holder() is not None:
@@ -213,6 +229,30 @@ class NativeVoiceConversation:
     def begin_confirmed(self, seconds: float) -> None:
         if self.active or not self._idle() or not valid_silence_seconds(seconds):
             return
+        hooks = self.binding.hooks
+        owner = hooks.owner
+        settings = hooks.settings
+        model = self.view.model
+        composer = self.binding.composer()
+        window = self.view.window
+
+        def consent_current() -> bool:
+            try:
+                return bool(
+                    not self.binding.closed
+                    and self.binding.hooks is hooks
+                    and hooks.owner is owner
+                    and hooks.settings is settings
+                    and self._settings_current()
+                    and self.view.window is window
+                    and window.IsActive()
+                    and self.view.model is model
+                    and self.binding.composer() is composer
+                )
+            except (AttributeError, RuntimeError):
+                return False
+
+        self._consent_current = consent_current
         if not self.panel.IsShown():
             self.binding.toggle_panel()
         self.loop = LocalVoiceConversation(
@@ -228,6 +268,7 @@ class NativeVoiceConversation:
             stop_playback=self.panel.readback.stop,
             report=self._report,
             silence_seconds=seconds,
+            context_current=consent_current,
         )
         self.loop.start()
 
@@ -267,7 +308,9 @@ class NativeVoiceConversation:
         elif self.loop.turns.state is VoiceTurnState.PAUSED:
             if not self.loop.resume():
                 self._report(
-                    "The conversation is not ready. Finish the waiting turn and clear the draft."
+                    "The original voice conversation changed. End and start again explicitly."
+                    if self.loop.consent_revoked
+                    else "Finish the waiting turn and clear the draft before resuming."
                 )
         else:
             self.loop.pause()
@@ -298,6 +341,7 @@ class NativeVoiceConversation:
     def stop(self, *, notify: bool = False) -> None:
         if self.loop is not None:
             self.loop.end(notify=notify)
+            self._consent_current = lambda: False
 
 
 def install_voice_conversation(view: Any, binding: Any, send: Callable[[], bool]) -> None:

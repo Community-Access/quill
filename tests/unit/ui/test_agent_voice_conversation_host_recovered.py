@@ -4,11 +4,14 @@ from queue import Empty, Queue
 from threading import Event, Thread
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.ai.agent_local_capture import AgentLocalCapture
 from quill.core.ai.agent_local_readback import AgentLocalReadback
 from quill.core.ai.agent_voice_turns import VoiceTurnState
 from quill.core.ai.hosted_chat import Conversation
-from quill.core.ai.voice_capture import ComposerTarget
+from quill.core.ai.voice_capture import CaptureResult, CaptureRoute, ComposerTarget
+from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
 from quill.core.announce.service import AnnouncementService
 from quill.core.read_aloud import ReadAloudController, VoiceOption
 from quill.core.settings import Settings
@@ -334,3 +337,88 @@ def test_native_pause_dialog_remembers_only_accepted_current_owner_choice(monkey
     fn, args = queued.pop()
     fn(*args)
     assert settings.agent_voice_silence_tenths == 54 and starts == [5.4]
+
+
+@pytest.mark.parametrize("boundary", ["review", "playback", "paused"])
+@pytest.mark.parametrize("changed", ["owner", "settings", "hooks", "model", "composer"])
+def test_actual_native_loop_exact_current_consent(monkeypatch, boundary, changed):
+    settings = Settings(agent_voice_input_enabled=True, agent_voice_output_enabled=True)
+    owner = SimpleNamespace(settings=settings)
+    chat = Conversation()
+    window = SimpleNamespace(IsActive=lambda: True, _busy=False)
+    source = SimpleNamespace(composer=Field())
+    captures, stopped, submitted, played, notes = [], [], [], [], []
+    panel = SimpleNamespace(
+        settings=settings,
+        capture=SimpleNamespace(active=False),
+        readback=SimpleNamespace(
+            ready_to_listen=lambda: True,
+            stop=lambda: stopped.append(True),
+            deliver=lambda _text, _settings, **kwargs: played.append(kwargs["on_complete"]) or True,
+        ),
+        IsShown=lambda: True,
+        _status=notes.append,
+        start_listening=lambda **kwargs: captures.append(kwargs) or True,
+        finish_listening=lambda: True,
+        cancel_listening=lambda **_: None,
+        append_continuous=lambda text: submitted.append(text) or True,
+    )
+    hooks = AgentVoiceHooks(settings, lambda: None, AnnouncementService([]), "quill", owner=owner)
+    binding = SimpleNamespace(
+        closed=False,
+        hooks=hooks,
+        composer=lambda: source.composer,
+        pending=lambda: None,
+        panel=panel,
+    )
+    view = SimpleNamespace(window=window, model=chat.model)
+    continuous = native.NativeVoiceConversation(view, binding, send=lambda: True)
+    monkeypatch.setattr(native, "microphone_holder", lambda: None)
+    continuous.begin_confirmed(1.2)
+    assert continuous.active and len(captures) == 1
+    assert continuous.loop is not None
+    loop = continuous.loop
+    assert loop.finish_now()
+    request = CaptureResult(
+        CaptureRoute.DRAFT,
+        "Original request",
+        VoiceIntent(VoiceCommand.DICTATE, "Original request"),
+    )
+    if boundary == "playback":
+        assert continuous._captured(request, True)
+        chat.add("user", "Original request")
+        chat.add("assistant", "Original answer")
+        from quill.core.ai.conversation_model import SessionState
+
+        chat.model.set_state(SessionState.DONE)
+        assert continuous.reply("Original answer") and len(played) == 1
+    elif boundary == "paused":
+        continuous.pause_resume()
+    if changed == "owner":
+        binding.hooks = AgentVoiceHooks(
+            settings,
+            lambda: None,
+            AnnouncementService([]),
+            "quill",
+            owner=SimpleNamespace(settings=settings),
+        )
+    elif changed == "settings":
+        owner.settings = Settings()
+    elif changed == "hooks":
+        binding.hooks = AgentVoiceHooks(
+            settings, lambda: None, AnnouncementService([]), "quill", owner=owner
+        )
+    elif changed == "model":
+        view.model = Conversation().model
+    else:
+        source.composer = Field()
+    if boundary == "review":
+        assert not continuous._captured(request, True)
+    elif boundary == "playback":
+        played[0](True)
+    continuous.pause_resume()  # explicit key/menu resume is still refused for stale scope
+    assert loop.turns.state is VoiceTurnState.PAUSED
+    assert len(captures) == 1
+    assert submitted == (["Original request"] if boundary == "playback" else [])
+    continuous.stop()
+    assert not continuous.active
