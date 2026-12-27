@@ -6988,7 +6988,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 483 audited sites (483 helped).
+Control coverage: 484 audited sites (484 helped).
 
 ### Every window, and what it is for
 
@@ -7320,6 +7320,9 @@ Control coverage: 483 audited sites (483 helped).
 - `autosave`: How often a modified document is copied to the recovery folder. The copy is beside your file, never over it, and is removed when you save.
 - `font_field`: The face and size the editor draws in. Change Font opens the chooser; this box reads back whatever you pick.
 - `choose_btn`: Open the font chooser and pick a face and size for the editor.
+#### (module level) (`quill/apps/lite_preferences_data_folder.py`)
+
+- `button`: Choose where the QUILL family keeps the data it shares, such as a OneDrive or Dropbox folder, so two computers stay in step. QUILL Lite uses that folder for what it shares with QUILL: the dictionary, abbreviations and sound schemes. Its own settings stay on this computer; to carry them, use File, Back Up Family Settings.
 #### FileChangePrefs (`quill/apps/lite_preferences_files.py`)
 
 - `self.heading`: What QUILL Lite does when another program writes to or deletes a file you have open. QUILL has the same settings.

@@ -1,5 +1,11 @@
 # QUILL Scan changelog
 
+## 1.3.3
+
+- **Moving to a new computer.** **File > Back up family settings...** (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: Scan's options, reading, description, folder, page-label and tray settings, and the other apps' settings too. On the new computer, **File > Restore family settings...** (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Scan, and the settings are put back when it next starts. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Your scanned documents, caches and logs stay behind, and so do saved keys, scanner choices and the phone pairing, which belong to one computer. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+
+- **Data folder.** **Scan > Scanning options > Data folder...** opens the family's Data Folder window, to keep the folder QUILL Scan shares with the other QUILL apps (sounds and AI choices) somewhere else, such as a folder your cloud service keeps in step between computers. The move happens the next time QUILL Scan starts. Scan's own settings stay in their own folder.
+
 ## 1.3.2
 
 - **A PDF whose cut-down name ends in a space opens.** Scan names each PDF's working folder after the first 20 characters of its file name. When those ended in a space, as in "The Weekly Avocet - #733.pdf", Windows made the folder without the space, the first page could not be written there ("No such file or directory"), and the PDF could not be opened. The folder name now drops trailing spaces and dots, so the PDF opens. Kurzweil 1000 files and text files had the same problem and are fixed too.
