@@ -27,6 +27,7 @@ from quill.core.ai.conversation_model import (
     ConversationModel,
     ModelEvent,
     RecordKind,
+    RecordState,
     Session,
     SessionState,
     Turn,
@@ -183,6 +184,21 @@ class AgentHost:
         self._lifecycle.register(model.session)
         self._tasks[key] = _OwnedTask(model, close_idle, request_stop, discard_hold)
         return key
+
+    def can_revisit_idle(self, session_id: str, model: ConversationModel) -> bool:
+        """Exact registered, settled native task; this never launches or activates it."""
+        self._check()
+        task = self._tasks.get(session_id)
+        return bool(
+            task is not None
+            and not task.released
+            and task.model is model
+            and model.session.id == session_id
+            and not task.starting
+            and task.operation is None
+            and model.session.state in (SessionState.IDLE, SessionState.DONE, SessionState.STOPPED)
+            and not any(record.state is RecordState.PENDING for record in model.records)
+        )
 
     def attach(self, session_id: str) -> TaskView:
         self._check()
