@@ -262,8 +262,18 @@ def test_native_choice_dialog_retires_actual_history_rows(wx_session_app, monkey
             dialog.SetValue("private")
             return wx.ID_OK
 
-        choices = dialog.FindWindowById(wx.ID_LISTBOX, dialog)
-        assert isinstance(choices, wx.ListBox)
+        # Use the actual public wxPython child controls, as the production
+        # retirement traversal does. wxWidgets' internal wxID_LISTBOX is not
+        # exported as wx.ID_LISTBOX in the Windows Python binding.
+        children = list(dialog.GetChildren())
+        lists = []
+        while children:
+            child = children.pop()
+            children.extend(child.GetChildren())
+            if isinstance(child, wx.ListBox):
+                lists.append(child)
+        assert len(lists) == 1
+        choices = lists[0]
         assert choices.GetCount() == 1
         assert choices.GetString(0) == "private instruction"
 
