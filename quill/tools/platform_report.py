@@ -388,6 +388,12 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.release_feed_audit"),
     ),
     Gate(
+        "plain-notes",
+        "GATE-PLAINNOTES: published release notes and news are plain text, never "
+        "Markdown, \\r or U+FFFD (docs/release/RELEASE.md)",
+        (sys.executable, "-m", "quill.tools.plain_notes_audit"),
+    ),
+    Gate(
         "upgrade-paths",
         "GATE-UPGRADE: every shipped build's frozen update reader still accepts and "
         "ranks the next release today's tools publish (docs/release/upgrade-path-contract.md)",

@@ -25,6 +25,13 @@ are checked before anything is written, and its release text becomes that
 build's signed ``notes_summary``. Until its feed is published it has no signed
 notes -- and it is not lit, since a signed feed is one of the signs.
 
+**The notes are plain text** (``docs/release/RELEASE.md``, "Published notes
+are plain text"): every box that shows them is a plain ``TextCtrl``, so the
+builder runs each one through :func:`~quill.core.text_utils.plain_notes` -- the
+family's one converter -- before it is signed, and the
+window does the same to whatever it is given, so a catalogue signed before the
+rule still reads cleanly in a build made after it.
+
 A version on the person's channel with no signed notes says
 :data:`NO_NOTES`, rather than leaving a gap that reads like a mistake.
 
@@ -42,6 +49,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from quill.core.text_utils import plain_notes
+
 if TYPE_CHECKING:
     from quill.core.quillville.fetch import AppRelease
     from quill.core.updater.feed import ReleaseFeed
@@ -56,6 +65,7 @@ __all__ = [
     "format_update_notes",
     "notes_from_feed",
     "parse_release_notes",
+    "plain_notes",
     "release_notes_to_json",
     "update_notes",
 ]
@@ -191,7 +201,7 @@ def notes_from_feed(feed: ReleaseFeed) -> list[dict[str, Any]]:
             "version": version,
             "published_at": release.published_at.strip()[:_MAX_FIELD],
             "channels": sorted(set(release.channels) & _CHANNELS),
-            "notes": release.notes_summary.strip()[:MAX_NOTE_LENGTH],
+            "notes": plain_notes(release.notes_summary)[:MAX_NOTE_LENGTH],
         })
     return rows[:MAX_NOTES_PER_APP]
 
@@ -244,7 +254,8 @@ def update_notes(
         seen.add(version)
         note = by_version.get(version)
         when = (note.published_at if note is not None else "") or release.published_at
-        found.append(UpdateNote(version, when.strip()[:10], note.notes if note else ""))
+        notes = plain_notes(note.notes) if note else ""
+        found.append(UpdateNote(version, when.strip()[:10], notes))
     return found
 
 
