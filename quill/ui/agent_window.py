@@ -41,11 +41,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import wx
-
-from quill.core.ai import agent_task_words as words
-from quill.core.ai import task_notify
 from quill.core.ai.approvals import UiApprovalBridge
-from quill.core.ai.conversation_model import ConversationModel, RecordKind, Session, SessionState
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.core.ai.parked_presentations import ParkedPresentations
 from quill.core.ai.plan_first import ApprovedPlan
@@ -60,11 +56,15 @@ from quill.ui.agent_window_notices import AgentNoticesMixin
 from quill.ui.agent_window_plan import AgentPlanFirstMixin
 from quill.ui.agent_window_questions import AgentQuestionsMixin
 from quill.ui.agent_window_queue import AgentQueueMixin
-from quill.ui.agent_window_replies import AgentRepliesMixin
 from quill.ui.ai_prompt_box import add_send_key_toggle, make_prompt_box, set_purpose
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
 from quill.ui.native_agent_views import NativeAgentViews
+
+from quill.core.ai import agent_task_words as words
+from quill.core.ai import task_notify
+from quill.core.ai.conversation_model import ConversationModel, RecordKind, Session, SessionState
+from quill.ui.agent_window_replies import AgentRepliesMixin
 
 __all__ = ["AgentTaskHooks", "AgentWindow", "ApprovalDialog", "ask_approval"]
 
@@ -316,13 +316,17 @@ class AgentWindow(
             return
         self.instruction.Clear()
         if prepared is None:
-            self._write_message("You", text)
+            record = self._write_message("You", text)
         else:
-            self._write_message("You", text, attachments=prepared.labels)
+            record = self._write_message("You", text, attachments=prepared.labels)
         self._release_hold()  # a new instruction replaces a held one
         self._last_instruction = text
         if prepared is None:
-            self._start(text)
+            start_direct = getattr(self, "_start_direct_restore", None)
+            if callable(start_direct) and record is not None:
+                start_direct(text, record)
+            else:
+                self._start(text)
         else:
             self._start(text, reviewed_context=prepared)
         if prepared is not None and self._running:

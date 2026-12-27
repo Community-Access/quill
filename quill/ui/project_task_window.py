@@ -41,22 +41,24 @@ from pathlib import Path
 from typing import Any
 
 import wx
+from quill.core.ai.project_diagnostics import ProblemRun, problem_destination
+from quill.core.problems.model import Problem
+from quill.ui.agent_approval import LATER
+from quill.ui.agent_presenting_output import presenting
+from quill.ui.agent_window_activity import answer_words
+from quill.ui.ai_prompt_box import set_purpose
+from quill.ui.project_task_layout import ProjectTaskPanel, fit_project_task
+from quill.ui.project_task_output import ProjectTaskOutputMixin
+from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
 
 from quill.core.ai import activity_stream as streams
 from quill.core.ai import agent_cues
 from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
 from quill.core.ai.project import Project
-from quill.core.ai.project_diagnostics import ProblemRun, problem_destination
-from quill.core.problems.model import Problem
-from quill.ui.agent_approval import LATER
-from quill.ui.agent_presenting_output import presenting
+from quill.core.ai.restore_identity import DirectRestoreLaunch
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
-from quill.ui.agent_window_activity import answer_words
-from quill.ui.ai_prompt_box import set_purpose
-from quill.ui.project_task_layout import ProjectTaskPanel, fit_project_task
-from quill.ui.project_task_output import ProjectTaskOutputMixin
-from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
+from quill.ui.project_restore_window import ProjectRestoreWindowMixin
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
 
@@ -92,7 +94,7 @@ class ProjectTaskHooks(AgentTaskHooks):
     undo_refused: Callable[[Any], None] = field(default=lambda _r: None)
 
 
-class ProjectTaskWindow(ProjectTaskOutputMixin, AgentWindow):
+class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, AgentWindow):
     """The agent window on a project, with its plan, changes, output and undo."""
 
     def __init__(self, parent: Any, hooks: ProjectTaskHooks) -> None:
@@ -222,6 +224,7 @@ class ProjectTaskWindow(ProjectTaskOutputMixin, AgentWindow):
         planning: bool | None = None,
         approved: Any = None,
         reviewed_context: Any = None,
+        direct_restore: DirectRestoreLaunch | None = None,
     ) -> None:
         """Start a turn; the runner, and so the task's history, lives with the window."""
         self._approval.reset()
@@ -230,6 +233,14 @@ class ProjectTaskWindow(ProjectTaskOutputMixin, AgentWindow):
 
         coach = self.coach.GetValue()
         read_only = self._plan_launch(planning=planning, approved=approved)
+        anchor = None
+        if (
+            direct_restore is None
+            or read_only
+            or approved is not None
+            or reviewed_context is not None
+        ):
+            self._invalidate_direct_restore()
         try:
             if self._runner is None:
                 from quill.core.ai.approvals import UiThreadBridge
@@ -249,8 +260,17 @@ class ProjectTaskWindow(ProjectTaskOutputMixin, AgentWindow):
             elif read_only:
                 session = self._runner.start_plan(instruction, **context_args)
             else:
+                check = getattr(self._runner, "direct_restore_anchor", None)
+                if direct_restore is not None and not context_args and callable(check):
+                    anchor = check(direct_restore, instruction, coach=coach)
+                if anchor is None:
+                    self._invalidate_direct_restore()
+                else:
+                    context_args["restore_anchor"] = anchor
                 session = self._runner.start(instruction, coach=coach, **context_args)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
+            if anchor is not None:
+                self._runner.abandon_restore_launch(anchor)
             self._plan_launch_failed()
             said = str(error) or task_words.NO_ENGINE
             from quill.core.ai.conversation_model import RecordKind
@@ -259,6 +279,7 @@ class ProjectTaskWindow(ProjectTaskOutputMixin, AgentWindow):
             self._model.finish("error", error=True)
             self._hooks.announce(said)
             return
+        self._direct_restore_anchor = anchor
         self._write(words.turn_started(len(self._runner.turns), coach and not read_only))
         self._stream_begin(instruction)
         if self._bypass_on() and not self._plan_protected:
@@ -313,6 +334,7 @@ class ProjectTaskWindow(ProjectTaskOutputMixin, AgentWindow):
         if self._runner is None or not self._runner.turns:
             self._hooks.announce(words.NOTHING_TO_EXPLAIN)
             return
+        self._invalidate_direct_restore()
         self._approval.reset()
         self.ui.reset()
         self._write_message("You", words.EXPLAIN_REQUEST)
@@ -328,6 +350,7 @@ class ProjectTaskWindow(ProjectTaskOutputMixin, AgentWindow):
         if self._runner is None:
             self._hooks.announce(words.NOTHING_TO_UNDO)
             return
+        self._invalidate_direct_restore()
         report = self._runner.undo_last_turn()
         self._write(report.sentence)
         if report.edited_since:

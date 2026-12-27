@@ -42,10 +42,11 @@ from collections.abc import Callable
 from typing import Any
 
 import wx
-
-from quill.core.ai import agent_task_words as words
 from quill.ui.agent_presenting_output import presenting, reader_for_output
 from quill.ui.hosted_ai_aside import AsideDialog
+
+from quill.core.ai import agent_task_words as words
+from quill.core.ai.conversation_model import Record
 
 __all__ = ["NO_TASK_YET", "AgentRepliesMixin", "TaskAsideDialog"]
 
@@ -74,10 +75,10 @@ class AgentRepliesMixin:
         shown: str | None = None,
         *,
         attachments: tuple[str, ...] = (),
-    ) -> None:
+    ) -> Record | None:
         """Write one message to the conversation and keep it for Messages and Read."""
         if not text.strip():
-            return
+            return None
         from quill.core.ai.conversation_model import RecordKind
 
         line = words.transcript_line(speaker, shown if shown is not None else text).strip()
@@ -85,10 +86,12 @@ class AgentRepliesMixin:
             self._turn_reply = ""  # the next reply is the answer to this
             if attachments:
                 line += "\nReviewed attachment labels: " + "; ".join(attachments)
-            self._model.start_turn(text.strip(), attachments=attachments, classic_text=line)
+            return self._model.start_turn(text.strip(), attachments=attachments, classic_text=line)
         else:
             self._turn_reply = text.strip()
-            self._model.append(RecordKind.ANSWER, text.strip(), speaker=speaker, classic_text=line)
+            return self._model.append(
+                RecordKind.ANSWER, text.strip(), speaker=speaker, classic_text=line
+            )
 
     @property
     def _messages(self) -> list[tuple[str, str]]:
@@ -99,8 +102,9 @@ class AgentRepliesMixin:
 
     def _with_reply(self, said: str, outcome: Any) -> str:
         """The closing words, then the AI's reply as :func:`spoken_delivery` says it."""
-        from quill.core.ai import agent_narration as narration
         from quill.core.ai.spoken_answer import spoken_delivery
+
+        from quill.core.ai import agent_narration as narration
 
         reply = self._turn_reply
         failed = bool(getattr(outcome, "error", "")) or getattr(outcome, "status", "") == "paused"

@@ -8,10 +8,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from quill.core.ai.project_transcript import TurnLog
-
 from quill.core.ai.checkpoints import CheckpointStore, TurnRecord
-from quill.core.ai.restore_identity import TurnAnchor, TurnRestoreEvidence
+from quill.core.ai.project_transcript import TurnLog
+from quill.core.ai.restore_identity import DirectRestoreLaunch, TurnAnchor, TurnRestoreEvidence
 
 
 @dataclass
@@ -26,6 +25,15 @@ class RestoreEvidenceMixin:
     @property
     def restore_evidence(self) -> tuple[TurnRestoreEvidence, ...]:
         return tuple(self._restore_evidence.values())
+
+    def direct_restore_anchor(
+        self, launch: DirectRestoreLaunch, instruction: str, *, coach: bool
+    ) -> TurnAnchor | None:
+        """Only an actual ordinary single-stage route may bind readiness."""
+        requires_plan = getattr(self, "requires_initial_plan", None)
+        if coach or not callable(requires_plan) or requires_plan(coach=coach) is not False:
+            return None
+        return launch.anchor_for(instruction)
 
     def _bind_restore_anchor(self, anchor: TurnAnchor | None) -> None:
         if self._restore_anchor is not None:
