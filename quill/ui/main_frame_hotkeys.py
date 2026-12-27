@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from quill.core.describe_screen import MODE_COMMANDS, MODE_TITLES, MODES
 from quill.core.family_chords import DEFAULT_GLOBAL_HOTKEYS, GLOBAL_HOTKEY_OFF, SHOW_HIDE_DEFAULTS
+from quill.ui.tray_hotkey import register_system_hotkey
 
 #: (command_id, human label, needs_window). needs_window commands restore
 #: the QUILL window before running (they open a dialog); transport commands
@@ -173,7 +174,7 @@ class GlobalHotkeysMixin:
             flags, key_code = parsed
             hotkey_id = self._global_hotkey_wx_id(command_id)
             try:
-                registered = self.frame.RegisterHotKey(hotkey_id, flags, key_code)
+                registered = register_system_hotkey(self.frame, hotkey_id, flags, key_code)
             except Exception:  # noqa: BLE001 - a hotkey failure must not break startup
                 registered = False
             if registered:
@@ -189,7 +190,9 @@ class GlobalHotkeysMixin:
     def _unregister_global_hotkeys(self) -> None:
         if not hasattr(self.frame, "UnregisterHotKey"):
             return
-        for hotkey_id in getattr(self, "_global_hotkey_ids", {}).values():
+        # Only the ids Windows accepted: releasing one it refused (a chord another
+        # program holds) fails, and wx says so on the console at every exit.
+        for hotkey_id in getattr(self, "_global_hotkey_map", {}):
             try:
                 self.frame.UnregisterHotKey(int(hotkey_id))
             except Exception:  # noqa: BLE001 - best-effort teardown

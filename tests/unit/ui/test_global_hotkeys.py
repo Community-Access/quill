@@ -336,15 +336,22 @@ def test_nothing_is_grandfathered() -> None:
 
 def test_every_register_hotkey_site_is_accounted_for() -> None:
     """A new RegisterHotKey anywhere in quill/ is a new system-wide key the
-    gate cannot see until somebody adds its defaults to the inventory."""
+    gate cannot see until somebody adds its defaults to the inventory. A call
+    through ``tray_hotkey.register_system_hotkey`` (RegisterHotKey without wx's
+    console line for a refused chord) is a site too; the helper itself is not."""
+    names = {"RegisterHotKey", "register_system_hotkey"}
     found = set()
     for path in sorted(_QUILL_DIR.rglob("*.py")):
+        rel = path.relative_to(_QUILL_DIR).as_posix()
+        if rel == "ui/tray_hotkey.py":
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         if any(
-            isinstance(node, ast.Attribute) and node.attr == "RegisterHotKey"
+            (isinstance(node, ast.Attribute) and node.attr in names)
+            or (isinstance(node, ast.Name) and node.id == "register_system_hotkey")
             for node in ast.walk(tree)
         ):
-            found.add(path.relative_to(_QUILL_DIR).as_posix())
+            found.add(rel)
     assert found == set(_REGISTER_HOTKEY_SITES)
 
 

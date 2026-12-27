@@ -58,7 +58,7 @@ def unregister_all(app: Any) -> None:
 def register_all(app: Any, wx: Any, *, platform: str = sys.platform) -> list[str]:
     """(Re-)register every favourite key. Returns the chords Windows refused."""
     from quill.core.radio.favorite_hotkeys import load_hotkeys
-    from quill.ui.tray_hotkey import parse_hotkey
+    from quill.ui.tray_hotkey import parse_hotkey, register_system_hotkey
 
     unregister_all(app)
     if not platform.startswith("win"):
@@ -75,7 +75,7 @@ def register_all(app: Any, wx: Any, *, platform: str = sys.platform) -> list[str
             continue
         hotkey_id = BASE_ID + offset
         try:
-            ok = bool(app.frame.RegisterHotKey(hotkey_id, parsed[0], parsed[1]))
+            ok = register_system_hotkey(app.frame, hotkey_id, parsed[0], parsed[1])
         except Exception:  # noqa: BLE001 - a denied key must never block startup
             ok = False
         if not ok:

@@ -57,14 +57,18 @@ def test_unregister_uses_integer_ids_and_keeps_refs_for_reload() -> None:
         host._global_hotkey_wx_id("podcasts.play_pause"),
         host._global_hotkey_wx_id("podcasts.stop"),
     ]
+    refused = host._global_hotkey_wx_id("podcasts.next")
+    # Only the ids Windows accepted are released; the refused one never was.
+    host._global_hotkey_map = {ids[0]: "podcasts.play_pause", ids[1]: "podcasts.stop"}
     unregistered = []
     host.frame = SimpleNamespace(UnregisterHotKey=unregistered.append)
 
     host._unregister_global_hotkeys()
 
     assert unregistered == ids
+    assert refused not in unregistered
     assert all(type(value) is int for value in unregistered)
-    assert pool.used == set(ids)
+    assert pool.used == {*ids, refused}
     assert host._global_hotkey_wx_id("podcasts.play_pause") == ids[0]
 
 
