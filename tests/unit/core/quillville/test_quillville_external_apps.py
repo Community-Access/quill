@@ -70,7 +70,7 @@ def test_its_identity_follows_its_own_release() -> None:
 
 def test_the_feed_tools_may_list_it_unless_held() -> None:
     assert feed_enabled(KEY)
-    assert feed_enabled("radio") and not feed_enabled("player") and not feed_enabled("nope")
+    assert feed_enabled("radio") and not feed_enabled("quillpress") and not feed_enabled("nope")
 
 
 # -- the catalogue row -----------------------------------------------------------------
