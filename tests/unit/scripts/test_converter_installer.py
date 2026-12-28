@@ -125,4 +125,4 @@ def test_runtime_freezes_mutagen_for_the_installed_app() -> None:
         encoding="utf-8"
     )
     assert 'collect_submodules("mutagen")' in spec and "mutagen_hidden" in spec
-    assert 'collect_all("yt_dlp")' in spec
+    assert 'collect_all("yt_dlp"' in spec  # a prefix: include_py_files=False follows

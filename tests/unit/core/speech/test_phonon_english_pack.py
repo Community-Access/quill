@@ -80,7 +80,7 @@ def test_production_manifest_ships_only_pins_and_the_engine():
     assert "phonon-models" not in inventory
     spec = (runtime / "quillville-runtime.spec").read_text(encoding="utf-8")
     assert "phonon_model_pins.json" in spec
-    assert 'collect_all("ptts")' in spec
+    assert 'collect_all("ptts"' in spec  # a prefix: include_py_files=False follows
     assert "phonon-31m-en" not in spec
     assert "--only phonon" not in (runtime / "build_runtime.ps1").read_text(encoding="utf-8")
 

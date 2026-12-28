@@ -142,7 +142,8 @@ def test_the_portable_build_copies_it() -> None:
     ["standalone/quillville/quillville.spec", "standalone/runtime/quillville-runtime.spec"],
 )
 def test_the_pyinstaller_specs_collect_quill_data(spec_path: str) -> None:
-    assert 'collect_all("quill")' in (ROOT / spec_path).read_text(encoding="utf-8")
+    # A prefix: the runtime spec passes include_py_files=False as well.
+    assert 'collect_all("quill"' in (ROOT / spec_path).read_text(encoding="utf-8")
 
 
 def test_pyinstaller_collects_it_as_data() -> None:

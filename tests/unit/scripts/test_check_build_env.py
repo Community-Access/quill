@@ -210,7 +210,7 @@ def test_the_chain_is_not_declared_or_imported_by_quill() -> None:
 
 def test_the_spec_refuses_a_forked_urllib3_before_it_collects_anything() -> None:
     text = _RUNTIME_SPEC.read_text(encoding="utf-8")
-    collect = text.index('quill_datas, quill_binaries, quill_hidden = collect_all("quill")')
+    collect = text.index('quill_datas, quill_binaries, quill_hidden = collect_all("quill"')
     guard = text.index("urllib3_fork_problem()")
     assert guard < collect
     assert "raise SystemExit" in text[guard:collect]

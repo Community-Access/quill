@@ -196,7 +196,7 @@ def test_the_runtime_spec_collects_the_challenge_solver() -> None:
     spec = (_ROOT / "standalone" / "runtime" / "quillville-runtime.spec").read_text(
         encoding="utf-8"
     )
-    assert 'collect_all("yt_dlp_ejs")' in spec
+    assert 'collect_all("yt_dlp_ejs"' in spec  # a prefix: include_py_files=False follows
 
 
 # -- OptiLab is required in a Radio release -----------------------------------
