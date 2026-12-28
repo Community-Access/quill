@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T07:03:15Z",
+  "generated_at": "2026-12-28T07:09:18Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -38,9 +38,10 @@
           "version": "1.1.1",
           "published_at": "2026-12-28T07:03:11Z",
           "channels": [
-            "beta"
+            "beta",
+            "stable"
           ],
-          "notes": "What's new in QuillVille 1.1.1\n\nYou are moving to a new computer, and the backup you made in QUILL or Quill Radio holds more than QuillVille 1.1.0 knew how to put back. QuillVille 1.1.1 restores all of it. Your apps, settings and choices carry over when you update.\n\nThe new family backups restore in full. The QUILL apps now write a fuller backup: your abbreviations, personal dictionaries, macros, snippets, sound schemes, Quillin settings, blogs and publishing accounts without their passwords, and much more of what Quill Radio, QUILL Cast, QUILL Player, Quill Weather and QUILL Scan keep. Tools, Restore Family Settings (Ctrl+Shift+R) in QuillVille now puts every part of such a backup back. Backups you made before still restore.\n\nBack Up makes the same fuller backup. Tools, Back Up Family Settings (Ctrl+Shift+B) writes the very file the other QUILL apps write.\n\nYou hear which accounts to sign in to again. Passwords, keys and sign-ins never travel, because Windows protects them for one computer only. The backup message, the restore question and the file \"What is in this backup.txt\" inside the zip now name the accounts, for example your Mastodon or WordPress account, so you know where to sign in on the new computer.\n\nLarge folders are named. When Back Up leaves out something large, such as recordings or podcast downloads, it tells you the folder and its size, so you can copy it by hand.\n\nRestore waits for every app. When a backup holds the settings all the QUILL apps share, such as sounds, quiet hours and speech, Restore asks you to close every QUILL app that is open first, because an open app would write its own copy back when it closed.\n\nWhat's New always opens. Help, What's New now always finds this list of changes, and if your copy has none, it opens the QuillVille changelog on quillforall.org and says so.\n\nMoving to a new computer has its own section in the user guide.\n\nTo learn the app, open Help, QuillVille User Guide (Ctrl+F1), or read the QuillVille user guide at https://www.quillforall.org/docs/quillville-userguide.html. If you get stuck, Help, Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org."
+          "notes": "What's new since 1.1.0\n\nBuild 1 (2026-12-27)\n\n- Restore Family Settings reads the new family backups. Every QUILL app that backs up the family's settings now writes a fuller backup (format 2): abbreviations, personal dictionaries, macros, snippets, sound schemes, Quillin settings, blogs and publishing accounts without their passwords, and much more of what Quill Radio, QUILL Cast, QUILL Player, Quill Weather and QUILL Scan keep, including QUILL Lite's own folder. QuillVille 1.1.0 carries the older copy of the backup engine and would have restored only part of such a backup. 1.1.1 restores all of it. Backups made before this change still restore.\n- Back Up Family Settings (Ctrl+Shift+B) writes the same fuller backup.\n- Sign in again, by name. The backup message, the restore question and \"What is in this backup.txt\" inside the zip name the accounts to sign in to again on the new computer, for example Mastodon or WordPress, because passwords, keys and sign-ins never travel.\n- Large folders are named. Back Up names anything large it leaves out, such as recordings or podcast downloads, with its folder and size, so you can copy it by hand.\n- Restore waits for every app to close when the backup holds the settings every QUILL app shares (sounds, quiet hours and speech), because any open app would write its own copy back when it closed.\n- Help > What's New opens this version's notes; Help > Changelog has every version's. What's New (Ctrl+Shift+F1) opens the What's New page for the version you have instead of the full changelog. If your copy has no page for its version, it asks whether to open the full changelog instead; Yes is the default, and No closes the question. The full changelog has its own row beside it, Help > Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has none. The installer now puts both in the part of the install that is always installed, so a Compact or Custom install has them too.\n- Moving to a new computer is a new section in the user guide."
         },
         {
           "version": "1.1.0",
@@ -1029,5 +1030,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "Yp+J+mycVdY8gIsaOT39lJ9/4hESdxysNynOCGaYw6C9q7AiShkJZpvwuLvjxkQD/Z53LLMt11HSP9uMieViCA=="
+  "signature_ed25519": "I7jQOYlyfcCWLUlrsgFeCnpPKP2miwxm/wSEGRExB8spgvKe02WudIFuMX+wTUsuDSyWqf63RbuW5XPVa4FcDg=="
 }
