@@ -1,6 +1,13 @@
 # Quill Inkwell -- Product Requirements
 
-Version 1.0.0. Status: implemented.
+Version 1.0.0, the first release. Status: in progress, not released.
+
+Inkwell has never been released, so everything in this document is 1.0.0: the
+expander that is already built, the owner's decisions of 2026-12-28, and the
+whole expansion, clipboard and screen-reader plan that came out of the
+December 2026 study of other expanders and clipboard managers. 1.0.0 ships once
+the whole set is done. Section 23 gives the order the work is built in, and
+every requirement says whether it is already built.
 
 **Distribution licensing:** Installed Inkwell editions use the QuillVille
 Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW, although
@@ -10,7 +17,45 @@ GPL, LGPL or AGPL part, is published with each release
 builds leave GLOW out. See the PyMuPDF licensing record and Licences and
 Notices.
 
-## 0. The application icon
+## How to read this document
+
+- **Requirement IDs** look like `IW-<area>-<n>`, for example `IW-CLIP-4`. An ID
+  is never reused or renumbered; a dropped requirement keeps its number and
+  says why it was dropped.
+- **Each requirement** states what Inkwell must do, an **Acceptance** line that
+  a tester can check, and, where it helps, a short **Why**.
+- **Status** is one of:
+  - **Built:** in the code, with tests.
+  - **In progress:** decided on 2026-12-28 and being written now.
+  - **To build:** decided, not started.
+  - **Later:** part of 1.0.0 scope, built last (section 23, step 10).
+- **Areas:**
+
+| Area | Section | What it covers |
+| --- | --- | --- |
+| IW-BAK | 9 | Backing up and restoring family settings |
+| IW-EXP | 10 | Expansion behaviour in other programs |
+| IW-SND | 11 | Sounds |
+| IW-DICT | 12 | Dictation removed |
+| IW-UI | 13 | Preferences, menus and context menus |
+| IW-PRE | 14 | Faults found in the study that later work depends on |
+| IW-TPL | 15 | The template language |
+| IW-ORG | 16 | Groups, program rules and organising |
+| IW-CLIP | 17 | Clipboard history, alongside Clipman |
+| IW-LIB | 18 | Shared and subscribed libraries |
+| IW-SUG | 19 | Suggestions from your typing |
+| IW-TXT | 20.1 | Stored text and the library manager |
+| IW-SEL | 20.2 | Selection and capture |
+| IW-SPELL | 20.3 | Spelling, words and characters |
+| IW-WRITE | 20.4 | Writing help |
+| IW-CMD | 20.5 | Command model and help |
+| IW-SR | 21 | Built for screen-reader users |
+| IW-IMP | 22 | Importers |
+| IW-NOT | 24 | What we will not build |
+
+## Part one: what Inkwell is
+
+## 1. The application icon
 
 **Resolved 2026-08-13.** Quill Inkwell has its own icon: a nib dipped into an
 inkwell, on a terracotta tile, sharing the family's rounded-square shape and
@@ -27,7 +72,7 @@ product's face -- confusing in the taskbar, in Alt+Tab, and in the tray, which
 is exactly where a tray-resident app lives. It was the single hard blocker
 before an Inkwell build could be cut, and it is no longer open.
 
-## 1. Why this exists
+## 2. Why this exists
 
 QUILL has expanded abbreviations inside its own editor for a long time. The
 limitation was obvious to anyone who used it: the moment you leave QUILL -- into
@@ -37,7 +82,60 @@ stop existing.
 Quill Inkwell removes that boundary. The same abbreviations, in every
 application, from one shared library, free.
 
-## 2. Goals
+The December 2026 study found a second reason. No expander or clipboard manager
+we surveyed is good for blind users, and none documents that it checks the text
+actually arrived. Inkwell already refuses to type in the wrong place; 1.0.0
+goes further and proves the text arrived, says so in speech and braille, and
+gives screen-reader users the clipboard tools they have had to buy elsewhere.
+
+### 2.1 How the plan was made
+
+- **Other products:** the official documentation of a dozen text expanders
+  (among them Text Blaze, Magical, PhraseExpress, Espanso, Breevy, aText,
+  Beeftext, Typinator, AutoHotkey, Raycast, Alfred, and Word's AutoCorrect and
+  Quick Parts) and six clipboard managers (Windows clipboard history, Ditto,
+  CopyQ, ClipboardFusion, PhraseExpress's clipboard cache, and Raycast's and
+  Alfred's clipboard history).
+- **A screen-reader productivity suite,** from its full manual, for what a
+  screen-reader user moving to Inkwell will look for first.
+- **Code:** Clipman and Inkwell's own expansion engine, read line by line.
+- **Could not be read:** the Breevy site and Typinator's help pages.
+
+### 2.2 Where Inkwell stands
+
+"Others" means at least one of the expanders surveyed has it. The last column
+is the requirement that closes the gap.
+
+| Feature | Others | Inkwell before this plan | Requirement |
+| --- | --- | --- | --- |
+| Text fill-in with a default | Yes | Yes | Built |
+| Choice list | Yes, some multi-select | Yes | IW-EXP-1, IW-TPL-1 |
+| Multi-line field | Yes | No | IW-TPL-2 |
+| Optional section | Yes | No | IW-TPL-7 |
+| Conditional sections | Yes | No | IW-TPL-8 |
+| Repeating rows, formulas | Yes | No | IW-TPL-12, IW-TPL-13 |
+| Nested entries | Yes | No | IW-TPL-14 |
+| Date formats and date maths | Yes, workday counting too | Fixed formats | IW-TPL-10 |
+| Tab and Enter inside an expansion | Yes | No | IW-TPL-15 |
+| Pattern triggers | Yes | No | IW-TPL-20 |
+| Several triggers, or a chooser for one | Yes | No | IW-TPL-16, IW-TPL-17 |
+| Per-program rules | Yes | Data only, no screen | IW-ORG-2 |
+| Typing or pasting per program | Yes | Yes | Built; per group IW-ORG-3 |
+| Backspace undo | Some | Yes | Built; IW-EXP-3 |
+| Refuses password fields | Partly, often trusting the app | Yes | Built; IW-PRE-3 |
+| Types only where you started | No | Yes | Built |
+| Speaks the name or full text per entry | Rarely | Yes | Built |
+| Formatted expansions | Yes | No | IW-TPL-21 |
+| Shared or team libraries, public library | Yes | No | Section 18 |
+| Statistics | Yes | No | IW-SR-8 |
+| Suggestions from your typing | Some, off by default in one | No | Section 19 |
+| AI | Yes | Yes | IW-WRITE-2 |
+| Clipboard history | Some | No | Section 17 |
+| Import from other tools | Some | No | Section 22 |
+| Works with any screen reader | Problems reported with NVDA | Yes | IW-SR-2 |
+| Proves the text arrived | No | No | IW-SR-1 |
+
+## 3. Goals
 
 1. **System-wide expansion** that is fast, reliable, and screen-reader-first.
 2. **One library, genuinely shared.** Not an import, not a sync, not a
@@ -49,21 +147,28 @@ application, from one shared library, free.
 5. **A family member, not a fork.** Same dialog conventions, same announcement
    service, same sound events, same tray and update mechanics as the sibling
    apps.
+6. **A template language written to be spoken:** words, not punctuation runs,
+   with a menu so nobody types the syntax by hand.
+7. **Clipboard history that works alongside Clipman,** off until you turn it on.
+8. **Proof of arrival:** Inkwell knows, and says, whether the text went in.
 
-## 3. Non-goals
+## 4. Non-goals
 
-- **Clipboard management.** Inkwell reads the clipboard only to resolve
-  `${clipboard}` at the moment an expansion fires, and stores nothing. Clipboard
-  history is a different product's job and stays that way.
-- **Macros, scripting, and file automation.** Out of scope for 1.0. A second
-  automation surface would be a second security surface.
+- **Dictation.** Inkwell does not dictate. QUILL Transcribe is the family's
+  dictation app (see IW-DICT).
+- **Replacing anything.** Clipboard history works alongside Clipman, which stays
+  its own app, and alongside QUILL's Clip Library, Copy Tray and clipboard
+  collector, which all stay.
+- **Accounts, cloud sync and snippets that run code** (section 24).
 - **A second extension system.** QUILL already has Quillins, which can
   contribute abbreviations. Inkwell uses those; it does not define its own.
+- **A file manager, a diary or calendar, or games.** The September 2026
+  out-of-scope list still holds.
 - **Cross-platform.** The expansion path is Windows-specific by nature. The
   library and matcher are platform-free, so a future port has somewhere to
-  start, but macOS is not in 1.0.
+  start, but macOS is not in 1.0.0.
 
-## 4. Architecture
+## 5. Architecture
 
 Everything lives in the `quill` package. The standalone shell under
 `standalone/inkwell/` only packages it.
@@ -86,7 +191,13 @@ Everything lives in the `quill` package. The standalone shell under
 The core and engine layers are wx-free and strict-typed, so the matching rules
 are testable without a display and without Windows.
 
-### 4.1 Threading
+The wider plan for operating on text in other programs (target probes, checked
+replacement, the bounded clipboard transaction) is in
+`standalone/inkwell/docs/global-text-support-plan.md`; its status is in
+`standalone/inkwell/docs/IMPLEMENTATION_STATUS.md`. Where that plan still
+describes dictation in Inkwell, IW-DICT-1 overrides it.
+
+### 5.1 Threading
 
 Three threads, with one rule each:
 
@@ -99,7 +210,7 @@ Three threads, with one rule each:
 - **The UI thread** owns every widget, every announcement, and every save,
   reached only through `wx.CallAfter`.
 
-### 4.2 Why the hook ignores its own output
+### 5.2 Why the hook ignores its own output
 
 Synthesised keystrokes come back through the same hook. Inkwell stamps a
 signature into `dwExtraInfo` on every key it sends and skips exactly those.
@@ -108,7 +219,7 @@ The obvious alternative -- ignoring all injected keys -- would have been wrong
 for this audience: dictation software and on-screen keyboards inject too, and
 their users must get expansion like everyone else.
 
-### 4.3 Keyboard layouts
+### 5.3 Keyboard layouts
 
 Characters are decoded with `ToUnicodeEx` against the *foreground window's*
 keyboard layout, with shift and caps read from the live key state rather than
@@ -121,7 +232,7 @@ characters on every layout that uses AltGr -- German, Polish, Spanish,
 Portuguese, the Nordic layouts. The test is to ask the layout itself: right Alt
 held *and* the key still resolves to a printable character means typing.
 
-### 4.4 Reaching every editable surface
+### 5.4 Reaching every editable surface
 
 Three rules, all of which fail towards expanding rather than refusing, because a
 missed expansion is the more annoying failure -- and the one rule that must fail
@@ -139,7 +250,7 @@ closed, the credential deny-list, is separate:
    clipboard-paste route resolves **per application**, so one stubborn program
    does not cost every other program its clipboard.
 
-### 4.4a One expander per window
+### 5.5 One expander per window
 
 QUILL's in-editor expansion and Inkwell's system-wide expansion are both correct
 alone and catastrophic together: one keystroke would fire both, erasing and
@@ -151,13 +262,14 @@ A window property, not a list of executable names: it identifies the actual
 window, so ``python -m quill``, a portable build, and a renamed executable are
 all covered. Any future surface with its own expansion can claim it the same way.
 
-### 4.4b Fill-in fields
+### 5.6 Fill-in fields
 
 ``${field:Label}`` and ``${field:Label=default}`` make an expansion ask before
 it finishes. The rules live in one wx-free module
 (``quill/core/expansion/fields.py``) and the form in one shared dialog
 (``quill/ui/fill_in_dialog.py``), so a template behaves identically in QUILL's
-editor and here -- which matters, because the same library is used from both.
+editor and in every other program -- which matters, because the same library
+is used from both (IW-EXP-1).
 
 System-wide there is an ordering constraint the editor does not have: the form
 takes focus away from the window being typed into. So nothing is erased until
@@ -166,28 +278,30 @@ cancelled form costs exactly nothing. The expansion is re-resolved from the
 filled template rather than patched afterwards, so ``${cursor}`` still lands
 where the template put it once the answers have changed the text's length.
 
-### 4.5 Taking an expansion back
+### 5.7 Taking an expansion back
 
-Backspace immediately after an expansion restores the abbreviation. System-wide
-there is no document to read, so the tracker remembers what was typed and types
-the reverse. The offer expires after a few seconds, on any other keystroke, and
-on a change of window -- an undo that fired later would delete text the user has
-since written.
+Backspace right after an expansion restores the abbreviation. System-wide there
+is no document to read, so the tracker remembers what was typed and types the
+reverse. There is no time limit: the offer lasts as long as Backspace is the
+next real key in that field. Any other typed key, and a change of window or
+field, end the offer -- an undo that fired after those would delete text the
+user has since written. Screen-reader reading keys do not end it (IW-EXP-3).
 
-### 4.6 Expanding on demand
+### 5.8 Expanding on demand
 
 A system-wide chord expands the word before the cursor without a trigger
 character: the counterpart of QUILL's Expand Abbreviation command, and the way
-to reach a `manual` entry or to expand mid-word.
+to reach a `manual` entry or to expand mid-word. It follows the same rules as a
+typed trigger (IW-EXP-2).
 
-### 4.7 Surviving
+### 5.9 Surviving
 
 Windows silently removes a low-level hook whose procedure exceeds
 `LowLevelHooksTimeout`, and offers no way to ask whether a hook is still live. A
 watchdog re-installs the hook every few minutes, so the worst case is a short gap
 rather than the rest of the session.
 
-## 5. Data model
+## 6. Data model
 
 Schema version 2 of `abbreviations.json`, extending v1 with per-entry settings.
 Every new field has a default, so:
@@ -213,7 +327,11 @@ failing the load.
 Usage counters are written in batches of ten, never per expansion: a disk write
 belongs nowhere near typing.
 
-## 6. Security and privacy contract
+The template language, groups, program rules and several triggers (sections 15
+and 16) add fields. Each new field follows the same rule: it has a default, an
+older file loads unchanged, and an unknown value degrades to the safe default.
+
+## 7. Security and privacy contract
 
 This is a requirement, not a description. Each line is enforced in code and
 covered by tests.
@@ -223,16 +341,21 @@ covered by tests.
    call anywhere in the expansion path.
 3. The buffer is cleared after every expansion, on Escape, on any navigation or
    editing key, on any Ctrl or Alt combination, on a change of foreground
-   window, and on pause.
+   window, and on pause. IW-PRE-3 adds a pause timeout.
 4. No decision anywhere is made from the *content* of typed characters. The
    suppression rule reads the foreground window's process, class, and title only.
+   The suggestions feature (section 19) is the one reader of typed content, is
+   opt-in, and has its own contract.
 5. Password managers, the Windows credential and lock surfaces, and the UAC
    prompt are permanently excluded; users may add their own.
 6. `QUILL_SAFE_MODE=1` prevents the hook from being installed at all.
-7. The clipboard is read only when an expansion contains `${clipboard}`, and the
-   paste fallback always restores what was there.
+7. The clipboard is read only when an expansion contains `${clipboard}`, or when
+   you have turned on clipboard history (section 17), and the paste fallback
+   always restores what was there.
+8. Any network call (only the web-address libraries of IW-LIB-4) is made with
+   consent and has an entry in `quill/tools/network_egress_audit.py`.
 
-## 7. Accessibility requirements
+## 8. Accessibility requirements
 
 - Every control is labelled and reachable by keyboard; no mouse-only path.
 - Dialogs go through QUILL's `_show_modal_dialog` and `apply_modal_ids`, so
@@ -242,8 +365,1536 @@ covered by tests.
   second announcement is noise for some users and essential for others.
 - Failures speak. A refused keyboard hook produces a dialog explaining the
   likely cause, never silence.
+- What is spoken is also brailled (GATE-BRAILLE), and Inkwell never speaks what
+  the screen reader already says (GATE-13).
+- F1 answers in every window (GATE-INKWELL-HELP).
 
-## 8. Distribution
+## Part two: the owner's decisions of 2026-12-28
+
+## 9. Backing up family settings (IW-BAK)
+
+### IW-BAK-1 Back Up and Restore Family Settings in the File menu
+
+Status: Built.
+
+- The File menu has Back Up Family Settings and Restore Family Settings, the
+  same commands, on the same keys, as the other family apps.
+- The backup includes Inkwell's settings and the shared abbreviation library.
+- A restore made ready is applied when Inkwell next starts, before anything
+  else loads.
+- **Acceptance:** back up, change an abbreviation and a preference, restore,
+  restart Inkwell: both are as they were at the backup.
+
+### IW-BAK-2 File keeps only Back Up, Restore and Exit
+
+Status: In progress.
+
+- The File menu holds Back Up Family Settings, Restore Family Settings and
+  Exit, and nothing else. Tray and window commands move to the View menu
+  (IW-UI-3); every system-wide key moves to Preferences > Keys (IW-UI-2).
+- **Acceptance:** the File menu has exactly those three items.
+
+## 10. Expansion in other programs (IW-EXP)
+
+### IW-EXP-1 Fields and choices work in other programs
+
+Status: Built.
+
+- An abbreviation containing `${field:...}` or `${choice:...}` opens the fill-in
+  form in Word, Outlook, a browser or any other program, exactly as in QUILL's
+  editor. It never types the raw code.
+- A snippet's `${choice:A|B|C}` offers all three options. The first option is
+  never taken as the question.
+- **Acceptance:** in Notepad, an abbreviation with a field asks for it and types
+  the answer; a snippet with "NVDA, JAWS, Narrator" offers all three.
+- **Why:** the system-wide matcher never handed the template to the code that
+  decides whether to show the form, so the user guide promised something that
+  did not happen.
+
+### IW-EXP-2 Expand Word honours program rules, case and fields
+
+Status: Built.
+
+- The Expand Word key follows the same rules as a typed trigger: the entry's
+  program rules, typed case ("Btw" gives "By the way" when the entry allows),
+  and fields. The only difference is that it does not need a trigger character,
+  so manual entries still expand.
+- **Acceptance:** an entry limited to Outlook does not expand by Expand Word in
+  Notepad; "Btw" expands with a capital; an entry with a field asks for it.
+
+### IW-EXP-3 Backspace undoes an expansion with no time limit
+
+Status: In progress.
+
+- Backspace right after an expansion restores the abbreviation, however long you
+  wait, as long as Backspace is the next real key in that field.
+- Screen-reader reading keys do not cancel the offer. For example Insert+Up
+  Arrow (read current line) or the NVDA and JAWS say-all and read-word keys can
+  be pressed first, and Backspace still undoes.
+- Typing any other character, moving to another field or window, or pressing an
+  editing or navigation key, ends the offer.
+- **Acceptance:** expand, wait a minute, press Insert+Up Arrow, press Backspace:
+  the abbreviation is back. Expand, type a letter, press Backspace: only the
+  letter is removed.
+- **Why:** a screen-reader user checks what arrived before deciding. A time
+  limit punished exactly that.
+
+### IW-EXP-4 A screen reader's re-sent key is counted once
+
+Status: In progress.
+
+- When a screen reader passes a key on by sending it again, Inkwell counts that
+  key once in its buffer and its undo tracking.
+- **Acceptance:** with NVDA and with JAWS running, an abbreviation typed
+  normally expands once, and Backspace after it is not consumed twice.
+
+### IW-EXP-5 The first expansion is not slow
+
+Status: In progress.
+
+- UI Automation is warmed up when Inkwell starts, on a background thread, so the
+  first expansion of a session is as quick as the later ones.
+- **Acceptance:** after a fresh start, the first expansion in Notepad arrives
+  with no noticeable delay compared with the second.
+
+## 11. Sounds (IW-SND)
+
+### IW-SND-1 A separate "Play a sound when text expands" setting
+
+Status: In progress.
+
+- Preferences > Sound and Speech has its own check box, "Play a sound when text
+  expands", independent of the other feedback settings. An entry's own sound
+  setting (inherit, on, off) still wins for that entry.
+- **Acceptance:** turning it off silences the expansion sound and leaves other
+  sounds and spoken failures unchanged.
+
+### IW-SND-2 A soft expansion sound
+
+Status: In progress.
+
+- The expansion sound is soft and short, because it plays on every expansion,
+  many times an hour.
+- **Acceptance:** the shipped sound is quieter and shorter than the family's
+  alert sounds, and plays at the family sound volume.
+
+## 12. Dictation removed (IW-DICT)
+
+### IW-DICT-1 Inkwell has no dictation
+
+Status: In progress.
+
+- All dictation is removed from Inkwell: commands, keys, settings, menu items,
+  help and documentation.
+- QUILL Transcribe is the family's dictation app. In QUILL and QUILL Lite,
+  Dictate in Other Programs opens QUILL Transcribe.
+- Inkwell still expands abbreviations typed by dictation software and on-screen
+  keyboards (section 5.2); that is input from other programs, not dictation in
+  Inkwell.
+- **Acceptance:** no Inkwell menu, key, setting or document offers dictation;
+  Dictate in Other Programs in QUILL opens QUILL Transcribe.
+
+## 13. Preferences, menus and context menus (IW-UI)
+
+### IW-UI-1 Preferences in categories
+
+Status: In progress.
+
+- Preferences is one window with categories: General; Expansion, which also
+  manages Excluded Applications; Sound and Speech; and Keys.
+- It reopens on the category you used last.
+- **Acceptance:** each category is reachable from the category list by
+  keyboard; closing on Keys and reopening lands on Keys; Excluded Applications
+  can be added to and removed from inside Expansion.
+
+### IW-UI-2 Every system-wide key lives in Preferences > Keys
+
+Status: In progress.
+
+- Every key Inkwell registers system-wide (show or hide, Quick Insert, Expand
+  Word, suspend, and every later key in this document, including the optional
+  Inkwell key of IW-CMD-1 and the recent-clip keys of IW-CLIP-6) is chosen in
+  Preferences > Keys, and nowhere else.
+- **Acceptance:** no menu other than Preferences opens a key chooser.
+
+### IW-UI-3 A View menu for tray and window things
+
+Status: In progress.
+
+- Showing and hiding the window, the tray icon and similar window commands are
+  in a View menu.
+- **Acceptance:** those commands are in View, not File.
+
+### IW-UI-4 Menu items dimmed exactly when they cannot act
+
+Status: In progress.
+
+- A menu item is dimmed exactly when it cannot act, and enabled otherwise.
+- If its key is pressed while it cannot act, Inkwell says why (for example "No
+  abbreviation selected").
+- **Acceptance:** for each item, a test sets up the "cannot act" state, checks
+  the item is dimmed, presses the key and hears the reason.
+
+### IW-UI-5 Context menus on every list
+
+Status: In progress.
+
+- Every list has a context menu, opened by the Applications key and by
+  Shift+F10, holding the actions for the focused item.
+- **Acceptance:** on each list, both keys open a menu whose items act on the
+  focused row.
+
+## Part three: the expansion, clipboard and screen-reader plan
+
+## 14. Faults found in the study that later work depends on (IW-PRE)
+
+The study read Inkwell's engine line by line. Three faults found then are fixed
+as IW-EXP-1 and IW-EXP-2. Three more are tracked here because later features
+depend on them.
+
+### IW-PRE-1 Per-program rules get a screen
+
+Status: To build. Delivered by IW-ORG-2.
+
+- Each abbreviation can already store the programs it works in, and the matcher
+  honours it, but no window sets it.
+- **Acceptance:** see IW-ORG-2.
+
+### IW-PRE-2 One meaning for `${date}`
+
+Status: To build. Delivered by IW-TPL-11.
+
+- Today `${date}` is "December 28, 2026" in an abbreviation and "2026-12-28" in
+  a snippet.
+- **Acceptance:** see IW-TPL-11.
+
+### IW-PRE-3 The typing buffer clears itself after a pause
+
+Status: To build. Must land before section 19 (suggestions) and IW-SPELL-3.
+
+- The 64-character buffer is cleared after a few seconds with no typing.
+- "Is this a password field?" is checked on every word, not only when an
+  abbreviation matches.
+- **Acceptance:** type into a field, wait past the timeout, and the buffer is
+  empty; a password typed into a sign-in page whose title does not look like one
+  is never held past the next word boundary.
+- **Why:** the buffer is memory only and never written to disk, so this is not a
+  leak today, but suggestions will read from it.
+
+## 15. The template language (IW-TPL)
+
+Every new piece of syntax works in four places: Inkwell system-wide, QUILL's
+editor, QUILL Lite, and Quick Insert. It all lives in `quill/core/expansion/`,
+so every app gets it at once. Syntax is written to be spoken: words, not
+punctuation runs.
+
+### 15.1 Fields
+
+Existing and built: `${field:Name}`, `${field:Name=default}` (text box) and
+`${choice:Tone|Formal|Friendly}` (combo box, first option the default).
+
+#### IW-TPL-1 Multi-select choices
+
+Status: To build.
+
+- `${choices:Toppings|Cheese|Ham|Olives; join=, }` shows a list where you pick
+  several; the picked items are joined with the given separator.
+- **Acceptance:** picking Cheese and Olives types "Cheese, Olives"; picking none
+  types nothing; the list is a standard multi-select a screen reader announces
+  with its checked state.
+
+#### IW-TPL-2 Multi-line fields
+
+Status: To build.
+
+- `${area:Notes}` shows a multi-line box. Enter makes a new line; Ctrl+Enter or
+  Tab moves on, and the field's help says so.
+- **Acceptance:** two lines typed in the box arrive as two lines.
+
+#### IW-TPL-3 Date fields
+
+Status: To build.
+
+- `${datefield:Due=+7d}` shows an accessible date picker starting a week from
+  today.
+- **Acceptance:** accepting the default types the date seven days ahead in the
+  entry's date format; the picker is fully keyboard-operable.
+- **Why:** no expander we surveyed does this accessibly.
+
+#### IW-TPL-4 Number fields
+
+Status: To build.
+
+- `${number:Quantity=1}` shows a spin control, for calculations (IW-TPL-13).
+- **Acceptance:** the field accepts only numbers and starts at the default.
+
+#### IW-TPL-5 Remembered field values
+
+Status: To build.
+
+- `${field:Name; remember}` starts with what you typed last time.
+- **Acceptance:** fill it once with "Ana", expand again, and the box starts with
+  "Ana".
+- **Why:** it saves a great deal of retyping.
+
+#### IW-TPL-6 An Insert Variable menu
+
+Status: To build.
+
+- The abbreviation manager has an Insert Variable menu that inserts every piece
+  of syntax in this section, asking for its parts in plain words.
+- **Acceptance:** every syntax form in section 15 can be inserted from the menu
+  without typing `${`.
+
+### 15.2 Optional and conditional sections
+
+```
+${optional:Include refund paragraph}
+We have refunded ${field:Amount} to your card.
+${end}
+
+${if:Tone=Formal}Dear ${field:Name},${else}Hi ${field:Name},${end}
+```
+
+#### IW-TPL-7 Optional sections
+
+Status: To build.
+
+- `${optional:Label}...${end}` adds a check box to the form; the section is
+  typed only when it is checked.
+- **Acceptance:** with the box unchecked, the section and its fields are left
+  out.
+
+#### IW-TPL-8 Conditional sections
+
+Status: To build.
+
+- `${if:Field=Value}...${else}...${end}` uses a choice field's answer and can be
+  nested.
+- **Acceptance:** choosing Formal types "Dear Ana,", Friendly types "Hi Ana,";
+  a nested `if` inside an `else` resolves correctly.
+
+#### IW-TPL-9 A real parser, and a form that reads like the document
+
+Status: To build.
+
+- Templates are parsed by a real parser, not a regular expression, because
+  sections contain fields and nest.
+- Fields appear in the form in the order they occur. A field inside an unchecked
+  section is dimmed and skipped by Tab.
+- An unclosed section or an unknown keyword is reported in words when the entry
+  is saved.
+- **Acceptance:** a template with fields inside nested sections parses; the form
+  order matches the text; unchecking a section skips its fields on Tab.
+
+### 15.3 Dates and times
+
+#### IW-TPL-10 Date formats and date maths
+
+Status: To build.
+
+- **Format:** `${date:yyyy-MM-dd}`, `${date:dddd d MMMM}`, `${time:HH:mm}`, in one
+  documented pattern language mapped from Windows' own date formats, not
+  Python's `%` codes.
+- **Maths:** `${date+7d}`, `${date-1m}`, `${date+2 workdays}`,
+  `${date:next monday}`.
+- **Named formats** that follow the Windows region setting: `${date:short}` and
+  `${date:long}`.
+- **Acceptance:** each example produces the right text for a fixed test date,
+  including across a month end and a weekend for workdays.
+
+#### IW-TPL-11 One meaning for `${date}`
+
+Status: To build.
+
+- `${date}` means the long date everywhere, the meaning abbreviations already
+  have. Snippets move to it, and What's New says so.
+- **Acceptance:** `${date}` gives the same text in an abbreviation and a snippet.
+
+### 15.4 Calculations and repetition
+
+#### IW-TPL-12 Calculations
+
+Status: Later.
+
+- `${calc:Quantity*Price}` works over number fields.
+- **Acceptance:** Quantity 3 and Price 2.50 type "7.50"; an invalid formula is
+  reported when the entry is saved.
+
+#### IW-TPL-13 Repeating rows
+
+Status: Later.
+
+- `${repeat:Line items}...${end}` gives an "Add another" button in the form, for
+  invoices or meeting attendees.
+- **Acceptance:** adding three rows types the section three times, each with its
+  own answers.
+- **Why later:** both need careful design.
+
+### 15.5 Nesting
+
+#### IW-TPL-14 Nested entries
+
+Status: To build.
+
+- `${abbr:sig}` puts another entry's text, with its fields, inside this one. A
+  field used in both is asked once.
+- Nesting stops after 5 levels.
+- A loop (A includes B includes A) is refused with a spoken reason.
+- Deleting an entry warns: "sig is used by 4 other abbreviations".
+- **Acceptance:** each of the four rules has a test.
+
+### 15.6 Keys inside an expansion
+
+#### IW-TPL-15 Keys and waits
+
+Status: To build.
+
+- `${key:Tab}`, `${key:Enter}`, `${key:Shift+Tab}` and `${wait:500}` fill a
+  whole form or an email header in one go.
+- The "typing only where you started" rule becomes: the same window
+  throughout; focus may move only because of Inkwell's own keys; stop and say so
+  on any window change.
+- An entry with keys never fires on its own, because Enter can submit a form; it
+  is Quick Insert only.
+- Backspace undo is off for these entries, and the entry's help says so.
+- **Acceptance:** an entry with two Tabs fills three fields of a test form;
+  switching windows mid-way stops it with a spoken reason; typing its trigger
+  does nothing.
+- **Why:** a Tab moves focus, so the usual check (is focus still in the same
+  field?) fails by design.
+
+### 15.7 Triggers
+
+#### IW-TPL-16 Several triggers for one entry
+
+Status: To build.
+
+- One entry can have several triggers, for example `addr` and `myaddr`.
+- **Acceptance:** both triggers expand the same entry, and conflict checks
+  (IW-ORG-4) cover each.
+
+#### IW-TPL-17 One trigger, several entries
+
+Status: To build.
+
+- When a trigger belongs to several entries, Inkwell says "sig: 3 choices" and
+  shows a small list.
+- **Acceptance:** choosing from the list types that entry; Escape types nothing.
+
+#### IW-TPL-18 Whole word or anywhere in a word
+
+Status: To build.
+
+- Each entry can fire on a whole word only (the default) or anywhere in a word.
+- **Acceptance:** an "anywhere" entry expands at the end of a longer word; a
+  whole-word entry does not.
+
+#### IW-TPL-19 Immediate expansion
+
+Status: To build.
+
+- An entry can expand the moment its last letter is typed, with no space. Off by
+  default.
+- **Acceptance:** with it on, the trigger expands with no trigger character.
+
+#### IW-TPL-20 Pattern triggers
+
+Status: Later.
+
+- An advanced trigger can be a pattern, for example `;(\d+)tsp` turning ";3tsp"
+  into "3 teaspoons", with the captured parts available as variables.
+- **Acceptance:** the example works; an invalid pattern is reported on save.
+
+### 15.8 Formatted expansions
+
+#### IW-TPL-21 Formatted expansions
+
+Status: Later.
+
+- Bold, links and lists for mail and Word, delivered by pasting, because
+  formatted text cannot be typed.
+- After pasting, Inkwell reads the field back through UI Automation to confirm
+  the text landed (the same proof as IW-SR-1), which reopens the "paste can't be
+  confirmed" decision (#4700).
+- Images are lower priority.
+- **Acceptance:** a bold word and a link arrive formatted in Word and Outlook,
+  and arrival is confirmed or reported.
+
+## 16. Groups, program rules and organising (IW-ORG)
+
+### IW-ORG-1 Groups you can switch on and off
+
+Status: To build.
+
+- Groups such as "Work", "Spanish" or "Medical terms", built on today's category
+  field. Turning a group off turns off all its entries without deleting them.
+  Quick Insert can filter by group.
+- **Acceptance:** with Work off, no Work entry expands; turning it on restores
+  them; Quick Insert's group filter shows only that group.
+
+### IW-ORG-2 Program rules, per entry or per group
+
+Status: To build.
+
+- "Only in Outlook and Thunderbird", or "never in Terminal": the opposite of
+  Excluded Applications. The screen is a list you add programs to from the
+  running windows, not a free-text box.
+- **Acceptance:** an entry limited to Outlook expands there and not in Notepad;
+  programs are added from a list of running windows.
+
+### IW-ORG-3 Typing or pasting per group
+
+Status: To build.
+
+- The typing-or-pasting choice can be set per group as well as per program.
+- **Acceptance:** a group set to paste is pasted in a program set to type.
+  Precedence (entry, group, program) is documented and tested.
+
+### IW-ORG-4 Conflicts said in words when you save
+
+Status: To build.
+
+- Saving an entry says any conflict: "sig is also the start of sig2 in the Work
+  group".
+- **Acceptance:** each kind of conflict (same trigger, prefix of another, in
+  another group, in a subscribed library) is spoken on save.
+- **Why:** other expanders show conflicts only as colours.
+
+## 17. Clipboard history in Inkwell, alongside Clipman (IW-CLIP)
+
+### 17.1 What Clipman is
+
+- **The app:** Andre Louis's MIT-licensed clipboard manager, written in C#
+  (https://github.com/OnjLouis/Clipman).
+- **Platforms:** Windows 3.1.19, plus Mac, Linux, Android, iOS, a server and a
+  command-line tool. About 29,000 lines on Windows.
+- **Features:** a 1,000-entry history; pins, names and groups; text, links,
+  formatted text and file tabs; ClipMerge (copy twice quickly to append); a
+  per-entry Quick Paste hotkey; encrypted storage; sync through a shared folder
+  or its own encrypted server; `{{name}}` template variables; careful privacy
+  handling.
+- **Accessibility:** accessible names and sounds, but no direct screen-reader
+  speech.
+
+**What Inkwell can use from Clipman without changing it:** the command-line
+verbs (`clipman.exe --show`, `--pause`, `--resume`, `--add <text>`,
+`--export`, `--import`, and a file path); named Windows events to show
+history, pause and resume; a discovery file at
+`%LOCALAPPDATA%\Clipman\running-instance.json`; a documented history format
+(`clipman-cli-spec.md`); and its honouring of QUILL's privacy markers on private
+clipboard text.
+
+The wider coexistence rules (Inkwell works with Clipman absent, stopped or
+incompatible) are in
+`standalone/inkwell/docs/clipman-optional-integration.md`. Where that
+document allows a future versioned protocol, IW-CLIP-1 narrows it to what
+Clipman already has.
+
+### 17.2 Rules for working with Clipman
+
+#### IW-CLIP-1 Clipman stays its own app, reached only through what it has today
+
+Status: Decided; applies to every IW-CLIP requirement.
+
+- Clipman stays its own app. Inkwell integrates only through Clipman's existing
+  command line, the clipboard, and its export.
+- No requests are made to Clipman's author for changes (decided 2026-12-28).
+- **Acceptance:** every Clipman call site uses only the verbs listed in 17.1;
+  Inkwell works fully with Clipman not installed.
+
+#### IW-CLIP-2 Never write into Clipman's history file
+
+Status: Decided; applies to every IW-CLIP requirement.
+
+- Inkwell may read Clipman's export, never edit its history file. Writing goes
+  through the clipboard, a file path, `--import` or `--add`, so Clipman does
+  its own writing.
+- **Acceptance:** no Inkwell code opens Clipman's history file for writing.
+- **Why:** Clipman saves its whole history at once, so anything another program
+  writes in between is lost.
+
+#### IW-CLIP-3 Clipboard history is off by default
+
+Status: Decided; to build with Part 2.
+
+- Inkwell's clipboard history is off until you turn it on. Nothing is recorded
+  before that.
+- **Acceptance:** a new install records nothing; turning it on starts recording
+  from that moment.
+
+### 17.3 Part 0: be a good neighbour
+
+#### IW-CLIP-4 Restoring the clipboard is not recorded
+
+Status: To build.
+
+- When QUILL puts your old clipboard back after borrowing it, the restore is
+  marked "don't record".
+- **Acceptance:** after a paste-mode expansion, neither Clipman nor Windows'
+  clipboard history gains a second copy of your old text.
+- **Why:** today both record your old text again and move it to the top.
+
+### 17.4 Part 1: work with Clipman when it is there
+
+#### IW-CLIP-5 Detect Clipman and offer its commands
+
+Status: To build.
+
+- Inkwell detects a running Clipman. The Clipboard menu then offers Open
+  Clipman History; Send to Clipman (the selected text or the current clipboard,
+  by the ways in IW-CLIP-16); and, optionally, Pause Clipman while Inkwell
+  expands or pastes.
+- If Clipman is running when you turn on Inkwell's own history, Inkwell asks:
+  "Clipman is keeping your clipboard history. Keep using Clipman, or let Inkwell
+  keep it too?" The default is to keep Clipman. Nobody gets two histories
+  without choosing it.
+- **Acceptance:** with Clipman running the commands are enabled; without it they
+  are dimmed with a spoken reason (IW-UI-4); the question appears once and
+  defaults to Clipman.
+
+### 17.5 Part 2: Inkwell's own system-wide history
+
+#### IW-CLIP-6 Paste one of the ten most recent copies
+
+Status: To build.
+
+- Alt+Shift+1 to Alt+Shift+0 paste the 1st to 10th most recent entry. Each
+  paste says the first few words and what kind of item it is.
+- The keys can be changed in Preferences > Keys.
+- A clash check runs when the keys are registered and when you change them: if
+  another program or a family app already holds a chord, Inkwell says which,
+  and offers to change it. QUILL's own editor binds Alt+Shift+9 (AutoCorrect
+  entries) and Alt+Shift+0 (recent documents), so the check must cover the
+  family keymap as well as registered system-wide keys.
+- **Acceptance:** after three copies, Alt+Shift+2 pastes the second most
+  recent; a chord held by another program is reported by name.
+- **Why:** these are the keys screen-reader users already know from their
+  productivity suites, so muscle memory carries over (decided 2026-12-28).
+
+#### IW-CLIP-7 How history is watched and stored
+
+Status: To build.
+
+- **Watching:** Windows' clipboard-change notification, not polling.
+- **Storage:** QUILL's existing Clip Library, so QUILL and QUILL Lite see the
+  same history at once. No third store.
+- **Acceptance:** a copy made in Notepad appears in QUILL's Clip Library
+  without a restart; no timer polls the clipboard.
+
+#### IW-CLIP-8 What history never records
+
+Status: To build.
+
+- Anything marked private (the same markers Clipman honours).
+- Copies made in the password managers and sign-in windows Inkwell already
+  refuses.
+- Inkwell's own clipboard writes.
+- Optionally, patterns such as card numbers, one-time codes and API keys,
+  borrowed from Clipman's list.
+- **Acceptance:** each case has a test that copies and finds nothing recorded.
+
+#### IW-CLIP-9 A history list
+
+Status: To build.
+
+- Search; pin; name; copy back; delete; turn into an abbreviation; turn into a
+  Copy Tray slot.
+- Open Link and Open Folder for links and paths.
+- Each item is described: "Link: example.com", "3 files", "Image, 1024 by 768,
+  from Edge", or "Text, 4 lines".
+- **Acceptance:** each action works on the focused item from its context menu
+  (IW-UI-5) and its key.
+
+#### IW-CLIP-10 Mark and paste in order
+
+Status: To build.
+
+- In the list, Space marks entries, full stop unmarks, slash clears all marks.
+- Back in your program, each Ctrl+V pastes the next marked entry, and Inkwell
+  says "2 of 5".
+- Or Combine joins the marked entries into one, with a separator you choose.
+- **Acceptance:** mark three, paste three times: they arrive in order with "1 of
+  3" to "3 of 3"; Combine with a comma joins them.
+
+#### IW-CLIP-11 Append mode
+
+Status: To build.
+
+- Each copy is added to the clipboard instead of replacing it, with a separator
+  you choose. Optionally the clipboard is cleared after you paste.
+- **Acceptance:** two copies in append mode paste as one text with the
+  separator; with clear-after-paste on, a second paste pastes nothing.
+
+#### IW-CLIP-12 Speak and clear the clipboard
+
+Status: To build.
+
+- One key speaks the clipboard (and brailles it); another clears it.
+- **Acceptance:** each key works from any program.
+
+#### IW-CLIP-13 Clip slot keys from anywhere
+
+Status: To build.
+
+- QUILL's Copy Tray already has 12 slots. Inkwell gets keys to store into,
+  paste from, and speak a slot from any program.
+- **Acceptance:** store in slot 3 from Notepad, paste slot 3 in a browser.
+
+#### IW-CLIP-14 Limits
+
+Status: To build.
+
+- 1,000 entries; a size limit per item; an optional "keep for 30 days"; pinned
+  entries never expire.
+- **Acceptance:** the 1,001st copy removes the oldest unpinned entry; an item
+  over the size limit is skipped with a note in the list.
+
+### 17.6 Part 3: two-way sharing with Clipman
+
+Everything below already exists in Clipman (checked in its `Program.cs`).
+
+#### IW-CLIP-15 Through the clipboard
+
+Status: To build.
+
+- "Send to Clipman" puts the text on the clipboard as an ordinary copy, which
+  Clipman records like any copy. No window, no command, and it works with every
+  Clipman version.
+- The clipboard is left holding that text, which is what "send" means; Inkwell
+  does not put the old clipboard back, so nothing is recorded twice.
+- **Acceptance:** after Send to Clipman, the text is the newest Clipman entry and
+  appears once.
+
+#### IW-CLIP-16 As a file, many at once, or by `--add`
+
+Status: To build.
+
+- **A file:** a file path given to `clipman.exe` is imported as an entry, for a
+  named or a long entry. Whether Clipman's window opens follows Clipman's own
+  "Show history after Send To" setting. Inkwell writes the file in its own
+  temporary folder and deletes it afterwards.
+- **Many at once:** `clipman.exe --import <file>` merges a Clipman-format file,
+  for "send these 12 marked entries" or "send this abbreviation group to
+  Clipman". Clipman's window opening afterwards is fine for a bulk send.
+- **`--add <text>`** is the last choice, because it always opens the window.
+- **Acceptance:** each route adds the expected entries; no temporary file is
+  left behind.
+
+#### IW-CLIP-17 Clipman to Inkwell
+
+Status: To build.
+
+- **A snapshot, not the live file:** `clipman.exe --export <file>` makes Clipman
+  write a copy of its history with its own saved password, if any. Inkwell reads
+  the copy and deletes it, so it never needs Clipman's password and never reads a
+  file Clipman is writing to. Before building, check whether an encrypted
+  history exports encrypted; if it does, Inkwell asks for the password once and
+  does not keep it.
+- **Copying entries in Clipman:** Clipman also puts copied entries on the
+  clipboard in its `Clipman.Entries.Json` format. Inkwell recognises it and
+  offers "Make these abbreviations" or "Add to Inkwell's history", keeping names
+  and groups.
+- **Live search:** Inkwell's history window can show Clipman's entries beside
+  its own, from a fresh `--export` when the window opens or on F5. Pinned and
+  named entries keep their names. Pasting one is just a paste; nothing is written
+  back.
+- **Acceptance:** an exported snapshot appears in the window and the export file
+  is gone; entries copied in Clipman become abbreviations with their names.
+
+#### IW-CLIP-18 Keeping the two in step
+
+Status: To build.
+
+- A copy Inkwell makes and Clipman records is never recorded twice by Inkwell.
+- Clipman's `{{year_full}}`-style variables are converted to Inkwell's `${...}`
+  names when entries become abbreviations (the list is in Clipman's
+  `TemplateResolver.cs`).
+- If Clipman's format changes, only the export reader is affected, and it fails
+  by saying so, never by losing anything.
+- **Acceptance:** each variable maps; a malformed export gives a spoken error and
+  changes nothing.
+
+## 18. Shared and subscribed libraries (IW-LIB)
+
+**What the study showed.** One cloud expander shares with three permission
+levels and reviews public groups before they go live, but shows conflicts only
+as colours. PhraseExpress syncs a shared folder where the last writer wins, so
+edits can vanish without a word. Espanso's packages come from a reviewed hub or
+any git address, and "force update" discards local changes. Text Blaze's shared
+folders update everyone's copy, with owner, editor and viewer roles. The
+lessons: do not let people edit a subscribed copy; version libraries; refuse a
+library that needs features you do not have instead of mis-expanding; never
+resolve conflicts silently; treat anything that can run code or press keys as a
+trust boundary.
+
+### IW-LIB-1 A library is a folder or file with a manifest
+
+Status: To build.
+
+```
+name: Accessibility Support Replies
+version: 1.4.0
+author: Community Access
+description: Stock replies for the help desk
+min_inkwell: 1.2
+uses: fields, keys
+```
+
+- `min_inkwell` refuses a library that needs features this Inkwell lacks.
+- `uses` declares powerful features such as keys, so you are asked before they
+  are switched on.
+- **Acceptance:** a library with a higher `min_inkwell` is refused with a spoken
+  reason; one that uses keys asks first.
+
+### IW-LIB-2 Subscribe to a file
+
+Status: To build.
+
+- "Subscribe to file" keeps watching a file you were sent, for example in a
+  shared OneDrive or Dropbox folder. No network code: Windows syncs it.
+- **Acceptance:** changing the file updates the subscription and announces it
+  (IW-LIB-7).
+
+### IW-LIB-3 Subscribe to a folder on a network share
+
+Status: To build.
+
+- The same as a file, for the office or classroom.
+- **Acceptance:** as IW-LIB-2, for a folder.
+
+### IW-LIB-4 Subscribe to a web address, checked once a day
+
+Status: To build.
+
+- An https address is checked at most once a day, and on demand.
+- Consent is asked at subscribe time: "Inkwell will check this address once a
+  day."
+- It uses the same signed-download code as the update feeds.
+- The call has an entry in `quill/tools/network_egress_audit.py`.
+- **Acceptance:** no request is made before consent; at most one scheduled
+  request a day; the egress audit lists the call.
+
+### IW-LIB-5 A QUILL community library page
+
+Status: Later.
+
+- A list of reviewed libraries on quillforall.org, for example: help-desk
+  replies; accessibility terms; Markdown and HTML snippets; medical and legal
+  phrases; Spanish and French accents and phrases; a teacher's grading
+  comments; an emoji pack.
+- **Acceptance:** subscribing from the page uses IW-LIB-4.
+
+### IW-LIB-6 Subscribed libraries are read-only, with clear precedence
+
+Status: To build.
+
+- A subscribed entry cannot be edited. "Copy to My Abbreviations" makes an
+  editable copy, which then wins.
+- Your own entries come first, then subscriptions in an order you set.
+- Conflicts are listed and spoken when you subscribe and when a library
+  updates.
+- **Acceptance:** editing a subscribed entry is not offered; a copy overrides
+  the original; conflicts are spoken on subscribe and on update.
+
+### IW-LIB-7 Updates are announced, pinned or automatic
+
+Status: To build.
+
+- "Help desk replies updated to 1.4: 4 new, 1 changed, 1 removed", with a What
+  changed list.
+- You can pin a version or let it update automatically.
+- Removing a subscription removes its entries and nothing else.
+- **Acceptance:** an update is spoken with its counts; a pinned library does not
+  update; removal leaves your own entries untouched.
+
+### IW-LIB-8 Libraries are data only
+
+Status: To build.
+
+- A library can never run anything. Entries with keys or waits are off until
+  you allow them for that library.
+- Usage statistics for subscribed entries stay on your computer.
+- **Acceptance:** a library entry with `${key:Enter}` does not fire until
+  allowed.
+
+### IW-LIB-9 Publish your own
+
+Status: To build.
+
+- "Export group as library" writes the folder and manifest. Raising the version
+  updates everyone subscribed. That is the whole team workflow, with no
+  accounts.
+- **Acceptance:** an exported group subscribes cleanly on another computer.
+
+### IW-LIB-10 An editable shared team library
+
+Status: Later, only if wanted.
+
+- It needs one publisher, or a merge step that warns when an edit would be lost.
+  Never last-writer-wins.
+- **Acceptance:** two people editing the same entry are warned, never silently
+  overwritten.
+
+## 19. Suggestions from your typing (IW-SUG)
+
+**What the study showed.** A leading commercial expander watches up to 300
+keystrokes in memory, clears the buffer on shortcuts, arrows, switching apps and
+quitting, keeps only scrambled ("hashed") groups of characters, and offers Keep
+or Drop through a notification. Its weak point is that it trusts apps to mark
+password fields, and a 2015 review found its suggestions stored in plain
+readable files. PhraseExpress keeps the feature off by default "for privacy
+reasons" and stores it encrypted. Inkwell is stricter than both.
+
+All of section 19 depends on IW-PRE-3.
+
+### IW-SUG-1 Opt-in only
+
+Status: To build.
+
+- Suggestions are off until you say Yes after a plain explanation, in a dialog
+  that defaults to No (decided 2026-12-28: opt-in only).
+- They can be switched off from the tray and from Preferences at any time.
+- Turning them off deletes everything learned, at once.
+- **Acceptance:** a new install learns nothing; pressing Enter in the dialog
+  answers No; switching off leaves no learned data on disk.
+
+### IW-SUG-2 What it never sees
+
+Status: To build.
+
+- Password fields, checked on every word.
+- The password managers, sign-in windows and excluded programs Inkwell already
+  refuses.
+- QUILL's own editor (QUILL can offer its own suggestions from documents).
+- Text typed into the focused window by QUILL Transcribe while it is dictating.
+- **Acceptance:** each case has a test that types a repeated phrase and finds
+  nothing learned.
+
+### IW-SUG-3 What it keeps
+
+Status: To build.
+
+- Only phrases of 3 to 12 words, at word boundaries, never single words.
+- Counts are stored scrambled. The real words are kept only once a phrase has
+  been seen often enough to suggest: by default 5 times in 14 days.
+- A phrase not seen again within 14 days is forgotten.
+- Stored encrypted with Windows' per-user protection (DPAPI), in Inkwell's own
+  data folder.
+- Never sent anywhere. No AI and no network.
+- Never included in a family backup unless you check a box.
+- **Acceptance:** the store contains no readable text for a phrase seen fewer
+  than 5 times; a phrase unseen for 14 days is gone; the backup leaves it out by
+  default.
+
+### IW-SUG-4 Learning only in chosen programs
+
+Status: To build.
+
+- A per-program list: "learn only in Outlook and Word", or "everywhere except
+  these".
+- **Acceptance:** a phrase typed only in an unlisted program is never learned.
+
+### IW-SUG-5 How it suggests
+
+Status: To build.
+
+- Quietly: one sound and an entry in a Suggestions list. It never takes focus.
+- A periodic summary: "Inkwell has 3 suggestions".
+- Each suggestion offers Make an abbreviation (with a proposed short form you can
+  change), Not this one (never suggested again), and Not in this program.
+- **Acceptance:** a suggestion never moves focus; each of the three actions
+  works.
+
+### IW-SUG-6 Control and honesty
+
+Status: To build.
+
+- Pause learning for 1 hour, from the tray or a key.
+- Forget everything learned.
+- Show what Inkwell has learned: the honest list of candidates.
+- A privacy paragraph in the user guide says exactly what this section says.
+- **Acceptance:** paused learning records nothing for the hour; Forget empties
+  the store.
+
+### IW-SUG-7 Where the code runs
+
+Status: To build.
+
+- Learning runs on a background worker, never inside the keyboard hook, because
+  Windows unhooks slow hooks.
+- The existing "Suggest Abbreviations from a Document" dialog shows the
+  results.
+- **Acceptance:** the hook procedure does no learning work (a test measures the
+  hook path with suggestions on).
+
+## 20. Features screen-reader users expect
+
+Users moving from screen-reader productivity suites look for these. Where the
+QUILL family already does it, the requirement says so.
+
+### 20.1 Stored text and the library manager (IW-TXT)
+
+Already built: insert by name from Quick Insert, ordered by most used; New from
+Clipboard; per-entry triggers on Space and punctuation; case sensitivity,
+trailing space, speak name or full text, and a chosen sound; categories;
+suspend all abbreviations (Ctrl+Shift+E); a data folder you can point at
+Dropbox (QUILL's Data folder).
+
+#### IW-TXT-1 Reorder with a spoken confirmation, and Move to Category
+
+Status: To build.
+
+- The manager can move an entry up or down and says "moved X below Y"; Move to
+  Category moves the focused entry; the list can be sorted A to Z.
+- **Acceptance:** each move is spoken with its new neighbour.
+
+#### IW-TXT-2 View an entry in a window that stays open
+
+Status: To build.
+
+- "View" in Quick Insert opens a read-only, copyable viewer that stays open
+  while you work, and reopens the last one at the same line.
+- **Acceptance:** the viewer stays open after focus moves to another program and
+  reopens at the line you left.
+
+#### IW-TXT-3 "Is Inkwell running?"
+
+Status: To build.
+
+- A key answers "Inkwell is running, expansion on" (or off, or paused).
+- **Acceptance:** the key speaks and brailles the current state.
+- **Why:** cheap, and reassuring when the screen reader is quiet.
+
+#### IW-TXT-4 Insert by voice
+
+Status: To build; needs owner confirmation of the route.
+
+- Saying "insert abbreviation sig" or "insert clip 3" while dictating inserts
+  that entry or clip. Because Inkwell has no dictation (IW-DICT-1), the voice
+  command lives in QUILL Transcribe, using the shared library and Clip Library.
+- **Acceptance:** in QUILL Transcribe, the phrase inserts the expansion into the
+  focused program.
+
+#### IW-TXT-5 Abbreviations from a braille keyboard
+
+Status: To build (test, then fix).
+
+- Typing an abbreviation from a braille keyboard through NVDA and JAWS expands
+  it. Part of IW-SR-3.
+- **Acceptance:** recorded in the test matrix (IW-SR-2).
+
+### 20.2 Selection and capture (IW-SEL)
+
+#### IW-SEL-1 Two-point selection anywhere
+
+Status: Later.
+
+- Mark a start, move, mark an end, then copy, append or delete, in Word,
+  Outlook, browsers, PDF readers and Notepad, through UI Automation text ranges.
+  QUILL already has extend mode in its own editor.
+- **Acceptance:** a selection made this way across two paragraphs of a web page
+  copies exactly that text.
+- **Why:** selecting a long run of text in a browser is genuinely hard with a
+  screen reader.
+
+#### IW-SEL-2 Table Capture
+
+Status: Later.
+
+- Copy a cell, row, column, headers or a whole table from a browser or Word, as
+  plain text with a chosen separator, through UI Automation's table patterns.
+- **Acceptance:** a 3 by 4 web table copies as 3 lines of 4 values.
+
+#### IW-SEL-3 Copy the last announcement
+
+Status: To build.
+
+- "Copy last announcement" from Repeat Last Result (F9) copies what Inkwell
+  last said. Inkwell cannot read another program's speech, so the user guide
+  points to NVDA's speech history add-on and JAWS's own speech history for the
+  screen reader's speech.
+- **Acceptance:** after an expansion is announced, the command copies that text.
+
+#### IW-SEL-4 Folder paths and the current address
+
+Status: To build.
+
+- A built-in "Folders" group with `${folder:Downloads}`, `${folder:Documents}`
+  and similar, so `;dl` types your Downloads path into a Save As box.
+- "Copy path of the focused Explorer item", and copy the current web address.
+- **Acceptance:** `;dl` types the real Downloads path; the copy command copies
+  the focused item's full path.
+
+### 20.3 Spelling, words and characters (IW-SPELL)
+
+#### IW-SPELL-1 Spell check the selection anywhere
+
+Status: To build.
+
+- Select text in any program, press the key, and a QUILL-style spelling dialog
+  opens. It spells each misspelled word, then the first suggestion, then the
+  count of suggestions. The corrected text is put back, through the same
+  "typing only where you started" check. QUILL's spell checker is reused.
+- **Acceptance:** a misspelled selection in Notepad is corrected in place; if
+  focus moved, nothing is put back and Inkwell says so.
+
+#### IW-SPELL-2 AutoCorrect everywhere, opt-in
+
+Status: To build.
+
+- A built-in, switchable "Common typos" group of about 250 entries (teh to the,
+  alot to a lot), off until you turn it on (decided 2026-12-28).
+- Matches case (Teh gives The). Backspace undoes a correction, and the word is
+  never re-corrected. Skips links, email addresses and file paths.
+- Feedback can be sound, speech ("Corrected") or silent, through the family's
+  action-feedback setting.
+- **Acceptance:** off on a new install; when on, "Teh " becomes "The "; after
+  Backspace it stays "Teh"; a URL containing "teh" is untouched.
+
+#### IW-SPELL-3 Live spelling alert
+
+Status: To build. Needs IW-PRE-3. Opt-in.
+
+- A tone when you finish a misspelled word, in any program.
+- **Acceptance:** off by default; when on, a misspelled word plays the tone once.
+
+#### IW-SPELL-4 Spell, define and find synonyms for the word before the cursor
+
+Status: To build.
+
+- One key gives a small window with spelling (letters and phonetic),
+  definition, syllables, synonyms and antonyms, from QUILL's dictionary and AI.
+  Enter puts the chosen synonym in place of the word.
+- **Acceptance:** choosing a synonym replaces the word; Escape changes nothing.
+
+#### IW-SPELL-5 Insert a character by Alt code, with your own favourites
+
+Status: To build.
+
+- Type 0233 and press Enter to get é, for laptops without a number pad. Users
+  can save their own codes and favourites.
+- **Acceptance:** 0233 inserts é; a saved favourite appears first.
+
+#### IW-SPELL-6 Emoji and symbol picker
+
+Status: To build.
+
+- Searches every Unicode emoji, symbol and accented letter by its spoken name,
+  with recent and favourite lists. Each item says its name, and Inkwell names
+  the ones a screen reader would garble.
+- **Acceptance:** searching "check" finds the check mark; every item has a
+  spoken name.
+
+#### IW-SPELL-7 Change case of the selection anywhere
+
+Status: To build.
+
+- UPPER, lower, Title and Sentence case, through the same put-it-back path as
+  spell check.
+- **Acceptance:** each case works on a selection in Notepad and a browser field.
+
+#### IW-SPELL-8 Count the selection anywhere
+
+Status: To build.
+
+- Words, characters, lines and paragraphs of the selection, spoken.
+- **Acceptance:** the counts match QUILL's for the same text.
+
+#### IW-SPELL-9 Typing echo and punctuation stay with the screen reader
+
+Status: To build (documentation).
+
+- Inkwell does not change typing echo or punctuation level. The user guide says
+  where NVDA and JAWS keep these settings.
+- **Acceptance:** the guide has the section; Inkwell has no such setting.
+
+### 20.4 Writing help (IW-WRITE)
+
+#### IW-WRITE-1 Built-in Markdown and HTML libraries
+
+Status: To build.
+
+- A "Markdown" group and an "HTML" group of field-based entries that wrap the
+  selection or insert at the cursor, in any program: `;link` asks for text and
+  an address, `;h2` for the heading, `;table` for column names. No new code
+  beyond the template language and libraries.
+- **Acceptance:** `;link` produces a correct Markdown link from two answers.
+
+#### IW-WRITE-2 AI tools on the selection anywhere
+
+Status: To build.
+
+- About 20 presets (rewrite formally, simplify, summarise, translate, fix
+  grammar and so on), routed through QUILL's Choose Your AI.
+- The result can be copied or replace the selection, with review each change
+  before applying: a word-by-word list where you accept or reject each change.
+- **Acceptance:** rejecting one change and accepting the rest puts back the text
+  with only the accepted changes.
+
+#### IW-WRITE-3 Saved prompts
+
+Status: To build.
+
+- A prompt library: abbreviations of a new "prompt" kind that send their text to
+  the AI instead of typing it.
+- **Acceptance:** a saved prompt run on a selection returns a result for review.
+
+#### IW-WRITE-4 Quick Note
+
+Status: To build.
+
+- "Quick Note" in Inkwell's tray opens a minimal note window titled with the
+  date and time, saving to a Notes folder QUILL can open.
+- **Acceptance:** a saved note opens in QUILL.
+
+#### IW-WRITE-5 Notes for this program
+
+Status: Later, optional.
+
+- Text you write for each program, shown from a key. Useful for trainers.
+- **Acceptance:** the note for Outlook is shown only when Outlook is focused.
+
+### 20.5 Command model and help (IW-CMD)
+
+#### IW-CMD-1 An optional, configurable Inkwell key
+
+Status: Later.
+
+- An optional prefix key, off until you choose one in Preferences > Keys, the
+  same place as every other system-wide key (IW-UI-2). (The first decision named
+  File > Inkwell Key; it moved to Preferences when all key choosers did.)
+- Any key or chord can be the prefix. If it is one another running program
+  already uses (for example a screen-reader suite that uses the grave accent),
+  Inkwell warns that both want the same key.
+- After the prefix, single letters run commands. Defaults: L list, T save
+  clipboard as text, X speak clipboard, Z clear clipboard, F1 to F12 clip slots,
+  S spell, D define, E emoji, C Alt code, H help. The letters can be changed,
+  and the list is in the keyboard reference.
+- Pressing the prefix says "Inkwell". It times out after a few seconds with a
+  short "cancelled" tone. Pressing it twice types the key itself. F1 or H after
+  it lists the letters.
+- **Acceptance:** each behaviour above has a test; with no prefix chosen,
+  nothing is registered.
+- **Why:** it avoids running out of global chords, which Inkwell already fights.
+
+#### IW-CMD-2 A command list that speaks each key
+
+Status: To build.
+
+- The Command Palette speaks each command with its key.
+- **Acceptance:** every command in the palette reads its current key.
+
+#### IW-CMD-3 Help for the focused control
+
+Status: Built (F1 everywhere).
+
+#### IW-CMD-4 "Ask Inkwell how to"
+
+Status: To build.
+
+- Questions answered from Inkwell's own documentation, using the family's
+  docs-grounded help idea.
+- **Acceptance:** "how do I turn off a group" answers from the user guide and
+  names the command.
+
+#### IW-CMD-5 Feedback you can turn off one by one
+
+Status: Built (per-entry speech and sound, action feedback).
+
+## 21. Built for screen-reader users (IW-SR)
+
+None of the products surveyed documents any of these. Espanso's tracker has a
+blind user reporting that expansion works with JAWS but not NVDA and that its
+search window is inaccessible; NVDA's tracker has an open bug where expansions
+arrive garbled; AutoHotkey is reported to "often fail or truncate with NVDA";
+no product publishes an accessibility statement.
+
+### IW-SR-1 Proof that the text went in
+
+Status: To build.
+
+- After typing, Inkwell reads the field back. If it does not match, it says
+  "The text may not have arrived; press F9 to copy it", and keeps it ready to
+  paste.
+- A "Test expansion here" command types a test sentence into the focused field
+  and reports whether it arrived intact.
+- **Acceptance:** in a field that drops characters, the mismatch is spoken and F9
+  copies the text; Test expansion here reports pass and fail correctly.
+- **Why:** this is how a user finds out a program needs paste mode, and it is
+  what makes Inkwell the one blind users trust.
+
+### IW-SR-2 Typing method chosen per screen reader, tested
+
+Status: To build.
+
+- Inkwell detects NVDA, JAWS or Narrator and uses the typing method tested for
+  each, with per-program overrides.
+- A recorded test matrix covers: NVDA with "handle keys from other
+  applications" on and off; JAWS; Narrator; and Word, Outlook, Chrome, Edge,
+  Firefox, Teams, Slack, Notepad, a terminal, Electron apps and Java apps.
+- **Acceptance:** every cell of the matrix has a recorded result, and every
+  failing cell has a chosen method or override that passes.
+- **Why:** the garbled-expansion reports come down to how keys are injected.
+
+### IW-SR-3 Expansion from any input
+
+Status: To build.
+
+- Test and document braille-keyboard input (through NVDA and JAWS), dictation
+  software and on-screen keyboards. Fix whatever does not trigger, and say in
+  the guide what does.
+- **Acceptance:** each input method is in the matrix and the guide.
+- **Why:** some expanders see only physical keys, so on-screen keyboards, Grid 3
+  and AAC devices never trigger them.
+
+### IW-SR-4 Hear before you insert
+
+Status: To build.
+
+- Quick Insert says the name, the trigger and a summary: "3 lines, 2 fields:
+  Name, Date".
+- One key reads the whole text, with variables named in words ("cursor goes
+  here", "today's date").
+- The field form has a Review button that reads the finished text before it is
+  typed.
+- **Acceptance:** each of the three has a test of what is spoken.
+
+### IW-SR-5 Learn mode
+
+Status: To build.
+
+- Typing a trigger says what it would do, without expanding, like the screen
+  readers' own key describer. Safe for learning a big or subscribed library.
+- **Acceptance:** in learn mode, a trigger is described and nothing is typed or
+  erased.
+
+### IW-SR-6 Near misses
+
+Status: To build. Opt-in.
+
+- A tone, and optionally a word, when you type something one letter away from a
+  real trigger ("sgi"), with "Did you mean sig?" on a key.
+- **Acceptance:** off by default; when on, "sgi" plays the tone and the key
+  expands sig.
+
+### IW-SR-7 A distinct sound for each outcome
+
+Status: To build.
+
+- Expanded, taken back, refused (password field), waiting on a form, a library
+  updated, a clip pasted. Failures are always spoken. Follows the family's
+  sound, speech, both or silent model.
+- **Acceptance:** each outcome has its own sound event; a failure is spoken
+  under every feedback setting.
+
+### IW-SR-8 Statistics you can listen to
+
+Status: To build.
+
+- "This week you expanded 412 times, about 38 minutes of typing saved at 50
+  words a minute" (characters saved, five to a word, at 50 words a minute).
+- The most-used list, and "Not used in 90 days" to tidy a long library.
+- A plain-text report, not a chart.
+- **Acceptance:** the figures match a known test library.
+
+### IW-SR-9 Speech and braille say the same
+
+Status: Built for speech; to check for braille.
+
+- Confirmations of what was inserted (label only, first words, or full text,
+  per entry) reach braille exactly as they reach speech (GATE-BRAILLE).
+- **Acceptance:** the braille parity audit has no unclassified Inkwell speech
+  call.
+
+### IW-SR-10 Plain-language syntax and the Insert Variable menu
+
+Status: To build, with IW-TPL-6.
+
+- No syntax that a screen reader reads as a run of symbols. Every new form is a
+  word.
+- **Acceptance:** every syntax form in section 15 starts with `${` and a word.
+
+## 22. Importers (IW-IMP)
+
+The cheapest way to win people switching from other tools. Each importer is
+small; together they are medium.
+
+### IW-IMP-1 Every import previews, groups and undoes
+
+Status: To build.
+
+- Shows a preview: "142 entries, 3 conflicts, 5 skipped because they run code".
+- Puts the entries in their own group.
+- Can be undone in one step.
+- **Acceptance:** each importer passes these three checks.
+
+### IW-IMP-2 Espanso
+
+Status: To build.
+
+- YAML match files. Maps `{{var}}` types, forms, the `$|$` cursor, `word` and
+  `propagate_case`. Refuses shell and script entries and says so.
+- **Acceptance:** a sample file imports with fields and cursor intact; a shell
+  entry is listed as skipped.
+
+### IW-IMP-3 AutoHotkey
+
+Status: To build.
+
+- `::abbr::text` hotstrings from `.ahk` files, text only. Skips ones that run
+  code, with a report.
+- **Acceptance:** text hotstrings import; code hotstrings are reported.
+
+### IW-IMP-4 Beeftext
+
+Status: To build.
+
+- The JSON backup. Maps `#{clipboard}`, `#{input:}`, `#{combo:}` and the rest.
+- **Acceptance:** each mapped variable has a test.
+
+### IW-IMP-5 Raycast
+
+Status: To build.
+
+- JSON. Its placeholders map almost one to one.
+- **Acceptance:** a sample export imports with placeholders mapped.
+
+### IW-IMP-6 Clipman
+
+Status: To build.
+
+- An `--export` file, with names and text. Maps `{{year_full}}` and the others to
+  `${...}`.
+- **Acceptance:** shares the mapping table with IW-CLIP-18.
+
+### IW-IMP-7 Word AutoCorrect
+
+Status: To build.
+
+- Through Word itself, by automation, because the `.acl` file is undocumented.
+  Needs Word installed; without Word the command is dimmed with a reason.
+- **Acceptance:** entries from Word's AutoCorrect list import.
+
+### IW-IMP-8 Undocumented formats wait for sample files
+
+Status: Waiting for sample files.
+
+- PhraseExpress, aText, Typinator, Breevy and Alfred importers are written only
+  once real sample files arrive from users (the owner is collecting them).
+- **Acceptance:** none of these importers ships on a guessed format.
+
+## 23. Build order
+
+1. **Built:** the fixes IW-EXP-1 and IW-EXP-2, and Back Up and Restore
+   (IW-BAK-1).
+2. **The 2026-12-28 decisions:** IW-BAK-2, IW-EXP-3 to IW-EXP-5, IW-SND,
+   IW-DICT and IW-UI.
+3. **First template batch:** multi-line fields, optional sections, date formats
+   and maths, remembered values, multi-select choices, the Insert Variable menu,
+   Review before typing, and one meaning for `${date}` (IW-TPL-1 to IW-TPL-11,
+   IW-SR-4).
+4. **The typing-buffer fix, then clipboard history Parts 0 to 2:** IW-PRE-3,
+   then IW-CLIP-1 to IW-CLIP-14, including the recent-clip keys, mark and paste
+   in order, append mode, speak and clear, and clip slot keys. This is the
+   largest gap for screen-reader users.
+5. **Importers and organising:** IW-IMP-1 to IW-IMP-7, groups with switches,
+   program rules with a screen and conflicts said in words (IW-ORG, IW-PRE-1).
+6. **Trust:** proof of arrival, the per-screen-reader typing method and the test
+   matrix (IW-SR-1 to IW-SR-3).
+7. **Words and characters:** AutoCorrect, spell the selection, define, symbols
+   and emoji, Alt codes, change case (IW-SPELL).
+8. **Libraries:** files and folders first, then web addresses with consent, plus
+   the built-in Markdown, HTML and folder libraries (IW-LIB-1 to IW-LIB-4,
+   IW-LIB-6 to IW-LIB-9, IW-WRITE-1, IW-SEL-4).
+9. **Advanced templates and listening tools:** nesting, conditional sections,
+   keys inside expansions, several triggers or a chooser (IW-TPL-14 to
+   IW-TPL-19); then opt-in suggestions (IW-SUG), statistics, learn mode and near
+   misses (IW-SR-5 to IW-SR-8).
+10. **Later, still part of 1.0.0:** formatted expansions (IW-TPL-21); two-point
+    selection and Table Capture (IW-SEL-1, IW-SEL-2); calculations and repeating
+    rows (IW-TPL-12, IW-TPL-13); the community library page (IW-LIB-5); pattern
+    triggers (IW-TPL-20); the optional Inkwell key (IW-CMD-1); an editable team
+    library if wanted (IW-LIB-10); notes for this program (IW-WRITE-5).
+
+The remaining requirements (IW-TXT, IW-SEL-3, IW-WRITE-2 to IW-WRITE-4,
+IW-CMD-2, IW-CMD-4, IW-SR-9, IW-SR-10) are built alongside the step they belong
+to.
+
+## 24. What we will not build (IW-NOT)
+
+### IW-NOT-1 No accounts and no cloud sync
+
+A shared file or folder gives the same result with no account and no
+subscription. This fits "QUILL is free".
+
+### IW-NOT-2 No snippets that run code
+
+No shell, JavaScript, PowerShell or AutoHotkey code. If ever wanted, they would
+go through the existing outside-tool allowlist, never a library.
+
+### IW-NOT-3 No page scraping or auto-clicking
+
+Fragile and a trust risk. Perhaps much later, browser only.
+
+### IW-NOT-4 Nothing that needs one particular screen reader
+
+Every feature works with NVDA, JAWS and Narrator, or is not built.
+
+### IW-NOT-5 Features of screen-reader suites that belong elsewhere
+
+A word processor, media centre, social, search, connection and database tools,
+a clock and a notes app belong to other QUILL apps. Screen-reader navigation
+points and window bookmarks are navigation, not typing. A file manager, diary
+and games are out of scope.
+
+### IW-NOT-6 No changes asked of Clipman, and no writing into its history
+
+Recorded in IW-CLIP-1 and IW-CLIP-2.
+
+## 25. Decisions of record
+
+### 25.1 Release
+
+- **2026-12-28:** Inkwell has never been released, so it stays 1.0.0. The
+  whole of this document is the first release, which ships once the whole set
+  is done.
+
+### 25.2 The owner's answers
+
+1. **Clipboard history is part of Inkwell.** It works alongside Clipman, which
+   stays its own app. QUILL's Clip Library, Copy Tray and clipboard collector
+   stay too. Nothing is replaced. (Section 17.)
+2. **Shared libraries:** expanded into section 18.
+3. **Suggestions from your typing:** yes, opt-in only. (Section 19.)
+4. **Comparison against a screen-reader productivity suite:** made from its real
+   manuals; the result is section 20.
+5. **Scope:** no file manager, diary or calendar, or games.
+6. **The Inkwell prefix key:** yes, offer one, and make it configurable
+   (IW-CMD-1), chosen in Preferences > Keys.
+7. **Clipboard history default:** off until turned on (IW-CLIP-3).
+8. **Alt+Shift+1 to 0 for recent clips:** the same keys screen-reader users
+   know, changeable, with a clash check (IW-CLIP-6).
+9. **Libraries from a web address:** a once-a-day check, with consent at
+   subscribe time and an entry in the network egress audit (IW-LIB-4).
+10. **AutoCorrect everywhere:** opt-in (IW-SPELL-2).
+11. **Sample files for undocumented importers:** the owner and testers will
+    gather them; those importers wait (IW-IMP-8).
+12. **Requests to Clipman's author:** not needed. Clipman's existing command
+    line, clipboard and export cover both directions; no requests are made
+    (IW-CLIP-1).
+
+### 25.3 The 1.0.0 polish decisions
+
+Recorded as sections 9 to 13: Back Up and Restore in File; fields and choices
+in other programs; Expand Word following the trigger rules; Backspace undo with
+no time limit that survives screen-reader reading keys; a re-sent key counted
+once; a warmed-up first expansion; a separate expansion-sound setting and a
+soft sound; dictation removed; Preferences in categories; a View menu; File
+holding only Back Up, Restore and Exit; menu items dimmed exactly when they
+cannot act, with a spoken reason; context menus on every list.
+
+## 26. Distribution
 
 - Windows installer and portable zip, built by
   `standalone/inkwell/scripts/build_release.ps1`.
@@ -251,12 +1902,42 @@ covered by tests.
 - Updates through the shared release repository, resolving its own asset.
 - MIT licensed. Free permanently, for everyone.
 
-## 9. Future work
+## 27. Beyond 1.0.0
 
-Not committed, in rough order of value:
+Not committed:
 
-1. **Rich expansions.** Formatted text where the target accepts it.
-3. **Per-application abbreviations.** Entries that only fire in a named app.
-4. **Quillin-contributed abbreviations system-wide.** QUILL's editor already
+1. **Quillin-contributed abbreviations system-wide.** QUILL's editor already
    expands them; Inkwell should too.
-5. **macOS.** The library and matcher are already platform-free.
+2. **macOS.** The library and matcher are already platform-free.
+
+## Sources
+
+**Expanders**
+
+- [Text Blaze commands](https://blaze.today/commands/)
+- [Text Blaze dynamic commands](https://blaze.today/guides/dynamic-commands/)
+- [Text Blaze sharing](https://blaze.today/guides/sharing)
+- [Text Blaze data collected](https://blaze.today/datacollected)
+- [PhraseExpress macros](https://www.phraseexpress.com/doc/macros/)
+- [PhraseExpress sharing through a cloud folder](https://www.phraseexpress.com/doc/share/cloud/)
+- [PhraseExpress AutoComplete](https://www.phraseexpress.com/doc/settings/autocomplete/)
+- [PhraseExpress clipboard manager](https://www.phraseexpress.com/doc/features/clipboard-manager/)
+- [Espanso matches](https://espanso.org/docs/matches/basics/)
+- [Espanso forms](https://espanso.org/docs/matches/forms/)
+- [Espanso app-specific configurations](https://espanso.org/docs/configuration/app-specific-configurations/)
+- [Espanso package specification](https://espanso.org/docs/packages/package-specification/)
+- [Espanso accessibility issue 1954](https://github.com/espanso/espanso/issues/1954)
+- [AutoHotkey hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm)
+- [Beeftext variables](https://github.com/xmichelo/Beeftext/wiki/Variables)
+- [Typinator input fields](https://help.typinator.ergonis.com/hc/en-us/articles/23134671458588-Creating-expansions-with-interactive-input-fields)
+- [Raycast snippets](https://manual.raycast.com/snippets)
+
+**Clipboard and screen readers**
+
+- [Raycast clipboard history](https://manual.raycast.com/clipboard-history)
+- [Alfred clipboard](https://www.alfredapp.com/help/features/clipboard/)
+- [NVDA issue 16904](https://github.com/nvaccess/nvda/issues/16904)
+- [NVDA 2023.1 clipboard history fix](https://www.nvaccess.org/?p=28088)
+- [Word AutoCorrectEntry](https://learn.microsoft.com/en-us/office/vba/api/word.autocorrectentry)
+- [Windows clipboard history](https://support.microsoft.com/help/4028529)
+- [Clipman](https://github.com/OnjLouis/Clipman), MIT licence.
