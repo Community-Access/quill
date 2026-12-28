@@ -1,7 +1,7 @@
 """Paired earcons in the Ink pack must be genuine opposites.
 
-on/off, start/stop, enter/exit, and expand/delete should sound like exact
-opposites: the negative cue is the exact time-reversal of the positive cue,
+on/off, start/stop and enter/exit should sound like exact opposites: the
+negative cue is the exact time-reversal of the positive cue,
 and the two are never byte-identical or perceptually identical (a steady tone
 reversed sounds the same, which is the bug this guards against).
 """
@@ -17,9 +17,11 @@ import pytest
 _INK = Path(__file__).resolve().parents[3] / "quill" / "assets" / "sound_packs" / "ink"
 
 # (positive cue, negative cue) — the negative must be the time-reverse of the positive.
+# expand/delete left this list on 2026-12-28: expand.wav became a short, soft
+# cue (an expansion plays it many times a day), and delete.wav keeps the falling
+# chirp built from the original expand, reversed (scripts/gen_ink_sounds.py).
 _OPPOSITE_PAIRS = [
     ("browse_on", "browse_off"),
-    ("expand", "delete"),
     ("ai_start", "ai_done"),
     ("rec_start", "rec_stop"),
     ("connect", "disconnect"),
