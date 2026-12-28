@@ -1,0 +1,16 @@
+{
+  "_source": "Clipman database JSON, as read from Clipman's source: ClipmanCli/internal/model/model.go, internal/clipdb/codec.go and internal/template/resolver.go",
+  "Version": 1,
+  "UpdatedUnixMs": 1766880000000,
+  "Entries": [
+    {"Id": "a1", "Text": "12 High Street\nTownsville", "Name": "Home address", "Group": "Personal", "SourceMachine": "PC", "CreatedUnixMs": 1, "LastUsedUnixMs": 2, "ModifiedUnixMs": 2, "Pinned": true, "IsTemplate": false, "ManualOrder": 0},
+    {"Id": "a2", "Text": "Today is {{month_name_full}} {{day_of_month}}, {{year_full}}", "Name": "Today sentence", "Group": "", "Pinned": false, "IsTemplate": true},
+    {"Id": "a3", "Text": "{{month_name_full}} {{day_of_month_padded}}, {{year_full}}", "Name": "Long date", "IsTemplate": true},
+    {"Id": "a4", "Text": "{{year_full}}/{{month_num_padded}}/{{day_of_month_padded}}", "Name": "Slash date", "IsTemplate": true},
+    {"Id": "a5", "Text": "Signed {{username}} {{not_a_variable}}", "Name": "Signed", "IsTemplate": true},
+    {"Id": "a6", "Text": "{{year_full}} stays literal here", "Name": "Not a template", "IsTemplate": false},
+    {"Id": "a7", "Text": "copied once from a web page", "Name": "", "IsTemplate": false},
+    {"Id": "a8", "Text": "another unnamed clip", "IsTemplate": false}
+  ],
+  "Deleted": []
+}

@@ -1,0 +1,15 @@
+[
+  {"name": "Personal Email", "text": "you@example.com", "keyword": "@@"},
+  {"name": "Greeting", "text": "Hi {argument name=\"who\" default=\"there\"},{cursor} thanks!", "keyword": "hey"},
+  {"name": "Tone", "text": "{argument name=\"tone\" options=\"happy, sad\"} and {argument name=\"tone\"}", "keyword": "tone"},
+  {"name": "Clip", "text": "Copied: {clipboard}", "keyword": "clip"},
+  {"name": "ISO date", "text": "{date format=\"yyyy-MM-dd\"}", "keyword": "iso"},
+  {"name": "Year", "text": "{date format=\"yyyy\"}", "keyword": "yr"},
+  {"name": "Plain date", "text": "{date}", "keyword": "dt"},
+  {"name": "Shifted", "text": "{date format=\"yyyy\" offset=\"+1y\"}", "keyword": "ny"},
+  {"name": "Shout", "text": "{clipboard | uppercase}", "keyword": "shout"},
+  {"name": "Tab", "text": "{browser-tab}", "keyword": "tab"},
+  {"name": "Selection", "text": "> {selection}", "keyword": "quote"},
+  {"name": "Unnamed", "text": "{argument} and {argument}", "keyword": "two"},
+  {"name": "No keyword", "text": "Just text with {braces}"}
+]

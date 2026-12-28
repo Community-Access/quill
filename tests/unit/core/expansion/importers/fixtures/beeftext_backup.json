@@ -1,0 +1,22 @@
+{
+  "fileFormatVersion": 10,
+  "_source": "Beeftext format: https://github.com/xmichelo/Beeftext/blob/master/Beeftext/Combo/Combo.cpp, ComboList.cpp, and https://github.com/xmichelo/Beeftext/wiki/Variables",
+  "groups": [
+    {"uuid": "{g-work}", "name": "Work", "description": "", "enabled": true},
+    {"uuid": "{g-off}", "name": "Old", "description": "", "enabled": false}
+  ],
+  "combos": [
+    {"uuid": "{c1}", "name": "Greeting", "keyword": "hi!", "snippet": "Hello #{input:Name},#{cursor} welcome.#{cursor}", "matchingMode": 0, "caseSensitivity": 0, "enabled": true, "group": "{g-work}"},
+    {"uuid": "{c2}", "name": "Paste", "description": "Paste with a label", "keyword": "pc", "snippet": "Clipboard: #{clipboard}", "matchingMode": 2, "caseSensitivity": 1, "enabled": true},
+    {"uuid": "{c3}", "name": "ISO", "keyword": "iso", "snippet": "#{dateTime:yyyy-MM-dd}", "enabled": true},
+    {"uuid": "{c4}", "name": "Long", "keyword": "ld", "snippet": "#{dateTime:MMMM dd, yyyy}", "enabled": true},
+    {"uuid": "{c5}", "name": "Date", "keyword": "dt", "snippet": "#{date}", "enabled": true},
+    {"uuid": "{c6}", "name": "Script", "keyword": "ps", "snippet": "#{powershell:C:\\scripts\\x.ps1}", "enabled": true},
+    {"uuid": "{c7}", "name": "Nested", "keyword": "nest", "snippet": "#{combo:hi!}", "enabled": true},
+    {"uuid": "{c8}", "name": "Keys", "keyword": "tabby", "snippet": "a#{key:tab}b", "enabled": true},
+    {"uuid": "{c9}", "name": "Me", "keyword": "me", "snippet": "#{envVar:USERNAME}", "enabled": true, "group": "{g-off}"},
+    {"uuid": "{c10}", "name": "Yesterday", "keyword": "yd", "snippet": "#{dateTime:-1d:yyyy}", "enabled": true},
+    {"uuid": "{c11}", "comboText": "old", "substitutionText": "Old format text", "enabled": false},
+    {"uuid": "{c12}", "name": "Literal", "keyword": "lit", "snippet": "#{notAVariable} stays", "enabled": true}
+  ]
+}

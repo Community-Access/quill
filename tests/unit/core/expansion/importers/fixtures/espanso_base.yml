@@ -1,0 +1,124 @@
+# A small Espanso match file in the documented format.
+# Sources: https://espanso.org/docs/matches/basics/
+#          https://espanso.org/docs/matches/variables/
+#          https://espanso.org/docs/matches/forms/
+imports:
+  - "../shared/other.yml"
+
+global_vars:
+  - name: today
+    type: date
+    params:
+      format: "%B %d, %Y"
+
+matches:
+  - trigger: "btw"
+    replace: "by the way"
+    word: true
+    propagate_case: true
+
+  - trigger: ":sig"
+    label: "Email signature"
+    replace: "Kind regards,\nSam"
+
+  - triggers: ["addr", "myaddr"]
+    replace: "12 High Street"
+
+  - trigger: "hug"
+    replace: "<b>$|$</b>"
+
+  - trigger: "ty"
+    replace: "Thank you, {{name.first}}."
+    vars:
+      - name: name
+        type: form
+        params:
+          layout: "Name [[first]]"
+          fields:
+            first:
+              default: "friend"
+
+  - trigger: "today"
+    replace: "Today is {{today}}."
+
+  - trigger: "yr"
+    replace: "{{y}}"
+    vars:
+      - name: y
+        type: date
+        params:
+          format: "%Y"
+
+  - trigger: "isodate"
+    replace: "{{d}}"
+    vars:
+      - name: d
+        type: date
+        params:
+          format: "%Y-%m-%d"
+
+  - trigger: "tomorrow"
+    replace: "{{d}}"
+    vars:
+      - name: d
+        type: date
+        params:
+          format: "%B %d, %Y"
+          offset: 86400
+
+  - trigger: "paste"
+    replace: "Copied: {{clip}}"
+    vars:
+      - name: clip
+        type: clipboard
+
+  - trigger: "tone"
+    replace: "{{t}} regards"
+    vars:
+      - name: t
+        type: choice
+        params:
+          values:
+            - "Warm"
+            - label: "Best wishes"
+              id: "Best"
+
+  - trigger: "ip"
+    replace: "{{output}}"
+    vars:
+      - name: output
+        type: shell
+        params:
+          cmd: "curl https://example.invalid/ip"
+
+  - trigger: "py"
+    replace: "{{out}}"
+    vars:
+      - name: out
+        type: script
+        params:
+          args: ["python", "x.py"]
+
+  - regex: "(?P<n>\\d+)tsp"
+    replace: "{{n}} teaspoons"
+
+  - trigger: "logo"
+    image_path: "C:/pictures/logo.png"
+
+  - trigger: "bold"
+    html: "<b>bold</b>"
+
+  - trigger: "meeting"
+    form: "Meeting with [[who]] about [[topic]]"
+    form_fields:
+      topic:
+        type: choice
+        values:
+          - Budget
+          - Hiring
+
+  - trigger: "lit"
+    replace: "{{missing}}"
+
+  - trigger: "BTW"
+    replace: "duplicate of btw"
