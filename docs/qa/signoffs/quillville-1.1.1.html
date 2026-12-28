@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Screen-reader sign-off: QuillVille 1.1.1 (build 1)</title>
+  <title>Screen-reader sign-off: QuillVille 1.1.1 (build 2)</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,15 +242,34 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="screen-reader-sign-off-quillville-111-build-1">Screen-reader
-sign-off: QuillVille 1.1.1 (build 1)</h1>
+<h1 id="screen-reader-sign-off-quillville-111-build-2">Screen-reader
+sign-off: QuillVille 1.1.1 (build 2)</h1>
 <p>Result: pass</p>
 <p>Tester: Jeff Bishop (owner approval)</p>
 <p>Screen readers: not retested by the release process for this build;
 this sheet records the owner’s approval, not a new screen-reader
 pass</p>
-<p>Date: 2026-12-27</p>
+<p>Date: 2026-12-28</p>
 <h2 id="notes">Notes</h2>
+<h2 id="build-2-2026-12-28">Build 2 (2026-12-28)</h2>
+<p>The owner’s go, in their words, on 2026-12-28: “yes, drop the source
+copy and get newer quillville and weather apps created with increased
+build numbers for this change”, then “focus on the live apps first and
+get them rebuilt and uploaded.” Straight to Stable as for build 1; the
+Beta soak is bypassed.</p>
+<p>Build 2 is the signed one built from main at commit 6c3246734
+(version 1.1.1 build 2, feed 1.1.1+2). It changes only how the app is
+packaged: no loose Python source is shipped, the portable’s libraries
+are packed into one archive, and installing or unzipping over an older
+copy removes the files the older version left behind. The installed
+shared runtime goes from about 9,180 files to about 2,330, and the
+portable from about 11,400 to 2,184 files. In a timed test on the
+release machine the new Weather portable unpacked in 17 seconds against
+87 for the old one.</p>
+<p>Checks on build 2: Setup is Authenticode Valid; every executable and
+library in the portable (81 of 81) is Authenticode Valid;
+quill-app-version.ini reads 1.1.1+2. The build’s own checks (runtime
+inventory, portable inventory, launch probe) passed.</p>
 <p>The owner’s go, in their words, on 2026-12-27: “besides quill and
 quill lite get the othersapps green but get everything to main, and when
 I mean green released and in quillville and on the web site.” The Beta

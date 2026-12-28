@@ -16,6 +16,10 @@ NOAA's estimate in **Recent Rain**, and a volunteer gauge's daily total, are the
 
 Each nearby CoCoRaHS volunteer gauge gives its new snowfall separately, for example "Total liquid-equivalent precipitation: 0.42 inches. New snowfall depth: 3.5 inches. New snow water equivalent: 0.38 inches." When the observer did not measure snow you hear "New snowfall depth: not reported.", which never means no snow fell.
 
+## Faster to install (build 2)
+
+Quill Weather now puts about 2,400 files on your computer instead of about 9,200, and the portable copy holds about 2,200 instead of about 11,800, so it installs and unpacks several times faster. Installing it over an older version, or unzipping a new portable copy over an old one, also removes the files the older version left behind. Your places and settings are not touched.
+
 ## Also in this update
 
 - **Help > What's New (Ctrl+Shift+F1) always opens.** The installer always puts the changelog in place now, and if your copy has none, it opens the Quill Weather changelog on quillforall.org and says so.

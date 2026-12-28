@@ -1,4 +1,4 @@
-# Screen-reader sign-off: Quill Weather 3.2.4 (build 1)
+# Screen-reader sign-off: Quill Weather 3.2.4 (build 2)
 
 Result: pass
 
@@ -6,9 +6,32 @@ Tester: Jeff Bishop (owner approval)
 
 Screen readers: not retested by the release process for this build, this sheet records the owner's approval, not a new screen-reader pass
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 ## Notes
+
+## Build 2 (2026-12-28)
+
+The owner's go, in their words, on 2026-12-28: "yes, drop the source copy
+and get newer quillville and weather apps created with increased build
+numbers for this change", then "focus on the live apps first and get them
+rebuilt and uploaded." Straight to Stable as for build 1; the Beta soak is
+bypassed.
+
+Build 2 is the signed one built from main at commit 6c3246734 (version
+3.2.4 build 2, feed 3.2.4+2). It changes only how the app is packaged: no
+loose Python source is shipped, the portable's libraries are packed into
+one archive, and installing or unzipping over an older copy removes the
+files the older version left behind. The installed shared runtime goes from
+about 9,180 files to about 2,330, and the portable from about 11,800 to 2,206 files. In a
+timed test on the release machine the new Weather portable unpacked in
+17 seconds against 87 for the old one.
+
+Checks on build 2: Setup is Authenticode Valid; every executable and
+library in the portable (81 of 81) is Authenticode Valid;
+quill-app-version.ini reads 3.2.4+2. The build's own checks (runtime
+inventory, portable inventory, launch probe) passed.
+
 
 The owner's go, in their words, on 2026-12-27: "besides quill and quill
 lite get the othersapps green but get everything to main, and when I mean

@@ -2,6 +2,8 @@ What's new in QuillVille 1.1.1
 
 You are moving to a new computer, and the backup you made in QUILL or Quill Radio holds more than QuillVille 1.1.0 knew how to put back. QuillVille 1.1.1 restores all of it. Your apps, settings and choices carry over when you update.
 
+Installs and updates are much faster in build 2. QuillVille now puts about 2,400 files on your computer instead of about 8,500, and the portable copy holds about 2,200 instead of about 11,400, so it installs and unpacks several times faster. Installing it over an older version, or unzipping a new portable copy over an old one, also removes the files the older version left behind. Your apps and settings are not touched.
+
 The new family backups restore in full. The QUILL apps now write a fuller backup: your abbreviations, personal dictionaries, macros, snippets, sound schemes, Quillin settings, blogs and publishing accounts without their passwords, and much more of what Quill Radio, QUILL Cast, QUILL Player, Quill Weather and QUILL Scan keep. Tools, Restore Family Settings (Ctrl+Shift+R) in QuillVille now puts every part of such a backup back. Backups you made before still restore.
 
 Back Up makes the same fuller backup. Tools, Back Up Family Settings (Ctrl+Shift+B) writes the very file the other QUILL apps write.
