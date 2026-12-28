@@ -28,8 +28,8 @@
     "cast": {
       "lit": true,
       "missing_signs": [],
-      "published": "2.0.0+1",
-      "version": "2.0.0",
+      "published": "2.0.1+1",
+      "version": "2.0.1",
       "waived": []
     },
     "converter": {
