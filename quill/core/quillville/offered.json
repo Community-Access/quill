@@ -3,6 +3,7 @@
   "offered": [
     "cast",
     "perspectivemeetings",
+    "player",
     "quillscan",
     "radio",
     "weather"

@@ -62,10 +62,8 @@
       "waived": []
     },
     "player": {
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "published": "1.0.0+3",
       "version": "1.0.0",
       "waived": []
