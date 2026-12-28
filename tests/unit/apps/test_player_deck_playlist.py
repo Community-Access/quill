@@ -56,9 +56,10 @@ def test_the_version_is_2_0_0_and_the_name_is_quill_player() -> None:
     from quill.apps import player as module
 
     assert module._VERSION == "1.0.0"
-    # Build 3: build 1 went to the owner's test round on 2026-12-26; build 2
-    # predated the player updater profile (Release Channel raised KeyError).
-    assert module._BUILD == 3
+    # Build 4 (2026-12-28): the leaner install. Build 1 went to the owner's
+    # test round on 2026-12-26; build 2 predated the player updater profile
+    # (Release Channel raised KeyError); build 3 shipped.
+    assert module._BUILD == 4
     assert module._TITLE == "QUILL Player"
 
 
