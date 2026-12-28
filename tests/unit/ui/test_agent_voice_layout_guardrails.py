@@ -16,6 +16,18 @@ from tests.unit.ui import agent_voice_layout_builders as builds
 from tests.unit.ui import ai_layout_probe as layout
 
 
+@pytest.fixture(autouse=True)
+def _help_provider():
+    """Full and Lite startup install this before any control exists.
+
+    Without it ``SetHelpText`` stores nothing, so the help assertions below
+    passed only when an earlier test in the same process had installed it.
+    """
+    from quill.ui.app_context_help import ensure_help_provider
+
+    ensure_help_provider(wx)
+
+
 def test_key_reveal_preserves_composer_focus_and_does_not_duplicate_frame_routes(monkeypatch):
     composer = object()
     focus = [composer]

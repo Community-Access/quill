@@ -57,6 +57,7 @@ def shared_wx_app() -> Any:
     current = wx.GetApp()
     if current is not None and _alive(current):
         _KEEP.append(current)
+        _help_provider(wx)
         return current
 
     class _SessionApp(wx.App):
@@ -67,7 +68,21 @@ def shared_wx_app() -> Any:
 
     _APP = _SessionApp(False)
     _KEEP.append(_APP)
+    _help_provider(wx)
     return _APP
+
+
+def _help_provider(wx: Any) -> None:
+    """Install the help provider QUILL and QUILL Lite install at startup.
+
+    Without one ``SetHelpText`` stores nothing, so a test asserting help text
+    passed only when an earlier test in the same worker had installed it --
+    which the sixteen-pool CI split exposed (2026-12-27). Idempotent, and it
+    puts the provider back for a test that an earlier one left without.
+    """
+    from quill.ui.app_context_help import ensure_help_provider
+
+    ensure_help_provider(wx)
 
 
 #: Every App handed out, held for the life of the process. A wx.App's C++
