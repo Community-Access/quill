@@ -329,7 +329,7 @@ Each of these works the same in QUILL and QUILL Lite. What you get is what the a
 - Commands that take words after them (select, go to, go after, correct, paste clip, insert snippet) work only at the start of a phrase.
 - Words you ask for are looked for in the document's text. When they are not there, what you said is written as words and you hear "Not found, written as text." Scratch that takes it out.
 - An asterisk and an underscore join the words either side of them (`two*three`, `snake_case`). For Markdown bold, use "bold that" with the Markdown profile.
-- In another program (with QUILL Transcribe) dictation can only type: dictating, punctuation, scratch that, the modes, spelling, paste clip, insert snippet and insert abbreviation work. Anything that has to read or select that program's text is refused with the same sentence: select, go to, go after, select again, select sentence, line or paragraph, copy all, copy that, show clips, show snippets, spell that, and read last sentence or read selection.
+- In another program (QUILL Transcribe) dictation can only type: dictating, punctuation, scratch that, the modes, spelling, paste clip, insert snippet and insert abbreviation work. Anything that has to read or select that program's text is refused with the same sentence: select, go to, go after, select again, select sentence, line or paragraph, copy all, copy that, show clips, show snippets, spell that, and read last sentence or read selection.
 - In another program, a snippet or abbreviation that puts the cursor in the middle leaves it at the end instead, because moving it back would mean reading that program's text.
 
 ## Starting and stopping by voice
