@@ -137,8 +137,5 @@
     "words_alpha.license.txt",
     "words_alpha.txt"
   ],
-  "tools": [],
-  "optional": [
-    "quillremovaltool.ps1"
-  ]
+  "tools": []
 }
