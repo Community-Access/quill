@@ -180,8 +180,8 @@
     "weather": {
       "lit": true,
       "missing_signs": [],
-      "published": "3.2.3+1",
-      "version": "3.2.3",
+      "published": "3.2.4+1",
+      "version": "3.2.4",
       "waived": []
     }
   }
