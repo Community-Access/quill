@@ -18,6 +18,15 @@ inside the zip. Older backups still restore. When a backup holds the settings
 every app shares, Restore waits until every QUILL app is closed. Help > What's
 New always opens. Details are in `docs/CHANGELOG.md`.
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none. The installer now puts both in the part of the install that is always
+  installed, so a Compact or Custom install has them too.
+
 ## 1.1.0
 
 Build 1 (2026-12-26). The arrows always land on an app: in the app list, on

@@ -27,7 +27,7 @@ from quill.apps.podcasts_scribe import CastScribeMixin
 from quill.core import app_version, http_client
 from quill.ui.key_card import open_shell_key_card
 from quill.ui.menu_lifetime import rebuilt_menu_bar
-from quill.ui.whats_new import append_whats_new_item
+from quill.ui.whats_new import append_changelog_item, append_whats_new_item
 
 #: QUILL Cast's identity. It lives beside the menu bar because that is where
 #: every one of these is *displayed* -- About, Report a Bug, Check for Updates
@@ -395,8 +395,15 @@ class CastMenuBarMixin(
             id=card_id,
         )
         help_menu.Append(notes_id, "&Release Notes\tCtrl+Alt+R")
-        # The changelog, on the key every standalone QuillVille app gives it.
+        # This version's notes and every version's, on the keys every standalone
+        # QuillVille app gives them.
         self._cast_whats_new_id = append_whats_new_item(self, help_menu, "cast", "QUILL Cast")
+        # No access key: every letter of "Changelog" is taken on Cast's Help
+        # menu (H by Keyboard Shortcuts Sheet), and a duplicate would advertise
+        # a key that may not work (GATE-14). Alt+Shift+F12 still reaches it.
+        self._cast_changelog_id = append_changelog_item(
+            self, help_menu, "cast", "QUILL Cast", label="Changelog	Alt+Shift+F12"
+        )
         self._advanced_row(help_menu, "prd", prd_id, "Product Re&quirements...\tCtrl+Alt+Y")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_podcasts_doc("userguide"), id=guide_id)
         self.frame.Bind(

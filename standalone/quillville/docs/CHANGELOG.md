@@ -28,9 +28,14 @@ a narrative; this file is the itemized list.
 - **Restore waits for every app to close** when the backup holds the settings
   every QUILL app shares (sounds, quiet hours and speech), because any open
   app would write its own copy back when it closed.
-- **Help > What's New always opens.** The installer now puts the changelog
-  in the part every install gets, and a copy without one opens the QuillVille
-  changelog on quillforall.org instead.
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none. The installer now puts both in the part of the install that is always
+  installed, so a Compact or Custom install has them too.
 - **Moving to a new computer** is a new section in the user guide.
 
 ## 1.1.0

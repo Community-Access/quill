@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 582.
+Editor commands with default bindings: 583.
 
 ## The QUILL editor
 
@@ -483,6 +483,7 @@ Editor commands with default bindings: 582.
 | Ctrl+Alt+Shift+F1 | What Can I Say Here? | `help.what_can_i_do_here` |
 | Ctrl+Shift+F1 | Open User Guide | `help.open_user_guide` |
 | F1 | Help on This Control | `help.help_on_control` |
+| QUILL Key + Shift+E | Changelog | `help.changelog` |
 | QUILL Key + Shift+H | Context Help: Current Mode Keys | `help.context_help` |
 | QUILL Key + W | What's New | `help.whats_new` |
 | Shift+F1 | About Quill | `help.about_quill` |
@@ -723,6 +724,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+3 | Notifications Page | `quillville.page_notifications` |
 | Alt+Shift+/ | Key Card | `quillville.key_card` |
 | Alt+Shift+B | Status Bar | `quillville.toggle_status_bar` |
+| Alt+Shift+F12 | Changelog | `quillville.full_changelog` |
 | Ctrl+Alt+I | About QuillVille | `quillville.about` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+U | Check for Updates... | `quillville.check_updates` |

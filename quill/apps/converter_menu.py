@@ -22,7 +22,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.ui.key_card import open_shell_key_card
-from quill.ui.whats_new import open_whats_new
+from quill.ui.whats_new import CHANGELOG_MENU_LABEL, open_changelog, open_whats_new
 
 #: Which document each Help item opens, by file stem -> window title.
 DOC_TITLES: dict[str, str] = {
@@ -195,12 +195,16 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     add(help_menu, "K&ey Card\tAlt+Shift+/", card)
     add(help_menu, "&Release Notes\tShift+F1", lambda: open_doc(host, "release-notes-2.0"))
     # What every QuillVille app calls its changelog door (quill.ui.whats_new);
-    # it was "Changelog" here, on the same key, until 2026-10-25.
+    # it was "Changelog" here, on the same key, until 2026-10-25. Since
+    # 2026-12-27 What's New is this version's notes and Changelog every version's.
     add(
         help_menu,
         "&What's New\tCtrl+Shift+F1",
-        lambda: open_whats_new("converter", title, host._announce),
+        lambda: open_whats_new("converter", title, host._announce, host=host),
     )
+    # C, not the family's H: H is Help for This Window here, and C is free.
+    changelog = CHANGELOG_MENU_LABEL.replace("C&hangelog", "&Changelog")
+    add(help_menu, changelog, lambda: open_changelog("converter", title, host._announce))
     add(help_menu, "Product Re&quirements\tAlt+Shift+F1", lambda: open_doc(host, "prd"))
     add(help_menu, "&Keyboard Shortcuts...\tCtrl+Alt+K", host.show_keyboard_shortcuts)
     # Activity and Repeat Last Result (qc.md F-10, FUX-04): where a batch's

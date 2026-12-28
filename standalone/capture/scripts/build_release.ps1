@@ -58,6 +58,11 @@ try {
     Copy-Item "$app\README.md" "$staged\README.txt"
     Copy-Item "$app\CHANGELOG.md" "$staged\CHANGELOG.txt"
     Copy-Item "$app\docs" "$staged\docs" -Recurse -Force
+    # Help > Changelog and What's New's offer open docs\CHANGELOG.html (quill.ui.whats_new);
+    # Capture keeps its changelog beside the docs folder, so it is staged into it.
+    Copy-Item "$app\CHANGELOG.html" "$staged\docs\CHANGELOG.html" -Force
+    Copy-Item "$app\CHANGELOG.md" "$staged\docs\CHANGELOG.md" -Force
+    Copy-Item "$app\CHANGELOG.epub" "$staged\docs\CHANGELOG.epub" -Force
     & $Python "$root\scripts\complete_docs_folder.py" "$staged\docs" --check
     if ($LASTEXITCODE) { throw "One or more packaged guides lack HTML or EPUB." }
 

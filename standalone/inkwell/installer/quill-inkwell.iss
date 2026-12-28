@@ -132,13 +132,16 @@ Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Components: main; Flags:
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\assets\quill-inkwell.ico"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillInkwell\QuillInkwell.exe"; DestDir: "{app}"; Components: main; Flags: ignoreversion
-Source: "..\dist\QuillInkwell\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "CHANGELOG.html,CHANGELOG.md"
+Source: "..\dist\QuillInkwell\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "CHANGELOG.html,CHANGELOG.md,whats-new-*.html"
 ; The changelog is in the required component, not in docs: Help > What's New
 ; opens it, and a Compact or Custom install without Documentation left What's
 ; New with nothing to open (Quill Radio 4.0.0, 2026-12-27). It is excluded
 ; from the docs line above so the two never fight over one file.
 Source: "..\dist\QuillInkwell\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillInkwell\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+; Help > What's New opens docs\whats-new-<version>.html, so this version's
+; notes are in the required component too (quill.ui.whats_new).
+Source: "..\dist\QuillInkwell\docs\whats-new-*.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 ; The shared runtime (install-if-absent) + reference registration + orphan
 ; removal on uninstall. Defines RuntimeDir/RuntimeExe used by [Icons]/[Run].

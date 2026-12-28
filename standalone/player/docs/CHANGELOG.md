@@ -8,6 +8,15 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.0.0
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none. The installer now puts both in the part of the install that is always
+  installed, so a Compact or Custom install has them too.
+
 The first release of QUILL Player. Everything in it is here, newest first; the
 work first prepared under the name Quill Media Player, which was never
 published, is at the end ("First prepared as Quill Media Player"). Where a

@@ -414,7 +414,8 @@ Use Alt to reach the menu bar. **File** starts a new session, saves text, export
 
 - contextual help (F1) and the user guide (Ctrl+F1);
 - the **Key card** (Alt+Shift+/) and the keyboard reference;
-- **What's new**, the changes in this release;
+- **What's new** (Ctrl+Shift+F1), the notes for the version you have;
+- **Changelog** (Alt+Shift+F12), every version's changes;
 - Check this PC and the face model;
 - **Check for updates** (Ctrl+Alt+U) and **Release Channel** (Alt+H, then R);
 - **Family news** (Ctrl+Alt+PageDown);

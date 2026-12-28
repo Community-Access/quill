@@ -34,7 +34,7 @@ from quill.ui.main_frame_weather import WeatherMixin
 from quill.ui.menu_lifetime import pin_menu
 from quill.ui.startup_launch import append_windows_startup_items, starts_in_tray
 from quill.ui.weather.status_bar import WeatherStatusMixin
-from quill.ui.whats_new import append_whats_new_item
+from quill.ui.whats_new import append_whats_new_rows
 
 _TITLE = "Quill Weather"
 #: 3.0.0 is Quill Weather's first public release. The 2.x numbers it carried
@@ -224,7 +224,7 @@ class WeatherAppFrame(
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_weather_tutorials(), id=tutorials_id)
         help_menu.Append(guide_id, "&User Guide...\tCtrl+Alt+G")
         help_menu.Append(notes_id, "&Release Notes...\tCtrl+Alt+R")
-        append_whats_new_item(self, help_menu, "weather", "Quill Weather")  # the changelog
+        append_whats_new_rows(self, help_menu, "weather", "Quill Weather")  # and Changelog
         from quill.apps.weather_help import append_key_card
 
         append_key_card(self, help_menu)  # Help > Key Card, Alt+Shift+/ (#2217)

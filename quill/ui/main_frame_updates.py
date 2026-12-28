@@ -341,6 +341,13 @@ class UpdatesMixin(QuietMomentMixin):
         )
         label = self._menu_label(_("&What's New"), "help.whats_new")
         help_menu.Append(self._id_whats_new, label)  # type: ignore[attr-defined]
+        # Help > Changelog, every version's changes (keymap.py's help.changelog).
+        binding = self._binding_for("help.changelog")
+        self.commands.try_register("help.changelog", "Changelog", self.show_changelog, binding)
+        label = self._menu_label(_("Chang&elog"), "help.changelog")
+        self._id_changelog = self._wx.NewIdRef()  # held here, so it is never recycled
+        help_menu.Append(self._id_changelog, label)  # type: ignore[attr-defined]
+        self.frame.Bind(self._wx.EVT_MENU, lambda _e: self.show_changelog(), id=self._id_changelog)
 
     def _install_release_channel_item(self, help_menu: object) -> None:
         """Help > Release Channel..., beside Check for Updates.
@@ -696,38 +703,21 @@ class UpdatesMixin(QuietMomentMixin):
         return "later"
 
     def show_whats_new(self) -> None:
-        """Help > What's New: QUILL's changelog, as HTML in the browser.
+        """Help > What's New: this version's notes, as HTML in the browser.
 
-        The same row and the same document every QuillVille app opens
-        (:mod:`quill.ui.whats_new`). Only a build with no changelog at all falls
-        back to the abbreviated release notes the Check-for-Updates dialog
-        shows, so the command never does nothing.
+        The row every QuillVille app has (:mod:`quill.ui.whats_new`): without
+        this version's page it offers the changelog, and without a changelog
+        it opens the one on quillforall.org and says so.
         """
-        from quill.ui.whats_new import find_changelog, open_whats_new
+        from quill.ui.whats_new import open_whats_new
 
-        if find_changelog("quill") is not None:
-            open_whats_new("quill", "QUILL", self._set_status)
-            return
-        from quill import build_info
-        from quill.core.release_notes import current_release_notes
+        open_whats_new("quill", "QUILL", self._set_status, host=self)
 
-        wx = self._wx
-        version = build_info.get_short_version()
-        notes = current_release_notes()
-        if not notes:
-            notes = (
-                "Release notes are not bundled with this build.\n\n"
-                "See the changelog on the project site for what's new."
-            )
-        self._present_release_notes(
-            title="What's New",
-            header=f"What's new in QUILL {version}",
-            notes_plain=notes,
-            buttons=[("Close", wx.ID_CLOSE)],
-            affirmative_id=wx.ID_CLOSE,
-            escape_id=wx.ID_CLOSE,
-        )
-        self._set_status("Showed What's New")
+    def show_changelog(self) -> None:
+        """Help > Changelog: every version's changes, with the online fallback."""
+        from quill.ui.whats_new import open_changelog
+
+        open_changelog("quill", "QUILL", self._set_status)
 
     def _skip_update_version(self, version: str) -> None:
         """Remember a version the user chose to skip so we stop offering it."""

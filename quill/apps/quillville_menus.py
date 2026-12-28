@@ -154,6 +154,7 @@ _ROW_LABELS: tuple[tuple[str, str], ...] = (
     ("&Key Card", "quillville.key_card"),
     ("Wel&come Again...", "quillville.welcome"),
     ("&What's New in QuillVille", "quillville.changelog"),
+    ("C&hangelog", "quillville.full_changelog"),
     ("Check for &Updates...", "quillville.check_updates"),
     ("&About QuillVille", "quillville.about"),
 )
@@ -316,13 +317,19 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     )
     # The welcome QuillVille showed once (qv.md 1a), again on request.
     _row(host, help_menu, "quillville.welcome", host.cmd_welcome_again)
-    from quill.ui.whats_new import open_whats_new
+    from quill.ui.whats_new import open_changelog, open_whats_new
 
     _row(
         host,
         help_menu,
         "quillville.changelog",
-        lambda: open_whats_new("quillville", title, host._announce),
+        lambda: open_whats_new("quillville", title, host._announce, host=host),
+    )
+    _row(
+        host,
+        help_menu,
+        "quillville.full_changelog",
+        lambda: open_changelog("quillville", title, host._announce),
     )
     updates_id = _row(host, help_menu, "quillville.check_updates", host.check_for_updates)
     from quill.ui.updates.shell import append_release_channel_item

@@ -455,6 +455,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # standalone apps' What's New, is the User Guide here. Leader W (2026-11-07):
     # QUILL Lite reaches it from its menu only, so rule 6 allows it; Alt+H, W there.
     "help.whats_new": "Ctrl+Shift+Grave, W",
+    # Help > Changelog (2026-12-27): leader Shift+E for W's reason (the apps'
+    # Alt+Shift+F12 is Reopen Last Session here; N is reserved). Alt+H, E in Lite.
+    "help.changelog": "Ctrl+Shift+Grave, Shift+E",
     "help.about_quill": "Shift+F1",
     # Open User Guide carried "Ctrl+F1" as a LITERAL after a tab in its menu
     # label, outside the keymap: absent from the generated reference,

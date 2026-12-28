@@ -2866,6 +2866,16 @@ def _stage_distribution_docs(portable_dir: Path, source_root: Path) -> list[Path
             if rendered.is_file():
                 shutil.copy2(rendered, docs_dir / rendered.name)
         staged.append(target)
+    # Help > What's New opens QUILL's own page for the running version, by the
+    # family's one naming rule: whats-new-quill-<v> in the source, shipped as
+    # docs\whats-new-<v> (quill.core.whats_new_names).
+    from quill import __version__ as quill_version
+    from quill.core.whats_new_names import release_page, shipped_name
+
+    for suffix in (".md", ".html", ".epub"):
+        page = release_page(source_root, "quill", quill_version, suffix)
+        if page is not None and page.is_file():
+            shutil.copy2(page, docs_dir / shipped_name(quill_version, suffix))
     # The user guide is a contents page plus a folder of chapters, and its
     # WordPress and Forms chapters link the shared manual's folder beside it;
     # both keep their names so the guide's relative links still work here.

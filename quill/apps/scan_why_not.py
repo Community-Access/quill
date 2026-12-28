@@ -326,6 +326,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "key_card": (),
     "keys": (),
     "changes": (),
+    "changelog": (),
     "updates": (),  # not while busy: an install closes Scan
     "family_news": (),
     "report_issue": (),
@@ -349,6 +350,7 @@ WHILE_BUSY = frozenset({
     "key_card",  # opening a page in the browser touches nothing Scan is doing
     "keys",
     "changes",
+    "changelog",
     "family_news",  # reading the family's news touches nothing Scan is doing
     "report_issue",
     "email_support",

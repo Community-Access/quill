@@ -331,6 +331,7 @@ _CHORD_COMMAND_TITLES: dict[str, str] = {
     "help.context_help": "Context Help",
     # Leader W and Shift+K since 2026-11-07, by their Help menu names.
     "help.whats_new": "What's New",
+    "help.changelog": "Changelog",
     "tools.open_keyboard_reference": "Open Keyboard Reference",
     "navigate.go_to_anything": "Go To Anything",
     "view.announce_contrast": "Announce Contrast",

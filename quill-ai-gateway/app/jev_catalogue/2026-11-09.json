@@ -5,6 +5,10 @@
         "criterion": "Make the selected text bold (rich documents only). For example: \"make this bold\".",
         "stepped": false
       },
+      "lite.cmd_changelog": {
+        "criterion": "Open QUILL's changelog, every version's changes, in your browser. For example: \"open the changelog\".",
+        "stepped": false
+      },
       "lite.cmd_clear_bookmarks": {
         "criterion": "Remove every bookmark in this document. For example: \"clear all my bookmarks\".",
         "stepped": false
@@ -333,6 +337,10 @@
       },
       "github.open_reference_at_cursor": {
         "criterion": "Open the issue, pull request, person or commit written where the cursor is. For example: \"open the issue the cursor is on\".",
+        "stepped": false
+      },
+      "help.changelog": {
+        "criterion": "Open QUILL's changelog, every version's changes, in your browser. For example: \"open the changelog\".",
         "stepped": false
       },
       "help.family_news": {

@@ -345,7 +345,10 @@ Everything below is installed alongside QUILL Social, so it works with no intern
 - **Help > User Guide** (Ctrl+F1): this document.
 - **Help > Keyboard Reference** (Ctrl+Shift+F1): every key QUILL Social ships with, grouped by task, with the menu each command lives on and how to change a key.
 - **Help > Product Requirements** (Alt+Shift+F1): what QUILL Social is meant to be, for the curious.
-- **Help > What's New** (Ctrl+Alt+F1): the changelog, newest changes first.
+- **Help > What's New** (Ctrl+Alt+F1): the notes for the version you have. If
+  your copy has no page for it, QUILL Social asks whether to open the full
+  changelog instead.
+- **Help > Changelog** (Alt+Shift+F12): every version's changes, newest first.
 - **Help > Check for Updates...** (Ctrl+Alt+U): checks QUILL Social's signed
   update feed, verifies the download hash, and offers a matching installer or
   portable update. It cannot offer another QuillVille app by mistake.

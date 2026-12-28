@@ -278,6 +278,10 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "2026-11-07), which rule 6 keeps away from anything QUILL Lite reaches plainly; no "
     "plain chord is free in both editors -- Ctrl+Shift+F1, the standalone apps' key for "
     "it, is QUILL's User Guide. Rule 9: read once per update, so Alt+H, W is enough.",
+    "cmd_changelog": "QUILL's key for the Changelog is on its leader (Ctrl+Shift+Grave, Shift+E, "
+    "2026-12-27), which rule 6 keeps away from anything QUILL Lite reaches plainly; the "
+    "standalone apps' key for it, Alt+Shift+F12, is Reopen Last Session in both editors. "
+    "Rule 9: read when What's New is not enough, so Alt+H, E is enough.",
     "cmd_paste_file": "As in QUILL (rule 2), where it has no key either: no chord was "
     "free in both editors (measured 2026-11-07), and it asks text or paths next, so a "
     "chord would save little (rule 9). Alt+E, B, D.",

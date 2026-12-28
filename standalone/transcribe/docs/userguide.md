@@ -1972,10 +1972,14 @@ Which sounds you hear comes from the family's sound scheme, and two come with it
 
 ## What's New
 
-**What's New** (Ctrl+Shift+F1, on the Help menu) opens QUILL Transcribe's
-changelog in your browser: everything that changed, grouped by area. It is on
-the same key in every standalone QuillVille app. If a build has no changelog,
-QUILL Transcribe says so instead of doing nothing.
+**What's New** (Ctrl+Shift+F1, on the Help menu) opens what is new in the
+version you have, in your browser. If your copy has no page for its version, it asks whether to open the full
+changelog instead: Yes, the default, opens it, and No closes the question.
+
+**Changelog** (Alt+Shift+F12, beside it) opens QUILL Transcribe's changelog:
+everything that changed, grouped by area. Both are on the same keys in every
+standalone QuillVille app. If a copy has no changelog, it opens the one on
+quillforall.org instead and says so.
 
 ## Updates and release channels
 

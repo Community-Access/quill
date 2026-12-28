@@ -80,7 +80,14 @@ Source: "..\assets\quill-press.ico"; DestDir: "{app}"; Components: main; Flags: 
 Source: "..\dist\QuillPress-installer\QuillPress.exe"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
-Source: "..\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "CHANGELOG.html,CHANGELOG.md,whats-new-*.html"
+; The changelog and this version's What's New are in the required component,
+; not in docs: Help > What's New and Help > Changelog open them (quill.ui.whats_new),
+; and a Compact or Custom install without Documentation would leave both with
+; nothing to open. They are excluded from the docs line so the two never fight.
+Source: "..\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
+Source: "..\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\docs\whats-new-*.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 #include "..\..\..\installer\shared-runtime.iss"
 

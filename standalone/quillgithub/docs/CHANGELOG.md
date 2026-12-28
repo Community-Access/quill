@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none.
+
 - **Writing to support copies first.** In Help and Learning, Write to support and Report a Help Problem put the address, the subject and the message on the clipboard before they ask your mail program, and say both in one sentence. If no mail program opens, paste them into any email.
 
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and Quill GitHub never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family. About is now a window you can read line by line, with the Licences and Notices button, like the rest of the family.

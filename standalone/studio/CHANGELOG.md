@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none. The installer now puts both in the part of the install that is always
+  installed, so a Compact or Custom install has them too.
+
 - **Phonon English is now optional.** In the Speech Hub (Ctrl+Shift+H), choose
   **Phonon** on **Speech (Offline)** and press Enter in Voices. If the pack
   isn't installed, review the one-time download (about 75 MB); No keeps

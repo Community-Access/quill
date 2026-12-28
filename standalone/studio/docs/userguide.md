@@ -712,7 +712,8 @@ channel at a time.
 | AI menu | Alt+A |
 | View menu | Alt+V |
 | Help menu | Alt+H |
-| What's New (the changelog, in your browser) | Ctrl+Shift+F1 |
+| What's New (this version, in your browser) | Ctrl+Shift+F1 |
+| Changelog (every version, in your browser) | Alt+Shift+F12 |
 | Open Progress for background work (Help menu) | Ctrl+Shift+PageUp |
 | Say Progress (Help menu) | Ctrl+Shift+PageDown |
 | Activity: this session's results, with Open Folder (Help menu) | Shift+F9 |
@@ -810,7 +811,9 @@ using and what happened.
 
 ## What's New
 
-**Help > What's New** (Ctrl+Shift+F1) opens QUILL Studio's changelog in your browser: everything that has changed, newest first, grouped by subject so you can move through it by heading. Every app in the QuillVille family has the same command.
+**Help > What's New** (Ctrl+Shift+F1) opens what is new in the version you have, in your browser. If your copy has no page for its version, it asks whether to open the full changelog instead: Yes, the default, opens it, and No closes the question.
+
+**Help > Changelog** (Alt+Shift+F12) opens QUILL Studio's changelog: everything that has changed, newest first, grouped by subject so you can move through it by heading. Every app in the QuillVille family has the same two commands.
 
 ## Licences and notices
 

@@ -134,13 +134,16 @@ Source: "..\dist\QuillVille\QuillVille.exe"; DestDir: "{app}"; Components: main;
 ; (build_release.ps1 stages it; quill\core\quillville\removal_tool.py finds it
 ; in {app}\tools and checks its signature before it starts it).
 Source: "..\dist\QuillVille\tools\QuillRemovalTool.ps1"; DestDir: "{app}\tools"; Components: main; Flags: ignoreversion
-Source: "..\dist\QuillVille\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "CHANGELOG.html,CHANGELOG.md"
+Source: "..\dist\QuillVille\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "CHANGELOG.html,CHANGELOG.md,whats-new-*.html"
 ; The changelog is in the required component, not in docs: Help > What's New
 ; opens it, and a Compact or Custom install without Documentation left What's
 ; New with nothing to open (Quill Radio 4.0.0, 2026-12-27). It is excluded
 ; from the docs line above so the two never fight over one file.
 Source: "..\dist\QuillVille\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillVille\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+; Help > What's New opens docs\whats-new-<version>.html, so this version's
+; notes are in the required component too (quill.ui.whats_new).
+Source: "..\dist\QuillVille\docs\whats-new-*.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 ; The shared runtime (install-if-absent) + reference registration + orphan
 ; removal on uninstall. Defines RuntimeDir/RuntimeExe used by [Icons]/[Run].

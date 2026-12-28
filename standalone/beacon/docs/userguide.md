@@ -767,8 +767,11 @@ in its own `data` folder instead.
 - **Help > Family News...** (**Ctrl+Alt+PageDown**) lists the QUILL family's
   news and notices for QuillBeacon. Every QUILL app has it on the same key.
 - **Help > User Guide** (**Shift+F1**) opens this guide.
-- **Help > What's New** (**Ctrl+Shift+F1**) opens the list of changes in your
-  browser.
+- **Help > What's New** (**Ctrl+Shift+F1**) opens what is new in the version
+  you have, in your browser. When there is no page for your version, it asks
+  whether to open the full changelog instead.
+- **Help > Changelog** (**Alt+Shift+F12**) opens the full list of changes,
+  every version, newest first.
 - **Help > Get Help from Support...** (**Ctrl+Alt+F2**) writes to the people
   who make QuillBeacon about a problem, a question or an idea. You can also
   write to support@community-access.org.
@@ -904,6 +907,7 @@ window. Keys cannot be changed in this version.
 | Help > User Guide | Shift+F1 |
 | Help > Get Help from Support... | Ctrl+Alt+F2 |
 | Help > What's New | Ctrl+Shift+F1 |
+| Help > Changelog | Alt+Shift+F12 |
 | Help > Check for Updates... | Ctrl+Alt+U |
 | Help > About | Alt+F1 |
 

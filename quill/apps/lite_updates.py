@@ -407,10 +407,16 @@ class DocumentUpdatesMixin(DocumentGuidesMixin):
         open_release_channel_for(self)
 
     def cmd_whats_new(self) -> None:
-        """Help > What's New: QUILL Lite's changelog, as HTML in the browser (no key)."""
+        """Help > What's New: this version's notes, as HTML in the browser (no key)."""
         from quill.ui.whats_new import open_whats_new
 
-        open_whats_new("quilllite", APP_NAME, self._announce)
+        open_whats_new("quilllite", APP_NAME, self._announce, host=self)
+
+    def cmd_changelog(self) -> None:
+        """Help > Changelog: every version's changes, as HTML in the browser (no key)."""
+        from quill.ui.whats_new import open_changelog
+
+        open_changelog("quilllite", APP_NAME, self._announce)
 
 
 def open_release_channel_for(window: Any, *, check: bool = True) -> None:

@@ -440,6 +440,94 @@ python scripts/promote_release.py --app radio --version 4.0.1+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-radio-4.0.1.md
 ```
 
+## QUILL Cast 2.0.1
+
+QUILL Cast 2.0.0 build 1 is Stable. 2.0.1 build 1 adds Back Up and Restore
+Family Settings and gives Help > What's New this version's own page, with
+Help > Changelog beside it. Its notes cover 2.0.1 only. Tag it
+`quill-cast-v2.0.1-build.1`.
+
+```powershell
+python scripts/publish_release.py --app cast --version 2.0.1 --build 1 --channel beta `
+    --dist standalone/cast/dist --notes-file docs/release/whats-new/whats-new-cast-2.0.1.md --dry-run
+python scripts/publish_release.py --app cast --version 2.0.1 --build 1 --channel beta `
+    --dist standalone/cast/dist --notes-file docs/release/whats-new/whats-new-cast-2.0.1.md
+python scripts/promote_release.py --app cast --version 2.0.1+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-cast-2.0.1.md
+```
+
+## QUILL Scan 1.3.3
+
+QUILL Scan 1.3.2 build 1 is Stable. 1.3.3 build 1 adds Back Up and Restore
+Family Settings and the Data folder window. Its notes cover 1.3.3 only. Tag it
+`quill-quillscan-v1.3.3-build.1`.
+
+```powershell
+python scripts/publish_release.py --app quillscan --version 1.3.3 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.3.md --dry-run
+python scripts/publish_release.py --app quillscan --version 1.3.3 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.3.md
+python scripts/promote_release.py --app quillscan --version 1.3.3+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillscan-1.3.3.md
+```
+
+## The apps whose first What's New is written ahead of their release
+
+Every app's Help > What's New opens the page for its running version (RELEASE.md,
+"What's New pages"), so these apps, which are not on this plan's waves yet, have
+theirs written already. When an app's wave opens, publish and promote it with its page:
+
+```powershell
+python scripts/publish_release.py --app beacon --version 0.1.0 --build 2 --channel beta `
+    --dist standalone/beacon/dist --notes-file docs/release/whats-new/whats-new-beacon-0.1.0.md --dry-run
+python scripts/publish_release.py --app beacon --version 0.1.0 --build 2 --channel beta `
+    --dist standalone/beacon/dist --notes-file docs/release/whats-new/whats-new-beacon-0.1.0.md
+python scripts/promote_release.py --app beacon --version 0.1.0+2 --to stable `
+    --notes-file docs/release/whats-new/whats-new-beacon-0.1.0.md
+
+python scripts/publish_release.py --app inkwell --version 1.0.0 --build 2 --channel beta `
+    --dist standalone/inkwell/dist --notes-file docs/release/whats-new/whats-new-inkwell-1.0.0.md --dry-run
+python scripts/publish_release.py --app inkwell --version 1.0.0 --build 2 --channel beta `
+    --dist standalone/inkwell/dist --notes-file docs/release/whats-new/whats-new-inkwell-1.0.0.md
+python scripts/promote_release.py --app inkwell --version 1.0.0+2 --to stable `
+    --notes-file docs/release/whats-new/whats-new-inkwell-1.0.0.md
+
+python scripts/publish_release.py --app studio --version 2.0.0 --build 2 --channel beta `
+    --dist standalone/studio/dist --notes-file docs/release/whats-new/whats-new-studio-2.0.0.md --dry-run
+python scripts/publish_release.py --app studio --version 2.0.0 --build 2 --channel beta `
+    --dist standalone/studio/dist --notes-file docs/release/whats-new/whats-new-studio-2.0.0.md
+python scripts/promote_release.py --app studio --version 2.0.0+2 --to stable `
+    --notes-file docs/release/whats-new/whats-new-studio-2.0.0.md
+
+python scripts/publish_release.py --app capture --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/capture/dist --notes-file docs/release/whats-new/whats-new-capture-1.0.0.md --dry-run
+python scripts/publish_release.py --app capture --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/capture/dist --notes-file docs/release/whats-new/whats-new-capture-1.0.0.md
+python scripts/promote_release.py --app capture --version 1.0.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-capture-1.0.0.md
+
+python scripts/publish_release.py --app quillpress --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/quillpress/dist --notes-file docs/release/whats-new/whats-new-quillpress-1.0.0.md --dry-run
+python scripts/publish_release.py --app quillpress --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/quillpress/dist --notes-file docs/release/whats-new/whats-new-quillpress-1.0.0.md
+python scripts/promote_release.py --app quillpress --version 1.0.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillpress-1.0.0.md
+
+python scripts/publish_release.py --app quillgithub --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/quillgithub/dist --notes-file docs/release/whats-new/whats-new-quillgithub-1.0.0.md --dry-run
+python scripts/publish_release.py --app quillgithub --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/quillgithub/dist --notes-file docs/release/whats-new/whats-new-quillgithub-1.0.0.md
+python scripts/promote_release.py --app quillgithub --version 1.0.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillgithub-1.0.0.md
+
+python scripts/publish_release.py --app social --version 0.3.0 --build 2 --channel beta `
+    --dist standalone/social/dist --notes-file docs/release/whats-new/whats-new-social-0.3.0.md --dry-run
+python scripts/publish_release.py --app social --version 0.3.0 --build 2 --channel beta `
+    --dist standalone/social/dist --notes-file docs/release/whats-new/whats-new-social-0.3.0.md
+python scripts/promote_release.py --app social --version 0.3.0+2 --to stable `
+    --notes-file docs/release/whats-new/whats-new-social-0.3.0.md
+```
+
 ## QUILL 1.0.0
 
 QUILL's own release is built by `windows-release.yml` from a tag, so it is

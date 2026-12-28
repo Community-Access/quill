@@ -246,6 +246,18 @@ class ScanHelpCommands:
             close_app=self.Close,
         )
 
+    def open_whats_new_page(self) -> None:
+        """Help > What's new: this version's own page, by the family's one rule."""
+        from quill.ui.whats_new import open_whats_new
+
+        open_whats_new("quillscan", "QUILL Scan", self.say, host=self)
+
+    def open_changelog_page(self) -> None:
+        """Help > Changelog: every version's changes, online when this copy has none."""
+        from quill.ui.whats_new import open_changelog
+
+        open_changelog("quillscan", "QUILL Scan", self.say)
+
     @staticmethod
     def _docs_folder() -> Path:
         """``docs`` beside the frozen exe, or in this checkout's QUILL Scan."""

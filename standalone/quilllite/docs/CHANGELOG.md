@@ -8,6 +8,15 @@
 
 - **Publish to Ghost.** Tools > Share > Publish to Ghost... (Alt+T, V, G) sends the document to any Ghost site. Sign in once with the site's address and an Admin API key (Ghost Admin, Settings, Integrations, Add custom integration), check the title, and choose to publish now or keep a draft. A window then says where the post went, with Copy Link and Open in Browser; a draft's link opens it in Ghost's editor. No password is ever saved; only the key is kept, in the Windows Credential Manager, and Sign Out of Ghost (Alt+T, V, H) forgets it. The same as QUILL.
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Alt+H, W) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+H, E), which opens the one on quillforall.org when your copy has
+  none. The installer now puts both in the part of the install that is always
+  installed, so a Compact or Custom install has them too.
+
 - **Publish to Micro.blog or Micropub.** Tools > Share > Publish to Micro.blog or Micropub... (Alt+T, V, M) sends the document to Micro.blog or any site with a Micropub endpoint. Sign in once by pasting an app token (on Micro.blog, Account, then App tokens) or with Sign In with Browser, check the title, and choose one of your blogs to publish now or as a draft. A window then says where the post went, with Copy Link and Open in Browser, and says plainly if the site published a draft anyway. No password is ever saved; only the token is kept, in the Windows Credential Manager, and Sign Out of Micro.blog or Micropub (Alt+T, V, U) forgets it. The same as QUILL.
 
 - **Publish to WriteFreely.** Tools > Share > Publish to WriteFreely... (Alt+T, V, W) sends the document to Write.as or any WriteFreely instance: sign in once with the instance address, your username and your password, check the title, and choose one of your blogs or Drafts. A window then says where the post went, with Copy Link and Open in Browser. Your password is never saved; only the sign-in WriteFreely gives back is kept, in the Windows Credential Manager, and Sign Out of WriteFreely (Alt+T, V, O) forgets it. The submenu that was Tools > Share via Mastodon is now Tools > Share, QUILL's name for it, and still opens with Alt+T, V. The same as QUILL.

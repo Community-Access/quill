@@ -1885,9 +1885,13 @@ closes the window without doing anything.
 
 ## What's New
 
-**Help > What's New** (**Ctrl+Shift+F1**) opens the player's changelog in your
-browser: what changed in the version you have, grouped by subject. Every Quill
-app has the same door on the same key.
+**Help > What's New** (**Ctrl+Shift+F1**) opens what is new in the version
+you have, in your browser. If your copy has no page for its version, it asks whether to open the full
+changelog instead: Yes, the default, opens it, and No closes the question.
+
+**Help > Changelog** (**Alt+Shift+F12**) opens the player's changelog: every
+change in every version, grouped by subject. Every Quill app has the same two
+doors on the same keys.
 
 ## Licences and notices
 

@@ -2,6 +2,15 @@
 
 ## 0.1.0 (not yet released)
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none. The installer now puts both in the part of the install that is always
+  installed, so a Compact or Custom install has them too.
+
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QuillBeacon never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
 
 - **Announcements follow your QuillVille settings** (2026-12-25). QuillBeacon now uses the announcement settings the rest of the family shares: whether messages go to your braille display, the braille style, sounds, and which messages may interrupt speech. A change made in another app applies without restarting QuillBeacon. The same message sent twice within a second is spoken once, a quick run of messages settles on the braille display instead of flashing past, and a sound is heard before the words it confirms. A failure, such as a search or sync that did not work, is always announced, whatever the verbosity, and stays on the braille display.

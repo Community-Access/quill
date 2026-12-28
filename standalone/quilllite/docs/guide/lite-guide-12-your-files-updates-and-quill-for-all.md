@@ -99,13 +99,20 @@ Help > About shows your version with a build number, such as 2.0.0 (build 1). Th
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 
-### What changed: Help > What's New
+### What changed: Help > What's New and Help > Changelog
 
-**Help > What's New** (press **Alt+H**, then **W**) opens QUILL Lite's
-changelog in your web browser: every change, newest first. It has no shortcut
-key, as in QUILL, because you read it once after an update rather than every
-day. Every app in the QUILL family has the same item in its Help menu; in the
-apps other than the two editors it is on **Ctrl+Shift+F1**.
+**Help > What's New** (press **Alt+H**, then **W**) opens what is new in the
+version of QUILL Lite you have, in your web browser. If your copy has no page
+for its version, it asks whether to open the full changelog instead: Yes, the
+default, opens it, and No closes the question.
+
+**Help > Changelog** (press **Alt+H**, then **E**) opens QUILL Lite's
+changelog: every change in every version, newest first.
+
+Neither has a shortcut key, as in QUILL, because you read them once after an
+update rather than every day. Every app in the QUILL family has the same two
+items in its Help menu; in the apps other than the two editors they are on
+**Ctrl+Shift+F1** and **Alt+Shift+F12**.
 
 ### The guide: Help > Open User Guide
 
@@ -123,7 +130,7 @@ Document, New Plain Text Document, Open, Recent Documents, Reopen Last Session
 and Exit), **Tools** (Preferences, the Keyboard Manager, the Sound Scheme and
 backing up or restoring your settings) and **Help** (Help for This Window,
 Tutorials, Keyboard Shortcuts, Open User Guide, Get Help
-from Support, Check for Updates, Release Channel, What's New and About). The
+from Support, Check for Updates, Release Channel, What's New, Changelog and About). The
 keys are the same ones the document windows use, including any you have
 changed, and a feature you switched off in Customize Features is off here too.
 Activity and Repeat Last Result need a document window.

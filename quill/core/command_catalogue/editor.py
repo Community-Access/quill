@@ -199,6 +199,15 @@ _REVIEWED: tuple[CommandSpec, ...] = (
         group="Help",
     ),
     CommandSpec(
+        "help.changelog",
+        "Changelog",
+        "Open QUILL's changelog, every version's changes, in your browser",
+        aliases=("changelog", "change log", "version history"),
+        examples=("open the changelog", "show the change log", "what changed in each version"),
+        risk=_S,
+        group="Help",
+    ),
+    CommandSpec(
         "help.family_news",
         "Family News",
         "Read the QUILL family's news and notices for this app",

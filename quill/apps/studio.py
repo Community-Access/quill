@@ -88,7 +88,7 @@ from quill.ui.dpi import dip_size
 from quill.ui.key_card import append_key_card_row
 from quill.ui.main_frame_speech_downloads import SpeechDownloadsMixin
 from quill.ui.menu_lifetime import pin_menu
-from quill.ui.whats_new import open_whats_new
+from quill.ui.whats_new import CHANGELOG_MENU_LABEL, open_changelog, open_whats_new
 
 _TITLE = "QUILL Studio"
 #: Studio's own version, not QUILL's: About and Check for Updates both read it,
@@ -1042,10 +1042,11 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         help_menu.Append(guide_id, "User &Guide\tCtrl+Alt+G")
         help_menu.Append(prd_id, "&Product Requirements (PRD)\tCtrl+Alt+P")
         help_menu.Append(notes_id, "&Release Notes\tCtrl+Alt+R")
-        # The changelog in the browser, on the key every standalone QuillVille
-        # app gives it (quill.ui.whats_new).
-        whats_new_id = wx.NewIdRef()
+        # This version's notes and every version's, on the keys every standalone
+        # QuillVille app gives them (quill.ui.whats_new).
+        whats_new_id, changelog_id = wx.NewIdRef(), wx.NewIdRef()
         help_menu.Append(whats_new_id, "&What's New\tCtrl+Shift+F1")
+        help_menu.Append(changelog_id, CHANGELOG_MENU_LABEL)
         card = "&Key Card\tAlt+Shift+/"  # the one-page card of the keys used most (#2217)
         append_key_card_row(self, help_menu, card, standalone_folder="studio", app_name=_TITLE)
         help_menu.AppendSeparator()
@@ -1106,7 +1107,8 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             (guide_id, lambda: self._open_studio_doc("userguide")),
             (prd_id, lambda: self._open_studio_doc("prd")),
             (notes_id, lambda: self._open_studio_doc(_RELEASE_NOTES)),
-            (whats_new_id, lambda: open_whats_new("studio", _TITLE, self._announce)),
+            (whats_new_id, lambda: open_whats_new("studio", _TITLE, self._announce, host=self)),
+            (changelog_id, lambda: open_changelog("studio", _TITLE, self._announce)),
             (palette_id, self.open_command_palette),
             *result_items,
             (updates_id, self.check_updates_manual),

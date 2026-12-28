@@ -437,9 +437,10 @@ class MediaPlayerMenuMixin:
             app_version=installed_version(_VERSION, build=_BUILD),
             app_key="player",
         )
-        from quill.ui.whats_new import append_whats_new_item
+        from quill.ui.whats_new import append_changelog_item, append_whats_new_item
 
-        append_whats_new_item(self, help_menu, "player", _TITLE)  # the changelog
+        append_whats_new_item(self, help_menu, "player", _TITLE)  # this version's notes
+        append_changelog_item(self, help_menu, "player", _TITLE)  # every version's
         # Activity and Repeat Last Result (qc.md F-10, FUX-04): an exported
         # file's result is kept with Open Folder; these are the way back to it.
         activity_id, repeat_id = wx.NewIdRef(), wx.NewIdRef()

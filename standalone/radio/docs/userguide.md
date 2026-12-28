@@ -1227,9 +1227,12 @@ Community menu.
 - **Tutorials...** (Ctrl+Alt+F1).
 - **User Guide** (Ctrl+F1), **Release Notes** (Shift+F1), **What's New**
   (Ctrl+Shift+F1) and **Product Requirements...** (Alt+Shift+F1). Each opens
-  in your web browser. What's New is the changelog: every change, newest
-  version first. It is not the Community menu's What's New (Alt+Shift+N),
-  which tells you what arrived since you last looked.
+  in your web browser. What's New is what is new in the version you have;
+  if your copy has no page for it, it asks whether to open the changelog
+  instead. It is not the Community menu's What's New (Alt+Shift+N), which
+  tells you what arrived since you last looked.
+- **Changelog** (Alt+Shift+F12): every change in every version, newest
+  first, in your web browser.
 - **Check for Updates...** (Ctrl+Alt+U).
 - **Release Channel...**: Stable, Beta or Dev. See "Release channels" in
   Chapter 16.
@@ -8357,9 +8360,9 @@ Quill Radio says nothing about any of this.
   browser's heading keys to move between chapters, and Ctrl+F to find a word.
 - **Release Notes** (Shift+F1) opens the Quill Radio 4.0 release notes: what
   is new, one task at a time.
-- **What's New** (Ctrl+Shift+F1) opens the changelog, every change in every
-  version, newest first. **Help > About** (Alt+F1) tells you which version you
-  have.
+- **What's New** (Ctrl+Shift+F1) opens what is new in your version, and
+  **Changelog** (Alt+Shift+F12) every change in every version, newest first.
+  **Help > About** (Alt+F1) tells you which version you have.
 - If a document is missing from an installed copy, check whether you chose
   **Documentation** in the installer. For a portable copy, check that you
   extracted the entire ZIP, including the `docs` folder.
@@ -9924,7 +9927,8 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | What Can I Say Here? | Ctrl+Alt+Shift+F1 |
 | User Guide | Ctrl+F1 |
 | Release Notes | Shift+F1 |
-| What's New (the changelog) | Ctrl+Shift+F1 |
+| What's New (this version) | Ctrl+Shift+F1 |
+| Changelog (every version) | Alt+Shift+F12 |
 | Product Requirements | Alt+Shift+F1 |
 | About Quill Radio | Alt+F1 |
 | Tutorials | Ctrl+Alt+F1 |

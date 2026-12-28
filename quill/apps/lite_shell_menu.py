@@ -67,6 +67,7 @@ NO_DOCUMENT_COMMANDS: tuple[str, ...] = (
     "cmd_check_updates",
     "cmd_release_channel",
     "cmd_whats_new",
+    "cmd_changelog",
     "cmd_about",
 )
 

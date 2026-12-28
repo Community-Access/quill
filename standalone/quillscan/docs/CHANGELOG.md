@@ -2,6 +2,14 @@
 
 ## 1.3.3
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none.
+
 - **Your scanner profiles and book presets come along.** Back Up Family Settings now also carries QUILL Scan's scanner profiles, book presets and the Scan key you chose, and every other app's settings and content too. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores.
 
 - **Scan's own settings follow the Data Folder.** While the family keeps its data in a folder you chose, such as one OneDrive keeps in step, QUILL Scan's own settings live in a QUILL Scan folder inside it and move with it. The scanner, camera and paired phone, and Scan's logs, stay on each computer.

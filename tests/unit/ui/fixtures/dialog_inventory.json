@@ -1466,6 +1466,7 @@
   "quill/ui/weather/text_report_dialog.py::TextReportDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/weather/weather_center_dialog.py::WeatherCenterDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/web_form.py::_WebFormDialog.__init__::wx.Dialog": "hardened_custom",
+  "quill/ui/whats_new.py::ask_yes_no::wx.MessageDialog": "native",
   "quill/ui/windows_dictation_dialog.py::WindowsDictationDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/word_tools_commands.py::WordToolsMixin.cmd_find_word::wx.TextEntryDialog": "native",
   "quill/ui/word_tools_commands.py::WordToolsMixin.cmd_look_up::wx.TextEntryDialog": "native",

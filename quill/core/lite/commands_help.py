@@ -55,11 +55,14 @@ HELP_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     ("&Help", "Check for &Updates...", "Ctrl+Alt+U", "cmd_check_updates", ""),
     # No key (rules 4 and 9; keymap.py): Alt+H, C. See KEYLESS_WITH_REASON.
     ("&Help", "Release &Channel...", "", "cmd_release_channel", ""),
-    # The changelog, as HTML in the browser -- every QuillVille app has this row
-    # (quill.ui.whats_new). No key, as in QUILL: no chord is free in both
+    # This version's notes, as HTML in the browser -- every QuillVille app has this
+    # row (quill.ui.whats_new). No key, as in QUILL: no chord is free in both
     # editors (Ctrl+Shift+F1 is the User Guide in both), and rule 9 asks only for a
     # way in. Alt+H, W. See KEYLESS_WITH_REASON.
     ("&Help", "&What's New", "", "cmd_whats_new", ""),
+    # Every version's changes, beside it (2026-12-27). Keyless for the same
+    # reason; QUILL has it on its leader, Shift+E. Alt+H, E. See KEYLESS_WITH_REASON.
+    ("&Help", "Chang&elog", "", "cmd_changelog", ""),
     ("&Help", "&About QUILL Lite", "Shift+F1", "cmd_about", ""),
 )
 

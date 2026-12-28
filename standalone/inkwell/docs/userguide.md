@@ -955,9 +955,13 @@ channels on one computer; Inkwell itself has one active channel at a time.
 
 ## What's New
 
-**Help > What's New** (**Ctrl+Shift+F1**) opens Inkwell's changelog in your
-browser: what changed in the version you have, grouped by subject. Every
-QuillVille app has the same door on the same key.
+**Help > What's New** (**Ctrl+Shift+F1**) opens what is new in the version
+you have, in your browser. If your copy has no page for its version, it asks whether to open the full
+changelog instead: Yes, the default, opens it, and No closes the question.
+
+**Help > Changelog** (**Alt+Shift+F12**) opens Inkwell's changelog: every
+change in every version, grouped by subject. Every QuillVille app has the
+same two doors on the same keys.
 
 ## Licences and notices
 

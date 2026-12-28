@@ -123,3 +123,7 @@ What to expect:
 - The notification says only what happened and the task's name, such as "AI task finished: Ask". It never shows your question, your document or a command, because it can appear on the lock screen.
 - Do Not Disturb, Focus Assist and Quiet Hours hold the notification back. Quiet Hours never hold back a task that needs you. A sound plays with the notification only when this app's sounds are on.
 - You'll also find each one in the Notification Center, so a notification you missed is not lost. Opening it there brings the task back too, and once you answer the question it is no longer marked New.
+
+## What's new and the changelog
+
+**Help > What's New** (Ctrl+Shift+F1) opens the notes for the version of Quill GitHub you have. If your copy has no page for that version, Quill GitHub asks whether to open the full changelog instead; Yes is the default. **Help > Changelog** (Alt+Shift+F12) opens every version's changes, from your copy or, when it has none, from quillforall.org.

@@ -519,6 +519,7 @@ computer](https://community-access.github.io/quill/moving-to-a-new-computer.html
 | **Ctrl+F1** | QuillVille User Guide |
 | **Ctrl+Shift+F3** | Welcome Again... |
 | **Ctrl+Shift+F1** | What's New in QuillVille |
+| **Alt+Shift+F12** | Changelog |
 | **Ctrl+Alt+U** | Check for Updates... |
 | **Ctrl+Alt+F2** | Get Help from Support... |
 | **Ctrl+Alt+I** | About QuillVille |

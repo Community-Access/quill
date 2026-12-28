@@ -22,6 +22,14 @@
 - **The same in QUILL Lite**, on Tools > Share, with the same windows and the
   same sign-in.
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (the QUILL key, then W) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (the QUILL key, then Shift+E), which opens the one on quillforall.org when your copy has
+  none. QUILL's build now ships its What's New page in its docs folder.
+
 ### Publish to Micro.blog or Micropub (2026-12-27)
 
 - **Your document, on Micro.blog or your IndieWeb site.** Tools > Share >

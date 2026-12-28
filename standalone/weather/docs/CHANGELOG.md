@@ -43,10 +43,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   is now called "Nearby volunteer precipitation gauges (CoCoRaHS)", and each
   reading says its full date.
 
-- **What's New always opens.** The installer now always puts the changelog in
-  place, even in a Compact install or one without Documentation, and if your
-  copy has none, Help > What's New (Ctrl+Shift+F1) opens the Quill Weather
-  changelog on quillforall.org and says so.
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none. The installer now puts both in the part of the install that is always
+  installed, so a Compact or Custom install has them too.
 
 - **Back Up Family Settings and Restore Family Settings in the File menu.**
   File > Back Up Family Settings... (Ctrl+Shift+F10) and File > Restore Family

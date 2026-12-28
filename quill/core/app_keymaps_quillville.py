@@ -91,7 +91,10 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     "app.notifications": "Ctrl+Alt+Shift+F3",
     # Help > Welcome Again (qv.md 1a): once in a while, so an F-key (rule 9).
     "quillville.welcome": "Ctrl+Shift+F3",
+    # Help > What's New is this version's notes; Help > Changelog every version's,
+    # on the family's key for it (quill.ui.whats_new.CHANGELOG_MENU_LABEL).
     "quillville.changelog": "Ctrl+Shift+F1",
+    "quillville.full_changelog": "Alt+Shift+F12",
     "quillville.check_updates": "Ctrl+Alt+U",
     "quillville.about": "Ctrl+Alt+I",
 }

@@ -936,10 +936,14 @@ name. To use it:
 It lists only Quill Weather's own commands, not those of the other QuillVille
 apps.
 
-**Help > What's New (Ctrl+Shift+F1)** opens Quill Weather's changelog in your
-browser: what is in the version you have, grouped by subject. Every QuillVille app
-has the same door on the same key. If your copy has no changelog, it opens the
-Quill Weather changelog on quillforall.org instead and says so.
+**Help > What's New (Ctrl+Shift+F1)** opens what is new in the version you have,
+in your browser. If your copy has no page for its version, it asks whether to open the full
+changelog instead: Yes, the default, opens it, and No closes the question.
+
+**Help > Changelog (Alt+Shift+F12)** opens Quill Weather's changelog: every
+version's changes, grouped by subject. Every QuillVille app has the same two
+doors on the same keys. If your copy has no changelog, it opens the Quill
+Weather changelog on quillforall.org instead and says so.
 
 **Help > Get Help from Support... (Ctrl+Alt+F2)** opens a form that reaches a
 person who can reply. **Help > About Quill Weather (Ctrl+Alt+A)** shows the version

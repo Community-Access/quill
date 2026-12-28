@@ -38,6 +38,7 @@
   "cmd_backup_settings": "covered",
   "cmd_bold": "covered",
   "cmd_browse_backups": "covered",
+  "cmd_changelog": "covered",
   "cmd_check_this_file": "covered",
   "cmd_check_updates": "covered",
   "cmd_clear_bookmarks": "covered",

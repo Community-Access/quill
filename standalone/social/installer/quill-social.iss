@@ -108,7 +108,14 @@ Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version_build"; S
 Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillSocial\*"; DestDir: "{app}"; Components: main; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "data\*,docs\*"
-Source: "..\dist\QuillSocial\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\QuillSocial\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "CHANGELOG.html,CHANGELOG.md,whats-new-*.html"
+; The changelog and this version's What's New are in the required component,
+; not in docs: Help > What's New and Help > Changelog open them (quill.ui.whats_new),
+; and a Compact or Custom install without Documentation would leave both with
+; nothing to open. They are excluded from the docs line so the two never fight.
+Source: "..\dist\QuillSocial\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
+Source: "..\dist\QuillSocial\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\dist\QuillSocial\docs\whats-new-*.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
 ; There is no [Tasks] section and no postinstall [Run] entry, on purpose.

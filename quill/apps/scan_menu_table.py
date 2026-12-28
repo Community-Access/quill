@@ -493,13 +493,13 @@ class ScanMenus:
                     # The one-page card of the keys used most (#2217); C, not K.
                     ("key_card", "Key &card...\tAlt+Shift+/", lambda: self.open_key_card()),
                     ("keys", "&Keyboard reference...", lambda: self.open_doc("keyboard-reference")),
-                    ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
+                    ("changes", "What’s &new...	Ctrl+Shift+F1", self.open_whats_new_page),
+                    ("changelog", "Chan&gelog...	Alt+Shift+F12", self.open_changelog_page),
                     row("check_pc", "Check this &PC..."),
                     row("face_model", "Get the &face model for Face in View..."),
                     None,
                     ("updates", "Check for up&dates...\tCtrl+Alt+U", self.check_for_updates),
-                    # The family's messages for QUILL Scan (qv.md, Q-N2). L: the
-                    # palette row prepended after this table takes M.
+                    # Family messages (qv.md, Q-N2). L: the palette row takes M.
                     ("family_news", "Fami&ly news...\tCtrl+Alt+PageDown", self.open_family_news),
                     ("report_issue", "Report an &issue...\tCtrl+Alt+F2", self.report_issue),
                     ("email_support", "&Email support...", self.email_support),

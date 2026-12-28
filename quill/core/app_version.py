@@ -337,10 +337,18 @@ def folder_version(folder: Path | None, launcher: Path | None = None) -> str:
 
 
 def _launcher() -> tuple[Path | None, Path | None]:
-    """The folder and exe of the native launcher that started this app, if any."""
-    folder = (os.environ.get("QUILL_LAUNCHER_DIR") or "").strip()
-    if not folder:
+    """The folder and exe of this app's own native launcher, if any.
+
+    Through :func:`quill.core.app_folders.own_launcher_dir`, so a folder
+    inherited from the sibling that started this app (a build shipped before
+    2026-12-27 passes its own along) is never read as this app's version.
+    """
+    from quill.core.app_folders import own_launcher_dir
+
+    launcher_dir = own_launcher_dir()
+    if launcher_dir is None:
         return None, None
+    folder = str(launcher_dir)
     try:
         from quill.core.self_update import launcher_exe
 

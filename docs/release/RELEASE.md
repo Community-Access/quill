@@ -398,6 +398,55 @@ signed. GATE-PLAINNOTES (`python -m quill.tools.plain_notes_audit`, in
 underlines, `**`, backticks, `](`, `*` or `+` list markers, HTML tags, `\r`
 and U+FFFD, and both publishers refuse to write text that has any of them.
 
+### What's New pages: one name, found by rule (decided 2026-12-27)
+
+Every version of every app has its own What's New page, and the page is found
+by its name, never by searching. The rule, in `quill/core/whats_new_names.py`:
+
+- **Source:** `docs/release/whats-new/whats-new-<appkey>-<MAJOR>.<MINOR>.<PATCH>.md`
+  (QUILL's key is `quill`, QUILL Lite's `quilllite`, QUILL Scan's `quillscan`).
+  It is the `--notes-file` for `publish_release.py` and `promote_release.py`,
+  so it must fit the update window (`tests/unit/docs/test_whats_new_fits.py`).
+- **Shipped:** `whats-new-<MAJOR>.<MINOR>.<PATCH>.md`, `.html` and `.epub` in the
+  app's docs folder (`standalone/<app>/docs`), copied byte for byte from the
+  source by `python scripts/sync_whats_new_copies.py` and rendered by
+  `python scripts/complete_docs_folder.py standalone/<app>/docs`. QUILL renders
+  its source in place and its build ships it as `docs\whats-new-<version>.*`.
+- **No build number** in either name: 4.0.1 build 2 shares 4.0.1's page.
+
+Help > What's New builds the exact name from the running version
+(`installed_version`) and opens that page. There is no fallback to an older
+version's page, because 4.0.0's notes are not 4.0.1's: without the exact page
+it asks whether to open the full changelog instead. Help > Changelog, beside it
+on every app's Help menu, opens the full changelog.
+
+So **bumping a version means writing its page in the same change**.
+`tests/unit/release/test_whats_new_ships.py` fails, naming the missing file and
+the version it expected, when the current version constant of any app lacks its
+source page or its shipped `.md`, `.html` or `.epub`. The installers put
+`docs\whats-new-*.html` in the required component, and the portable builder
+refuses to finish without `docs\whats-new-<version>.html`. No app is exempt:
+an app that has never been released has its first page written ahead of its
+release.
+
+Every app's Help menu has both rows, and both go through the one shared module,
+`quill/ui/whats_new.py` (`open_whats_new`, `open_changelog`, or the menu helpers
+`append_whats_new_rows`, `append_whats_new_item` and `append_changelog_item`).
+No app keeps its own copy of the lookup; `tests/unit/release/test_whats_new_family.py`
+walks every Help menu builder in `quill/` and fails when one lacks either row,
+opens a changelog or a What's New page by hand, or builds a page name anywhere
+but `quill/core/whats_new_names.py`. When the exact page is missing, the
+question is: "What's New for <App> <version> isn't in this copy. Open the full
+changelog instead?" Yes, the default, opens the changelog, and the changelog
+on quillforall.org when the copy has none, saying so; No closes and says
+nothing.
+
+An app started by another app is handed that app's `QUILL_LAUNCHER_DIR`. It
+trusts the folder only when its own launcher is in it, and otherwise uses its
+installed folder, its portable layout or `sys.executable`
+(`quill/core/app_folders.py`, `tests/unit/core/test_app_folders_inherited.py`),
+so it never opens a sibling's What's New.
+
 ### Publishing to Beta
 
 For a step-by-step walk-through of building and publishing the QUILL Lite,

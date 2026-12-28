@@ -2,6 +2,15 @@
 
 ## 0.1.0 (not yet released; first built 2026-07-15)
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none. The installer now puts both in the part of the install that is always
+  installed, so a Compact or Custom install has them too.
+
 The current build is **0.1.0 (build 2)**, and it has not been published yet.
 Build 2 keeps the first slice of 2026-07-15 (below, under "The first slice")
 and adds everything in the next sections.

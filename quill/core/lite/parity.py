@@ -462,11 +462,11 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     # Release channels: one shared window, and no chord in any of the four
     # channel apps (rules 4 and 9; keymap.py's help.release_channel says why).
     "cmd_release_channel": "help.release_channel",
-    # The User Guide, opened by one shared module (quill.ui.guide_opener), is
-    # on Ctrl+Shift+F1 in both editors.
+    # The User Guide (one shared module, quill.ui.guide_opener): Ctrl+Shift+F1 in both.
     "cmd_user_guide": "help.open_user_guide",
-    # The changelog in the browser, keyless in both (quill.ui.whats_new).
+    # This version's notes and every version's, in the browser (quill.ui.whats_new).
     "cmd_whats_new": "help.whats_new",
+    "cmd_changelog": "help.changelog",
     "cmd_remember_clip": "edit.keep_selection_in_clip_library",
     "cmd_remove_blank_lines": "power.remove_blank_lines",
     "cmd_remove_duplicate_lines": "edit.remove_duplicate_lines",

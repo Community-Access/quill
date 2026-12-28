@@ -123,7 +123,8 @@ sample.
 | Help for This Window | F1 |
 | User Guide | Ctrl+F1 |
 | Release Notes | Shift+F1 |
-| What's New (the changelog) | Ctrl+Shift+F1 |
+| What's New (this version) | Ctrl+Shift+F1 |
+| Changelog (every version) | Alt+Shift+F12 |
 | Product Requirements | Alt+Shift+F1 |
 | Keyboard Shortcuts... | Ctrl+Alt+K |
 | Activity... | Shift+F9 |

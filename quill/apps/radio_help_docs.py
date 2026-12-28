@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.ui.key_card import KEY_CARD_HELP, open_shell_key_card
+from quill.ui.whats_new import CHANGELOG_MENU_LABEL
 
 #: Which document each Help-menu item opens, by its file stem.
 DOC_TITLES: dict[str, str] = {
@@ -37,10 +38,17 @@ def open_key_card(host: Any) -> None:
 
 
 def open_whats_new(host: Any) -> None:
-    """Help > What's New: Quill Radio's changelog, as HTML in the browser."""
-    from quill.ui.whats_new import open_whats_new as show
+    """Help > What's New: this version's notes, as HTML in the browser."""
+    from quill.ui.whats_new import open_whats_new as open_page
 
-    show("radio", "Quill Radio", host._announce)
+    open_page("radio", "Quill Radio", host._announce, host=host)
+
+
+def open_changelog(host: Any) -> None:
+    """Help > Changelog: every version's changes, as HTML in the browser."""
+    from quill.ui.whats_new import open_changelog as open_all
+
+    open_all("radio", "Quill Radio", host._announce)
 
 
 def open_tutorials(host: Any, slug: str = "") -> None:
@@ -66,8 +74,9 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     reached for far more often. Ctrl+Alt+Shift+F1 was not available: it was
     then a QuillVille launcher.
 
-    **Ctrl+Shift+F1 is What's New** (2026-10-25): the changelog as HTML in the
-    browser, on the key every standalone QuillVille app gives it
+    **Ctrl+Shift+F1 is What's New** (2026-10-25): since 2026-12-27 this
+    version's notes, beside **Changelog (Alt+Shift+F12)**, every version's --
+    the keys every standalone QuillVille app gives them
     (:mod:`quill.ui.whats_new`). N rather than W, which What Is This? owns.
 
     The returned ids are the caller's to keep alive: ``wx.NewIdRef`` ids are
@@ -76,7 +85,16 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     """
     ids = {
         name: wx.NewIdRef()
-        for name in ("what_is_this", "tutorials", "guide", "card", "notes", "whats_new", "prd")
+        for name in (
+            "what_is_this",
+            "tutorials",
+            "guide",
+            "card",
+            "notes",
+            "whats_new",
+            "changelog",
+            "prd",
+        )
     }
     help_menu.Append(ids["what_is_this"], "&What Is This?\tF1")
     help_menu.Append(ids["tutorials"], host._menu_label("&Tutorials...", "radio.tutorials"))
@@ -88,12 +106,14 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     help_menu.Append(ids["card"], host._menu_label("&Key Card", "app.key_card"), KEY_CARD_HELP)
     help_menu.Append(ids["notes"], "&Release Notes\tShift+F1")
     help_menu.Append(ids["whats_new"], "What's &New\tCtrl+Shift+F1")
+    help_menu.Append(ids["changelog"], CHANGELOG_MENU_LABEL)
     help_menu.Append(ids["prd"], "Produ&ct Requirements...\tAlt+Shift+F1")
 
     frame = host.frame
     frame.Bind(wx.EVT_MENU, lambda _e: host._radio_show_context_help(), id=ids["what_is_this"])
     frame.Bind(wx.EVT_MENU, lambda _e: host.open_radio_tutorials(), id=ids["tutorials"])
     frame.Bind(wx.EVT_MENU, lambda _e: open_whats_new(host), id=ids["whats_new"])
+    frame.Bind(wx.EVT_MENU, lambda _e: open_changelog(host), id=ids["changelog"])
     frame.Bind(wx.EVT_MENU, lambda _e: open_key_card(host), id=ids["card"])
     for name, stem in (
         ("guide", "userguide"),

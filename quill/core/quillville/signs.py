@@ -86,6 +86,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from quill.core.quillville.roster import is_held
+from quill.core.whats_new_names import release_page
 
 if TYPE_CHECKING:
     from quill.core.release_catalog import ExternalProduct, ReleaseProduct
@@ -365,8 +366,7 @@ def read_signs(
     stable = offered if offered is not None and offered.listed_on("stable") else None
     version = _plain(stable.version if stable is not None else source_version)
     docs = _docs_dir(product)
-    whats_new = root / "docs" / "release" / "whats-new" / f"whats-new-{product.key}-{version}.md"
-    if not whats_new.is_file():
+    if not (page := release_page(root, product.key, version)) or not page.is_file():  # by rule
         present["whats_new"] = False
         detail["whats_new"] = f"a What's New page for {version}"
     guide = root / _USER_GUIDES.get(product.key, f"{docs}/userguide.md")

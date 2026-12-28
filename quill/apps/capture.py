@@ -32,6 +32,7 @@ from quill.core.quick_capture import CAPTURE_MODES
 from quill.core.storage import read_json
 from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
+from quill.ui.whats_new import open_changelog, open_whats_new
 
 REQUIRED_COMPONENTS = ("ffmpeg",)
 _TITLE = "QUILL Capture"
@@ -253,6 +254,20 @@ class CaptureFrame(
                             None,
                         )
                         for stem, title, shortcut in DOCUMENTS
+                    ),
+                    # This version's own page, by the family's one rule, and
+                    # every version's changes beside it (quill.ui.whats_new).
+                    (
+                        "whats_new",
+                        "&What's New…	Ctrl+Shift+F1",
+                        lambda: open_whats_new("capture", _TITLE, self._announce, host=self),
+                        None,
+                    ),
+                    (
+                        "changelog",
+                        "C&hangelog…	Alt+Shift+F12",
+                        lambda: open_changelog("capture", _TITLE, self._announce),
+                        None,
                     ),
                     ("check_updates", "Check &for Updates…", self._check_updates, None),
                     # The family's messages for Capture (qv.md, Q-N2).

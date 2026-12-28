@@ -147,6 +147,9 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
 
         news = help_menu.Insert(1, wx.ID_ANY, FAMILY_NEWS_LABEL)
         self.frame.Bind(wx.EVT_MENU, lambda _e: open_family_news(self, app_key="quillgithub"), news)
+        from quill.ui.whats_new import insert_whats_new_rows
+
+        insert_whats_new_rows(self, help_menu, 2, "quillgithub", _TITLE)  # and Changelog
         menu_bar.Append(help_menu, "&Help")
 
         from quill.ui.menu_lifetime import replace_menu_bar

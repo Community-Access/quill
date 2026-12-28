@@ -223,6 +223,35 @@ def test_whats_new_from_a_document_opens_quill_lites_changelog(lite_window, monk
     assert win.app.voice.said[-1] == "Opened What's New in QUILL Lite in your browser"
 
 
+def test_changelog_from_the_empty_window_opens_the_changelog(shell, monkeypatch) -> None:
+    calls: list[tuple[str, str]] = []
+
+    def fake(app: str, name: str, announce, **_kw) -> bool:
+        calls.append((app, name))
+        announce("opened")
+        return True
+
+    monkeypatch.setattr("quill.ui.whats_new.open_changelog", fake)
+    shell.run_shell_command("cmd_changelog")
+    assert calls == [("quilllite", "QUILL Lite")]
+    assert shell.app.voice.said == ["opened"]
+
+
+def test_changelog_from_a_document_opens_quill_lites_changelog(lite_window, monkeypatch) -> None:
+    win = lite_window("text")
+    calls: list[tuple[str, str]] = []
+
+    def fake(app: str, name: str, announce, **_kw) -> bool:
+        calls.append((app, name))
+        announce("Opened QUILL Lite Changelog in your browser")
+        return True
+
+    monkeypatch.setattr("quill.ui.whats_new.open_changelog", fake)
+    win.cmd_changelog()
+    assert calls == [("quilllite", "QUILL Lite")]
+    assert win.app.voice.said[-1] == "Opened QUILL Lite Changelog in your browser"
+
+
 def test_the_shell_stands_in_for_the_window_where_handlers_look(shell) -> None:
     assert shell.control is shell
     assert shell.path is None and shell.modified is False

@@ -105,11 +105,14 @@ do the same thing in QUILL Lite, Quill Radio and QUILL Cast.
   download, and can close QUILL so setup runs straight away. Installed and
   portable copies are handled differently;
   [Checking for Updates](#checking-for-updates) explains both.
-- **What's New** (the QUILL key, then `W`) opens QUILL's changelog, the list
-  of everything that changed in each version, in your web browser. The other
+- **What's New** (the QUILL key, then `W`) opens what is new in the version
+  of QUILL you have, in your web browser. If your copy has no page for its
+  version, it asks whether to open the full changelog instead. The other
   QuillVille apps use `Ctrl+Shift+F1` for it, but that is the User Guide here,
   so QUILL's key is on the QUILL key instead; `Alt+H`, then `W`, works too.
-  Every QuillVille app has the same command on its Help menu.
+- **Changelog** (the QUILL key, then `Shift+E`) opens QUILL's changelog, the list
+  of everything that changed in each version. `Alt+H`, then `E`, works too.
+  Every QuillVille app has both commands on its Help menu.
 - **About Quill** shows the version, publisher details, and the third-party
   components QUILL uses, each with its license and version. The version has a
   build number, such as 1.0.0 (build 2): the build number tells you which build

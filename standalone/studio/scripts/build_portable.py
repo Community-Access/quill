@@ -43,6 +43,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -866,7 +867,7 @@ def _stage_tools(
             shutil.copy2(txt, dest / txt.name)
 
 
-def _stage_docs(out_dir: Path, product: Product, source_root: Path) -> None:
+def _stage_docs(out_dir: Path, product: Product, source_root: Path, version: str = "") -> None:
     # Main QUILL's docs live at repo docs/; the standalone apps keep their own
     # under standalone/<key>/docs.
     if product.key == "quill":
@@ -886,7 +887,7 @@ def _stage_docs(out_dir: Path, product: Product, source_root: Path) -> None:
         guide = docs_src / "guide"
         if guide.is_dir():
             shutil.copytree(guide, dest / "guide", dirs_exist_ok=True)
-    _require_whats_new(out_dir, product)
+    _require_whats_new(out_dir, product, version)
     if readme.is_file():
         shutil.copy2(readme, out_dir / f"README-{product.exe}.md")
     _stage_notices(out_dir, product, source_root)
@@ -900,7 +901,9 @@ WHATS_NEW_APPS = frozenset({
     "converter",
     "inkwell",
     "player",
+    "quillgithub",
     "quilllite",
+    "quillpress",
     "quillville",
     "radio",
     "studio",
@@ -909,7 +912,7 @@ WHATS_NEW_APPS = frozenset({
 })
 
 
-def _require_whats_new(out_dir: Path, product: Product) -> None:
+def _require_whats_new(out_dir: Path, product: Product, version: str = "") -> None:
     """Fail the build when an app's What's New would have nothing to open.
 
     Quill Radio 4.0.0's installed copy said "What's New was not found in this
@@ -919,6 +922,26 @@ def _require_whats_new(out_dir: Path, product: Product) -> None:
         raise SystemExit(
             f"{product.key}: docs\\CHANGELOG.html was not staged; Help > What's New opens it."
         )
+    # Since 2026-12-27 What's New opens this version's own page, named by the
+    # family's one rule (quill.core.whats_new_names): whats-new-<M.m.p>.html,
+    # never a build number. The changelog is only what it offers without one.
+    if product.key not in WHATS_NEW_APPS - WHATS_NEW_PAGE_EXEMPT:
+        return
+    plain = re.match(r"^\s*(\d+\.\d+\.\d+)", version or "")
+    if plain is None:
+        raise SystemExit(f"{product.key}: no version to name its What's New page by")
+    page = f"whats-new-{plain.group(1)}.html"
+    if not (out_dir / "docs" / page).is_file():
+        raise SystemExit(
+            f"{product.key} {plain.group(1)}: docs\\{page} was not staged; Help > What's New "
+            f"opens it. Write docs/release/whats-new/whats-new-{product.key}-{plain.group(1)}.md."
+        )
+
+
+#: Apps with no What's New page yet: Help > What's New offers their changelog
+#: instead. Empty since 2026-12-27, when every app's page was written, and it
+#: stays empty; tests/unit/release/test_whats_new_ships.py.
+WHATS_NEW_PAGE_EXEMPT: frozenset[str] = frozenset()
 
 
 def _stage_notices(out_dir: Path, product: Product, source_root: Path) -> None:
@@ -1021,7 +1044,7 @@ def main() -> int:
         stage_runtime_tools(out_dir, product.runtime_tools, deps_dir)
 
     print("[7/8] docs/")
-    _stage_docs(out_dir, product, source_root)
+    _stage_docs(out_dir, product, source_root, args.version)
 
     print("[8/8] sanity check")
     if not (out_dir / f"{product.exe}.exe").is_file():

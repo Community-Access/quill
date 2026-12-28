@@ -759,6 +759,69 @@ anything is signed. GATE-PLAINNOTES
 <code>](</code>, <code>*</code> or <code>+</code> list markers, HTML
 tags, <code>\r</code> and U+FFFD, and both publishers refuse to write
 text that has any of them.</p>
+<h3
+id="whats-new-pages-one-name-found-by-rule-decided-2026-12-27">What’s
+New pages: one name, found by rule (decided 2026-12-27)</h3>
+<p>Every version of every app has its own What’s New page, and the page
+is found by its name, never by searching. The rule, in
+<code>quill/core/whats_new_names.py</code>:</p>
+<ul>
+<li><strong>Source:</strong>
+<code>docs/release/whats-new/whats-new-&lt;appkey&gt;-&lt;MAJOR&gt;.&lt;MINOR&gt;.&lt;PATCH&gt;.md</code>
+(QUILL’s key is <code>quill</code>, QUILL Lite’s <code>quilllite</code>,
+QUILL Scan’s <code>quillscan</code>). It is the
+<code>--notes-file</code> for <code>publish_release.py</code> and
+<code>promote_release.py</code>, so it must fit the update window
+(<code>tests/unit/docs/test_whats_new_fits.py</code>).</li>
+<li><strong>Shipped:</strong>
+<code>whats-new-&lt;MAJOR&gt;.&lt;MINOR&gt;.&lt;PATCH&gt;.md</code>,
+<code>.html</code> and <code>.epub</code> in the app’s docs folder
+(<code>standalone/&lt;app&gt;/docs</code>), copied byte for byte from
+the source by <code>python scripts/sync_whats_new_copies.py</code> and
+rendered by
+<code>python scripts/complete_docs_folder.py standalone/&lt;app&gt;/docs</code>.
+QUILL renders its source in place and its build ships it as
+<code>docs\whats-new-&lt;version&gt;.*</code>.</li>
+<li><strong>No build number</strong> in either name: 4.0.1 build 2
+shares 4.0.1’s page.</li>
+</ul>
+<p>Help &gt; What’s New builds the exact name from the running version
+(<code>installed_version</code>) and opens that page. There is no
+fallback to an older version’s page, because 4.0.0’s notes are not
+4.0.1’s: without the exact page it asks whether to open the full
+changelog instead. Help &gt; Changelog, beside it on every app’s Help
+menu, opens the full changelog.</p>
+<p>So <strong>bumping a version means writing its page in the same
+change</strong>. <code>tests/unit/release/test_whats_new_ships.py</code>
+fails, naming the missing file and the version it expected, when the
+current version constant of any app lacks its source page or its shipped
+<code>.md</code>, <code>.html</code> or <code>.epub</code>. The
+installers put <code>docs\whats-new-*.html</code> in the required
+component, and the portable builder refuses to finish without
+<code>docs\whats-new-&lt;version&gt;.html</code>. No app is exempt: an
+app that has never been released has its first page written ahead of its
+release.</p>
+<p>Every app’s Help menu has both rows, and both go through the one
+shared module, <code>quill/ui/whats_new.py</code>
+(<code>open_whats_new</code>, <code>open_changelog</code>, or the menu
+helpers <code>append_whats_new_rows</code>,
+<code>append_whats_new_item</code> and
+<code>append_changelog_item</code>). No app keeps its own copy of the
+lookup; <code>tests/unit/release/test_whats_new_family.py</code> walks
+every Help menu builder in <code>quill/</code> and fails when one lacks
+either row, opens a changelog or a What’s New page by hand, or builds a
+page name anywhere but <code>quill/core/whats_new_names.py</code>. When
+the exact page is missing, the question is: “What’s New for <App>
+<version> isn’t in this copy. Open the full changelog instead?” Yes, the
+default, opens the changelog, and the changelog on quillforall.org when
+the copy has none, saying so; No closes and says nothing.</p>
+<p>An app started by another app is handed that app’s
+<code>QUILL_LAUNCHER_DIR</code>. It trusts the folder only when its own
+launcher is in it, and otherwise uses its installed folder, its portable
+layout or <code>sys.executable</code>
+(<code>quill/core/app_folders.py</code>,
+<code>tests/unit/core/test_app_folders_inherited.py</code>), so it never
+opens a sibling’s What’s New.</p>
 <h3 id="publishing-to-beta">Publishing to Beta</h3>
 <p>For a step-by-step walk-through of building and publishing the QUILL
 Lite, Quill Radio and QUILL Cast betas, see <a

@@ -55,7 +55,7 @@ from quill.ui.key_card import append_key_card_row
 from quill.ui.menu_lifetime import pin_menu
 from quill.ui.menu_palette import append_palette_row
 from quill.ui.spoken_name import set_spoken_name
-from quill.ui.whats_new import append_whats_new_item
+from quill.ui.whats_new import append_whats_new_rows
 
 _TITLE = "Quill Inkwell"
 _VERSION = "1.0.0"
@@ -253,7 +253,7 @@ class QuillInkwellFrame(
             app_version=installed_version(_VERSION, build=_BUILD),
             app_key="inkwell",
         )
-        append_whats_new_item(self, help_menu, "inkwell", _TITLE)  # the changelog
+        append_whats_new_rows(self, help_menu, "inkwell", _TITLE)  # What's New, Changelog
         card = "&Key Card\tAlt+Shift+/"  # the one-page card of the keys used most (#2217)
         append_key_card_row(self, help_menu, card, standalone_folder="inkwell", app_name=_TITLE)
         append_activity_rows(self, help_menu)  # F9, Shift+F9: kept results (FUX-04)

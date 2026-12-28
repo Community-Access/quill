@@ -6,7 +6,7 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 ## QUILL
 
-58 commands can be asked for in a sentence here.
+59 commands can be asked for in a sentence here.
 
 ### QUILL: AI
 
@@ -72,6 +72,8 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 ### QUILL: Help
 
+- **Changelog (Ctrl+Shift+Grave, Shift+E).** Open QUILL's changelog, every version's changes, in your browser.
+  Say: "open the changelog"; "show the change log"; "what changed in each version".
 - **Command Palette (Ctrl+Shift+P).** Show every command, to search them.
   Say: "show me every command"; "open the command palette"; "list all the commands".
 - **Family News (Ctrl+Alt+PageDown).** Read the QUILL family's news and notices for this app.
@@ -218,7 +220,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## QUILL Lite
 
-48 commands can be asked for in a sentence here.
+49 commands can be asked for in a sentence here.
 
 ### QUILL Lite: AI
 
@@ -276,6 +278,8 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ### QUILL Lite: Help
 
+- **Changelog.** Open QUILL's changelog, every version's changes, in your browser.
+  Say: "open the changelog"; "show the change log"; "what changed in each version".
 - **Command Palette (Ctrl+Shift+P).** Show every command, to search them.
   Say: "show me every command"; "open the command palette"; "list all the commands".
 - **Family News (Ctrl+Alt+PageDown).** Read the QUILL family's news and notices for this app.

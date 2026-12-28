@@ -6279,10 +6279,14 @@ The user guide, the release notes and the version you have are on the Help
 menu too: **User Guide** (Ctrl+Alt+D), **Release Notes** (Ctrl+Alt+R) and
 **About QUILL Cast** (Ctrl+Alt+O).
 
-**Help > What's New** (Ctrl+Shift+F1) opens QUILL Cast's changelog in your
-browser: every change in every version, newest first, grouped by subject so
-you can move through it by heading. The release notes welcome you to a
-version; What's New is the full list of what changed.
+**Help > What's New** (Ctrl+Shift+F1) opens what is new in the version you
+have, in your browser. If your copy has no page for its version, it asks whether to open the full
+changelog instead: Yes, the default, opens it, and No closes the question.
+
+**Help > Changelog** (Alt+Shift+F12) opens QUILL Cast's changelog: every
+change in every version, newest first, grouped by subject so you can move
+through it by heading. The release notes welcome you to a version; the
+changelog is the full list of what changed.
 
 ### Release channels: Stable, Beta and Dev
 
@@ -7464,7 +7468,8 @@ They are listed in full under "Keys in the Lineups window" in Chapter 9.
 | Get Help from Support | Ctrl+Alt+F2 |
 | User Guide | Ctrl+Alt+D |
 | Release Notes | Ctrl+Alt+R |
-| What's New (the changelog) | Ctrl+Shift+F1 |
+| What's New (this version) | Ctrl+Shift+F1 |
+| Changelog (every version) | Alt+Shift+F12 |
 | Product Requirements (Advanced) | Ctrl+Alt+Y |
 | Check for Updates | Ctrl+Alt+U |
 | About QUILL Cast | Ctrl+Alt+O |

@@ -113,6 +113,8 @@ DEFAULT_BINDINGS: dict[str, str] = {
     "product_requirements": "Alt+Shift+F1",
     # Ctrl+Shift+F1, the family's What's New key, is the Keyboard Reference here.
     "whats_new": "Ctrl+Alt+F1",
+    # Help > Changelog, every version's changes: the family's key for it.
+    "changelog": "Alt+Shift+F12",
     "about": "Alt+F1",
     # Scribe for Documents (PRD 8.8): the keys these rows have in Player,
     # Converter, Studio, Cast and Beacon too (quill/ui/scribe_app_host.py),

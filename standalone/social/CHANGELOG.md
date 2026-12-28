@@ -6,6 +6,14 @@ semantic versioning once it reaches a stable release.
 
 ## Unreleased
 
+- **Help > What's New opens this version's notes; Help > Changelog has every
+  version's.** What's New (Ctrl+Alt+F1) opens the What's New page for the version you
+  have instead of the full changelog. If your copy has no page for its version,
+  it asks whether to open the full changelog instead; Yes is the default, and No
+  closes the question. The full changelog has its own row beside it, Help >
+  Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has
+  none.
+
 - Use the AI menu to choose a connection, check which AI is active, ask about a selected post or conversation, or describe a picture on request.
 - In the composer, choose Suggest alt text to review a proposal. Publishing and scheduling ask you to review the post and its audience before confirming.
 

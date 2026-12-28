@@ -146,10 +146,22 @@ def claim_taskbar_identity(module: str) -> bool:
 
     What makes a taskbar pin of the running app a pin of its *Start menu
     shortcut* -- through ``QuillRadio.exe`` -- rather than of the runtime with no
-    arguments. Windows only; best effort; True when the id was set.
+    arguments. Windows only; best effort; True when the id was set. First, it
+    checks the inherited launcher folder (see the comment below).
     """
     import sys
 
+    # Also the first thing the runtime calls for every app (runtime_launcher.py),
+    # before any window exists -- so it is where a QUILL_LAUNCHER_DIR inherited
+    # from the sibling that started this app is put right, ahead of every reader
+    # of it. Here rather than in the runtime's frozen entry, so the fix reaches
+    # a runtime that is only updated through its quill package.
+    try:
+        from quill.core.app_folders import own_launcher_dir
+
+        own_launcher_dir(module=module)
+    except Exception:  # noqa: BLE001 - the lazy check in app_folders still runs
+        pass
     app = app_for_module(module)
     if app is None or not app.shortcuts_carry_id or sys.platform != "win32":
         return False

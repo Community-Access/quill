@@ -10,6 +10,7 @@ from quill.apps.social.ui.scribe import ITEM_ROW, TOOLS_ROWS
 from quill.core.app_version import installed_version
 from quill.ui.dpi import dip
 from quill.ui.spoken_name import set_spoken_name
+from quill.ui.whats_new import open_changelog, open_whats_new
 
 
 class SocialMenuMixin:
@@ -106,6 +107,7 @@ class SocialMenuMixin:
                 ("&Keyboard Reference", "keyboard_reference"),
                 ("&Product Requirements", "product_requirements"),
                 ("&What's New", "whats_new"),
+                ("&Changelog", "changelog"),
                 None,
                 ("Check for Upda&tes...", "check_updates"),
                 ("Keyboard &Guide (shortcuts)", "help"),
@@ -216,7 +218,10 @@ class SocialMenuMixin:
             "user_guide": lambda: self.cmd_open_doc("USER_GUIDE"),
             "keyboard_reference": lambda: self.cmd_open_doc("KEYMAP_SPEC"),
             "product_requirements": lambda: self.cmd_open_doc("QUILL_Social_PRD_Working_Draft"),
-            "whats_new": lambda: self.cmd_open_doc("CHANGELOG"),
+            # This version's own page, by the family's one rule, and every
+            # version's changes beside it (quill.ui.whats_new).
+            "whats_new": lambda: open_whats_new("social", __title__, self._announce, host=self),
+            "changelog": lambda: open_changelog("social", __title__, self._announce),
             "check_updates": lambda: self.check_product_updates("social"),
             "help": self.cmd_help,
             "about": lambda: self._on_about(None),

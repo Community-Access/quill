@@ -263,17 +263,17 @@ def build_apply_update_script(
 def launcher_exe(env: dict[str, str] | None = None) -> Path | None:
     """The app's own launcher (``QuillRadio.exe``), when it started this app.
 
-    The launcher exports its folder as ``QUILL_LAUNCHER_DIR``; its file name is
-    the app's (``quill.core.runtime_apps``). ``None`` for a dev run, for an app
-    started some other way, or when the file is not where it should be.
+    In ``QUILL_LAUNCHER_DIR``, checked (``app_folders.own_launcher_dir``). ``None``
+    for a dev run, an app started some other way, or a file not where it should be.
     """
+    from quill.core.app_folders import own_launcher_dir
     from quill.core.runtime_apps import app_for_module
 
-    folder = ((os.environ if env is None else env).get("QUILL_LAUNCHER_DIR") or "").strip()
+    folder = str(own_launcher_dir() or "") if env is None else env.get("QUILL_LAUNCHER_DIR") or ""
     app = app_for_module(main_module())
-    if not folder or app is None:
+    if not folder.strip() or app is None:
         return None
-    exe = Path(folder) / app.launcher_exe
+    exe = Path(folder.strip()) / app.launcher_exe
     return exe if exe.is_file() else None
 
 

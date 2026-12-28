@@ -167,13 +167,16 @@ Source: "..\dist\QuillConverter\QuillConverter.exe"; DestDir: "{app}"; Component
 ; Which edition this is, so Check for Updates offers THIS installer back rather
 ; than guessing from a file extension (core/install_edition.py).
 Source: "..\installer\edition-installer-full.txt"; DestDir: "{app}"; DestName: "quill-edition.txt"; Components: main; Flags: ignoreversion
-Source: "..\dist\QuillConverter\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.epub,CHANGELOG.html,CHANGELOG.md"
+Source: "..\dist\QuillConverter\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.epub,CHANGELOG.html,CHANGELOG.md,whats-new-*.html"
 ; The changelog is in the required component, not in docs: Help > What's New
 ; opens it, and a Compact or Custom install without Documentation left What's
 ; New with nothing to open (Quill Radio 4.0.0, 2026-12-27). It is excluded
 ; from the docs line above so the two never fight over one file.
 Source: "..\dist\QuillConverter\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillConverter\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+; Help > What's New opens docs\whats-new-<version>.html, so this version's
+; notes are in the required component too (quill.ui.whats_new).
+Source: "..\dist\QuillConverter\docs\whats-new-*.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 ; The Explorer verb's registry entries, gated by WantsExplorerVerb. Included
 ; before the shared-runtime fragment, which ends in a [Code] section.
