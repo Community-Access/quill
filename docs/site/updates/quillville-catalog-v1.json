@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T07:09:18Z",
+  "generated_at": "2026-12-28T07:10:29Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -389,10 +389,8 @@
       "name": "QUILL Player",
       "asset_prefix": "Quill-Player",
       "tag_key": "player",
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "module": "quill.apps.player",
       "summary": "Play music and audiobooks on the Winamp keys, with a playlist, chapters, bookmarks and resume.",
       "description": "QUILL Player plays music, audiobooks and audio files on the Winamp keys, with a playlist, chapter navigation, bookmarks and a precise Go to Position command. It remembers where you stopped, and because it shares QUILL's library, a book you start in QUILL continues here.",
@@ -1029,6 +1027,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "I7jQOYlyfcCWLUlrsgFeCnpPKP2miwxm/wSEGRExB8spgvKe02WudIFuMX+wTUsuDSyWqf63RbuW5XPVa4FcDg=="
+  ]
 }
