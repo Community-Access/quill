@@ -33,10 +33,18 @@ class QuickInsertMixin:
         dlg.close()
         if result != wx.ID_OK or chosen is None:
             return
+        from quill.core.expansion.compose import entry_template
         from quill.ui.fill_in_dialog import prompt_for_fields
 
+        # Nested entries come in with their questions; a loop is refused aloud.
+        snippets = getattr(self, "_snippet_library", None)
+        template, problem = entry_template(
+            chosen, self._abbreviation_library, snippet_library=snippets
+        )
+        if problem:
+            self._announce(problem)
         filled = prompt_for_fields(
-            self.frame, chosen.expansion, self._show_modal_dialog, title=chosen.abbreviation
+            self.frame, template, self._show_modal_dialog, title=chosen.abbreviation
         )
         if filled is None:
             return

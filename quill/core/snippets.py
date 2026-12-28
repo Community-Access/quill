@@ -425,6 +425,48 @@ def find_snippet_by_trigger(snippets: list[Snippet], trigger: str) -> Snippet | 
     return None
 
 
+#: A snippet's ``${time}`` has always been the 24-hour clock; only ``${date}``
+#: moved, to the long date abbreviations type (one meaning for ``${date}``).
+_SNIPPET_BARE_TIME = ":HH:mm"
+
+
+def _date_kind(token: str) -> str:
+    """``date``/``time``/``datetime`` when *token* is one for the date engine."""
+    from quill.core.expansion.dates import DATE_TOKEN
+
+    match = DATE_TOKEN.fullmatch("${" + token + "}")
+    return match.group(1) if match else ""
+
+
+def render_snippet_date(token: str, now: datetime | None = None) -> str:
+    """The text a snippet's date or time token types, through the one date engine.
+
+    ``${date}`` is the long date ("December 08, 2026"), the same as in an
+    abbreviation; ``${date:yyyy-MM-dd}``, ``${date+7d}`` and the rest of the
+    date language work here too. ``${time}`` keeps the snippet meaning, 14:30.
+    """
+    from quill.core.expansion.dates import render_token
+
+    kind = _date_kind(token)
+    rest = token[len(kind) :]
+    if kind == "time" and not rest.strip():
+        rest = _SNIPPET_BARE_TIME
+    return render_token(kind, rest, now)
+
+
+def resolve_snippet_dates(text: str, now: datetime | None = None) -> str:
+    """Every date and time token in a snippet body, written out."""
+    from quill.core.expansion.dates import DATE_TOKEN, DateSyntaxError
+
+    def _one(match: re.Match[str]) -> str:
+        try:
+            return render_snippet_date(match.group(0)[2:-1], now)
+        except DateSyntaxError:
+            return match.group(0)
+
+    return DATE_TOKEN.sub(_one, text)
+
+
 def extract_placeholders(body: str) -> list[Placeholder]:
     placeholders: dict[str, Placeholder] = {}
     for match in _PLACEHOLDER_PATTERN.finditer(body):
@@ -437,10 +479,12 @@ def extract_placeholders(body: str) -> list[Placeholder]:
                 Placeholder(token=token, kind="cursor", name="cursor", options=[]),
             )
             continue
-        if token in {"date", "time"}:
+        date_kind = _date_kind(token)
+        if date_kind:
+            kind = "time" if date_kind == "time" else "date"
             placeholders.setdefault(
                 token,
-                Placeholder(token=token, kind=token, name=token, options=[]),
+                Placeholder(token=token, kind=kind, name=token, options=[]),
             )
             continue
         if ":" in token:
@@ -491,10 +535,11 @@ def render_snippet(body: str, values: dict[str, str]) -> ExpansionResult:
         elif placeholder.kind == "cursor":
             if cursor is None:
                 cursor = len("".join(chunks))
-        elif placeholder.kind == "date":
-            chunks.append(datetime.now().strftime("%Y-%m-%d"))
-        elif placeholder.kind == "time":
-            chunks.append(datetime.now().strftime("%H:%M"))
+        elif placeholder.kind in ("date", "time"):
+            try:
+                chunks.append(render_snippet_date(token))
+            except ValueError:
+                chunks.append(match.group(0))
         elif token in values:
             chunks.append(values[token])
         else:

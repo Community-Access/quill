@@ -63,6 +63,18 @@ def _app_names(value: object) -> tuple[str, ...]:
     return tuple(names)
 
 
+def _aliases(value: object) -> tuple[str, ...]:
+    """A stored list of extra triggers: strings, no blanks, no repeats."""
+    if not isinstance(value, (list, tuple)):
+        return ()
+    found: list[str] = []
+    for raw in value:
+        trigger = str(raw or "").strip()
+        if trigger and not any(c.isspace() for c in trigger) and trigger not in found:
+            found.append(trigger)
+    return tuple(found)
+
+
 def _as_int(value: object) -> int:
     return int(value) if isinstance(value, int) and not isinstance(value, bool) else 0
 
@@ -92,6 +104,8 @@ def entry_from_dict(raw: dict[str, object]) -> Abbreviation:
         usage_count=_as_int(raw.get("usage_count")),
         last_used=str(raw.get("last_used", "")),
         apps=_app_names(raw.get("apps")),
+        aliases=_aliases(raw.get("aliases")),
+        pattern=bool(raw.get("pattern", False)),
     )
 
 
@@ -114,6 +128,8 @@ def entry_to_dict(a: Abbreviation) -> dict[str, object]:
         # Written only when set, so a library nobody has scoped
         # stays byte-for-byte what it was.
         **({"apps": list(a.apps)} if a.apps else {}),
+        **({"aliases": list(a.aliases)} if a.aliases else {}),
+        **({"pattern": True} if a.pattern else {}),
     }
 
 

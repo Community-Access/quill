@@ -38,7 +38,15 @@ def _abbreviation_context(control: Any, caret: int, library: Any) -> str:
         # Never match just the tail of a longer word. Widen the range only
         # for a potentially long shortcut, allowing two UTF-16 units per
         # character plus the left boundary and the trigger.
-        longest = max((len(a.abbreviation) for a in library.abbreviations if a.enabled), default=0)
+        longest = max(
+            (
+                len(t)
+                for a in library.abbreviations
+                if a.enabled
+                for t in (a.abbreviation, *a.aliases)
+            ),
+            default=0,
+        )
         wider = max(0, caret - (2 * longest + 2))
         if wider >= start:
             return ""
@@ -113,9 +121,13 @@ class DocumentAbbreviationsMixin:
         from quill.core.expansion.fields import has_fields
 
         entry = getattr(match, "abbreviation", None)
-        if entry is None or not has_fields(entry.expansion):
+        if getattr(match, "problem", ""):
+            self._announce(match.problem)  # a nested entry was refused: say why
+        # The template, not the stored text: nested entries and captures are in it.
+        template = getattr(match, "template", "") or getattr(entry, "expansion", "")
+        if entry is None or not has_fields(template):
             return True
-        filled = self._ask_fields(entry.expansion, entry.abbreviation)
+        filled = self._ask_fields(template, entry.abbreviation)
         if filled is None:
             return False
         from quill.core.abbreviations import resolve_expansion
@@ -215,8 +227,12 @@ class DocumentAbbreviationsMixin:
         # ``_clipboard_text`` is DocumentClipboardMixin's -- the same reader the
         # typed expansion uses, so a clipboard snippet inserts the same thing
         # whichever route reached it.
-        expansion = entry.expansion
+        from quill.core.expansion.compose import entry_template
         from quill.core.expansion.fields import has_fields
+
+        expansion, problem = entry_template(entry, library)
+        if problem:
+            self._announce(problem)
 
         if has_fields(expansion):
             # The fields QUILL asks for, asked the same way (the typed route too).

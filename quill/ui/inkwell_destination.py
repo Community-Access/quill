@@ -143,8 +143,14 @@ class InkwellDestinationMixin:
         dlg.close()
         if result != wx.ID_OK or chosen is None:
             return
+        from quill.core.expansion.compose import entry_template
+
+        # Nested entries come in with their questions; a loop is refused aloud.
+        template, problem = entry_template(chosen, self._library)
+        if problem:
+            self._announce(problem)
         filled = prompt_for_fields(
-            self.frame, chosen.expansion, self._show_modal_dialog, title=chosen.abbreviation
+            self.frame, template, self._show_modal_dialog, title=chosen.abbreviation
         )
         if filled is None:
             return

@@ -172,7 +172,8 @@ def test_quill_insert_snippet_asks_for_each_blank_and_types_once(edge: Any) -> N
     assert typed == []  # an answer is never typed on its own
     assert feedback.said[-1] == "Choose NVDA, JAWS or Narrator."
     _hear(controller, "JAWS")
-    today = datetime.now().strftime("%Y-%m-%d")
+    # One meaning for ${date}: a snippet types the long date, as an abbreviation does.
+    today = datetime.now().strftime("%B %d, %Y")
     assert typed == [
         f"## Summary\nThe reader skips headings, badly\n\nScreen reader: JAWS\nDate: {today}\n"
     ]  # one phrase; the cursor mark dropped in another program

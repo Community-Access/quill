@@ -102,7 +102,10 @@ class AbbreviationsMixin:
 
         from quill.core.abbreviations import try_expand
 
-        match = try_expand(text, caret, self._abbreviation_library, clipboard_provider=_clipboard)
+        library, snippets = self._abbreviation_library, getattr(self, "_snippet_library", None)
+        match = try_expand(
+            text, caret, library, clipboard_provider=_clipboard, snippet_library=snippets
+        )
         if match is None:
             match = self._try_expand_contributed(text, caret, clipboard_provider=_clipboard)
         if match is None:
@@ -149,17 +152,18 @@ class AbbreviationsMixin:
         that reached this point actually references ``${clipboard}``).
         """
         entry = getattr(match, "abbreviation", None)
-        if entry is None:
-            return True
+        if getattr(match, "problem", ""):
+            self._announce(match.problem)  # a nested entry was refused: say why
+        template = getattr(match, "template", "") or getattr(entry, "expansion", "")
         from quill.core.expansion.fields import has_fields
 
-        if not has_fields(entry.expansion):
+        if entry is None or not has_fields(template):
             return True
         from quill.core.abbreviations import resolve_expansion
         from quill.ui.fill_in_dialog import prompt_for_fields
 
         filled = prompt_for_fields(
-            self.frame, entry.expansion, self._show_modal_dialog, title=entry.abbreviation
+            self.frame, template, self._show_modal_dialog, title=entry.abbreviation
         )
         if filled is None:
             return False
@@ -286,18 +290,12 @@ class AbbreviationsMixin:
                 clipboard_cache = self._get_clipboard_text_for_abbreviation()
             return clipboard_cache
 
+        library, snippets = self._abbreviation_library, getattr(self, "_snippet_library", None)
         match = try_expand(
-            padded,
-            caret + 1,
-            self._abbreviation_library,
-            clipboard_provider=_clipboard,
+            padded, caret + 1, library, clipboard_provider=_clipboard, snippet_library=snippets
         )
         if match is None:
-            match = self._try_expand_contributed(
-                padded,
-                caret + 1,
-                clipboard_provider=_clipboard,
-            )
+            match = self._try_expand_contributed(padded, caret + 1, clipboard_provider=_clipboard)
         if match is None:
             self._announce("No abbreviation match")
             return

@@ -20,7 +20,10 @@ from quill.core.abbreviations import (
     AbbreviationLibrary,
     resolve_expansion,
 )
+from quill.core.expansion.compose import entry_template
+from quill.core.expansion.keys import fires_on_its_own
 from quill.core.expansion.ring_buffer import RingBuffer
+from quill.core.expansion.triggers import find_trigger
 from quill.core.snippets import Snippet, SnippetLibrary
 
 #: The characters that end a word and so can fire an expansion. An entry's own
@@ -97,6 +100,9 @@ class GlobalMatch:
     #: The abbreviation exactly as it was typed, so the fill-in path can carry
     #: the typed case over to the filled text the way this module does.
     typed: str = ""
+    #: Why a nested entry could not be brought in ("sig includes itself"), to
+    #: be said; ``""`` when nothing went wrong.
+    problem: str = ""
 
 
 def apply_typed_case(typed: str, expansion: str) -> str:
@@ -170,6 +176,9 @@ def _expand_snippet(
         values["selection"] = selection
         text = text.replace(_SELECTION_FIELD, selection)
 
+    from quill.core.snippets import resolve_snippet_dates
+
+    text = resolve_snippet_dates(text)
     cursor_index = text.find(_CURSOR_FIELD)
     has_cursor = cursor_index != -1
     if has_cursor:
@@ -187,6 +196,10 @@ def _read_clipboard(provider: Callable[[], str]) -> str:
         return ""
 
 
+def _word_boundary(char: str) -> bool:
+    return char.isspace() or char in TRIGGER_CHARS
+
+
 def match_abbreviation(
     token: str,
     library: AbbreviationLibrary,
@@ -194,6 +207,7 @@ def match_abbreviation(
     *,
     process_name: str = "",
     trigger_char: str | None = None,
+    snippet_library: SnippetLibrary | None = None,
 ) -> GlobalMatch | None:
     """The abbreviation *token* names, resolved the way a typed trigger is.
 
@@ -202,44 +216,56 @@ def match_abbreviation(
     ``trigger_char=None`` because it fires on purpose, mid-word or for an entry
     set never to expand on its own. Either way the entry must be enabled and
     allowed in *process_name* (``Abbreviation.apps``), the typed case carries
-    over, and :attr:`GlobalMatch.template` is the expansion as written, so an
-    entry with ``${field:...}`` or ``${choice:...}`` asks before it types.
-    The fields are read from that template only, never from what
-    ``${clipboard}`` brought in.
+    over, and :attr:`GlobalMatch.template` is the expansion as the form should
+    ask it -- captures filled and nested entries brought in -- so an entry with
+    ``${field:...}`` or ``${choice:...}`` asks before it types. The fields are
+    read from that template only, never from what ``${clipboard}`` brought in.
+
+    *token* is the text before the trigger character: the end of it is matched
+    (:func:`quill.core.expansion.triggers.find_trigger`), so several triggers
+    per entry, triggers containing punctuation and pattern triggers all work.
+    An entry that presses keys never matches here; it is Quick Insert only.
     """
-    # Longest abbreviation wins, so "addr" cannot be shadowed by "ad".
-    for entry in sorted(library.enabled_only(), key=lambda a: len(a.abbreviation), reverse=True):
-        if trigger_char is not None and not entry.accepts_trigger(trigger_char):
-            continue
-        if not entry.matches_app(process_name):
-            continue
-        if entry.case_sensitive:
-            if token != entry.abbreviation:
-                continue
-        elif token.lower() != entry.abbreviation.lower():
-            continue
-        clip = clipboard_text
-        if callable(clip):
-            clip = _read_clipboard(clip) if "${clipboard}" in entry.expansion else ""
-        resolved, cursor_offset, has_cursor = resolve_expansion(entry.expansion, clip)
-        if not entry.case_sensitive:
-            resolved = typed_case_keeping_length(token, resolved)
-        return GlobalMatch(
-            abbreviation=entry,
-            text=resolved,
-            backspace_count=len(token),
-            cursor_offset=cursor_offset,
-            has_cursor=has_cursor,
-            trailing_space=(
-                trigger_char is not None
-                and entry.trailing_space
-                and trigger_char not in _SPACE_TRIGGERS
-            ),
-            trigger_char=trigger_char or "",
-            template=entry.expansion,
-            typed=token,
-        )
-    return None
+    hit = find_trigger(
+        token,
+        library.enabled_only(),
+        is_boundary=_word_boundary,
+        accepts=lambda a: (
+            (trigger_char is None or a.accepts_trigger(trigger_char))  # type: ignore[attr-defined]
+            and a.matches_app(process_name)  # type: ignore[attr-defined]
+            and fires_on_its_own(a.expansion)  # type: ignore[attr-defined]
+        ),
+    )
+    if hit is None:
+        return None
+    entry: Abbreviation = hit.entry  # type: ignore[assignment]
+    template, problem = entry_template(
+        entry, library, snippet_library=snippet_library, captures=hit.captures
+    )
+    if not fires_on_its_own(template):
+        return None
+    clip = clipboard_text
+    if callable(clip):
+        clip = _read_clipboard(clip) if "${clipboard}" in template else ""
+    resolved, cursor_offset, has_cursor = resolve_expansion(template, clip)
+    if not entry.case_sensitive and not entry.pattern:
+        resolved = typed_case_keeping_length(hit.typed, resolved)
+    return GlobalMatch(
+        abbreviation=entry,
+        text=resolved,
+        backspace_count=len(hit.typed),
+        cursor_offset=cursor_offset,
+        has_cursor=has_cursor,
+        trailing_space=(
+            trigger_char is not None
+            and entry.trailing_space
+            and trigger_char not in _SPACE_TRIGGERS
+        ),
+        trigger_char=trigger_char or "",
+        template=template,
+        typed=hit.typed,
+        problem=problem,
+    )
 
 
 def typed_case_keeping_length(typed: str, text: str) -> str:
@@ -296,18 +322,15 @@ def match_buffer(
         return None
 
     token_end = len(text) - 1
-    token_start = token_end
-    while token_start > 0:
-        previous = text[token_start - 1]
-        if previous.isspace() or previous in TRIGGER_CHARS:
-            break
-        token_start -= 1
-    if token_start >= token_end:
+    if token_end < 1 or text[token_end - 1].isspace():
         return None
-    token = text[token_start:token_end]
-
     match = match_abbreviation(
-        token, library, clipboard_text, process_name=process_name, trigger_char=trigger_char
+        text[:token_end],
+        library,
+        clipboard_text,
+        process_name=process_name,
+        trigger_char=trigger_char,
+        snippet_library=snippet_library,
     )
     if match is not None:
         return match

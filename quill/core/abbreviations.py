@@ -111,6 +111,12 @@ class Abbreviation:
     #: code snippet belongs in an editor, and an expander that fires both
     #: everywhere is one people turn off.
     apps: tuple[str, ...] = ()
+    #: More triggers for the same entry ("addr" and "myaddr"), beside
+    #: :attr:`abbreviation`, which stays the main one the manager shows.
+    aliases: tuple[str, ...] = ()
+    #: :attr:`abbreviation` is a pattern matched against the end of what was
+    #: typed, with ``${capture:N}`` for its parts (``quill.core.expansion.triggers``).
+    pattern: bool = False
 
     def matches_app(self, process_name: str) -> bool:
         """Whether this entry may fire in the application currently in front.
@@ -214,6 +220,13 @@ class AbbreviationMatch:
     #: entry asked for a trailing space and the trigger was punctuation -- a
     #: space trigger already leaves one, and doubling it reads badly.
     trailing_space: bool = False
+    #: The entry's text as the form should ask it: captures filled and nested
+    #: entries brought in (``quill.core.expansion.compose``). Callers asking
+    #: fields read this rather than ``abbreviation.expansion``.
+    template: str = ""
+    #: Why a nested entry could not be brought in ("sig includes itself"), to
+    #: be said; ``""`` when nothing went wrong.
+    problem: str = ""
 
 
 _BUILTINS: list[tuple[str, str, str]] = [
@@ -250,17 +263,33 @@ def _make_default_library() -> AbbreviationLibrary:
     )
 
 
-def resolve_expansion(expansion: str, clipboard_text: str = "") -> tuple[str, int, bool]:
+def resolve_expansion(
+    expansion: str,
+    clipboard_text: str = "",
+    *,
+    now: datetime.datetime | None = None,
+) -> tuple[str, int, bool]:
     """Resolve variables in an abbreviation expansion body.
 
     Returns (resolved_text, cursor_offset, has_cursor_marker).
     cursor_offset is relative to the start of resolved_text.
+
+    Dates and times go through the one date engine
+    (:mod:`quill.core.expansion.dates`), so ``${date}`` types the long date it
+    always has while ``${date:yyyy-MM-dd}``, ``${date+7d}`` and the rest work
+    in every product. Keys, waits and formatting marks (``${key:Tab}``,
+    ``${bold}``) become their plain-text form here; a surface that can press
+    keys or paste formatting reads them before this
+    (:mod:`quill.core.expansion.keys`, :mod:`quill.core.expansion.formatting`).
     """
-    text = expansion
-    now = datetime.datetime.now()
-    text = text.replace("${datetime}", now.strftime("%B %d, %Y %I:%M %p"))
-    text = text.replace("${date}", datetime.date.today().strftime("%B %d, %Y"))
-    text = text.replace("${time}", now.strftime("%I:%M %p"))
+    from quill.core.expansion.dates import resolve_dates
+    from quill.core.expansion.formatting import plain_text_fallback
+    from quill.core.expansion.keys import keys_as_text
+    from quill.core.expansion.template_fill import fill_defaults
+
+    now = now or datetime.datetime.now()
+    text = fill_defaults(expansion)
+    text = plain_text_fallback(keys_as_text(resolve_dates(text, now)))
     text = text.replace("${day}", now.strftime("%d").lstrip("0") or "0")
     text = text.replace("${month}", now.strftime("%B"))
     text = text.replace("${year}", now.strftime("%Y"))
@@ -282,11 +311,19 @@ def try_expand(
     clipboard_text: str = "",
     *,
     clipboard_provider: Callable[[], str] | None = None,
+    snippet_library: object | None = None,
 ) -> AbbreviationMatch | None:
     """Check for an abbreviation ending just before the character at caret-1.
 
     caret-1 must be a trigger character (space, punctuation, etc.).
     Returns an AbbreviationMatch or None.
+
+    Matching is :func:`quill.core.expansion.triggers.find_trigger`, shared with
+    Quill Inkwell: several triggers per entry, triggers containing punctuation
+    and pattern triggers all work here as they do system-wide. An entry that
+    presses keys (``${key:Tab}``) never fires from typing; it is Quick Insert
+    only. Nested entries (``${abbr:sig}``) come in through
+    :attr:`AbbreviationMatch.template`.
 
     *clipboard_provider*, when given, is called instead of *clipboard_text* --
     and only once an abbreviation has actually matched and its expansion
@@ -303,40 +340,43 @@ def try_expand(
     trigger_char = text[caret - 1]
     if trigger_char not in _TRIGGER_CHARS:
         return None
+    from quill.core.expansion.compose import entry_template
+    from quill.core.expansion.keys import fires_on_its_own
+    from quill.core.expansion.triggers import find_trigger
+
     token_end = caret - 1
-    token_start = token_end
-    while token_start > 0 and not text[token_start - 1].isspace():
-        token_start -= 1
-    if token_start >= token_end:
-        return None
-    token = text[token_start:token_end]
-    candidates = sorted(
-        (a for a in library.abbreviations if a.enabled and a.category != AUTOCORRECT_CATEGORY),
-        key=lambda a: len(a.abbreviation),
-        reverse=True,
+    hit = find_trigger(
+        text[:token_end],
+        library.enabled_only(),
+        is_boundary=str.isspace,
+        accepts=lambda a: a.accepts_trigger(trigger_char) and fires_on_its_own(a.expansion),  # type: ignore[attr-defined]
     )
-    for abbr in candidates:
-        if not abbr.accepts_trigger(trigger_char):
-            continue
-        if abbr.case_sensitive:
-            match = token == abbr.abbreviation
-        else:
-            match = token.lower() == abbr.abbreviation.lower()
-        if match:
-            clip = clipboard_text
-            if clipboard_provider is not None and "${clipboard}" in abbr.expansion:
-                clip = clipboard_provider()
-            resolved, cursor_offset, has_cursor = resolve_expansion(abbr.expansion, clip)
-            return AbbreviationMatch(
-                token_start=token_start,
-                token_end=token_end,
-                resolved_text=resolved,
-                cursor_offset=cursor_offset,
-                has_cursor=has_cursor,
-                abbreviation=abbr,
-                trailing_space=abbr.trailing_space and trigger_char not in _SPACE_TRIGGERS,
-            )
-    return None
+    if hit is None or hit.start >= token_end:
+        return None
+    abbr: Abbreviation = hit.entry  # type: ignore[assignment]
+    template, problem = entry_template(
+        abbr,
+        library,
+        snippet_library=snippet_library,  # type: ignore[arg-type]
+        captures=hit.captures,
+    )
+    if not fires_on_its_own(template):
+        return None
+    clip = clipboard_text
+    if clipboard_provider is not None and "${clipboard}" in template:
+        clip = clipboard_provider()
+    resolved, cursor_offset, has_cursor = resolve_expansion(template, clip)
+    return AbbreviationMatch(
+        token_start=hit.start,
+        token_end=token_end,
+        resolved_text=resolved,
+        cursor_offset=cursor_offset,
+        has_cursor=has_cursor,
+        abbreviation=abbr,
+        trailing_space=abbr.trailing_space and trigger_char not in _SPACE_TRIGGERS,
+        template=template,
+        problem=problem,
+    )
 
 
 # Quillin-contributed abbreviations moved to their own module under GATE-11
