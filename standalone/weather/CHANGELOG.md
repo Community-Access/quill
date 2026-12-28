@@ -11,6 +11,58 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
 ## Unreleased
 
+## [3.2.4]
+
+- **Current conditions come from a station that suits your place.** Quill
+  Weather used to take the first station on the National Weather Service's
+  list, which is ordered from the forecast grid, not from your place, so on a
+  mountain it could be a valley airport. It now looks at up to four nearby
+  stations, weighs how far away each one is and how much higher or lower it
+  sits than your place, and uses the best one with a reading from the last
+  hour. Readings from two stations are never mixed. The weather report,
+  Current conditions, the home brief and the quick weather line say which
+  station measured, how far away it is and how high it is, for example
+  "Observed at Asheville Regional Airport (KAVL), December 27 at 2:08 PM
+  (National Weather Service). About 27.4 miles from the selected location.
+  Station elevation 2,165 feet. About 4,232 feet lower than the selected
+  location's estimated terrain elevation (Open-Meteo)." Distances and heights
+  follow your units. An old reading says "This is an older observation, not a
+  fresh reading.", and when no station has a usable reading you hear "Current
+  conditions are temporarily unavailable: no usable station observation."
+  instead of a model figure passed off as a measurement.
+
+- **Precipitation is no longer called rain when it may be snow.** NOAA's
+  estimate in Recent Rain, and a volunteer gauge's daily total, are the liquid
+  equivalent: rain plus melted snow and ice. Recent Rain now says, for example,
+  "About 0.42 inches of liquid-equivalent precipitation in the 24 hours ending
+  7:00 AM Eastern time on December 27, 2026." A dry day is "No measurable
+  precipitation estimated", and Rain Details adds "Precipitation type is not
+  available from these estimates; snowfall depth is unknown."
+
+- **Volunteer gauges give snowfall separately.** Each nearby CoCoRaHS gauge
+  in Recent Rain gives its total and its new snowfall, for example
+  "Total liquid-equivalent precipitation: 0.42 inches. New snowfall depth: 3.5
+  inches. New snow water equivalent: 0.38 inches." An observer who measured no
+  new snow gives "zero (observer reported no new snowfall)"; a gauge with no
+  snow report says "not reported", which never means it did not snow. The list
+  is now called "Nearby volunteer precipitation gauges (CoCoRaHS)", and each
+  reading says its full date.
+
+- **What's New always opens.** The installer now always puts the changelog in
+  place, even in a Compact install or one without Documentation, and if your
+  copy has none, Help > What's New (Ctrl+Shift+F1) opens the Quill Weather
+  changelog on quillforall.org and says so.
+
+- **Back Up Family Settings and Restore Family Settings in the File menu.**
+  File > Back Up Family Settings... (Ctrl+Shift+F10) and File > Restore Family
+  Settings... (Ctrl+Shift+F11), the same commands and keys as Quill Radio,
+  QUILL Cast, QUILL Player and QUILL Scan, and the same file as QuillVille's
+  Tools menu: one zip with the settings of every QUILL app on this computer,
+  Quill Weather's places, alert choices, watched places and monitoring among
+  them. Restore says which apps it changes, writes nothing until you choose
+  Yes, and puts the settings back the next time a QUILL app starts with no
+  other open. The user guide has a new section, Moving to a new computer.
+
 ## [3.2.3]
 
 - **Next hour speaks in clock times.** The forecast comes in 15-minute

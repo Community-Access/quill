@@ -1,0 +1,19 @@
+What's new in QuillVille 1.1.1
+
+You are moving to a new computer, and the backup you made in QUILL or Quill Radio holds more than QuillVille 1.1.0 knew how to put back. QuillVille 1.1.1 restores all of it. Your apps, settings and choices carry over when you update.
+
+The new family backups restore in full. The QUILL apps now write a fuller backup: your abbreviations, personal dictionaries, macros, snippets, sound schemes, Quillin settings, blogs and publishing accounts without their passwords, and much more of what Quill Radio, QUILL Cast, QUILL Player, Quill Weather and QUILL Scan keep. Tools, Restore Family Settings (Ctrl+Shift+R) in QuillVille now puts every part of such a backup back. Backups you made before still restore.
+
+Back Up makes the same fuller backup. Tools, Back Up Family Settings (Ctrl+Shift+B) writes the very file the other QUILL apps write.
+
+You hear which accounts to sign in to again. Passwords, keys and sign-ins never travel, because Windows protects them for one computer only. The backup message, the restore question and the file "What is in this backup.txt" inside the zip now name the accounts, for example your Mastodon or WordPress account, so you know where to sign in on the new computer.
+
+Large folders are named. When Back Up leaves out something large, such as recordings or podcast downloads, it tells you the folder and its size, so you can copy it by hand.
+
+Restore waits for every app. When a backup holds the settings all the QUILL apps share, such as sounds, quiet hours and speech, Restore asks you to close every QUILL app that is open first, because an open app would write its own copy back when it closed.
+
+What's New always opens. Help, What's New now always finds this list of changes, and if your copy has none, it opens the QuillVille changelog on quillforall.org and says so.
+
+Moving to a new computer has its own section in the user guide.
+
+To learn the app, open Help, QuillVille User Guide (Ctrl+F1), or read the QuillVille user guide at https://www.quillforall.org/docs/quillville-userguide.html. If you get stuck, Help, Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.

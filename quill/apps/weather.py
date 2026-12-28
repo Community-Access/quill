@@ -20,6 +20,8 @@ import wx
 
 from quill.apps import release_channel_menu, weather_first_task
 from quill.apps.weather_ai import WeatherAiMixin
+from quill.apps.weather_family import WeatherFamilyMixin
+from quill.apps.weather_help import WeatherHelpDocsMixin
 from quill.apps.weather_home import WeatherHomeMixin
 from quill.apps.weather_options import WeatherOptionsMixin
 from quill.core import http_client
@@ -40,7 +42,7 @@ _TITLE = "Quill Weather"
 #: ships with a major version number (decided 2026-11-28). It once shared a
 #: version line with Quill Radio, but the two update independently (each
 #: resolves its own release asset), so nothing requires the numbers to agree.
-_VERSION = "3.2.3"
+_VERSION = "3.2.4"
 _BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 #: Every QuillVille app now updates from the one shared repo, each resolving its
 #: own release asset (Quill-Weather-*), so they update and maintain independently.
@@ -76,6 +78,8 @@ class WeatherAppFrame(
     WeatherOptionsMixin,
     WeatherStatusMixin,
     WeatherAiMixin,
+    WeatherFamilyMixin,
+    WeatherHelpDocsMixin,
 ):
     """A tray-resident window whose job is to keep the alert watch running."""
 
@@ -142,6 +146,8 @@ class WeatherAppFrame(
 
         file_menu = wx.Menu()
         tray_id, exit_id = wx.NewIdRef(), wx.NewIdRef()
+        self._append_family_backup_rows(file_menu)  # moving computers (weather_family)
+        file_menu.AppendSeparator()
         file_menu.Append(tray_id, "Minimize to &Tray\tCtrl+W")
         self._append_show_hide_key_item(file_menu, "weather")
         file_menu.Append(exit_id, "E&xit\tCtrl+Q")
@@ -409,18 +415,6 @@ class WeatherAppFrame(
                 "Feature settings saved. Menu changes take effect the next time "
                 "you open Quill Weather."
             )
-
-    def _open_weather_doc(self, stem: str) -> None:
-        """A bundled document, in the browser. See ``apps/weather_help``."""
-        from quill.apps import weather_help
-
-        weather_help.open_doc(self, stem)
-
-    def open_weather_tutorials(self, slug: str = "") -> None:
-        """Help > Tutorials...: the guided lessons. See ``apps/weather_help``."""
-        from quill.apps import weather_help
-
-        weather_help.open_tutorials(self, slug)
 
     def _show_about(self) -> None:
         from quill.apps import weather_help

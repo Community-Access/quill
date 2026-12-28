@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quillville"
-version = "1.1.0"
+version = "1.1.1"
 description = "QuillVille -- the accessible, screen-reader-first front door to every QUILL app: find, install, open and update the family"
 readme = "README.md"
 requires-python = ">=3.14"

@@ -1,5 +1,33 @@
 # Quill Weather 3.2.0 Release Notes
 
+## 3.2.4
+
+Quill Weather 3.2.4 is about trusting what the measurements say. Current
+conditions used to come from the first station on the National Weather
+Service's list, which on a mountain could be an airport thousands of feet
+below you. Now Quill Weather looks at up to four nearby stations, weighs
+distance and height, uses the best one with a reading from the last hour, and
+tells you where it is: "Observed at Asheville Regional Airport (KAVL),
+December 27 at 2:08 PM (National Weather Service). About 27.4 miles from the
+selected location. Station elevation 2,165 feet. About 4,232 feet lower than
+the selected location's estimated terrain elevation (Open-Meteo)." An old
+reading is called one, and a model estimate is never presented as a
+measurement.
+
+**Recent Rain** no longer calls everything rain. NOAA's estimate and a
+volunteer gauge's total are the liquid equivalent of rain and melted snow, so
+you hear "About 0.42 inches of liquid-equivalent precipitation in the 24 hours
+ending 7:00 AM Eastern time on December 27, 2026." Each nearby CoCoRaHS gauge
+gives its new snowfall separately, for example "New snowfall depth: 3.5
+inches.", and says "not reported" when the observer did not measure snow,
+which never means no snow fell.
+
+Help > What's New now always opens: the installer always puts the changelog
+in place, and a copy without one opens the changelog on quillforall.org. The
+user guide has a new section on moving to a new computer. Help > Check for
+Updates offers 3.2.4 to 3.2.3, and your places, alert choices and settings
+carry over.
+
 ## 3.2.3
 
 Quill Weather 3.2.3 makes **Next hour** say clock times instead of "periods".
