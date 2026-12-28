@@ -119,3 +119,14 @@ def test_an_app_the_runtime_does_not_know_keeps_what_it_was_given(tmp_path: Path
     env = {"QUILL_LAUNCHER_DIR": str(tmp_path)}
     assert af.own_launcher_dir(env=env, module="quill") == tmp_path
     assert af.own_launcher_dir(env={}, module=RADIO) is None
+
+
+def test_a_frozen_app_takes_its_own_exes_folder_over_an_inherited_one(tmp_path: Path) -> None:
+    """QUILL Scan started with Weather's folder opened Weather's What's New (2026-12-27)."""
+    weather = _install(tmp_path / "Quill Weather", "QuillWeather.exe")
+    scan = _install(tmp_path / "QUILL Scan", "QuillScan.exe")
+    exe = str(scan / "QuillScan.exe")
+    env = {"QUILL_LAUNCHER_DIR": str(weather)}
+    assert af.own_launcher_dir(env=env, module="", executable=exe) == scan.resolve()
+    env = {"QUILL_LAUNCHER_DIR": str(scan)}
+    assert af.own_launcher_dir(env=env, module="", executable=exe) == scan

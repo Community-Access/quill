@@ -63,6 +63,19 @@ def _installed_launcher_dir(module: str) -> Path | None:
     return found.parent if found is not None else None
 
 
+def _frozen_own_exe(executable: str | None) -> Path | None:
+    """This frozen app's own exe (``QuillScan.exe``), or None.
+
+    None for a runtime app and for QUILL, whose folders are checked another way
+    or not at all.
+    """
+    from quill.core.runtime_apps import frozen_app_key
+
+    if frozen_app_key(executable) == "quill":
+        return None
+    return Path(sys.executable if executable is None else executable).resolve()
+
+
 def _has(folder: Path, name: str) -> bool:
     try:
         return (folder / name).is_file()
@@ -97,6 +110,14 @@ def own_launcher_dir(
     name = _main_module() if module is None else module
     app = app_for_module(name) if name else None
     if app is None:
+        own_exe = _frozen_own_exe(executable)
+        if own_exe is not None and raw and not _has(Path(raw), own_exe.name):
+            # A frozen single-app build (QUILL Scan) is its own program, so its
+            # folder is its exe's folder. Without this check, Scan started with
+            # Weather's folder inherited opened Weather's What's New page.
+            if env is None:
+                _correct(os.environ, own_exe.parent)
+            return own_exe.parent
         return Path(raw) if raw else None
     if raw and _has(Path(raw), app.launcher_exe):
         return Path(raw)
