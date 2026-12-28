@@ -218,6 +218,18 @@ Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "channel"; String:
 ; the shared runtime's own Python so the tested refcount logic does the work.
 Filename: "{code:RuntimeExe}"; Parameters: "-m quill.core.runtime_cli register {#AppRefId} {code:RuntimeSlot}"; \
   StatusMsg: "Registering the shared runtime..."; Flags: runhidden waituntilterminated
+; Then, only when this setup laid the runtime down, delete what an older build
+; left behind. The copy above never deletes, so a runtime installed over one
+; of a different shape kept every file the new one no longer ships -- the 6,547
+; loose .py copies the 2026-12-28 runtime dropped would otherwise stay on disk
+; for good. The new runtime's own manifest (quillville-runtime-files.txt) says
+; what it ships; quill.core.runtime_prune deletes the rest of _internal and
+; nothing outside it (tools\, the root files and every user folder are never
+; touched). A file another running app holds open is skipped until the next
+; install. Always exits 0. Pinned by test_shared_runtime_installer.py.
+Filename: "{code:RuntimeExe}"; Parameters: "-m quill.core.runtime_cli prune-stale ""{code:RuntimeDir}"""; \
+  StatusMsg: "Removing files the previous runtime left behind..."; Check: RuntimeNeedsInstall; \
+  Flags: runhidden waituntilterminated
 ; Then free a slot no installed app can still need (about 335 MB each): an
 ; older Python's (Runtime\3.13) -- the last app to move to the new Python is the
 ; one that reclaims it -- and, since 2026-10-15, a Beta or Dev slot of this

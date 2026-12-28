@@ -18,6 +18,11 @@ that JSON bookkeeping in Pascal, the installer runs this CLI:
     # of this Python its last app has left. Always exits 0.
     <runtime>\\python.exe -m quill.core.runtime_cli reclaim-old-slots 3.14
 
+    # after copying a runtime over an older one: delete what the older build
+    # left under _internal that this build does not ship (the payload's own
+    # quillville-runtime-files.txt says what it ships). Always exits 0.
+    <runtime>\\python.exe -m quill.core.runtime_cli prune-stale "C:\\...\\Runtime\\3.14"
+
     # optional: print the shared data dir (where components/runtime state lives)
     <runtime>\\python.exe -m quill.core.runtime_cli data-dir
 
@@ -148,13 +153,35 @@ def _reclaim_old_slots(current_slot: str) -> int:
     return 0
 
 
+def _prune_stale(runtime_dir: str) -> int:
+    """Delete an older runtime build's leftovers from *runtime_dir*. Always exits 0.
+
+    Never fails the install: a file another running app holds open is skipped
+    and the next install tries again (:mod:`quill.core.runtime_prune`).
+    """
+    from pathlib import Path
+
+    from quill.core import runtime_prune
+
+    try:
+        result = runtime_prune.prune_stale(Path(runtime_dir.strip().strip('"')))
+    except Exception as exc:  # noqa: BLE001 - never wedge an install
+        print(f"prune-stale: skipped ({exc})")
+        return 0
+    if result.refused:
+        print(f"prune-stale: nothing removed ({result.refused})")
+    else:
+        print(f"prune-stale: removed {result.removed}, could not remove {result.failed}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args:
         print(
             "usage: runtime_cli "
             "<register|unregister|is-referenced|data-dir|heal-launch-entries"
-            "|reclaim-old-slots> ..."
+            "|reclaim-old-slots|prune-stale> ..."
         )
         return 2
     command = args[0]
@@ -197,6 +224,11 @@ def main(argv: list[str] | None = None) -> int:
                 print("usage: runtime_cli reclaim-old-slots <current_slot>")
                 return 2
             return _reclaim_old_slots(args[1])
+        if command == "prune-stale":
+            if len(args) < 2:
+                print("usage: runtime_cli prune-stale <runtime_dir>")
+                return 2
+            return _prune_stale(args[1])
         print(f"unknown command: {command}")
         return 2
     except Exception as exc:  # noqa: BLE001 - never wedge an install/uninstall

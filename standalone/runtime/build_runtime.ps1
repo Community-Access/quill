@@ -154,6 +154,17 @@ $pyver = (& $Python -c "import platform; print(platform.python_version())").Trim
 $build = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 & $Python -c "from pathlib import Path; from quill.core import runtime_marker as m; m.write_marker(Path(r'$dist'), python_version='$pyver', build_id='$build'); print('marker', m.read_marker(Path(r'$dist')))"
 
+# -- the file manifest (the installer's stale-file clean-up reads this) --------
+# Every file under _internal this build ships. Inno copies a runtime over the
+# one already in the slot and never deletes, so once the payload changes shape
+# -- as it did on 2026-12-28, when the 6,547 loose .py copies of PYZ modules
+# went -- the old files would stay forever. After copying, shared-runtime.iss
+# runs `-m quill.core.runtime_cli prune-stale`, which deletes whatever under
+# _internal this manifest does not name (quill\core\runtime_prune.py). Written
+# last, after every prune above, so it lists exactly what ships.
+& $Python -c "from pathlib import Path; from quill.core import runtime_prune as p; print('file manifest:', p.write_manifest(Path(r'$dist')), 'files under _internal')"
+if ($LASTEXITCODE -ne 0) { throw "Could not write the runtime file manifest." }
+
 # -- the swept contents must match the declared inventory ---------------------
 # check_build_env above guards the floor (everything [runtime] needs is
 # importable); this guards the ceiling. Analysis follows every optional import,

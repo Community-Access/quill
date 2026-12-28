@@ -135,3 +135,55 @@ def test_a_fresh_tree_exits_zero(tmp_path: Path) -> None:
     same = {"apps/lite.py": "A = 1\n"}
     source_root, dist = _build(tmp_path, source=same, frozen=dict(same))
     assert freshness.main([str(dist), "--source-root", str(source_root)]) == 0
+
+
+def _record(dist: Path, sources: dict[str, str]) -> None:
+    """What quillville-runtime.spec writes now that no loose .py ships (2026-12-28)."""
+    import hashlib
+    import json
+    import os
+
+    # Hash the bytes _tree's write_text puts on disk (CRLF on Windows).
+    digests = {
+        rel: hashlib.sha256(text.replace("\n", os.linesep).encode()).hexdigest()
+        for rel, text in sources.items()
+    }
+    path = dist / "_internal" / "quill" / freshness.FROZEN_SOURCES
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"format": 1, "sources": digests}), encoding="utf-8")
+
+
+def test_the_frozen_record_stands_in_for_the_loose_copies(tmp_path: Path) -> None:
+    source = {"apps/weather.py": "W = 1\n", "core/paths.py": "P = 1\n"}
+    source_root, dist = _build(tmp_path, source=source, frozen={})
+    _record(dist, source)
+    assert freshness.compare(dist, source_root) == []
+    assert freshness.has_module(dist, "quill.apps.weather")
+    assert not freshness.has_module(dist, "quill.apps.lite")
+    assert freshness.main([str(dist), "--has-module", "quill.apps.weather"]) == 0
+    assert freshness.main([str(dist), "--has-module", "quill.apps.lite"]) == 1
+
+
+def test_the_record_still_catches_stale_missing_and_orphaned_code(tmp_path: Path) -> None:
+    source_root, dist = _build(
+        tmp_path,
+        source={"apps/weather.py": "W = 2\n", "apps/new.py": "N = 1\n"},
+        frozen={},
+    )
+    _record(dist, {"apps/weather.py": "W = 1\n", "apps/gone.py": "G = 1\n"})
+    kinds = {(f.kind, f.relative) for f in freshness.compare(dist, source_root)}
+    assert kinds == {
+        ("stale", "apps/weather.py"),
+        ("missing", "apps/new.py"),
+        ("orphan", "apps/gone.py"),
+    }
+
+
+def test_a_file_still_shipped_loose_is_compared_beside_the_record(tmp_path: Path) -> None:
+    """Bundled Quillins ship loose: the record does not list them, the tree does."""
+    source = {"apps/weather.py": "W = 1\n", "quillins_bundled/x/main.py": "M = 1\n"}
+    source_root, dist = _build(
+        tmp_path, source=source, frozen={"quillins_bundled/x/main.py": "M = 1\n"}
+    )
+    _record(dist, {"apps/weather.py": "W = 1\n"})
+    assert freshness.compare(dist, source_root) == []

@@ -349,7 +349,18 @@ function Assert-QuillRuntimeHasModule {
     # quill.apps.lite -> quill\apps\lite.py, the path inside the frozen tree.
     $relative = ($Module.Split('.') -join [System.IO.Path]::DirectorySeparatorChar) + '.py'
     $sourceFile = Join-Path (Join-Path $RuntimeDir "_internal") $relative
-    if (-not (Test-Path $sourceFile)) {
+    if (-not $SourceRoot) { $SourceRoot = $script:QuillBuildEnvRoot }
+    if (-not $Python) { $Python = Resolve-QuillPython -QuillRepo $SourceRoot }
+    $present = Test-Path $sourceFile
+    if (-not $present) {
+        # Since 2026-12-28 the runtime carries no loose .py copies of its
+        # modules; the spec's record of what it froze (quill\_frozen_sources.json)
+        # answers instead.
+        & $Python (Join-Path $SourceRoot "scripts\check_runtime_freshness.py") `
+            $RuntimeDir --has-module $Module
+        $present = ($LASTEXITCODE -eq 0)
+    }
+    if (-not $present) {
         throw @"
 The shared QuillVille Runtime at
   $RuntimeDir

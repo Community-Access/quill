@@ -33,6 +33,15 @@ Usage::
     python scripts/check_runtime_freshness.py <runtime-dist-dir>
     python scripts/check_runtime_freshness.py <dist> --source-root <checkout>
 
+Since 2026-12-28 the runtime no longer ships its modules a second time as loose
+``.py`` files (they were always loaded from the PYZ archive; the loose copies
+were 6,500 of its ~8,500 files). The spec records instead what it froze --
+``_internal/quill/_frozen_sources.json``, the SHA-256 of every quill module's
+source as Analysis collected it -- and this gate compares against that record,
+plus whatever ``.py`` files the runtime still carries loose on purpose (the
+bundled Quillins, scripts run by path). An older runtime with no record is
+compared file by file, as before.
+
 Only ``.py`` files are compared. Data files (catalogues, JSON fixtures, icons)
 churn on their own schedule and are inventoried elsewhere; the question here is
 whether the *code* is the code. Exits non-zero listing every difference; the
@@ -42,6 +51,8 @@ fix is always the same and is never a rebaseline -- rebuild the runtime.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -77,13 +88,48 @@ def _sources(root: Path) -> dict[str, Path]:
     return found
 
 
+#: Written by quillville-runtime.spec beside the frozen package's data.
+FROZEN_SOURCES = "_frozen_sources.json"
+
+
+def _digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def frozen_digests(dist_dir: Path) -> dict[str, str]:
+    """posix path under quill/ -> SHA-256 of the source the runtime carries.
+
+    The spec's record of what it froze, plus every ``.py`` still shipped loose
+    (a loose file wins: it is what runs by path).
+    """
+    package = dist_dir / "_internal" / "quill"
+    digests: dict[str, str] = {}
+    record = package / FROZEN_SOURCES
+    if record.is_file():
+        raw = json.loads(record.read_text(encoding="utf-8"))
+        digests.update({str(k): str(v) for k, v in raw.get("sources", {}).items()})
+    for relative, path in _sources(package).items():
+        digests[relative] = _digest(path)
+    return digests
+
+
+def has_module(dist_dir: Path, module: str) -> bool:
+    """Whether the runtime carries *module* (``quill.apps.weather``), either way."""
+    parts = module.split(".")
+    if parts[0] != "quill":
+        return False
+    rel = "/".join(parts[1:])
+    known = frozen_digests(dist_dir)
+    return f"{rel}.py" in known or f"{rel}/__init__.py" in known
+
+
 def compare(dist_dir: Path, source_root: Path) -> list[Finding]:
     """Every way the runtime's frozen quill package differs from the checkout's.
 
     Ordered stale-first: a module that is present but wrong is the finding a
     reader most needs, because it is the one no other gate can see.
     """
-    frozen = _sources(dist_dir / "_internal" / "quill")
+    frozen = frozen_digests(dist_dir)
     current = _sources(source_root / "quill")
 
     stale: list[Finding] = []
@@ -92,7 +138,7 @@ def compare(dist_dir: Path, source_root: Path) -> list[Finding]:
         other = frozen.get(relative)
         if other is None:
             missing.append(Finding("missing", relative))
-        elif other.read_bytes() != path.read_bytes():
+        elif other != _digest(path):
             stale.append(Finding("stale", relative))
     orphans = [Finding("orphan", r) for r in sorted(set(frozen) - set(current))]
     return stale + missing + orphans
@@ -108,6 +154,11 @@ def main(argv: list[str] | None = None) -> int:
         help="the checkout whose quill/ the frozen tree must match (default: this repo)",
     )
     parser.add_argument(
+        "--has-module",
+        default="",
+        help="only answer whether the runtime carries this module (exit 0 yes, 1 no)",
+    )
+    parser.add_argument(
         "--limit",
         type=int,
         default=20,
@@ -119,6 +170,9 @@ def main(argv: list[str] | None = None) -> int:
     if not (dist_dir / "QuillVilleRuntime.exe").is_file():
         print(f"Not a runtime dist (no QuillVilleRuntime.exe): {dist_dir}", file=sys.stderr)
         return 2
+
+    if args.has_module:
+        return 0 if has_module(dist_dir, args.has_module) else 1
 
     findings = compare(dist_dir, args.source_root.resolve())
     if not findings:

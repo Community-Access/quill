@@ -215,6 +215,13 @@ class Product:
     # carries it and lxml; this makes a portable that somehow lost either fail
     # its build instead of quietly opening Word files as text.
     check_word: bool = False
+    # Pack site-packages (scripts/pack_portable_site.py, 2026-12-28): every
+    # importable .py goes into Lib/site-packages/_quillpack.zip and dead weight
+    # (stubs, headers, third-party tests) is dropped, which takes Quill
+    # Weather's portable from 11,826 files to about 2,600. Data stays loose and
+    # __file__ still names the loose path (quill/core/site_pack.py). Weather
+    # first; each product adopts it once its own launch has been checked.
+    pack_site: bool = False
 
 
 PRODUCTS: dict[str, Product] = {
@@ -264,6 +271,7 @@ PRODUCTS: dict[str, Product] = {
         stage_ffmpeg=False,
         stage_mpv=False,
         offline_portable_launcher=True,
+        pack_site=True,
     ),
     "quillpress": Product(
         key="quillpress",
@@ -302,6 +310,7 @@ PRODUCTS: dict[str, Product] = {
         stage_engines=False,
         stage_ffmpeg=False,
         stage_mpv=False,
+        pack_site=True,
     ),
     "inkwell": Product(
         key="inkwell",
@@ -508,6 +517,25 @@ def import_check_source(product: Product) -> str:
 def import_check_command(python_exe: Path, product: Product) -> list[str]:
     """Run the bundle probe without writing caches into the payload inventory."""
     return [str(python_exe), "-B", "-c", import_check_source(product)]
+
+
+def probe_env() -> dict[str, str]:
+    """The environment the bundle's own probes run in.
+
+    ``QUILL_SITE_PACK_NO_PRUNE``: a packed bundle's loader records, in the
+    bundle, that it has cleaned up after an older copy. A probe run before the
+    zip is made must not leave that record in the download, or unzipping it
+    over an old copy would skip the clean-up.
+    """
+    return {**os.environ, "QUILL_SITE_PACK_NO_PRUNE": "1"}
+
+
+def pack_site_command(source_root: Path, out_dir: Path, build: str) -> list[str]:
+    """The scripts/pack_portable_site.py call (pure, so it is testable)."""
+    command = [sys.executable, str(source_root / "scripts" / "pack_portable_site.py"), str(out_dir)]
+    if build:
+        command += ["--build", build]
+    return command
 
 
 def _download(url: str, target: Path, expected_sha256: str | None) -> None:
@@ -834,6 +862,7 @@ def _tool_probe_env() -> dict[str, str]:
         "COPILOT_CLI_PATH",
     ):
         env.pop(name, None)
+    env["QUILL_SITE_PACK_NO_PRUNE"] = "1"  # see probe_env
     return env
 
 
@@ -1046,6 +1075,10 @@ def main() -> int:
     print("[7/8] docs/")
     _stage_docs(out_dir, product, source_root, args.version)
 
+    if product.pack_site:
+        print("[7b/8] pack site-packages -> _quillpack.zip")
+        subprocess.run(pack_site_command(source_root, out_dir, args.version), check=True)
+
     print("[8/8] sanity check")
     if not (out_dir / f"{product.exe}.exe").is_file():
         raise RuntimeError(f"Bundle missing native {product.exe}.exe launcher")
@@ -1055,6 +1088,7 @@ def main() -> int:
         import_check_command(out_dir / "python.exe", product),
         capture_output=True,
         text=True,
+        env=probe_env(),
     )
     print("      runtime import check:", (check.stdout or check.stderr).strip().splitlines()[-1:])
     if check.returncode != 0:

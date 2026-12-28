@@ -1,5 +1,6 @@
 {
   "root": [
+    "quillville-runtime-files.txt",
     "quillville-runtime.json",
     "quillvilleruntime.exe"
   ],

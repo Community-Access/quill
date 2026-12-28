@@ -128,6 +128,30 @@ def explain(name: str) -> str:
     return f"\n      {reason}" if reason else ""
 
 
+#: The packed portable's own machinery (scripts/pack_portable_site.py): the
+#: loader, its zip and its .pth. Not packages, so not inventory.
+_PACK_FILES = frozenset({"_quillpack.py", "_quillpack.zip", "_quillpack.pth", "_quillpack.pruned"})
+
+
+def packed_tops(packages_dir: Path) -> set[str]:
+    """Top-level names a packed portable carries inside ``_quillpack.zip``.
+
+    A single-file module (``typing_extensions.py``) leaves no loose entry once
+    packed, so without this the inventory would call it missing.
+    """
+    import zipfile
+
+    pack = packages_dir / "_quillpack.zip"
+    if not pack.is_file():
+        return set()
+    try:
+        with zipfile.ZipFile(pack) as zf:
+            index = json.loads(zf.read("index.json"))
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+        return set()
+    return {str(name) for name in index.get("tops", [])}
+
+
 def inventory(dist_dir: Path, layout: str = "runtime") -> dict[str, list[str]]:
     """The dist's top-level names, normalized, per area of *layout*.
 
@@ -142,7 +166,13 @@ def inventory(dist_dir: Path, layout: str = "runtime") -> dict[str, list[str]]:
             areas[area] = []
             continue
         nested = {r.split("/", 1)[0] for _a, r in _LAYOUTS[layout] if r != "."}
-        names = {normalize(e.name) for e in base.iterdir() if e.name not in nested}
+        names = {
+            normalize(e.name)
+            for e in base.iterdir()
+            if e.name not in nested and e.name not in _PACK_FILES
+        }
+        if area == "site-packages":
+            names |= {normalize(name) for name in packed_tops(base)}
         areas[area] = sorted(names)
     return areas
 

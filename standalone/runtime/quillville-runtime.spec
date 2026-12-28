@@ -79,29 +79,75 @@ _urllib3_fork = urllib3_fork_problem()
 if _urllib3_fork:
     raise SystemExit(f"quillville-runtime.spec: {_urllib3_fork}")
 
-quill_datas, quill_binaries, quill_hidden = collect_all("quill")
+# include_py_files=False everywhere below (2026-12-28). collect_all's default
+# copies every module's .py into _internal as DATA as well as compiling it into
+# the PYZ, and FrozenImporter only ever loads the PYZ copy -- so the loose
+# copies ran nothing and were 6,547 of the runtime's 8,546 _internal files
+# (quill alone 5,407; yt_dlp 1,046), every one of them laid down, scanned by
+# antivirus and indexed on every install. Data files are unaffected: __file__
+# of a frozen module still names _internal/quill/..., so the 157
+# Path(__file__).parent / "data" reads keep finding their files. What still
+# has to be loose .py is added back by name: see _loose_quill_sources below.
+_COLLECT = {"include_py_files": False}
+
+quill_datas, quill_binaries, quill_hidden = collect_all("quill", **_COLLECT)
+
+
+def _loose_quill_sources():
+    """The .py files under quill/ that something runs or loads BY PATH.
+
+    The bundled Quillins (their folders are not packages: the Quillin host
+    loads each main by file location), and the DECtalk worker read_aloud starts
+    as a script. Everything else is imported, from the PYZ.
+    """
+    root = os.path.join(_CHECKOUT_ROOT, "quill")
+    top = os.path.normcase(os.path.dirname(root))
+    by_path = {os.path.join("core", "speech", "dectalk_say.py")}
+    found = []
+    for current, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in _DEV_CACHE_PARTS and d != "build"]
+        rel_dir = os.path.relpath(current, root)
+        for name in files:
+            if not name.endswith(".py"):
+                continue
+            rel = os.path.normpath(os.path.join(rel_dir, name))
+            importable = name[:-3].isidentifier()
+            folder = current
+            while importable and os.path.normcase(folder) != top:
+                if not os.path.isfile(os.path.join(folder, "__init__.py")) or not os.path.basename(
+                    folder
+                ).isidentifier():
+                    importable = False
+                folder = os.path.dirname(folder)
+            if rel in by_path or not importable:
+                dest = os.path.normpath(os.path.join("quill", os.path.dirname(rel)))
+                found.append((os.path.join(current, name), dest))
+    return found
+
+
+quill_datas += _loose_quill_sources()
 # No bug-report credential ships in any QuillVille build (2026-09-26; feedback
 # is email-only). collect_all("quill") would sweep a stale, gitignored
 # quill/_feedback_token.py left in the checkout, so drop it here, exclude it
 # below, and let scripts/check_no_credentials.py refuse the build if it or
 # feedback_hub reaches the archive anyway.
 quill_hidden = [m for m in quill_hidden if m != "quill._feedback_token"]
-nacl_datas, nacl_binaries, nacl_hidden = collect_all("nacl")
+nacl_datas, nacl_binaries, nacl_hidden = collect_all("nacl", **_COLLECT)
 # yt-dlp: part of the [runtime] dependency set, so the shared runtime
 # carries it for every app that resolves a YouTube or media-page link.
 # Collected explicitly -- its ~940 site extractors load through a lazy
 # registry the import tracer cannot follow.
-ytdlp_datas, ytdlp_binaries, ytdlp_hidden = collect_all("yt_dlp")
+ytdlp_datas, ytdlp_binaries, ytdlp_hidden = collect_all("yt_dlp", **_COLLECT)
 # yt-dlp-ejs: the challenge-solver scripts (.js data files) yt-dlp hands to the
 # bundled deno. Imported lazily by yt-dlp, and data the tracer cannot see.
-ejs_datas, ejs_binaries, ejs_hidden = collect_all("yt_dlp_ejs")
+ejs_datas, ejs_binaries, ejs_hidden = collect_all("yt_dlp_ejs", **_COLLECT)
 ytdlp_datas += ejs_datas
 ytdlp_binaries += ejs_binaries
 ytdlp_hidden += ejs_hidden
 # chat-downloader: Quill Radio's Live Chat window. Imported lazily, and it
 # ships a JSON format table (formatting/custom_formats.json) the tracer cannot
 # see, so it is collected the same way.
-chat_datas, chat_binaries, chat_hidden = collect_all("chat_downloader")
+chat_datas, chat_binaries, chat_hidden = collect_all("chat_downloader", **_COLLECT)
 ytdlp_datas += chat_datas
 ytdlp_binaries += chat_binaries
 ytdlp_hidden += chat_hidden
@@ -161,14 +207,14 @@ ytdlp_hidden += collect_submodules("pygments.lexers") + [
 # pydantic and pydantic_core (inventory), python-dateutil (inventory), httpx
 # with httpcore, h11 and anyio (pure, into the PYZ). Retires the on-demand
 # install (sdk_install.PACK_INSTALLS["copilot"]): nothing downloads at first use.
-copilot_datas, copilot_binaries, copilot_hidden = collect_all("copilot")
+copilot_datas, copilot_binaries, copilot_hidden = collect_all("copilot", **_COLLECT)
 ytdlp_datas += copilot_datas
 ytdlp_binaries += copilot_binaries
 ytdlp_hidden += copilot_hidden + ["httpx", "httpcore", "h11", "anyio", "dateutil"]
 
 # Keep the local engine and the signed build's checksum list. The English
 # model and voices are downloaded only after the user agrees in Speech Hub.
-ptts_datas, ptts_binaries, ptts_hidden = collect_all("ptts")
+ptts_datas, ptts_binaries, ptts_hidden = collect_all("ptts", **_COLLECT)
 ytdlp_datas += ptts_datas + copy_metadata("ptts")
 ytdlp_binaries += ptts_binaries
 ytdlp_hidden += ptts_hidden + ["ptts", "ptts._ptts"]
@@ -187,7 +233,7 @@ ytdlp_datas.append((
 # pedalboard and pedalboard_native the same day. av was a spec exclude until
 # then (see the excludes below for why that is safe now).
 for _plugin_package in ("pedalboard", "av"):
-    _p_datas, _p_binaries, _p_hidden = collect_all(_plugin_package)
+    _p_datas, _p_binaries, _p_hidden = collect_all(_plugin_package, **_COLLECT)
     ytdlp_datas += _p_datas
     ytdlp_binaries += _p_binaries
     ytdlp_hidden += _p_hidden
@@ -429,6 +475,35 @@ _sys.path.insert(0, os.path.join(SPECPATH, "..", "..", "scripts"))
 from check_no_credentials import assert_toc_clean  # noqa: E402
 
 assert_toc_clean(a.pure)
+
+# What was frozen, so check_runtime_freshness.py can compare the runtime with a
+# checkout now that the runtime no longer carries loose copies of its modules:
+# the SHA-256 of every quill module's source, keyed by its path under quill/.
+# Written from a.pure -- the modules Analysis actually put in the PYZ -- not
+# from a walk of the checkout, which would describe what should have frozen.
+import hashlib  # noqa: E402
+import json  # noqa: E402
+
+_quill_dir = os.path.join(_CHECKOUT_ROOT, "quill")
+_quill_prefix = os.path.normcase(_quill_dir) + os.sep
+_frozen_sources = {}
+for _name, _source, _kind in a.pure:
+    if not (_name == "quill" or _name.startswith("quill.")) or not _source:
+        continue
+    if not os.path.normcase(_source).startswith(_quill_prefix) or not os.path.isfile(_source):
+        continue
+    with open(_source, "rb") as _handle:
+        _frozen_sources[os.path.relpath(_source, _quill_dir).replace(os.sep, "/")] = (
+            hashlib.sha256(_handle.read()).hexdigest()
+        )
+if len(_frozen_sources) < 1000:
+    raise SystemExit(
+        f"quillville-runtime.spec: only {len(_frozen_sources)} quill modules reached the PYZ"
+    )
+_record = os.path.join(workpath, "_frozen_sources.json")  # noqa: F821 - PyInstaller global
+with open(_record, "w", encoding="utf-8") as _handle:
+    json.dump({"format": 1, "sources": dict(sorted(_frozen_sources.items()))}, _handle, indent=0)
+a.datas += [(os.path.join("quill", "_frozen_sources.json"), _record, "DATA")]
 
 pyz = PYZ(a.pure)
 
