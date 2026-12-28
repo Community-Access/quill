@@ -32,6 +32,24 @@ from quill.core.snippets import SnippetLibrary, load_snippet_library, snippet_li
 USAGE_SAVE_EVERY = 10
 
 
+def _fields_template(match: GlobalMatch) -> str:
+    """What the fill-in form reads: a snippet's body in the abbreviations' grammar.
+
+    A snippet's ``${choice:A|B|C}`` has no label; read as an abbreviation's
+    ``${choice:Label|a|b}`` its first option would become the question
+    (:func:`quill.core.expansion.fields.from_snippet_body`).
+    """
+    from quill.core.expansion.fields import from_snippet_body
+
+    return from_snippet_body(match.template) if match.snippet is not None else match.template
+
+
+def _has_fields(match: GlobalMatch) -> bool:
+    from quill.core.expansion.fields import has_fields
+
+    return has_fields(_fields_template(match))
+
+
 def _caret_from_end(match: GlobalMatch) -> int:
     """How far back from the end of the expansion the caret should finish."""
     return len(match.text) - match.cursor_offset if match.has_cursor else 0
@@ -268,9 +286,7 @@ class InkwellExpansionMixin:
 
     def _on_global_match(self, match: GlobalMatch) -> None:
         """Perform one expansion. Runs on the hook's worker thread."""
-        from quill.core.expansion.fields import has_fields
-
-        if has_fields(match.template):
+        if _has_fields(match):
             # A form has to be filled on the UI thread, and it takes focus away
             # from wherever the user is typing -- so ask first, then give focus
             # back and type. Nothing has been erased yet, so cancelling leaves
@@ -283,6 +299,7 @@ class InkwellExpansionMixin:
         """Ask for the fields, restore focus, then expand. UI thread."""
         from quill.core.abbreviations import resolve_expansion
         from quill.core.expansion.destination import MOVED_REASON, UNREADABLE_REASON
+        from quill.core.expansion.matcher import typed_case_keeping_length
         from quill.core.snippets import render_snippet
         from quill.ui.fill_in_dialog import prompt_for_fields
 
@@ -303,14 +320,19 @@ class InkwellExpansionMixin:
         )
         filled = prompt_for_fields(
             self.frame,
-            match.template,
+            _fields_template(match),
             self._show_modal_dialog,
             title=title,
         )
         if filled is None:
             return
         if match.abbreviation is not None:
-            text, cursor_offset, has_cursor = resolve_expansion(filled, self._clipboard_text())
+            # Fields first, then ${clipboard}: the clipboard's text is never read
+            # for fields. The typed case carries over as it does without fields.
+            clip = self._clipboard_text() if "${clipboard}" in filled else ""
+            text, cursor_offset, has_cursor = resolve_expansion(filled, clip)
+            if not match.abbreviation.case_sensitive and match.typed:
+                text = typed_case_keeping_length(match.typed, text)
         else:
             rendered = render_snippet(filled, dict(match.context_values))
             text = rendered.text

@@ -71,6 +71,35 @@ def has_fields(expansion: str) -> bool:
     return _FIELD_RE.search(expansion) is not None or _CHOICE_RE.search(expansion) is not None
 
 
+#: A snippet's own placeholders (``quill.core.snippets``): ``${choice:A|B|C}``
+#: lists options only, and ``${name:x}`` is its other spelling of an input.
+_SNIPPET_CHOICE_RE = re.compile(r"\$\{choice:([^}]*)\}")
+_SNIPPET_NAME_RE = re.compile(r"\$\{name:([^}=]+)\}")
+
+
+def from_snippet_body(body: str) -> str:
+    """A snippet body in this module's grammar, so the shared form asks it right.
+
+    Snippets write a choice as ``${choice:A|B|C}``, every part an option, while
+    an abbreviation writes ``${choice:Label|a|b}``. Read with this module's rule,
+    a snippet's first option became the question and could never be chosen.
+    Each snippet choice gets a label made of its options ("A, B or C"), so two
+    identical choices are still asked once and every option stays an option.
+    Only a snippet body is ever passed here; an abbreviation keeps its own
+    labelled grammar untouched.
+    """
+
+    def _choice(match: re.Match[str]) -> str:
+        options = _parse_choices(match.group(1))
+        if not options:
+            return match.group(0)
+        label = options[0] if len(options) == 1 else ", ".join(options[:-1]) + " or " + options[-1]
+        return "${choice:" + label + "|" + "|".join(options) + "}"
+
+    body = _SNIPPET_NAME_RE.sub(lambda m: "${input:" + m.group(1) + "}", body)
+    return _SNIPPET_CHOICE_RE.sub(_choice, body)
+
+
 def _parse_choices(raw: str) -> tuple[str, ...]:
     """The options of a choice field, in the order written, blanks dropped."""
     options: list[str] = []

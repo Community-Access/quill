@@ -12,6 +12,15 @@
   starts with no other open. The same rows and keys as Quill Radio, QUILL Cast,
   QUILL Player, QUILL Scan and Quill Weather.
 
+- **Fields and choices work in other programs.** An abbreviation with a
+  fill-in field or a choice (section 6a of the user guide) now asks before it
+  types in any program, as it always did in QUILL's editor; it used to type the
+  field's own text instead. A snippet's choice now offers every option,
+  including the first, which used to become the question and could never be
+  chosen. The Expand Word key now follows the same rules as typing the
+  abbreviation: an entry kept to certain programs expands only there, the case
+  you typed carries over, and fields ask first.
+
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

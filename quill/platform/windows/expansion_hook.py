@@ -26,8 +26,13 @@ import threading
 import time
 from collections.abc import Callable, Mapping
 
-from quill.core.abbreviations import AbbreviationLibrary, resolve_expansion
-from quill.core.expansion.matcher import TRIGGER_CHARS, GlobalMatch, match_buffer
+from quill.core.abbreviations import AbbreviationLibrary
+from quill.core.expansion.matcher import (
+    TRIGGER_CHARS,
+    GlobalMatch,
+    match_abbreviation,
+    match_buffer,
+)
 from quill.core.expansion.ring_buffer import RingBuffer
 from quill.core.expansion.targets import is_denied_target
 from quill.core.expansion.undo import UndoPlan, UndoTracker
@@ -470,25 +475,21 @@ class ExpansionHook:
             library = self._get_library()
         except Exception:  # noqa: BLE001
             return False
-        entry = library.find_by_trigger(token)
-        if entry is None:
+        # A typed trigger's matching (apps, typed case, fields), minus only the
+        # trigger-character test, so entries set to "manual" still expand here.
+        window = foreground_window_info()
+        match = match_abbreviation(
+            token,
+            library,
+            self._get_clipboard_text,
+            process_name=window.process_name,
+            trigger_char=None,
+        )
+        if match is None:
             return False
-        resolved, cursor_offset, has_cursor = resolve_expansion(
-            entry.expansion,
-            self._get_clipboard_text() if "${clipboard}" in entry.expansion else "",
-        )
         self._buffer.clear()
-        self._work.put(
-            GlobalMatch(
-                abbreviation=entry,
-                text=resolved,
-                backspace_count=len(token),
-                cursor_offset=cursor_offset,
-                has_cursor=has_cursor,
-                trailing_space=False,
-                target_window=int(_user32.GetForegroundWindow() or 0),
-            )
-        )
+        match.target_window = int(window.hwnd or _user32.GetForegroundWindow() or 0)
+        self._work.put(match)
         return True
 
     def note_expansion(

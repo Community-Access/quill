@@ -94,6 +94,9 @@ class GlobalMatch:
     #: 2026-11-23 the expansion read this field without it existing, so every
     #: system-wide expansion failed in the worker and nothing was typed.
     target_window: int = 0
+    #: The abbreviation exactly as it was typed, so the fill-in path can carry
+    #: the typed case over to the filled text the way this module does.
+    typed: str = ""
 
 
 def apply_typed_case(typed: str, expansion: str) -> str:
@@ -184,6 +187,72 @@ def _read_clipboard(provider: Callable[[], str]) -> str:
         return ""
 
 
+def match_abbreviation(
+    token: str,
+    library: AbbreviationLibrary,
+    clipboard_text: str | Callable[[], str] = "",
+    *,
+    process_name: str = "",
+    trigger_char: str | None = None,
+) -> GlobalMatch | None:
+    """The abbreviation *token* names, resolved the way a typed trigger is.
+
+    One rule for both ways an abbreviation fires: a trigger character
+    (:func:`match_buffer`) and the Expand Word key, which passes
+    ``trigger_char=None`` because it fires on purpose, mid-word or for an entry
+    set never to expand on its own. Either way the entry must be enabled and
+    allowed in *process_name* (``Abbreviation.apps``), the typed case carries
+    over, and :attr:`GlobalMatch.template` is the expansion as written, so an
+    entry with ``${field:...}`` or ``${choice:...}`` asks before it types.
+    The fields are read from that template only, never from what
+    ``${clipboard}`` brought in.
+    """
+    # Longest abbreviation wins, so "addr" cannot be shadowed by "ad".
+    for entry in sorted(library.enabled_only(), key=lambda a: len(a.abbreviation), reverse=True):
+        if trigger_char is not None and not entry.accepts_trigger(trigger_char):
+            continue
+        if not entry.matches_app(process_name):
+            continue
+        if entry.case_sensitive:
+            if token != entry.abbreviation:
+                continue
+        elif token.lower() != entry.abbreviation.lower():
+            continue
+        clip = clipboard_text
+        if callable(clip):
+            clip = _read_clipboard(clip) if "${clipboard}" in entry.expansion else ""
+        resolved, cursor_offset, has_cursor = resolve_expansion(entry.expansion, clip)
+        if not entry.case_sensitive:
+            resolved = typed_case_keeping_length(token, resolved)
+        return GlobalMatch(
+            abbreviation=entry,
+            text=resolved,
+            backspace_count=len(token),
+            cursor_offset=cursor_offset,
+            has_cursor=has_cursor,
+            trailing_space=(
+                trigger_char is not None
+                and entry.trailing_space
+                and trigger_char not in _SPACE_TRIGGERS
+            ),
+            trigger_char=trigger_char or "",
+            template=entry.expansion,
+            typed=token,
+        )
+    return None
+
+
+def typed_case_keeping_length(typed: str, text: str) -> str:
+    """:func:`apply_typed_case`, taken only when the length is unchanged.
+
+    Case folding must not move the caret marker, so only take it when the
+    length is unchanged (it always is for ASCII, and this keeps a
+    locale-specific surprise from misplacing the caret).
+    """
+    cased = apply_typed_case(typed, text)
+    return cased if len(cased) == len(text) else text
+
+
 def match_buffer(
     buffer: RingBuffer,
     library: AbbreviationLibrary,
@@ -237,37 +306,11 @@ def match_buffer(
         return None
     token = text[token_start:token_end]
 
-    # Longest abbreviation wins, so "addr" cannot be shadowed by "ad".
-    for entry in sorted(library.enabled_only(), key=lambda a: len(a.abbreviation), reverse=True):
-        if not entry.accepts_trigger(trigger_char):
-            continue
-        if not entry.matches_app(process_name):
-            continue
-        if entry.case_sensitive:
-            if token != entry.abbreviation:
-                continue
-        elif token.lower() != entry.abbreviation.lower():
-            continue
-        clip = clipboard_text
-        if callable(clip):
-            clip = _read_clipboard(clip) if "${clipboard}" in entry.expansion else ""
-        resolved, cursor_offset, has_cursor = resolve_expansion(entry.expansion, clip)
-        if not entry.case_sensitive:
-            cased = apply_typed_case(token, resolved)
-            # Case folding must not move the caret marker, so only take it when
-            # the length is unchanged (it always is for ASCII, and this keeps a
-            # locale-specific surprise from misplacing the caret).
-            if len(cased) == len(resolved):
-                resolved = cased
-        return GlobalMatch(
-            abbreviation=entry,
-            text=resolved,
-            backspace_count=len(token),
-            cursor_offset=cursor_offset,
-            has_cursor=has_cursor,
-            trailing_space=entry.trailing_space and trigger_char not in _SPACE_TRIGGERS,
-            trigger_char=trigger_char,
-        )
+    match = match_abbreviation(
+        token, library, clipboard_text, process_name=process_name, trigger_char=trigger_char
+    )
+    if match is not None:
+        return match
 
     # Snippets only after every abbreviation has been offered the trigger.
     found = _matching_snippet(text, token_end, snippet_library)
