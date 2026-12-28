@@ -253,9 +253,23 @@ def install_first_run(view: Any, hooks: Any) -> None:
 
     def shown(event: wx.ShowEvent) -> None:
         if event.GetEventObject() is view.window and event.IsShown():
-            wx.CallAfter(show_once)
+            after_window_focus(show_once)
         event.Skip()
 
     view.window.Bind(wx.EVT_SHOW, shown)
     if view.window.IsShownOnScreen():
-        wx.CallAfter(show_once)
+        after_window_focus(show_once)
+
+
+def after_window_focus(show: Any) -> None:
+    """Open the first-run chooser only after the task window has taken focus.
+
+    EVT_SHOW fires inside ``Show()``, before the opener queues the window's own
+    ``take_focus`` (``HostedAiMixin._show_ai_window``). Queued once, the chooser's
+    modal loop ran that ``take_focus``, which activated the task window the
+    modal had just disabled: the chooser was on screen, the foreground was a
+    disabled frame, no control had focus and Escape did nothing (seen live in
+    QUILL Lite, 2026-12-27). Queued twice, the window takes focus first and the
+    chooser then opens over it and keeps the keyboard.
+    """
+    wx.CallAfter(wx.CallAfter, show)
