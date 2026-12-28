@@ -2,19 +2,79 @@
   "format": "quillville-release-feed/2",
   "app": "radio",
   "app_name": "Quill Radio",
-  "sequence": 4,
-  "generated_at": "2026-12-27T15:51:57Z",
-  "expires_at": "2027-03-27T15:51:57Z",
+  "sequence": 5,
+  "generated_at": "2026-12-28T08:29:31Z",
+  "expires_at": "2027-03-28T08:29:31Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "4.0.0+3"
     },
     "beta": {
-      "current": "4.0.0+3"
+      "current": "4.0.1+1"
     }
   },
   "releases": [
+    {
+      "version": "4.0.1+1",
+      "tag": "quill-radio-v4.0.1-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-28T08:29:31Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-28T08:29:31Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-radio-v4.0.1-build.1",
+      "notes_summary": "What's new in Quill Radio 4.0.1\n\nQuill Radio 4.0.1 helps you move to a new computer and fixes Help > What's New. Your stations, favorites, recordings and settings carry over when you update.\n\nMoving to a new computer\n\nStation > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file. On the new computer, Station > Restore Family Settings... (Ctrl+Shift+F11) says what it will change and writes nothing until you choose Yes. Recordings and passwords stay behind.\n\nWhat's New always opens\n\nHelp > What's New (Ctrl+Shift+F1) could say \"What's New in Quill Radio was not found in this build.\" That happened when Quill Radio was installed without its documentation, or opened from another QuillVille app. Now the installer always installs it, and a copy without it opens the Quill Radio changelog online instead.\n\nWhat's New now opens this page, the notes for the version you have. Every version's changes are one row below it, at Help > Changelog (Alt+Shift+F12). If a copy has no page for its version, What's New asks whether to open the changelog instead.\n\nThe Quill Radio changelog (https://www.quillforall.org/docs/radio-changelog.html) lists every version. If you get stuck, Help > Report an Issue reaches a person, or write to support@community-access.org.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Radio-Portable-4.0.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-radio-v4.0.1-build.1/Quill-Radio-Portable-4.0.1.zip",
+          "size": 299838705,
+          "sha256": "d1417b6f31012b14e6e3d5ff3d78c21b1c90bd697e2503e1d209d73b7edc5476"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Radio-Setup-Shared-4.0.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-radio-v4.0.1-build.1/Quill-Radio-Setup-Shared-4.0.1.exe",
+          "size": 428084704,
+          "sha256": "4e12ee1e65249895296f37d4638a1f7d021147f8a861800852c46c85ae7538ee"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "radio.favorites": 2,
+        "radio.history": 2,
+        "shared.media_bookmarks": 1,
+        "shared.listens": 1
+      },
+      "reads_formats": {
+        "radio.favorites": 2,
+        "radio.history": 2,
+        "shared.media_bookmarks": 1,
+        "shared.listens": 1
+      },
+      "lossy_formats": {
+        "radio.favorites": 1,
+        "radio.history": 1
+      },
+      "can_roll_back_to": [
+        "4.0.0+3"
+      ],
+      "min_safe_downgrade": "4.0.0+3",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "4.0.0+3",
       "tag": "quill-radio-v4.0.0-build.3",
