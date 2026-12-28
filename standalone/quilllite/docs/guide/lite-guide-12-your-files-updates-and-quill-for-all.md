@@ -64,17 +64,21 @@ computer, to a new computer in one file.
 
 It is the same file QuillVille and the other QUILL apps make, so a backup made
 in any of them restores in any of them. For QUILL Lite it carries your
-preferences and the keys you changed. Caches, logs and recovered documents stay
+preferences and the keys you changed, the parts you turned on or off, your
+abbreviations, personal dictionary and dictation word list, saved clips, where
+you were in each document, the files you protected from changes, and your
+tutorial progress. Caches, logs, recovered documents and document backups stay
 behind, and so do passwords, keys and sign-ins: Windows protects them for the
-old computer only, so you sign in again on the new one. If you only want QUILL
+old computer only, so you sign in again on the new one. When the restore
+finishes, its message names each account to sign in to again. If you only want QUILL
 Lite's own preferences, *Taking your settings with you*, in Chapter 11, covers
 Back Up Settings.
 
 **Data Folder...**, in Preferences, points the family's shared data folder at a
 folder that OneDrive or Dropbox keeps in sync, so two computers share it. For
-QUILL Lite that carries only what it shares with QUILL: the personal
-dictionary, abbreviations and sound schemes. Its own settings stay in its own
-folder, so use Back Up Family Settings to take those along. The whole story,
+QUILL Lite, its own settings come along too: while the family uses a folder
+you chose, they live in a QuillLite folder inside it. Your recovered documents,
+logs, updates and document backups stay on each computer. The whole story,
 with where each app keeps its data, is on the website: [Moving to a new
 computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
 

@@ -185,6 +185,7 @@ class OpenMeteoData:
 
     daily: list[DailyOutlook]
     cloud_cover_percent: int | None = None
+    elevation_m: float | None = None
 
 
 def fetch(
@@ -217,6 +218,8 @@ def fetch(
         raise OpenMeteoError(f"Could not reach the extended-forecast service: {error}") from error
     current = data.get("current") if isinstance(data, dict) else None
     cloud = current.get("cloud_cover") if isinstance(current, dict) else None
+    from quill.core.weather.nws_observations import terrain_elevation
+
     return OpenMeteoData(
         daily=daily_from_json(
             data,
@@ -226,6 +229,7 @@ def fetch(
             utc_offset_hours=_utc_offset_hours(data),
         ),
         cloud_cover_percent=round(cloud) if isinstance(cloud, (int, float)) else None,
+        elevation_m=terrain_elevation(data.get("elevation")) if isinstance(data, dict) else None,
     )
 
 

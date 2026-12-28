@@ -1,4 +1,4 @@
-"""Weather 3.2.2: Recent Rain tells "rain fell", "no rain" and "unavailable" apart.
+"""Recent Rain preserves positive liquid-equivalent precipitation, zero, and unavailable.
 
 A tester's Asheville and Seattle both read "Recent Rain data is unavailable" in
 3.2.1. Asheville had had no rain at all. These pin the three outcomes, the null
@@ -41,28 +41,45 @@ def _say(evidence: rain.RainEvidence, *, inches: bool = True) -> str:
 # -- the three outcomes ------------------------------------------------------------
 
 
-def test_fetched_with_rain_says_the_amount() -> None:
+def test_fetched_with_precipitation_says_the_amount() -> None:
     text = _say(rain.RainEvidence(_radar(0.1, 6.8), _pass2(6.6), "", ""))
-    assert "About 0.26 inches of rain in the 24 hours ending 9:00 AM Eastern time." in text
+    assert (
+        "About 0.26 inches of liquid-equivalent precipitation in the 24 hours ending "
+        "9:00 AM Eastern time on December 26, 2026." in text
+    )
     assert "unavailable" not in text
+    assert "Precipitation type is not available from these estimates" in text
+    assert "of rain" not in text
 
 
 def test_fetched_with_no_rain_says_no_rain() -> None:
     text = _say(rain.RainEvidence(_radar(0.0, 0.0), _pass2(0.0), "", ""))
-    assert "No rain in the 24 hours ending 9:00 AM Eastern time." in text
-    assert "Radar estimate, hour ending 2:00 PM Eastern time: no rain." in text
+    assert (
+        "No measurable precipitation estimated in the 24 hours ending "
+        "9:00 AM Eastern time on December 26, 2026." in text
+    )
+    assert (
+        "Radar estimate, hour ending 2:00 PM Eastern time on December 26, 2026: "
+        "no measurable precipitation estimated." in text
+    )
     assert "unavailable" not in text
     assert "zero inches" not in text
 
 
 def test_no_rain_in_millimeters_too() -> None:
     text = _say(rain.RainEvidence(_radar(0.0, 0.0), _pass2(0.0), "", ""), inches=False)
-    assert "No rain in the 24 hours ending 9:00 AM Eastern time." in text
+    assert (
+        "No measurable precipitation estimated in the 24 hours ending "
+        "9:00 AM Eastern time on December 26, 2026." in text
+    )
 
 
 def test_a_trace_is_neither_no_rain_nor_an_amount() -> None:
     text = _say(rain.RainEvidence({}, _pass2(0.1), "", ""))
-    assert "Only a trace of rain, less than 0.01 inches, in the 24 hours ending" in text
+    assert (
+        "Only a trace of liquid-equivalent precipitation estimated, less than 0.01 inches, "
+        "in the 24 hours ending" in text
+    )
 
 
 def test_could_not_fetch_says_unavailable_with_the_reason() -> None:
@@ -74,7 +91,7 @@ def test_could_not_fetch_says_unavailable_with_the_reason() -> None:
     )
     text = _say(evidence)
     assert text.splitlines()[1:] == [
-        "Recent rain is unavailable. NOAA's rain estimates could not be reached just now. "
+        "Recent rain is unavailable. NOAA's precipitation estimates could not be reached just now. "
         "Try again with Refresh (F5)."
     ]
 
@@ -95,7 +112,10 @@ def test_network_down_end_to_end_is_unavailable_not_no_rain(monkeypatch) -> None
 def test_a_null_radar_field_does_not_hide_a_fetched_zero() -> None:
     """Null radar pixels (no coverage) beside a fetched zero still read "no rain"."""
     text = _say(rain.RainEvidence(_radar(None, None), _pass2(0.0), "", ""))
-    assert "No rain in the 24 hours ending 9:00 AM Eastern time." in text
+    assert (
+        "No measurable precipitation estimated in the 24 hours ending "
+        "9:00 AM Eastern time on December 26, 2026." in text
+    )
     assert "Radar estimate, hour: unavailable." in text
 
 
@@ -110,12 +130,15 @@ def test_a_null_pass2_value_is_no_coverage_not_no_rain(monkeypatch) -> None:
     assert estimate is None
     assert status == rain.NO_COVERAGE_STATUS
     text = _say(rain.RainEvidence({}, None, status, "NOAA MRMS radar returned no radar value."))
-    assert "NOAA has no rain estimate for this exact location." in text
+    assert "NOAA has no precipitation estimate for this exact location." in text
 
 
 def test_without_pass2_the_radar_day_answers(monkeypatch) -> None:
     text = _say(rain.RainEvidence(_radar(0.0, 0.0), None, rain.NO_COVERAGE_STATUS, ""))
-    assert "No rain in the 24 hours ending 2:00 PM Eastern time, by radar estimate." in text
+    assert (
+        "No measurable precipitation estimated in the 24 hours ending "
+        "2:00 PM Eastern time on December 26, 2026, by radar estimate." in text
+    )
     assert "Radar estimate, 24 hours" not in text  # it is the headline
 
 
@@ -139,7 +162,10 @@ def test_radar_nodata_pixels_are_missing(value: object) -> None:
 def test_radar_pixels_are_millimeters() -> None:
     """Seattle, 2026-12-26: a 6.8 pixel beside Pass 2's 6.6 mm is 0.27 inches."""
     text = _say(rain.RainEvidence(_radar(0.1, 6.8), _pass2(6.6), "", ""))
-    assert "Radar estimate, 24 hours ending 2:00 PM Eastern time: 0.27 inches." in text
+    assert (
+        "Radar estimate, 24 hours ending 2:00 PM Eastern time on December 26, 2026: "
+        "0.27 inches of liquid-equivalent precipitation." in text
+    )
     assert "6.80 inches" not in text
 
 
@@ -164,5 +190,7 @@ def test_one_fetch_serves_summary_and_details(monkeypatch) -> None:
     monkeypatch.setattr(rain, "gather_evidence", gather)
     summary, details = rain.recent_rain(_ASHEVILLE, safe_mode=False, time_zone=_TZ)
     assert len(calls) == 1
-    assert "No rain" in summary
+    assert "No measurable precipitation estimated" in summary
+    assert "snowfall depth is unknown" in summary
+    assert "These rasters do not supply precipitation type or snowfall depth" in details
     assert "raw and source unit: 0.000000 millimeters" in details

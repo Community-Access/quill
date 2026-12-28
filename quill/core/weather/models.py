@@ -95,6 +95,12 @@ class CurrentConditions:
     #: The station's own name ("Asheville Regional Airport"), from the station
     #: list the observation was chosen from; "" when the provider gives none.
     station_name: str = ""
+    #: Great-circle distance to the requested location, based on station geometry.
+    station_distance_km: float | None = None
+    #: Actual NWS station elevation and the approximate forecast terrain height
+    #: (Open-Meteo DEM), both in metres above mean sea level when available.
+    station_elevation_m: float | None = None
+    location_elevation_m: float | None = None
 
 
 @dataclass(slots=True)

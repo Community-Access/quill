@@ -121,8 +121,10 @@ PURPOSES: dict[str, str] = {
         "for a common morning gauge reading. The read-only details name the place "
         "and coordinate basis, sample point, NOAA source and product, raster or item "
         "ID, accumulation window, local and UTC valid times, and raw and displayed "
-        "units. For a place in the United States they also list up to three "
-        "nearby CoCoRaHS volunteer rain gauges and what each one measured. Copy "
+        "units. NOAA estimates liquid-equivalent precipitation, not rain-only or snowfall "
+        "depth, and does not provide precipitation type. Nearby CoCoRaHS volunteer gauge "
+        "totals may include melted snow; new snowfall depth is separate, and missing snow "
+        "observations are not zero. Each station has its own observation time. Copy "
         "Rain Details puts the same evidence on the clipboard."
     ),
     "Weather Center": (

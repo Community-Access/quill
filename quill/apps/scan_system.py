@@ -16,12 +16,11 @@
 import json
 import logging
 import sys
-from pathlib import Path
 
 import wx
 
 from quill.core.atomic_io import atomic_output
-from quill.io.scanning import face_model
+from quill.io.scanning import face_model, scan_paths
 
 # Windows' camera privacy switch, shared with Describe from Camera (camera_devices).
 from quill.io.scanning.camera_devices import camera_access
@@ -189,7 +188,7 @@ class ScanSystem:
 
     def first_description_note(self):
         """Said once, before the first description: it is slow, and text reads better."""
-        marker = self.settings_path.with_name("described-once")
+        marker = scan_paths.machine_file(self.settings_path, "described-once")
         if marker.exists():
             return ""
         try:
@@ -261,7 +260,7 @@ class ScanSystem:
         from quill.io.scanning.camera_devices import list_cameras
 
         try:
-            path = Path(self.settings_path).with_name("camera.json")
+            path = scan_paths.machine_file(self.settings_path, "camera.json")
             saved = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             saved = {}

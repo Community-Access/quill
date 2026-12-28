@@ -536,15 +536,15 @@ computer, to a new computer in one file.
 It is the same file QuillVille's **Tools > Back Up Family Settings...** makes,
 and the same file the other QUILL apps make, so a backup made in any of them
 restores in any of them, and you never need QuillVille for it. For QUILL Scan it
-carries your options, reading and describing choices, the folders it uses, page labels and system tray choices. The scanner you set up and a paired phone belong to the old computer, so you set them up again. Your session library is in the folder you chose for it: copy that folder yourself. Caches, logs, recordings and downloads stay behind, and so
+carries your options, reading and describing choices, your scanner profiles and book presets, the Scan key you chose, the folders it uses, page labels and system tray choices. The scanner and camera you set up and a paired phone belong to the old computer, so you set them up again. When the restore finishes, its message names each account to sign in to again. Your session library is in the folder you chose for it: copy that folder yourself. Caches, logs, recordings and downloads stay behind, and so
 do passwords, keys and sign-ins: Windows protects them for the old computer
 only, so you sign in again on the new one.
 
 **Scan > Scanning options > Data folder...** points the family's shared data
 folder at a folder that OneDrive or Dropbox keeps in sync, so two computers
-share it. For QUILL Scan that carries only what it shares with the family, such
-as sounds and AI choices. Its own settings stay in its own folder, so use Back
-Up Family Settings to take those along.
+share it. QUILL Scan's own settings come along too: while the family uses a
+folder you chose, they live in a QUILL Scan folder inside it. The scanner,
+camera and paired phone, and Scan's logs, stay on each computer.
 
 The whole story, with where each app keeps its data, is on the website:
 [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).

@@ -107,17 +107,18 @@ def _clock(iso: str, tz_name: str, checked: object) -> str:
     return full
 
 
-def _observed_line(report: Any, checked: object) -> str:
-    """Where and when the current conditions were measured, and by whom."""
+def _observed_line(report: Any, settings: Any, checked: object) -> str:
+    """Where and when current conditions were measured or estimated."""
     current = report.current
     if current is None:
         return ""
     when = _clock(current.observed_at, report.time_zone, checked) if current.observed_at else ""
-    tail = f", {when}" if when else ""
-    if current.station_id:
-        where = current.station_name or f"the nearest station ({current.station_id})"
-        return f"Observed at {where}{tail} ({NWS})."
-    return f"Estimated for this location by the {OPEN_METEO} forecast model{tail}."
+    return render.observation_source_line(
+        current,
+        settings,
+        now=checked if isinstance(checked, datetime) else None,
+        observed_when=when,
+    )
 
 
 def _model_parts_line(report: Any, settings: Any) -> str:
@@ -160,7 +161,9 @@ def sources_of(report: Any, settings: Any) -> set[str]:
     current = report.current
     if current is not None:
         found.add(NWS if current.station_id else OPEN_METEO)
-        if _model_parts_line(report, settings):
+        if _model_parts_line(report, settings) or (
+            current.location_elevation_m is not None and current.station_elevation_m is not None
+        ):
             found.add(OPEN_METEO)
     found.update(getattr(report, "extra_sources", ()))
     if report.periods[: settings.forecast_period_count] or report.hourly:
@@ -183,7 +186,9 @@ def shown_sources(report: Any, settings: Any, view: str = "all") -> list[str]:
         current = report.current
         if current is not None:
             names.append(NWS if current.station_id else OPEN_METEO)
-            if _model_parts_line(report, settings):
+            if _model_parts_line(report, settings) or (
+                current.location_elevation_m is not None and current.station_elevation_m is not None
+            ):
                 names.append(OPEN_METEO)
         names.extend(getattr(report, "extra_sources", ()))
     periods = report.periods[: settings.forecast_period_count]
@@ -265,7 +270,7 @@ def _current_section(place: str, report: Any, settings: Any, checked: object) ->
             lines.append(
                 render.current_conditions_block(report.current, today, settings, report.air_quality)
             )
-        lines.append(_observed_line(report, checked))
+        lines.append(_observed_line(report, settings, checked))
         lines.append(_model_parts_line(report, settings))
     else:
         lines.append("Current conditions are unavailable right now.")

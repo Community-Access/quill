@@ -204,11 +204,16 @@ def open_rain_details(host: Any) -> None:
     if place is None:
         host._announce("No weather location is selected.")
         return
+    from quill.core.weather.cocorahs import GAUGE_HEADING
     from quill.ui.weather.rain_details_dialog import RainDetailsDialog
 
     report = host._home_result
     time_zone = report.time_zone if report is not None else ""
     details = getattr(host, "_home_rain_details_text", "") or host._home_report.GetValue()
+    # The home fetch already obtained the daily gauges. They have independent
+    # station-local observation times, not the selected NOAA 24-hour window.
+    _noaa, marker, gauge_lines = details.partition(f"\n\n{GAUGE_HEADING}\n")
+    gauge_snapshot = GAUGE_HEADING + "\n" + gauge_lines if marker else ""
     holder: list[Any] = []
 
     def on_end_selected(hour: int | None) -> str:
@@ -243,6 +248,11 @@ def open_rain_details(host: Any) -> None:
         def landed(text: str) -> None:
             if holder:
                 dialog = holder[0]
+                if gauge_snapshot:
+                    text += (
+                        "\n\nDaily gauge snapshot from the home view; its observation times "
+                        "are independent of the selected NOAA window.\n" + gauge_snapshot
+                    )
                 dialog.set_details(text)
 
         try:
@@ -269,6 +279,7 @@ def open_rain_details(host: Any) -> None:
     try:
         dialog.show()
     finally:
+        holder.clear()
         dialog.destroy()
 
 

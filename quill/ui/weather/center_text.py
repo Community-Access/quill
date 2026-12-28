@@ -210,8 +210,15 @@ def current_conditions_text(place: str, report: Any, settings: Any, checked: Any
 
     today = report.daily[0] if report.daily else None
     block = render.current_conditions_block(current, today, settings, report.air_quality)
-    when = ""
-    if current.observed_at:
-        observed = render.friendly_datetime(current.observed_at, report.time_zone)
-        when = f" Observed {observed}."
-    return f"Weather for {place}. {lead}{block}{when}{extra}"
+    observed = (
+        render.friendly_datetime(current.observed_at, report.time_zone)
+        if current.observed_at
+        else ""
+    )
+    source = render.observation_source_line(
+        current,
+        settings,
+        now=checked if isinstance(checked, datetime) else None,
+        observed_when=observed,
+    )
+    return f"Weather for {place}. {lead}{block} {source}{extra}"

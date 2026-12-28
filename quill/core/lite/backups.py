@@ -38,7 +38,7 @@ from datetime import UTC, datetime
 from hashlib import sha1
 from pathlib import Path
 
-from quill.core.lite.paths import data_dir
+from quill.core.lite.paths import local_dir
 from quill.core.storage import write_text_atomic
 
 logger = logging.getLogger(__name__)
@@ -71,7 +71,7 @@ def _document_key(path: Path) -> str:
 
 def backup_root(path: Path) -> Path:
     """Where *path*'s backups live."""
-    return data_dir() / "backups" / _document_key(path)
+    return local_dir() / "backups" / _document_key(path)
 
 
 def write_backup(path: Path, text: str) -> Path | None:

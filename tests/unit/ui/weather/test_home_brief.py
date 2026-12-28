@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 
+from quill.core.weather.models import CurrentConditions
 from quill.ui.weather import home_brief
 
 
@@ -12,7 +13,12 @@ def test_missing_and_stale_briefs_never_claim_clear_conditions():
 
 
 def test_brief_leads_with_alert_and_reuses_fresh_cached_forecast(monkeypatch):
-    report = SimpleNamespace(current=object(), notes=[], next_hour_checked=990, next_hour_grid={})
+    report = SimpleNamespace(
+        current=CurrentConditions(temperature_f=65),
+        notes=[],
+        next_hour_checked=990,
+        next_hour_grid={},
+    )
     settings = SimpleNamespace(temperature_unit="F")
     alert = SimpleNamespace(event="Flood Warning")
     monkeypatch.setattr(home_brief.render, "filtered_alerts", lambda *_: [alert])

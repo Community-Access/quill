@@ -6,6 +6,7 @@ import wx
 
 from quill.apps.scan_edit import can_redo, redo_text, undo_text
 from quill.apps.scan_flatbeds import interface_words
+from quill.io.scanning import scan_paths
 from quill.io.scanning.models import model as model_spec
 from quill.io.scanning.models import ocr_status
 from quill.io.scanning.recognition import available_engines
@@ -205,7 +206,7 @@ class ScanContext:
     def clear_default(self):
         f = self.frame
         try:
-            f.settings_path.unlink(missing_ok=True)
+            scan_paths.scanner_file(f).unlink(missing_ok=True)
         except OSError:
             f.say("Could not clear the default scanner. Check settings folder permissions.")
             return

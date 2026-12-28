@@ -32,7 +32,7 @@ from quill.apps.scan_camera_notes import quality_note, selfie_caption, view_summ
 from quill.apps.scan_camera_tone import GuideTonePlayer
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_json_atomic
-from quill.io.scanning import face_model, guide_tone
+from quill.io.scanning import face_model, guide_tone, scan_paths
 from quill.io.scanning.camera_devices import (
     ROUTE_NAMES,
     camera_problem,
@@ -145,7 +145,7 @@ class CameraDialog(wx.Dialog):
     def __init__(self, parent, face=False):
         super().__init__(parent, title="Capture from camera")
         self.scan = parent
-        self.settings = Path(parent.settings_path).with_name("camera.json")
+        self.settings = scan_paths.machine_file(parent.settings_path, "camera.json")
         saved = self.read_settings()
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&Camera:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)

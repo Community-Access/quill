@@ -52,7 +52,7 @@ def review_restore_source(path: Path) -> RestoreReview | None:
             if (
                 not isinstance(manifest, dict)
                 or type(manifest.get("format")) is not int
-                or manifest["format"] != FORMAT_VERSION
+                or not 1 <= manifest["format"] <= FORMAT_VERSION
             ):
                 return None
             contents = describe_backup(path)
@@ -63,7 +63,9 @@ def review_restore_source(path: Path) -> RestoreReview | None:
             if actual != declared:
                 return None
             for name in declared:
-                json.loads(archive.read(name))
+                # A backup carries text and sounds too (format 2); JSON must parse.
+                if name.lower().endswith(".json"):
+                    json.loads(archive.read(name))
         if (
             not contents.apps
             or len({key for key, _name in contents.apps}) != len(contents.apps)

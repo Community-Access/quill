@@ -142,7 +142,7 @@ def test_main_confines_a_portable_copy_at_startup() -> None:
 
     source = inspect.getsource(lite.main)
     assert (
-        source.index("use_running_app_data_dir(data_dir)")
+        source.index("use_running_app_data_dir(local_dir)")
         < source.index("confine_quill_data_if_portable()")
         < source.index("apply_pending_at_launch()")
     )

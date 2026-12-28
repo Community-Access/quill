@@ -47,8 +47,8 @@ def portable_data() -> Path | None:
     return data if data.is_dir() else None
 
 
-def config_dir() -> Path:
-    """Scan's own settings and logs folder (``...\\QUILL Scan``)."""
+def local_config_dir() -> Path:
+    """Scan's own folder on *this computer* (``...\\QUILL Scan``): logs, devices, pairing."""
     data = portable_data()
     if data is not None:
         return data / APP_FOLDER
@@ -56,8 +56,51 @@ def config_dir() -> Path:
     return (Path(roaming) if roaming else Path.home()) / APP_FOLDER
 
 
+def config_dir() -> Path:
+    """Scan's own settings folder.
+
+    :func:`local_config_dir`, unless the family keeps its data in a folder the
+    person chose (to keep two computers in step): then Scan's settings live in
+    its ``QUILL Scan`` subfolder and travel with it, while this computer's
+    scanner, camera, phone and logs stay in :func:`local_config_dir`
+    (:mod:`quill.core.data_location_companions`).
+    """
+    if portable_data() is None:
+        try:
+            from quill.core.data_location_companions import SCAN
+
+            chosen = SCAN.current()
+        except Exception:  # noqa: BLE001 - an unreadable choice is the usual place
+            chosen = None
+        if chosen is not None:
+            return chosen
+    return local_config_dir()
+
+
+def machine_file(anchor: Path, name: str) -> Path:
+    """Where *name* lives when it belongs to this computer (scanner, camera, phone).
+
+    *anchor* is the window's ``settings_path``: in the settings folder,
+    :func:`local_config_dir` answers instead; anywhere else (a test's folder)
+    the file sits beside the anchor as it always has.
+    """
+    anchor = Path(anchor)
+    try:
+        if anchor.parent.resolve() == config_dir().resolve():
+            return local_config_dir() / name
+    except OSError:
+        pass
+    return anchor.with_name(name)
+
+
+def scanner_file(window: object) -> Path:
+    """The window's default-scanner file, ``scanner.json``: this computer's, never synced."""
+    anchor = Path(window.settings_path)  # type: ignore[attr-defined]
+    return machine_file(anchor, anchor.name)
+
+
 def logs_dir() -> Path:
-    return config_dir() / "logs"
+    return local_config_dir() / "logs"
 
 
 def recovery_root() -> Path:

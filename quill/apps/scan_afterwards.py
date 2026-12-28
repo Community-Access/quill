@@ -23,6 +23,7 @@ from pathlib import Path
 import wx
 
 from quill.core.atomic_io import atomic_copy, atomic_output
+from quill.io.scanning import scan_paths
 from quill.io.scanning.summary import Summary, suggested_name, summarize
 from quill.ui.dialog_contract import show_modal_dialog
 
@@ -159,7 +160,7 @@ class ScanAfterwards:
         if not text:
             self.say("There is no text yet to open. Scan and read a page first.")
             return
-        folder = self.settings_path.with_name("Opened")
+        folder = scan_paths.machine_file(self.settings_path, "Opened")
         target = folder / self.suggested_file(".txt")
         try:
             folder.mkdir(parents=True, exist_ok=True)

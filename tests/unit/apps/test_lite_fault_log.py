@@ -86,7 +86,10 @@ def test_lite_main_installs_the_file_handler_before_the_first_window() -> None:
     source = (_REPO / "quill" / "apps" / "lite.py").read_text(encoding="utf-8")
     body = source.split("def main() -> int:", 1)[1]
     record = body.index("_record_faults_in_data_folder()")
-    assert record < body.index("QuillLiteApp("), (
+    assert record < body.index("enable_dpi_awareness()") < body.index("QuillLiteApp("), (
         "faults must go to the file before any window exists"
     )
-    assert 'setup_fault_handler(data_dir() / "diagnostics")' in source
+    helper = source.split("def _record_faults_in_data_folder() -> None:", 1)[1].split(
+        "def main() -> int:", 1
+    )[0]
+    assert 'setup_fault_handler(local_dir() / "diagnostics")' in helper

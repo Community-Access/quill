@@ -21,6 +21,11 @@ def test_backup_writes_the_family_zip_and_returns_focus(
 ):
     win = lite_window("hello", cursor=0)
     monkeypatch.setattr(fbc, "_choose", lambda *_a, **_k: tmp_path / "family.zip")
+    # Radio's default recordings folder is in this computer's Music folder,
+    # outside the test's data folder: nothing large to name, so it is spoken.
+    from quill.core.quillville import backup_extras
+
+    monkeypatch.setattr(backup_extras, "_extra_folders", lambda _shared: [])
     said: list[str] = []
     monkeypatch.setattr(win, "_announce", lambda message, **_kw: said.append(message))
     result = win.cmd_backup_family_settings()
