@@ -13,6 +13,11 @@ from quill.tools.persistence_entries_core import CORE_ENTRIES
 FAMILY_RESTORE_CALLEES = {"publish_family_restore_archive", "move_family_restore_archive"}
 
 FAMILY_ENTRIES: dict[str, str] = {
+    # Inkwell's clipboard history (parity.md section 6): the settings carry a
+    # "version" and every field is coerced to its default on read; the history
+    # itself is one DPAPI-protected token of the person's own copies.
+    "core/clipboard_history/config.py::save_config": "marker",
+    "core/clipboard_history/store.py::_save": "content",
     # Capture profiles: the device list and preset carry user choices;
     # optional tray and audio cues are local boolean preferences.
     "apps/capture_sources.py::_configure_capture_devices": "needs-versioning",
