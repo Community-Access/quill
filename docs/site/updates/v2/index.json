@@ -35,7 +35,7 @@
       "app": "player",
       "app_name": "QUILL Player",
       "path": "player.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "quill",
