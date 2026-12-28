@@ -1,6 +1,7 @@
-"""Gate: one ``wx.App`` per test process, and ``wx.CallAfter`` patched one way.
+"""Gate: one ``wx.App`` per process; ``wx.CallAfter`` and the help provider changed one way.
 
-Two flake sources, both process-wide, both found by the 2026-10 P3 review:
+Three crash and flake sources, all process-wide; the first two were found by
+the 2026-10 P3 review, the third by PR CI on 2026-12-28:
 
 * **Test files building their own ``wx.App``** (230 of them, until 2026-10-17).
   wx supports one App per process; files that made and destroyed their own
@@ -13,6 +14,12 @@ Two flake sources, both process-wide, both found by the 2026-10 P3 review:
   global. Use the ``wx_call_after`` fixture or
   ``tests.wx_session.patch_call_after(monkeypatch, ...)``, which is always
   test-scoped and records every call.
+* **Test files calling ``wx.HelpProvider.Set`` by hand.** ``Set`` hands
+  ownership of the provider it replaces back to Python, so ``Set()`` of the
+  provider already installed leaves wx pointing at an object Python then
+  frees: a worker crash in a later, unrelated test
+  (``tests/unit/test_help_provider_hygiene.py`` has the story). Use
+  ``tests.wx_session.set_help_provider``.
 
 The scan is an AST walk, not a grep: a ``wx.App()`` inside a string (a
 generated probe file, a docstring) is not a call and is not flagged. Only a
@@ -74,7 +81,13 @@ def _app_subclasses(root: Path) -> frozenset[str]:
 APP_SUBCLASSES = _app_subclasses(TESTS.parent / "quill")
 
 #: Only files that mention one of these can offend, so only they are parsed.
-_NEEDLES = (".App(", "PySimpleApp", "CallAfter", *(f"{name}(" for name in APP_SUBCLASSES))
+_NEEDLES = (
+    ".App(",
+    "PySimpleApp",
+    "CallAfter",
+    "HelpProvider.Set",
+    *(f"{name}(" for name in APP_SUBCLASSES),
+)
 
 
 def _wx_names(tree: ast.Module) -> set[str]:
@@ -103,7 +116,7 @@ def _is_wx(node: ast.AST, names: set[str]) -> bool:
 
 
 def offences(source: str) -> list[str]:
-    """Each place *source* builds a wx.App or patches wx.CallAfter by hand."""
+    """Each place *source* builds a wx.App, patches wx.CallAfter or sets the help provider."""
     tree = ast.parse(source)
     names = _wx_names(tree)
     found: list[str] = []
@@ -117,6 +130,13 @@ def offences(source: str) -> list[str]:
                 and func.value.id in names
             ):
                 found.append(f"line {node.lineno}: builds its own wx.{func.attr}")
+            if (
+                isinstance(func, ast.Attribute)
+                and func.attr == "Set"
+                and isinstance(func.value, ast.Attribute)
+                and func.value.attr == "HelpProvider"
+            ):
+                found.append(f"line {node.lineno}: sets wx.HelpProvider by hand")
             called = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
             if called in APP_SUBCLASSES:
                 found.append(f"line {node.lineno}: builds a second App ({called})")
@@ -169,8 +189,8 @@ def test_no_test_file_builds_its_own_app_or_patches_call_after() -> None:
             continue
         problems.extend(f"tests/{relative} {issue}" for issue in offences(source))
     assert not problems, (
-        "Use the wx_session_app / wx_call_after fixtures (tests/wx_session.py) "
-        "instead:\n" + "\n".join(problems)
+        "Use the wx_session_app / wx_call_after fixtures or set_help_provider "
+        "(tests/wx_session.py) instead:\n" + "\n".join(problems)
     )
 
 
@@ -196,6 +216,10 @@ def test_the_scan_sees_each_shape_and_ignores_strings() -> None:
     )
     assert offences('from unittest import mock\nmock.patch("wx.CallAfter")\n')
     assert offences("import wx\nwx.CallAfter = print\n")
+    assert offences("import wx\nwx.HelpProvider.Set(wx.SimpleHelpProvider())\n")
+    assert offences("import wx\nprevious = wx.HelpProvider.Set(None)\n")
+    assert not offences("import wx\nwx.HelpProvider.Get()\n")
+    assert not offences('PROBE = "wx.HelpProvider.Set(previous)"\n')
     assert not offences('PROBE = "app = wx.App()"\n')
     assert not offences("fake = object()\nfake.CallAfter = print\n")
 

@@ -19,7 +19,7 @@ from quill.core.radio import surface_help
 from quill.core.radio.enrichment import client, pack
 from quill.core.radio.enrichment.facts import StationFacts
 from quill.ui.radio import station_details_dialog as details
-from tests.wx_session import shared_wx_app
+from tests.wx_session import set_help_provider, shared_wx_app
 
 
 @pytest.fixture(scope="module")
@@ -27,9 +27,9 @@ def wx_app():  # noqa: ANN201 - wx types are dynamic
     app = shared_wx_app()
     # SetHelpText stores nothing without a provider; the app installs one at
     # activation (ensure_help_provider), so the test does too.
-    previous = wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    previous = set_help_provider(wx.SimpleHelpProvider())
     yield app
-    wx.HelpProvider.Set(previous)
+    set_help_provider(previous)
     app.Destroy()
 
 

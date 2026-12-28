@@ -19,6 +19,7 @@ import pytest
 wx = pytest.importorskip("wx")
 
 from quill.ui import read_only_text  # noqa: E402
+from tests.wx_session import set_help_provider  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -88,7 +89,7 @@ def test_the_ai_windows_use_the_shared_read_only_field(relative: str) -> None:
 def measured(wx_session_app: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     """Minimums measured from the font alone, whatever the test display is."""
     monkeypatch.setattr(read_only_text, "_work_area_size", lambda _window: None)
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    set_help_provider(wx.SimpleHelpProvider())
     return wx_session_app
 
 

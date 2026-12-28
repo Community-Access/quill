@@ -10,7 +10,7 @@ import pytest
 
 from quill.core.abbreviations import AbbreviationLibrary
 from quill.core.autocorrect import lookup
-from tests.wx_session import shared_wx_app
+from tests.wx_session import set_help_provider, shared_wx_app
 
 wx = pytest.importorskip("wx")
 
@@ -19,7 +19,7 @@ wx = pytest.importorskip("wx")
 def wx_app():
     app = shared_wx_app()
     # SetHelpText stores nothing without a help provider (CLAUDE.md, F1).
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    set_help_provider(wx.SimpleHelpProvider())
     yield app
 
 

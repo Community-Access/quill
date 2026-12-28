@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from tests.wx_session import shared_wx_app
+from tests.wx_session import set_help_provider, shared_wx_app
 
 wx = pytest.importorskip("wx")
 
@@ -50,7 +50,7 @@ def app():
 @pytest.fixture(autouse=True)
 def help_provider(app):
     """SetHelpText stores nothing without one, which the app installs at startup."""
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    set_help_provider(wx.SimpleHelpProvider())
 
 
 class FakeReader:

@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from tests.wx_session import shared_wx_app
+from tests.wx_session import set_help_provider, shared_wx_app
 
 wx = pytest.importorskip("wx")
 
@@ -16,7 +16,7 @@ wx = pytest.importorskip("wx")
 @pytest.fixture(scope="module")
 def wx_app():
     app = shared_wx_app()
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    set_help_provider(wx.SimpleHelpProvider())
     yield app
 
 

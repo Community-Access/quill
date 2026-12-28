@@ -11,7 +11,7 @@ import pytest
 from tests.recording_models import bundled_speech as bundled_speech
 from tests.recording_models import speech_files as speech_files
 from tests.recording_models import wait_for_models
-from tests.wx_session import patch_call_after, shared_wx_app
+from tests.wx_session import patch_call_after, set_help_provider, shared_wx_app
 
 wx = pytest.importorskip("wx")
 
@@ -19,7 +19,7 @@ wx = pytest.importorskip("wx")
 @pytest.fixture(scope="module")
 def wx_app():
     app = shared_wx_app()
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())  # SetHelpText stores nothing without one
+    set_help_provider(wx.SimpleHelpProvider())  # SetHelpText stores nothing without one
     yield app
 
 

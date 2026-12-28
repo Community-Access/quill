@@ -479,9 +479,7 @@ def test_actual_guided_restore_review_uses_real_project_evidence_and_rechecks_se
     reason="native wx test needs display",
 )
 @pytest.mark.usefixtures("preview_agent_features")
-def test_native_guided_restore_is_stable_disabled_and_real_tab_route(
-    wx_session_app, tmp_path, request
-):
+def test_native_guided_restore_is_stable_disabled_and_real_tab_route(wx_session_app, tmp_path):
     from quill.core.ai.project import Project
     from quill.core.ai.restore_identity import TurnAnchor
     from quill.ui.agent_guided_panel import AgentGuidedPanel
@@ -512,8 +510,6 @@ def test_native_guided_restore_is_stable_disabled_and_real_tab_route(
     # This native fixture starts a bare frame, so reproduce that actual setup.
     from quill.ui.app_context_help import ensure_help_provider
 
-    previous_provider = wx.HelpProvider.Get()
-    request.addfinalizer(lambda: wx.HelpProvider.Set(previous_provider))
     ensure_help_provider(wx)
 
     frame = wx.Frame(None, title="Guided project")

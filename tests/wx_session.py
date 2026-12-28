@@ -21,6 +21,20 @@ module (patching ``some_module.wx`` is the same object, written in a way a
 reader cannot see is global), and it records every call it intercepted. The
 ``wx_call_after`` fixture is the fixture form.
 
+**The help provider.** ``wx.HelpProvider.Set`` takes ownership of the new
+provider and hands ownership of the one it replaces back to Python, so the
+returned object is deleted with its last Python reference. Restoring the
+provider that is *already* installed -- ``previous = wx.HelpProvider.Get()``,
+then ``wx.HelpProvider.Set(previous)`` in teardown -- therefore leaves wx's
+global provider owned by a Python wrapper; when that wrapper went, the
+provider was freed while still installed, and the next ``SetHelpText`` or
+window destruction anywhere in the worker was an access violation. That was
+PR CI's "worker crashed" in the second pool of shard 1 from 2026-12-28 on, in
+five different innocent tests (``tests/unit/test_help_provider_hygiene.py``
+has the evidence). :func:`set_help_provider` is the one way a test changes
+it, and the autouse check in ``tests/conftest.py`` fails the test that leaves
+an installed provider Python-owned.
+
 ``tests/unit/test_wx_test_hygiene.py`` fails when a test file builds its own
 App or patches ``CallAfter`` any other way. Imports wx lazily, so importing
 this module never fails collection where wx is absent.
@@ -31,7 +45,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-__all__ = ["CallAfterCapture", "patch_call_after", "shared_wx_app"]
+__all__ = [
+    "CallAfterCapture",
+    "help_provider_problem",
+    "patch_call_after",
+    "set_help_provider",
+    "shared_wx_app",
+]
 
 _APP: Any = None
 
@@ -93,6 +113,66 @@ def _help_provider(wx: Any) -> None:
 #: in whichever test came next (CI shard 4, 2026-10-17). Never collected,
 #: never able to do that.
 _KEEP: list[Any] = []
+
+
+#: Every help provider a test installed or replaced, held for the life of the
+#: process, so none can be deleted while wx might still be pointing at it.
+_HELP_PROVIDERS: list[Any] = []
+
+
+def _address(obj: Any) -> int:
+    from wx import siplib
+
+    return int(siplib.unwrapinstance(obj))
+
+
+def set_help_provider(provider: Any) -> Any:
+    """Install *provider* as wx's help provider; return the one it replaced.
+
+    The only sanctioned way for a test to change it. Installing the provider
+    that is already installed does nothing (``wx.HelpProvider.Set`` would hand
+    its ownership back to Python while leaving it installed), and every
+    provider passed in or handed back is kept alive for the whole process.
+    *provider* may be ``None``, which leaves no provider installed.
+    """
+    import wx
+
+    current = wx.HelpProvider.Get()
+    if provider is not None and current is not None and _address(provider) == _address(current):
+        return current
+    if provider is not None:
+        _HELP_PROVIDERS.append(provider)
+    previous = wx.HelpProvider.Set(provider)
+    if previous is not None:
+        _HELP_PROVIDERS.append(previous)
+    return previous
+
+
+def help_provider_problem(wx: Any) -> str:
+    """Why the installed help provider is about to be freed under wx, or "".
+
+    An installed provider must belong to wx. One that belongs to Python is
+    deleted with its last Python reference while wx still points at it. A
+    provider found that way is also held here for the rest of the process, so
+    the test that caused it fails by name and the ones after it do not crash.
+    """
+    import sys
+
+    get = getattr(getattr(wx, "HelpProvider", None), "Get", None)
+    siplib = getattr(wx, "siplib", None) or sys.modules.get("wx.siplib")
+    if not callable(get) or siplib is None:
+        return ""
+    current = get()
+    if current is None or not siplib.ispyowned(current):
+        return ""
+    _HELP_PROVIDERS.append(current)
+    return (
+        "the installed wx.HelpProvider is owned by Python, so it will be freed while "
+        "wx still uses it (the next SetHelpText or window destruction crashes the "
+        "worker). wx.HelpProvider.Set hands ownership of the provider it replaces "
+        "back to Python: never Set() the provider that is already installed. Use "
+        "tests.wx_session.set_help_provider."
+    )
 
 
 class CallAfterCapture:

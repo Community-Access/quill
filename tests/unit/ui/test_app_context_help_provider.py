@@ -19,6 +19,7 @@ import pytest
 wx = pytest.importorskip("wx")
 
 from quill.ui import app_context_help  # noqa: E402
+from tests.wx_session import set_help_provider  # noqa: E402
 
 
 def _visible_popups() -> list[str]:
@@ -45,7 +46,7 @@ def _visible_popups() -> list[str]:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="the popup is wxMSW's")
 def test_a_help_event_keeps_the_text_and_pops_nothing_up(wx_session_app: Any) -> None:
-    previous = wx.HelpProvider.Set(app_context_help._quiet_provider(wx))
+    previous = set_help_provider(app_context_help._quiet_provider(wx))
     frame = wx.Frame(None)
     try:
         dialog = wx.SingleChoiceDialog(frame, "Which?", "Progress Settings", ["A", "B"])
@@ -62,4 +63,4 @@ def test_a_help_event_keeps_the_text_and_pops_nothing_up(wx_session_app: Any) ->
         dialog.Destroy()
     finally:
         frame.Destroy()
-        wx.HelpProvider.Set(previous)
+        set_help_provider(previous)

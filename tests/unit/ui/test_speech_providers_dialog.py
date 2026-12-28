@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.wx_session import patch_call_after, shared_wx_app
+from tests.wx_session import patch_call_after, set_help_provider, shared_wx_app
 
 wx = pytest.importorskip("wx")
 
@@ -23,7 +23,7 @@ _KEY = "deepgram-key-0123456789abcdef"
 def wx_app():
     app = shared_wx_app()
     # SetHelpText stores nothing without a help provider (CLAUDE.md, F1).
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    set_help_provider(wx.SimpleHelpProvider())
     yield app
 
 

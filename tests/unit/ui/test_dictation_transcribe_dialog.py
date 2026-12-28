@@ -16,7 +16,7 @@ import pytest
 
 from tests.recording_models import bundled_speech as bundled_speech
 from tests.recording_models import speech_files as speech_files
-from tests.wx_session import shared_wx_app
+from tests.wx_session import set_help_provider, shared_wx_app
 
 wx = pytest.importorskip("wx")
 
@@ -98,7 +98,7 @@ def test_the_most_accurate_model_is_chosen_and_explained(wx_app, models, tmp_pat
 def test_timestamps_are_off_until_checked_and_both_states_come_back(
     wx_app, models, tmp_path
 ) -> None:
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())  # SetHelpText stores nothing without one
+    set_help_provider(wx.SimpleHelpProvider())  # SetHelpText stores nothing without one
     recording = tmp_path / "talk.wav"
     _write_wav(recording, seconds=1)
     for checked in (False, True):
@@ -133,7 +133,7 @@ def test_translation_is_offered_only_for_another_language_with_whisper(
     wx_app, models, tmp_path
 ) -> None:
     """D-26's dialog parity: QUILL Lite and Transcribe translate on the same models."""
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    set_help_provider(wx.SimpleHelpProvider())
     have, _key = models
     have.extend(["parakeet", "whisper_small"])
     recording = tmp_path / "habla.wav"

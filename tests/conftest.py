@@ -1433,6 +1433,33 @@ def _reclaim_leaked_wx_windows(request: pytest.FixtureRequest):
         pass
 
 
+@pytest.fixture(autouse=True)
+def _help_provider_stays_wxs():
+    """Fail the test that leaves wx's installed help provider owned by Python.
+
+    ``wx.HelpProvider.Set`` hands ownership of the provider it replaces back to
+    Python, so ``Set()`` of the provider that is already installed leaves it
+    installed *and* Python-owned: freed with its last Python reference while wx
+    still points at it. The next ``SetHelpText`` or window destruction anywhere
+    in the worker is then an access violation -- PR CI's "worker crashed while
+    running" in five unrelated tests from 2026-12-28 (``tests/wx_session.py``
+    and ``tests/unit/test_help_provider_hygiene.py`` have the story). This turns
+    that random, later crash into a failure of the test that caused it.
+    """
+    yield
+    wx = sys.modules.get("wx")
+    if wx is None or not callable(getattr(wx, "GetApp", None)):
+        return
+    from tests.wx_session import help_provider_problem
+
+    try:
+        problem = help_provider_problem(wx) if wx.GetApp() is not None else ""
+    except Exception:  # noqa: BLE001 - a test's stand-in wx module, not the real one
+        problem = ""
+    if problem:
+        pytest.fail(problem, pytrace=False)
+
+
 @pytest.fixture()
 def quill_data_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     """Isolated QUILL_DATA_DIR guaranteed to be accepted by paths.app_data_dir().

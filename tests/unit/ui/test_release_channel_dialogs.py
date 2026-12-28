@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tests.wx_session import shared_wx_app
+from tests.wx_session import set_help_provider, shared_wx_app
 
 wx = pytest.importorskip("wx")
 
@@ -35,7 +35,7 @@ def wx_app():
     app = shared_wx_app()
     # SetHelpText stores nothing without a provider; the apps install one at
     # activation (app_context_help.ensure_help_provider).
-    wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    set_help_provider(wx.SimpleHelpProvider())
     yield app
     app.Destroy()
 

@@ -26,6 +26,7 @@ pytestmark = pytest.mark.usefixtures("bundled_speech")
 from quill.core.windows_dictation import file_transcribe as ft  # noqa: E402
 from quill.core.windows_dictation.audio_file import RATE, AudioSource  # noqa: E402
 from quill.ui import transcribe_first_minute as fm  # noqa: E402
+from tests.wx_session import set_help_provider  # noqa: E402
 
 
 def _wav(path: Path, seconds: float) -> Path:
@@ -180,11 +181,11 @@ def test_stop_drops_a_late_result(
 
 @pytest.fixture
 def preview_help(wx_session_app: Any):
-    previous = wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    previous = set_help_provider(wx.SimpleHelpProvider())
     try:
         yield
     finally:
-        wx.HelpProvider.Set(previous)
+        set_help_provider(previous)
 
 
 def test_openai_is_never_sampled(
