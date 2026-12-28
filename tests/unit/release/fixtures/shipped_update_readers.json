@@ -185,12 +185,13 @@
         "1.0.0+1",
         "1.0.0+2",
         "1.0.0+3",
-        "1.1.0+1"
+        "1.1.0+1",
+        "1.1.1+1"
       ],
       "reader": "v2-feed",
       "asset_prefix": "Quill-QuillVille",
       "channel": "stable",
-      "reports_up_to": "1.1.0+1",
+      "reports_up_to": "1.1.1+1",
       "reports_note": "quill-app-version.ini [app] version/version_build (installed_app_version), else the newest 3.14 runtime's constant",
       "installer": {
         "name": "Quill-QuillVille-Setup-{version}.exe",
@@ -426,6 +427,34 @@
       ],
       "runtime": "bundled in the installer (Runtime\u0003.14 slot chosen by /CHANNEL=)",
       "reader_note": "its first release (2026-12-27, Stable the same day), and the first on the signed v2 feed; Cast 1.0.0 read a repository that no longer exists, so 1.0 users install 2.0 by hand and no 1.0 row is kept"
+    },
+    {
+      "app": "player",
+      "versions": [
+        "1.0.0+3"
+      ],
+      "reader": "v2-feed",
+      "asset_prefix": "Quill-Player",
+      "channel": "stable",
+      "reports_up_to": "1.0.0+3",
+      "reports_note": "quill-app-version.ini [app] version/version_build beside the launcher (installed_app_version), else the newest 3.14 runtime's constant",
+      "installer": {
+        "name": "Quill-Player-Setup-Shared-{version}.exe",
+        "source": "standalone/player/installer/quill-player.iss"
+      },
+      "portable": {
+        "name": "Quill-Player-Portable-{version}.zip",
+        "source": "standalone/player/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/CHANNEL=",
+        "/LOG="
+      ],
+      "runtime": "bundled in the installer (Runtime\u0003.14 slot chosen by /CHANNEL=)",
+      "reader_note": "its first release, on the signed v2 feed (2026-12-28, Stable the same day)"
     }
   ]
 }
