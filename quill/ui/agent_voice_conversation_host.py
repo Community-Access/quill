@@ -367,10 +367,16 @@ def install_voice_conversation(view: Any, binding: Any, send: Callable[[], bool]
     from quill.ui.agent_release_send_host import install_release_send
 
     install_release_send(view, binding, send)
+    from quill.core.ai.agent_window_menu import (
+        END_VOICE_CONVERSATION,
+        PAUSE_VOICE_CONVERSATION,
+        START_VOICE_CONVERSATION,
+    )
+
     for label, command in (
-        ("Start voice conversation...", conversation.start),
-        ("Pause or resume voice conversation", conversation.pause_resume),
-        ("End voice conversation", lambda: conversation.stop(notify=True)),
+        (START_VOICE_CONVERSATION, conversation.start),
+        (PAUSE_VOICE_CONVERSATION, conversation.pause_resume),
+        (END_VOICE_CONVERSATION, lambda: conversation.stop(notify=True)),
     ):
         item = view._view_menu.Append(wx.ID_ANY, label)
         view.window.Bind(wx.EVT_MENU, lambda _event, run=command: run(), item)

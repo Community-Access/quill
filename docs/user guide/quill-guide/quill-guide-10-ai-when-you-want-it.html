@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 10: AI, when you want it</title>
   <style>
@@ -11,7 +11,10 @@
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -36,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -54,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -87,8 +91,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -112,7 +119,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -129,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -172,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
     /* CSS for syntax highlighting */
     html { -webkit-text-size-adjust: 100%; }
     pre > code.sourceCode { white-space: pre; position: relative; }
@@ -4398,6 +4404,128 @@ for Resume and Alt+N for Answer Question when those controls are
 available. In a project task, the existing Undo Last Turn is Alt+U when
 eligible. F1 explains the focused control. These actions are not
 available just because a reading look displays a record.</p>
+<h3 id="the-task-windows-own-menus">The task window’s own menus</h3>
+<p>The task window has its own menu bar, with a View menu and, where
+Plan First is offered, a Task menu. The two menus have no letter of
+their own, because Alt+V and Alt+T are the window’s Agent Activity and
+Stop buttons. Press F10, then Down Arrow to open View; for Task, press
+Right Arrow before Down Arrow. Every row then answers to its own letter,
+and no two rows in one menu share one, so a row is three or four key
+presses away with nothing held down.</p>
+<table>
+<thead>
+<tr>
+<th>Menu</th>
+<th>Row</th>
+<th>Letter</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>View</td>
+<td>Agent Look…</td>
+<td>L</td>
+<td>Ctrl+Shift+L, where available</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Accessible View</td>
+<td>V</td>
+<td>Alt+F2</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Accessibility Help</td>
+<td>H</td>
+<td>Alt+F1</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Go to Originating Editor</td>
+<td>G</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Agent voice controls…</td>
+<td>C</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Agent learning presets…</td>
+<td>P</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Why did it do that? (recorded step)…</td>
+<td>W</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Practice an Agent Look</td>
+<td>A</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Brief me: open agent conversations</td>
+<td>B</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Review this conversation recap…</td>
+<td>R</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Save this recap as local WAV…</td>
+<td>S</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Return to Open Idle Task…</td>
+<td>O</td>
+<td>None</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Minimize Task (Keep Running)</td>
+<td>M</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>Plan First</td>
+<td>P</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>Review Plan…</td>
+<td>R</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p>A row appears only where the window offers it: Go to Originating
+Editor in a document task, the voice, learning, brief and recap rows
+where local voice is supported, and Return to Open Idle Task and
+Minimize Task in a task opened from the editor. In Practice an Agent
+Look, each look is on its own letter too: C for Classic, A for Answer
+List, T for Terminal, W for Workbench, O for Outline, D for Document, H
+for Changes, B for Braille-first and G for Guided.</p>
+<p>Most rows have a letter and no shortcut because every shortcut that
+could be given here already does something in QUILL or QUILL Lite, would
+stop you typing a character on a keyboard that uses AltGr, belongs to
+your screen reader, or is one slip from Alt+F4, which closes the task
+window and stops the task.</p>
 <h3 id="review-a-plan-before-work-starts">Review a plan before work
 starts</h3>
 <p>In a document task, select <strong>Plan First</strong> before sending
@@ -4416,15 +4544,17 @@ does not start work.</li>
 note without making changes.</li>
 <li><strong>Answer Later</strong> leaves the plan waiting.</li>
 </ul>
-<p>Tab to Plan First and press Space, or use the agent window’s own Task
-menu via F10. In Review Plan, Alt+P moves to the editable plan, Alt+N to
-the optional note, Alt+S chooses Approve and Start, Alt+D Approve, Don’t
-Start, Alt+K Keep Planning, and Alt+L or Escape Answer Later. Enter in
-the editable plan only edits the text. In the native approval dialog,
-Alt+O is Allow once, Alt+D Don’t allow, Alt+L or Escape Answer later,
-and Alt+T is Allow for this task only if offered. Guided never grants
-the whole task. Use Tab and Enter or Space to choose the actual labeled
-button at any time; no reader or spoken command answers for you.</p>
+<p>Tab to Plan First and press Space, or press F10, Right Arrow, Down
+Arrow and P in the agent window’s own Task menu; R there opens Review
+Plan once a plan is waiting. In Review Plan, Alt+P moves to the editable
+plan, Alt+N to the optional note, Alt+S chooses Approve and Start, Alt+D
+Approve, Don’t Start, Alt+K Keep Planning, and Alt+L or Escape Answer
+Later. Enter in the editable plan only edits the text. In the native
+approval dialog, Alt+O is Allow once, Alt+D Don’t allow, Alt+L or Escape
+Answer later, and Alt+T is Allow for this task only if offered. Guided
+never grants the whole task. Use Tab and Enter or Space to choose the
+actual labeled button at any time; no reader or spoken command answers
+for you.</p>
 <p>A completed plan is not permission to accept changes or run a
 command. A stopped or failed planning stage is not an approved plan. In
 a project, choose attachments with the project context controls and
@@ -4443,13 +4573,13 @@ menu takes you to an available waiting question or approval from the
 editor; answer it deliberately, or leave it waiting. The needs-you
 ordering is a reading convenience, not permission to act.</p>
 <p>In a live task window, choose <strong>Minimize Task (Keep
-Running)</strong> from that window’s View menu. The same native task,
-its request and its unsent draft remain open. Return with the named task
-command, a same-owner live Sessions row, or the Windows taskbar. The
-return does not start a new task or answer a waiting question. Dismiss a
-modal dialog or stop active voice capture before minimizing; an invalid
-origin or protected Presenting state refuses the action. Close and Stop
-still stop the task.</p>
+Running)</strong> from that window’s View menu: F10, Down Arrow, then M.
+The same native task, its request and its unsent draft remain open.
+Return with the named task command, a same-owner live Sessions row, or
+the Windows taskbar. The return does not start a new task or answer a
+waiting question. Dismiss a modal dialog or stop active voice capture
+before minimizing; an invalid origin or protected Presenting state
+refuses the action. Close and Stop still stop the task.</p>
 <p>Minimizing is the ordinary native window operation, not a detached
 task or a copy of its conversation. The existing task keeps the original
 draft, model, queue and waiting approval. The application’s return

@@ -257,6 +257,59 @@ def _editor_rows(titles: dict[str, str]) -> list[tuple[str, list[tuple[str, str,
     return [(label, rows) for label, rows in grouped.items() if rows]
 
 
+def _agent_window_menu_rows(native_keys: dict[str, str]) -> list[str]:
+    """The task window's own View and Task menus: each row's letter, and its chord.
+
+    Read from ``quill/core/ai/agent_window_menu.py``, the labels the window
+    builds, so a moved letter moves here too.
+    """
+    from quill.core.ai import agent_window_menu as menu
+    from quill.core.ai.agent_looks import LOOKS
+
+    chords = {
+        menu.AGENT_LOOK: native_keys["LOOK_KEY"],
+        menu.ACCESSIBLE_VIEW: native_keys["ACCESSIBLE_KEY"],
+        menu.ACCESSIBILITY_HELP: native_keys["HELP_KEY"],
+    }
+    held = {
+        menu.START_VOICE_CONVERSATION,
+        menu.PAUSE_VOICE_CONVERSATION,
+        menu.END_VOICE_CONVERSATION,
+        menu.RELEASE_SEND,
+    }
+
+    def row(label: str, where: str = "") -> str:
+        index = label.find("&")
+        letter = label[index + 1].upper() if index >= 0 else ""
+        name = label.replace("&", "")
+        return f"| {where}{name} | {letter} | {chords.get(label, 'None')} |"
+
+    practice = ", ".join(
+        f"{label.replace('&', '').removeprefix('Practice ').rstrip('.')} "
+        f"({label[label.find('&') + 1].upper()})"
+        for label in menu.practice_labels(look.label for look in LOOKS)
+    )
+    return [
+        "### The task window's own menus",
+        "",
+        "Press F10, then Down Arrow to open View (Right Arrow first for Task), then "
+        "the row's letter. The two menus themselves have no letter, because Alt+V "
+        "and Alt+T are the window's Agent Activity and Stop buttons. A row appears "
+        "only where the window offers it: Go to Originating Editor in a document "
+        "task, the voice rows where local voice is supported, Return to Open Idle "
+        "Task and Minimize Task in a task opened from an editor, and Task where "
+        "Plan First is offered.",
+        "",
+        "| Row | Letter | Key |",
+        "| --- | --- | --- |",
+        *(row(label, "View > ") for label in menu.VIEW_ROWS if label not in held),
+        *(row(label, "Task > ") for label in (menu.PLAN_FIRST, menu.REVIEW_PLAN)),
+        "",
+        f"Practice an Agent Look's own rows: {practice}.",
+        "",
+    ]
+
+
 def generate() -> str:
     titles = {**harvest_titles(), **_workbench_titles()}
     for command in tuple(titles):
@@ -391,6 +444,7 @@ def generate() -> str:
         "task; it does not detach it or create another composer.",
         "",
     ])
+    lines.extend(_agent_window_menu_rows(native_keys))
     from quill.core.transcription.reader_keys import READER_KEYS
 
     lines.extend([

@@ -147,9 +147,11 @@ def install_idle_task_revisit(window: Any, owner: Any) -> None:
 
     window.Bind(wx.EVT_CHILD_FOCUS, child_focus)
     menu = bar.GetMenu(index)
+    from quill.core.ai.agent_window_menu import RETURN_TO_IDLE_TASK
+
     item = menu.Append(
         wx.ID_ANY,
-        "Return to Open Idle Task...",
+        RETURN_TO_IDLE_TASK,
         "Choose another visible idle task of this same owner and return to its last control. "
         "No task is started, resumed or reopened from disk.",
     )

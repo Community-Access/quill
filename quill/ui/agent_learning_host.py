@@ -203,14 +203,22 @@ def explain_selected_record(view: Any) -> None:
 
 
 def install_learning_actions(view: Any, hooks: Any) -> None:
+    from quill.core.ai.agent_window_menu import (
+        LEARNING_PRESETS,
+        PRACTICE_MENU,
+        WHY_DID_IT,
+        practice_labels,
+    )
+
     menu = view._view_menu
-    item = menu.Append(wx.ID_ANY, "Agent learning presets...")
+    item = menu.Append(wx.ID_ANY, LEARNING_PRESETS)
     view.window.Bind(wx.EVT_MENU, lambda _: open_learning(view, hooks), item)
-    item = menu.Append(wx.ID_ANY, "Why did it do that? (recorded step)...")
+    item = menu.Append(wx.ID_ANY, WHY_DID_IT)
     view.window.Bind(wx.EVT_MENU, lambda _: explain_selected_record(view), item)
     practice = wx.Menu()
-    for guide in practice_guides(("classic", *view._panels)):
-        item = practice.Append(wx.ID_ANY, f"Practice {guide.label}...")
+    guides = practice_guides(("classic", *view._panels))
+    for guide, label in zip(guides, practice_labels(g.label for g in guides), strict=True):
+        item = practice.Append(wx.ID_ANY, label)
 
         def run(_event: wx.CommandEvent, look=guide.look) -> None:
             current = ("classic", *view._panels)
@@ -220,7 +228,7 @@ def install_learning_actions(view: Any, hooks: Any) -> None:
             open_practice(view.window, look=look, supported=current, announce=view._announce)
 
         view.window.Bind(wx.EVT_MENU, run, item)
-    menu.AppendSubMenu(practice, "Practice an Agent Look")
+    menu.AppendSubMenu(practice, PRACTICE_MENU)
     install_first_run(view, hooks)
 
 

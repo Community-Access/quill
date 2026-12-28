@@ -398,7 +398,9 @@ class AgentVoiceViewsMixin:
             announce=self._announce,
             key_available=self._voice_key_available,
         )
-        item = self._view_menu.Append(wx.ID_ANY, "Agent voice controls...")
+        from quill.core.ai.agent_window_menu import VOICE_CONTROLS
+
+        item = self._view_menu.Append(wx.ID_ANY, VOICE_CONTROLS)
         binding = self._voice
         self.window.Bind(wx.EVT_MENU, lambda _event: binding.toggle_panel(), item)
         from quill.ui.agent_learning_host import install_learning_actions

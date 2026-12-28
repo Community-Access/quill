@@ -18,7 +18,7 @@ PROJECT_PURPOSES: dict[str, str] = {
         "Tell the AI what to do in your project folder. It plans, reads and proposes "
         "changes; nothing is written until you accept it in Review Changes, and no "
         "command runs until you allow it. Plan, Changes and Output have their own keys; "
-        "View, Minimize Task (Keep Running), keeps the window open and Close stops it."
+        "F10, Down Arrow, M minimizes the task and keeps it running, and Close stops it."
     ),
     "Project test and build commands": (
         "Review or save test and build command preferences for this project. "

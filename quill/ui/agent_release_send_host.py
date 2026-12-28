@@ -9,6 +9,7 @@ import wx
 
 from quill.core.ai.agent_release_send import ReleaseSend, ReleaseTarget
 from quill.core.ai.agent_voice_turns import automatic_voice_released
+from quill.core.ai.agent_window_menu import RELEASE_SEND
 from quill.core.ai.conversation_model import SessionState
 from quill.core.dictation_owner import microphone_holder
 from quill.ui.dialog_contract import show_modal_dialog
@@ -25,7 +26,7 @@ class NativeReleaseSend:
         if not automatic_voice_released():
             return
         self.panel.release_send = self.policy
-        self.item = view._view_menu.AppendCheckItem(wx.ID_ANY, "Send ordinary text on key release")
+        self.item = view._view_menu.AppendCheckItem(wx.ID_ANY, RELEASE_SEND)
         view.window.Bind(wx.EVT_MENU, self.choose, self.item)
 
     def reset_if_changed(self) -> None:

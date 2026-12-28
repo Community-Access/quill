@@ -56,8 +56,10 @@ class AgentPlanFirstMixin:
         bar = self.GetMenuBar()  # type: ignore[attr-defined]
         if bar is not None:
             menu = wx.Menu()
-            self._plan_first_menu = menu.AppendCheckItem(wx.ID_ANY, "Plan First")
-            self._plan_review_menu = menu.Append(wx.ID_ANY, "Review Plan...")
+            from quill.core.ai.agent_window_menu import PLAN_FIRST, REVIEW_PLAN
+
+            self._plan_first_menu = menu.AppendCheckItem(wx.ID_ANY, PLAN_FIRST)
+            self._plan_review_menu = menu.Append(wx.ID_ANY, REVIEW_PLAN)
             self._plan_review_menu.Enable(False)
             self.Bind(
                 wx.EVT_MENU,

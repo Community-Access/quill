@@ -392,7 +392,9 @@ def install_origin_navigation(views: Any, origin: EditorOrigin | None) -> None:
     menu = bar.GetMenu(index)
     origin.bind_source()
     origin.bind_status(views)
-    item = menu.Append(wx.ID_ANY, "Go to Originating Editor")
+    from quill.core.ai.agent_window_menu import GO_TO_ORIGIN
+
+    item = menu.Append(wx.ID_ANY, GO_TO_ORIGIN)
     window.Bind(wx.EVT_MENU, lambda _event: origin.go(views), item)
 
     def refresh(event: Any) -> None:

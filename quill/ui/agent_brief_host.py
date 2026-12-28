@@ -291,12 +291,15 @@ def install_brief_actions(view: Any, hooks: Any) -> AgentBriefActions:
             actions.close()
 
     window.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
-    # Scoped menu entries remain keyboard reachable by F10. No new global
-    # shortcut competes with the editor's reserved agent keys.
+    # Scoped menu entries are reached by F10 and their letters. No new global
+    # shortcut competes with the editor's reserved agent keys
+    # (quill/core/ai/agent_window_menu.py says why there is no chord).
+    from quill.core.ai.agent_window_menu import BRIEF_ME, REVIEW_RECAP, SAVE_RECAP
+
     for label, run in (
-        ("Brief me: open agent conversations", actions.brief),
-        ("Review this conversation recap...", actions.review),
-        ("Save this recap as local WAV...", actions.save),
+        (BRIEF_ME, actions.brief),
+        (REVIEW_RECAP, actions.review),
+        (SAVE_RECAP, actions.save),
     ):
         item = view._view_menu.Append(wx.ID_ANY, label)
         view.window.Bind(wx.EVT_MENU, lambda _event, action=run: action(), item)

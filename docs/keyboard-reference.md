@@ -1463,6 +1463,30 @@ These are scoped to an actual native task or AI Conversation window, not new edi
 
 Full QUILL's editor leader, Ctrl+Shift+Grave then E, Shift+W, Shift+U or J, opens Agent Activity, Answer Waiting Request, Turn Status or Find in Saved Conversations. In Lite use Tools, then AI (Alt+T, A), then V, W, N or F; G returns to the same agent, M finds open-task messages, and O reads Originating Agent Status. The last three are menu-only in Full QUILL. In the agent window, Minimize Task (Keep Running) keeps that same native task; it does not detach it or create another composer.
 
+### The task window's own menus
+
+Press F10, then Down Arrow to open View (Right Arrow first for Task), then the row's letter. The two menus themselves have no letter, because Alt+V and Alt+T are the window's Agent Activity and Stop buttons. A row appears only where the window offers it: Go to Originating Editor in a document task, the voice rows where local voice is supported, Return to Open Idle Task and Minimize Task in a task opened from an editor, and Task where Plan First is offered.
+
+| Row | Letter | Key |
+| --- | --- | --- |
+| View > Agent Look... | L | Ctrl+Shift+L |
+| View > Accessible View | V | Alt+F2 |
+| View > Accessibility Help | H | Alt+F1 |
+| View > Go to Originating Editor | G | None |
+| View > Agent voice controls... | C | None |
+| View > Agent learning presets... | P | None |
+| View > Why did it do that? (recorded step)... | W | None |
+| View > Practice an Agent Look | A | None |
+| View > Brief me: open agent conversations | B | None |
+| View > Review this conversation recap... | R | None |
+| View > Save this recap as local WAV... | S | None |
+| View > Return to Open Idle Task... | O | None |
+| View > Minimize Task (Keep Running) | M | None |
+| Task > Plan First | P | None |
+| Task > Review Plan... | R | None |
+
+Practice an Agent Look's own rows: Classic (C), Answer list (A), Terminal (T), Workbench (W), Outline (O), Document (D), Changes (H), Braille-first (B), Guided (G).
+
 ## Read-only transcript reader
 
 These shortcuts apply while the read-only transcript has focus. Press Escape to leave Key Describer, then to clear a speaker filter.

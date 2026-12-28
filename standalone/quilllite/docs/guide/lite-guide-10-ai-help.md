@@ -1921,6 +1921,48 @@ In a project task, the existing Undo Last Turn is Alt+U when eligible.
 F1 explains the focused control. These actions are not available just
 because a reading look displays a record.
 
+### The task window's own menus
+
+The task window has its own menu bar, with a View menu and, where Plan
+First is offered, a Task menu. The two menus have no letter of their own,
+because Alt+V and Alt+T are the window's Agent Activity and Stop buttons.
+Press F10, then Down Arrow to open View; for Task, press Right Arrow
+before Down Arrow. Every row then answers to its own letter, and no two
+rows in one menu share one, so a row is three or four key presses away
+with nothing held down.
+
+| Menu | Row | Letter | Key |
+|---|---|---|---|
+| View | Agent Look... | L | Ctrl+Shift+L, where available |
+| View | Accessible View | V | Alt+F2 |
+| View | Accessibility Help | H | Alt+F1 |
+| View | Go to Originating Editor | G | None |
+| View | Agent voice controls... | C | None |
+| View | Agent learning presets... | P | None |
+| View | Why did it do that? (recorded step)... | W | None |
+| View | Practice an Agent Look | A | None |
+| View | Brief me: open agent conversations | B | None |
+| View | Review this conversation recap... | R | None |
+| View | Save this recap as local WAV... | S | None |
+| View | Return to Open Idle Task... | O | None |
+| View | Minimize Task (Keep Running) | M | None |
+| Task | Plan First | P | None |
+| Task | Review Plan... | R | None |
+
+A row appears only where the window offers it: Go to Originating Editor
+in a document task, the voice, learning, brief and recap rows where local
+voice is supported, and Return to Open Idle Task and Minimize Task in a
+task opened from the editor. In Practice an Agent Look, each look is on
+its own letter too: C for Classic, A for Answer List, T for Terminal, W
+for Workbench, O for Outline, D for Document, H for Changes, B for
+Braille-first and G for Guided.
+
+Most rows have a letter and no shortcut because every shortcut that could
+be given here already does something in QUILL or QUILL Lite, would stop
+you typing a character on a keyboard that uses AltGr, belongs to your
+screen reader, or is one slip from Alt+F4, which closes the task window and
+stops the task.
+
 ### Review a plan before work starts
 
 In a document task, select **Plan First** before sending an instruction.
@@ -1937,8 +1979,9 @@ do those things. Open **Review Plan...** when the plan is ready.
   changes.
 - **Answer Later** leaves the plan waiting.
 
-Tab to Plan First and press Space, or use the agent window's own Task
-menu via F10. In Review Plan, Alt+P moves to the editable plan, Alt+N to
+Tab to Plan First and press Space, or press F10, Right Arrow, Down Arrow
+and P in the agent window's own Task menu; R there opens Review Plan once
+a plan is waiting. In Review Plan, Alt+P moves to the editable plan, Alt+N to
 the optional note, Alt+S chooses Approve and Start, Alt+D Approve, Don't
 Start, Alt+K Keep Planning, and Alt+L or Escape Answer Later. Enter in
 the editable plan only edits the text. In the native approval dialog,
@@ -1965,7 +2008,7 @@ from the editor; answer it deliberately, or leave it waiting.
 The needs-you ordering is a reading convenience, not permission to act.
 
 In a live task window, choose **Minimize Task (Keep Running)** from that
-window's View menu. The same native task, its request and its unsent draft
+window's View menu: F10, Down Arrow, then M. The same native task, its request and its unsent draft
 remain open. Return with the named task command, a same-owner live Sessions
 row, or the Windows taskbar. The return does not start a new task or answer
 a waiting question. Dismiss a modal dialog or stop active voice capture

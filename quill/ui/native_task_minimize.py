@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any
 from weakref import ref
 
+from quill.core.ai.agent_window_menu import MINIMIZE_TASK as MENU_LABEL
 from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_views_host import LIVE_AGENT_VIEWS, agent_window_is_live
 from quill.ui.surface_lifetime import window_is_going
@@ -245,7 +246,7 @@ def return_minimized_session(target: Any, source: Any) -> bool:
 
 def minimize_help(window: Any) -> str:
     return (
-        " View: Minimize Task (Keep Running). Close still stops the task."
+        " F10, Down Arrow, M minimizes this task and keeps it running. Close still stops it."
         if isinstance(getattr(window, "_native_task_minimize", None), NativeTaskMinimize)
         else ""
     )
@@ -286,7 +287,7 @@ def install_task_minimize(window: Any, owner: Any) -> None:
         event.Skip()
 
     window.Bind(wx.EVT_CHILD_FOCUS, child_focus)
-    item = bar.GetMenu(index).Append(wx.ID_ANY, LABEL, HELP)
+    item = bar.GetMenu(index).Append(wx.ID_ANY, MENU_LABEL, HELP)
 
     def minimize(_event: Any) -> None:
         lease.remember(wx.Window.FindFocus())

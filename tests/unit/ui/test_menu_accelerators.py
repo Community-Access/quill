@@ -420,3 +420,302 @@ def test_every_alt_path_the_guide_teaches_reaches_a_menu_item(app_menu_bar) -> N
     assert not wrong, f"the {app} guide teaches menu paths that do not exist:\n  " + "\n  ".join(
         wrong
     )
+
+
+# -- the agent task window, in QUILL and in QUILL Lite ------------------------- #
+#
+# Do a Document Task (Ctrl+3 in both editors) opens a frame with a menu bar of
+# its own, and nothing above walked it: its View menu shipped eleven enabled
+# rows with no keyboard route at all -- Go to Originating Editor, the voice
+# controls, the learning presets, Why Did It Do That, Brief Me, both recap rows,
+# Return to Open Idle Task and Minimize Task -- and the Task menu's Plan First
+# and Review Plan with them (2026-12-27). Its two top-level menus have no access
+# key on purpose (Alt+V is Agent Activity's button and Alt+T is Stop; F10 reaches
+# the bar), so the route inside is the row's own letter, unique in its menu, or
+# a chord. quill/core/ai/agent_window_menu.py holds every label, and says why
+# most rows have a letter and no chord.
+
+#: The task window's own scoped keys (quill/ui/native_agent_views.py). Each was
+#: there before this gate and gives way to an editor's insight rebinding; any
+#: OTHER chord a task-window row advertises must be free in both editors.
+_TASK_WINDOW_SCOPED = ("Ctrl+Shift+L", "Alt+F2", "Alt+F1")
+
+#: The rows the window builds when every door is open (an origin, voice, a
+#: runtime owner, Plan First), named without their letters.
+_TASK_WINDOW_ROWS = (
+    "View > Agent Look...",
+    "View > Accessible View",
+    "View > Accessibility Help",
+    "View > Go to Originating Editor",
+    "View > Agent voice controls...",
+    "View > Agent learning presets...",
+    "View > Why did it do that? (recorded step)...",
+    "View > Practice an Agent Look > Practice Classic...",
+    "View > Brief me: open agent conversations",
+    "View > Review this conversation recap...",
+    "View > Save this recap as local WAV...",
+    "View > Return to Open Idle Task...",
+    "View > Minimize Task (Keep Running)",
+    "Task > Plan First",
+    "Task > Review Plan...",
+)
+
+
+class _QuillEditorStub:
+    """The parts of QUILL's MainFrame Ctrl+3 reads: one tab, its settings and keys."""
+
+    def __init__(self, frame):
+        from types import SimpleNamespace
+
+        from quill.core.announce.service import AnnouncementService
+        from quill.core.keymap import DEFAULT_KEYMAP
+        from quill.core.settings import Settings
+
+        self.frame = frame
+        self.editor = wx.TextCtrl(frame)
+        self.document = object()
+        self._document_tabs = [SimpleNamespace(document=self.document, editor=self.editor)]
+        self._host = SimpleNamespace(settings=Settings(agent_first_run_seen=True))
+        self._service = AnnouncementService([])
+        self._binding_for = lambda command_id: DEFAULT_KEYMAP.get(command_id) or None
+
+    def _ai_host(self):
+        return self._host
+
+    def _announce_service(self):
+        return self._service
+
+    def _ai_parent(self):
+        return self.frame
+
+    def _ai_control(self):
+        return self.editor
+
+    def origin(self):
+        from quill.ui.agent_origin_navigation import EditorOrigin
+
+        return EditorOrigin(self, self.editor, self.frame, self._document_tabs[0])
+
+
+def _lite_editor(frame):
+    """QUILL Lite's document window as Ctrl+3 reads it: it is its own parent."""
+    from types import SimpleNamespace
+
+    from quill.core.lite.settings import Settings as LiteSettings
+
+    frame.control = wx.TextCtrl(frame)
+    frame.path = None
+    frame._loading = False
+    frame.app = SimpleNamespace(frames=[frame], active_frame=frame)
+    host = SimpleNamespace(
+        settings=LiteSettings(agent_first_run_seen=True),
+        voice=SimpleNamespace(braille=lambda _text: None),
+        save_settings=lambda: True,
+    )
+    frame._ai_host = lambda: host
+    frame._ai_parent = lambda: frame
+    frame._ai_control = lambda: frame.control
+
+    def origin():
+        from quill.ui.agent_origin_navigation import EditorOrigin
+
+        return EditorOrigin(frame, frame.control, frame)
+
+    frame.origin = origin
+    return frame
+
+
+@pytest.fixture(params=("quill", "lite"))
+def task_window_menu_bar(request, quill_data_dir):
+    """``(editor, menu bar)``: the real task window, with every row it can build.
+
+    The hooks are the ones ``_open_document_task`` assembles -- the editor's
+    voice hooks, its insight keys, the originating document, the parent's
+    runtime owner and Plan First -- built over a stand-in editor, because a task
+    window needs no engine to build its menus and must never start one here.
+    """
+    shared_wx_app()
+    from quill.ui.agent_insight_commands import AgentInsightCommandsMixin, TaskInsight
+    from quill.ui.agent_runtime_owner import runtime_for
+    from quill.ui.agent_voice_host import voice_hooks_for
+    from quill.ui.agent_window import AgentTaskHooks, AgentWindow
+
+    editor_name = request.param
+
+    class _Frame(wx.Frame):
+        pass
+
+    parent = _Frame(None)
+    editor = _QuillEditorStub(parent) if editor_name == "quill" else _lite_editor(parent)
+    editor._ai_chord = AgentInsightCommandsMixin._ai_chord.__get__(editor)
+    voice = voice_hooks_for(editor)
+    assert voice is not None and voice.app == editor_name
+
+    def forbidden(*_args):
+        pytest.fail("Building the task window's menus must never start a task.")
+
+    hooks = AgentTaskHooks(
+        announce=lambda _text: None,
+        connection="copilot",
+        make_runner=forbidden,
+        make_host=forbidden,
+        runtime_owner=runtime_for(parent),
+        plan_first_available=True,
+        guided_available=True,
+        editor_origin=editor.origin(),
+        insight=TaskInsight(editor),
+        voice=voice,
+    )
+    window = AgentWindow(parent, hooks)
+    try:
+        yield editor_name, window.GetMenuBar()
+    finally:
+        window.Destroy()
+        parent.Destroy()
+        wx.Yield()
+
+
+def _task_window_items(menu_bar):
+    """``(where, label, enabled, letter, siblings)`` for every row, submenus too."""
+    out = []
+
+    def walk(menu, path):
+        letters = collections.Counter(
+            _access_key(item.GetItemLabel())
+            for item in menu.GetMenuItems()
+            if not item.IsSeparator()
+        )
+        for item in menu.GetMenuItems():
+            if item.IsSeparator():
+                continue
+            label = item.GetItemLabel()
+            where = f"{path} > {label.split(chr(9))[0].replace('&', '')}"
+            letter = _access_key(label)
+            out.append((where, label, item.IsEnabled(), letter, letters[letter] if letter else 0))
+            if item.GetSubMenu() is not None:
+                walk(item.GetSubMenu(), where)
+
+    for index in range(menu_bar.GetMenuCount()):
+        walk(menu_bar.GetMenu(index), menu_bar.GetMenuLabel(index))
+    return out
+
+
+def test_the_task_window_builds_every_row_the_gate_is_about(task_window_menu_bar) -> None:
+    """A gate over a menu with half its rows missing proves nothing: the empty
+    fixture is how Radio's Favorites rows shipped keyless (see the top)."""
+    editor, menu_bar = task_window_menu_bar
+    built = {where for where, *_rest in _task_window_items(menu_bar)}
+    missing = [row for row in _TASK_WINDOW_ROWS if row not in built]
+    assert missing == [], f"{editor}: the task window did not build: " + "; ".join(missing)
+
+
+def test_the_task_window_menus_have_no_access_key(task_window_menu_bar) -> None:
+    """View and Task stay bare: Alt+V and Alt+T are the window's own buttons."""
+    editor, menu_bar = task_window_menu_bar
+    titled = [
+        menu_bar.GetMenuLabel(index)
+        for index in range(menu_bar.GetMenuCount())
+        if _access_key(menu_bar.GetMenuLabel(index))
+    ]
+    assert titled == [], f"{editor}: a task-window menu took an access key: {titled}"
+
+
+def test_every_enabled_task_window_row_shows_a_keyboard_route(task_window_menu_bar) -> None:
+    """A chord after the tab, or a letter no other row in the same menu has.
+
+    Disabled rows are held to it too: Review Plan is disabled until a plan waits,
+    and Go to Originating Editor until the task is idle in Workbench, and both
+    are the rows a person then wants at once.
+    """
+    editor, menu_bar = task_window_menu_bar
+    missing = [
+        where
+        for where, label, _enabled, letter, siblings in _task_window_items(menu_bar)
+        if not (letter and siblings == 1) and chr(9) not in label
+    ]
+    assert missing == [], f"{editor}: task-window rows with no keyboard route: " + "; ".join(
+        missing
+    )
+
+
+def test_every_task_window_row_has_its_own_letter(task_window_menu_bar) -> None:
+    """F10, the menu, then one letter: the path with nothing held down. A letter
+    two rows share only moves between them, so every letter is unique."""
+    editor, menu_bar = task_window_menu_bar
+    wrong = [
+        f"{where} ({'no letter' if not letter else repr(letter) + ' shared'})"
+        for where, _label, _enabled, letter, siblings in _task_window_items(menu_bar)
+        if not letter or siblings > 1
+    ]
+    assert wrong == [], f"{editor}: task-window rows without a letter of their own: " + "; ".join(
+        wrong
+    )
+
+
+def test_no_task_window_key_is_claimed_twice_or_unbindable(task_window_menu_bar) -> None:
+    from quill.core.keymap_query import canonical_binding
+
+    editor, menu_bar = task_window_menu_bar
+    claimed = collections.defaultdict(list)
+    unparsable = []
+    for where, label, *_rest in _task_window_items(menu_bar):
+        if chr(9) not in label:
+            continue
+        accel = label.split(chr(9), 1)[1].strip()
+        claimed[canonical_binding(accel) or accel].append(where)
+        if not wx.AcceleratorEntry().FromString(label):
+            unparsable.append(f"{where} ({accel})")
+    duplicated = {key: rows for key, rows in claimed.items() if len(rows) > 1}
+    assert duplicated == {}, f"{editor}: task-window keys claimed twice: {duplicated}"
+    assert unparsable == [], f"{editor}: wx cannot bind these: " + "; ".join(unparsable)
+
+
+def test_a_new_task_window_chord_is_free_in_both_editors(task_window_menu_bar) -> None:
+    """Any chord beyond the window's three scoped keys must collide with nothing
+    in QUILL or QUILL Lite, nor with a key a family app registers system-wide:
+    the instruction is typed in the same hands that just left the editor."""
+    from quill.core.family_chords import default_system_wide_keys
+    from quill.core.keymap import DEFAULT_ALIASES, DEFAULT_KEYMAP
+    from quill.core.keymap_query import canonical_binding
+    from quill.core.lite.commands import COMMANDS
+
+    editor, menu_bar = task_window_menu_bar
+    taken = {
+        canonical_binding(str(chord).split(",")[0].strip())
+        for mapping in (DEFAULT_KEYMAP, DEFAULT_ALIASES)
+        for chord in mapping.values()
+        if isinstance(chord, str) and chord
+    }
+    taken |= {
+        canonical_binding(cell)
+        for row in COMMANDS
+        for cell in row
+        if isinstance(cell, str) and "+" in cell
+    }
+    taken |= {canonical_binding(key.chord) for key in default_system_wide_keys()}
+    scoped = {canonical_binding(chord) for chord in _TASK_WINDOW_SCOPED}
+    colliding = []
+    for where, label, *_rest in _task_window_items(menu_bar):
+        if chr(9) not in label:
+            continue
+        accel = canonical_binding(label.split(chr(9), 1)[1].strip())
+        if accel not in scoped and accel in taken:
+            colliding.append(f"{where} ({accel})")
+        if accel in {"ctrl+alt+up", "ctrl+alt+down", "ctrl+alt+left", "ctrl+alt+right"}:
+            colliding.append(f"{where} ({accel}: table navigation)")
+    assert colliding == [], f"{editor}: task-window chords an editor already binds: " + "; ".join(
+        colliding
+    )
+
+
+def test_every_named_view_row_has_a_letter_of_its_own() -> None:
+    """Including the rows a given window does not build -- continuous voice is
+    held until it is released -- so releasing one cannot share a letter."""
+    from quill.core.ai.agent_looks import LOOKS
+    from quill.core.ai.agent_window_menu import VIEW_ROWS, practice_labels
+
+    for rows in (VIEW_ROWS, practice_labels(look.label for look in LOOKS)):
+        letters = [_access_key(row) for row in rows]
+        assert all(letters), [row for row in rows if not _access_key(row)]
+        shared = [key for key, count in collections.Counter(letters).items() if count > 1]
+        assert shared == [], shared

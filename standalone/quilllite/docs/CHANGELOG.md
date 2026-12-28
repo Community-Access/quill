@@ -43,6 +43,15 @@
   No spoken approvals, global Presenting mode, docked composer, true
   detach, atomic restore, external fork/relay/comparison, winner apply or
   automated PR repair is offered in this supported release.
+- **Every row in the agent window's own menus has a letter.** Press F10,
+  then Down Arrow, and each row in View answers to a letter of its own: L
+  Agent Look, V Accessible View, H Accessibility Help, G Go to Originating
+  Editor, C Agent voice controls, P Agent learning presets, W Why did it do
+  that, A Practice an Agent Look, B Brief me, R Review this conversation
+  recap, S Save this recap as local WAV, O Return to Open Idle Task and M
+  Minimize Task (Keep Running). In the Task menu, P is Plan First and R is
+  Review Plan. Before, most of these rows had no key at all and could only
+  be reached by arrowing to them. The same as QUILL.
 
 - **My ChatGPT plan runs tasks.** Do a Document Task (Ctrl+3) and Do a Project Task now work on My ChatGPT plan. QUILL Lite sends your task and its own tools to OpenAI and nothing else, every step that changes something still asks first, and each step counts toward your plan's usage. When your plan's usage limit is reached, the task pauses with the limit sound; QUILL Lite cannot tell when the limit resets, and nothing is sent again until you ask. Choose Your AI says "Agent tasks: yes." for the plan. The same as QUILL.
 

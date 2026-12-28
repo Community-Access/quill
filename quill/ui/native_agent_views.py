@@ -15,6 +15,7 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import agent_window_menu as rows
 from quill.core.ai.agent_look_preferences import (
     ANSWER_LIST,
     CLASSIC,
@@ -286,13 +287,12 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
 
     def _menu(self) -> None:
         # Agent Activity already owns Alt+V in a task window, so View has no
-        # competing mnemonic. F10 and the scoped chooser key reach it.
+        # competing mnemonic. F10 reaches it; each row has a letter (agent_window_menu.py).
         menu = self._view_menu = wx.Menu()
-        chooser = "Agent &Look..." + (f"\t{LOOK_KEY}" if self._look_key else "")
         for label, handler in (
-            (chooser, self.choose),
-            (f"Accessible View\t{ACCESSIBLE_KEY}", self.accessible_view),
-            (f"Accessibility Help\t{HELP_KEY}", self.accessibility_help),
+            (rows.with_key(rows.AGENT_LOOK, LOOK_KEY if self._look_key else ""), self.choose),
+            (rows.with_key(rows.ACCESSIBLE_VIEW, ACCESSIBLE_KEY), self.accessible_view),
+            (rows.with_key(rows.ACCESSIBILITY_HELP, HELP_KEY), self.accessibility_help),
         ):
             item = menu.Append(wx.ID_ANY, label)
             self.window.Bind(wx.EVT_MENU, lambda _event, run=handler: run(), item)
@@ -503,7 +503,7 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
     def accessibility_help(self) -> None:
         focus = wx.Window.FindFocus()
         help_text = focus.GetHelpText() if focus and self.window.IsDescendant(focus) else ""
-        chooser = f" {LOOK_KEY} opens Agent Look." if self._look_key else " View opens Agent Look."
+        chooser = f" {LOOK_KEY} opens Agent Look." if self._look_key else rows.LOOK_ROUTE
         self._announce(
             (
                 help_text
@@ -512,7 +512,7 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
             + chooser
             + " Alt F2 opens Accessible View for the current reading area."
             + (
-                " View: Return to Open Idle Task."
+                " F10, Down Arrow, O returns to another open idle task."
                 if getattr(self.window, "_idle_revisit_installed", False)
                 else ""
             )
