@@ -347,7 +347,7 @@ def try_expand(
     token_end = caret - 1
     hit = find_trigger(
         text[:token_end],
-        library.enabled_only(),
+        [a for a in library.abbreviations if a.enabled and a.category != AUTOCORRECT_CATEGORY],
         is_boundary=str.isspace,
         accepts=lambda a: a.accepts_trigger(trigger_char) and fires_on_its_own(a.expansion),  # type: ignore[attr-defined]
     )
