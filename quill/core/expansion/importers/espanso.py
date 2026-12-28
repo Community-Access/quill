@@ -11,13 +11,17 @@ Format, from Espanso's own documentation:
 - https://espanso.org/docs/matches/forms/ -- the ``form:`` shorthand with
   ``[[field]]`` and ``form_fields`` (``text``, ``choice``, ``list``).
 
-Mapped: plain replacements, ``$|$``, ``{{var}}`` of type date (where Inkwell
-can type the format), clipboard, echo, choice, and form fields, ``label``,
+Mapped: plain replacements, ``$|$``, ``{{var}}`` of type date (any format
+Inkwell's date patterns can write, with its ``offset`` as a date step),
+clipboard, echo, choice, nested ``match`` variables (as ``${abbr:trigger}``),
+and form fields (a multi-line text field as ``${area:...}``), ``label``,
 ``propagate_case`` (case-insensitive with typed case carried over, which is
-what Inkwell's case-insensitive entries already do). **Refused, with the
-reason:** ``shell`` and ``script`` variables (they run programs), ``regex``
-triggers, ``image_path``, ``html`` and ``markdown`` bodies, ``random`` and
-nested ``match`` variables, and date offsets. ``imports`` is never followed.
+what Inkwell's case-insensitive entries already do), several ``triggers`` (one
+entry with several triggers), and ``regex`` triggers (a pattern trigger, its
+named groups as ``${capture:N}``). **Refused, with the reason:** ``shell`` and
+``script`` variables (they run programs), ``image_path``, ``html`` and
+``markdown`` bodies, ``random`` variables and offsets that are not whole
+minutes. ``imports`` is never followed.
 
 The YAML is read with PyYAML's safe loader (a declared dependency), which
 builds only plain data -- no tags that construct objects -- and with a cap on
@@ -36,6 +40,7 @@ from quill.core.expansion.importers._text import (
     date_from_strftime,
     decode_text,
     first_cursor,
+    offset_from_seconds,
 )
 from quill.core.expansion.importers.model import (
     EntrySkipped,
@@ -58,9 +63,11 @@ _FORM_FIELD = re.compile(r"\[\[\s*([A-Za-z0-9_\-]+)\s*\]\]")
 _CODE_VARS = {"shell": "runs a shell command", "script": "runs a script"}
 _UNSUPPORTED_VARS = {
     "random": "a random choice between texts",
-    "match": "one entry inside another",
     "global": "a variable from another file",
 }
+
+#: A regex trigger's named group, which Espanso's replace names as {{group}}.
+_NAMED_GROUP = re.compile(r"\(\?P?<([A-Za-z_][A-Za-z0-9_]*)>")
 
 
 class _Loader(yaml.SafeLoader):  # type: ignore[misc]
@@ -130,9 +137,10 @@ def _field_token(name: str, spec: object) -> str:
     if kind != "text":
         raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported(f"the {kind} form field"))
     default = as_text(spec.get("default"))
-    if "}" in default or "\n" in default:
-        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("a multi-line default"))
-    return "${field:" + name + (f"={default}" if default else "") + "}"
+    if "}" in default or "{" in default:
+        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("a default containing a brace"))
+    keyword = "area" if spec.get("multiline") or "\n" in default else "field"
+    return "${" + keyword + ":" + name + (f"={default}" if default else "") + "}"
 
 
 def _var_token(var: dict[str, Any], sub: str | None) -> str:
@@ -149,12 +157,20 @@ def _var_token(var: dict[str, Any], sub: str | None) -> str:
     if kind == "echo":
         return as_text(params.get("echo"))
     if kind == "date":
-        if params.get("offset") not in (None, 0, "0"):
-            raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("dates before or after today"))
-        text, problem = date_from_strftime(as_text(params.get("format")) or "%B %d, %Y")
+        offset, problem = _offset(params.get("offset"))
+        if not problem:
+            fmt = as_text(params.get("format")) or "%B %d, %Y"
+            text, problem = date_from_strftime(fmt, offset)
         if problem:
             raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported(problem))
         return text
+    if kind == "match":
+        trigger = as_text(params.get("trigger")).strip()
+        if not trigger or any(ch in trigger for ch in "{}"):
+            raise EntrySkipped(
+                SkipKind.INVALID, "includes another match without naming its trigger"
+            )
+        return "${abbr:" + trigger + "}"
     if kind == "choice":
         return _field_token(name, {"type": "choice", "values": _choice_values(params)})
     if kind == "form":
@@ -163,6 +179,17 @@ def _var_token(var: dict[str, Any], sub: str | None) -> str:
             raise EntrySkipped(SkipKind.INVALID, f"uses the form {name} without naming a field")
         return _field_token(sub, fields.get(sub))
     raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported(f"the {kind or 'unnamed'} variable"))
+
+
+def _offset(raw: object) -> tuple[str, str]:
+    """An Espanso date ``offset`` (seconds) as an Inkwell date step."""
+    if raw in (None, "", 0, "0"):
+        return "", ""
+    try:
+        seconds = int(str(raw).strip())
+    except ValueError:
+        return "", f"the date offset {raw}"
+    return offset_from_seconds(seconds)
 
 
 def _choice_values(params: dict[str, Any]) -> list[str]:
@@ -265,12 +292,7 @@ def _one_match(
     if as_text(match.get("trigger")):
         names.insert(0, as_text(match.get("trigger")))
     if "regex" in match:
-        report.skip(
-            ref,
-            as_text(match.get("regex")),
-            SkipKind.UNSUPPORTED,
-            unsupported("pattern (regex) triggers"),
-        )
+        _regex_match(report, ref, match, global_vars)
         return
     if not names:
         report.skip(ref, "", SkipKind.INVALID, "has no trigger")
@@ -291,16 +313,51 @@ def _one_match(
         )
     label = as_text(match.get("label"))
     notes = list(literal_notes(as_text(match.get("replace"))))
-    if len(names) > 1:
-        notes.append(f"One of {len(names)} triggers for the same text in Espanso.")
-    for name in names:
-        report.add(
-            ImportedEntry(
-                trigger=name,
-                expansion=body,
-                source_ref=ref,
-                description=label,
-                case_sensitive=not bool(match.get("propagate_case")),
-                notes=tuple(notes),
-            )
+    report.add(
+        ImportedEntry(
+            trigger=names[0],
+            expansion=body,
+            source_ref=ref,
+            description=label,
+            case_sensitive=not bool(match.get("propagate_case")),
+            notes=tuple(notes),
+            aliases=tuple(names[1:]),
         )
+    )
+
+
+def _regex_match(
+    report: ImportReport, ref: str, match: dict[str, Any], global_vars: dict[str, dict[str, Any]]
+) -> None:
+    """A ``regex`` trigger as a pattern trigger; its named groups become captures."""
+    # Python reads (?<name>...) as (?P<name>...); Espanso writes either.
+    pattern = _NAMED_GROUP.sub(r"(?P<\1>", as_text(match.get("regex")))
+    try:
+        numbers = dict(re.compile(pattern).groupindex)
+    except re.error:
+        numbers = {}
+    variables = dict(global_vars)
+    variables.update(_vars_by_name(match.get("vars")))
+    for group, number in numbers.items():
+        variables.setdefault(
+            group, {"name": group, "type": "echo", "params": {"echo": f"${{capture:{number}}}"}}
+        )
+    try:
+        body = _body(match, variables)
+    except EntrySkipped as problem:
+        report.skip(ref, pattern, problem.kind, problem.reason)
+        return
+    report.add(
+        ImportedEntry(
+            trigger=pattern,
+            expansion=body,
+            source_ref=ref,
+            description=as_text(match.get("label")),
+            case_sensitive=not bool(match.get("propagate_case")),
+            pattern=True,
+            notes=(
+                "A pattern trigger: Inkwell matches it when you type a space or "
+                "punctuation after it.",
+            ),
+        )
+    )

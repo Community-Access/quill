@@ -14,13 +14,16 @@ Format, from Beeftext's source and wiki:
   variables.
 
 Mapped: ``#{clipboard}``, ``#{cursor}``, ``#{input:question}``,
-``#{dateTime:format}`` where Inkwell can type the format, ``#{envVar:username}``.
+``#{dateTime:format}`` and ``#{dateTime:shift:format}`` (a date pattern with a
+date step), the bare ``#{date}``, ``#{time}`` and ``#{dateTime}`` (the Windows
+region's short formats, ``${date:short}`` and ``${time:short}``),
+``#{combo:keyword}`` (``${abbr:keyword}``), ``#{key:...}`` for the keys Inkwell
+presses safely (``${key:Tab}``; the entry is then Quick Insert only),
+``#{delay:ms}`` (``${wait:ms}``), ``#{envVar:username}``.
 **Skipped, with the reason:** ``#{powershell:...}`` (runs a script),
-``#{combo:...}`` / ``#{upper:...}`` / ``#{lower:...}`` / ``#{trim:...}`` (one
-entry inside another), ``#{key:...}`` / ``#{shortcut:...}`` / ``#{delay:...}``,
-other environment variables, date shifts, and the bare ``#{date}``,
-``#{time}`` and ``#{dateTime}``, which follow the Windows region format and so
-would type something different from Inkwell's long date.
+``#{upper:...}`` / ``#{lower:...}`` / ``#{trim:...}`` (one entry inside
+another, changed), ``#{shortcut:...}`` and keys Inkwell does not press, other
+environment variables, and date shifts in seconds.
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ from quill.core.expansion.importers._text import (
     decode_text,
     load_json,
     normalise_newlines,
+    offset_from_steps,
 )
 from quill.core.expansion.importers.model import (
     EntrySkipped,
@@ -47,7 +51,14 @@ from quill.core.expansion.importers.model import (
 FORMAT_NAME = "Beeftext"
 
 _VARIABLE = re.compile(r"#\{(.*?)\}")
-_SHIFT = re.compile(r"^[+-]\d+[yMwdhmsz]")
+_SHIFT = re.compile(r"^(?:[+-]\d+[yMwdhmsz])+")
+
+#: Beeftext's bare date variables, in the Windows region's short formats.
+_REGION = {
+    "date": "${date:short}",
+    "time": "${time:short}",
+    "datetime": "${date:short} ${time:short}",
+}
 
 
 def looks_like(document: object) -> bool:
@@ -67,32 +78,57 @@ def _variable(content: str) -> str:
         return "${field:" + (argument.strip() or "Text") + "}"
     if lowered == "powershell":
         raise EntrySkipped(SkipKind.RUNS_CODE, "runs a PowerShell script")
+    if lowered == "combo" and argument.strip() and not any(c in argument for c in "{}"):
+        return "${abbr:" + argument.strip() + "}"
     if lowered in {"combo", "upper", "lower", "trim"}:
-        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("one entry inside another"))
-    if lowered in {"key", "shortcut"}:
-        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("pressing keys"))
+        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("one entry inside another, changed"))
+    if lowered == "key":
+        return _key(argument)
+    if lowered == "shortcut":
+        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("pressing keyboard shortcuts"))
     if lowered == "delay":
-        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("pauses while typing"))
+        return _delay(argument)
     if lowered == "envvar":
         if argument.strip().lower() == "username":
             return "${username}"
         raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("environment variables"))
-    if lowered in {"date", "time", "datetime"} and not argument:
-        raise EntrySkipped(
-            SkipKind.UNSUPPORTED, unsupported("dates and times in your Windows region format")
-        )
+    if lowered in _REGION and not argument:
+        return _REGION[lowered]
     if lowered == "datetime":
-        fmt = argument
+        fmt, offset, problem = argument, "", ""
         if _SHIFT.match(argument):
             shift, _, fmt = argument.partition(":")
-            if shift:
-                raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("dates before or after today"))
-        text, problem = date_from_pattern(fmt)
+            offset, problem = offset_from_steps(shift)
+        if not problem:
+            text, problem = date_from_pattern(fmt, offset) if fmt else (_REGION["date"], "")
         if problem:
             raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported(problem))
         return text
     # Beeftext types anything else exactly as written.
     return "#{" + content + "}"
+
+
+def _key(argument: str) -> str:
+    """``#{key:Tab}`` as ``${key:Tab}``, for the keys Inkwell presses safely."""
+    from quill.core.expansion.keys import KeySyntaxError, parse_key
+
+    name, _, count_text = argument.partition(":")
+    try:
+        press = parse_key(name.strip())
+    except KeySyntaxError as error:
+        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported(f"pressing {name.strip()}")) from error
+    count = int(count_text) if count_text.strip().isdigit() else 1
+    return ("${key:" + press.spoken.replace(" ", "") + "}") * max(1, min(count, 20))
+
+
+def _delay(argument: str) -> str:
+    """``#{delay:500}`` as ``${wait:500}``."""
+    from quill.core.expansion.keys import MAX_WAIT_MS
+
+    text = argument.strip()
+    if not text.isdigit() or int(text) > MAX_WAIT_MS:
+        raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported(f"a pause of {text} milliseconds"))
+    return "${wait:" + text + "}"
 
 
 def _translate(snippet: str) -> str:

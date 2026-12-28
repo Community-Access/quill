@@ -149,3 +149,20 @@ def test_undo_tolerates_entries_deleted_since() -> None:
 def test_imported_text_resolves_with_inkwell_variables() -> None:
     text, cursor, has_cursor = resolve_expansion("<b>${cursor}</b> ${clipboard}", "clip")
     assert (text, cursor, has_cursor) == ("<b></b> clip", 3, True)
+
+
+def test_extra_triggers_and_patterns_reach_the_library() -> None:
+    report = ImportReport(format_name="Espanso", source_name="base.yml")
+    report.add(ImportedEntry("addr", "12 High Street", "match 1", aliases=("myaddr", "two words")))
+    report.add(ImportedEntry(r";(\d+)tsp", "${capture:1} tsp", "match 2", pattern=True))
+    report.add(ImportedEntry("(", "never", "match 3", pattern=True))
+    report.add(ImportedEntry("myaddr", "again", "match 4"))
+    entry = report.entries[0]
+    assert entry.aliases == ("myaddr",)
+    assert any("two words" in note for note in entry.notes)
+    assert [s.source_ref for s in report.skipped] == ["match 3", "match 4"]
+    ids = itertools.count()
+    result = apply_plan([], plan_import(report, []), new_id=lambda: f"n{next(ids)}")
+    by_trigger = {a.abbreviation: a for a in result.entries}
+    assert by_trigger["addr"].aliases == ("myaddr",)
+    assert by_trigger[r";(\d+)tsp"].pattern is True

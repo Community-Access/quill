@@ -136,7 +136,25 @@ def test_strftime_formats_inkwell_can_type(fmt: str, expected: str) -> None:
     assert date_from_strftime(fmt) == (expected, "")
 
 
-@pytest.mark.parametrize("fmt", ["%m/%d", "%d", "%H:%M", "%A"])
+@pytest.mark.parametrize(
+    ("fmt", "expected"),
+    [
+        ("%m/%d", "${date:MM/dd}"),
+        ("%d", "${date:dd}"),
+        ("%H:%M", "${time:HH:mm}"),
+        ("%A", "${date:dddd}"),
+        ("%Y-%m-%d", "${date:yyyy-MM-dd}"),
+    ],
+)
+def test_strftime_formats_become_date_patterns(fmt: str, expected: str) -> None:
+    assert date_from_strftime(fmt) == (expected, "")
+
+
+def test_a_strftime_offset_rides_on_the_date_token() -> None:
+    assert date_from_strftime("%Y-%m-%d", "+7 days") == ("${date+7 days:yyyy-MM-dd}", "")
+
+
+@pytest.mark.parametrize("fmt", ["%j", "%U", "%s"])
 def test_strftime_formats_inkwell_cannot_type(fmt: str) -> None:
     text, problem = date_from_strftime(fmt)
     assert text == ""
@@ -146,4 +164,4 @@ def test_strftime_formats_inkwell_cannot_type(fmt: str) -> None:
 def test_letter_patterns() -> None:
     assert date_from_pattern("MMMM dd, yyyy") == ("${date}", "")
     assert date_from_pattern("d 'of' MMMM") == ("${day} of ${month}", "")
-    assert date_from_pattern("yyyy-MM-dd")[1] == "the date pattern MM"
+    assert date_from_pattern("yyyy-MM-dd") == ("${date:yyyy-MM-dd}", "")

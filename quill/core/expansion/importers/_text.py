@@ -6,10 +6,11 @@ Three jobs every importer needs and none should do its own way:
   a remark when it had to guess.
 - :func:`render_date_parts` -- the date and time pieces Inkwell can type
   (``${date}``, ``${time}``, ``${datetime}``, ``${year}``, ``${month}``,
-  ``${day}``), from a list of parts each importer builds from its own
-  date language. A format with any part Inkwell cannot type is refused by
-  name rather than approximated: a date that comes out "nearly" right is the
-  worst kind of wrong, because nobody hears it.
+  ``${day}``, or any date pattern such as ``${date+7 days:dd/MM/yyyy}``),
+  from a list of parts each importer builds from its own date language. A
+  format with any part Inkwell cannot type is refused by name rather than
+  approximated: a date that comes out "nearly" right is the worst kind of
+  wrong, because nobody hears it.
 - :func:`load_json` -- JSON with the size and nesting already bounded.
 
 Pure; nothing here touches the disk.
@@ -111,13 +112,27 @@ def normalise_newlines(text: str) -> str:
 # -- dates ------------------------------------------------------------------
 
 #: Date and time parts every importer translates its own format letters into.
-YEAR = "year"
-MONTH_NAME = "month name"
-DAY = "day"
-DAY_PADDED = "day, two digits"
-HOUR12_PADDED = "hour, 12-hour clock, two digits"
-MINUTE_PADDED = "minutes, two digits"
-AMPM = "AM or PM"
+#: Each is the run of letters it stands for in Inkwell's date patterns
+#: (:mod:`quill.core.expansion.dates`), so any mix of them can be typed.
+YEAR = "yyyy"
+YEAR_SHORT = "yy"
+MONTH_NAME = "MMMM"
+MONTH_SHORT = "MMM"
+MONTH_NUMBER = "M"
+MONTH_PADDED = "MM"
+DAY = "d"
+DAY_PADDED = "dd"
+WEEKDAY = "dddd"
+WEEKDAY_SHORT = "ddd"
+HOUR12 = "h"
+HOUR12_PADDED = "hh"
+HOUR24 = "H"
+HOUR24_PADDED = "HH"
+MINUTE = "m"
+MINUTE_PADDED = "mm"
+SECOND = "s"
+SECOND_PADDED = "ss"
+AMPM = "tt"
 
 #: A date part, or literal text. Literals are tagged so a literal "year"
 #: can never be mistaken for the part.
@@ -133,7 +148,8 @@ def literal(text: str) -> DatePart:
 
 
 #: Exactly what Inkwell's own variables type (``resolve_expansion``): the long
-#: date is ``%B %d, %Y`` and the time ``%I:%M %p``.
+#: date is ``MMMM dd, yyyy`` and the time ``hh:mm tt``. Matched first, so a
+#: format that is one of them imports as the short, readable variable.
 _LONG_DATE: tuple[DatePart, ...] = (
     part(MONTH_NAME),
     literal(" "),
@@ -154,6 +170,7 @@ _COMPOSITES: tuple[tuple[tuple[DatePart, ...], str], ...] = (
     (_TIME, "${time}"),
 )
 _SINGLES: dict[str, str] = {YEAR: "${year}", MONTH_NAME: "${month}", DAY: "${day}"}
+_TIME_LETTERS = frozenset("hHmst")
 
 
 def _merge_literals(parts: Sequence[DatePart]) -> list[DatePart]:
@@ -177,8 +194,8 @@ def _split_literals(parts: Sequence[DatePart]) -> list[DatePart]:
     return out
 
 
-def render_date_parts(parts: Sequence[DatePart]) -> tuple[str, str]:
-    """``(inkwell_text, unsupported_part)``; the second is ``""`` on success."""
+def _variables_only(parts: Sequence[DatePart]) -> str | None:
+    """The parts as ``${date}`` / ``${year}`` and friends, or None if they do not fit."""
     flat = _split_literals(parts)
     composites = [(_split_literals(seq), text) for seq, text in _COMPOSITES]
     out: list[str] = []
@@ -196,19 +213,90 @@ def render_date_parts(parts: Sequence[DatePart]) -> tuple[str, str]:
             elif value in _SINGLES:
                 out.append(_SINGLES[value])
             else:
-                return "", f"the date part '{value}' on its own"
+                return None
             index += 1
-    return "".join(out), ""
+    return "".join(out)
+
+
+#: Literal text that can sit inside a ``${date:...}`` pattern.
+_PATTERN_SAFE = re.compile(r"^[^${};\n]*$")
+
+
+def _quote(text: str) -> str:
+    """Literal text for a date pattern: letters quoted, an apostrophe doubled."""
+    out: list[str] = []
+    for chunk in re.split(r"(')", text):
+        if chunk == "'":
+            out.append("''")
+        elif re.search(r"[A-Za-z]", chunk):
+            out.append("'" + chunk + "'")
+        else:
+            out.append(chunk)
+    return "".join(out)
+
+
+def _pattern_token(parts: Sequence[DatePart], offset: str) -> str:
+    letters = {value[0] for kind, value in parts if kind == "part"}
+    kind = "time" if letters and letters <= _TIME_LETTERS else "date"
+    pattern = "".join(value if k == "part" else _quote(value) for k, value in parts)
+    return "${" + kind + offset + ":" + pattern + "}"
+
+
+def render_date_parts(parts: Sequence[DatePart], offset: str = "") -> tuple[str, str]:
+    """``(inkwell_text, unsupported_part)``; the second is ``""`` on success.
+
+    A format that is exactly one of Inkwell's own variables imports as that
+    variable, so a library keeps reading the way it always has. Anything else
+    becomes a date pattern (``${date:dd/MM/yyyy}``, ``${date+7d:dddd}``) around
+    the date parts, with the text between them kept as it was. *offset* is a
+    date step in Inkwell's words ("+7 days").
+    """
+    if not offset:
+        simple = _variables_only(parts)
+        if simple is not None:
+            return simple, ""
+    merged = _merge_literals(parts)
+    positions = [i for i, (kind, _v) in enumerate(merged) if kind == "part"]
+    if not positions:
+        return "".join(value for _k, value in merged), ""
+    first, last = positions[0], positions[-1]
+    for kind, value in merged[first : last + 1]:
+        if kind == "text" and not _PATTERN_SAFE.match(value):
+            return "", "a date with text containing $, braces or ; inside it"
+    before = "".join(value for _k, value in merged[:first])
+    after = "".join(value for _k, value in merged[last + 1 :])
+    return before + _pattern_token(merged[first : last + 1], offset) + after, ""
 
 
 _STRFTIME: dict[str, str] = {
     "Y": YEAR,
+    "y": YEAR_SHORT,
     "B": MONTH_NAME,
+    "b": MONTH_SHORT,
+    "h": MONTH_SHORT,
+    "m": MONTH_PADDED,
+    "-m": MONTH_NUMBER,
+    "#m": MONTH_NUMBER,
     "d": DAY_PADDED,
     "-d": DAY,
     "#d": DAY,
+    "e": DAY,
+    "A": WEEKDAY,
+    "a": WEEKDAY_SHORT,
     "I": HOUR12_PADDED,
+    "-I": HOUR12,
+    "#I": HOUR12,
+    "l": HOUR12,
+    "H": HOUR24_PADDED,
+    "-H": HOUR24,
+    "#H": HOUR24,
+    "k": HOUR24,
     "M": MINUTE_PADDED,
+    "-M": MINUTE,
+    "#M": MINUTE,
+    "S": SECOND_PADDED,
+    "-S": SECOND,
+    "#S": SECOND,
     "p": AMPM,
 }
 
@@ -226,7 +314,7 @@ def strftime_parts(fmt: str) -> tuple[list[DatePart], str]:
         if letter == "%":
             parts.append(literal("%"))
             continue
-        name = _STRFTIME.get(flag + letter)
+        name = _STRFTIME.get(flag + letter) or (_STRFTIME.get(letter) if flag == "0" else None)
         if name is None:
             return [], f"the date code {match.group(0)}"
         parts.append(part(name))
@@ -237,11 +325,25 @@ def strftime_parts(fmt: str) -> tuple[list[DatePart], str]:
 #: Unicode / Qt pattern letters (``yyyy-MM-dd``, ``MMMM d, yyyy``).
 _PATTERN: dict[str, str] = {
     "yyyy": YEAR,
+    "yy": YEAR_SHORT,
     "MMMM": MONTH_NAME,
+    "MMM": MONTH_SHORT,
+    "MM": MONTH_PADDED,
+    "M": MONTH_NUMBER,
     "d": DAY,
     "dd": DAY_PADDED,
+    "dddd": WEEKDAY,
+    "ddd": WEEKDAY_SHORT,
+    "EEEE": WEEKDAY,
+    "EEE": WEEKDAY_SHORT,
+    "h": HOUR12,
     "hh": HOUR12_PADDED,
+    "H": HOUR24,
+    "HH": HOUR24_PADDED,
+    "m": MINUTE,
     "mm": MINUTE_PADDED,
+    "s": SECOND,
+    "ss": SECOND_PADDED,
     "a": AMPM,
     "AP": AMPM,
     "ap": AMPM,
@@ -268,20 +370,66 @@ def pattern_parts(pattern: str) -> tuple[list[DatePart], str]:
     return _merge_literals(parts), ""
 
 
-def date_from_strftime(fmt: str) -> tuple[str, str]:
+def date_from_strftime(fmt: str, offset: str = "") -> tuple[str, str]:
     """``(inkwell_text, unsupported)`` for a strftime format."""
     parts, problem = strftime_parts(fmt)
     if problem:
         return "", problem
-    return render_date_parts(parts)
+    return render_date_parts(parts, offset)
 
 
-def date_from_pattern(pattern: str) -> tuple[str, str]:
+def date_from_pattern(pattern: str, offset: str = "") -> tuple[str, str]:
     """``(inkwell_text, unsupported)`` for a letter pattern."""
     parts, problem = pattern_parts(pattern)
     if problem:
         return "", problem
-    return render_date_parts(parts)
+    return render_date_parts(parts, offset)
+
+
+#: Unit letters importers meet in date shifts, to Inkwell's unit words.
+_SHIFT_UNITS: dict[str, str] = {
+    "y": "years",
+    "M": "months",
+    "w": "weeks",
+    "d": "days",
+    "h": "hours",
+    "m": "minutes",
+}
+_SHIFT_STEP = re.compile(r"([+-])(\d{1,5})([A-Za-z])")
+
+
+def offset_from_steps(steps: str) -> tuple[str, str]:
+    """``(inkwell_offset, unsupported)`` for steps such as ``+1d-2h`` or ``+3M``.
+
+    The letters are the common ones (``M`` months, ``m`` minutes); seconds and
+    anything else are refused by name.
+    """
+    out: list[str] = []
+    position = 0
+    text = steps.strip()
+    while position < len(text):
+        match = _SHIFT_STEP.match(text, position)
+        if match is None:
+            return "", f"the date shift {text}"
+        sign, amount, unit = match.groups()
+        word = _SHIFT_UNITS.get(unit)
+        if word is None:
+            return "", f"a date shift in {unit}"
+        out.append(f"{sign}{int(amount)} {word}")
+        position = match.end()
+    return "".join(out), ""
+
+
+def offset_from_seconds(seconds: int) -> tuple[str, str]:
+    """``(inkwell_offset, unsupported)`` for a shift given in seconds."""
+    if seconds == 0:
+        return "", ""
+    sign = "+" if seconds > 0 else "-"
+    size = abs(seconds)
+    for unit, word in ((86400, "days"), (3600, "hours"), (60, "minutes")):
+        if size % unit == 0:
+            return f"{sign}{size // unit} {word}", ""
+    return "", "a date shift in seconds"
 
 
 def first_cursor(text: str, marker: str) -> str:

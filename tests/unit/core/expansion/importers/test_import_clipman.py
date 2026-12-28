@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from quill.core.expansion.importers import ImportRefusedError, SkipKind
+from quill.core.expansion.importers import ImportRefusedError
 from quill.core.expansion.importers.clipman import parse
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -33,6 +33,7 @@ def test_every_container_reads_the_same(data: bytes) -> None:
         "Home address",
         "Today sentence",
         "Long date",
+        "Slash date",
         "Signed",
         "Not a template",
     }
@@ -56,12 +57,10 @@ def test_template_variables_map_to_inkwell() -> None:
     assert entries["Not a template"].expansion == "{{year_full}} stays literal here"
 
 
-def test_unmappable_template_is_skipped() -> None:
+def test_padded_numbers_become_a_date_pattern() -> None:
     report = parse(JSON_BYTES, source_name="x.json")
-    (skip,) = report.skipped
-    assert skip.trigger == "Slash date"
-    assert skip.kind is SkipKind.UNSUPPORTED
-    assert "month_num_padded" in skip.reason
+    assert _entries(report)["Slash date"].expansion == "${date:yyyy/MM/dd}"
+    assert report.skipped == []
 
 
 def test_unnamed_history_is_counted_once() -> None:

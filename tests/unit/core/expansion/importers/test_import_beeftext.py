@@ -43,17 +43,35 @@ def test_clipboard_case_and_loose_matching(report) -> None:  # type: ignore[no-u
 
 
 def test_formatted_dates(report) -> None:  # type: ignore[no-untyped-def]
-    assert _entries(report)["ld"].expansion == "${date}"
-    assert "MM" in _skips(report)["iso"].reason
-    assert "region format" in _skips(report)["dt"].reason
-    assert "before or after today" in _skips(report)["yd"].reason
+    entries = _entries(report)
+    assert entries["ld"].expansion == "${date}"
+    assert entries["iso"].expansion == "${date:yyyy-MM-dd}"
+    assert entries["dt"].expansion == "${date:short}"
+    assert entries["yd"].expansion == "${date-1 days:yyyy}"
 
 
-def test_code_nesting_and_keys_are_skipped(report) -> None:  # type: ignore[no-untyped-def]
-    skips = _skips(report)
-    assert skips["ps"].kind is SkipKind.RUNS_CODE
-    assert "inside another" in skips["nest"].reason
-    assert "pressing keys" in skips["tabby"].reason
+def test_code_is_skipped(report) -> None:  # type: ignore[no-untyped-def]
+    assert _skips(report)["ps"].kind is SkipKind.RUNS_CODE
+
+
+def test_combos_keys_and_delays_map(report) -> None:  # type: ignore[no-untyped-def]
+    entries = _entries(report)
+    assert entries["nest"].expansion == "${abbr:hi!}"
+    assert entries["tabby"].expansion == "a${key:Tab}b"
+    assert any("Quick Insert" in note for note in entries["tabby"].notes)
+
+
+def test_delays_and_unsafe_keys() -> None:
+    data = (
+        b'{"combos": ['
+        b'{"uuid": "1", "keyword": "w", "snippet": "a#{delay:200}b", "enabled": true},'
+        b'{"uuid": "2", "keyword": "f", "snippet": "#{key:F4}", "enabled": true},'
+        b'{"uuid": "3", "keyword": "s", "snippet": "#{shortcut:Ctrl+C}", "enabled": true}'
+        b"]}"
+    )
+    report = parse(data, source_name="x.json")
+    assert _entries(report)["w"].expansion == "a${wait:200}b"
+    assert set(_skips(report)) == {"f", "s"}
 
 
 def test_username_and_disabled_group(report) -> None:  # type: ignore[no-untyped-def]

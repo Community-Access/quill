@@ -15,15 +15,19 @@ sections (``(`` ... ``)``, which AutoHotkey sends as text); options ``C``
 ``O`` (imported with a note, since Inkwell waits for an ending character and
 always types it back); the escape sequences `` `n ``, `` `t ``, `` `; `` and
 `` `` ``; in ordinary mode the keys ``{Enter}``, ``{Tab}``, ``{Space}``, the
-braced literals ``{!}`` ``{+}`` ``{^}`` ``{#}`` ``{{}`` ``{}}``, and a
-trailing ``{Left n}`` (where the caret ends). ``#Hotstring`` sets the default
+braced literals ``{!}`` ``{+}`` ``{^}`` ``{#}`` ``{{}`` ``{}}``, a
+trailing ``{Left n}`` (where the caret ends), and the other keys Inkwell
+presses safely -- ``{Up}``, ``{Home}``, ``{Del}``, ``+{Tab}`` (Shift+Tab),
+``^{End}`` (Ctrl+End) and so on -- as ``${key:...}``, which makes the entry
+Quick Insert only. ``#Hotstring`` sets the default
 options for the lines beneath it, and ``#IfWinActive ahk_exe x.exe`` /
 ``#HotIf WinActive("ahk_exe x.exe")`` scope entries to that program.
 
 **Skipped, with the reason:** hotstrings that run code (the ``X`` option, an
-empty replacement followed by code, a ``{`` function body), other keys and
-modifier symbols in ordinary mode, ``B0``, and window conditions Inkwell
-cannot express. ``#Include`` is never followed.
+empty replacement followed by code, a ``{`` function body), keys Inkwell does
+not press (anything with Alt or the Windows key, function keys), modifier
+symbols before a character, ``B0``, and window conditions Inkwell cannot
+express. ``#Include`` is never followed.
 """
 
 from __future__ import annotations
@@ -51,6 +55,22 @@ _EXE_HOTIF = re.compile(
 _ESCAPES = {"n": "\n", "t": "\t", "r": "", ";": ";", "`": "`", ":": ":", "{": "{", "}": "}"}
 _BRACE_LITERALS = {"!": "!", "+": "+", "^": "^", "#": "#", "{": "{", "}": "}"}
 _KEY = re.compile(r"\{([^{}\s]+|[{}])(?:\s+(\d+))?\}")
+
+#: AutoHotkey's own spellings of keys, to the names Inkwell's keys use.
+_AHK_KEYS = {"pgup": "Page Up", "pgdn": "Page Down", "bs": "Backspace", "esc": "Escape"}
+_MODIFIER_SYMBOLS = {"+": "Shift", "^": "Ctrl"}
+
+
+def _key_token(name: str, modifiers: list[str]) -> str | None:
+    """``${key:Shift+Tab}`` for an AutoHotkey key, or None if Inkwell does not press it."""
+    from quill.core.expansion.keys import KeySyntaxError, parse_key
+
+    spelled = _AHK_KEYS.get(name.lower(), name)
+    try:
+        press = parse_key("+".join([*modifiers, spelled]))
+    except KeySyntaxError:
+        return None
+    return "${key:" + press.spoken + "}"
 
 
 def looks_like(text: str) -> bool:
@@ -127,9 +147,16 @@ def _translate_send(text: str) -> tuple[str, str]:
     out: list[str] = []
     cursor_back = 0
     index = 0
+    modifiers: list[str] = []
     while index < len(text):
         character = text[index]
+        if character in _MODIFIER_SYMBOLS and text.startswith("{", index + 1):
+            modifiers.append(_MODIFIER_SYMBOLS[character])
+            index += 1
+            continue
         if character in "!+^#":
+            return "", "pressing keys with Ctrl, Alt, Shift or Windows"
+        if modifiers and character != "{":
             return "", "pressing keys with Ctrl, Alt, Shift or Windows"
         if character == "}":
             return "", "an unmatched } (write {}} for a brace)"
@@ -143,7 +170,13 @@ def _translate_send(text: str) -> tuple[str, str]:
         name, count = match.group(1), int(match.group(2) or 1)
         index = match.end()
         lowered = name.lower()
-        if name in _BRACE_LITERALS:
+        if modifiers:
+            token = _key_token(name, modifiers)
+            modifiers = []
+            if token is None:
+                return "", f"pressing the {name} key with Ctrl, Alt, Shift or Windows"
+            out.append(token * min(count, 20))
+        elif name in _BRACE_LITERALS:
             out.append(_BRACE_LITERALS[name] * count)
         elif lowered in {"enter", "return"}:
             out.append("\n" * count)
@@ -153,6 +186,8 @@ def _translate_send(text: str) -> tuple[str, str]:
             out.append(" " * count)
         elif lowered == "left" and index == len(text):
             cursor_back = count
+        elif (token := _key_token(name, [])) is not None:
+            out.append(token * min(count, 20))
         else:
             return "", f"pressing the {name} key"
     result = "".join(out)

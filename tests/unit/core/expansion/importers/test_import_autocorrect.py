@@ -52,9 +52,11 @@ def test_formatted_entries_are_skipped() -> None:
     assert report.skipped[0].kind is SkipKind.FORMATTED
 
 
-def test_symbol_triggers_are_noted() -> None:
+def test_symbol_triggers_import_without_a_caveat() -> None:
+    # A trigger with punctuation now fires everywhere, so there is nothing to warn about.
     report = import_autocorrect(_FakeWord([AutoCorrectItem("(c)", "©")]))
-    assert report.entries[0].notes
+    assert report.entries[0].trigger == "(c)"
+    assert report.entries[0].notes == ()
 
 
 def test_word_missing_is_a_coded_refusal() -> None:

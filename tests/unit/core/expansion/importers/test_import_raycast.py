@@ -49,11 +49,26 @@ def test_clipboard_and_formatted_date(report) -> None:  # type: ignore[no-untype
     assert _entries(report)["yr"].expansion == "${year}"
 
 
+def test_dates_map_with_patterns_offsets_and_the_region(report) -> None:  # type: ignore[no-untyped-def]
+    entries = _entries(report)
+    assert entries["iso"].expansion == "${date:yyyy-MM-dd}"
+    assert entries["dt"].expansion == "${date:short}"
+    assert entries["ny"].expansion == "${date+1 years:yyyy}"
+
+
+def test_weekday_and_another_snippet_map() -> None:
+    data = (
+        b'[{"name": "Sig", "text": "Regards", "keyword": ";sig"},'
+        b' {"name": "Letter", "text": "On {day}: {snippet name=\\"Sig\\"}", "keyword": "let"},'
+        b' {"name": "Ghost", "text": "{snippet name=\\"Nobody\\"}", "keyword": "gh"}]'
+    )
+    report = parse(data, source_name="x.json")
+    assert _entries(report)["let"].expansion == "On ${date:dddd}: ${abbr:;sig}"
+    assert "Nobody" in _skips(report)["gh"].reason
+
+
 def test_unmappable_placeholders_are_skipped(report) -> None:  # type: ignore[no-untyped-def]
     skips = _skips(report)
-    assert "MM" in skips["iso"].reason
-    assert "region format" in skips["dt"].reason
-    assert "before or after today" in skips["ny"].reason
     assert "uppercase" in skips["shout"].reason
     assert "web page" in skips["tab"].reason
     assert "selected text" in skips["quote"].reason

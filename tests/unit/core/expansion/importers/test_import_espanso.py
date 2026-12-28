@@ -42,12 +42,14 @@ def test_label_becomes_the_description(report) -> None:  # type: ignore[no-untyp
     entry = _entry(report, ":sig")
     assert entry.description == "Email signature"
     assert entry.expansion == "Kind regards,\nSam"
-    assert any("':'" in note for note in entry.notes)
+    # A trigger with punctuation fires everywhere now; nothing to warn about.
+    assert entry.notes == ()
 
 
-def test_several_triggers_become_one_entry_each(report) -> None:  # type: ignore[no-untyped-def]
-    assert _entry(report, "addr").expansion == _entry(report, "myaddr").expansion
-    assert any("2 triggers" in note for note in _entry(report, "myaddr").notes)
+def test_several_triggers_become_one_entry_with_all_of_them(report) -> None:  # type: ignore[no-untyped-def]
+    entry = _entry(report, "addr")
+    assert entry.aliases == ("myaddr",)
+    assert not any(e.trigger == "myaddr" for e in report.entries)
 
 
 def test_cursor_marker(report) -> None:  # type: ignore[no-untyped-def]
@@ -69,13 +71,11 @@ def test_form_shorthand_fields_and_choices(report) -> None:  # type: ignore[no-u
     assert specs[1].choices == ("Budget", "Hiring")
 
 
-def test_dates_map_only_when_inkwell_types_the_same_thing(report) -> None:  # type: ignore[no-untyped-def]
+def test_dates_map_with_their_formats_and_offsets(report) -> None:  # type: ignore[no-untyped-def]
     assert _entry(report, "today").expansion == "Today is ${date}."
     assert _entry(report, "yr").expansion == "${year}"
-    iso = _skip(report, "isodate")
-    assert iso.kind is SkipKind.UNSUPPORTED
-    assert "%m" in iso.reason
-    assert "before or after today" in _skip(report, "tomorrow").reason
+    assert _entry(report, "isodate").expansion == "${date:yyyy-MM-dd}"
+    assert _entry(report, "tomorrow").expansion == "${date+1 days:MMMM dd, yyyy}"
 
 
 def test_clipboard_and_choice(report) -> None:  # type: ignore[no-untyped-def]
@@ -90,9 +90,48 @@ def test_shell_and_script_are_refused_as_code(report) -> None:  # type: ignore[n
     assert _skip(report, "py").reason == "runs a script"
 
 
-def test_regex_pictures_and_formatted_text_are_skipped(report) -> None:  # type: ignore[no-untyped-def]
+def test_a_regex_trigger_becomes_a_pattern_with_captures(report) -> None:  # type: ignore[no-untyped-def]
+    entry = _entry(report, "(?P<n>\\d+)tsp")
+    assert entry.pattern is True
+    assert entry.expansion == "${capture:1} teaspoons"
+
+
+def test_nested_matches_and_multi_line_fields_map() -> None:
+    data = b"""matches:
+  - trigger: ":sig"
+    replace: "Regards"
+  - trigger: "letter"
+    replace: "Dear {{form1.who}}, {{s}}"
+    vars:
+      - name: s
+        type: match
+        params: {trigger: ":sig"}
+      - name: form1
+        type: form
+        params:
+          layout: "[[who]]"
+          fields: {who: {multiline: true}}
+  - trigger: "nextweek"
+    replace: "{{d}}"
+    vars:
+      - name: d
+        type: date
+        params: {format: "%Y-%m-%d", offset: 604800}
+  - trigger: "odd"
+    replace: "{{d}}"
+    vars:
+      - name: d
+        type: date
+        params: {format: "%Y", offset: 30}
+"""
+    report = parse(data, source_name="x.yml")
+    assert _entry(report, "letter").expansion == "Dear ${area:who}, ${abbr::sig}"
+    assert _entry(report, "nextweek").expansion == "${date+7 days:yyyy-MM-dd}"
+    assert _skip(report, "odd").kind is SkipKind.UNSUPPORTED
+
+
+def test_pictures_and_formatted_text_are_skipped(report) -> None:  # type: ignore[no-untyped-def]
     reasons = {s.trigger: s for s in report.skipped}
-    assert "regex" in reasons["(?P<n>\\d+)tsp"].reason
     assert reasons["logo"].kind is SkipKind.FORMATTED
     assert reasons["bold"].kind is SkipKind.FORMATTED
 

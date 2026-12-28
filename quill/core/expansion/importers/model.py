@@ -14,11 +14,10 @@ Pure and wx-free. Nothing here reads a file or touches the library; that is
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 
 from quill.core.error_codes import CodedError
-from quill.core.expansion.matcher import TRIGGER_CHARS
 
 #: The largest file any importer reads. A library of ten thousand long
 #: snippets is well under this; a file past it is not a snippet library.
@@ -103,6 +102,10 @@ class ImportedEntry:
     source_group: str = ""
     #: Things that will behave a little differently, in plain words.
     notes: tuple[str, ...] = ()
+    #: More triggers for the same text (Inkwell's several triggers per entry).
+    aliases: tuple[str, ...] = ()
+    #: :attr:`trigger` is a pattern, with ``${capture:N}`` for its parts.
+    pattern: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,11 +162,14 @@ class ImportReport:
                 f"{self.source_name} has more than {MAX_ENTRIES:,} entries. Inkwell "
                 "imports up to that many at a time."
             )
-        problem = (
-            ("" if entry.trigger.strip() else "has no name")
-            if entry.quick_insert_only
-            else trigger_problem(entry.trigger)
-        )
+        if entry.pattern:
+            from quill.core.expansion.triggers import pattern_problem
+
+            problem = pattern_problem(entry.trigger)
+        elif entry.quick_insert_only:
+            problem = "" if entry.trigger.strip() else "has no name"
+        else:
+            problem = trigger_problem(entry.trigger)
         if problem:
             self.skip(entry.source_ref, entry.trigger, SkipKind.INVALID, problem)
             return
@@ -180,7 +186,9 @@ class ImportReport:
             return
         bucket = self._by_trigger.setdefault(entry.trigger.casefold(), [])
         for earlier in bucket:
-            if _same_trigger(earlier, entry):
+            if _same_trigger(earlier, entry) or entry.trigger.casefold() in {
+                alias.casefold() for alias in earlier.aliases
+            }:
                 self.skip(
                     entry.source_ref,
                     entry.trigger,
@@ -192,26 +200,28 @@ class ImportReport:
         for note in trigger_notes(entry):
             if note not in notes:
                 notes.append(note)
-        accepted = _with_notes(entry, tuple(notes))
+        aliases = self._usable_aliases(entry, notes)
+        accepted = replace(entry, notes=tuple(notes), aliases=aliases)
         bucket.append(accepted)
+        for alias in aliases:
+            self._by_trigger.setdefault(alias.casefold(), []).append(accepted)
         self.entries.append(accepted)
 
-
-def _with_notes(entry: ImportedEntry, notes: tuple[str, ...]) -> ImportedEntry:
-    if notes == entry.notes:
-        return entry
-    return ImportedEntry(
-        trigger=entry.trigger,
-        expansion=entry.expansion,
-        source_ref=entry.source_ref,
-        description=entry.description,
-        case_sensitive=entry.case_sensitive,
-        enabled=entry.enabled,
-        quick_insert_only=entry.quick_insert_only,
-        apps=entry.apps,
-        source_group=entry.source_group,
-        notes=notes,
-    )
+    def _usable_aliases(self, entry: ImportedEntry, notes: list[str]) -> tuple[str, ...]:
+        """The extra triggers that can work, each refused one said in *notes*."""
+        kept: list[str] = []
+        for alias in entry.aliases:
+            folded = alias.casefold()
+            if alias == entry.trigger or alias in kept:
+                continue
+            problem = trigger_problem(alias)
+            if not problem and self._by_trigger.get(folded):
+                problem = "repeats an earlier trigger in the file"
+            if problem:
+                notes.append(f"The extra trigger {alias} was left off: it {problem}.")
+                continue
+            kept.append(alias)
+        return tuple(kept)
 
 
 def _same_trigger(a: ImportedEntry, b: ImportedEntry) -> bool:
@@ -232,17 +242,19 @@ def trigger_problem(trigger: str) -> str:
 
 
 def trigger_notes(entry: ImportedEntry) -> list[str]:
-    """Plain-language remarks about a trigger that works, but not everywhere."""
-    if entry.quick_insert_only:
+    """Plain-language remarks about a trigger that works, but not everywhere.
+
+    A trigger containing punctuation (``:sig``) used to be reachable only from
+    Quick Insert in other programs; the matcher now sees it whole everywhere,
+    so the one remark left is about an entry that presses keys.
+    """
+    from quill.core.expansion.keys import has_keys
+
+    if entry.quick_insert_only or not has_keys(entry.expansion):
         return []
-    marks = sorted({character for character in entry.trigger if character in TRIGGER_CHARS})
-    if not marks:
-        return []
-    shown = ", ".join(f"'{mark}'" for mark in marks)
     return [
-        f"Its trigger contains {shown}, which ends a word when you type in other "
-        "programs, so there it is reached from Quick Insert; it still expands as "
-        "you type in QUILL."
+        "It presses keys, so it is reached from Quick Insert rather than by typing "
+        "its trigger, and Backspace does not undo it."
     ]
 
 

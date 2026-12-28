@@ -71,11 +71,37 @@ def test_code_is_skipped_and_never_imported(report) -> None:  # type: ignore[no-
     assert not any("MsgBox" in e.expansion for e in report.entries)
 
 
-def test_modifier_symbols_and_other_keys_are_skipped(report) -> None:  # type: ignore[no-untyped-def]
+def test_modifier_symbols_are_skipped(report) -> None:  # type: ignore[no-untyped-def]
     skips = _skips(report)
     assert "Ctrl, Alt, Shift" in skips["bang"].reason
-    assert "Home key" in skips["keys"].reason
     assert "B0" in skips["keep"].reason
+
+
+def test_safe_keys_are_pressed_from_quick_insert(report) -> None:  # type: ignore[no-untyped-def]
+    entry = _entries(report)["keys"]
+    assert entry.expansion == "Press ${key:Home} now"
+    assert any("Quick Insert" in note for note in entry.notes)
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("::st::a+{Tab}b", "a${key:Shift+Tab}b"),
+        ("::top::^{Home}", "${key:Ctrl+Home}"),
+        ("::dn::{Down 2}", "${key:Down}${key:Down}"),
+        ("::pg::{PgDn}", "${key:Page Down}"),
+    ],
+)
+def test_modifier_keys_map_when_inkwell_presses_them(line: str, expected: str) -> None:
+    report = parse(line.encode(), source_name="x.ahk")
+    assert report.entries[0].expansion == expected
+
+
+@pytest.mark.parametrize("line", ["::f::{F5}", "::w::#{Tab}", "::a::!{Tab}", "::x::+a"])
+def test_keys_inkwell_does_not_press_are_skipped(line: str) -> None:
+    report = parse(line.encode(), source_name="x.ahk")
+    assert report.entries == []
+    assert report.skipped
 
 
 def test_block_comments_and_hotkeys_are_ignored(report) -> None:  # type: ignore[no-untyped-def]

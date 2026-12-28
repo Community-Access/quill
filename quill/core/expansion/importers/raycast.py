@@ -11,13 +11,14 @@ Format, from Raycast's manual:
   attributes such as ``format`` and ``offset``, and ``| modifier`` chains.
 
 Mapped: ``{clipboard}``, ``{cursor}``, ``{argument}`` (a field, or a choice
-when it has options), ``{date format="..."}`` where Inkwell can type the
-pattern. A snippet without a keyword is imported for Quick Insert only, under
-its name. **Skipped, with the reason:** ``{date}``, ``{time}`` and
-``{datetime}`` without a format (they follow the system's region format), a
-date ``offset``, ``{day}``, ``{selection}``, ``{uuid}``, ``{snippet}``,
-``{browser-tab}`` (it reads a web page), ``{calculator}``, older clipboard
-entries (``offset``) and modifiers.
+when it has options), ``{date format="..."}`` with a date ``offset`` such as
+``+3d`` (a date pattern with a date step), ``{date}``, ``{time}`` and
+``{datetime}`` without a format (the Windows region's short formats),
+``{day}`` (the weekday's name), and ``{snippet name="..."}`` (the other
+snippet, as ``${abbr:...}``, by its keyword or name). A snippet without a
+keyword is imported for Quick Insert only, under its name. **Skipped, with the
+reason:** ``{selection}``, ``{uuid}``, ``{browser-tab}`` (it reads a web
+page), ``{calculator}``, older clipboard entries (``offset``) and modifiers.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from quill.core.expansion.importers._text import (
     decode_text,
     load_json,
     normalise_newlines,
+    offset_from_steps,
 )
 from quill.core.expansion.importers.model import (
     EntrySkipped,
@@ -50,12 +52,17 @@ _PLACEHOLDER = re.compile(
 _ATTRIBUTE = re.compile(r'([A-Za-z-]+)\s*=\s*"([^"]*)"')
 
 _UNSUPPORTED = {
-    "day": "the name of the weekday",
     "selection": "the selected text",
     "uuid": "unique identifiers",
-    "snippet": "one entry inside another",
     "browser-tab": "reading a web page",
     "calculator": "calculations",
+}
+
+#: Raycast's date placeholders with no format, in the Windows region's formats.
+_REGION = {
+    "date": "${date:short}",
+    "time": "${time:short}",
+    "datetime": "${date:short} ${time:short}",
 }
 
 
@@ -76,8 +83,10 @@ def looks_like(document: object) -> bool:
 
 
 class _Translator:
-    def __init__(self) -> None:
+    def __init__(self, triggers: dict[str, str] | None = None) -> None:
         self.unnamed_arguments = 0
+        #: Snippet name (folded) -> the trigger it is imported under.
+        self.triggers = triggers or {}
 
     def placeholder(self, match: re.Match[str]) -> str:
         kind, tail = match.group(1), match.group(2) or ""
@@ -97,17 +106,29 @@ class _Translator:
             return "${cursor}"
         if kind == "argument":
             return self.argument(attributes)
-        if "offset" in attributes:
-            raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported("dates before or after today"))
-        pattern = attributes.get("format", "")
+        if kind == "snippet":
+            return self.snippet(attributes)
+        offset, problem = offset_from_steps(attributes.get("offset", ""))
+        if problem:
+            raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported(problem))
+        pattern = "dddd" if kind == "day" else attributes.get("format", "")
         if not pattern:
-            raise EntrySkipped(
-                SkipKind.UNSUPPORTED, unsupported(f"the {kind} in your system's region format")
-            )
-        text, problem = date_from_pattern(pattern)
+            # The region's own formats, moved by the offset when there is one.
+            return _REGION[kind].replace(":short", offset + ":short")
+        text, problem = date_from_pattern(pattern, offset)
         if problem:
             raise EntrySkipped(SkipKind.UNSUPPORTED, unsupported(problem))
         return text
+
+    def snippet(self, attributes: dict[str, str]) -> str:
+        name = attributes.get("name", "").strip()
+        trigger = self.triggers.get(name.casefold(), "")
+        if not trigger:
+            raise EntrySkipped(
+                SkipKind.UNSUPPORTED,
+                unsupported(f"a snippet named {name} that is not in this file"),
+            )
+        return "${abbr:" + trigger + "}"
 
     def argument(self, attributes: dict[str, str]) -> str:
         name = attributes.get("name", "").strip()
@@ -128,8 +149,8 @@ class _Translator:
         return "${field:" + name + (f"={default}" if default else "") + "}"
 
 
-def _translate(text: str) -> str:
-    translated = _PLACEHOLDER.sub(_Translator().placeholder, text)
+def _translate(text: str, triggers: dict[str, str] | None = None) -> str:
+    translated = _PLACEHOLDER.sub(_Translator(triggers).placeholder, text)
     before, marker, after = translated.partition("${cursor}")
     return before + marker + after.replace("${cursor}", "") if marker else translated
 
@@ -144,6 +165,15 @@ def parse(data: bytes, *, source_name: str) -> ImportReport:
     rows = _snippets(document)
     if rows is None:
         raise ImportRefusedError(f"{source_name} is not a Raycast snippet export.")
+    # Every snippet's trigger by name first, so {snippet name="..."} can point
+    # at one further down the file.
+    triggers: dict[str, str] = {}
+    for row in rows:
+        if isinstance(row, dict):
+            row_name = as_text(row.get("name")).strip()
+            row_trigger = as_text(row.get("keyword")).strip() or row_name
+            if row_name and row_trigger:
+                triggers.setdefault(row_name.casefold(), row_trigger)
     for number, row in enumerate(rows, start=1):
         ref = f"snippet {number}"
         if not isinstance(row, dict):
@@ -158,7 +188,7 @@ def parse(data: bytes, *, source_name: str) -> ImportReport:
             )
         body = normalise_newlines(as_text(row.get("text")))
         try:
-            expansion = _translate(body)
+            expansion = _translate(body, triggers)
         except EntrySkipped as skip:
             report.skip(ref, keyword or name, skip.kind, skip.reason)
             continue

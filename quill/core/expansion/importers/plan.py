@@ -222,6 +222,8 @@ def to_abbreviation(entry: ImportedEntry, *, group: str, new_id: str) -> Abbrevi
         category=group,
         triggers="manual" if entry.quick_insert_only else "both",
         apps=entry.apps,
+        aliases=entry.aliases,
+        pattern=entry.pattern,
     )
 
 
