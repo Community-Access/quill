@@ -80,8 +80,22 @@ def test_actual_send_refuses_stale_retained_route_and_preserves_draft(monkeypatc
     assert lease.revoked and not lease.current()
 
 
-def test_scheduled_effect_rechecks_exact_route_before_worker(monkeypatch):
-    _, _, service, lease = _lease(monkeypatch)
+def _revoke_by(change, owner, host, service):
+    """The three ways a cached task loses its permission while it is open."""
+    if change == "route":
+        service.route_chosen()
+    elif change == "feature":
+        host.enabled = False  # the AI feature or its route switched off
+    else:
+        owner.safe = True  # Safe Mode
+
+
+_REVOCATIONS = pytest.mark.parametrize("change", ["route", "feature", "safe"])
+
+
+@_REVOCATIONS
+def test_scheduled_effect_rechecks_exact_route_before_worker(monkeypatch, change):
+    owner, host, service, lease = _lease(monkeypatch)
     pending = []
     effects = []
     window = SimpleNamespace(
@@ -97,16 +111,18 @@ def test_scheduled_effect_rechecks_exact_route_before_worker(monkeypatch):
         fallback_submit=lambda _name, work, **_: pending.append(work),
         on_failure=lambda _: None,
     )
-    service.route_chosen()
+    _revoke_by(change, owner, host, service)
     with pytest.raises(RuntimeError, match="permission changed"):
         pending[0]()
     assert effects == []
 
 
-def test_revoked_queue_cannot_feed_or_steer_and_keeps_waiting_text(monkeypatch):
+@_REVOCATIONS
+def test_revoked_queue_cannot_feed_or_steer_and_keeps_waiting_text(monkeypatch, change):
+    """No automatic follow-up send once revoked; the waiting message stays."""
     from quill.ui.agent_window_queue import AgentQueueMixin
 
-    _, _, service, lease = _lease(monkeypatch)
+    owner, host, service, lease = _lease(monkeypatch)
     window, calls, notices = actor()
     window._hooks.authorization = lease
     window._queue_feeds_engine = lambda: True
@@ -117,7 +133,7 @@ def test_revoked_queue_cannot_feed_or_steer_and_keeps_waiting_text(monkeypatch):
     window._queue.add("waiting")
     window._running = True
     window._runner = object()
-    service.route_chosen()
+    _revoke_by(change, owner, host, service)
     assert session.follow_up_source() is None
     AgentQueueMixin.steer(window)
     assert window.instruction.GetValue() == "Keep this instruction"
