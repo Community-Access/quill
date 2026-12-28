@@ -128,7 +128,6 @@
     "yaml"
   ],
   "quill-data": [
-    "__init__.py",
     "ai_check",
     "axe",
     "emoji_catalog.json",
