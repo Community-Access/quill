@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T08:32:40Z",
+  "generated_at": "2026-12-28T08:38:07Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -382,6 +382,14 @@
       "supports_start_with_windows": false,
       "whats_new_from": "",
       "release_notes": [
+        {
+          "version": "2.0.1",
+          "published_at": "2026-12-28T08:37:45Z",
+          "channels": [
+            "beta"
+          ],
+          "notes": "What's new in QUILL Cast 2.0.1\n\nQUILL Cast 2.0.1 helps you move to a new computer and gives each version its own notes. The podcasts you follow, your folders and your settings carry over when you update.\n\nMoving to a new computer\n\nPodcasts > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file. On the new computer, Podcasts > Restore Family Settings... (Ctrl+Shift+F11) says what it will change and writes nothing until you choose Yes. Downloaded episodes and passwords stay behind.\n\nWhat's New and the changelog\n\nHelp > What's New (Ctrl+Shift+F1) now opens this page, the notes for the version you have. Every version's changes are one row below it, at Help > Changelog (Alt+Shift+F12). If a copy has no page for its version, What's New asks whether to open the changelog instead, and a copy with no changelog opens the one online.\n\nThe QUILL Cast changelog (https://www.quillforall.org/docs/cast-changelog.html) lists every version. If you get stuck, Help > Get Help from Support reaches a person, or write to support@community-access.org."
+        },
         {
           "version": "2.0.0",
           "published_at": "2026-12-27T15:58:13Z",
@@ -1037,5 +1045,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "r/4qo3T3YGajbTZal26GIAFm4h85gwMRg6Ed1Q1nyY5wBteaGmh6v0pS8ApcHgNWryults/9SAIvpdLoAxs8BA=="
+  "signature_ed25519": "zigL0F/15REUpLOio0Py8IrXKGyh0vFTRZYOz4HbmkL+3FKS7saQ6+q3DF5t/y8vxrLJPNkW2eWgDof2I5S9Ag=="
 }
