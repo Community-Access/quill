@@ -6,6 +6,14 @@ a narrative; this file is the itemized list.
 
 ## 1.1.1
 
+### Build 2 (2026-12-28)
+
+- **Installs and updates are much faster.** QuillVille now lays down about 2,400
+  files instead of about 8,500 when you install it, and about 2,200 instead of
+  about 11,400 as a portable copy. Installing it, or unzipping a new portable
+  copy, over an older one now also removes the files the older version left
+  behind. Your settings are not touched.
+
 ### Build 1 (2026-12-27)
 
 - **Restore Family Settings reads the new family backups.** Every QUILL app

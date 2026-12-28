@@ -37,8 +37,11 @@ Rules the loader keeps:
 * ``importlib.resources`` works: a package's resource reader is its loose
   folder, or -- for the few packages whose data was packed too (tzdata's 600
   zone files, read only through ``importlib.resources``) -- the zip itself.
-* Tracebacks keep their source lines: the zip carries each module's source and
-  ``get_source`` serves it to ``linecache``.
+* The zip carries compiled code only, as the installed runtime's PYZ does: a
+  traceback names the file and line but shows no source text, and
+  ``inspect.getsource`` raises ``OSError`` (which every caller in quill/ that
+  can run in a shipped build must survive -- GATE-NOSRC). Carrying the source
+  as well cost 26 MB on every download.
 
 Standard library only, and no import of anything else from quill: it runs
 before quill exists on ``sys.path`` in any useful sense.
@@ -184,12 +187,8 @@ class PackLoader(importlib.abc.Loader):
         return code
 
     def get_source(self, fullname: str) -> str | None:
-        data = self._pack.read(f"src/{fullname}")
-        if data is None:
-            return None
-        from importlib.util import decode_source
-
-        return decode_source(data)
+        """None: the pack ships no source (see the module docstring)."""
+        return None
 
     def is_package(self, fullname: str) -> bool:
         return self._pack.modules.get(fullname, ("", False))[1]

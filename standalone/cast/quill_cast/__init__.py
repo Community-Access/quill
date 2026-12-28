@@ -44,6 +44,11 @@ def _export_app_root() -> None:
 
 def main() -> int:
     _export_app_root()
+    # A portable unzipped over an older copy: delete what the older build
+    # shipped and this one does not, in the background, once per build.
+    from quill.core.runtime_prune import prune_frozen_app_later
+
+    prune_frozen_app_later()
     from quill.apps.podcasts import main as run
 
     return run()

@@ -8,6 +8,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.0.0
 
+- **Installs and updates are much faster.** QUILL Player now lays down about
+  2,400 files instead of about 9,200 when you install it, and about 2,300
+  instead of about 11,500 as a portable copy. Installing it, or unzipping a new
+  portable copy, over an older one now also removes the files the older version
+  left behind. Your books, bookmarks and settings are not touched.
+
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

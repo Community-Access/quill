@@ -35,11 +35,20 @@ What it never touches, whatever the manifest says:
 A file that cannot be deleted (another app is running from this runtime and
 has it open) is counted and skipped; the next install tries again. It never
 fails the install.
+
+**An app frozen into its own folder** (QUILL Cast's portable, a PyInstaller
+onedir) has the same problem with no installer to run anything: the new zip is
+unzipped over the old folder. Its build writes ``quill-app-files.txt`` beside
+the exe, and :func:`prune_frozen_app_later` -- called by the app's launcher --
+runs the same prune on a background thread, once per manifest, silently.
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
+import sys
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -50,6 +59,10 @@ _HEADER = "# quillville-runtime-files 1"
 _MIN_ENTRIES = 500
 _EXE = "QuillVilleRuntime.exe"
 _MARKER = "quillville-runtime.json"
+#: The same manifest, for an app frozen into its own folder.
+APP_MANIFEST_NAME = "quill-app-files.txt"
+#: Beside it once pruned: the manifest's digest, so the next unzip prunes again.
+APP_PRUNED_NAME = "quill-app-files.pruned"
 
 #: Written by the running runtime into its own folder: never "stale".
 _RUNTIME_WRITTEN = (("comtypes", "gen"), ("win32com", "gen_py"))
@@ -72,18 +85,18 @@ def _files_under(internal: Path) -> list[str]:
     return sorted(found)
 
 
-def write_manifest(runtime_dir: Path) -> int:
+def write_manifest(runtime_dir: Path, name: str = MANIFEST_NAME) -> int:
     """Record every file under ``_internal`` (build time). Returns the count."""
     entries = _files_under(runtime_dir / "_internal")
     text = "\n".join([_HEADER, *entries]) + "\n"
-    (runtime_dir / MANIFEST_NAME).write_text(text, encoding="utf-8", newline="\n")
+    (runtime_dir / name).write_text(text, encoding="utf-8", newline="\n")
     return len(entries)
 
 
-def read_manifest(runtime_dir: Path) -> set[str] | None:
+def read_manifest(runtime_dir: Path, name: str = MANIFEST_NAME) -> set[str] | None:
     """The manifest's entries, casefolded; None when absent or not well formed."""
     try:
-        lines = (runtime_dir / MANIFEST_NAME).read_text(encoding="utf-8").splitlines()
+        lines = (runtime_dir / name).read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeDecodeError):
         return None
     if not lines or lines[0].strip() != _HEADER:
@@ -108,11 +121,19 @@ def _runtime_written(parts: tuple[str, ...]) -> bool:
     return False
 
 
-def stale_files(runtime_dir: Path) -> list[str] | None:
+def stale_files(
+    runtime_dir: Path,
+    *,
+    exe: str = _EXE,
+    marker: str | None = _MARKER,
+    manifest_name: str = MANIFEST_NAME,
+) -> list[str] | None:
     """Files under ``_internal`` the manifest does not name; None if it refuses."""
-    if not (runtime_dir / _EXE).is_file() or not (runtime_dir / _MARKER).is_file():
+    if not (runtime_dir / exe).is_file():
         return None
-    manifest = read_manifest(runtime_dir)
+    if marker is not None and not (runtime_dir / marker).is_file():
+        return None
+    manifest = read_manifest(runtime_dir, manifest_name)
     if manifest is None:
         return None
     internal = runtime_dir / "_internal"
@@ -125,11 +146,17 @@ def stale_files(runtime_dir: Path) -> list[str] | None:
     ]
 
 
-def prune_stale(runtime_dir: Path) -> PruneResult:
+def prune_stale(
+    runtime_dir: Path,
+    *,
+    exe: str = _EXE,
+    marker: str | None = _MARKER,
+    manifest_name: str = MANIFEST_NAME,
+) -> PruneResult:
     """Delete the stale files and the folders they leave empty. Never raises."""
     try:
         runtime_dir = runtime_dir.resolve()
-        stale = stale_files(runtime_dir)
+        stale = stale_files(runtime_dir, exe=exe, marker=marker, manifest_name=manifest_name)
     except OSError as exc:
         return PruneResult(0, 0, refused=f"unreadable: {exc}")
     if stale is None:
@@ -154,3 +181,45 @@ def prune_stale(runtime_dir: Path) -> PruneResult:
                 break
             folder = folder.parent
     return PruneResult(removed, failed)
+
+
+def _manifest_digest(folder: Path) -> str:
+    return hashlib.sha256((folder / APP_MANIFEST_NAME).read_bytes()).hexdigest()
+
+
+def prune_app_folder(folder: Path, exe: str) -> PruneResult:
+    """Prune a frozen app's own folder against its manifest, once per manifest."""
+    try:
+        digest = _manifest_digest(folder)
+        done = folder / APP_PRUNED_NAME
+        if done.is_file() and done.read_text(encoding="utf-8").strip() == digest:
+            return PruneResult(0, 0, refused="already pruned for this build")
+    except OSError as exc:
+        return PruneResult(0, 0, refused=f"no file manifest: {exc}")
+    result = prune_stale(folder, exe=exe, marker=None, manifest_name=APP_MANIFEST_NAME)
+    if not result.refused and not result.failed:
+        try:
+            done.write_text(digest, encoding="utf-8")
+        except OSError:
+            pass  # read-only folder: try again next start, harmlessly
+    return result
+
+
+def prune_frozen_app_later() -> bool:
+    """From a frozen app's launcher: prune its own folder in the background.
+
+    Silent either way -- the leftovers are inert (the frozen importer never
+    reads them), so a failure costs disk space, not behaviour. False when this
+    is not a frozen app with a manifest beside it (a source run, the shared
+    runtime, whose installer prunes it).
+    """
+    if not getattr(sys, "frozen", False):
+        return False
+    exe = Path(sys.executable)
+    folder = exe.parent
+    if not (folder / APP_MANIFEST_NAME).is_file():
+        return False
+    threading.Thread(
+        target=prune_app_folder, args=(folder, exe.name), name="quill-app-prune", daemon=True
+    ).start()
+    return True

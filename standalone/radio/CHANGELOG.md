@@ -4,6 +4,12 @@ All notable changes to Quill Radio are documented here. See `docs/release-notes-
 
 ## [4.0.1]
 
+- **Installs and updates are much faster.** Quill Radio now lays down about
+  2,400 files instead of about 9,200 when you install it, and about 2,400
+  instead of about 12,100 as a portable copy. Installing it, or unzipping a new
+  portable copy, over an older one now also removes the files the older version
+  left behind. Your stations, recordings and settings are not touched.
+
 - **The family backup now carries everything you set up.** Back Up Family Settings now also carries Quill Radio's wake timer and reminders, station notes, channel alerts, receiver presets, favorite hotkeys, list columns, show speeds and listening statistics, and every other app's settings and content too: QUILL's macros, snippets, abbreviations and personal dictionary, QUILL Lite's and QUILL Scan's own folders, sound schemes, voices and Weather places. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores. The Data Folder (a folder OneDrive or Dropbox keeps in step) now carries QUILL Lite's and QUILL Scan's own settings as well. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
 
 - **Help > What's New opens this version's notes; Help > Changelog has every

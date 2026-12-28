@@ -117,3 +117,70 @@ def test_the_installer_prunes_only_after_laying_the_runtime_down() -> None:
     ).read_text(encoding="utf-8")
     # Written after every prune of the dist, so it lists exactly what ships.
     assert build.index("write_manifest") > build.index("prune_enchant_payload.py")
+
+
+def _app(root: Path, files: list[str]) -> Path:
+    """A frozen app's own folder (QUILL Cast portable): its exe, no runtime marker."""
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "QUILLCast.exe").write_bytes(b"MZ")
+    for rel in files:
+        path = root / "_internal" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("new")
+    return root
+
+
+def test_an_app_folder_unzipped_over_an_older_copy_is_pruned_once(tmp_path: Path) -> None:
+    folder = _app(tmp_path / "QUILLCast", _SHIPPED)
+    runtime_prune.write_manifest(folder, runtime_prune.APP_MANIFEST_NAME)
+    (folder / "data").mkdir()
+    (folder / "data" / "settings.json").write_text("mine")
+    old = folder / "_internal" / "quill" / "apps" / "podcasts.py"
+    old.parent.mkdir(parents=True)
+    old.write_text("old")
+
+    first = runtime_prune.prune_app_folder(folder, "QUILLCast.exe")
+
+    assert (first.removed, first.failed, first.refused) == (1, 0, "")
+    assert not old.exists()
+    assert (folder / "data" / "settings.json").read_text() == "mine"
+    assert (folder / runtime_prune.APP_PRUNED_NAME).is_file()
+    old.parent.mkdir(parents=True)
+    old.write_text("old")  # same build again: already done, nothing scanned
+    assert runtime_prune.prune_app_folder(folder, "QUILLCast.exe").refused
+    assert old.exists()
+    # A newer zip over it brings a different manifest: pruned again.
+    old.unlink()
+    (folder / "_internal" / "new.pyd").write_text("x")
+    runtime_prune.write_manifest(folder, runtime_prune.APP_MANIFEST_NAME)
+    old.write_text("old")
+    assert runtime_prune.prune_app_folder(folder, "QUILLCast.exe").removed == 1
+
+
+def test_the_app_prune_needs_the_apps_own_exe(tmp_path: Path) -> None:
+    folder = _app(tmp_path / "QUILLCast", _SHIPPED)
+    runtime_prune.write_manifest(folder, runtime_prune.APP_MANIFEST_NAME)
+    (folder / "_internal" / "stray.py").write_text("x")
+    assert runtime_prune.prune_app_folder(folder, "SomethingElse.exe").refused
+    assert (folder / "_internal" / "stray.py").is_file()
+
+
+def test_a_source_run_never_prunes() -> None:
+    assert runtime_prune.prune_frozen_app_later() is False  # pytest is not frozen
+
+
+def test_every_portable_build_removes_markers_before_zipping() -> None:
+    """A marker zipped into a portable would tell the next unzip there was nothing to clean."""
+    root = Path(__file__).resolve().parents[3]
+    for app in ("weather", "quillville", "radio", "player", "cast"):
+        text = (root / "standalone" / app / "scripts" / "build_release.ps1").read_text(
+            encoding="utf-8"
+        )
+        assert text.index("Remove-QuillPruneMarkers") < text.index('tar.exe" -a -c'), app
+    env = (root / "scripts" / "BuildEnv.ps1").read_text(encoding="utf-8-sig")
+    for marker in ("_quillpack.pruned", runtime_prune.APP_PRUNED_NAME):
+        assert marker in env
+    cast = (root / "standalone" / "cast" / "scripts" / "build_release.ps1").read_text(
+        encoding="utf-8"
+    )
+    assert "APP_MANIFEST_NAME" in cast

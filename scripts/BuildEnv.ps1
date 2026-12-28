@@ -553,3 +553,16 @@ $script:QuillBuildRepo = Split-Path -Parent $PSScriptRoot
 if (-not (@($env:PYTHONPATH -split ';') -contains $script:QuillBuildRepo)) {
     $env:PYTHONPATH = (@($script:QuillBuildRepo) + @($env:PYTHONPATH -split ';' | Where-Object { $_ })) -join ';'
 }
+
+# A portable must leave the build with no clean-up marker in it. The pack
+# (quill.core.site_pack) and a frozen app (quill.core.runtime_prune) each write
+# one after deleting an older copy's leftovers, once per build; any probe that
+# started the bundle before it was zipped would have written one, and an unzip
+# over an older copy would then believe there was nothing to clean (2026-12-28).
+function Remove-QuillPruneMarkers {
+    param([Parameter(Mandatory)][string]$AppDir)
+    foreach ($rel in @("Lib\site-packages\_quillpack.pruned", "Lib\site-packages\_quillpack.pruning", "quill-app-files.pruned")) {
+        $path = Join-Path $AppDir $rel
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+    }
+}

@@ -224,7 +224,6 @@ def pack(site: Path, build: str, dropped: list[str] | None = None) -> dict[str, 
                     skipped_syntax += 1
                     continue
                 zf.writestr(f"code/{name}", marshal.dumps(code))
-                zf.writestr(f"src/{name}", source)
                 modules[name] = [rel, is_pkg]
                 to_delete.append(path)
             if stem in RESOURCE_PACKED and top.is_dir():

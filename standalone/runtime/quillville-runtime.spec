@@ -87,45 +87,17 @@ if _urllib3_fork:
 # antivirus and indexed on every install. Data files are unaffected: __file__
 # of a frozen module still names _internal/quill/..., so the 157
 # Path(__file__).parent / "data" reads keep finding their files. What still
-# has to be loose .py is added back by name: see _loose_quill_sources below.
+# has to be loose .py is added back by name: see scripts/frozen_layout.py.
 _COLLECT = {"include_py_files": False}
 
 quill_datas, quill_binaries, quill_hidden = collect_all("quill", **_COLLECT)
 
 
-def _loose_quill_sources():
-    """The .py files under quill/ that something runs or loads BY PATH.
+# What must stay a loose .py (run or loaded by path): scripts/frozen_layout.py,
+# shared with quill-cast.spec so the two builds cannot disagree.
+from frozen_layout import loose_quill_sources  # noqa: E402
 
-    The bundled Quillins (their folders are not packages: the Quillin host
-    loads each main by file location), and the DECtalk worker read_aloud starts
-    as a script. Everything else is imported, from the PYZ.
-    """
-    root = os.path.join(_CHECKOUT_ROOT, "quill")
-    top = os.path.normcase(os.path.dirname(root))
-    by_path = {os.path.join("core", "speech", "dectalk_say.py")}
-    found = []
-    for current, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if d not in _DEV_CACHE_PARTS and d != "build"]
-        rel_dir = os.path.relpath(current, root)
-        for name in files:
-            if not name.endswith(".py"):
-                continue
-            rel = os.path.normpath(os.path.join(rel_dir, name))
-            importable = name[:-3].isidentifier()
-            folder = current
-            while importable and os.path.normcase(folder) != top:
-                if not os.path.isfile(os.path.join(folder, "__init__.py")) or not os.path.basename(
-                    folder
-                ).isidentifier():
-                    importable = False
-                folder = os.path.dirname(folder)
-            if rel in by_path or not importable:
-                dest = os.path.normpath(os.path.join("quill", os.path.dirname(rel)))
-                found.append((os.path.join(current, name), dest))
-    return found
-
-
-quill_datas += _loose_quill_sources()
+quill_datas += loose_quill_sources(_CHECKOUT_ROOT, _DEV_CACHE_PARTS)
 # No bug-report credential ships in any QuillVille build (2026-09-26; feedback
 # is email-only). collect_all("quill") would sweep a stale, gitignored
 # quill/_feedback_token.py left in the checkout, so drop it here, exclude it

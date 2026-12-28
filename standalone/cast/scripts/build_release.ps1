@@ -150,6 +150,17 @@ $appDir = Join-Path $repoRoot "dist\QUILLCast"
 if (-not (Test-Path (Join-Path $appDir "QUILLCast.exe"))) {
     throw "Onedir build did not produce QUILLCast.exe"
 }
+# Every file under _internal this build ships. A portable unzipped over an older
+# copy keeps the older build's extra files (2026-12-28: 5,063 loose .py copies
+# of PYZ modules); the launcher deletes whatever this list does not name
+# (quill.core.runtime_prune.prune_frozen_app_later).
+Push-Location $QuillRepo
+try {
+    & $Python -c "import sys; from pathlib import Path; from quill.core import runtime_prune as p; print('file manifest:', p.write_manifest(Path(sys.argv[1]), p.APP_MANIFEST_NAME), 'files under _internal')" $appDir
+    if ($LASTEXITCODE -ne 0) { throw "Could not write the app file manifest." }
+} finally {
+    Pop-Location
+}
 
 # -- stage the shared payload (both artifacts ship this) ----------------------
 $toolsDir = Join-Path $appDir "tools\ffmpeg"
@@ -253,6 +264,7 @@ Complete-QuillDocsFolders -Python $Python -Root (Join-Path (Split-Path -Parent $
 # compiled, if any ffmpeg.exe in the portable or the runtime payload lacks it.
 & $Python (Join-Path $QuillRepo "scripts\check_ffmpeg_notices.py") $appDir $sharedRuntimeDist
 if ($LASTEXITCODE -ne 0) { throw "A bundle ships ffmpeg.exe without its licence notices." }
+Remove-QuillPruneMarkers -AppDir $appDir
 # Windows' own tar, not Compress-Archive, whose entry names use backslashes under
 # Windows PowerShell 5.1 (unzippers then flatten the folder; QUILL Scan, 2026-12-08).
 & "$env:SystemRoot\System32\tar.exe" -a -c -f $zipPath -C (Split-Path -Parent $appDir) (Split-Path -Leaf $appDir)

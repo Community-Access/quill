@@ -259,6 +259,7 @@ PRODUCTS: dict[str, Product] = {
         stage_mpv=True,  # playback engine
         stage_deno=True,  # YouTube's JS challenges
         offline_portable_launcher=True,
+        pack_site=True,
     ),
     "weather": Product(
         key="weather",
@@ -381,6 +382,7 @@ PRODUCTS: dict[str, Product] = {
         stage_ffmpeg=False,
         stage_mpv=True,
         offline_portable_launcher=True,
+        pack_site=True,
     ),
     "quilllite": Product(
         key="quilllite",

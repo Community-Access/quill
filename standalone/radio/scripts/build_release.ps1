@@ -308,6 +308,7 @@ Complete-QuillDocsFolders -Python $Python -Root (Join-Path (Split-Path -Parent $
 if ($LASTEXITCODE -ne 0) { throw "A bundle ships ffmpeg.exe without its licence notices." }
 # Windows' own tar, not Compress-Archive, whose entry names use backslashes under
 # Windows PowerShell 5.1 (unzippers then flatten the folder; QUILL Scan, 2026-12-08).
+Remove-QuillPruneMarkers -AppDir $appDir
 & "$env:SystemRoot\System32\tar.exe" -a -c -f $zipPath -C (Split-Path -Parent $appDir) (Split-Path -Leaf $appDir)
 if ($LASTEXITCODE -ne 0) { throw "Could not make the portable ZIP." }
 

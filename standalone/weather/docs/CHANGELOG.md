@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [3.2.4]
 
+- **Installs and updates are much faster.** Quill Weather now lays down about
+  2,400 files instead of about 9,200 when you install it, and about 2,600
+  instead of about 11,800 as a portable copy. Installing it, or unzipping a new
+  portable copy, over an older one now also removes the files the older version
+  left behind. Your places and settings are not touched.
+
 - **Current conditions come from a station that suits your place.** Quill
   Weather used to take the first station on the National Weather Service's
   list, which is ordered from the forecast grid, not from your place, so on a

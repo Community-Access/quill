@@ -142,15 +142,24 @@ def test_file_still_names_the_loose_path_and_data_reads_work(
     assert lines[4] == "TZif-fake"
 
 
-def test_tracebacks_keep_their_source_lines(
+def test_without_source_tracebacks_and_getsource_degrade(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The pack ships compiled code only: no source line, but never a second error."""
     site = _site(tmp_path)
     _pack(site, monkeypatch)
+    with zipfile.ZipFile(site / packer.PACK_NAME) as zf:
+        assert not [name for name in zf.namelist() if name.startswith("src/")]
     result = _run(site, "import app.core.boom as b\nb.go()\n")
     assert result.returncode != 0
     assert str(site / "app" / "core" / "boom.py") in result.stderr
-    assert "raise ValueError('kaboom')" in result.stderr
+    assert "ValueError: kaboom" in result.stderr
+    assert "raise ValueError('kaboom')" not in result.stderr
+    probe = (
+        "import inspect, app.core.boom as b\n"
+        "try:\n    inspect.getsource(b.go)\nexcept OSError:\n    print('no source')\n"
+    )
+    assert _run(site, probe).stdout.strip() == "no source"
 
 
 def test_the_pack_wins_over_a_stale_loose_copy(
@@ -252,9 +261,7 @@ def test_a_pack_for_another_python_is_ignored(
 
 def test_keep_loose_lists_agree_between_the_two_layouts() -> None:
     """A script run by path must be loose in the portable AND the installed runtime."""
-    spec_text = (_REPO / "standalone" / "runtime" / "quillville-runtime.spec").read_text(
-        encoding="utf-8"
-    )
+    spec_text = (_REPO / "scripts" / "frozen_layout.py").read_text(encoding="utf-8")
     for rel in packer.KEEP_LOOSE:
         parts = rel.split("/")[1:]
         assert (

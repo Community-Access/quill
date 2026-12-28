@@ -34,7 +34,23 @@ def drop_dev_caches(entries):
     return kept
 
 
-quill_datas, quill_binaries, quill_hiddenimports = collect_all("quill")
+# include_py_files=False (2026-12-28): collect_all's default also copies every
+# module's .py into _internal as DATA beside the PYZ the frozen importer
+# actually loads -- 5,063 of the portable's 7,661 files, none of them ever run.
+# __file__ still names _internal/quill/..., so data reads are unaffected; what
+# must stay a loose .py is added back by scripts/frozen_layout.py, shared with
+# the runtime spec. An unzip over an older copy is cleaned up by the launcher
+# (quill.core.runtime_prune.prune_frozen_app_later, quill-app-files.txt).
+_COLLECT = {"include_py_files": False}
+import sys as _sys  # noqa: E402
+
+_sys.path.insert(0, os.path.join(SPECPATH, "..", "..", "scripts"))  # noqa: F821
+from frozen_layout import loose_quill_sources  # noqa: E402
+
+quill_datas, quill_binaries, quill_hiddenimports = collect_all("quill", **_COLLECT)
+quill_datas += loose_quill_sources(
+    os.path.abspath(os.path.join(SPECPATH, "..", "..")), _DEV_CACHE_PARTS  # noqa: F821
+)
 # No bug-report credential ships in any QuillVille build (2026-09-26; feedback
 # is email-only). collect_all("quill") would sweep a stale, gitignored
 # quill/_feedback_token.py left in the checkout, so drop it here, exclude it
@@ -45,14 +61,14 @@ quill_hiddenimports = [m for m in quill_hiddenimports if m != "quill._feedback_t
 # verification in the shared feature code). Its imports are lazy inside
 # quill.tools.signing, so collect it explicitly rather than trusting the
 # tracer -- the wheel's _sodium extension must land in binaries too.
-nacl_datas, nacl_binaries, nacl_hiddenimports = collect_all("nacl")
+nacl_datas, nacl_binaries, nacl_hiddenimports = collect_all("nacl", **_COLLECT)
 # Vosk: the chapter engine. It ships libvosk as a bundled binary, so collect_all
 # rather than a hiddenimport -- a name in the import graph with no DLL beside it
 # imports and then fails at the first Model(). Guarded because a source checkout
 # without the optional `vosk` extra installed must still be able to build; that
 # build simply has no local chapter engine, and the app already says so.
 try:
-    vosk_datas, vosk_binaries, vosk_hiddenimports = collect_all("vosk")
+    vosk_datas, vosk_binaries, vosk_hiddenimports = collect_all("vosk", **_COLLECT)
 except Exception:  # noqa: BLE001 - an absent optional engine is not a build failure
     vosk_datas, vosk_binaries, vosk_hiddenimports = [], [], []
 
@@ -128,9 +144,6 @@ a = Analysis(
     noarchive=False,
 )
 
-import sys as _sys  # noqa: E402
-
-_sys.path.insert(0, os.path.join(SPECPATH, "..", "..", "scripts"))
 from check_no_credentials import assert_toc_clean  # noqa: E402
 
 assert_toc_clean(a.pure)
