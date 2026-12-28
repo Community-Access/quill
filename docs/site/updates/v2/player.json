@@ -2,11 +2,14 @@
   "format": "quillville-release-feed/2",
   "app": "player",
   "app_name": "QUILL Player",
-  "sequence": 2,
-  "generated_at": "2026-12-28T06:54:33Z",
-  "expires_at": "2027-03-28T06:54:33Z",
+  "sequence": 3,
+  "generated_at": "2026-12-28T06:58:06Z",
+  "expires_at": "2027-03-28T06:58:06Z",
   "security_floor": "",
   "channels": {
+    "stable": {
+      "current": "1.0.0+3"
+    },
     "beta": {
       "current": "1.0.0+3"
     }
@@ -16,6 +19,7 @@
       "version": "1.0.0+3",
       "tag": "quill-player-v1.0.0-build.3",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -23,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-28T06:54:33Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-28T06:58:06Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval 2026-12-27 (release the other apps); Beta bypassed, sign-off docs/qa/signoffs/player-1.0.0.md"
         }
       ],
       "published_at": "2026-12-28T06:54:33Z",

@@ -64,8 +64,7 @@
     "player": {
       "lit": false,
       "missing_signs": [
-        "held by its owner",
-        "a Stable release (only 1.0.0+3 on Beta)"
+        "held by its owner"
       ],
       "published": "1.0.0+3",
       "version": "1.0.0",
