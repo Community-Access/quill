@@ -212,3 +212,31 @@ def test_the_mode_is_kept_in_the_settings_field_or_the_apps_own_row(
     assert module.mode_for(radio) == narration.OUTCOMES
     module.set_mode(radio, "quiet")
     assert module.mode_for(radio) == narration.QUIET
+
+
+def test_a_leader_chord_is_left_to_the_editor_and_never_parsed(make, monkeypatch) -> None:
+    """QUILL's insight keys are leader chords; an accelerator holds one press.
+
+    Parsing ``Ctrl+Shift+Grave, Shift+W`` failed anyway, but wx logged
+    "Unknown accel modifier" for each one every time a task window opened.
+    """
+    parsed: list[str] = []
+    original = wx.AcceleratorEntry.FromString
+
+    def spy(entry: Any, text: str) -> bool:
+        parsed.append(text)
+        return original(entry, text)
+
+    monkeypatch.setattr(wx.AcceleratorEntry, "FromString", spy)
+    monkeypatch.setattr(
+        _Insight,
+        "chord_for",
+        lambda _self, command_id: {
+            "tools.ai_turn_status": "Ctrl+Shift+Grave, Shift+U",
+            "app.repeat_last_result": "F9",
+        }.get(command_id, ""),
+    )
+    make(narration.OUTCOMES)
+
+    assert "F9" in parsed
+    assert not any("," in text for text in parsed)
