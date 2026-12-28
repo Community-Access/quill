@@ -305,6 +305,13 @@ python scripts/publish_release.py --app weather --version 3.2.3 --build 1 --chan
     --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.3.md
 python scripts/promote_release.py --app weather --version 3.2.3+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-weather-3.2.3.md
+
+python scripts/publish_release.py --app weather --version 3.2.4 --build 1 --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.4.md --dry-run
+python scripts/publish_release.py --app weather --version 3.2.4 --build 1 --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.4.md
+python scripts/promote_release.py --app weather --version 3.2.4+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-weather-3.2.4.md
 ```
 
 ## QuillVille 1.0.0
@@ -334,6 +341,19 @@ python scripts/publish_release.py --app quillville --version 1.1.0 --build 1 --c
     --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.1.0.md
 python scripts/promote_release.py --app quillville --version 1.1.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-quillville-1.1.0.md
+```
+
+QuillVille 1.1.1 build 1 brings QuillVille's copy of the family backup up to
+the format every app now writes (format 2), so it restores the new backups,
+and makes What's New always open. The same steps:
+
+```powershell
+python scripts/publish_release.py --app quillville --version 1.1.1 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.1.1.md --dry-run
+python scripts/publish_release.py --app quillville --version 1.1.1 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.1.1.md
+python scripts/promote_release.py --app quillville --version 1.1.1+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillville-1.1.1.md
 ```
 
 ## QUILL Player 1.0.0

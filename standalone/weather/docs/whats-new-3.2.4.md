@@ -1,0 +1,24 @@
+# What's new in Quill Weather 3.2.4
+
+You live up a mountain, and the temperature Quill Weather gave you came from an airport in the valley. In Quill Weather 3.2.4 current conditions come from a station that suits your place, and you hear where it is and how high. Your places, alert choices and settings carry over when you update.
+
+## Where the reading was taken
+
+Quill Weather now looks at up to four nearby National Weather Service stations, weighs how far away each one is and how much higher or lower it sits than your place, and uses the best one with a reading from the last hour. It never mixes readings from two stations. The weather report, Current conditions and the home brief then say, for example:
+
+"Observed at Asheville Regional Airport (KAVL), December 27 at 2:08 PM (National Weather Service). About 27.4 miles from the selected location. Station elevation 2,165 feet. About 4,232 feet lower than the selected location's estimated terrain elevation (Open-Meteo)."
+
+Distances and heights follow your units. An old reading says "This is an older observation, not a fresh reading.", and a figure from the forecast model is always called an estimate, never a measurement.
+
+## Rain, snow and liquid equivalent
+
+NOAA's estimate in **Recent Rain**, and a volunteer gauge's daily total, are the liquid equivalent: rain plus melted snow and ice. So Recent Rain now says "About 0.42 inches of liquid-equivalent precipitation in the 24 hours ending 7:00 AM Eastern time on December 27, 2026." instead of calling it rain.
+
+Each nearby CoCoRaHS volunteer gauge gives its new snowfall separately, for example "Total liquid-equivalent precipitation: 0.42 inches. New snowfall depth: 3.5 inches. New snow water equivalent: 0.38 inches." When the observer did not measure snow you hear "New snowfall depth: not reported.", which never means no snow fell.
+
+## Also in this update
+
+- **Help > What's New (Ctrl+Shift+F1) always opens.** The installer always puts the changelog in place now, and if your copy has none, it opens the Quill Weather changelog on quillforall.org and says so.
+- **Moving to a new computer** is a new section in the user guide. Quill Weather has no backup command of its own; your places and alert choices travel in the family backup you make from QuillVille or another QUILL app.
+
+For every change, open Help > Release Notes (Ctrl+Alt+R). To learn the app, open Help > User Guide (Ctrl+Alt+G) or read the [Quill Weather user guide](https://www.quillforall.org/docs/weather-userguide.html). If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.

@@ -208,7 +208,13 @@ country, then select a city to save. Use the regular search for other places.
 5. The report's last line lists every source whose figures it shows, each
    once: for example "Sources: National Weather Service, Open-Meteo and NOAA
    Storm Prediction Center." Lines in the report still say where they came from,
-   such as "Observed at Asheville Regional Airport (National Weather Service)".
+   such as "Observed at Asheville Regional Airport (KAVL), December 27 at 2:08
+   PM (National Weather Service). About 27.4 miles from the selected location.
+   Station elevation 2,165 feet." In the United States, Quill Weather looks at
+   up to four nearby stations and uses the one that best fits your place by
+   distance and height, with a reading from the last hour. The line also says
+   how much higher or lower the station is than your place, and an older
+   reading says "This is an older observation, not a fresh reading."
 
 When the window first opens for a saved place, focus is already in **Weather
 report**. Listen for a short current-weather summary when data arrives, then
@@ -243,21 +249,28 @@ If you hear **Listen on GWES**, press it to open the listed GWES community strea
   weather.
 - **Recent Rain** looks backward. NOAA estimates what fell near the saved
   point in the past hour or 24 hours. Check when the period ended; your own
-  rain gauge may differ. It gives one of three answers. If rain fell, you hear
-  how much, for example "About 0.26 inches of rain in the 24 hours ending
-  6:00 AM Pacific time". If none fell, you hear "No rain in the 24 hours
-  ending 9:00 AM Eastern time". If NOAA could not be reached, or it has no
+  rain gauge may differ. NOAA's figure is the liquid equivalent: rain plus
+  melted snow and ice, so it does not say whether it rained or snowed. It
+  gives one of three answers. If anything fell, you hear how much, for example
+  "About 0.26 inches of liquid-equivalent precipitation in the 24 hours ending
+  6:00 AM Pacific time on December 27, 2026". If nothing fell, you hear "No
+  measurable precipitation estimated in the 24 hours ending 9:00 AM Eastern
+  time on December 27, 2026". If NOAA could not be reached, or it has no
   estimate for your spot, you hear "Recent rain is unavailable" and the reason.
   "Unavailable" never means it stayed dry. The last line names the NOAA
   estimates it used. While Recent Rain is
   showing, **Rain Details** below the report names the source, the exact
   times and the place it measured, and lets you choose a 24-hour window that
   ends at 7 a.m. to match a morning gauge reading. For a place in the United
-  States, Recent Rain also lists up to three nearby CoCoRaHS volunteer rain
-  gauges within about 25 miles, with what each measured and when. Those are
-  people's own daily readings, labelled separately from NOAA's estimate, and
-  the list ends with its own source line: "Source: CoCoRaHS, the Community
-  Collaborative Rain, Hail and Snow Network (volunteer observers)."
+  States, Recent Rain also lists up to three nearby CoCoRaHS volunteer
+  precipitation gauges within about 25 miles, with what each measured and
+  when. Those are people's own daily readings, labelled separately from
+  NOAA's estimate. Each gives its total and, separately, its new snowfall, for
+  example "Total liquid-equivalent precipitation: 0.42 inches. New snowfall
+  depth: 3.5 inches." "Not reported" means the observer did not measure snow,
+  never that none fell. The list ends with its own source line: "Source:
+  CoCoRaHS, the Community Collaborative Rain, Hail and Snow Network (volunteer
+  observers)."
   **Copy Rain Details** puts the same text on the clipboard.
 - **Flood Risk** puts any applicable official flood alert first; **Weather >
   Active Alerts** opens the full alert and its instructions. A regional outlook
