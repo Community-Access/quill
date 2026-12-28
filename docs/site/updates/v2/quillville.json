@@ -2,19 +2,74 @@
   "format": "quillville-release-feed/2",
   "app": "quillville",
   "app_name": "QuillVille",
-  "sequence": 11,
-  "generated_at": "2026-12-28T07:09:12Z",
-  "expires_at": "2027-03-28T07:09:12Z",
+  "sequence": 12,
+  "generated_at": "2026-12-28T21:50:08Z",
+  "expires_at": "2027-03-28T21:50:08Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "1.1.1+1"
     },
     "beta": {
-      "current": "1.1.1+1"
+      "current": "1.1.1+2"
     }
   },
   "releases": [
+    {
+      "version": "1.1.1+2",
+      "tag": "quill-quillville-v1.1.1-build.2",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-28T21:50:08Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-28T21:50:08Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-quillville-v1.1.1-build.2",
+      "notes_summary": "What's new in QuillVille 1.1.1\n\nYou are moving to a new computer, and the backup you made in QUILL or Quill Radio holds more than QuillVille 1.1.0 knew how to put back. QuillVille 1.1.1 restores all of it. Your apps, settings and choices carry over when you update.\n\nInstalls and updates are much faster in build 2. QuillVille now puts about 2,400 files on your computer instead of about 8,500, and the portable copy holds about 2,200 instead of about 11,400, so it installs and unpacks several times faster. Installing it over an older version, or unzipping a new portable copy over an old one, also removes the files the older version left behind. Your apps and settings are not touched.\n\nThe new family backups restore in full. The QUILL apps now write a fuller backup: your abbreviations, personal dictionaries, macros, snippets, sound schemes, Quillin settings, blogs and publishing accounts without their passwords, and much more of what Quill Radio, QUILL Cast, QUILL Player, Quill Weather and QUILL Scan keep. Tools, Restore Family Settings (Ctrl+Shift+R) in QuillVille now puts every part of such a backup back. Backups you made before still restore.\n\nBack Up makes the same fuller backup. Tools, Back Up Family Settings (Ctrl+Shift+B) writes the very file the other QUILL apps write.\n\nYou hear which accounts to sign in to again. Passwords, keys and sign-ins never travel, because Windows protects them for one computer only. The backup message, the restore question and the file \"What is in this backup.txt\" inside the zip now name the accounts, for example your Mastodon or WordPress account, so you know where to sign in on the new computer.\n\nLarge folders are named. When Back Up leaves out something large, such as recordings or podcast downloads, it tells you the folder and its size, so you can copy it by hand.\n\nRestore waits for every app. When a backup holds the settings all the QUILL apps share, such as sounds, quiet hours and speech, Restore asks you to close every QUILL app that is open first, because an open app would write its own copy back when it closed.\n\nWhat's New always opens. Help, What's New now always finds this list of changes, and if your copy has none, it opens the QuillVille changelog on quillforall.org and says so.\n\nMoving to a new computer has its own section in the user guide.\n\nTo learn the app, open Help, QuillVille User Guide (Ctrl+F1), or read the QuillVille user guide at https://www.quillforall.org/docs/quillville-userguide.html. If you get stuck, Help, Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-QuillVille-Portable-1.1.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-quillville-v1.1.1-build.2/Quill-QuillVille-Portable-1.1.1.zip",
+          "size": 140991123,
+          "sha256": "5e943f1a7c5b723d4040813f9714f00f6289258b78866fc4bffde14755745816"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-QuillVille-Setup-1.1.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-quillville-v1.1.1-build.2/Quill-QuillVille-Setup-1.1.1.exe",
+          "size": 328998384,
+          "sha256": "cc74b8333265887c115afc73dd872a3bb92c27347a01d51059fb0ce8bd246ead"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "quillville.settings": 1
+      },
+      "reads_formats": {
+        "quillville.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "1.1.1+1",
+        "1.1.0+1",
+        "1.0.0+3",
+        "1.0.0+2",
+        "1.0.0+1"
+      ],
+      "min_safe_downgrade": "1.0.0+1",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "1.1.1+1",
       "tag": "quill-quillville-v1.1.1-build.1",
