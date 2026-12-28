@@ -48,7 +48,6 @@
   "quill/apps/converter_picture.py::preview_picture::wx.TextEntryDialog": "native",
   "quill/apps/converter_picture.py::save_picture_copy::wx.FileDialog": "native",
   "quill/apps/converter_picture.py::show_comparison::wx.Dialog": "hardened_custom",
-  "quill/apps/inkwell.py::QuillInkwellFrame.edit_exclusions::wx.TextEntryDialog": "native",
   "quill/apps/inkwell_ai.py::InkwellAiFeaturesMixin._inkwell_confirm_send::wx.MessageDialog": "native",
   "quill/apps/inkwell_ai.py::InkwellAiFeaturesMixin._inkwell_pick_document::wx.FileDialog": "native",
   "quill/apps/inkwell_suggest_dialog.py::SuggestionsDialog::subclass:wx.Dialog": "hardened_custom",

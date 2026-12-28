@@ -1,8 +1,8 @@
-"""The four programs' side of the family's dictation settings (dict.md D-13).
+"""The three programs' side of the family's dictation settings (dict.md D-13).
 
 QUILL and QUILL Lite through ``DictationExtrasMixin`` (one implementation for
-both editors), QUILL Transcribe through ``TranscribeCommandsMixin`` and Quill
-Inkwell through ``InkwellDictationMixin``: what is saved in one is taken by
+both editors) and QUILL Transcribe through ``TranscribeCommandsMixin`` (Quill
+Inkwell no longer dictates, 2026-12-28): what is saved in one is taken by
 another, quietly; a family file that cannot be written is said aloud.
 """
 
@@ -13,7 +13,6 @@ from typing import Any
 
 import pytest
 
-from quill.apps.inkwell_dictation import InkwellDictationMixin
 from quill.apps.transcribe_commands import TranscribeCommandsMixin
 from quill.core.windows_dictation.settings_fields import SHARE_FIELD, DictationSettings
 from quill.ui.windows_dictation_extras import DictationExtrasMixin
@@ -122,16 +121,6 @@ def test_transcribe_says_when_the_family_file_cannot_be_written(
     transcribe._set_dictation_field("windows_dictation_speech_language", "es")
     assert transcribe.saves == 1  # its own copy is saved either way
     assert len(transcribe.said) == 1 and "Access is denied" in transcribe.said[0]
-
-
-def test_inkwell_says_when_the_family_file_cannot_be_written(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    host = SimpleNamespace(_settings=SimpleNamespace(dictation={SHARE_FIELD: "on"}), said=[])
-    host._announce = lambda text, **_kw: host.said.append(text)
-    _refuse_writes(monkeypatch)
-    InkwellDictationMixin._share_dictation(host)  # type: ignore[arg-type]
-    assert len(host.said) == 1 and "Access is denied" in host.said[0]
 
 
 def test_a_program_that_does_not_share_is_left_alone() -> None:

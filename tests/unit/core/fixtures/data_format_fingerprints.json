@@ -489,21 +489,21 @@
             "excluded_processes": "list[str]",
             "paste_processes": "list[str]",
             "announce_expansions": "bool",
+            "play_expansion_sound": "bool",
             "start_in_tray": "bool",
             "close_to_tray": "bool",
             "tray_hotkey": "str",
             "quick_insert_hotkey": "str",
             "expand_now_hotkey": "str",
-            "dictate_anywhere_hotkey": "str",
-            "dictation": "dict[str, object]",
+            "preferences_category": "str",
             "read_only": "bool"
           }
         },
-        "function:quill.core.expansion.settings:save_settings": "sha256:fbb39c1031ddd9f9",
+        "function:quill.core.expansion.settings:save_settings": "sha256:019577dabda3836a",
         "constant:quill.core.expansion.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": "Registered real serializer fingerprints when these products joined release channels."
+      "note": "2026-12-28: added play_expansion_sound (bool, default True) and preferences_category (str, default \"\", the Preferences page last shown); removed dictate_anywhere_hotkey and dictation from the dataclass when dictation moved wholly to QUILL Transcribe. save_settings still writes both raw keys back when an older build left them, so QUILL Transcribe can take them over (legacy_dictation). Older builds read the file safely: missing keys take their defaults and unknown keys are ignored, so no bump."
     },
     "lite.keymap": {
       "current": 1,

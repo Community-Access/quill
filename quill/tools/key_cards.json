@@ -365,32 +365,30 @@
     "modules": [
       "quill/apps/inkwell*.py"
     ],
-    "intro": "Quill Inkwell expands abbreviations as you type, in any program, and dictates into any field.",
+    "intro": "Quill Inkwell expands abbreviations as you type, in any program.",
     "groups": [
       {
         "title": "Abbreviations",
         "rows": [
           "Manage Abbreviations",
+          "Edit Abbreviation",
           "Quick Insert",
-          "New from Clipboard",
-          "Expand the Word I Just Typed"
+          "New from Clipboard"
         ]
       },
       {
-        "title": "Dictation",
+        "title": "Expanding",
         "rows": [
-          "Dictate Anywhere",
-          "Resume",
-          "Resume in This Field",
-          "Discard Held Words"
+          "Expand the Word I Just Typed",
+          "Expand in Other Applications",
+          "Copy Expansion",
+          "Minimize to Tray"
         ]
       },
       {
         "title": "Help and settings",
         "rows": [
           "Preferences",
-          "Excluded Applications",
-          "Minimize to Tray",
           "Key Card"
         ]
       }

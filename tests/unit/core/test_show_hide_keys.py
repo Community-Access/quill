@@ -128,7 +128,8 @@ def test_inkwells_old_quick_insert_and_expand_keys_move_to_none_once(tmp_path: P
     assert said == retired_keys_notice(["Quick Insert", "Expand Word"])
     assert said == (
         "Quill Inkwell's Quick Insert and Expand Word keys are now off by default so they "
-        "no longer block other apps' shortcuts. To choose them, open the File menu."
+        "no longer block other apps' shortcuts. To choose them, press Ctrl+Comma for "
+        "Preferences and go to the Keys page."
     )
     again = load_settings(tmp_path)
     assert (again.quick_insert_hotkey, again.expand_now_hotkey) == ("", "")
@@ -146,7 +147,8 @@ def test_inkwells_chosen_quick_insert_key_is_kept_and_only_the_old_one_moves(
     )
     _chord, said = load_settings(tmp_path).take_system_keys(tmp_path, ran_before=True)
     assert said.startswith("Quill Inkwell's Expand Word key is now off by default")
-    assert said.endswith("open the File menu and choose Expand Word Key.")
+    assert said.endswith("press Ctrl+Comma for Preferences and go to the Keys page.")
+
     again = load_settings(tmp_path)
     assert (again.quick_insert_hotkey, again.expand_now_hotkey) == ("Ctrl+Alt+Shift+PageUp", "")
 

@@ -295,9 +295,10 @@ def test_undo_puts_the_abbreviation_back_in_its_own_window(wx_call_after: Any) -
 
     host._on_global_undo(UndoPlan(text="addr", backspaces=12, window_handle=11))
 
-    assert host.erased == [11]
+    # The hook swallowed the user's Backspace, so all twelve are erased here.
+    assert host.erased == [12]
     assert host.typed == ["addr"]
-    assert host.said == ["Undone. addr is back."]
+    assert host.said == ["Undone."]
 
 
 # -- a plain expansion ------------------------------------------------------- #

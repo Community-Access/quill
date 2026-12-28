@@ -70,8 +70,8 @@ WRITE_FAILURE = (
 
 def foreground_problem(
     *,
-    app: str = "Quill Inkwell",
-    key: str = "Dictate Anywhere key",
+    app: str = "QUILL Transcribe",
+    key: str = "start and stop key",
     never_type: Iterable[str] = (),
 ) -> str:
     """Why nothing should be typed into the window in front, or ``""``.
@@ -225,8 +225,8 @@ def locked_external_document(
     *,
     preferences: Callable[[], Any],
     never_type: Callable[[], Iterable[str]],
-    app: str = "Quill Inkwell",
-    key: str = "Dictate Anywhere key",
+    app: str = "QUILL Transcribe",
+    key: str = "start and stop key",
     hush: bool = True,
 ) -> Any:
     """The external document, locked to the field a session starts in.

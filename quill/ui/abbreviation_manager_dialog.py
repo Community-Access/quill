@@ -15,6 +15,7 @@ from quill.core.abbreviations import (
     save_abbreviation_library,
 )
 from quill.core.list_search import SearchTerms
+from quill.ui.abbreviation_manager_list import ManagerListCommandsMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 from quill.ui.virtual_report_list import VirtualReportList
@@ -64,9 +65,10 @@ class _AbbreviationEditDialog:
         parent: object,
         abbreviation: Abbreviation | None = None,
         categories: list[str] | None = None,
+        title: str = "",
     ) -> None:
         categories = categories or []
-        title = "Edit Abbreviation" if abbreviation else "New Abbreviation"
+        title = title or ("Edit Abbreviation" if abbreviation else "New Abbreviation")
         self.dialog = wx.Dialog(
             parent,
             title=title,
@@ -211,7 +213,7 @@ class _AbbreviationEditDialog:
         abbreviation.sound = _selected(self._sound_ctrl, _SOUND_LABELS)
 
 
-class AbbreviationManagerDialog:
+class AbbreviationManagerDialog(ManagerListCommandsMixin):
     """Browse, create, edit, and delete abbreviations."""
 
     def __init__(self, parent: object, library: AbbreviationLibrary, host: object = None) -> None:
@@ -254,7 +256,11 @@ class AbbreviationManagerDialog:
         # Virtual: rows read on demand, so 10,000 refill as fast as 10 (virtual_report_list).
         self._list = VirtualReportList(self.dialog, _COLUMNS, self._cell, style=wx.BORDER_SUNKEN)
         self._list.SetName("Abbreviations list")
-        self._list.SetHelpText("Matches, any word order. Enter edits; type a name to reach it.")
+        self._list.SetHelpText(
+            "Matches, any word order. Enter edits; type a name to reach it. Delete "
+            "deletes, Ctrl+D duplicates and Ctrl+C copies what the selected one "
+            "expands to; the Applications key or Shift+F10 opens a menu with all of them."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -292,6 +298,12 @@ class AbbreviationManagerDialog:
         self._btn_import.Bind(wx.EVT_BUTTON, self._on_import)
         self._btn_export.Bind(wx.EVT_BUTTON, self._on_export)
         self._list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_edit)
+        self._list.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda e: (self._sync_buttons(), e.Skip()))
+        self._list.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda e: (self._sync_buttons(), e.Skip()))
+        self._list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
+        from quill.ui.list_context_menu import bind_list_context_menu
+
+        bind_list_context_menu(self._list, self.context_rows)
 
         self._refresh_categories()
         self._rebuild_list()
@@ -354,6 +366,7 @@ class AbbreviationManagerDialog:
         ids = [abbr.id for abbr in self._visible]
         target = ids.index(kept) if kept in ids else min(max(sel, 0), len(ids) - 1)
         self._list.show_rows(len(ids), select=target)
+        self._sync_buttons()
 
     def _selected_index(self) -> int:
         return self._list.GetFirstSelected()

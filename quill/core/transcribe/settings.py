@@ -237,20 +237,19 @@ def take_from_inkwell(settings: TranscribeSettings, data_dir: Path) -> str:
     if settings.inkwell_checked:
         return ""
     settings.inkwell_checked = True
-    from quill.core.expansion.settings import load_settings as load_inkwell
+    # Inkwell no longer dictates (2026-12-28); what an older Inkwell saved is
+    # read straight from its file.
+    from quill.core.expansion.settings import legacy_dictation
     from quill.core.expansion.settings import settings_path as inkwell_path
 
     if not inkwell_path(data_dir).is_file():
         return ""
-    try:
-        inkwell = load_inkwell(data_dir)
-    except Exception:  # noqa: BLE001 - an unreadable Inkwell file is nothing to bring over
-        return ""
+    dictation, key = legacy_dictation(data_dir)
     brought: list[str] = []
-    if inkwell.dictation and not settings.dictation:
-        settings.dictation = dict(inkwell.dictation)
+    if dictation and not settings.dictation:
+        settings.dictation = dict(dictation)
         brought.append("dictation settings")
-    key = inkwell.dictate_anywhere_hotkey.strip()
+    key = key.strip()
     if key and settings.dictation_hotkey in ("", DEFAULT_DICTATION_HOTKEY):
         settings.dictation_hotkey = key
         brought.append(f"start and stop key, {key}")

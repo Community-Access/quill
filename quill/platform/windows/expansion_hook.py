@@ -27,6 +27,13 @@ import time
 from collections.abc import Callable, Mapping
 
 from quill.core.abbreviations import AbbreviationLibrary
+from quill.core.expansion.keystrokes import (
+    READER_KEY_VKS,
+    EchoFilter,
+    KeyKind,
+    ReaderKeyState,
+    classify_key,
+)
 from quill.core.expansion.matcher import (
     TRIGGER_CHARS,
     GlobalMatch,
@@ -36,6 +43,13 @@ from quill.core.expansion.matcher import (
 from quill.core.expansion.ring_buffer import RingBuffer
 from quill.core.expansion.targets import is_denied_target
 from quill.core.expansion.undo import UndoPlan, UndoTracker
+from quill.platform.windows.expansion_keys import (
+    _async_key_down,
+    _focused_control,
+    _is_altgr_char,
+    _key_down,
+    _key_to_char,
+)
 from quill.platform.windows.foreground import foreground_window_info
 from quill.platform.windows.text_injector import INJECTION_SIGNATURE
 
@@ -46,7 +60,11 @@ _kernel32 = ctypes.windll.kernel32
 
 _WH_KEYBOARD_LL = 13
 _WM_KEYDOWN = 0x0100
+_WM_KEYUP = 0x0101
 _WM_SYSKEYDOWN = 0x0104
+_WM_SYSKEYUP = 0x0105
+#: KBDLLHOOKSTRUCT.flags: the key came from SendInput, not the keyboard.
+_LLKHF_INJECTED = 0x10
 _WM_QUIT = 0x0012
 #: Our own message, posted to the hook thread to ask it to re-install the hook.
 _WM_REFRESH_HOOK = 0x0400 + 91  # WM_APP + 91
@@ -59,33 +77,10 @@ _WM_REFRESH_HOOK = 0x0400 + 91  # WM_APP + 91
 _REFRESH_SECONDS = 180.0
 
 _VK_BACK = 0x08
-_VK_TAB = 0x09
-_VK_RETURN = 0x0D
 _VK_SHIFT = 0x10
 _VK_CONTROL = 0x11
 _VK_MENU = 0x12
-_VK_LCONTROL = 0xA2  # left Ctrl -- how Windows reports AltGr's first half
-_VK_RMENU = 0xA5  # right Alt -- AltGr's other half
 _VK_CAPITAL = 0x14
-_VK_ESCAPE = 0x1B
-_VK_SPACE = 0x20
-
-#: Keys that mean "the word I was typing is no longer under the caret".
-_NAVIGATION_VKS: frozenset[int] = frozenset({
-    0x21,  # Page Up
-    0x22,  # Page Down
-    0x23,  # End
-    0x24,  # Home
-    0x25,  # Left
-    0x26,  # Up
-    0x27,  # Right
-    0x28,  # Down
-    0x2D,  # Insert
-    0x2E,  # Delete
-    *range(0x70, 0x88),  # F1-F24
-})
-
-_HIGH_BIT = 0x80
 
 
 class _KBDLLHOOKSTRUCT(ctypes.Structure):
@@ -165,6 +160,10 @@ class ExpansionHook:
         self._on_undo = on_undo
         self._on_unreachable = on_unreachable_window
         self._undo = UndoTracker()
+        # A screen reader's injected copy of a key, and its reading commands:
+        # neither is the user typing (quill.core.expansion.keystrokes).
+        self._echoes = EchoFilter()
+        self._reader_key = ReaderKeyState()
         self._reported_windows: set[int] = set()
         self._buffer = RingBuffer()
         self._enabled = threading.Event()
@@ -295,34 +294,69 @@ class ExpansionHook:
 
     def _hook_proc(self, n_code: int, w_param: int, l_param: int) -> int:
         try:
-            if n_code >= 0 and self._enabled.is_set() and w_param in (_WM_KEYDOWN, _WM_SYSKEYDOWN):
-                event = ctypes.cast(l_param, ctypes.POINTER(_KBDLLHOOKSTRUCT)).contents
-                if (event.dwExtraInfo or 0) != INJECTION_SIGNATURE and self._handle_key(
-                    int(event.vkCode)
-                ):
-                    # Swallow the trigger key. It has not reached the
-                    # application yet, and letting it through would race the
-                    # backspaces we are about to send -- the classic way an
-                    # expander corrupts the very word it is replacing. The
-                    # worker types it back after the expansion instead, so the
-                    # keystroke still lands exactly where the user put it.
-                    return 1
+            if n_code >= 0 and self._key_event(w_param, l_param):
+                # Swallow the key: a trigger key, or the Backspace that undoes
+                # an expansion. It has not reached the application yet, and
+                # letting it through would race the keystrokes we are about to
+                # send -- the classic way an expander corrupts the very word it
+                # is replacing. The worker types its effect instead, so the
+                # keystroke still lands exactly where the user put it.
+                return 1
         except Exception:  # noqa: BLE001
             # A raising hook procedure would be removed by Windows, silently
             # ending expansion for the session. Losing one keystroke is better.
             logger.exception("Expansion hook callback failed")
         return int(_user32.CallNextHookEx(self._hook_handle or 0, n_code, w_param, l_param))
 
+    def _key_event(self, w_param: int, l_param: int) -> bool:
+        """One key event, as the hook received it. True to swallow it."""
+        event = ctypes.cast(l_param, ctypes.POINTER(_KBDLLHOOKSTRUCT)).contents
+        return self._on_key(
+            w_param,
+            int(event.vkCode),
+            injected=bool(int(event.flags) & _LLKHF_INJECTED),
+            ours=(event.dwExtraInfo or 0) == INJECTION_SIGNATURE,
+        )
+
+    def _on_key(self, w_param: int, vk: int, *, injected: bool, ours: bool) -> bool:
+        """A decoded key event. True to swallow it."""
+        if w_param in (_WM_KEYUP, _WM_SYSKEYUP):
+            self._reader_key.key_up(vk)
+            return False
+        if w_param not in (_WM_KEYDOWN, _WM_SYSKEYDOWN):
+            return False
+        now = time.monotonic()
+        # Tracked even while paused, so resuming mid-chord knows the truth.
+        self._reader_key.key_down(vk, now=now)
+        if not self._enabled.is_set() or ours:
+            return False  # paused, or our own typing
+        if self._echoes.is_echo(vk, injected=injected, now=now):
+            # A screen reader's copy of the key just handled (JAWS re-sends
+            # Backspace, Tab and Escape): the same keystroke, counted once.
+            return False
+        if self._handle_key(vk):
+            self._echoes.forget(vk)  # swallowed: no reader saw it to copy it
+            return True
+        return False
+
+    def _reader_key_held(self) -> bool:
+        """Whether Insert or Caps Lock is held as the screen-reader key."""
+        windows_says = any(_async_key_down(vk) for vk in READER_KEY_VKS)
+        return self._reader_key.held(now=time.monotonic(), windows_says=windows_says)
+
     def _handle_key(self, vk: int) -> bool:
         """Feed one key to the buffer. True when the key was consumed."""
-        if vk in (_VK_ESCAPE,) or vk in _NAVIGATION_VKS:
+        kind = classify_key(vk, reader_key_held=self._reader_key_held())
+        if kind is KeyKind.READING:
+            # Insert+Up Arrow says the line; the caret did not move, so what was
+            # typed and the undo both stay exactly as they were.
+            return False
+        if kind is KeyKind.CARET_MOVE:
             self._buffer.clear()
-            self._undo.clear()
+            self._undo.interrupt()
             return False
         if vk == _VK_BACK:
-            self._buffer.backspace()
-            self._maybe_undo()
-            return False
+            return self._backspace()
         if vk in (_VK_SHIFT, _VK_CONTROL, _VK_MENU, _VK_CAPITAL):
             return False
         # A Ctrl or Alt combination is a command, not typing -- *unless* it is
@@ -332,7 +366,7 @@ class ExpansionHook:
         # expansion look broken for everyone outside a US layout.
         if (_key_down(_VK_CONTROL) or _key_down(_VK_MENU)) and not _is_altgr_char(vk):
             self._buffer.clear()
-            self._undo.clear()
+            self._undo.interrupt()
             return False
 
         window = foreground_window_info()
@@ -340,7 +374,7 @@ class ExpansionHook:
             # Focus moved: whatever was half-typed is not under the caret now.
             self._last_hwnd = window.hwnd
             self._buffer.clear()
-            self._undo.clear()
+            self._undo.interrupt()
             self._note_window(window.hwnd)
         if is_denied_target(
             window.process_name,
@@ -349,16 +383,19 @@ class ExpansionHook:
             extra_processes=frozenset(self._excluded_processes()),
         ):
             self._buffer.clear()
-            self._undo.clear()
+            self._undo.interrupt()
             return False
         if self._window_expands_for_itself(window.hwnd):
             # QUILL's editor (and any other window that claims this) expands
             # from the document itself. Doing it here as well would fire twice
             # on one keystroke and mangle the text.
             self._buffer.clear()
-            self._undo.clear()
+            self._undo.interrupt()
             return False
 
+        # Any real key the user types means an earlier expansion is no longer
+        # the thing a Backspace would take back.
+        self._undo.interrupt()
         char = _key_to_char(vk)
         if char is None:
             self._buffer.clear()
@@ -407,6 +444,7 @@ class ExpansionHook:
         """
         if not self._is_editable():
             return False
+        self._undo.expecting()
         self._work.put(match)
         return True
 
@@ -426,13 +464,40 @@ class ExpansionHook:
         except Exception:  # noqa: BLE001 - unknown means "go ahead"
             return True
 
-    def _maybe_undo(self) -> None:
-        """Backspace immediately after an expansion puts the abbreviation back."""
+    def _backspace(self) -> bool:
+        """Backspace: undo the expansion just made, or just a Backspace.
+
+        The undo's Backspace is swallowed and the worker erases the whole
+        expansion, so no screen reader's copy of the key can race it; one
+        pressed while the undo is typed is held and pressed after it.
+        """
+        self._buffer.backspace()
+        if self._undo.hold_backspace():
+            return True
         plan = self._undo.take_undo(
-            window_handle=int(_user32.GetForegroundWindow() or 0), now=time.monotonic()
+            window_handle=int(_user32.GetForegroundWindow() or 0),
+            focus_handle=_focused_control(),
         )
-        if plan is not None:
-            self._work.put(plan)
+        if plan is None:
+            return False
+        self._buffer.clear()
+        self._work.put(plan)
+        return True
+
+    def _finish_undo(self, plan: UndoPlan) -> None:
+        """Press any Backspaces held back while *plan* was typed -- in its window."""
+        held = self._undo.finish_undo()
+        if held <= 0:
+            return
+        front = int(_user32.GetForegroundWindow() or 0)
+        if plan.window_handle and front and front != plan.window_handle:
+            return  # focus moved meanwhile: a Backspace there was never asked for
+        try:
+            from quill.platform.windows.text_injector import send_backspaces_checked
+
+            send_backspaces_checked(held)
+        except Exception:  # noqa: BLE001
+            logger.exception("Could not press the held Backspaces")
 
     def _note_window(self, hwnd: int) -> None:
         """Tell the caller once when focus lands somewhere we cannot reach.
@@ -489,19 +554,28 @@ class ExpansionHook:
             return False
         self._buffer.clear()
         match.target_window = int(window.hwnd or _user32.GetForegroundWindow() or 0)
+        self._undo.expecting()
         self._work.put(match)
         return True
+
+    def expect_expansion(self) -> None:
+        """An expansion is about to be typed outside the hook's own queue (after
+        a fill-in form): let :meth:`note_expansion` arm its undo."""
+        self._undo.expecting()
 
     def note_expansion(
         self, *, abbreviation: str, expanded_text: str, trailing_space: bool
     ) -> None:
-        """Arm the undo for an expansion the caller has just performed."""
+        """Arm the undo for an expansion the caller has just performed.
+
+        Not armed if the user pressed a key while it was being typed.
+        """
         self._undo.record(
             abbreviation=abbreviation,
             expanded_text=expanded_text,
             trailing_space=trailing_space,
             window_handle=int(_user32.GetForegroundWindow() or 0),
-            now=time.monotonic(),
+            focus_handle=_focused_control(),
         )
 
     # -- worker thread ----------------------------------------------------------
@@ -513,86 +587,12 @@ class ExpansionHook:
                 return
             try:
                 if isinstance(item, UndoPlan):
-                    if self._on_undo is not None:
-                        self._on_undo(item)
+                    try:
+                        if self._on_undo is not None:
+                            self._on_undo(item)
+                    finally:
+                        self._finish_undo(item)
                 else:
                     self._on_match(item)
             except Exception:  # noqa: BLE001
                 logger.exception("Expansion failed")
-
-
-def _is_altgr_char(vk: int) -> bool:
-    """Whether this key, with the modifiers currently held, types a character.
-
-    Windows reports AltGr as left-Ctrl plus right-Alt, so a naive "any Ctrl or
-    Alt means a command" rule throws away real typing on every layout that uses
-    AltGr -- German, Polish, Spanish, Portuguese, the Nordic layouts, and more.
-    The reliable test is to ask the layout itself: if right Alt is down and the
-    key still resolves to a printable character, the user is typing, not
-    invoking a command.
-    """
-    if not _key_down(_VK_RMENU):
-        return False
-    char = _key_to_char(vk)
-    return char is not None and char.isprintable()
-
-
-def _key_down(vk: int) -> bool:
-    return bool(_user32.GetKeyState(vk) & 0x8000)
-
-
-def _key_to_char(vk: int) -> str | None:
-    """The character *vk* produces right now, or None when it is not typing.
-
-    Uses the foreground window's own keyboard layout, so a non-US layout
-    expands the abbreviations its user actually types. A dead key (accents on
-    many European layouts) returns None *and* is pushed back into the layout's
-    state, so the accent the user is composing still reaches their application.
-    """
-    if vk == _VK_SPACE:
-        return " "
-    if vk == _VK_RETURN:
-        return "\n"
-    if vk == _VK_TAB:
-        return "\t"
-
-    layout = _foreground_keyboard_layout()
-    state = (ctypes.c_ubyte * 256)()
-    if not _user32.GetKeyboardState(ctypes.byref(state)):
-        return None
-    # GetKeyboardState reports the *hook thread's* view, which does not see the
-    # modifiers of the thread actually typing; ask the system directly.
-    state[_VK_SHIFT] = _HIGH_BIT if _key_down(_VK_SHIFT) else 0
-    state[_VK_CAPITAL] = 0x01 if (_user32.GetKeyState(_VK_CAPITAL) & 0x0001) else 0
-    # Ctrl and Alt likewise. AltGr must reach the layout as Ctrl+Alt, or it
-    # answers with the key's unshifted letter (Polish AltGr+W gives "w", not
-    # "l with stroke") and the buffer records text the user never typed (#3418).
-    # Only AltGr gets here with a modifier down: a plain Ctrl or Alt chord is
-    # treated as a command before this is asked.
-    altgr = _HIGH_BIT if _key_down(_VK_RMENU) else 0
-    for modifier in (_VK_CONTROL, _VK_LCONTROL, _VK_MENU, _VK_RMENU):
-        state[modifier] = altgr
-
-    scan = _user32.MapVirtualKeyExW(vk, 0, layout)  # MAPVK_VK_TO_VSC
-    buf = ctypes.create_unicode_buffer(8)
-    result = int(_user32.ToUnicodeEx(vk, scan, ctypes.byref(state), buf, 8, 0, layout))
-    if result < 0:
-        # A dead key. ToUnicodeEx has just consumed the layout's pending state,
-        # so replay it to leave the composition exactly as it was.
-        _user32.ToUnicodeEx(vk, scan, ctypes.byref(state), buf, 8, 0, layout)
-        return None
-    if result < 1:
-        return None
-    char = buf.value[0] if buf.value else ""
-    if not char or not (char.isprintable() or char in ("\n", "\t")):
-        return None
-    return char
-
-
-def _foreground_keyboard_layout() -> int:
-    try:
-        hwnd = _user32.GetForegroundWindow()
-        thread_id = _user32.GetWindowThreadProcessId(hwnd, None) if hwnd else 0
-        return int(_user32.GetKeyboardLayout(thread_id))
-    except Exception:  # noqa: BLE001
-        return 0

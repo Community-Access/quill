@@ -45,6 +45,10 @@ class InkwellSettings:
     #: individual entry asks for. Off by default: the expanded text is already
     #: in the application, and the screen reader usually says it.
     announce_expansions: bool = False
+    #: Play the expansion sound after each expansion. Separate from
+    #: ``announce_expansions`` (2026-12-28), so the spoken confirmation and the
+    #: sound are chosen apart; an entry whose sound is "inherit" follows this.
+    play_expansion_sound: bool = True
     start_in_tray: bool = False
     close_to_tray: bool = True
     #: Show/hide the Inkwell window from anywhere. None until the listener
@@ -60,12 +64,9 @@ class InkwellSettings:
     #: mid-word and at the end of a line. None until chosen (File > Expand Word
     #: Key): Ctrl+Alt+Shift+X until 2026-10-05, Quill Radio's Export My Setup.
     expand_now_hotkey: str = ""
-    #: Dictate Anywhere (2026-10-05, dict.md 3.9): QUILL's dictation typed into
-    #: the program in front. None until chosen (File > Dictate Anywhere Key).
-    dictate_anywhere_hotkey: str = ""
-    #: Inkwell's own copy of the dictation settings, under the editors' names
-    #: (windows_dictation_*), so Dictate Anywhere runs without an editor open.
-    dictation: dict[str, object] = field(default_factory=dict)
+    #: The Preferences page open when it last closed, so it opens there again.
+    #: A convenience, not a setting: nothing else reads it.
+    preferences_category: str = ""
     #: Set when the file on disk came from a newer build. Not persisted: it is
     #: a fact about *this* load, and saving would be the thing it prevents.
     read_only: bool = False
@@ -138,13 +139,14 @@ def retired_keys_notice(moved: list[str]) -> str:
     if len(moved) == 1:
         return (
             f"Quill Inkwell's {moved[0]} key is now off by default so it no longer "
-            "blocks other apps' shortcuts. To choose one, open the File menu and "
-            f"choose {moved[0]} Key."
+            "blocks other apps' shortcuts. To choose one, press Ctrl+Comma for "
+            "Preferences and go to the Keys page."
         )
     names = ", ".join(moved[:-1]) + " and " + moved[-1]
     return (
         f"Quill Inkwell's {names} keys are now off by default so they no longer "
-        "block other apps' shortcuts. To choose them, open the File menu."
+        "block other apps' shortcuts. To choose them, press Ctrl+Comma for "
+        "Preferences and go to the Keys page."
     )
 
 
@@ -224,14 +226,8 @@ def _read_fields(raw: dict) -> InkwellSettings:
     # defaults, so that is what it had; take_system_keys moves them to none.
     for name, old in RETIRED_HOTKEY_DEFAULTS.items():
         setattr(settings, name, str(raw.get(name, old)))
-    settings.dictate_anywhere_hotkey = str(raw.get("dictate_anywhere_hotkey", "") or "")
-    dictation = raw.get("dictation", {})
-    if isinstance(dictation, dict):
-        settings.dictation = {
-            str(name): value
-            for name, value in dictation.items()
-            if str(name).startswith("windows_dictation_")
-        }
+    settings.play_expansion_sound = bool(raw.get("play_expansion_sound", True))
+    settings.preferences_category = str(raw.get("preferences_category", "") or "")
     return settings
 
 
@@ -250,7 +246,17 @@ def save_settings(data_dir: Path, settings: InkwellSettings, *, ticket: int | No
     if settings.read_only:
         return
     path = settings_path(data_dir)
-    ordered_write(path, lambda: storage.write_json_atomic(path, _document(settings)), ticket=ticket)
+
+    document = _document(settings)
+    # An older build's dictation settings ride along untouched until QUILL
+    # Transcribe takes them over (legacy_dictation), so a save here never loses
+    # them first.
+    dictation, key = legacy_dictation(data_dir)
+    if dictation:
+        document["dictation"] = dictation
+    if key:
+        document["dictate_anywhere_hotkey"] = key
+    ordered_write(path, lambda: storage.write_json_atomic(path, document), ticket=ticket)
 
 
 def _document(settings: InkwellSettings) -> dict[str, object]:
@@ -261,14 +267,41 @@ def _document(settings: InkwellSettings) -> dict[str, object]:
         "excluded_processes": settings.excluded_processes,
         "paste_processes": settings.paste_processes,
         "announce_expansions": settings.announce_expansions,
+        "play_expansion_sound": settings.play_expansion_sound,
         "start_in_tray": settings.start_in_tray,
         "close_to_tray": settings.close_to_tray,
         "tray_hotkey": settings.tray_hotkey,
         "quick_insert_hotkey": settings.quick_insert_hotkey,
         "expand_now_hotkey": settings.expand_now_hotkey,
-        "dictate_anywhere_hotkey": settings.dictate_anywhere_hotkey,
-        "dictation": dict(settings.dictation),
+        "preferences_category": settings.preferences_category,
     }
+
+
+def legacy_dictation(data_dir: Path) -> tuple[dict[str, object], str]:
+    """``(dictation settings, Dictate Anywhere key)`` an older Inkwell saved.
+
+    Inkwell hosted Dictate Anywhere until 2026-12-28, when dictation moved
+    wholly to QUILL Transcribe. Transcribe brings these over once
+    (:func:`quill.core.transcribe.settings.take_from_inkwell`), so they are
+    read straight from the file here: Inkwell itself no longer knows them.
+    """
+    import json
+
+    try:
+        raw = json.loads(settings_path(data_dir).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}, ""
+    if not isinstance(raw, dict):
+        return {}, ""
+    dictation = raw.get("dictation", {})
+    kept: dict[str, object] = {}
+    if isinstance(dictation, dict):
+        kept = {
+            str(name): value
+            for name, value in dictation.items()
+            if str(name).startswith("windows_dictation_")
+        }
+    return kept, str(raw.get("dictate_anywhere_hotkey", "") or "")
 
 
 #: Settings that describe *this machine* rather than how the app behaves, and so

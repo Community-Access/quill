@@ -256,32 +256,30 @@ class DictationExtrasMixin:
 
     def _dictation_start_anywhere(self) -> None:
         """More Dictation Settings, Dictate in Other Programs: hand this editor's
-        dictation settings to Quill Inkwell and start it (dict.md 3.9)."""
-        from quill.core.app_launcher import launch_app
+        dictation settings to QUILL Transcribe and start it (dict.md 3.9).
+
+        QUILL Transcribe is the family's one app for dictating into other
+        programs; until 2026-12-28 Quill Inkwell was the fallback when it was
+        not installed, and now there is none -- that is said plainly."""
         from quill.core.paths import app_data_dir
         from quill.core.windows_dictation.anywhere import write_handoff
 
         try:
             write_handoff(app_data_dir(), self._dictation_settings())  # type: ignore[attr-defined]
         except OSError as error:
-            self._dictation_say(f"Quill Inkwell could not be given your settings: {error}")  # type: ignore[attr-defined]
+            self._dictation_say(f"QUILL Transcribe could not be given your settings: {error}")  # type: ignore[attr-defined]
             return
         if self._dictation_hand_to_transcribe():
             return
-        if not launch_app("inkwell", extra_args=("--dictate-anywhere",)):
-            self._dictation_say(  # type: ignore[attr-defined]
-                "Quill Inkwell is not installed with this copy. Install it from "
-                "the QuillVille family to dictate into other programs."
-            )
-            return
         self._dictation_say(  # type: ignore[attr-defined]
-            "Quill Inkwell is starting with your dictation settings. Choose the "
-            "Dictate Anywhere key in its File menu."
+            "Dictating into other programs needs QUILL Transcribe, which is not "
+            "installed with this copy. Dictation in this editor still works."
         )
 
     def _dictation_hand_to_transcribe(self) -> bool:
-        """QUILL Transcribe owns Dictate Anywhere where it runs or is released:
-        hand the settings there instead of to Inkwell (quill/core/dictation_owner.py)."""
+        """Hand the settings to QUILL Transcribe where it runs or is installed
+        (quill/core/dictation_owner.py). False when it is not there."""
+
         from quill.core.app_launcher import is_app_released, launch_app
         from quill.core.dictation_owner import current_owner
 

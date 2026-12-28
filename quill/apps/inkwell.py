@@ -30,9 +30,9 @@ import wx
 
 from quill.apps import inkwell_first_task, release_channel_menu
 from quill.apps.inkwell_ai import InkwellAiMixin
-from quill.apps.inkwell_dictation import InkwellDictationMixin
 from quill.apps.inkwell_family import InkwellFamilyMixin
 from quill.apps.inkwell_keys import InkwellKeysMixin
+from quill.apps.inkwell_list import InkwellListMixin
 from quill.apps.inkwell_preference_save import InkwellPreferenceSaver
 from quill.apps.inkwell_preferences import InkwellStartupMixin, open_preferences
 from quill.core.abbreviations import (
@@ -70,7 +70,7 @@ class QuillInkwellFrame(
     InkwellExpansionMixin,
     InkwellDestinationMixin,
     InkwellKeysMixin,
-    InkwellDictationMixin,
+    InkwellListMixin,
     InkwellStartupMixin,
     InkwellAiMixin,
     InkwellFamilyMixin,
@@ -133,102 +133,73 @@ class QuillInkwellFrame(
     # -- menus -------------------------------------------------------------------
 
     def _build_menu_bar(self) -> None:
+        """File, Edit, View, Abbreviations, Tools, AI, Help (2026-12-28).
+
+        Microsoft's order for the menus Word and Notepad share (rule 1), with
+        Abbreviations between View and Tools as QUILL Cast has its own menus,
+        and AI just before Help as in every small app. Menus
+        hold commands; settings live in Preferences (Tools, Ctrl+,). The one
+        setting that is also a command, pausing expansion, is a check item in
+        Abbreviations, where people reach for it.
+        """
         menu_bar = wx.MenuBar()
 
         file_menu = wx.Menu()
-        tray_id, exit_id = wx.NewIdRef(), wx.NewIdRef()
+        exit_id = wx.NewIdRef()
         self._append_family_backup_rows(file_menu)  # moving computers (inkwell_family)
-        file_menu.Append(tray_id, "Minimize to &Tray\tCtrl+W")
-        self._append_inkwell_key_items(file_menu)
         file_menu.Append(exit_id, "E&xit\tCtrl+Q")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.toggle_window_to_tray(), id=tray_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._exit_application(), id=exit_id)
         menu_bar.Append(file_menu, "&File")
 
+        edit_menu = wx.Menu()
+        self._copy_expansion_id = wx.NewIdRef()
+        edit_menu.Append(self._copy_expansion_id, "&Copy Expansion\tCtrl+C")
+        self.frame.Bind(
+            wx.EVT_MENU, lambda _e: self.copy_selected_expansion(), id=self._copy_expansion_id
+        )
+        menu_bar.Append(edit_menu, "&Edit")
+
+        view_menu = wx.Menu()
+        tray_id = wx.NewIdRef()
+        view_menu.Append(tray_id, "Minimize to &Tray\tCtrl+W")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.toggle_window_to_tray(), id=tray_id)
+        menu_bar.Append(view_menu, "&View")
+
         abbr_menu = wx.Menu()
-        manage_id, quick_id, clip_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
+        manage_id, quick_id = wx.NewIdRef(), wx.NewIdRef()
+        self._edit_selected_id = wx.NewIdRef()
+        self._new_from_clipboard_id = wx.NewIdRef()
+        self._expand_now_id = wx.NewIdRef()
         abbr_menu.Append(manage_id, "&Manage Abbreviations...\tCtrl+M")
+        abbr_menu.Append(self._edit_selected_id, "E&dit Abbreviation...\tCtrl+E")
+        abbr_menu.Append(self._new_from_clipboard_id, "New from &Clipboard...\tCtrl+Shift+N")
+        abbr_menu.AppendSeparator()
         abbr_menu.Append(quick_id, "&Quick Insert...\tCtrl+K")
-        abbr_menu.Append(clip_id, "New from &Clipboard...\tCtrl+Shift+N")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_manager(), id=manage_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_quick_insert(), id=quick_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.new_from_clipboard(), id=clip_id)
-        expand_now_id = wx.NewIdRef()
-        abbr_menu.Append(expand_now_id, "&Expand the Word I Just Typed\tCtrl+Alt+E")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.expand_now(), id=expand_now_id)
+        abbr_menu.Append(self._expand_now_id, "Expand the &Word I Just Typed\tCtrl+Alt+E")
         abbr_menu.AppendSeparator()
         self._pause_item_id = wx.NewIdRef()
         abbr_menu.AppendCheckItem(
-            self._pause_item_id, "E&xpand in other applications\tCtrl+Shift+E"
+            self._pause_item_id, "Expand in &Other Applications\tCtrl+Shift+E"
         )
         abbr_menu.Check(self._pause_item_id, self._settings.expansion_enabled)
-        self.frame.Bind(
-            wx.EVT_MENU, lambda e: self.set_expansion_enabled(e.IsChecked()), id=self._pause_item_id
-        )
+        bind = self.frame.Bind
+        bind(wx.EVT_MENU, lambda _e: self.open_manager(), id=manage_id)
+        bind(wx.EVT_MENU, lambda _e: self.edit_selected_abbreviation(), id=self._edit_selected_id)
+        bind(wx.EVT_MENU, lambda _e: self.new_from_clipboard(), id=self._new_from_clipboard_id)
+        bind(wx.EVT_MENU, lambda _e: self.open_quick_insert(), id=quick_id)
+        bind(wx.EVT_MENU, lambda _e: self.expand_now(), id=self._expand_now_id)
+        bind(wx.EVT_MENU, self._on_pause_item, id=self._pause_item_id)
         menu_bar.Append(abbr_menu, "&Abbreviations")
 
-        options_menu = wx.Menu()
+        tools_menu = wx.Menu()
         prefs_id = wx.NewIdRef()  # Ctrl+, in every app (qc.md X-01); P is pasting
-        options_menu.Append(prefs_id, "Pr&eferences...\tCtrl+,")
+        tools_menu.Append(prefs_id, "&Preferences...\tCtrl+,")
         self.frame.Bind(wx.EVT_MENU, lambda _e: open_preferences(self), id=prefs_id)
-        from quill.platform.windows import inkwell_startup
-        from quill.ui.startup_launch import append_windows_startup_items
-
-        append_windows_startup_items(  # and Start minimized when Windows starts, Ctrl+Alt+L
-            self,
-            options_menu,
-            inkwell_startup,
-            start_label="Start Quill Inkwell with &Windows\tCtrl+Alt+W",
-            start_checked=self._launch_at_startup_enabled(),
-            on_start=self._set_launch_at_startup,
-        )
-        self._start_tray_item_id = wx.NewIdRef()
-        options_menu.AppendCheckItem(
-            self._start_tray_item_id, "Start &minimized to the tray\tCtrl+Alt+M"
-        )
-        options_menu.Check(self._start_tray_item_id, self._settings.start_in_tray)
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda e: self._set_pref("start_in_tray", e.IsChecked()),
-            id=self._start_tray_item_id,
-        )
-        self._close_tray_item_id = wx.NewIdRef()
-        options_menu.AppendCheckItem(
-            self._close_tray_item_id, "&Close button keeps expanding\tCtrl+Alt+C"
-        )
-        options_menu.Check(self._close_tray_item_id, self._settings.close_to_tray)
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda e: self._set_pref("close_to_tray", e.IsChecked()),
-            id=self._close_tray_item_id,
-        )
-        options_menu.AppendSeparator()
-        self._paste_item_id = wx.NewIdRef()
-        options_menu.AppendCheckItem(self._paste_item_id, "Offer to copy for &pasting\tCtrl+Alt+P")
-        options_menu.Check(self._paste_item_id, self._settings.injection_mode == "paste")
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda e: self._set_injection_mode(e.IsChecked()),
-            id=self._paste_item_id,
-        )
-        self._announce_item_id = wx.NewIdRef()
-        options_menu.AppendCheckItem(
-            self._announce_item_id, "&Announce every expansion\tCtrl+Alt+A"
-        )
-        options_menu.Check(self._announce_item_id, self._settings.announce_expansions)
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda e: self._set_pref("announce_expansions", e.IsChecked()),
-            id=self._announce_item_id,
-        )
-        excluded_id = wx.NewIdRef()
-        options_menu.Append(excluded_id, "E&xcluded Applications...\tCtrl+Alt+X")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.edit_exclusions(), id=excluded_id)
-        app_sounds.append_menu_item(self, options_menu)  # Alt+Shift+M, family-wide
-        menu_bar.Append(options_menu, "&Options")
-        self._append_dictation_menu(menu_bar)  # Dictate Anywhere (inkwell_dictation.py)
+        app_sounds.append_menu_item(self, tools_menu)  # Alt+Shift+M, family-wide
+        menu_bar.Append(tools_menu, "&Tools")
         # Ask, Which AI, Choose Your AI, Suggest Abbreviations and the accounts
-        # (codex.md Phase 3, inkwell_ai.py). A&I, not &AI: Alt+A is Abbreviations.
+        # (codex.md Phase 3, inkwell_ai.py). Just before Help, as
+        # in every small app; A&I, not &AI: Alt+A is Abbreviations.
         self._append_app_ai_menu(menu_bar, "A&I")
 
         help_menu = wx.Menu()
@@ -267,25 +238,31 @@ class QuillInkwellFrame(
         self._windows.install(self.frame, menu_bar)
         self.frame.SetMenuBar(menu_bar)
         self._windows.register(self.frame, _TITLE)
+        self._bind_command_states()  # dimmed while a menu is open (inkwell_list)
         self._keep_menu_ids(
-            tray_id,
             exit_id,
+            self._copy_expansion_id,
+            tray_id,
             manage_id,
+            self._edit_selected_id,
+            self._new_from_clipboard_id,
             quick_id,
-            clip_id,
-            expand_now_id,
+            self._expand_now_id,
             self._pause_item_id,
-            self._startup_item_id,
-            self._start_tray_item_id,
-            self._close_tray_item_id,
-            self._paste_item_id,
-            self._announce_item_id,
-            excluded_id,
             prefs_id,
             updates_id,
             channel_id,
             about_id,
         )
+
+    def _on_pause_item(self, event: wx.CommandEvent) -> None:
+        if self._safe_mode:
+            self.frame.GetMenuBar().Check(
+                int(self._pause_item_id), self._settings.expansion_enabled
+            )
+            self._announce("Safe Mode is on, so expansion stays off.")
+            return
+        self.set_expansion_enabled(event.IsChecked())
 
     def _build_tray_menu(self, menu: wx.Menu) -> None:
         # Bound on the menu, not on the frame (#1465). A tray menu's commands
@@ -295,15 +272,15 @@ class QuillInkwellFrame(
         # The shared tray already supplies Show and Exit on either side.
         quick_id, toggle_id = wx.NewIdRef(), wx.NewIdRef()
         menu.Append(quick_id, "&Quick Insert...")
-        menu.AppendCheckItem(toggle_id, "Expand in other &applications")
+        menu.AppendCheckItem(toggle_id, "Expand in Other &Applications")
         menu.Check(toggle_id, self._settings.expansion_enabled)
+        menu.Enable(toggle_id, not self._safe_mode)
         menu.Bind(wx.EVT_MENU, lambda _e: self.open_quick_insert(), id=quick_id)
         menu.Bind(
             wx.EVT_MENU,
             lambda _e: self.set_expansion_enabled(not self._settings.expansion_enabled),
             id=toggle_id,
         )
-        self._append_held_tray_rows(menu)  # only while dictation is paused (D-15)
         pin_menu(menu, quick_id, toggle_id)
 
     # -- main panel --------------------------------------------------------------
@@ -321,16 +298,19 @@ class QuillInkwellFrame(
         # Its own name, not the text before it (the status line, or the FUX-09 line).
         set_spoken_name(self._list, "Abbreviations")
         self._list.SetHelpText(
-            "Your abbreviation library, read-only here: each row is a trigger "
-            "word, the start of what it expands to, and its category, with "
-            "disabled entries marked. To add, change, or remove entries press "
-            "the Manage Abbreviations button (Ctrl+M); this list follows the "
-            "same library QUILL's editor expands from."
+            "Your abbreviation library: each row is a trigger word, the start of "
+            "what it expands to, and its category, with disabled entries marked. "
+            "Enter edits the selected one; the Applications key or Shift+F10 "
+            "opens a menu with Edit Abbreviation, Copy Expansion, New from "
+            "Clipboard and Manage Abbreviations (Ctrl+M), where you add, delete "
+            "and import. This list follows the same library QUILL's editor "
+            "expands from."
         )
         self._list.InsertColumn(0, "Abbreviation", width=dip(self._list, 120))
         self._list.InsertColumn(1, "Expands to", width=dip(self._list, 290))
         self._list.InsertColumn(2, "Category", width=dip(self._list, 100))
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        self._bind_list()  # Enter edits; the context menu (inkwell_list)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         manage_btn = wx.Button(panel, label="&Manage Abbreviations...")
@@ -432,24 +412,6 @@ class QuillInkwellFrame(
             self._announce(f"Saved {entry.abbreviation}.")
         dlg.close()
 
-    def edit_exclusions(self) -> None:
-        """Applications where expansion must never run, on top of the built-in list."""
-        current = "\n".join(self._settings.excluded_processes)
-        dialog = wx.TextEntryDialog(
-            self.frame,
-            "One program file name per line, for example notepad.exe.\n"
-            "Password managers and Windows sign-in prompts are always excluded.",
-            "Excluded Applications",
-            current,
-            style=wx.TE_MULTILINE | wx.OK | wx.CANCEL,
-        )
-        if self._show_modal_dialog(dialog, "Excluded Applications") == wx.ID_OK:
-            names = [line.strip().lower() for line in dialog.GetValue().splitlines()]
-            self._settings.excluded_processes = [n for n in names if n]
-            save_settings(self._data_dir, self._settings)
-            self._announce(f"{len(self._settings.excluded_processes)} applications excluded.")
-        dialog.Destroy()
-
     # -- lifecycle ---------------------------------------------------------------
 
     def _show_about(self) -> None:
@@ -477,7 +439,6 @@ class QuillInkwellFrame(
 
         if drain_open_requests(slot=_IPC_SLOT):
             self._restore_from_tray()
-            self.take_dictation_handoff()  # an editor's Dictate in Other Programs
 
     def _on_close(self, event: wx.CloseEvent) -> None:
         # Close keeps expansion running in the tray; File > Exit and the tray's Exit quit.
@@ -491,7 +452,6 @@ class QuillInkwellFrame(
         event.Skip()
 
     def _exit_application(self) -> None:
-        self._stop_dictate_anywhere()
         self._stop_expansion()
         super()._exit_application()
 
@@ -524,8 +484,6 @@ def main() -> int:
     frame = QuillInkwellFrame(safe_mode=safe_mode)
     frame._log_listener = log_listener
     frame._present_at_launch()  # the window, or the tray (inkwell_preferences.py)
-    if "--dictate-anywhere" in sys.argv:
-        wx.CallAfter(frame.take_dictation_handoff)
     try:
         app.MainLoop()
     finally:

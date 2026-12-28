@@ -128,7 +128,7 @@ class DictationWordsDialog(wx.Dialog):
             self.shared_box = wx.CheckBox(self, label="&Use the shared word list")
             self.shared_box.SetHelpText(
                 "Off: QUILL Lite keeps its own words and phrases. On: use the one "
-                "list QUILL, QUILL Transcribe and Quill Inkwell use on this computer, "
+                "list QUILL and QUILL Transcribe use on this computer, "
                 "so a word added in any of them works in all of them. Turning it on "
                 "shows which of your words will be added to that list first; turning "
                 "it off goes back to your own list, unchanged."

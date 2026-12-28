@@ -55,7 +55,6 @@ ALLOW: dict[str, str] = {
         "QUILL's menu, named in the Developer profile to say QUILL Lite has no Local Git"
     ),
     "path:edit > insert": "history: where Insert's rows lived before the Insert menu",
-    "path:file > dictate anywhere key": "Quill Inkwell's menu, in the Dictate Anywhere chapter",
     "path:tools > customize and support > bring my quill lite settings": (
         "QUILL's menu: the guide is telling the reader how to move settings across"
     ),

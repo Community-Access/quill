@@ -5995,7 +5995,7 @@ stop. Speakers would echo.</li>
 and hear the count.</li>
 </ul>
 <h2 id="quill-inkwell">Quill Inkwell</h2>
-<p>Control coverage: 6 audited sites (6 helped).</p>
+<p>Control coverage: 13 audited sites (13 helped).</p>
 <h3 id="every-window-and-what-it-is-for-4">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6020,15 +6020,14 @@ it, and Delete signs a signed-in one out.</p>
 <p><strong>Choose a Document.</strong> Pick the document Suggest
 Abbreviations reads: plain text, Markdown, Word or rich text. Nothing is
 sent yet; you are asked first, and Cancel sends nothing.</p>
+<p><strong>Duplicate Abbreviation.</strong> A copy of the abbreviation
+you chose, to change before it is saved: give it its own trigger word.
+OK adds it to the shared library; Cancel adds nothing.</p>
 <p><strong>Edit Abbreviation.</strong> Change one abbreviation: its
 trigger word, its expansion, or how it behaves – which keys fire it,
 what is spoken, whether a sound plays. The expansion may carry
 ${cursor}, ${date}, ${time}, and ${clipboard}. OK saves the change into
 the shared library at once.</p>
-<p><strong>Excluded Applications.</strong> Programs where expansion must
-never run, one program file name per line – notepad.exe, for example.
-Password managers and Windows sign-in prompts are always excluded
-whether or not you list them. OK saves the list immediately.</p>
 <p><strong>Expand Word Key.</strong> Choose one key that expands the
 word you just typed, in any program, without waiting for a space or
 punctuation. There is none until you choose one. Type it, or leave the
@@ -6041,10 +6040,12 @@ menu would. An option says whether it is on, and doing it switches it
 and says the new state.</p>
 <p><strong>Manage Abbreviations.</strong> Your whole abbreviation
 library in one place: create, edit, delete, and switch entries on or
-off, with search and a category filter to find the one you mean. Import
-and Export move the library as a file and say which file and folder; F9
-says it again. Every change saves immediately and reaches QUILL’s editor
-too, because both apps read the same library.</p>
+off, with search and a category filter to find the one you mean. The
+Applications key on an entry opens a menu to edit, copy, duplicate,
+switch off or delete it. Import and Export move the library as a file
+and say which file and folder; F9 says it again. Every change saves
+immediately and reaches QUILL’s editor too, because both apps read the
+same library.</p>
 <p><strong>New Abbreviation.</strong> Create one abbreviation: the
 trigger word you will type, and the expansion that replaces it. The
 expansion may carry placeholders – ${cursor} for where the caret lands,
@@ -6067,8 +6068,16 @@ lives in the system tray: type an abbreviation in any application – a
 browser, a mail client, a form – and Inkwell replaces it with the text
 you saved. The list shows your library, which is the same library
 QUILL’s editor expands from, so an abbreviation added in either works in
-both immediately. Closing this window keeps expansion running in the
-tray unless you turn that off in Options.</p>
+both immediately. Enter on an entry edits it, and the Applications key
+opens a menu of what you can do with it. Closing this window keeps
+expansion running in the tray unless you turn that off in Preferences.
+Right after an expansion, in any program, Backspace puts back what you
+typed.</p>
+<p><strong>Quill Inkwell Preferences.</strong> Every Quill Inkwell
+setting, in five pages: General, Expansion, Excluded Applications, Sound
+and Speech, and Keys. Arrow through the list of pages, Tab into one, or
+type in Find a setting. OK keeps your changes; a key chosen on the Keys
+page takes effect at once.</p>
 <p><strong>Restore Family Settings.</strong> Choose a family settings
 backup to read back. You are told which apps it changes and asked to
 close any other QUILL app first; No is the default, and even after Yes
@@ -6106,11 +6115,13 @@ help sentence</h3>
 <h4 id="quillinkwellframe-quillappsinkwellpy">QuillInkwellFrame
 (<code>quill/apps/inkwell.py</code>)</h4>
 <ul>
-<li><code>self._list</code>: Your abbreviation library, read-only here:
-each row is a trigger word, the start of what it expands to, and its
-category, with disabled entries marked. To add, change, or remove
-entries press the Manage Abbreviations button (Ctrl+M); this list
-follows the same library QUILL’s editor expands from.</li>
+<li><code>self._list</code>: Your abbreviation library: each row is a
+trigger word, the start of what it expands to, and its category, with
+disabled entries marked. Enter edits the selected one; the Applications
+key or Shift+F10 opens a menu with Edit Abbreviation, Copy Expansion,
+New from Clipboard and Manage Abbreviations (Ctrl+M), where you add,
+delete and import. This list follows the same library QUILL’s editor
+expands from.</li>
 <li><code>manage_btn</code>: Open the Manage Abbreviations dialog:
 create, edit, delete, enable or disable entries, and import or export
 the whole library. Changes save immediately and work in QUILL too.</li>
@@ -6118,6 +6129,22 @@ the whole library. Changes save immediately and work in QUILL too.</li>
 typed into the window you were just working in – the way to use entries
 set to expand only manually. Also on Ctrl+K here, and from any program
 on the key you choose with File, Quick Insert Key.</li>
+</ul>
+<h4
+id="excludededitor-quillappsinkwell_preference_pagespy">ExcludedEditor
+(<code>quill/apps/inkwell_preference_pages.py</code>)</h4>
+<ul>
+<li><code>self.list</code>: The programs Quill Inkwell never types into,
+by file name, on top of the password managers and Windows sign-in
+prompts that are always left alone. Delete removes the selected program;
+the Applications key or Shift+F10 opens a menu with Remove. Saved when
+you press OK.</li>
+<li><code>self.entry</code>: Type a program’s file name, such as
+notepad.exe, or pick one that is running now from the list, then press
+Add.</li>
+<li><code>self.add</code>: Add the program in the box to the list.</li>
+<li><code>self.remove</code>: Remove the selected program from the
+list.</li>
 </ul>
 <h4
 id="suggestionsdialog-quillappsinkwell_suggest_dialogpy">SuggestionsDialog
@@ -14633,9 +14660,9 @@ notes written for AI agents. Use them, leave them out, or read them
 first. QUILL asks once per project, and nothing in them can approve a
 command or a change.</p>
 <p><strong>Use the Shared Word List.</strong> Which of your words will
-be added to the list QUILL, QUILL Transcribe and Quill Inkwell share,
-before QUILL Lite starts using it. Use the Shared List goes ahead;
-Cancel keeps QUILL Lite’s own list.</p>
+be added to the list QUILL and QUILL Transcribe share, before QUILL Lite
+starts using it. Use the Shared List goes ahead; Cancel keeps QUILL
+Lite’s own list.</p>
 <p><strong>WriteFreely Post.</strong> Where the post went and its
 address. Copy Link puts the address on the clipboard; Open in Browser
 shows the post.</p>
@@ -15611,17 +15638,17 @@ paragraph with the time, like 10:42 in square brackets, so you can find
 a moment later. A new paragraph starts when the speaker pauses for four
 seconds or more. Off by default.</li>
 <li><code>self.share_family</code>: When this is on, the dictation
-settings you save here are used by QUILL, QUILL Lite, QUILL Transcribe
-and Quill Inkwell on this computer, and a change saved in any of them
-reaches this one the next time it comes to the front. The keys, the
-tray, the working tick, strict mode, the read-back’s sound and every
-permission to send your speech somewhere stay with each program. If two
-programs save at once, the last one saved wins; nothing is half written.
-On for a new install, off for one whose settings you had already
-changed, until you turn it on. The first time a program takes the
-family’s settings, its own are kept in a backup file, and if the shared
-copy cannot be saved you are told why. A portable copy shares only with
-programs in its own folder.</li>
+settings you save here are used by QUILL, QUILL Lite and QUILL
+Transcribe on this computer, and a change saved in any of them reaches
+this one the next time it comes to the front. The keys, the tray, the
+working tick, strict mode, the read-back’s sound and every permission to
+send your speech somewhere stay with each program. If two programs save
+at once, the last one saved wins; nothing is half written. On for a new
+install, off for one whose settings you had already changed, until you
+turn it on. The first time a program takes the family’s settings, its
+own are kept in a backup file, and if the shared copy cannot be saved
+you are told why. A portable copy shares only with programs in its own
+folder.</li>
 <li><code>self.send</code>: This stored Talking to AI preference is
 retained for compatibility. In a native AI Conversation window, Ctrl+F11
 dictates into your unsent message. Stop and review the words, then
@@ -15658,15 +15685,16 @@ OpenAI appears in the speech engine list and its models load here.</li>
 Dictated Text how you like your dictation tidied: write numbers as
 digits, British spelling, names always spelled your way. Saves these
 settings first.</li>
-<li><code>anywhere</code>: Saves these settings, then starts Quill
-Inkwell with them, so you can dictate into your browser, your email or
-any other program on a key you choose in Inkwell’s File menu.
-Punctuation, spelling and scratch that work there; selecting and
-correcting words work only in QUILL’s own documents.</li>
+<li><code>anywhere</code>: Saves these settings, then starts QUILL
+Transcribe with them, so you can dictate into your browser, your email
+or any other program with its start and stop key. If QUILL Transcribe is
+not installed, you are told so. Punctuation, spelling and scratch that
+work there; selecting and correcting words work only in QUILL’s own
+documents.</li>
 <li><code>never_type</code>: The programs dictation never types into
-from QUILL Transcribe or Quill Inkwell, such as your password manager:
-add the program you were just in, add one by its file name, or remove
-one. Matched by file name, never by a window title.</li>
+from QUILL Transcribe, such as your password manager: add the program
+you were just in, add one by its file name, or remove one. Matched by
+file name, never by a window title.</li>
 <li><code>self.profile</code>: A profile changes the pause, the filler
 words and the punctuation for one kind of writing, and how headings,
 bold and italic are written. Standard is your settings as they are.
@@ -15705,15 +15733,13 @@ falling tone says it has ended. From 5 to 30; 8 by default.</li>
 goes into the Review Dictation window instead of the document or the
 other program. Read it, change it, and press Control Enter to insert it
 once. Off by default: then say QUILL review that, or press Review
-Dictation, when you want a phrase reviewed. Quill Inkwell has no Review
-Dictation, so it does not show this box.</li>
+Dictation, when you want a phrase reviewed.</li>
 <li><code>self.polish</code>: When this is on, saying QUILL polish that,
 or pressing Polish in Review Dictation, asks the AI to fix punctuation,
 capital letters and small slips in your words, keeping your words. The
 words open in Review Dictation first, you are asked once before anything
 is sent, you hear what changed, and nothing is inserted until you insert
-it. Off by default; it needs AI. Quill Inkwell has no Review Dictation,
-so it does not show this box.</li>
+it. Off by default; it needs AI.</li>
 </ul>
 <h4
 id="speechmodelsdialog-quilluidictation_models_dialogpy">SpeechModelsDialog

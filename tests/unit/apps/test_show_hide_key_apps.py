@@ -76,13 +76,34 @@ def _close(frame) -> None:
     frame.frame.Destroy()
 
 
-@pytest.mark.parametrize("build", [_weather, _inkwell], ids=["weather", "inkwell"])
-def test_no_key_by_default_and_a_row_to_choose_one(app, data_dir, later, build) -> None:
-    frame = build()
+def test_no_key_by_default_and_a_row_to_choose_one(app, data_dir, later) -> None:
+    frame = _weather()
     try:
         assert frame._show_hide_key == ""
         assert not getattr(frame, "_tray_hotkey_registered", False)
         assert "Show and &Hide Key...\tCtrl+Alt+Shift+H" in _file_labels(frame)
+        assert later == []  # somebody new is told nothing
+    finally:
+        _close(frame)
+
+
+def test_inkwell_has_no_key_by_default_and_chooses_keys_in_preferences(
+    app, data_dir, later
+) -> None:
+    """Inkwell's three system-wide keys moved from File to Preferences' Keys page
+    (2026-12-28); the File menu keeps only moving computers and Exit."""
+    from quill.apps.inkwell_keys import KEY_ROWS
+
+    frame = _inkwell()
+    try:
+        assert frame._show_hide_key == ""
+        assert not getattr(frame, "_tray_hotkey_registered", False)
+        assert not any("Key..." in label for label in _file_labels(frame))
+        assert [row[0] for row in KEY_ROWS] == [
+            "tray_hotkey",
+            "quick_insert_hotkey",
+            "expand_now_hotkey",
+        ]
         assert later == []  # somebody new is told nothing
     finally:
         _close(frame)
@@ -154,9 +175,8 @@ def test_inkwell_registers_neither_other_key_by_default_and_offers_both_rows(
     frame = _inkwell()
     try:
         assert not any(getattr(frame, "_inkwell_keys", {}).values())
-        labels = _file_labels(frame)
-        assert "&Quick Insert Key...\tCtrl+Alt+Shift+K" in labels
-        assert "Expand &Word Key...\tCtrl+Alt+Shift+E" in labels
+        assert frame.inkwell_key("quick_insert_hotkey") == ""
+        assert frame.inkwell_key("expand_now_hotkey") == ""
         assert later == []
     finally:
         _close(frame)

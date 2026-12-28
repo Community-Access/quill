@@ -15,8 +15,10 @@ What it adds is the promise in its spec
 * the model you choose is the model that runs (:mod:`quill.core.transcribe.models`);
 * nothing is registered with Windows until you choose a key
   (:mod:`quill.apps.transcribe_keys`);
-* one app owns Dictate Anywhere at a time: while QUILL Transcribe runs, Quill
-  Inkwell passes its key on (:mod:`quill.core.dictation_owner`).
+* one app owns Dictate Anywhere at a time: QUILL Transcribe holds the owner
+  lock while it runs (:mod:`quill.core.dictation_owner`). Since 2026-12-28 it
+  is the family's only dictation into other programs; Quill Inkwell no longer
+  dictates.
 
 The window is small and calm on purpose: what dictation is doing, with which
 model and microphone, and what happened last. The tray menu does everything the
@@ -107,7 +109,8 @@ class QuillTranscribeFrame(
             self._ensure_tray_icon(self._build_tray_menu, tooltip=f"{_TITLE} - Ready")
         key_notice = self._start_transcribe_keys()
         if not safe_mode:
-            self._own_dictate_anywhere()  # Inkwell defers to us from now on
+            self._own_dictate_anywhere()  # the one owner of Dictate Anywhere
+
         self.frame.Bind(wx.EVT_CLOSE, self._on_close)
         self._start_ipc_poll()
         self._refresh_view()

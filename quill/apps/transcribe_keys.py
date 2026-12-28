@@ -108,9 +108,8 @@ class TranscribeKeysMixin:
         if chord and not self._register_dictation_key(chord):
             notices.append(
                 f"Your start and stop key, {chord}, is not working: Windows says another "
-                "program is using it. If that is Quill Inkwell with the same key, Inkwell "
-                "passes it to QUILL Transcribe. To choose another, open the File menu "
-                "and choose Start and Stop Key."
+                "program is using it. To choose another, open the File menu and choose "
+                "Start and Stop Key."
             )
         command = str(getattr(self._settings, "command_hotkey", "") or "")
         if command and not self._register_command_key(command):

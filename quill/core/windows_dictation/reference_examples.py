@@ -124,7 +124,7 @@ _LIMITS: tuple[str, ...] = (
     'text." Scratch that takes it out.',
     "An asterisk and an underscore join the words either side of them (`two*three`, "
     '`snake_case`). For Markdown bold, use "bold that" with the Markdown profile.',
-    "In another program (QUILL Transcribe, and Quill Inkwell's Dictate Anywhere) "
+    "In another program (QUILL Transcribe) "
     "dictation can only type: dictating, punctuation, scratch that, the modes, "
     "spelling, paste clip, insert snippet and insert abbreviation work. Anything "
     "that has to read or select that program's text is refused with the same "

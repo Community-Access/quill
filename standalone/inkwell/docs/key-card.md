@@ -4,9 +4,9 @@
 
 # Quill Inkwell Key Card
 
-Quill Inkwell expands abbreviations as you type, in any program, and dictates into any field.
+Quill Inkwell expands abbreviations as you type, in any program.
 
-These are the 12 keys you will use most, grouped by task. Every key here
+These are the 10 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.
 Press F1 on any control to hear what it does, and Alt to reach the menus.
 
@@ -15,26 +15,24 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | Key | Action |
 | --- | --- |
 | **Ctrl+M** | Manage Abbreviations |
+| **Ctrl+E** | Edit Abbreviation |
 | **Ctrl+K** | Quick Insert |
 | **Ctrl+Shift+N** | New from Clipboard |
-| **Ctrl+Alt+E** | Expand the Word I Just Typed |
 
-## Dictation
+## Expanding
 
 | Key | Action |
 | --- | --- |
-| **Ctrl+D** | Dictate Anywhere |
-| **Ctrl+R** | Resume |
-| **Ctrl+Shift+R** | Resume in This Field |
-| **Ctrl+Shift+D** | Discard Held Words |
+| **Ctrl+Alt+E** | Expand the Word I Just Typed |
+| **Ctrl+Shift+E** | Expand in Other Applications |
+| **Ctrl+C** | Copy Expansion |
+| **Ctrl+W** | Minimize to Tray |
 
 ## Help and settings
 
 | Key | Action |
 | --- | --- |
 | **Ctrl+,** | Preferences |
-| **Ctrl+Alt+X** | Excluded Applications |
-| **Ctrl+W** | Minimize to Tray |
 | **Alt+Shift+/** | Key Card |
 
 ## More keys

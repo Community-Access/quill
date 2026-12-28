@@ -241,7 +241,9 @@ def test_while_inkwell_dictates_transcribe_waits_its_turn(host: Host, tmp_path: 
     assert inkwell.claim()
     host.toggle_dictation()
     assert not host.dictation_active()
-    assert "Quill Inkwell is dictating" in host.said[-1]
+    # A lock an older Inkwell left is still honoured, without naming Inkwell,
+    # which no longer dictates (2026-12-28).
+    assert "Another program is dictating" in host.said[-1]
     inkwell.release()
     host.toggle_dictation()
     assert host.dictation_active()
@@ -858,77 +860,6 @@ def test_releasing_closes_the_microphone_and_lets_go_of_the_lock(
     host._release_dictate_anywhere()
     assert not host._dictation.microphone_open
     assert OwnerLock("inkwell", folder=tmp_path / "ipc").claim()
-
-
-# -- Quill Inkwell defers --------------------------------------------------------- #
-
-
-class _InkwellHost:
-    """Inkwell's real Dictate Anywhere mixin, with its controller faked."""
-
-    def __init__(self) -> None:
-        from quill.apps.inkwell_dictation import InkwellDictationMixin
-
-        self.mixin = InkwellDictationMixin
-        self._safe_mode = False
-        self.status: list[str] = []
-        self.said: list[str] = []
-        self.started = 0
-
-        outer = self
-
-        class _Controller:
-            active = False
-
-            def start(self) -> None:
-                outer.started += 1
-                self.active = True
-
-        self._anywhere = _Controller()
-
-
-def _inkwell_toggle(host: Any) -> None:
-    from quill.apps.inkwell_dictation import InkwellDictationMixin
-
-    class Bound(InkwellDictationMixin):
-        pass
-
-    bound = Bound()
-    bound.__dict__.update(host.__dict__)
-    bound._set_status = host.status.append  # type: ignore[attr-defined]
-    bound._announce = lambda text, **_k: host.said.append(text)  # type: ignore[attr-defined]
-    bound._anywhere_controller = lambda: host._anywhere  # type: ignore[method-assign]
-    bound.toggle_dictate_anywhere()
-    host.__dict__.update({k: v for k, v in bound.__dict__.items() if k == "_anywhere_owner"})
-
-
-def test_inkwell_passes_its_key_to_transcribe_while_transcribe_runs(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from quill.core.dictation_owner import take_requests
-
-    monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
-    transcribe = OwnerLock("transcribe")
-    assert transcribe.claim()
-    try:
-        inkwell = _InkwellHost()
-        _inkwell_toggle(inkwell)
-        assert inkwell.started == 0  # no second microphone
-        assert inkwell.status == ["Dictate Anywhere passed to QUILL Transcribe."]
-        assert [(r.command, r.sender) for r in take_requests()] == [("toggle", "inkwell")]
-    finally:
-        transcribe.release()
-
-
-def test_inkwell_dictates_itself_when_transcribe_is_not_running(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
-    inkwell = _InkwellHost()
-    _inkwell_toggle(inkwell)
-    assert inkwell.started == 1
-    assert not OwnerLock("transcribe").claim()  # Inkwell holds it for its session
-    inkwell._anywhere_owner.release()
 
 
 # -- one microphone in the family (D-11) ------------------------------------------ #

@@ -342,31 +342,3 @@ def test_inkwell_styles_never_touch_polishing(wx_app) -> None:
         assert settings.windows_dictation_polish is False  # Clean turns it off there
     finally:
         editors.Destroy()
-
-
-def test_inkwell_opens_dictation_settings_without_review(monkeypatch) -> None:
-    import quill.ui.windows_dictation_dialog as module
-    from quill.apps.inkwell_dictation import InkwellDictationMixin
-
-    seen: dict[str, Any] = {}
-
-    class _Stop(Exception):
-        pass
-
-    def _record(*_args: Any, **kwargs: Any) -> Any:
-        seen.update(kwargs)
-        raise _Stop
-
-    class _Host(InkwellDictationMixin):
-        frame = None
-
-        def _anywhere_settings(self) -> Any:
-            return _Settings()
-
-        def _announce(self, _text: str) -> None:
-            pass
-
-    monkeypatch.setattr(module, "WindowsDictationDialog", _record)
-    with pytest.raises(_Stop):
-        _Host().edit_anywhere_settings()
-    assert seen.get("review") is False

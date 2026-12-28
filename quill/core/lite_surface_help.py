@@ -452,8 +452,8 @@ PURPOSES.update({
         "was; nothing you already have is replaced. Cancel changes nothing."
     ),
     "Use the Shared Word List": (
-        "Which of your words will be added to the list QUILL, QUILL Transcribe "
-        "and Quill Inkwell share, before QUILL Lite starts using it. Use the "
+        "Which of your words will be added to the list QUILL and QUILL Transcribe "
+        "share, before QUILL Lite starts using it. Use the "
         "Shared List goes ahead; Cancel keeps QUILL Lite's own list."
     ),
     "More Dictation Settings": (

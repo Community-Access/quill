@@ -205,17 +205,18 @@ def _swell_env(atk_ms: float, dec_ms: float, sus: float, rel_ms: float):
 def generate_all() -> None:
     print(f"Writing sounds to {OUT}")
 
-    # -- abbreviation_expanded: soft noise click + rising chirp (unfolding) --
-    expand_samples = _concat(
+    # -- abbreviation_expanded: a soft rising glide (generate_expand) --------
+    generate_expand()
+
+    # -- abbreviation_deleted: a falling chirp with a soft tick at the tail ---
+    # Built from expand's original click + rising chirp, reversed. Expand
+    # itself has since been softened (generate_expand), but delete keeps its
+    # sound: nobody has called it a click, because the tick is at its end.
+    unfold_samples = _concat(
         _noise(6, _click_env),
         _sweep(400, 1000, 75, sine_at, _swell_env(5, 20, 0.3, 25)),
     )
-    write_wav("expand.wav", expand_samples, vol=0.70)
-
-    # -- abbreviation_deleted: exact time-reverse of expand (true mirror) -----
-    # Reversing the rising chirp gives a falling chirp, and the click moves to
-    # the tail, so "delete" is the unmistakable opposite of "expand".
-    write_wav("delete.wav", list(reversed(expand_samples)), vol=0.70)
+    write_wav("delete.wav", list(reversed(unfold_samples)), vol=0.70)
 
     # -- snippet_inserted: double click + longer rising tone (more content) --
     write_wav(
@@ -1043,6 +1044,33 @@ def generate_all() -> None:
     generate_diff_lines()
 
 
+def generate_expand() -> None:
+    """The abbreviation-expanded cue: a soft, short rising glide (Inkwell 1.0.0).
+
+    It used to open with a 6 ms noise burst and reach full level inside 2 ms,
+    so on every expansion -- in Inkwell, QUILL and QUILL Lite alike -- it was
+    heard as a click. Now it is a sine gliding up a sixth, with a touch of its
+    octave for warmth: 120 ms long, faded in over 12 ms with a raised cosine
+    and out over 50 ms, and peaking near -7 dBFS. Still short enough to sit
+    under the screen reader's own speech without masking it.
+    """
+    n = ms(120)
+    fade_in, fade_out = ms(12), ms(50)
+    out: list[float] = []
+    phase = 0.0
+    for i in range(n):
+        t = i / max(n - 1, 1)
+        freq = 523.25 * ((880.0 / 523.25) ** t)
+        phase += 2 * math.pi * freq / SR
+        env = 1.0
+        if i < fade_in:
+            env = 0.5 - 0.5 * math.cos(math.pi * i / fade_in)
+        elif i >= n - fade_out:
+            env = 0.5 - 0.5 * math.cos(math.pi * (n - 1 - i) / fade_out)
+        out.append((math.sin(phase) + 0.18 * math.sin(2 * phase)) / 1.18 * env)
+    write_wav("expand.wav", out, vol=0.45)
+
+
 def generate_radio_resumed() -> None:
     """Quill Radio's resume earcon (xradio2 4.5, todo P3 Radio extras 2).
 
@@ -1220,7 +1248,9 @@ def generate_camera_locked() -> None:
 if __name__ == "__main__":
     import sys
 
-    if "--scribe-outcomes" in sys.argv:
+    if "--expand" in sys.argv:
+        generate_expand()
+    elif "--scribe-outcomes" in sys.argv:
         generate_scribe_outcomes()
     elif "--diff-lines" in sys.argv:
         generate_diff_lines()

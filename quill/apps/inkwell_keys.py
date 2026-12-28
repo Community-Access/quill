@@ -1,13 +1,16 @@
-"""Quill Inkwell's system-wide keys: show/hide, Quick Insert, Expand Word, and
-(2026-10-05) Dictate Anywhere.
+"""Quill Inkwell's system-wide keys: show/hide, Quick Insert and Expand Word.
 
 None is registered until the listener chooses it (questions.md 37b, option 3,
 widened 2026-10-05): each old default was a menu key somewhere else in the
 family, and a key registered system-wide silently wins over every one of them.
-All three are chosen in the File menu through the one shared picker
-(``quill/ui/show_hide_key_picker.py``) and refused by the same rules. Somebody
-still on the old defaults is moved to none and told once
-(``InkwellSettings.take_system_keys``).
+All three are chosen on the **Keys** page of Preferences (Ctrl+, since
+2026-12-28; they were File-menu rows before) through the one shared picker
+(``quill/ui/show_hide_key_picker.py``) and refused by the same rules, and each
+has a Clear button beside it. Somebody still on the old defaults is moved to
+none and told once (``InkwellSettings.take_system_keys``).
+
+Dictate Anywhere's key went with dictation itself on 2026-12-28: QUILL
+Transcribe is the family's dictation app.
 """
 
 from __future__ import annotations
@@ -17,13 +20,12 @@ from typing import Any
 
 import wx
 
-__all__ = ["InkwellKeysMixin"]
+__all__ = ["KEY_ROWS", "SHOW_HIDE", "InkwellKeysMixin"]
 
 #: Hotkey ids for the two system-wide keys this app registers of its own
 #: (the tray toggle's id belongs to AppShellFrame).
 _QUICK_INSERT_HOTKEY_ID = 0x51A1
 _EXPAND_NOW_HOTKEY_ID = 0x51A2
-_DICTATE_ANYWHERE_HOTKEY_ID = 0x51A3
 
 #: field -> (hotkey id, caption, what it does, its name, handler method).
 _KEYS: dict[str, tuple[int, str, str, str, str]] = {
@@ -41,18 +43,39 @@ _KEYS: dict[str, tuple[int, str, str, str, str]] = {
         "Expand Word",
         "expand_now",
     ),
-    "dictate_anywhere_hotkey": (
-        _DICTATE_ANYWHERE_HOTKEY_ID,
-        "Dictate Anywhere Key",
-        "starts and stops dictating into the program in front",
-        "Dictate Anywhere",
-        "toggle_dictate_anywhere",
-    ),
 }
+
+#: The pseudo-field the show and hide key is known by on the Keys page.
+SHOW_HIDE = "tray_hotkey"
+
+#: The Keys page's rows, in order: (field, the label of its box, its name in
+#: Title Case for the buttons, what it does).
+KEY_ROWS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        SHOW_HIDE,
+        "&Show and hide key:",
+        "Show and Hide Key",
+        "Shows the Quill Inkwell window from any program, and hides it again.",
+    ),
+    (
+        "quick_insert_hotkey",
+        "&Quick Insert key:",
+        "Quick Insert Key",
+        "Opens Quick Insert from any program, to pick an abbreviation and type it "
+        "where you were working.",
+    ),
+    (
+        "expand_now_hotkey",
+        "&Expand Word key:",
+        "Expand Word Key",
+        "Expands the word you just typed in any program, without waiting for a "
+        "space or punctuation.",
+    ),
+)
 
 
 class InkwellKeysMixin:
-    """On ``QuillInkwellFrame``: register, choose and keep the three keys."""
+    """On ``QuillInkwellFrame``: register, choose, clear and keep the three keys."""
 
     _settings: Any
     _data_dir: Any
@@ -113,33 +136,30 @@ class InkwellKeysMixin:
 
     def _own_keys(self, except_field: str) -> dict[str, str]:
         """Inkwell's other system-wide keys, which a new one may not equal."""
-        keys = {"show and hide key": str(getattr(self, "_show_hide_key", "") or "")}
+        keys: dict[str, str] = {}
+        if except_field != SHOW_HIDE:
+            keys["show and hide key"] = str(getattr(self, "_show_hide_key", "") or "")
         for field, (_id, caption, _does, _name, _handler) in _KEYS.items():
             if field != except_field:
                 keys[caption.replace(" Key", " key")] = str(getattr(self._settings, field))
         return keys
 
-    def _append_inkwell_key_items(self, file_menu: Any) -> None:
-        """File > Show and Hide Key..., Quick Insert Key... and Expand Word Key..."""
-        self._append_show_hide_key_item(  # type: ignore[attr-defined]
-            file_menu, "inkwell", self._save_tray_hotkey, lambda: self._own_keys("")
-        )
-        rows = (
-            ("quick_insert_hotkey", "&Quick Insert Key...\tCtrl+Alt+Shift+K"),
-            ("expand_now_hotkey", "Expand &Word Key...\tCtrl+Alt+Shift+E"),
-            ("dictate_anywhere_hotkey", "&Dictate Anywhere Key...\tCtrl+Alt+Shift+D"),
-        )
-        for field, label in rows:
-            item_id = wx.NewIdRef()
-            file_menu.Append(item_id, label)
-            self.frame.Bind(wx.EVT_MENU, lambda _e, f=field: self.choose_inkwell_key(f), id=item_id)
-            self._keep_menu_ids(item_id)  # type: ignore[attr-defined]
+    def inkwell_key(self, field: str) -> str:
+        """The key chosen for *field* now ("" for none)."""
+        if field == SHOW_HIDE:
+            return str(getattr(self, "_show_hide_key", "") or "")
+        return str(getattr(self._settings, field, "") or "")
 
     def choose_inkwell_key(self, field: str) -> None:
-        """Choose the Quick Insert or Expand Word key with the shared picker."""
+        """Choose one of the three keys with the shared picker (Preferences, Keys)."""
         from quill.core.expansion.settings import save_settings
-        from quill.ui.show_hide_key_picker import run_system_key_command
+        from quill.ui.show_hide_key_picker import run_show_hide_key_command, run_system_key_command
 
+        if field == SHOW_HIDE:
+            run_show_hide_key_command(
+                self, wx, app_id="inkwell", save=self._save_tray_hotkey, own=self._own_keys(field)
+            )
+            return
         hotkey_id, caption, does, name, _handler = _KEYS[field]
 
         def save(chord: str) -> None:
@@ -158,6 +178,27 @@ class InkwellKeysMixin:
             save=save,
             own=self._own_keys(field),
         )
+
+    def clear_inkwell_key(self, field: str) -> None:
+        """Take a key away (Preferences, Keys, Clear). Says so, or that it had none."""
+        from quill.core.expansion.settings import save_settings
+
+        if field == SHOW_HIDE:
+            if not self.inkwell_key(field):
+                self._announce("Quill Inkwell already has no show and hide key.")  # type: ignore[attr-defined]
+                return
+            self._replace_tray_hotkey("")  # type: ignore[attr-defined]
+            self._save_tray_hotkey("")
+            self._announce("Quill Inkwell has no show and hide key now.")  # type: ignore[attr-defined]
+            return
+        hotkey_id, _caption, _does, name, _handler = _KEYS[field]
+        if not self.inkwell_key(field):
+            self._announce(f"{name} already has no key.")  # type: ignore[attr-defined]
+            return
+        self._replace_global_hotkey(hotkey_id, "")
+        setattr(self._settings, field, "")
+        save_settings(self._data_dir, self._settings)
+        self._announce(f"{name} has no key now.")  # type: ignore[attr-defined]
 
     def _save_tray_hotkey(self, chord: str) -> None:
         from quill.core.expansion.settings import save_settings

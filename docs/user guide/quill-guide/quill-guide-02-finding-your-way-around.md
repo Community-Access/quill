@@ -533,7 +533,7 @@ QUILL has no menu for opening the other apps in the QUILL family. Open each one
 from the Start menu, or with its own shortcut, as you would any other program.
 QUILL still hands a job to one of them where a command needs it, such as
 **Dictate in Other Programs...** in More Dictation Settings, which passes your
-dictation settings to QUILL Transcribe or Quill Inkwell. If the app it needs is
+dictation settings to QUILL Transcribe. If the app it needs is
 not on your computer, QUILL tells you. Chapter 14, Projects, notes and the
 QuillVille family, says more.
 

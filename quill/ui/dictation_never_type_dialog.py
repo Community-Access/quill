@@ -77,8 +77,8 @@ class NeverTypeDialog(wx.Dialog):
         label = wx.StaticText(self, label="&Programs dictation never types into:")
         self.list = wx.ListBox(self, choices=[_row(name) for name in self._names])
         self.list.SetHelpText(
-            "Dictation never types into these programs, from QUILL Transcribe, Quill "
-            "Inkwell's Dictate Anywhere or Insert Again: it says so and types nothing, "
+            "Dictation never types into these programs, from QUILL Transcribe or "
+            "Insert Again: it says so and types nothing, "
             "and words already held stay held. Programs are matched by their file "
             "name, never by a window title. It starts with the common password "
             "managers and the Windows sign-in prompts. Delete removes the chosen one."

@@ -368,10 +368,15 @@ def migrate_show_hide_key(
 def retired_key_notice(app_id: str) -> str:
     """What somebody who had the old default is told, once, at the next launch."""
     title = _title(app_id)
+    # Inkwell chooses its system-wide keys on Preferences' Keys page (2026-12-28).
+    where = (
+        "press Ctrl+Comma for Preferences and go to the Keys page"
+        if app_id == "inkwell"
+        else "open the File menu and choose Show and Hide Key"
+    )
     return (
         f"{title}'s show and hide key is now off by default so it no longer blocks "
-        "other apps' shortcuts. To choose one, open the File menu and choose "
-        "Show and Hide Key."
+        f"other apps' shortcuts. To choose one, {where}."
     )
 
 

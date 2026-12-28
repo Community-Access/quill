@@ -1045,8 +1045,8 @@ phrase you already have, written differently, yours is kept. Your list as it was
 is saved first, as `dictation-before-import.md` beside `dictation.md`. To undo
 an import, copy that file over `dictation.md`.
 
-**Use the shared word list** is the check box at the top of the window. QUILL,
-QUILL Transcribe and Quill Inkwell share one list on this computer. QUILL Lite
+**Use the shared word list** is the check box at the top of the window. QUILL and
+QUILL Transcribe share one list on this computer. QUILL Lite
 keeps its own until you check this box. When you check it, a window first shows
 which of your words will be added to the shared list; press **Use the Shared
 List** to go ahead. From then on, a word you add here is used by all of them
@@ -1248,8 +1248,8 @@ you change here is saved when you press OK in Dictation Settings.
 | OpenAI speech model | The model OpenAI dictation uses, from OpenAI's own list | The newest |
 | Add or Change OpenAI Key (button, Alt+K) | Saves your settings and opens Use My Own AI Key | (a button) |
 | My Dictation Instructions (button, Alt+I) | Opens the file Tidy Dictated Text follows | (a button) |
-| Dictate in Other Programs (button, Alt+O) | Saves your settings and hands them to QUILL Transcribe if it is installed, otherwise to Quill Inkwell, and starts it; see "Dictating into other programs" | (a button) |
-| Programs Dictation Never Types Into (button, Alt+N) | The programs dictation never types into from Quill Inkwell or QUILL Transcribe, such as your password manager; see "Programs dictation never types into" | The common password managers and the Windows sign-in prompts |
+| Dictate in Other Programs (button, Alt+O) | Saves your settings and hands them to QUILL Transcribe, starting it if it is installed and not running; see "Dictating into other programs" | (a button) |
+| Programs Dictation Never Types Into (button, Alt+N) | The programs dictation never types into from QUILL Transcribe, such as your password manager; see "Programs dictation never types into" | The common password managers and the Windows sign-in prompts |
 | Command word (Alt+C) | The word you say before a command, like QUILL scratch that; empty for none; see "The command word" | QUILL |
 | Commands only after the command word (strict mode) (Alt+E) | A command said on its own is written as words; the stop phrase always works | Unchecked (checked in QUILL Transcribe) |
 | Seconds command mode waits for a command (Alt+D) | How long command mode lasts with no command, from 5 to 30 | 8 |
@@ -1258,13 +1258,13 @@ you change here is saved when you press OK in Dictation Settings.
 | Keep a dictation history (Alt+Y) | Off, One day, Seven days or Thirty days of the text you dictate, never the sound, listed in Recent Phrases; turning it off deletes it; see "Recent phrases" | Off |
 | Dictation profile, for the kind of writing (Alt+A) | Standard, Email, Document, Markdown, Chat, Coding or Verbatim; see "Dictation profiles" | Standard |
 | Lock the profile so it cannot be switched by voice (Alt+B) | A spoken profile name does not switch profiles | Unchecked |
-| Share dictation settings with every QuillVille program (Alt+Q) | Your dictation settings are the same in QUILL Lite, QUILL, QUILL Transcribe and Quill Inkwell; see "Sharing dictation settings with the family" | Checked for a new install; unchecked if you had changed your settings before |
+| Share dictation settings with every QuillVille program (Alt+Q) | Your dictation settings are the same in QUILL Lite, QUILL and QUILL Transcribe; see "Sharing dictation settings with the family" | Checked for a new install; unchecked if you had changed your settings before |
 
 ### Sharing dictation settings with the family
 
 **Share dictation settings with every QuillVille program** (Alt+Q) is a check box in More
 Dictation Settings. When it is on, the dictation settings you save are the same
-in QUILL, QUILL Lite, QUILL Transcribe and Quill Inkwell on this computer.
+in QUILL, QUILL Lite and QUILL Transcribe on this computer.
 
 - **What is shared:** the engine and model, the language, the microphone,
   automatic punctuation, the pause that ends a phrase, filler words, the wake
@@ -1497,8 +1497,8 @@ whisper-distil-small.en-int8, whisper-medium.en-int8,
 whisper-distil-medium.en-int8 and whisper-distil-large-v3-int8. Delete a
 folder to free its space.
 
-**Where the models go.** One folder for QUILL, QUILL Lite, QUILL Transcribe
-and Quill Inkwell on the same computer, so a model downloaded in one is there
+**Where the models go.** One folder for QUILL, QUILL Lite and QUILL Transcribe
+on the same computer, so a model downloaded in one is there
 for the others and is never downloaded twice:
 `%LOCALAPPDATA%\QuillVille\Dictation\models`. In a portable copy, models are
 saved inside the portable folder, so everything travels together
@@ -2124,26 +2124,18 @@ audio file", below.
 ## Dictating into other programs
 
 You can dictate into almost any program on your computer: an email, a web
-form, a chat window, another word processor. This is called **Dictate
-Anywhere**. It is done by another QuillVille program: **QUILL Transcribe**,
-the family app made for exactly this, new in November 2026, or **Quill
-Inkwell**, the small program that also expands your abbreviations everywhere.
+form, a chat window, another word processor. That is done by another
+QuillVille program, **QUILL Transcribe**, the family app made for exactly
+this. QUILL Lite hands it your dictation settings, so it starts out working
+the way you already like.
 
 ### What you need first
 
-**QUILL Transcribe or Quill Inkwell must be installed.** Both are separate,
-free members of the QuillVille family. When you press **Dictate in Other
-Programs...**, QUILL Lite hands your settings to QUILL Transcribe if it is
-running, or starts it if it is installed. Otherwise it hands them to Quill
-Inkwell. If neither is on your computer, QUILL Lite tells you so: "Quill
-Inkwell is not installed with this copy." Install one, then come back to these
-steps.
-
-**With QUILL Transcribe,** you hear "QUILL Transcribe has your dictation
-settings. Use its start and stop key, or its tray menu, in the program you
-want to dictate into." From then on, QUILL Transcribe's own user guide is the
-one to read: it has its own keys, models and settings. The steps below are
-for Quill Inkwell.
+**QUILL Transcribe must be installed.** It is a separate, free member of the
+QuillVille family. If it is not on your computer, pressing **Dictate in Other
+Programs...** tells you so: "Dictating into other programs needs QUILL
+Transcribe, which is not installed with this copy. Dictation in this editor
+still works." Install it, then come back to these steps.
 
 ### Setting it up, step by step
 
@@ -2151,86 +2143,32 @@ for Quill Inkwell.
    the way you like it: engine, microphone, language, pause and so on.
 2. Press **More Dictation Settings...** (**Alt+A**).
 3. Press **Dictate in Other Programs...** (**Alt+O**). Your settings are
-   saved and handed over. If QUILL Transcribe is running or installed, it gets
-   them and starts, and you hear "QUILL Transcribe has your dictation
-   settings. Use its start and stop key, or its tray menu, in the program you
-   want to dictate into." Otherwise Quill Inkwell gets them and starts, and you
-   hear "Quill Inkwell is starting with your dictation settings. Choose the
-   Dictate Anywhere key in its File menu."
-4. If you have not chosen a key yet, Inkwell opens its key chooser for you.
-   Choose a key you will remember and that no other program uses. You can
-   change it later in Inkwell with **File > Dictate Anywhere Key...**.
+   saved and handed to QUILL Transcribe. If it is running, it takes them; if
+   it is installed but not running, it is started and takes them. Either way
+   you hear "QUILL Transcribe has your dictation settings. Use its start and
+   stop key, or its tray menu, in the program you want to dictate into."
 
-Until you choose a key, there is none. Inkwell never takes a key on your
-computer without asking.
+From then on, QUILL Transcribe's own user guide is the one to read: its start
+and stop key, its tray menu, what it does when the focus moves, what you can
+say in another program, and where it will not type. If you change your
+settings in QUILL Lite later, press **Dictate in Other Programs...** again to
+hand them over once more, or check **Share dictation settings with every
+QuillVille program** so they follow you on their own (see "Sharing dictation
+settings with the family").
 
-### Using it
-
-1. Go to the other program and put the cursor where you want the words.
-2. Press your Dictate Anywhere key, speak, and pause. Each phrase is typed
-   where the cursor is, just as if you had typed it.
-3. Press the key again, or say "stop dictation", to stop.
-
-You can also turn it on and off from Inkwell's own **Dictation** menu, with
-**Dictate Anywhere**.
-
-### What works there, and what does not
-
-The engines, your own words and phrases, and most of what you can say all work
-the same way they do in QUILL Lite:
-
-- Punctuation and layout, like "comma" and "new paragraph".
-- Spelling, "spell" and a word, capitals and no-space.
-- Switching between English and Spanish.
-- "Scratch that", which takes your last phrase back with Backspace, as long as
-  you are still in the same window.
-
-- Snippets, abbreviations and clips, from the lists QUILL and Inkwell share
-  (QUILL's snippets, the shared abbreviation library, and QUILL's clips):
-  "insert snippet" and its name, "insert abbreviation" and its name, and
-  "paste clip" and a number. They are typed as one phrase, so "scratch that" takes all of it back. A snippet's
-  blanks are asked for by voice first: you hear each blank's name, like
-  "Title?", and say the answer; for a choice, say an option or "choose two".
-  Say skip, scratch that to go back one, or cancel to type nothing. The
-  cursor stays at the end.
-
-Some commands need to read the text of the document, and Inkwell cannot read
-another program's text. So "select", "go to", "correct", "select sentence",
-"copy all" and "show clips" are answered with a sentence that starts "That
-works in QUILL's own documents", and nothing is typed.
-
-For your safety, Dictate Anywhere will not type into a password box. It also
-will not type into a program running as administrator when Inkwell is not,
-into QUILL Lite's or QUILL's own windows (use **Ctrl+F11** there, which does
-much more), or into Inkwell's own window. Each time, you hear a sentence
-saying why.
-
-### It stays in the field you started in
-
-Dictate Anywhere writes only into the field where you started. If the focus
-moves to another field or another program while you are dictating, Inkwell
-pauses and holds what you said, rather than typing it in the wrong place. You
-then have three choices, in Inkwell's **Dictation** menu and, while dictation
-is paused, in Inkwell's tray menu:
-
-- **Resume** goes back to the field you started in.
-- **Resume in This Field** writes the held words where you are now.
-- **Discard Held Words** throws the held words away.
-
-If you choose Resume in This Field from Inkwell's own window or tray menu,
-Inkwell waits for you to switch to another program and resumes there. Choose
-it again to cancel.
+QUILL Transcribe does not type into QUILL Lite's own window. In QUILL Lite,
+use **Ctrl+F11**, which does much more.
 
 ### Programs dictation never types into
 
 Some programs should never receive dictation at all, such as your password
 manager. Press **Programs Dictation Never Types Into...** (**Alt+N**) in More
-Dictation Settings to see and change that list. It starts with the common
-password managers and the Windows sign-in, lock and administrator prompts. If
-you dictate into one of them, you hear something like "Dictation does not
-type into KeePass. Move to another program." and nothing is typed. Programs
-are matched by their file name, like keepass.exe, never by the title of a
-window.
+Dictation Settings to see and change that list, which QUILL Transcribe uses.
+It starts with the common password managers and the Windows sign-in, lock and
+administrator prompts. If you dictate into one of them, you hear something
+like "Dictation does not type into KeePass. Move to another program." and
+nothing is typed. Programs are matched by their file name, like keepass.exe,
+never by the title of a window.
 
 - To remove a program, choose it in the list and press **Delete**, or press
   **Remove**.
@@ -2243,27 +2181,11 @@ window.
 
 The list is saved when you press OK in Dictation Settings.
 
-### What you hear
-
-In other programs, your screen reader already says each character as it is
-typed, so Inkwell starts with a **tone only** after each phrase, rather than
-reading the words back as well. You can change that.
-
-Inkwell keeps its own copy of your dictation settings. To change them, open
-Inkwell's **Dictation** menu and choose **Dictation Settings...**. It is the
-same window you know from QUILL Lite. Or set things up in QUILL Lite and press
-**Dictate in Other Programs...** again to hand them over once more.
-
-Inkwell uses the **My Words and Phrases** list that the full QUILL editor
-keeps, so if you also use QUILL, a name you taught it there comes out right in
-your email too. Check **Use the shared word list** in My Words and Phrases, and
-the words you teach QUILL Lite are used there as well. Dictate Anywhere is off in Safe Mode.
-
 ### One microphone at a time
 
-QUILL Lite, QUILL, QUILL Transcribe and Quill Inkwell never listen at once, so
-the same words are never written twice. The microphone belongs to whichever
-started dictating first, until it stops.
+QUILL Lite, QUILL and QUILL Transcribe never listen at once, so the same words
+are never written twice. The microphone belongs to whichever started
+dictating first, until it stops.
 
 - If QUILL Transcribe is listening when you press **Ctrl+F11**, QUILL Lite does
   not open a second microphone. You hear its key, for example "QUILL
@@ -2280,9 +2202,8 @@ QUILL Transcribe waiting in the tray does not hold the microphone, so
 when it stops because something went wrong, when you close QUILL Lite, and if
 QUILL Lite ever closes unexpectedly.
 
-QUILL Transcribe and Quill Inkwell do not type into QUILL Lite's window. If you
-press their key there, you hear "This is a QUILL window: press Ctrl+F11 to
-dictate here."
+QUILL Transcribe does not type into QUILL Lite's window. If you press its key
+there, you hear "This is a QUILL window: press Ctrl+F11 to dictate here."
 
 ## Transcribing an audio file
 
@@ -3192,7 +3113,7 @@ reach your clips and snippets without the keyboard. You can switch between
 English and Spanish with **Ctrl+Shift+F11**, give yourself a longer pause,
 tell dictation what a document is with **Ctrl+Alt+Shift+PageUp**, and ask
 what it is doing with **Alt+F9**. A live transcript
-(**Ctrl+Alt+Shift+PageDown**) writes down a whole meeting, and Quill Inkwell
+(**Ctrl+Alt+Shift+PageDown**) writes down a whole meeting, and QUILL Transcribe
 lets you dictate into other programs.
 
 To practise with QUILL Lite beside you, open **Help > Tutorials...**

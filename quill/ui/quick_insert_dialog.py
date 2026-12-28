@@ -60,6 +60,11 @@ class QuickInsertDialog:
         )
         self._list.SetName("Abbreviations")
         set_spoken_name(self._list, "Abbreviations")
+        self._list.SetHelpText(
+            "The abbreviations that match Find, most used first. Enter inserts the "
+            "selected one; Ctrl+C copies what it expands to; the Applications key "
+            "or Shift+F10 opens a menu with both."
+        )
         self._list.InsertColumn(0, "Abbreviation", width=dip(self._list, 130))
         self._list.InsertColumn(1, "Expands to", width=dip(self._list, 290))
         self._list.InsertColumn(2, "Category", width=dip(self._list, 90))
@@ -96,6 +101,10 @@ class QuickInsertDialog:
         self._filter_ctrl.Bind(wx.EVT_TEXT_ENTER, self._on_accept)
         self._list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_selected)
         self._list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_accept)
+        self._list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
+        from quill.ui.list_context_menu import bind_list_context_menu
+
+        bind_list_context_menu(self._list, self._context_rows)
 
         self._rebuild()
         self._filter_ctrl.SetFocus()
@@ -132,6 +141,11 @@ class QuickInsertDialog:
             self._list.InsertItem(i, entry.abbreviation)
             self._list.SetItem(i, 1, entry.expansion.replace("\n", " ")[:60])
             self._list.SetItem(i, 2, entry.category)
+        window = getattr(self, "dialog", None)
+        ok_btn = window.FindWindowById(wx.ID_OK) if window is not None else None
+        if ok_btn is not None:
+            # Dimmed with nothing to insert; Enter still says why (_on_accept).
+            ok_btn.Enable(bool(self._visible))
         if self._visible:
             self._list.Select(0)
             self._list.EnsureVisible(0)
@@ -157,6 +171,37 @@ class QuickInsertDialog:
 
     def _on_selected(self, event: wx.ListEvent) -> None:
         self._update_preview(event.GetIndex())
+        event.Skip()
+
+    def _selected_entry(self) -> Abbreviation | None:
+        index = self._list.GetFirstSelected()
+        return self._visible[index] if 0 <= index < len(self._visible) else None
+
+    def _context_rows(self) -> list[Any]:
+        from quill.ui.list_context_menu import ContextRow
+
+        chosen = self._selected_entry() is not None
+        return [
+            ContextRow("&Insert", "Enter", lambda: self._on_accept(None), chosen),
+            ContextRow("&Copy Expansion", "Ctrl+C", self.copy_selected, chosen),
+        ]
+
+    def copy_selected(self) -> None:
+        """Ctrl+C on the list: what the selected abbreviation expands to."""
+        from quill.ui.say_commands import set_clipboard_text
+
+        entry = self._selected_entry()
+        if entry is None:
+            self._announce("No abbreviation selected.")
+        elif set_clipboard_text(entry.expansion):
+            self._announce(f"Copied what {entry.abbreviation} expands to.")
+        else:
+            self._announce("The clipboard is busy. Try again in a moment.")
+
+    def _on_list_key(self, event: wx.KeyEvent) -> None:
+        if event.GetKeyCode() == ord("C") and event.GetModifiers() == wx.MOD_CONTROL:
+            self.copy_selected()
+            return
         event.Skip()
 
     def _on_accept(self, _event: object) -> None:

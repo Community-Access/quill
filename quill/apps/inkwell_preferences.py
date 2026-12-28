@@ -1,11 +1,13 @@
-"""Quill Inkwell's Preferences (Ctrl+,): every switch in one window, searchable.
+"""Quill Inkwell's Preferences (Ctrl+,): every setting, in categories, searchable.
 
 Inkwell's settings were all real and all saved, but they lived as check marks
 in the Options menu, where nothing could search them and a screen-reader user
-had to walk the menu to learn what was there (qc.md X-01). Every app in the
-family answers Ctrl+, with Preferences and a *Find a setting* field; this is
-Inkwell's. The menu rows stay -- they are the quick way -- and both routes
-change the same saved values, so the check marks are kept true here.
+had to walk the menu to learn what was there (qc.md X-01). Since 2026-12-28
+they live only here, in categories -- General, Expansion, Excluded
+Applications, Sound and Speech, Keys (:mod:`quill.apps.inkwell_preference_pages`)
+-- and the menus keep commands. The one exception is **Expand in Other
+Applications** (Abbreviations, Ctrl+Shift+E): pausing is something people do,
+so it is a command as well as a setting, and its check mark is kept true here.
 
 Rows are keyed to :data:`quill.core.app_settings_index.INKWELL_SETTINGS`, so
 the search matches the words people use ("tray", "startup", "clipboard"),
@@ -63,18 +65,9 @@ class InkwellStartupMixin:
     def _set_start_minimized_at_windows_startup(self, enabled: bool) -> None:
         from quill.platform.windows import inkwell_startup
 
-        saved = inkwell_startup.set_start_minimized_at_startup(enabled)
-        if not saved:
-            menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
-            item_id = getattr(self, "_startup_minimized_item_id", None)
-            if menu_bar is not None and item_id is not None:
-                menu_bar.Check(int(item_id), inkwell_startup.start_minimized_at_startup())
+        if not inkwell_startup.set_start_minimized_at_startup(enabled):
             self._announce("Windows did not allow the start-minimized setting to change.")  # type: ignore[attr-defined]
             return
-        menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
-        item_id = getattr(self, "_startup_minimized_item_id", None)
-        if menu_bar is not None and item_id is not None:
-            menu_bar.Check(int(item_id), enabled)
         self._announce(  # type: ignore[attr-defined]
             "Quill Inkwell will start minimized to the tray when Windows starts."
             if enabled
@@ -98,80 +91,58 @@ class InkwellStartupMixin:
         )
 
 
-def open_preferences(host: Any) -> None:
-    """Options > Preferences (Ctrl+,)."""
+def _start_minimized_row() -> tuple[bool, bool]:
+    """``(available, on)`` for Start minimized to the tray when Windows starts.
+
+    Not on offer off Windows or in a portable copy, which must leave nothing
+    behind on the computer it visits.
+    """
+    try:
+        from quill.platform.windows import inkwell_startup
+
+        available = bool(inkwell_startup.is_windows() and not inkwell_startup.running_portable())
+        return available, bool(available and inkwell_startup.start_minimized_at_startup())
+    except Exception:  # noqa: BLE001
+        return False, False
+
+
+def open_preferences(host: Any, category: str = "") -> None:
+    """Tools > Preferences (Ctrl+,), on *category* or on the page last open."""
+    from quill.apps import inkwell_preference_pages as pages
     from quill.ui import ai_task_notify, app_sounds
-    from quill.ui.app_preferences_dialog import (
-        PreferenceAction,
-        PreferenceCheckbox,
-        PreferencesDialog,
-    )
+    from quill.ui.app_preferences_dialog import PreferencesDialog
 
     settings = host._settings
     startup = host._launch_at_startup_enabled()
+    minimized_available, minimized = _start_minimized_row()
+    editors: list[Any] = []
+    key_boxes: dict[str, Any] = {}
+    builders = {
+        pages.EXCLUDED: pages.build_excluded(
+            list(settings.excluded_processes), host._announce, editors.append
+        ),
+        pages.KEYS: pages.build_keys(host, key_boxes.__setitem__),
+    }
     dialog = PreferencesDialog(
         host.frame,
         app_title="Quill Inkwell",
-        checkboxes=[
-            PreferenceCheckbox(
-                "&Expand in other applications",
-                "Expand in other applications. Off pauses expansion everywhere "
-                "but QUILL; your abbreviations are kept.",
-                bool(settings.expansion_enabled),
-                key="inkwell.expansion_enabled",
-            ),
-            PreferenceCheckbox(
-                "Start Quill Inkwell with &Windows",
-                "Start Quill Inkwell with Windows, in the tray, so expansion is "
-                "ready when you sign in.",
-                startup,
-                key="inkwell.start_with_windows",
-            ),
-            PreferenceCheckbox(
-                "Start &minimized to the tray",
-                "Start minimized to the tray: open with no window, only the tray icon.",
-                bool(settings.start_in_tray),
-                key="inkwell.start_in_tray",
-            ),
-            PreferenceCheckbox(
-                "&Close button keeps expanding",
-                "Close button keeps expanding: closing the window leaves Inkwell "
-                "running in the tray. Off, closing exits.",
-                bool(settings.close_to_tray),
-                key="inkwell.close_to_tray",
-            ),
-            PreferenceCheckbox(
-                "Offer to copy for &pasting",
-                "Offer to copy for pasting: choose Copy Replacement to paste it yourself, or "
-                "Cancel to leave what you typed and your clipboard unchanged.",
-                settings.injection_mode == "paste",
-                key="inkwell.paste",
-            ),
-            PreferenceCheckbox(
-                "&Announce every expansion",
-                "Announce every expansion with a short spoken confirmation.",
-                bool(settings.announce_expansions),
-                key="inkwell.announce_expansions",
-            ),
-        ],
-        actions=[
-            PreferenceAction(
-                "E&xcluded Applications...",
-                "Excluded Applications: programs where expansion never runs, on "
-                "top of the password managers that are always left alone. Opens now.",
-                host.edit_exclusions,
-                key="inkwell.excluded_processes",
-            ),
+        categories=pages.categories(builders),
+        initial_category=category or str(getattr(settings, "preferences_category", "") or ""),
+        checkboxes=pages.place(_checkboxes(settings, startup, minimized_available, minimized)),
+        actions=pages.place([
             app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),
             ai_task_notify.preference_action(host),
-        ],
+        ]),
         announce_cb=host._announce,
         declared=list(INKWELL_SETTINGS),
     )
+    _declare_page_controls(dialog, editors, key_boxes)
     result = dialog.show()
+    _remember_category(host, str(getattr(dialog, "category", "") or ""))
     if result is None:
         return
-    (expand, start_windows, start_tray, close_tray, paste, announce), _c, _t = result
+    values, _choices, _texts = result
+    start_windows, start_minimized, start_tray, close_tray, expand, paste, announce, sound = values
     # Each setter that changes something says so; the quiet ones are gathered
     # into one sentence, so a save is never silent and never says a thing twice.
     quiet_changes = 0
@@ -179,35 +150,118 @@ def open_preferences(host: Any) -> None:
         host.set_expansion_enabled(expand)
     if start_windows != startup:
         host._set_launch_at_startup(start_windows)
+    if minimized_available and start_minimized != minimized:
+        host._set_start_minimized_at_windows_startup(start_minimized)
     if paste != (settings.injection_mode == "paste"):
         host._set_injection_mode(paste)
     for name, value in (
         ("start_in_tray", start_tray),
         ("close_to_tray", close_tray),
         ("announce_expansions", announce),
+        ("play_expansion_sound", sound),
     ):
         if value != bool(getattr(settings, name)):
             host._set_pref(name, value)
             quiet_changes += 1
+    if editors and editors[0].names != sorted(settings.excluded_processes):
+        settings.excluded_processes = list(editors[0].names)
+        host._preference_saver.queue(settings)
+        quiet_changes += 1
     _sync_menu(host)
     if quiet_changes:
         host._announce("Preferences saved.")
 
 
-def _sync_menu(host: Any) -> None:
-    """Keep the Abbreviations and Options check marks true to the saved values."""
-    bar = host.frame.GetMenuBar()
-    if bar is None:
-        return
+def _checkboxes(settings: Any, startup: bool, minimized_available: bool, minimized: bool) -> list:
+    """The check boxes, in the order :func:`open_preferences` unpacks them."""
+    from quill.ui.app_preferences_dialog import PreferenceCheckbox
+
+    return [
+        PreferenceCheckbox(
+            "Start Quill Inkwell with &Windows",
+            "Start Quill Inkwell with Windows, so expansion is ready when you sign in.",
+            startup,
+            key="inkwell.start_with_windows",
+        ),
+        PreferenceCheckbox(
+            "Start minimized to the tray w&hen Windows starts",
+            "Start minimized to the tray when Windows starts: when you sign in, "
+            "Quill Inkwell starts with only its tray icon. Not offered in a portable "
+            "copy, which changes nothing on the computer it visits.",
+            minimized,
+            enabled=minimized_available,
+            key="inkwell.start_minimized_at_startup",
+        ),
+        PreferenceCheckbox(
+            "Start &minimized to the tray",
+            "Start minimized to the tray: whenever Quill Inkwell starts, it opens "
+            "with no window, only its tray icon.",
+            bool(settings.start_in_tray),
+            key="inkwell.start_in_tray",
+        ),
+        PreferenceCheckbox(
+            "&Close button keeps Quill Inkwell running",
+            "Close button keeps Quill Inkwell running: closing the window leaves "
+            "Inkwell expanding from the tray. Off, closing the window exits. Exit in "
+            "the File menu always exits.",
+            bool(settings.close_to_tray),
+            key="inkwell.close_to_tray",
+        ),
+        PreferenceCheckbox(
+            "&Expand abbreviations in other applications",
+            "Expand abbreviations in other applications. Off pauses expansion "
+            "everywhere except QUILL's own editor; your abbreviations are kept. Also "
+            "Abbreviations, Expand in Other Applications, Ctrl+Shift+E.",
+            bool(settings.expansion_enabled),
+            key="inkwell.expansion_enabled",
+        ),
+        PreferenceCheckbox(
+            "&Offer a copy to paste instead of typing",
+            "Offer a copy to paste instead of typing: after an abbreviation, choose "
+            "Copy Replacement and paste it yourself, or Cancel to leave what you "
+            "typed and your clipboard as they were. For the few programs that ignore "
+            "typed keys. Off, Inkwell types and never touches the clipboard.",
+            settings.injection_mode == "paste",
+            key="inkwell.paste",
+        ),
+        PreferenceCheckbox(
+            "&Announce every expansion",
+            "Announce every expansion: say a short confirmation, such as Expanded "
+            "to and the start of the text. Off by default, because the screen "
+            "reader usually reads what appeared.",
+            bool(settings.announce_expansions),
+            key="inkwell.announce_expansions",
+        ),
+        PreferenceCheckbox(
+            "&Play a sound when text expands",
+            "Play a sound when text expands: a short, soft sound after each "
+            "expansion. An abbreviation set to always or never play a sound keeps "
+            "its own choice. On by default.",
+            bool(getattr(settings, "play_expansion_sound", True)),
+            key="inkwell.play_expansion_sound",
+        ),
+    ]
+
+
+def _declare_page_controls(dialog: Any, editors: list[Any], key_boxes: dict[str, Any]) -> None:
+    """Find a setting reaches the controls the two drawn pages made."""
+    if editors:
+        dialog.controls_by_key["inkwell.excluded_processes"] = editors[0].list
+    for field, box in key_boxes.items():
+        dialog.controls_by_key[f"inkwell.{field}"] = box
+
+
+def _remember_category(host: Any, name: str) -> None:
+    """Open on *name* next time. Silent: a convenience, not a setting."""
     settings = host._settings
-    for attribute, value in (
-        ("_pause_item_id", settings.expansion_enabled),
-        ("_startup_item_id", host._launch_at_startup_enabled()),
-        ("_start_tray_item_id", settings.start_in_tray),
-        ("_close_tray_item_id", settings.close_to_tray),
-        ("_paste_item_id", settings.injection_mode == "paste"),
-        ("_announce_item_id", settings.announce_expansions),
-    ):
-        item_id = getattr(host, attribute, None)
-        if item_id is not None:
-            bar.Check(int(item_id), bool(value))
+    if name and name != getattr(settings, "preferences_category", ""):
+        settings.preferences_category = name
+        host._preference_saver.queue(settings)
+
+
+def _sync_menu(host: Any) -> None:
+    """Keep Abbreviations > Expand in Other Applications true to the saved value."""
+    bar = host.frame.GetMenuBar()
+    item_id = getattr(host, "_pause_item_id", None)
+    if bar is not None and item_id is not None:
+        bar.Check(int(item_id), bool(host._settings.expansion_enabled))

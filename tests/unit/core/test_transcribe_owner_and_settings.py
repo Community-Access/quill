@@ -162,10 +162,13 @@ def test_settings_never_hold_transcript_text_or_keys(tmp_path: Path) -> None:
 
 
 def _inkwell(tmp_path: Path, *, key: str = "Ctrl+Alt+Shift+F2") -> None:
-    settings = InkwellSettings()
-    settings.dictate_anywhere_hotkey = key
-    settings.dictation = {"windows_dictation_engine": "whisper"}
-    save_inkwell(tmp_path, settings)
+    # What an Inkwell from before 2026-12-28 saved, when it still dictated.
+    save_inkwell(tmp_path, InkwellSettings())
+    path = tmp_path / "inkwell.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["dictate_anywhere_hotkey"] = key
+    raw["dictation"] = {"windows_dictation_engine": "whisper"}
+    path.write_text(json.dumps(raw), encoding="utf-8")
 
 
 def test_inkwells_dictate_anywhere_settings_come_over_once(tmp_path: Path) -> None:
@@ -180,6 +183,19 @@ def test_inkwells_dictate_anywhere_settings_come_over_once(tmp_path: Path) -> No
     settings.dictation_hotkey = ""
     assert take_from_inkwell(settings, tmp_path) == ""  # idempotent
     assert settings.dictation_hotkey == ""
+
+
+def test_a_save_in_inkwell_keeps_an_older_builds_dictation_for_transcribe(
+    tmp_path: Path,
+) -> None:
+    _inkwell(tmp_path)
+    save_inkwell(tmp_path, InkwellSettings(announce_expansions=True))
+    raw = json.loads((tmp_path / "inkwell.json").read_text(encoding="utf-8"))
+    assert raw["announce_expansions"] is True
+    settings = TranscribeSettings()
+    take_from_inkwell(settings, tmp_path)
+    assert settings.dictation == {"windows_dictation_engine": "whisper"}
+    assert settings.dictation_hotkey == "Ctrl+Alt+Shift+F2"
 
 
 def test_transcribes_own_choices_win_over_inkwells(tmp_path: Path) -> None:

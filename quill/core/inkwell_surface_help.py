@@ -62,15 +62,26 @@ PURPOSES: dict[str, str] = {
         "client, a form -- and Inkwell replaces it with the text you saved. "
         "The list shows your library, which is the same library QUILL's "
         "editor expands from, so an abbreviation added in either works in "
-        "both immediately. Closing this window keeps expansion running in "
-        "the tray unless you turn that off in Options."
+        "both immediately. Enter on an entry edits it, and the Applications "
+        "key opens a menu of what you can do with it. Closing this window "
+        "keeps expansion running in the tray unless you turn that off in "
+        "Preferences. Right after an expansion, in any program, Backspace "
+        "puts back what you typed."
+    ),
+    "Quill Inkwell Preferences": (
+        "Every Quill Inkwell setting, in five pages: General, Expansion, "
+        "Excluded Applications, Sound and Speech, and Keys. Arrow through the "
+        "list of pages, Tab into one, or type in Find a setting. OK keeps your "
+        "changes; a key chosen on the Keys page takes effect at once."
     ),
     # -- the dialogs -------------------------------------------------------------
     "Manage Abbreviations": (
         "Your whole abbreviation library in one place: create, edit, delete, "
         "and switch entries on or off, with search and a category filter to "
-        "find the one you mean. Import and Export move the library as a "
-        "file and say which file and folder; F9 says it again. Every change "
+        "find the one you mean. The Applications key on an entry opens a menu "
+        "to edit, copy, duplicate, switch off or delete it. Import and Export "
+        "move the library as a file and say which file and folder; F9 says it "
+        "again. Every change "
         "saves immediately and reaches QUILL's editor "
         "too, because both apps read the same library."
     ),
@@ -102,11 +113,10 @@ PURPOSES: dict[str, str] = {
         "field and types it there; Copy puts it on the clipboard; Escape lets "
         "it go."
     ),
-    "Excluded Applications": (
-        "Programs where expansion must never run, one program file name per "
-        "line -- notepad.exe, for example. Password managers and Windows "
-        "sign-in prompts are always excluded whether or not you list them. "
-        "OK saves the list immediately."
+    "Duplicate Abbreviation": (
+        "A copy of the abbreviation you chose, to change before it is saved: "
+        "give it its own trigger word. OK adds it to the shared library; "
+        "Cancel adds nothing."
     ),
     # -- moving computers (quill/apps/inkwell_family.py) -------------------------
     "Back Up Family Settings": (

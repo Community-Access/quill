@@ -61,7 +61,6 @@ APP_MENU_FILES = (
     "studio_capture.py",
     "inkwell.py",
     # Inkwell's Dictation menu, Dictate Anywhere (2026-10-05).
-    "inkwell_dictation.py",
     # QUILL Transcribe builds its bar and tray menu in one module (2026-10-11).
     "transcribe_menus.py",
     # Its AI menu, appended to that bar (codex.md Phase 3, 2026-11-01).

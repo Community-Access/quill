@@ -2,12 +2,12 @@
 
 Everything that hears and writes is QUILL's shared dictation
 (:mod:`quill.core.windows_dictation`): the same controller, engines, words,
-punctuation and commands as both editors and Quill Inkwell. What this mixin
+punctuation and commands as both editors. What this mixin
 adds is QUILL Transcribe's promise:
 
 * **The field you started in.** The document port is the shared
-  :func:`~quill.ui.windows_dictation_external.locked_external_document`, the
-  same one Quill Inkwell's Dictate Anywhere uses. If the focus moves, dictation
+  :func:`~quill.ui.windows_dictation_external.locked_external_document`. If
+  the focus moves, dictation
   pauses and holds the words until you resume
   (:mod:`~quill.core.windows_dictation.target_hold`); Resume, Resume in This
   Field and Discard Held Words are :mod:`quill.ui.dictation_field_hold`'s.
@@ -22,7 +22,7 @@ adds is QUILL Transcribe's promise:
   (:class:`_ChosenModelOnly`). Using the built-in model for one session is a
   separate command, said out loud.
 * **One owner.** QUILL Transcribe holds the Dictate Anywhere owner lock
-  (:mod:`quill.core.dictation_owner`) while it runs; Inkwell passes its key on.
+  (:mod:`quill.core.dictation_owner`) while it runs.
 * **Starting from the tray** arms dictation: it begins in the next program you
   return to (:mod:`quill.core.transcribe.arming`).
 * **Holding the key, the wake phrase, braille and Dictation Status** (D-9,
@@ -288,9 +288,10 @@ class TranscribeDictationMixin(TranscribeTalkMixin, FieldHoldMixin):
         if self._safe_mode:
             return "Safe Mode is on, so QUILL Transcribe does not listen."
         if not self._own_dictate_anywhere():
-            from quill.core.dictation_owner import busy_sentence
+            from quill.core.dictation_owner import busy_sentence, current_owner
 
-            return busy_sentence("inkwell", asker="transcribe")
+            # Only an older Quill Inkwell (before 2026-12-28) ever held it.
+            return busy_sentence(current_owner(), asker="transcribe")
         busy = self._microphone_gate().busy()  # QUILL or QUILL Lite dictating (D-11)
         if busy:
             return busy
@@ -415,7 +416,7 @@ class TranscribeDictationMixin(TranscribeTalkMixin, FieldHoldMixin):
     # -- one owner ---------------------------------------------------------- #
 
     def _own_dictate_anywhere(self) -> bool:
-        """Hold the owner lock, taking it now if Inkwell has let go."""
+        """Hold the owner lock, taking it now if another holder has let go."""
         lock = getattr(self, "_owner_lock", None)
         if lock is None:
             from quill.core.dictation_owner import OwnerLock
@@ -425,9 +426,9 @@ class TranscribeDictationMixin(TranscribeTalkMixin, FieldHoldMixin):
         return bool(lock.claim())
 
     def _answer_owner_requests(self) -> None:
-        """Requests passed on by Inkwell (its Dictate Anywhere key, pressed in
-        the field to dictate into) or by Quill Cast's and Quill Radio's Dictate
-        Here (``start``, D-16), answered as if our own key was pressed."""
+        """Requests passed on by Quill Cast's and Quill Radio's Dictate Here
+        (``start``, D-16) or an editor, answered as if our own key was pressed."""
+
         from quill.core.dictation_owner import take_requests
 
         if self._safe_mode or not self._own_dictate_anywhere():

@@ -1160,7 +1160,7 @@ Every file comes from Hugging Face, is pinned to one exact version, and is
 checked before it is used. A download that did not finish is never marked
 ready. Models are saved in `%LOCALAPPDATA%\QuillVille\Dictation\models` (a
 portable copy keeps them in its own `data\dictation\models` folder). That
-folder is shared with QUILL, QUILL Lite and Quill Inkwell, so you only
+folder is shared with QUILL and QUILL Lite, so you only
 download a model once. In Safe Mode nothing downloads.
 
 ### When your model cannot run
@@ -1305,7 +1305,7 @@ punctuation, filler words, the dictation style and fixing it when you correct
 yourself (see Correcting yourself as you talk), how long a pause ends a phrase,
 what you hear after each phrase, and your dictation word list. **Share dictation settings with every QuillVille program**
 (Alt+Q, in More Dictation Settings) decides whether they are shared: when it
-is checked, what you save here is used by QUILL, QUILL Lite and Quill Inkwell
+is checked, what you save here is used by QUILL and QUILL Lite
 too, and what you save in any of them is used here within a second. See
 Sharing dictation settings with the family, below. The wake
 phrase and holding the key to talk work here too, both off until you turn them
@@ -1323,8 +1323,7 @@ command word, and you are told why.
 ### Sharing dictation settings with the family
 
 When **Share dictation settings with every QuillVille program** is checked, QUILL,
-QUILL Lite, QUILL Transcribe and Quill Inkwell use one set of dictation
-settings.
+QUILL Lite and QUILL Transcribe use one set of dictation settings.
 
 - **What is shared:** the model and engine, the language, the microphone,
   automatic punctuation, the pause, filler words, the wake phrase, the command
@@ -1876,19 +1875,13 @@ and offers to open Azure setup. You choose whether to open it.
   connection, or the company is not answering.
 - **"Microsoft Azure is limiting requests"**: wait a minute and try again.
 
-## Quill Inkwell and QUILL Transcribe
+## If you used Dictate Anywhere in Quill Inkwell
 
-Quill Inkwell also has Dictate Anywhere. Only one of the two dictates at a time:
-
-- While QUILL Transcribe is running, it owns dictation. Pressing Inkwell's
-  Dictate Anywhere key passes the press to QUILL Transcribe, so you get QUILL
-  Transcribe's dictation, with its pause when the focus moves.
-- When QUILL Transcribe is not running, Inkwell dictates as it always has.
-- If Inkwell is in the middle of dictating when you start QUILL Transcribe, QUILL
-  Transcribe waits until Inkwell stops.
-
-The first time QUILL Transcribe runs, it brings over the Dictate Anywhere
-settings and key you chose in Inkwell. Inkwell's own settings are not changed.
+Quill Inkwell no longer dictates: it expands your abbreviations, and dictating
+into other programs is QUILL Transcribe's job. If you used Dictate Anywhere in
+an earlier test build of Quill Inkwell, QUILL Transcribe brings its settings
+and key over once, the first time it starts, so you carry on with the key you
+already know.
 
 ## Dictate Here from Quill Cast and Quill Radio
 
@@ -1903,8 +1896,6 @@ are in, such as Cast's Add Podcast box or Radio's Search Stations box.
   when it is ready." The first time, when QUILL Transcribe opens its window to
   set up, it does not start dictating; finish setting up, go back to the field
   and press Ctrl+F11 again.
-- If Quill Inkwell is dictating, you hear that Inkwell is dictating, and
-  nothing starts.
 - If you move away from the box before QUILL Transcribe is ready -- to
   another box or another program -- dictation does not start anywhere else.
   You hear "Dictation did not start, because you moved away from the box you
@@ -1927,14 +1918,13 @@ QUILL Transcribe is one of the QuillVille family of free apps. Each app is
 opened on its own, from the Start menu or its desktop shortcut; QUILL
 Transcribe has no menu that opens the others, and they have none that opens
 it. What the apps still do together is hand a job across: Dictate Here in Quill
-Cast and Quill Radio, and Dictate Anywhere in Quill Inkwell, pass the dictating
-to QUILL Transcribe when it is the one to do it.
+Cast and Quill Radio passes the dictating to QUILL Transcribe.
 
 ## One microphone: QUILL, QUILL Lite and QUILL Transcribe
 
 Only one program listens at a time, so the same words are never written twice.
-The microphone belongs to whichever of QUILL, QUILL Lite, QUILL Transcribe and
-Quill Inkwell started dictating first, for as long as it is dictating. QUILL
+The microphone belongs to whichever of QUILL, QUILL Lite and QUILL Transcribe
+started dictating first, for as long as it is dictating. QUILL
 Transcribe waiting in the tray does not hold it, unless the wake phrase is on:
 then it holds the microphone while it listens for the wake phrase, and lets go
 whenever QUILL or QUILL Lite comes to the front.

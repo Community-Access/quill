@@ -43,12 +43,13 @@ class _FakeUser32:
 
 
 def _install(monkeypatch: pytest.MonkeyPatch, held: set[int]) -> _FakeUser32:
-    from quill.platform.windows import expansion_hook
+    # The key decoding lives beside the hook (GATE-11); the hook re-exports it.
+    from quill.platform.windows import expansion_keys
 
     fake = _FakeUser32()
-    monkeypatch.setattr(expansion_hook, "_user32", fake)
-    monkeypatch.setattr(expansion_hook, "_key_down", lambda vk: vk in held)
-    monkeypatch.setattr(expansion_hook, "_foreground_keyboard_layout", lambda: 0x0415_0415)
+    monkeypatch.setattr(expansion_keys, "_user32", fake)
+    monkeypatch.setattr(expansion_keys, "_key_down", lambda vk: vk in held)
+    monkeypatch.setattr(expansion_keys, "_foreground_keyboard_layout", lambda: 0x0415_0415)
     return fake
 
 

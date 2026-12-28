@@ -2563,9 +2563,6 @@ types wherever the focus is.
   start anywhere else. QUILL Transcribe says "Dictation did not start, because
   you moved away from the box you pressed Dictate Here in; go back to that box
   and press Dictate Here again."
-- **Quill Inkwell is dictating.** Nothing starts, and Cast says "Quill
-  Inkwell is dictating. Stop it there, then try again." Only one program uses
-  the microphone at a time.
 - **QUILL Transcribe is not installed.** Cast says "Dictate Here needs QUILL
   Transcribe, which is not installed with this copy." Nothing else happens.
 - **QUILL Transcribe is running but does not answer.** Cast says "QUILL

@@ -3107,9 +3107,6 @@ the focus is.
   start anywhere else, and you hear "Dictation did not start, because you
   moved away from the box you pressed Dictate Here in; go back to that box and
   press Dictate Here again."
-- **Quill Inkwell is dictating:** nothing starts, and you hear "Quill Inkwell
-  is dictating. Stop it there, then try again." Only one program uses the
-  microphone at a time.
 - **QUILL Transcribe is not installed:** you hear "Dictate Here needs QUILL
   Transcribe, which is not installed with this copy." Install QUILL
   Transcribe, then press Ctrl+F11 again.

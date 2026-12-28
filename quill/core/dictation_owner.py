@@ -3,9 +3,12 @@
 QUILL Transcribe's spec (section 10.3): one microphone session and one program
 typing into other programs, per person signed in to Windows. Two apps can type
 what you say into another program -- QUILL Transcribe, whose whole job it is,
-and Quill Inkwell, which has hosted Dictate Anywhere since 2026-10-05 -- and
+and, from 2026-10-05 until 2026-12-28, Quill Inkwell's Dictate Anywhere -- and
 they must never both be listening, or both hold the same key, or type the same
-words twice.
+words twice. Since 2026-12-28 Inkwell no longer dictates (QUILL Transcribe is
+the family's dictation app), so in practice QUILL Transcribe is the only owner;
+``inkwell`` stays a known name so a lock or request left by an older Inkwell
+is still read and named correctly.
 
 This is the 1.0 arrangement, the spec's fallback rather than its full IPC
 service, and it is deliberately small:
@@ -13,12 +16,12 @@ service, and it is deliberately small:
 * **An owner lock.** :class:`OwnerLock` is an operating-system file lock in the
   family's own data folder, so only programs running as the same Windows user
   can reach it, and the kernel lets go of it when its holder exits for any
-  reason. QUILL Transcribe holds it for as long as it runs. Inkwell takes it
-  only for the length of one dictation session, and only when nobody else has
-  it.
-* **Inkwell defers.** When QUILL Transcribe holds the lock, Inkwell's Dictate
-  Anywhere key does not start Inkwell's own microphone: it passes the request
-  on (:func:`send_request`) and QUILL Transcribe answers it.
+  reason. QUILL Transcribe holds it for as long as it runs. An older Inkwell
+  took it only for the length of one dictation session.
+* **Others defer.** A program that wants dictation started while QUILL
+  Transcribe holds the lock passes the request on (:func:`send_request`) and
+  QUILL Transcribe answers it.
+
 * **Requests, never words.** A request is one word from :data:`COMMANDS` and
   the name of the app that sent it. No transcript, no audio and no settings
   value ever goes through it; anything else in the file is ignored.

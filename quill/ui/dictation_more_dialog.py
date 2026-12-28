@@ -59,7 +59,7 @@ EDIT_INSTRUCTIONS = 5803
 EDIT_OPENAI_KEY = 5804
 
 #: What Dictate in Other Programs... ends both windows with: the caller saves
-#: these settings, hands them to Quill Inkwell and starts it (dict.md 3.9).
+#: these settings, hands them to QUILL Transcribe and starts it (dict.md 3.9).
 DICTATE_ANYWHERE = 5805
 
 #: (value, label) for when a dictated message goes to the AI.
@@ -154,7 +154,7 @@ class MoreDictationDialog(wx.Dialog):
         )
         root.Add(self.timestamps, 0, wx.ALL, _PAD)
 
-        # Only where Review Dictation exists (not Inkwell); polishing is opt-in (P3).
+        # Only where Review Dictation exists; polishing is opt-in (P3).
         self.review_first: wx.CheckBox | None = None
         self.polish: wx.CheckBox | None = None
         if review:
@@ -164,8 +164,7 @@ class MoreDictationDialog(wx.Dialog):
                 "When this is on, what you dictate goes into the Review Dictation window "
                 "instead of the document or the other program. Read it, change it, and "
                 "press Control Enter to insert it once. Off by default: then say QUILL "
-                "review that, or press Review Dictation, when you want a phrase reviewed. "
-                "Quill Inkwell has no Review Dictation, so it does not show this box."
+                "review that, or press Review Dictation, when you want a phrase reviewed."
             )
             root.Add(self.review_first, 0, wx.ALL, _PAD)
             self.polish = wx.CheckBox(
@@ -177,8 +176,7 @@ class MoreDictationDialog(wx.Dialog):
                 "Dictation, asks the AI to fix punctuation, capital letters and small slips "
                 "in your words, keeping your words. The words open in Review Dictation "
                 "first, you are asked once before anything is sent, you hear what changed, "
-                "and nothing is inserted until you insert it. Off by default; it needs AI. "
-                "Quill Inkwell has no Review Dictation, so it does not show this box."
+                "and nothing is inserted until you insert it. Off by default; it needs AI."
             )
             root.Add(self.polish, 0, wx.ALL, _PAD)
 
@@ -190,7 +188,7 @@ class MoreDictationDialog(wx.Dialog):
         self.share_family.SetValue(share_on({**dictation_fields(settings), **saved}))
         self.share_family.SetHelpText(
             "When this is on, the dictation settings you save here are used by QUILL, "
-            "QUILL Lite, QUILL Transcribe and Quill Inkwell on this computer, and a change "
+            "QUILL Lite and QUILL Transcribe on this computer, and a change "
             "saved in any of them reaches this one the next time it comes to the front. "
             "The keys, the tray, the working tick, strict mode, the read-back's sound and "
             "every permission to send your speech somewhere stay with each program. If two "
@@ -304,10 +302,11 @@ class MoreDictationDialog(wx.Dialog):
         instructions.Bind(wx.EVT_BUTTON, lambda _e: self._end_if_ready(EDIT_INSTRUCTIONS))
         anywhere = wx.Button(self, label="Dictate in &Other Programs...")
         anywhere.SetHelpText(
-            "Saves these settings, then starts Quill Inkwell with them, so you can "
-            "dictate into your browser, your email or any other program on a key you "
-            "choose in Inkwell's File menu. Punctuation, spelling and scratch that work "
-            "there; selecting and correcting words work only in QUILL's own documents."
+            "Saves these settings, then starts QUILL Transcribe with them, so you can "
+            "dictate into your browser, your email or any other program with its start "
+            "and stop key. If QUILL Transcribe is not installed, you are told so. "
+            "Punctuation, spelling and scratch that work there; selecting and "
+            "correcting words work only in QUILL's own documents."
         )
         anywhere.Bind(wx.EVT_BUTTON, lambda _e: self._end_if_ready(DICTATE_ANYWHERE))
         row = wx.BoxSizer(wx.HORIZONTAL)
@@ -317,8 +316,8 @@ class MoreDictationDialog(wx.Dialog):
         self._never_type = coerce_never_type(value("windows_dictation_never_type", None))
         never_type = wx.Button(self, label="Programs Dictation &Never Types Into...")
         never_type.SetHelpText(
-            "The programs dictation never types into from QUILL Transcribe or Quill "
-            "Inkwell, such as your password manager: add the program you were just "
+            "The programs dictation never types into from QUILL Transcribe, such as "
+            "your password manager: add the program you were just "
             "in, add one by its file name, or remove one. Matched by file name, "
             "never by a window title."
         )

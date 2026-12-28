@@ -65,7 +65,8 @@ def test_the_dialogs_inkwell_opens_are_answered_by_the_catalogue() -> None:
         "New Abbreviation",
         "Edit Abbreviation",
         "Quick Insert",
-        "Excluded Applications",
+        "Quill Inkwell Preferences",
+        "Duplicate Abbreviation",
         "Update downloaded",
     ):
         assert inkwell_surface_help.is_known_title(title), title

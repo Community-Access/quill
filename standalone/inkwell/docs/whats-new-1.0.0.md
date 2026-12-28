@@ -1,14 +1,22 @@
 # What's new in Quill Inkwell 1.0.0
 
-Quill Inkwell 1.0.0 is the first release of the QUILL family's abbreviation expander and dictation companion. Type a short abbreviation in any program and Inkwell writes the full text; speak, and Inkwell types what you said.
+Quill Inkwell 1.0.0 is the first release of the QUILL family's abbreviation expander. Type a short abbreviation in any program and Inkwell writes the full text.
 
 ## Abbreviations that keep their place
 
 Manage Abbreviations (Ctrl+M) makes, edits, imports and exports your library, and says where a file went and how many entries came in. New from Clipboard (Ctrl+Shift+N) saves the copied text as an abbreviation. A library that cannot be read is copied aside and kept, never replaced, and F1 on a disabled entry says how to turn it back on.
 
-## Dictation you can hear before you keep it
+## Backspace takes it back
 
-Dictation Settings has Hear Start, Phrase and Stop, which plays what dictation will do with your choices before you press OK. The tray menu keeps Quick Insert, Resume and Discard while dictation is paused.
+If an abbreviation expands when you did not want it, press Backspace before you type anything else, in any program, and Inkwell puts back what you typed and says "Undone." There is no time limit, and screen-reader reading keys such as Insert+Up Arrow do not count as typing, so you can check the line first. With JAWS, one Backspace is always one Backspace.
+
+## Preferences in five pages
+
+Tools > Preferences (Ctrl+,) has General, Expansion, Excluded Applications, Sound and Speech, and Keys, and opens on the page you used last. The Keys page is where you choose the keys that work from any program, each with Change and Clear. Play a sound when text expands is on at first, and the sound is now short and soft. View > Minimize to Tray is Ctrl+W.
+
+## Menus that say what you can do
+
+A command that cannot act right now is dimmed, and its key says why, such as "No abbreviation selected." In every list, the Applications key or Shift+F10 opens a menu for the selected row, and Enter on an abbreviation edits it.
 
 ## Moving to a new computer
 

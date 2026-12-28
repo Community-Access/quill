@@ -331,7 +331,6 @@ def cast(probe):
 def inkwell(probe):
     host = host_for(QuillInkwellFrame, probe)
     host._settings = NS(expansion_enabled=True)
-    host.dictation_paused = lambda: True
     return host
 
 
@@ -395,10 +394,8 @@ def test_weather_timer_f5_places_and_watched_tray(pool, monkeypatch):
     pool.check(host._places_menu)
 
 
-@pytest.mark.parametrize("held", [True, False])
-def test_inkwell_tray(pool, held):
+def test_inkwell_tray(pool):
     host = inkwell(pool)
-    host.dictation_paused = lambda: held
     bound(pool, host, lambda: host._on_tray_right_click(host._build_tray_menu))
     assert pool.popups == 1000 and not pool.live
 

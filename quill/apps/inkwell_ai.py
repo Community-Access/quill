@@ -28,8 +28,9 @@ name and folder stay on this computer: only its text goes, and only on a yes.
 
 **Keys.** Ctrl+1 to Ctrl+9 are the Window menu's, so Ask is Ctrl+Shift+8, Which
 AI Ctrl+F8 and Choose Your AI Ctrl+Shift+F8, as in Quill Radio, QUILL Cast and
-QUILL Transcribe; Privacy Agreement is Alt+Shift+F2 because Ctrl+Alt+Shift+K is
-the Quick Insert Key (``app_keymaps.py``, ``app_ai_keys.py``).
+QUILL Transcribe; Privacy Agreement is Alt+Shift+F2 because Ctrl+Alt+Shift+K
+chose the Quick Insert Key until 2026-12-28, and a key that moved once should
+not move again (``app_keymaps.py``, ``app_ai_keys.py``).
 """
 
 from __future__ import annotations

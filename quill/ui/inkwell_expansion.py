@@ -11,6 +11,7 @@ The host must supply ``self.frame``, ``self._safe_mode``, ``self._data_dir``,
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -27,9 +28,55 @@ from quill.core.expansion.destination import HeldText
 from quill.core.expansion.matcher import GlobalMatch
 from quill.core.snippets import SnippetLibrary, load_snippet_library, snippet_library_path
 
+logger = logging.getLogger(__name__)
+
 #: How often batched usage counts reach disk. Writing on every expansion would
 #: put a disk write in the middle of someone's typing.
 USAGE_SAVE_EVERY = 10
+
+#: How long after the hook starts UI Automation is warmed up: late enough to
+#: stay clear of the window opening, early enough to beat the first expansion.
+UIA_WARM_UP_DELAY_MS = 1500
+
+
+def warm_up_ui_automation() -> None:
+    """Make the first expansion as quick as the rest. Any thread but the UI's.
+
+    The first expansion after start used to pay about two seconds while
+    comtypes generated its UI Automation wrappers on the expansion worker
+    ("Generating comtypes.gen.UIAutomationClient"). Doing it once in the
+    background, the same way :func:`quill.platform.windows.text_target.
+    uia_focus_is_editable` creates its client, leaves the wrappers generated
+    and imported for every later caller. Never raises: a machine without UI
+    Automation simply expands without it, as before.
+    """
+    try:
+        import comtypes
+        import comtypes.client
+    except Exception:  # noqa: BLE001 - optional Windows dependency
+        logger.info("UI Automation warm-up skipped: comtypes is not available")
+        return
+    initialized = False
+    try:
+        comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
+        initialized = True
+    except Exception:  # noqa: BLE001 - already initialised differently is fine
+        pass
+    try:
+        uia = comtypes.client.GetModule("UIAutomationCore.dll")
+        comtypes.client.CreateObject(
+            "{ff48dba4-60ef-4201-aa87-54103eef594e}",  # CUIAutomation
+            interface=uia.IUIAutomation,
+        )
+        logger.info("UI Automation warmed up for expansion")
+    except Exception:  # noqa: BLE001 - warm-up is an optimisation, never a failure
+        logger.info("UI Automation warm-up failed", exc_info=True)
+    finally:
+        if initialized:
+            try:
+                comtypes.CoUninitialize()
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def _fields_template(match: GlobalMatch) -> str:
@@ -94,6 +141,22 @@ class InkwellExpansionMixin:
         )
         self._hook.start()
         wx.CallLater(500, self._confirm_hook_installed)
+        wx.CallLater(UIA_WARM_UP_DELAY_MS, self._warm_up_ui_automation)
+
+    def _warm_up_ui_automation(self) -> None:
+        """Once per run, in the background (:func:`warm_up_ui_automation`)."""
+        if getattr(self, "_uia_warmed", False) or self._safe_mode or self._hook is None:
+            return
+        self._uia_warmed = True
+        tasks = getattr(self, "_task_manager", None)
+        if tasks is None:
+            return
+        try:
+            tasks.submit(
+                "inkwell-uia-warm-up", warm_up_ui_automation, on_success=None, on_failure=None
+            )
+        except Exception:  # noqa: BLE001 - shutting down: the warm-up is not needed
+            logger.info("UI Automation warm-up not started", exc_info=True)
 
     def _confirm_hook_installed(self) -> None:
         # Half a second after start: the window may already be closed, and a
@@ -240,7 +303,10 @@ class InkwellExpansionMixin:
     def _on_global_undo(self, plan: object) -> None:
         """Put an abbreviation back, after Backspace right after it expanded.
 
-        Runs on the hook's worker thread, like the expansion it reverses.
+        Runs on the hook's worker thread, like the expansion it reverses. The
+        hook swallowed that Backspace, so the whole expansion is erased here.
+        Said in one word: the restored abbreviation is on screen, and the
+        screen reader reads it when asked.
         """
         from quill.core.expansion.destination import refusal_sentence
         from quill.core.external_text import OperationStatus
@@ -249,16 +315,17 @@ class InkwellExpansionMixin:
         text = str(getattr(plan, "text", ""))
         if backspaces <= 0 or not text:
             return
-        # The Backspace the user pressed has already removed one character, so
-        # only the rest of the expansion needs erasing -- and only in the window
-        # it expanded in, checked again now (FUX-07), never wherever is in front.
+        # The Backspace the user pressed never reached the application (the
+        # hook swallowed it), so all of the expansion is erased here -- and
+        # only in the window it expanded in, checked again now (FUX-07), never
+        # wherever is in front.
         result = self._text_runtime().replace_typed_text(
             text,
-            backspace_count=max(0, backspaces - 1),
+            backspace_count=backspaces,
             expected_window=int(getattr(plan, "window_handle", 0) or 0),
         )
         if result.status is OperationStatus.APPLIED:
-            wx.CallAfter(self._announce, f"Undone. {text} is back.")
+            wx.CallAfter(self._announce, "Undone.")
         else:
             wx.CallAfter(self._announce, refusal_sentence(result, action="undone"))
 
@@ -348,6 +415,11 @@ class InkwellExpansionMixin:
             backspace_count=resolved.backspace_count,
             trailing_text=_tail(resolved),
         )
+        hook = self._hook
+        if hook is not None and hasattr(hook, "expect_expansion"):
+            # The form took keystrokes of its own; this expansion is new, so a
+            # Backspace straight after it may take it back.
+            hook.expect_expansion()
         self._insert_held(held, lambda: self._expanded(resolved))
 
     def _queue_copy_replacement(self, match: GlobalMatch) -> None:
@@ -449,8 +521,11 @@ class InkwellExpansionMixin:
                 self._uses_pending = getattr(self, "_uses_pending", 0) + 1
                 if self._uses_pending >= USAGE_SAVE_EVERY:
                     self._flush_usage()
+            # "inherit" follows Play a sound when text expands, its own switch:
+            # it used to follow the spoken announcement, so nobody could keep
+            # one without the other.
             if entry.sound == "on" or (
-                entry.sound == "inherit" and self._settings.announce_expansions
+                entry.sound == "inherit" and getattr(self._settings, "play_expansion_sound", True)
             ):
                 self._play_expansion_sound()
             if entry.speak_mode == "name":

@@ -44,8 +44,9 @@ from quill.tools.help_audit import (
 SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "inkwell_help_inventory.json"
 
 #: Inkwell's own windows live in ``quill/apps/inkwell*.py`` (the manager, its
-#: preferences, first task, AI and dictation modules); the dialogs it opens (Manage Abbreviations,
-#: Quick Insert, Fill In) are shared with QUILL and live under ``quill/ui``.
+#: preferences and their pages, the list, first task and AI modules); the dialogs
+#: it opens (Manage Abbreviations, Quick Insert, Fill In) are shared with QUILL
+#: and live under ``quill/ui``.
 _SCAN_DIRS: tuple[str, ...] = ()
 #: Suggest Abbreviations' review window is Inkwell's own (codex.md Phase 3).
 _SCAN_GLOBS: tuple[str, ...] = ("quill/apps/inkwell*.py",)
