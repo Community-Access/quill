@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T20:41:19Z",
+  "generated_at": "2026-12-28T02:56:28Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -109,8 +109,10 @@
       "name": "QUILL Lite",
       "asset_prefix": "QuillLite",
       "tag_key": "lite",
-      "lit": true,
-      "missing_signs": [],
+      "lit": false,
+      "missing_signs": [
+        "held by its owner"
+      ],
       "module": "quill.apps.lite",
       "summary": "A plain editor, like Notepad or WordPad, with QUILL's accessibility and nothing else.",
       "description": "QUILL Lite is QUILL with everything removed except the editor: numbered documents in one window, in plain text, Markdown, HTML or rich text. It is for people who want a simple, quick editor that speaks clearly and stays out of the way. It installs beside QUILL and never touches QUILL's settings.",
@@ -999,6 +1001,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "GdgPVRFle1BO9qTh00myxrS6mlb0woZitEmoKqsOrfw24UIxn3yNbUpivlXetx1LVXLP/1wbxKKY+eljxq8eBQ=="
+  ]
 }
