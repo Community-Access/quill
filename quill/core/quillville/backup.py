@@ -34,7 +34,10 @@ Three rules:
 row, and a file is matched by the folder its app key lives in, not by which
 app's row names it now, so a file that changed hands between apps still comes
 back. ``tests/unit/core/quillville/fixtures/family-backup-2026-12-27.zip`` is
-such a backup, restored by the tests.
+such a backup, restored by the tests. A format-3 backup (issue #5290) says which
+folder a file came from when its app keeps files in more than one; one that
+does not need to is still written as format 2. The layout, and how an older
+backup that cannot say is read, are in :mod:`quill.core.quillville.backup_layout`.
 
 wx-free and strict-typed; every failure is reported, never raised.
 """
@@ -43,13 +46,24 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import zipfile
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from quill.core.quillville.backup_layout import (
+    KEY_RE,
+    NOT_A_BACKUP_SENTENCE,
+    TOO_NEW_SENTENCE,
+    RestoreTargets,
+    archive_relative,
+    entry_kind,
+    home_location,
+    layout_problem,
+    name_ok,
+    plan_restore,
+)
 from quill.core.quillville.backup_scrub import (
     SECRETS_NOTE,
     is_secret_name,
@@ -80,19 +94,14 @@ EXTENSION = ".zip"
 MANIFEST_NAME = "quillville-backup.json"
 #: A plain-text copy of the summary, for a person who opens the zip years later.
 SUMMARY_NAME = "What is in this backup.txt"
-FORMAT_VERSION = 2
+#: The newest format this build reads. It writes format 2 unless a file needs
+#: its folder named (:mod:`quill.core.quillville.backup_layout`).
+FORMAT_VERSION = 3
+_PLAIN_FORMAT = 2
 _MAX_UNCOMPRESSED = 256 * 1024 * 1024
 #: A folder bigger than this is named in the summary instead of carried.
 _MAX_FOLDER = 64 * 1024 * 1024
 _MAX_FILE = 16 * 1024 * 1024
-
-_KEY_RE = re.compile(r"^[a-z0-9]+$")
-#: One segment of a path inside the zip: no separators, no ``..``, no drive.
-_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()'+,-]{0,120}$")
-_MAX_DEPTH = 6
-_TEXT_SUFFIXES = frozenset({".md", ".txt", ".csv", ".xml", ".opml", ".ini", ".dic", ".lex", ".pls"})
-#: Kept as bytes, only inside a carried folder (a sound scheme's sounds).
-_BINARY_SUFFIXES = frozenset({".wav", ".ogg", ".mp3", ".flac", ".opus", ".m4a"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,18 +140,6 @@ def default_sources() -> list[BackupSource]:
     return sources
 
 
-def _name_ok(name: str) -> bool:
-    parts = name.rstrip("/").split("/")
-    if not parts or len(parts) > _MAX_DEPTH:
-        return False
-    for part in parts:
-        if "*" in part:
-            part = part.replace("*", "x")
-        if not _SEGMENT_RE.fullmatch(part) or part in (".", "..") or part.endswith((".", " ")):
-            return False
-    return not is_secret_name(parts[-1])
-
-
 def _deduplicated(sources: Sequence[BackupSource]) -> list[BackupSource]:
     """Each (folder, name) owned once, by the first app that names it."""
     seen: set[tuple[str, str]] = set()
@@ -151,7 +148,7 @@ def _deduplicated(sources: Sequence[BackupSource]) -> list[BackupSource]:
         files: list[str] = []
         for name in source.files:
             marker = (str(source.folder).lower(), name.lower())
-            if marker in seen or not _name_ok(name):
+            if marker in seen or not name_ok(name):
                 continue
             seen.add(marker)
             files.append(name)
@@ -161,27 +158,6 @@ def _deduplicated(sources: Sequence[BackupSource]) -> list[BackupSource]:
             )
         )
     return out
-
-
-def _spec_matches(spec: str, relative: str) -> bool:
-    from fnmatch import fnmatchcase
-
-    if spec.endswith("/"):
-        return relative.startswith(spec) and len(relative) > len(spec)
-    if "*" in spec:
-        return "/" not in relative and fnmatchcase(relative, spec)
-    return relative == spec
-
-
-def _kind(relative: str, *, in_folder: bool) -> str | None:
-    suffix = Path(relative).suffix.lower()
-    if suffix == ".json":
-        return "json"
-    if suffix in _TEXT_SUFFIXES:
-        return "text"
-    if in_folder and suffix in _BINARY_SUFFIXES:
-        return "bytes"
-    return None
 
 
 def _expand(source: BackupSource, oversize: list[tuple[BackupSource, str]]) -> Iterator[str]:
@@ -197,7 +173,7 @@ def _expand(source: BackupSource, oversize: list[tuple[BackupSource, str]]) -> I
                 for name in sorted(names):
                     path = Path(folder) / name
                     relative = path.relative_to(source.folder).as_posix()
-                    if not _name_ok(relative) or _kind(relative, in_folder=True) is None:
+                    if not name_ok(relative) or entry_kind(relative, in_folder=True) is None:
                         continue
                     try:
                         total += path.stat().st_size
@@ -211,7 +187,7 @@ def _expand(source: BackupSource, oversize: list[tuple[BackupSource, str]]) -> I
         elif "*" in spec:
             if source.folder.is_dir():
                 for path in sorted(source.folder.glob(spec)):
-                    if path.is_file() and _name_ok(path.name):
+                    if path.is_file() and name_ok(path.name):
                         yield path.name
         elif (source.folder / spec).is_file():
             yield spec
@@ -270,14 +246,24 @@ def backup_family_settings(
     parsed: dict[str, Any] = {}
     oversize: list[tuple[BackupSource, str]] = []
     count = 0
+    layout = RestoreTargets.build(chosen)
+    located = False
+    entries: set[str] = set()
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             for source in chosen:
                 written: list[str] = []
                 for relative in _expand(source, oversize):
-                    kind = _kind(relative, in_folder="/" in relative)
+                    kind = entry_kind(relative, in_folder="/" in relative)
                     if kind is None:
+                        continue
+                    stored = archive_relative(source, relative)
+                    entry = f"apps/{source.app_key}/{stored}"
+                    if entry.casefold() in entries:
+                        # Never two entries of one name: the restore could not
+                        # tell them apart (issue #5290).
+                        failed.append(f"{source.app_name}, {relative}: named twice")
                         continue
                     try:
                         payload, data, removed = _read_entry(source.folder / relative, kind)
@@ -288,11 +274,14 @@ def backup_family_settings(
                         scrubbed.append(f"{source.app_key}/{relative}: {removed} values")
                     if data is not None and source.location:
                         parsed[f"{source.location}/{relative}"] = data
-                    archive.writestr(f"apps/{source.app_key}/{relative}", payload)
-                    written.append(relative)
+                    archive.writestr(entry, payload)
+                    entries.add(entry.casefold())
+                    located = located or stored != relative
+                    located = located or layout.carried_elsewhere(source, relative)
+                    written.append(stored)
                 if written:
-                    if source.app_name in names:
-                        existing = next(a for a in apps if a["key"] == source.app_key)
+                    existing = next((a for a in apps if a["key"] == source.app_key), None)
+                    if existing is not None:
                         existing["files"].extend(written)
                     else:
                         apps.append({
@@ -325,7 +314,7 @@ def backup_family_settings(
                 MANIFEST_NAME,
                 json.dumps(
                     {
-                        "format": FORMAT_VERSION,
+                        "format": FORMAT_VERSION if located else _PLAIN_FORMAT,
                         "kind": "quillville-family-settings",
                         "created": stamped,
                         "apps": apps,
@@ -407,7 +396,8 @@ def describe_backup(source: Path) -> BackupContents | None:
     try:
         with zipfile.ZipFile(source) as archive:
             raw = json.loads(archive.read(MANIFEST_NAME).decode("utf-8"))
-            names = set(archive.namelist())
+            listed = archive.namelist()
+            names = set(listed)
             accounts = _manifest_accounts(raw, archive, names)
     except (OSError, KeyError, ValueError, zipfile.BadZipFile, UnicodeDecodeError):
         return None
@@ -419,7 +409,7 @@ def describe_backup(source: Path) -> BackupContents | None:
         if not isinstance(entry, dict):
             continue
         key = str(entry.get("key") or "")
-        if not _KEY_RE.fullmatch(key):
+        if not KEY_RE.fullmatch(key):
             continue
         present = [str(name) for name in entry.get("files") or [] if f"apps/{key}/{name}" in names]
         if present:
@@ -430,6 +420,10 @@ def describe_backup(source: Path) -> BackupContents | None:
         form = int(raw.get("format") or 1)
     except (TypeError, ValueError):
         form = 1
+    if layout_problem(listed, form) is not None:
+        # One name twice, or a folder mark where none belongs: which file is
+        # which cannot be told, so this is not a backup to offer (issue #5290).
+        return None
     return BackupContents(
         str(raw.get("created") or ""),
         tuple(apps),
@@ -452,7 +446,7 @@ def _manifest_accounts(raw: Any, archive: zipfile.ZipFile, names: set[str]) -> l
     for entry in names:
         parts = entry.split("/", 2)
         if len(parts) == 3 and parts[0] == "apps" and parts[2] in wanted:
-            location = _key_location(parts[1])
+            location = home_location(parts[1])
             try:
                 parsed[f"{location}/{parts[2]}"] = json.loads(archive.read(entry).decode("utf-8"))
             except (KeyError, ValueError, UnicodeDecodeError):
@@ -460,11 +454,13 @@ def _manifest_accounts(raw: Any, archive: zipfile.ZipFile, names: set[str]) -> l
     return accounts_in(parsed)
 
 
-def _key_location(key: str) -> str:
-    """The inventory location an app key's files belong to, for an older backup."""
-    return {"quilllite": "lite", "quillscan": "scan", "beacon": "beacon", "social": "social"}.get(
-        key, "shared"
-    )
+def _declared_format(archive: zipfile.ZipFile) -> int:
+    """The format a manifest claims, for explaining a refusal; 1 when it says none."""
+    try:
+        raw = json.loads(archive.read(MANIFEST_NAME).decode("utf-8"))
+        return int(raw.get("format") or 1) if isinstance(raw, dict) else 1
+    except (KeyError, ValueError, TypeError, UnicodeDecodeError):
+        return 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -480,21 +476,6 @@ class RestoreResult:
     sign_in_again: tuple[str, ...] = ()
 
 
-def _restore_targets(
-    sources: Sequence[BackupSource],
-) -> tuple[dict[str, BackupSource], dict[str, list[str]], dict[str, Path]]:
-    """By app key; every carried name by folder; and each location's folder."""
-    by_key: dict[str, BackupSource] = {}
-    by_folder: dict[str, list[str]] = {}
-    locations: dict[str, Path] = {}
-    for source in sources:
-        by_key.setdefault(source.app_key, source)
-        by_folder.setdefault(str(source.folder).lower(), []).extend(source.files)
-        if source.location:
-            locations.setdefault(source.location, source.folder)
-    return by_key, by_folder, locations
-
-
 def restore_family_settings(
     source: Path,
     *,
@@ -507,6 +488,8 @@ def restore_family_settings(
     through the atomic write, text as UTF-8, and sounds only inside a carried
     folder. *only_apps* limits it to those app keys (the caller's checklist).
     The caller has confirmed which apps it touches and that they are closed.
+    Every entry's folder is decided before the first write, and a backup that
+    names one file twice, or two files for one place, writes nothing at all.
     """
     from quill.core.safe_archive import DecompressionBombError, check_zip_safety
     from quill.core.storage import (
@@ -517,7 +500,7 @@ def restore_family_settings(
     )
 
     chosen = _deduplicated(sources if sources is not None else default_sources())
-    by_key, by_folder, locations = _restore_targets(chosen)
+    targets = RestoreTargets.build(chosen)
     contents = describe_backup(source)
     accounts = contents.sign_in_again if contents is not None else ()
     restored = 0
@@ -527,30 +510,29 @@ def restore_family_settings(
     try:
         with zipfile.ZipFile(source) as archive:
             check_zip_safety(archive, max_total=_MAX_UNCOMPRESSED)
-            if MANIFEST_NAME not in archive.namelist():
-                return RestoreResult(False, "That file is not a QuillVille family backup.")
-            for entry in archive.namelist():
-                if entry in (MANIFEST_NAME, SUMMARY_NAME) or entry.endswith("/"):
-                    continue
-                parts = entry.split("/", 2)
-                if len(parts) != 3 or parts[0] != "apps" or not _KEY_RE.fullmatch(parts[1]):
-                    skipped.append(entry)
-                    continue
-                key, relative = parts[1], parts[2]
-                owner = by_key.get(key)
-                folder = owner.folder if owner is not None else locations.get(_key_location(key))
-                specs = by_folder.get(str(folder).lower(), []) if folder is not None else []
-                spec = next((s for s in specs if _spec_matches(s, relative)), None)
-                kind = _kind(relative, in_folder=spec is not None and spec.endswith("/"))
-                if folder is None or spec is None or kind is None or not _name_ok(relative):
-                    skipped.append(entry)
-                    continue
-                if only_apps is not None and key not in only_apps:
-                    skipped.append(entry)
-                    continue
-                label = owner.app_name if owner is not None else key
+            names = archive.namelist()
+            if MANIFEST_NAME not in names:
+                return RestoreResult(False, NOT_A_BACKUP_SENTENCE)
+            if contents is None:
+                # A name twice reads as its own sentence; anything else is not a backup.
+                problem = layout_problem(names, _declared_format(archive))
+                return RestoreResult(False, problem or NOT_A_BACKUP_SENTENCE)
+            if not 1 <= contents.format <= FORMAT_VERSION:
+                return RestoreResult(False, TOO_NEW_SENTENCE)
+            plan = plan_restore(
+                names,
+                contents.format,
+                targets,
+                only_apps,
+                (skipped, failed),
+                reserved=(MANIFEST_NAME, SUMMARY_NAME),
+            )
+            if isinstance(plan, str):
+                return RestoreResult(False, plan, sign_in_again=tuple(accounts))
+            for item in plan:
+                relative, folder, kind, label = item.relative, item.folder, item.kind, item.label
                 try:
-                    raw = archive.read(entry)
+                    raw = archive.read(item.entry)
                     if kind == "json":
                         data = json.loads(raw.decode("utf-8"))
                     elif kind == "text":
@@ -573,7 +555,7 @@ def restore_family_settings(
                 if label not in apps:
                     apps.append(label)
     except (OSError, zipfile.BadZipFile, DecompressionBombError):
-        return RestoreResult(False, "That file is not a QuillVille family backup.")
+        return RestoreResult(False, NOT_A_BACKUP_SENTENCE)
     if not restored:
         message = "Nothing was restored."
     else:

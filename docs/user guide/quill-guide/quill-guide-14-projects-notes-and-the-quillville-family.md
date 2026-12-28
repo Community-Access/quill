@@ -491,6 +491,10 @@ yourself stay behind, and so do passwords, keys and sign-ins, including your AI
 accounts: Windows protects them for the old computer only, so you sign in again
 on the new one.
 
+A backup made by an up-to-date app keeps each of your dictation word lists in
+its own place, so both come back where they were. If an app you have not
+updated says it cannot restore the file, update that app and try again.
+
 When the backup is saved, QUILL names any accounts you will sign in to again
 on the new computer, and anything large it left out, with its folder, so you
 can copy it yourself. The zip file keeps the same list, in **What is in this
