@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 28,
-  "generated_at": "2026-12-28T05:38:04Z",
-  "expires_at": "2027-03-28T05:38:04Z",
+  "sequence": 29,
+  "generated_at": "2026-12-28T05:43:41Z",
+  "expires_at": "2027-03-28T05:43:41Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.2.3+1"
+      "current": "3.2.4+1"
     },
     "beta": {
       "current": "3.2.4+1"
@@ -19,6 +19,7 @@
       "version": "3.2.4+1",
       "tag": "quill-weather-v3.2.4-build.1",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,11 +27,17 @@
           "channel": "beta",
           "at": "2026-12-28T05:38:04Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-28T05:43:41Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval 2026-12-27 (release the other apps); Beta bypassed, sign-off docs/qa/signoffs/weather-3.2.4.md"
         }
       ],
       "published_at": "2026-12-28T05:38:04Z",
       "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.2.4-build.1",
-      "notes_summary": "What's new in Quill Weather 3.2.4\n\nYou live up a mountain, and the temperature Quill Weather gave you came from an airport in the valley. In Quill Weather 3.2.4 current conditions come from a station that suits your place, and you hear where it is and how high. Your places, alert choices and settings carry over when you update.\n\nWhere the reading was taken\n\nQuill Weather now looks at up to four nearby National Weather Service stations, weighs how far away each one is and how much higher or lower it sits than your place, and uses the best one with a reading from the last hour. It never mixes readings from two stations. The weather report, Current conditions and the home brief then say, for example:\n\n\"Observed at Asheville Regional Airport (KAVL), December 27 at 2:08 PM (National Weather Service). About 27.4 miles from the selected location. Station elevation 2,165 feet. About 4,232 feet lower than the selected location's estimated terrain elevation (Open-Meteo).\"\n\nDistances and heights follow your units. An old reading says \"This is an older observation, not a fresh reading.\", and a figure from the forecast model is always called an estimate, never a measurement.\n\nRain, snow and liquid equivalent\n\nNOAA's estimate in Recent Rain, and a volunteer gauge's daily total, are the liquid equivalent: rain plus melted snow and ice. So Recent Rain now says \"About 0.42 inches of liquid-equivalent precipitation in the 24 hours ending 7:00 AM Eastern time on December 27, 2026.\" instead of calling it rain.\n\nEach nearby CoCoRaHS volunteer gauge gives its new snowfall separately, for example \"Total liquid-equivalent precipitation: 0.42 inches. New snowfall depth: 3.5 inches. New snow water equivalent: 0.38 inches.\" When the observer did not measure snow you hear \"New snowfall depth: not reported.\", which never means no snow fell.\n\nAlso in this update\n\n- Help > What's New (Ctrl+Shift+F1) always opens. The installer always puts the changelog in place now, and if your copy has none, it opens the Quill Weather changelog on quillforall.org and says so.\n- Back Up Family Settings and Restore Family Settings are in the File menu now (Ctrl+Shift+F10 and Ctrl+Shift+F11), as in Quill Radio, QUILL Cast, QUILL Player and QUILL Scan. One file holds the settings of every QUILL app on this computer, Quill Weather's places, alert choices and watched places among them, for moving to a new computer; the user guide's Moving to a new computer section says how.\n\nFor every change, open Help > Release Notes (Ctrl+Alt+R). To learn the app, open Help > User Guide (Ctrl+Alt+G) or read the Quill Weather user guide (https://www.quillforall.org/docs/weather-userguide.html). If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.",
+      "notes_summary": "What's new since 3.2.3\n\n- Current conditions come from a station that suits your place. Quill Weather used to take the first station on the National Weather Service's list, which is ordered from the forecast grid, not from your place, so on a mountain it could be a valley airport. It now looks at up to four nearby stations, weighs how far away each one is and how much higher or lower it sits than your place, and uses the best one with a reading from the last hour. Readings from two stations are never mixed. The weather report, Current conditions, the home brief and the quick weather line say which station measured, how far away it is and how high it is, for example \"Observed at Asheville Regional Airport (KAVL), December 27 at 2:08 PM (National Weather Service). About 27.4 miles from the selected location. Station elevation 2,165 feet. About 4,232 feet lower than the selected location's estimated terrain elevation (Open-Meteo).\" Distances and heights follow your units. An old reading says \"This is an older observation, not a fresh reading.\", and when no station has a usable reading you hear \"Current conditions are temporarily unavailable: no usable station observation.\" instead of a model figure passed off as a measurement.\n\n- Precipitation is no longer called rain when it may be snow. NOAA's estimate in Recent Rain, and a volunteer gauge's daily total, are the liquid equivalent: rain plus melted snow and ice. Recent Rain now says, for example, \"About 0.42 inches of liquid-equivalent precipitation in the 24 hours ending 7:00 AM Eastern time on December 27, 2026.\" A dry day is \"No measurable precipitation estimated\", and Rain Details adds \"Precipitation type is not available from these estimates; snowfall depth is unknown.\"\n\n- Volunteer gauges give snowfall separately. Each nearby CoCoRaHS gauge in Recent Rain gives its total and its new snowfall, for example \"Total liquid-equivalent precipitation: 0.42 inches. New snowfall depth: 3.5 inches. New snow water equivalent: 0.38 inches.\" An observer who measured no new snow gives \"zero (observer reported no new snowfall)\"; a gauge with no snow report says \"not reported\", which never means it did not snow. The list is now called \"Nearby volunteer precipitation gauges (CoCoRaHS)\", and each reading says its full date.\n\n- Help > What's New opens this version's notes; Help > Changelog has every version's. What's New (Ctrl+Shift+F1) opens the What's New page for the version you have instead of the full changelog. If your copy has no page for its version, it asks whether to open the full changelog instead; Yes is the default, and No closes the question. The full changelog has its own row beside it, Help > Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has none. The installer now puts both in the part of the install that is always installed, so a Compact or Custom install has them too.\n\n- Back Up Family Settings and Restore Family Settings in the File menu. File > Back Up Family Settings... (Ctrl+Shift+F10) and File > Restore Family Settings... (Ctrl+Shift+F11), the same commands and keys as Quill Radio, QUILL Cast, QUILL Player and QUILL Scan, and the same file as QuillVille's Tools menu: one zip with the settings of every QUILL app on this computer, Quill Weather's places, alert choices, watched places and monitoring among them. Restore says which apps it changes, writes nothing until you choose Yes, and puts the settings back the next time a QUILL app starts with no other open. The user guide has a new section, Moving to a new computer.",
       "assets": [
         {
           "kind": "portable",
