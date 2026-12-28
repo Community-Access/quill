@@ -3989,7 +3989,7 @@ pre-existing (previously undocumented) Vault Sync call sites.
 
 The current guard locks editing while leaving the same document editor and
 view in place. A separate reading view is a product proposal, not a shipped
-capability. The supplied Leasey manual documents a quick switch to a plain-text
+capability. A common pattern in other screen-reader tools is a quick switch to a plain-text
 reading surface while retaining formatting, unsaved edits, undo history,
 bookmarks, notes, Find, selection and copy; the choice is remembered per saved
 document. The supplied application does not expose the implementation source,
@@ -4403,11 +4403,11 @@ Two commands QUILL and QUILL Lite share handlers, wording and (empty) keys for (
 
 ---
 
-### 5.78 Abbreviation Expansion — TextExpander-style bare-word shortcuts
+### 5.78 Abbreviation Expansion — bare-word shortcuts
 
 Abbreviation Expansion replaces short trigger words with longer text automatically as you type, **when enabled** (it ships **off by default** so nothing changes under the user's hands unannounced). It complements the snippet system (which requires an explicit trigger prefix) by firing on any bare word followed by a delimiter.
 
-**Motivation.** Typing common phrases repeatedly is fatiguing and slow. TextExpander and similar tools are widely used but require separate purchase and licensing. QUILL's built-in abbreviation engine gives screen-reader users the same productivity gain with no external dependency and full keyboard control over every setting.
+**Motivation.** Typing common phrases repeatedly is fatiguing and slow. Separate text-expansion tools are widely used but require separate purchase and licensing. QUILL's built-in abbreviation engine gives screen-reader users the same productivity gain with no external dependency and full keyboard control over every setting.
 
 **How it works.** When the user types a trigger word (e.g. `btw`) followed by any delimiter character — space, period, comma, semicolon, colon, exclamation mark, question mark, closing bracket, closing brace, tab, or newline — QUILL:
 

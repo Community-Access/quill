@@ -593,7 +593,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "editing",
         "bool",
         "Automatically expand abbreviations as you type (e.g. 'btw ' becomes 'by the way ').",
-        keywords=("abbreviation", "shorthand", "textexpander", "autocorrect", "expand"),
+        keywords=("abbreviation", "shorthand", "text expansion", "autocorrect", "expand"),
     ),
     SettingSpec(
         "abbreviation_expansion_sound",

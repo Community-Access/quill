@@ -1,4 +1,4 @@
-"""AbbreviationsMixin — bare-word TextExpander expansion for MainFrame.
+"""AbbreviationsMixin — bare-word abbreviation expansion for MainFrame.
 
 Extracted into a mixin so the abbreviation subsystem stays within GATE-11
 module-size budgets. Every method on this mixin resolves through the MRO;

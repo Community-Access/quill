@@ -842,7 +842,7 @@ insert.
 
 ## Abbreviation Expansion
 
-Abbreviation Expansion types longer text for you, like TextExpander. You type
+Abbreviation Expansion types longer text for you. You type
 a short trigger word followed by a space, full stop, comma or other
 punctuation, and QUILL quietly replaces the trigger with the full text. For
 example, type `btw ` (with the space at the end) and QUILL changes it to

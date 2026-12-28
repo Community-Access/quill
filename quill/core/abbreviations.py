@@ -1,4 +1,4 @@
-"""Abbreviation expansion library — bare-word TextExpander-style shortcuts.
+"""Abbreviation expansion library — bare-word shortcuts.
 
 Abbreviations differ from snippets: no trigger prefix is required. The user
 types "btw " and the editor silently replaces "btw" with "by the way". A
