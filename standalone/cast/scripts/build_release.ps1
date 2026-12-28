@@ -208,6 +208,16 @@ Copy-Item (Join-Path $repoRoot "docs\prd.html") $docsDir -Force
 # The changelog lives in docs\ with the rest since 2.0.0 (2026-10-03).
 Copy-Item (Join-Path $repoRoot "docs\CHANGELOG.md") $docsDir -Force
 Copy-Item (Join-Path $repoRoot "docs\CHANGELOG.html") $docsDir -Force
+# Help > What's New opens docs\whats-new-<M.m.p>.html (quill.core.whats_new_names),
+# and both installers take it from this folder; staging documents by name left
+# it out of the 2.0.1 build, so What's New fell back to the changelog. Copy every
+# version's page and refuse to go on without this version's.
+Copy-Item (Join-Path $repoRoot "docs\whats-new-*.md") $docsDir -Force
+Copy-Item (Join-Path $repoRoot "docs\whats-new-*.html") $docsDir -Force
+$notesVersion = $version -replace '[-+].*$', ''
+if (-not (Test-Path (Join-Path $docsDir "whats-new-$notesVersion.html"))) {
+    throw "docs\whats-new-$notesVersion.html is missing: write the What's New page for $notesVersion before building."
+}
 Copy-Item (Join-Path $repoRoot "README.md") (Join-Path $appDir "README-QUILL-Cast.md") -Force
 
 # -- portable zip (adds the data\ folder = portable-mode evidence) ------------

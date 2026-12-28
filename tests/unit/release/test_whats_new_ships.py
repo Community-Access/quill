@@ -299,3 +299,6 @@ def test_a_build_that_stages_docs_by_name_names_the_changelog(app: str) -> None:
         encoding="utf-8"
     )
     assert 'docs\\CHANGELOG.html"' in script
+    # Cast 2.0.1 build 1 staged the changelog and not its own page, so both
+    # artifacts shipped without docs\whats-new-2.0.1.html (2026-12-27).
+    assert 'docs\\whats-new-*.html"' in script, f"{app}: the build does not stage What's New"
