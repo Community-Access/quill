@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 30,
-  "generated_at": "2026-12-28T21:57:57Z",
-  "expires_at": "2027-03-28T21:57:57Z",
+  "sequence": 31,
+  "generated_at": "2026-12-28T22:02:16Z",
+  "expires_at": "2027-03-28T22:02:16Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.2.4+1"
+      "current": "3.2.4+2"
     },
     "beta": {
       "current": "3.2.4+2"
@@ -19,6 +19,7 @@
       "version": "3.2.4+2",
       "tag": "quill-weather-v3.2.4-build.2",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-28T21:57:57Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-28T22:02:16Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval 2026-12-28 (focus on the live apps first and get them rebuilt and uploaded); Beta bypassed, sign-off docs/qa/signoffs/weather-3.2.4.md"
         }
       ],
       "published_at": "2026-12-28T21:57:57Z",
