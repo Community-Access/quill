@@ -64,7 +64,7 @@ def _fixture(repo, monkeypatch, **changes):
         assert not intent.can_execute
         return True
 
-    monkeypatch.setattr(review, "load_readiness", read)
+    monkeypatch.setattr(review.merge_readiness, "load_readiness", read)
     options = dict(
         api=api,
         target=offer.target,
