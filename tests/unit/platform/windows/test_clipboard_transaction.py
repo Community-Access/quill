@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+import pytest
+
 from quill.platform.windows.clipboard_transaction import (
     CF_UNICODETEXT,
     ClipboardItem,
@@ -196,19 +198,62 @@ def test_clipboard_that_cannot_be_carried_is_left_alone() -> None:
     assert not clipboard.writes  # nothing was emptied, nothing was written
 
 
-def test_borrowed_text_is_private_and_the_restore_is_not() -> None:
-    # #2426: the borrow must carry the do-not-record markers; the restore is
-    # the user's own content again and stays a plain write.
+def test_borrowed_text_and_the_restore_are_both_private() -> None:
+    # #2426: the borrow must carry the do-not-record markers. IW-CLIP-4: so must
+    # the restore -- the old text coming back is not a new copy, and recorded
+    # again it would be moved to the top of every clipboard history.
     clipboard = RichClipboard()
     transaction = ClipboardTransaction(clipboard)
 
     transaction.paste_and_restore("secret passage", lambda: True)
 
-    assert len(clipboard.private_writes) == 1
+    assert len(clipboard.writes) == 2  # the borrow and the restore
+    assert len(clipboard.private_writes) == 2  # both through write_private
     assert clipboard.private_writes[0][0].format_id == CF_UNICODETEXT
-    assert len(clipboard.writes) == 2  # the borrow (via write_private) and the restore
+    assert clipboard.private_writes[1] == (
+        ClipboardItem(CF_UNICODETEXT, b"before\x00\x00"),
+        ClipboardItem(CF_HDROP, HDROP_BYTES),
+    )
     assert clipboard.items[0].data == b"before\x00\x00"
-    assert len(clipboard.private_writes) == 1  # the restore did not go private
+
+
+def test_a_port_without_private_writes_still_restores() -> None:
+    clipboard = FakeClipboard()
+    transaction = ClipboardTransaction(clipboard)
+
+    outcome = transaction.paste_and_restore("replacement", lambda: True)
+
+    assert outcome.status is ClipboardStatus.RESTORED
+    assert len(clipboard.writes) == 2
+
+
+def test_html_is_written_beside_the_plain_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.platform.windows import clipboard_transaction
+
+    monkeypatch.setattr(clipboard_transaction, "html_format_id", lambda: 0xC0DE)
+    clipboard = FakeClipboard()
+    transaction = ClipboardTransaction(clipboard)
+
+    outcome = transaction.write_text("plain", html=b"<b>plain</b>")
+
+    assert outcome.status is ClipboardStatus.WRITTEN
+    assert clipboard.writes[-1] == (
+        ClipboardItem(CF_UNICODETEXT, "plain".encode("utf-16-le") + b"\x00\x00"),
+        ClipboardItem(0xC0DE, b"<b>plain</b>"),
+    )
+
+
+def test_without_an_html_format_only_the_text_is_written(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.platform.windows import clipboard_transaction
+
+    monkeypatch.setattr(clipboard_transaction, "html_format_id", lambda: 0)
+    clipboard = FakeClipboard()
+
+    ClipboardTransaction(clipboard).write_text("plain", html=b"<b>plain</b>")
+
+    assert [item.format_id for item in clipboard.writes[-1]] == [CF_UNICODETEXT]
 
 
 class _Win32:

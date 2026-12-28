@@ -133,6 +133,7 @@ class InkwellTextRuntime:
         trailing_text: str = "",
         use_clipboard: bool = False,
         caret_from_end: int = 0,
+        html: str = "",
     ) -> OperationResult:
         """Replace a typed prefix after binding the expected target window
         (and, when given, the expected control: see :meth:`insert_text`)."""
@@ -146,6 +147,7 @@ class InkwellTextRuntime:
             trailing_text=trailing_text,
             use_clipboard=use_clipboard,
             caret_from_end=caret_from_end,
+            html=html,
         )
 
     def _moved_from(self, expected: TargetSnapshot | None) -> OperationResult | None:

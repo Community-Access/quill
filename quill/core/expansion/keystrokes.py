@@ -22,6 +22,13 @@ were found in a key trace a JAWS user made in Outlook (2026-12):
   (:func:`classify_key`, :class:`ReaderKeyState`). Insert and Caps Lock on
   their own move nothing either.
 
+A third thing ends the undo without being a key at all: **a mouse click**.
+Clicking inside the same field moves the caret without changing the window or
+the focused control, so the window and focus checks cannot see it. The hook
+watches the mouse only while an undo is armed, and only a button going down
+counts (:func:`is_mouse_click`): moving the pointer or turning the wheel moves
+no caret.
+
 Pure and wx-free: the caller supplies the clock.
 """
 
@@ -38,6 +45,7 @@ __all__ = [
     "KeyKind",
     "ReaderKeyState",
     "classify_key",
+    "is_mouse_click",
 ]
 
 VK_CAPITAL = 0x14
@@ -160,3 +168,21 @@ class EchoFilter:
             if self._recent[index][0] == vk:
                 del self._recent[index]
                 return
+
+
+#: Low-level mouse messages for a button going down: left, right, middle and
+#: the side buttons. Their double-click forms never reach a low-level hook.
+MOUSE_BUTTON_DOWN_MESSAGES: frozenset[int] = frozenset({
+    0x0201,  # WM_LBUTTONDOWN
+    0x0204,  # WM_RBUTTONDOWN
+    0x0207,  # WM_MBUTTONDOWN
+    0x020B,  # WM_XBUTTONDOWN
+})
+
+
+def is_mouse_click(message: int) -> bool:
+    """Whether a low-level mouse *message* is a button pressed (so the caret may move).
+
+    Moving the pointer, turning the wheel and letting a button go are not.
+    """
+    return message in MOUSE_BUTTON_DOWN_MESSAGES

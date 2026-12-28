@@ -34,6 +34,7 @@ from quill.platform.windows.clipboard_transaction import (
     ClipboardTransaction,
     PasteWait,
     WindowsClipboardPort,
+    rich_payload,
 )
 from quill.platform.windows.text_injector import (
     MODIFIER_WAIT_S,
@@ -260,8 +261,10 @@ class TextTransaction:
         trailing_text: str = "",
         use_clipboard: bool = False,
         caret_from_end: int = 0,
+        html: str = "",
     ) -> OperationResult:
-        """Replace a just-typed prefix in one target-bound operation."""
+        """Replace a just-typed prefix in one target-bound operation; *html*
+        (formatted) is pasted only where the target takes it (:func:`rich_payload`)."""
         captured = self.capture_session(capability=TextCapability.INSERT_TEXT)
         if captured.session is None:
             return captured.result or self._generic_failure()
@@ -277,6 +280,7 @@ class TextTransaction:
             trailing_text=trailing_text,
             backspace_count=max(0, int(backspace_count)),
             caret_from_end=max(0, int(caret_from_end)),
+            html=html,
         )
 
     def _capture_selection(
@@ -383,8 +387,10 @@ class TextTransaction:
         caret_from_end: int = 0,
         backspace_count: int = 0,
         trailing_text: str = "",
+        html: str = "",
     ) -> OperationResult:
         payload = text + trailing_text
+        rich = rich_payload(session.target, html, trailing_text)
         affected = len(payload) if affected_characters is None else affected_characters
         if backspace_count:
             try:
@@ -400,7 +406,8 @@ class TextTransaction:
         typing = (session, payload, capability, operation_message, affected)
         caret_steps = caret_from_end + len(trailing_text) if caret_from_end else 0
         # An editor known to garble fast typing gets the clipboard (#5122).
-        use_clipboard = use_clipboard or prefers_clipboard(session.target)
+        # Formatting cannot be typed, so a target that takes it is pasted.
+        use_clipboard = use_clipboard or bool(rich) or prefers_clipboard(session.target)
         if not use_clipboard:
             # The time limit is decided here, before anything is erased (#4714
             # row 44). Once the abbreviation is gone the only safe ending is its
@@ -446,7 +453,7 @@ class TextTransaction:
         # clipboard cannot be written (busy, changed under us, target moved),
         # the typed abbreviation is still on screen and the person's clipboard
         # is restored -- erasing first would lose their text for nothing.
-        written = clipboard_transaction.write_text(payload)
+        written = clipboard_transaction.write_text(payload, html=rich)
         problem = self._clipboard_problem(
             written,
             target=session.target,

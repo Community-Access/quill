@@ -21,12 +21,14 @@ Windows-only, wx-free.
 from __future__ import annotations
 
 import ctypes
+import html as _html
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
+from quill.core.external_text import TargetSnapshot, TextCapability
 from quill.core.private_clipboard import PRIVATE_MARKER_PAYLOADS
 
 __all__ = [
@@ -212,8 +214,13 @@ class ClipboardTransaction:
                 self._retry_sleep()
         return ClipboardOutcome(ClipboardStatus.UNAVAILABLE)
 
-    def write_text(self, text: str) -> ClipboardOutcome:
-        """Write bounded Unicode text after checking the captured sequence."""
+    def write_text(self, text: str, *, html: bytes = b"") -> ClipboardOutcome:
+        """Write bounded Unicode text after checking the captured sequence.
+
+        *html* is an ``HTML Format`` payload (:func:`quill.io.picture_clipboard.cf_html`)
+        written beside the text, for a target that pastes formatting; a program
+        that does not read HTML still pastes the plain text.
+        """
         if self._before is None:
             captured = self.capture()
             if captured.status is not ClipboardStatus.READY:
@@ -221,14 +228,18 @@ class ClipboardTransaction:
         if self._expired():
             return ClipboardOutcome(ClipboardStatus.TIMEOUT)
         encoded = _encode_unicode_text(text)
-        if len(encoded) > self._max_bytes:
+        if len(encoded) + len(html) > self._max_bytes:
             return ClipboardOutcome(ClipboardStatus.TOO_LARGE)
+        items = [ClipboardItem(CF_UNICODETEXT, encoded)]
+        html_format = html_format_id() if html else 0
+        if html_format:
+            items.append(ClipboardItem(html_format, html))
         before = self._before
         if not self._sequence_matches(before):
             return ClipboardOutcome(ClipboardStatus.CHANGED)
         write = getattr(self._clipboard, "write_private", None) or self._clipboard.write
         for attempt in range(self._max_attempts):
-            if not write((ClipboardItem(CF_UNICODETEXT, encoded),)):
+            if not write(tuple(items)):
                 sequence = self._clipboard.current_sequence()
                 if sequence > 0 and sequence != before.sequence_number:
                     self._written_sequence = sequence
@@ -276,13 +287,19 @@ class ClipboardTransaction:
         return self.has_written and self._written_state_matches()
 
     def restore(self) -> ClipboardOutcome:
-        """Restore the original formats only if the transaction still owns it."""
+        """Restore the original formats only if the transaction still owns it.
+
+        Written marked do-not-record when the port can (IW-CLIP-4): the old text
+        coming back is not a new copy, so neither Windows' clipboard history,
+        Clipman nor Inkwell's own history records it again and moves it to the top.
+        """
         if self._before is None or self._written_sequence is None:
             return ClipboardOutcome(ClipboardStatus.UNAVAILABLE)
         if not self._written_state_matches():
             return ClipboardOutcome(ClipboardStatus.CHANGED)
+        write = getattr(self._clipboard, "write_private", None) or self._clipboard.write
         for attempt in range(self._max_attempts):
-            if self._clipboard.write(self._before.items):
+            if write(self._before.items):
                 return ClipboardOutcome(ClipboardStatus.RESTORED)
             if not self._written_state_matches():
                 return ClipboardOutcome(ClipboardStatus.CHANGED)
@@ -520,6 +537,29 @@ def _clipboard_owner() -> int:
     try:
         return int(ctypes.windll.user32.GetClipboardOwner() or 0)
     except Exception:  # noqa: BLE001
+        return 0
+
+
+def rich_payload(target: TargetSnapshot, html: str, trailing_text: str = "") -> bytes:
+    """The ``HTML Format`` bytes to paste beside the text, or ``b""`` for plain text.
+
+    Only a target that says it takes formatted text (``RICH_TEXT``) gets HTML;
+    everywhere else the plain-text fallback goes in on its own, as typed.
+    """
+    if not html or not target.supports(TextCapability.RICH_TEXT):
+        return b""
+    from quill.io.picture_clipboard import cf_html
+
+    return cf_html(html + _html.escape(trailing_text))
+
+
+def html_format_id() -> int:
+    """The registered ``HTML Format`` clipboard format, or 0 when it cannot be had."""
+    try:
+        import win32clipboard  # noqa: PLC0415 - optional Windows dependency
+
+        return int(win32clipboard.RegisterClipboardFormat("HTML Format"))
+    except Exception:  # noqa: BLE001 - no HTML: the plain text still pastes
         return 0
 
 

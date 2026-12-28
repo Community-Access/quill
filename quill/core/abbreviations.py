@@ -268,6 +268,7 @@ def resolve_expansion(
     clipboard_text: str = "",
     *,
     now: datetime.datetime | None = None,
+    keep_formatting: bool = False,
 ) -> tuple[str, int, bool]:
     """Resolve variables in an abbreviation expansion body.
 
@@ -281,6 +282,8 @@ def resolve_expansion(
     ``${bold}``) become their plain-text form here; a surface that can press
     keys or paste formatting reads them before this
     (:mod:`quill.core.expansion.keys`, :mod:`quill.core.expansion.formatting`).
+    With *keep_formatting* the formatting marks are left in, for a surface
+    that pastes HTML (:func:`quill.core.expansion.formatting.to_html`).
     """
     from quill.core.expansion.dates import resolve_dates
     from quill.core.expansion.formatting import plain_text_fallback
@@ -289,7 +292,9 @@ def resolve_expansion(
 
     now = now or datetime.datetime.now()
     text = fill_defaults(expansion)
-    text = plain_text_fallback(keys_as_text(resolve_dates(text, now)))
+    text = keys_as_text(resolve_dates(text, now))
+    if not keep_formatting:
+        text = plain_text_fallback(text)
     text = text.replace("${day}", now.strftime("%d").lstrip("0") or "0")
     text = text.replace("${month}", now.strftime("%B"))
     text = text.replace("${year}", now.strftime("%Y"))

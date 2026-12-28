@@ -48,6 +48,9 @@ class UndoPlan:
     text: str
     #: The window it expanded in: the undo is typed there or not at all (FUX-07).
     window_handle: int = 0
+    #: The focused control in that window (0 when Windows could not say): a
+    #: refused undo presses the user's Backspace back only there.
+    focus_handle: int = 0
 
 
 @dataclass(slots=True)
@@ -66,7 +69,20 @@ class PendingExpansion:
             backspaces=len(self.expanded_text) + (1 if self.trailing_space else 0),
             text=self.abbreviation,
             window_handle=self.window_handle,
+            focus_handle=self.focus_handle,
         )
+
+
+def still_in_place(plan: UndoPlan, *, window_handle: int, focus_handle: int) -> bool:
+    """Whether the window and control in front now are still *plan*'s.
+
+    Asked before a refused undo gives the user's Backspace back: it is pressed
+    where it was pressed, or nowhere. A handle that cannot be read (0) does not
+    block, the same rule :meth:`UndoTracker.take_undo` uses.
+    """
+    return not _differs(window_handle, plan.window_handle) and not _differs(
+        focus_handle, plan.focus_handle
+    )
 
 
 def _differs(now: int, then: int) -> bool:

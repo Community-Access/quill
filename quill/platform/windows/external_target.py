@@ -72,6 +72,10 @@ _WRITE_CAPABILITIES = frozenset({
     TextCapability.REPLACE_SELECTION,
 })
 
+#: Document windows known to paste formatted text: Word's, which is also
+#: Outlook's message editor.
+_RICH_NATIVE_CLASSES = frozenset({"_wwg"})
+
 _KNOWN_UIA_EDIT_TYPES = frozenset({
     _UIA_EDIT_CONTROL_TYPE,
     _UIA_DOCUMENT_CONTROL_TYPE,
@@ -331,7 +335,25 @@ def _capability_facts(
         # it still supports, so the capability itself must go.
         capabilities -= _WRITE_CAPABILITIES
 
+    if TextCapability.INSERT_TEXT in capabilities and _takes_formatting(element, native_class):
+        capabilities.add(TextCapability.RICH_TEXT)
+
     return capabilities, list(dict.fromkeys(evidence)), patterns
+
+
+def _takes_formatting(element: UIAElementSnapshot, native_class: str) -> bool:
+    """Whether a writable target pastes formatted text (a formatted expansion).
+
+    Word's and Outlook's document window, or a writable control a reader reads
+    through TextPattern with no ValuePattern -- the shape of a web page's rich
+    editor, where a plain ``<input>`` or ``<textarea>`` answers ValuePattern.
+    A native edit control is plain text whatever patterns it shows.
+    """
+    if native_class in _RICH_NATIVE_CLASSES:
+        return True
+    if native_class in _EDITABLE_NATIVE_CLASSES:
+        return False
+    return element.has_text_pattern and not element.has_value_pattern
 
 
 def snapshot_from_foreground(

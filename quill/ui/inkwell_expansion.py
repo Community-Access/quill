@@ -27,6 +27,7 @@ from quill.core.abbreviations import (
 from quill.core.expansion.destination import HeldText
 from quill.core.expansion.matcher import GlobalMatch
 from quill.core.snippets import SnippetLibrary, load_snippet_library, snippet_library_path
+from quill.ui.inkwell_key_typing import InkwellKeyTypingMixin
 
 logger = logging.getLogger(__name__)
 
@@ -107,7 +108,14 @@ def _tail(match: GlobalMatch) -> str:
     return match.trigger_char + (" " if match.trailing_space else "")
 
 
-class InkwellExpansionMixin:
+def _undo_allowed(match: GlobalMatch) -> bool:
+    """Whether Backspace straight after may take *match* back (not with keys)."""
+    from quill.core.expansion.keys import backspace_undo_allowed
+
+    return backspace_undo_allowed(match.template or match.text)
+
+
+class InkwellExpansionMixin(InkwellKeyTypingMixin):
     """Installs the keyboard hook and performs expansions."""
 
     # From InkwellDestinationMixin (inkwell_destination.py), on the same frame.
@@ -300,13 +308,14 @@ class InkwellExpansionMixin:
             pass
         return ""
 
-    def _on_global_undo(self, plan: object) -> None:
+    def _on_global_undo(self, plan: object) -> bool:
         """Put an abbreviation back, after Backspace right after it expanded.
 
         Runs on the hook's worker thread, like the expansion it reverses. The
         hook swallowed that Backspace, so the whole expansion is erased here.
         Said in one word: the restored abbreviation is on screen, and the
-        screen reader reads it when asked.
+        screen reader reads it when asked. False when it was not undone: the
+        hook then gives the user's Backspace back, so the key is not lost.
         """
         from quill.core.expansion.destination import refusal_sentence
         from quill.core.external_text import OperationStatus
@@ -314,7 +323,7 @@ class InkwellExpansionMixin:
         backspaces = int(getattr(plan, "backspaces", 0))
         text = str(getattr(plan, "text", ""))
         if backspaces <= 0 or not text:
-            return
+            return False
         # The Backspace the user pressed never reached the application (the
         # hook swallowed it), so all of the expansion is erased here -- and
         # only in the window it expanded in, checked again now (FUX-07), never
@@ -326,8 +335,9 @@ class InkwellExpansionMixin:
         )
         if result.status is OperationStatus.APPLIED:
             wx.CallAfter(self._announce, "Undone.")
-        else:
-            wx.CallAfter(self._announce, refusal_sentence(result, action="undone"))
+            return True
+        wx.CallAfter(self._announce, refusal_sentence(result, action="undone"))
+        return False
 
     def _on_unreachable_window(self) -> None:
         """Explain, once per window, why nothing expands in an elevated app."""
@@ -353,6 +363,10 @@ class InkwellExpansionMixin:
 
     def _on_global_match(self, match: GlobalMatch) -> None:
         """Perform one expansion. Runs on the hook's worker thread."""
+        if match.problem:
+            # A nested entry that could not come in ("sig includes itself"):
+            # the rest still expands, and the reason is said.
+            wx.CallAfter(self._announce, match.problem)
         if _has_fields(match):
             # A form has to be filled on the UI thread, and it takes focus away
             # from wherever the user is typing -- so ask first, then give focus
@@ -449,12 +463,19 @@ class InkwellExpansionMixin:
         if self._injection_mode_now() == "paste":
             self._queue_copy_replacement(match)
             return
+        extra: dict[str, str] = {}
+        html = self._match_html(match)
+        if html:
+            # Pasted as HTML where the target takes formatting; elsewhere the
+            # transaction types the plain text exactly as it would have.
+            extra["html"] = html
         result = self._text_runtime().replace_typed_text(
             match.text,
             backspace_count=match.backspace_count,
             expected_window=match.target_window,
             trailing_text=_tail(match),
             caret_from_end=_caret_from_end(match),
+            **extra,
         )
         if result.status is not OperationStatus.APPLIED:
             # Nothing was erased: the abbreviation stays as typed.
@@ -466,7 +487,7 @@ class InkwellExpansionMixin:
         """After an expansion landed: arm the undo, then count, speak and sound."""
         # Arm the undo: a Backspace now puts the abbreviation back.
         hook = self._hook
-        if hook is not None:
+        if hook is not None and _undo_allowed(match):
             # What is on screen now is the expansion, the trigger character, and
             # possibly a trailing space -- undo has to account for all of it and
             # put the user's own trigger character back with the abbreviation.

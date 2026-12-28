@@ -63,6 +63,7 @@ _VK_V = 0x56
 _VK_SHIFT = 0x10
 _VK_CAPITAL = 0x14
 _MAPVK_VK_TO_VSC = 0
+_KEYEVENTF_EXTENDEDKEY = 0x0001
 _MAPVK_VK_TO_CHAR = 2
 
 #: Stamped into ``dwExtraInfo`` on every key this module synthesises, so the
@@ -387,6 +388,80 @@ def move_caret_left_checked(steps: int) -> InjectionResult:
     snippet asked for it.
     """
     return _send(_caret_left_inputs(steps))
+
+
+#: The keys an expansion may press (``${key:...}``, :mod:`quill.core.expansion.keys`),
+#: by the name that module gives them, and their virtual-key codes.
+EXPANSION_KEY_VKS: dict[str, int] = {
+    "Tab": 0x09,
+    "Enter": 0x0D,
+    "Escape": 0x1B,
+    "Space": 0x20,
+    "Backspace": 0x08,
+    "Delete": 0x2E,
+    "Up": 0x26,
+    "Down": 0x28,
+    "Left": 0x25,
+    "Right": 0x27,
+    "Home": 0x24,
+    "End": 0x23,
+    "PageUp": 0x21,
+    "PageDown": 0x22,
+}
+#: Keys Windows sends as extended (the arrow and editing block).
+_EXTENDED_KEYS = frozenset({
+    "Delete",
+    "Up",
+    "Down",
+    "Left",
+    "Right",
+    "Home",
+    "End",
+    "PageUp",
+    "PageDown",
+})
+_MODIFIER_VKS: dict[str, int] = {"Ctrl": _VK_CONTROL, "Shift": _VK_SHIFT}
+
+
+def key_press_sequence(key: str, modifiers: tuple[str, ...] = ()) -> list[tuple[int, bool]]:
+    """``(virtual key, is key-up)`` for pressing *key* with *modifiers* held.
+
+    Empty when the key or a modifier is not one an expansion may press. Pure,
+    so it is testable off Windows: modifiers down in order, the key down and
+    up, then the modifiers up in reverse, so none is ever left held.
+    """
+    vk = EXPANSION_KEY_VKS.get(key)
+    held = [_MODIFIER_VKS.get(name) for name in modifiers]
+    if vk is None or any(code is None for code in held):
+        return []
+    codes = [code for code in held if code is not None]
+    return [
+        *((code, False) for code in codes),
+        (vk, False),
+        (vk, True),
+        *((code, True) for code in reversed(codes)),
+    ]
+
+
+def send_key_checked(key: str, modifiers: tuple[str, ...] = ()) -> InjectionResult:
+    """Press one expansion key (Tab, Shift+Tab, Enter...), and say whether it landed.
+
+    The keys carry :data:`INJECTION_SIGNATURE` like every other key here, so
+    the expansion hook does not read them as typing.
+    """
+    sequence = key_press_sequence(key, modifiers)
+    if not sequence:
+        return InjectionResult(1, 0)
+    extended = _KEYEVENTF_EXTENDEDKEY if key in _EXTENDED_KEYS else 0
+    inputs = [
+        _key(
+            vk=vk,
+            flags=(_KEYEVENTF_KEYUP if up else 0)
+            | (extended if vk == EXPANSION_KEY_VKS[key] else 0),
+        )
+        for vk, up in sequence
+    ]
+    return _send(inputs)
 
 
 def send_paste_checked() -> InjectionResult:

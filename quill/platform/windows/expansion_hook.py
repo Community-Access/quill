@@ -33,16 +33,16 @@ from quill.core.expansion.keystrokes import (
     KeyKind,
     ReaderKeyState,
     classify_key,
+    is_mouse_click,
 )
 from quill.core.expansion.matcher import (
-    TRIGGER_CHARS,
     GlobalMatch,
     match_abbreviation,
     match_buffer,
 )
 from quill.core.expansion.ring_buffer import RingBuffer
 from quill.core.expansion.targets import is_denied_target
-from quill.core.expansion.undo import UndoPlan, UndoTracker
+from quill.core.expansion.undo import UndoPlan, UndoTracker, still_in_place
 from quill.platform.windows.expansion_keys import (
     _async_key_down,
     _focused_control,
@@ -51,6 +51,7 @@ from quill.platform.windows.expansion_keys import (
     _key_to_char,
 )
 from quill.platform.windows.foreground import foreground_window_info
+from quill.platform.windows.password_focus import focus_is_password
 from quill.platform.windows.text_injector import INJECTION_SIGNATURE
 
 logger = logging.getLogger(__name__)
@@ -59,6 +60,7 @@ _user32 = ctypes.windll.user32
 _kernel32 = ctypes.windll.kernel32
 
 _WH_KEYBOARD_LL = 13
+_WH_MOUSE_LL = 14
 _WM_KEYDOWN = 0x0100
 _WM_KEYUP = 0x0101
 _WM_SYSKEYDOWN = 0x0104
@@ -68,6 +70,9 @@ _LLKHF_INJECTED = 0x10
 _WM_QUIT = 0x0012
 #: Our own message, posted to the hook thread to ask it to re-install the hook.
 _WM_REFRESH_HOOK = 0x0400 + 91  # WM_APP + 91
+#: Ours too: watch the mouse while an undo is armed, and stop watching it.
+_WM_WATCH_MOUSE = 0x0400 + 92
+_WM_UNWATCH_MOUSE = 0x0400 + 93
 
 #: How often the hook is re-installed. Windows removes a low-level hook whose
 #: procedure exceeds ``LowLevelHooksTimeout`` and tells nobody -- there is no
@@ -141,7 +146,7 @@ class ExpansionHook:
         *,
         get_clipboard_text: Callable[[], str] | None = None,
         excluded_processes: Callable[[], set[str]] | None = None,
-        on_undo: Callable[[UndoPlan], None] | None = None,
+        on_undo: Callable[[UndoPlan], bool | None] | None = None,
         on_unreachable_window: Callable[[], None] | None = None,
         get_snippet_library: Callable[[], object] | None = None,
         get_snippet_context: Callable[[], Mapping[str, str]] | None = None,
@@ -165,13 +170,21 @@ class ExpansionHook:
         self._echoes = EchoFilter()
         self._reader_key = ReaderKeyState()
         self._reported_windows: set[int] = set()
-        self._buffer = RingBuffer()
+        # Asked at the end of each word: a password box empties the buffer, so
+        # nothing typed there is held past the next space. The Win32 check is
+        # one GetWindowLong; UI Automation is asked only when that says no.
+        self._buffer = RingBuffer(sensitive_probe=focus_is_password)
         self._enabled = threading.Event()
         self._enabled.set()
         self._hook_handle: int | None = None
         self._hook_thread: threading.Thread | None = None
         self._hook_thread_id = 0
         self._callback: object = None  # kept alive while the hook is installed
+        # The mouse is watched only while an undo is armed (a click in the same
+        # field moves the caret, which no window or focus check can see), so a
+        # low-level mouse hook costs nothing the rest of the time.
+        self._mouse_handle: int | None = None
+        self._mouse_callback: object = None
         self._work: queue.Queue[GlobalMatch | UndoPlan | None] = queue.Queue()
         self._worker: threading.Thread | None = None
         self._watchdog: threading.Thread | None = None
@@ -256,8 +269,16 @@ class ExpansionHook:
             if msg.message == _WM_REFRESH_HOOK:
                 self._reinstall_hook()
                 continue
+            if msg.message == _WM_WATCH_MOUSE:
+                self._watch_mouse()
+                continue
+            if msg.message == _WM_UNWATCH_MOUSE:
+                if not self._undo.armed:
+                    self._unwatch_mouse()
+                continue
             _user32.TranslateMessage(ctypes.byref(msg))
             _user32.DispatchMessageW(ctypes.byref(msg))
+        self._unwatch_mouse()
         if self._hook_handle:
             _user32.UnhookWindowsHookEx(self._hook_handle)
         self._hook_handle = None
@@ -286,6 +307,50 @@ class ExpansionHook:
         if previous:
             _user32.UnhookWindowsHookEx(previous)
 
+    # -- the mouse, while an undo is armed -----------------------------------
+
+    def _post(self, message: int) -> None:
+        """Ask the hook thread to do something; hooks change only there."""
+        if self._hook_thread_id:
+            _user32.PostThreadMessageW(self._hook_thread_id, message, 0, 0)
+
+    def _watch_mouse(self) -> None:
+        """Install the mouse hook (hook thread). Nothing to do if it is in."""
+        if self._mouse_handle is not None:
+            return
+        if self._mouse_callback is None:
+            self._mouse_callback = _HOOKPROC(self._mouse_proc)
+        handle = _user32.SetWindowsHookExW(
+            _WH_MOUSE_LL, self._mouse_callback, _kernel32.GetModuleHandleW(None), 0
+        )
+        # Refused: the undo then ends only on a key, as it did before.
+        self._mouse_handle = handle or None
+
+    def _unwatch_mouse(self) -> None:
+        """Remove the mouse hook (hook thread)."""
+        handle = self._mouse_handle
+        self._mouse_handle = None
+        if handle:
+            _user32.UnhookWindowsHookEx(handle)
+
+    def _mouse_proc(self, n_code: int, w_param: int, l_param: int) -> int:
+        try:
+            if n_code >= 0:
+                self._on_mouse(int(w_param))
+        except Exception:  # noqa: BLE001 - a raising hook is removed by Windows
+            logger.exception("Expansion mouse hook callback failed")
+        return int(_user32.CallNextHookEx(self._mouse_handle or 0, n_code, w_param, l_param))
+
+    def _on_mouse(self, message: int) -> None:
+        """A mouse message. Never swallowed; a click ends the undo."""
+        if not is_mouse_click(message):
+            return
+        # A click may put the caret anywhere, even in the same field: what was
+        # half-typed is not under it, and Backspace is no longer an undo.
+        self._buffer.clear()
+        self._undo.interrupt()
+        self._post(_WM_UNWATCH_MOUSE)
+
     def _run_watchdog(self) -> None:
         """Ask the hook thread to re-install the hook, forever, slowly."""
         while not self._stopping.wait(_REFRESH_SECONDS):
@@ -294,6 +359,8 @@ class ExpansionHook:
 
     def _hook_proc(self, n_code: int, w_param: int, l_param: int) -> int:
         try:
+            if self._mouse_handle is not None and not self._undo.armed:
+                self._post(_WM_UNWATCH_MOUSE)  # the undo ended on a key
             if n_code >= 0 and self._key_event(w_param, l_param):
                 # Swallow the key: a trigger key, or the Backspace that undoes
                 # an expansion. It has not reached the application yet, and
@@ -484,13 +551,20 @@ class ExpansionHook:
         self._work.put(plan)
         return True
 
-    def _finish_undo(self, plan: UndoPlan) -> None:
-        """Press any Backspaces held back while *plan* was typed -- in its window."""
-        held = self._undo.finish_undo()
+    def _finish_undo(self, plan: UndoPlan, *, refused: bool = False) -> None:
+        """Press any Backspaces held back while *plan* was typed -- in its place.
+
+        *refused*: the undo was not typed, so the Backspace that asked for it
+        (swallowed by the hook) is given back too, or the user's keystroke
+        would simply vanish.
+        """
+        held = self._undo.finish_undo() + (1 if refused else 0)
         if held <= 0:
             return
         front = int(_user32.GetForegroundWindow() or 0)
-        if plan.window_handle and front and front != plan.window_handle:
+        if not front or not still_in_place(
+            plan, window_handle=front, focus_handle=_focused_control()
+        ):
             return  # focus moved meanwhile: a Backspace there was never asked for
         try:
             from quill.platform.windows.text_injector import send_backspaces_checked
@@ -528,27 +602,31 @@ class ExpansionHook:
         works mid-word, at the end of a line, and for entries whose trigger mode
         is ``manual``. Returns False when the buffer's last word matches nothing.
         """
+        # The whole buffer, not the word cut at punctuation: the matcher finds
+        # the trigger at its end, so ":sig" and "e.g" expand here as typed.
         text = self._buffer.text()
-        token = ""
-        for char in reversed(text):
-            if char.isspace() or char in TRIGGER_CHARS:
-                break
-            token = char + token
-        if not token:
+        if not text.strip() or text[-1].isspace():
             return False
         try:
             library = self._get_library()
         except Exception:  # noqa: BLE001
             return False
+        snippets = None
+        if self._get_snippet_library is not None:
+            try:
+                snippets = self._get_snippet_library()
+            except Exception:  # noqa: BLE001 - a snippet source must not break typing
+                snippets = None
         # A typed trigger's matching (apps, typed case, fields), minus only the
         # trigger-character test, so entries set to "manual" still expand here.
         window = foreground_window_info()
         match = match_abbreviation(
-            token,
+            text,
             library,
             self._get_clipboard_text,
             process_name=window.process_name,
             trigger_char=None,
+            snippet_library=snippets,  # type: ignore[arg-type]
         )
         if match is None:
             return False
@@ -568,15 +646,18 @@ class ExpansionHook:
     ) -> None:
         """Arm the undo for an expansion the caller has just performed.
 
-        Not armed if the user pressed a key while it was being typed.
+        Not armed if the user pressed a key while it was being typed. Once
+        armed, the mouse is watched too, until the undo is taken or ends.
         """
-        self._undo.record(
+        armed = self._undo.record(
             abbreviation=abbreviation,
             expanded_text=expanded_text,
             trailing_space=trailing_space,
             window_handle=int(_user32.GetForegroundWindow() or 0),
             focus_handle=_focused_control(),
         )
+        if armed:
+            self._post(_WM_WATCH_MOUSE)
 
     # -- worker thread ----------------------------------------------------------
 
@@ -587,11 +668,13 @@ class ExpansionHook:
                 return
             try:
                 if isinstance(item, UndoPlan):
+                    applied = True
                     try:
                         if self._on_undo is not None:
-                            self._on_undo(item)
+                            # None is "applied", for callers that return nothing.
+                            applied = self._on_undo(item) is not False
                     finally:
-                        self._finish_undo(item)
+                        self._finish_undo(item, refused=not applied)
                 else:
                     self._on_match(item)
             except Exception:  # noqa: BLE001
