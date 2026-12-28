@@ -52,6 +52,7 @@
   ["QUILL Cast", "apps/podcasts_menu.py Add Personal Audio...", "Alt+Shift+P"],
   ["QUILL Cast", "apps/podcasts_menu.py Add Podcast...", "Ctrl+N"],
   ["QUILL Cast", "apps/podcasts_menu.py Browse Spotify Podcasts...", "Ctrl+Alt+V"],
+  ["QUILL Cast", "apps/podcasts_menu.py Changelog", "Alt+Shift+F12"],
   ["QUILL Cast", "apps/podcasts_menu.py Check for Updates...", "Ctrl+Alt+U"],
   ["QUILL Cast", "apps/podcasts_menu.py Choose Columns...", "Ctrl+Alt+Shift+C"],
   ["QUILL Cast", "apps/podcasts_menu.py Clear All Podcast Data from This Computer...", "Ctrl+Alt+Shift+D"],

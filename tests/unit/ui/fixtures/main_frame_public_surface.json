@@ -848,6 +848,7 @@
   "show_bw_model_status",
   "show_bw_provider_status",
   "show_bw_readiness_check",
+  "show_changelog",
   "show_context_help",
   "show_dictionary_status",
   "show_document_intake_report",
