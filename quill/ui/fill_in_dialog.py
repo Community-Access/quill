@@ -122,7 +122,16 @@ class FillInDialog:
 
         buttons = self.dialog.CreateButtonSizer(wx.OK | wx.CANCEL)
         if buttons is not None:
-            ok_btn = self.dialog.FindWindowById(wx.ID_OK)
+            # Among the dialog's own buttons: a spin control's inner arrows can
+            # carry the same id, and FindWindowById would hand those back.
+            ok_btn = next(
+                (
+                    child
+                    for child in self.dialog.GetChildren()
+                    if isinstance(child, wx.Button) and child.GetId() == wx.ID_OK
+                ),
+                None,
+            )
             if ok_btn is not None:
                 ok_btn.SetLabel("&Insert")
                 ok_btn.SetDefault()

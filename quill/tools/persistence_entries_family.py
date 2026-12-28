@@ -18,6 +18,9 @@ FAMILY_ENTRIES: dict[str, str] = {
     # itself is one DPAPI-protected token of the person's own copies.
     "core/clipboard_history/config.py::save_config": "marker",
     "core/clipboard_history/store.py::_save": "content",
+    # Remembered fill-in answers (expansion_field_memory.json): version 1, and
+    # a damaged file reads as no memory.
+    "core/expansion/field_memory.py::save_memory": "versioned",
     # Capture profiles: the device list and preset carry user choices;
     # optional tray and audio cues are local boolean preferences.
     "apps/capture_sources.py::_configure_capture_devices": "needs-versioning",
