@@ -6866,6 +6866,127 @@ never inside the QUILL editor.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="native-agent-windows-quill-and-quill-lite">Native agent windows
+(QUILL and QUILL Lite)</h2>
+<p>These are scoped to an actual native task or AI Conversation window,
+not new editor bindings. A customized binding can take precedence; F10
+reaches the agent window’s own menu. F1 gives the focused control’s
+help. Use the labeled native controls if a key is unavailable.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Where / action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Shift+L</td>
+<td>Agent Look chooser; Escape cancels.</td>
+</tr>
+<tr>
+<td>Alt+F2</td>
+<td>Accessible View for the current reading area.</td>
+</tr>
+<tr>
+<td>Alt+F1</td>
+<td>Contextual Accessibility Help.</td>
+</tr>
+<tr>
+<td>Arrows, Tab, Enter</td>
+<td>Answer List: rows and review/composer; the chosen Tab preference
+controls Enter.</td>
+</tr>
+<tr>
+<td>C, B, Q, D, R, F</td>
+<td>Answer List Messages: copy, code, waiting question, changes, unsent
+quote, local read-only fork context.</td>
+</tr>
+<tr>
+<td>Shift+Tab, Tab</td>
+<td>Answer List review: selected row, composer.</td>
+</tr>
+<tr>
+<td>F6 / Shift+F6</td>
+<td>Workbench panes when available.</td>
+</tr>
+<tr>
+<td>Shift+Up, Escape</td>
+<td>Terminal: output from prompt, return to prompt.</td>
+</tr>
+<tr>
+<td>Ctrl+R, Up/Down</td>
+<td>Terminal history search; recall on a single-line prompt with no
+selection.</td>
+</tr>
+<tr>
+<td>Tab, /help</td>
+<td>Terminal unique local completion, actual available local commands;
+otherwise normal Tab.</td>
+</tr>
+<tr>
+<td>Up/Down, Left/Right, Q, Enter</td>
+<td>Outline: browse, collapse/expand, next waiting question, read
+selected item.</td>
+</tr>
+<tr>
+<td>H / Shift+H, Enter</td>
+<td>Document: next/previous heading, formatted read-only review.</td>
+</tr>
+<tr>
+<td>Arrows, Enter</td>
+<td>Changes and Braille-first: select row and inspect, not apply.</td>
+</tr>
+<tr>
+<td>Tab, Shift+Tab</td>
+<td>Guided: move between available answer controls, where
+supported.</td>
+</tr>
+<tr>
+<td>Alt+S, Alt+T, Alt+M, Alt+N</td>
+<td>Task window: Send, Stop, Resume, Answer Question, when enabled.</td>
+</tr>
+<tr>
+<td>Tab, Space or F10 Task menu</td>
+<td>Plan First checkbox when offered.</td>
+</tr>
+<tr>
+<td>Alt+P, Alt+N</td>
+<td>Review Plan: editable plan and optional planning note.</td>
+</tr>
+<tr>
+<td>Alt+S, Alt+D, Alt+K, Alt+L/Escape</td>
+<td>Review Plan: Approve and Start, Approve Don’t Start, Keep Planning,
+Answer Later.</td>
+</tr>
+<tr>
+<td>Alt+O, Alt+D, Alt+L/Escape</td>
+<td>Native approval: Allow once, Don’t allow, Answer later.</td>
+</tr>
+<tr>
+<td>Alt+T</td>
+<td>Native approval: Allow for this task only when offered; not
+Guided.</td>
+</tr>
+<tr>
+<td>Alt+U</td>
+<td>Project task: existing eligible Undo Last Turn, not atomic
+restoration.</td>
+</tr>
+<tr>
+<td>Ctrl+F9</td>
+<td>Optional local reviewed agent dictation from the composer, if the
+key is free; manual Send.</td>
+</tr>
+</tbody>
+</table>
+<p>Full QUILL’s editor leader, Ctrl+Shift+Grave then E, Shift+W, Shift+U
+or J, opens Agent Activity, Answer Waiting Request, Turn Status or Find
+in Saved Conversations. In Lite use Tools, then AI (Alt+T, A), then V,
+W, N or F; G returns to the same agent, M finds open-task messages, and
+O reads Originating Agent Status. The last three are menu-only in Full
+QUILL. In the agent window, Minimize Task (Keep Running) keeps that same
+native task; it does not detach it or create another composer.</p>
 <h2 id="read-only-transcript-reader">Read-only transcript reader</h2>
 <p>These shortcuts apply while the read-only transcript has focus. Press
 Escape to leave Key Describer, then to clear a speaker filter.</p>

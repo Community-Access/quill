@@ -13,12 +13,9 @@ questions are offered the setup window locally, before anything is sent.
 Nothing here edits the document without a button press, and that edit goes
 through the ordinary undo stack like every other AI edit.
 
-**Talking to it** (dict.md 3.2): Ctrl+F11 in the message box dictates there,
-with dictation's **Talking to AI** profile -- its own pause, fillers and
-punctuation -- and by default the message is sent at the pause, the reply is
-read aloud as always, and the microphone is muted while it is read, so the
-reply is not heard as the next message. Dictation Settings can make it wait
-for Enter instead.
+**Dictating a message.** Ctrl+F11 in the message box uses ordinary field
+dictation where available. Review the text and send explicitly. Automatic
+voice conversation and send-on-release are held for release acceptance.
 
 **Saved conversations** (2026-10-15): every exchange is saved on this computer
 the way QUILL's Ask Quill has always saved its own -- a writing session in the
@@ -287,7 +284,13 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
     # -- sending ------------------------------------------------------------ #
 
-    def _send(self, *, local_commands: bool = True, continuous: bool = False) -> None:
+    def _send(
+        self, *, local_commands: bool = True, continuous: bool = False, local_setup: bool = True
+    ) -> None:
+        from quill.core.ai.agent_voice_turns import automatic_voice_released
+
+        if continuous and not automatic_voice_released():
+            return
         if not self:
             return
         raw = self._message.GetValue()
@@ -304,7 +307,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             return
         from quill.ui.cloud_transcription_setup import offer_setup_in_ask
 
-        if not continuous and offer_setup_in_ask(self, message):
+        if local_setup and not continuous and offer_setup_in_ask(self, message):
             return
         reason = self._service.unavailable_reason("chat")
         if reason:
@@ -419,8 +422,10 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         return self._message
 
     def send_dictated(self) -> None:
-        """Dictation wrote a phrase and paused: send it (Talking to AI)."""
-        if self._message.GetValue().strip():
+        """Future Talking to AI route; never send a phrase in the reviewed release."""
+        from quill.core.ai.agent_voice_turns import automatic_voice_released
+
+        if automatic_voice_released() and self._message.GetValue().strip():
             self._send(local_commands=False)
 
     def _set_aside_sentence(self) -> str:

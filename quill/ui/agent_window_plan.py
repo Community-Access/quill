@@ -185,6 +185,8 @@ class AgentPlanFirstMixin:
             return
         from quill.ui.agent_runtime_window import AgentRuntimeMixin
 
+        if not AgentRuntimeMixin._task_authorized(self):
+            return
         if not AgentRuntimeMixin._document_target_ready(self):
             return
         if self._running or not self._plan_review_waiting():
@@ -198,6 +200,8 @@ class AgentPlanFirstMixin:
         revision = target.snapshot() if target is not None else None
 
         def same_document() -> bool:
+            if not AgentRuntimeMixin._task_authorized(self):
+                return False
             if not AgentRuntimeMixin._document_target_ready(self):
                 return False
             if target is not None and not target.unchanged(revision):
@@ -216,6 +220,8 @@ class AgentPlanFirstMixin:
             still_current=same_document,
         )
         if result is None or result.choice is PlanChoice.ANSWER_LATER:
+            return
+        if not AgentRuntimeMixin._task_authorized(self):
             return
         if result.choice is PlanChoice.APPROVE_START:
             coach = getattr(self, "coach", None)
@@ -243,10 +249,12 @@ class AgentPlanFirstMixin:
             )
             self._write_message("You", prompt)  # type: ignore[attr-defined]
             self._last_instruction = prompt
+            AgentRuntimeMixin._authorization_remember(self, prompt)
             self._start(prompt, planning=True)  # type: ignore[attr-defined]
             return
         if result.approved is not None:
             prompt = "Start the explicitly reviewed plan:\n" + result.snapshot.text
             self._write_message("You", prompt)  # type: ignore[attr-defined]
             self._last_instruction = prompt
+            AgentRuntimeMixin._authorization_remember(self, prompt)
             self._start(prompt, approved=result.approved)  # type: ignore[attr-defined]

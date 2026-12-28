@@ -188,7 +188,9 @@ class AgentWindowNarrationMixin:
         for command_id, handler in self._insight_key_routes():
             entry = wx.AcceleratorEntry()
             chord = str(chord_for(command_id) or "")
-            if not chord or not entry.FromString(chord):
+            # A leader chord ("Ctrl+Shift+Grave, Shift+W") is two key presses;
+            # an accelerator holds one, and FromString logs a wx warning for it.
+            if not chord or "," in chord or not entry.FromString(chord):
                 continue
             if entry.GetFlags() == wx.ACCEL_ALT:
                 continue  # an Alt+letter rebind would swallow one of this window's access keys

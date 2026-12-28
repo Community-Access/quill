@@ -14,6 +14,7 @@ from quill.core.ai.agent_voice_turns import (
     MAX_SILENCE_TENTHS,
     MIN_SILENCE_TENTHS,
     VoiceTurnState,
+    automatic_voice_released,
     normalize_silence_tenths,
     valid_silence_seconds,
     valid_silence_tenths,
@@ -54,7 +55,11 @@ class NativeVoiceConversation:
         return not self.active or self._consent_current()
 
     def _idle(self) -> bool:
-        if self.binding.output_held() or not self._scope_current():
+        if (
+            not automatic_voice_released()
+            or self.binding.output_held()
+            or not self._scope_current()
+        ):
             return False
         if self.binding.closed or not self.view.window.IsActive() or not self._settings_current():
             return False
@@ -80,7 +85,8 @@ class NativeVoiceConversation:
 
     def _submit(self, text: str) -> bool:
         return (
-            self._consent_current()
+            automatic_voice_released()
+            and self._consent_current()
             and self.panel.append_continuous(text)
             and self._consent_current()
             and self._send()
@@ -88,7 +94,8 @@ class NativeVoiceConversation:
 
     def _play(self, text: str, complete: Callable[[bool], None]) -> bool:
         if (
-            not self._consent_current()
+            not automatic_voice_released()
+            or not self._consent_current()
             or self.binding.closed
             or not self.view.window.IsActive()
             or not self._settings_current()
@@ -133,6 +140,8 @@ class NativeVoiceConversation:
             return False
 
     def start(self) -> None:
+        if not automatic_voice_released():
+            return
         if self.active:
             self._report("Voice conversation is already open. Pause, resume or end it.")
             return
@@ -239,7 +248,8 @@ class NativeVoiceConversation:
         def consent_current() -> bool:
             try:
                 return bool(
-                    not self.binding.closed
+                    automatic_voice_released()
+                    and not self.binding.closed
                     and self.binding.hooks is hooks
                     and hooks.owner is owner
                     and hooks.settings is settings
@@ -304,6 +314,8 @@ class NativeVoiceConversation:
             self.panel.readback.stop()
 
     def pause_resume(self) -> None:
+        if not automatic_voice_released():
+            return
         if self.loop is None or not self.loop.active:
             self._report("No voice conversation is open.")
         elif self.loop.turns.state is VoiceTurnState.PAUSED:
@@ -317,6 +329,8 @@ class NativeVoiceConversation:
             self.loop.pause()
 
     def key(self) -> bool:
+        if not automatic_voice_released():
+            return False
         if self.loop is None or not self.loop.active:
             return False
         if self.loop.turns.state is VoiceTurnState.LISTENING:
@@ -346,6 +360,8 @@ class NativeVoiceConversation:
 
 
 def install_voice_conversation(view: Any, binding: Any, send: Callable[[], bool]) -> None:
+    if not automatic_voice_released():
+        return
     conversation = NativeVoiceConversation(view, binding, send=send)
     binding.continuous = conversation
     from quill.ui.agent_release_send_host import install_release_send
@@ -362,7 +378,7 @@ def install_voice_conversation(view: Any, binding: Any, send: Callable[[], bool]
 
 def submit_text_only(window: Any) -> bool:
     """Reuse the real chat send route, never slash commands or setup dialogs."""
-    if not window or window._busy:
+    if not automatic_voice_released() or not window or window._busy:
         return False
     model = window._conversation.model
     before = len(model.turns)

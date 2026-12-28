@@ -17,6 +17,8 @@ from typing import Any
 
 import pytest
 
+from tests.unit.ui.agent_task_service_fixture import TaskRouteFacts, bind_task_service
+
 wx = pytest.importorskip("wx")
 
 from quill.apps.converter_ai_task import APP, MAKE_IT_RIGHT, converter_task_tools  # noqa: E402
@@ -49,7 +51,7 @@ class _Window:
         pass
 
 
-class _Service:
+class _Service(TaskRouteFacts):
     signed_in = True
     direct = True
 
@@ -58,7 +60,7 @@ class _Service:
         self.tools = tools
         self.harnesses: list[str] = []
 
-    def can_do(self, capability: str) -> bool:
+    def can_do(self, capability: str, _connection: str = "") -> bool:
         return capability != "agent_tools" or self.tools
 
     def request_connection(self, _requires: tuple[str, ...], on_error: Any) -> str:
@@ -152,12 +154,13 @@ def _queue(frame, tmp_path: Path, *names: str) -> list[Path]:
 
 def test_on_copilot_it_opens_on_converters_tools(converter, agent_window, monkeypatch) -> None:
     service = _Service("copilot", tools=True)
-    monkeypatch.setattr(converter, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, converter, service)
 
     (lambda w: w.cmd_ai_task())(converter)
 
     assert service.harnesses == ["copilot"]
     hooks = agent_window.last["args"][1]
+    assert hooks.authorization.current()
     assert hooks.title == "Make This Right for My Player"
     assert hooks.starter == ""
     assert "never their sound" in hooks.instruction_help
@@ -179,7 +182,7 @@ def test_on_a_connection_without_agent_tools_it_sends_nothing(
     import quill.ui.hosted_ai_connections as connections
 
     service = _Service("free", tools=False)
-    monkeypatch.setattr(converter, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, converter, service)
     asked: list[str] = []
     monkeypatch.setattr(
         connections, "ask_yes_no", lambda _p, sentence, **_kw: asked.append(sentence) or False
@@ -193,7 +196,7 @@ def test_on_a_connection_without_agent_tools_it_sends_nothing(
 
 
 def test_safe_mode_refuses_it(converter, agent_window, monkeypatch) -> None:
-    monkeypatch.setattr(converter, "_ai_service", lambda: _Service("copilot", tools=True))
+    bind_task_service(monkeypatch, converter, _Service("copilot", tools=True))
     converter._safe_mode = True
 
     (lambda w: w.cmd_ai_task())(converter)

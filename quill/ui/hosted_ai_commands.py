@@ -319,8 +319,12 @@ class HostedAiMixin(
         self._ai_host().settings.ai_privacy_accepted_version = 0
         self._ai_host().save_settings()
         service = getattr(self._ai_host(), "ai_service", None)
-        if service is not None and service.signed_in:
-            service.sign_out()
+        if service is not None:
+            from quill.ui.agent_task_authorization import revoke_task_authorizations
+
+            revoke_task_authorizations(service)
+            if service.signed_in:
+                service.sign_out()
         self._announce(
             "AI help is off and this computer is signed out. Nothing is sent "
             "anywhere. Choose Privacy Agreement in the AI menu to turn it on again."

@@ -1,5 +1,10 @@
 # Compare Two Independent Fork Replies
 
+> **Development acceptance only.** External text forks and independent reply comparison is held from the supported
+> QUILL/QUILL Lite release cut. The following scenarios are retained for
+> engineering and future verification, not as instructions for an available
+> stable feature. No provider calls or repository actions are implied.
+
 From an actual selected settled task answer, create two reviewed text-only
 forks from the same source. Choose distinct ready own-key and GitHub Copilot
 connections. Explicitly type and send the same new request in each, keeping

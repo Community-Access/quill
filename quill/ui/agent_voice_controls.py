@@ -21,6 +21,7 @@ from quill.core.ai.agent_voice_scope import (
     set_voice_choice,
     voice_choice,
 )
+from quill.core.ai.agent_voice_turns import automatic_voice_released
 from quill.core.ai.voice_capture import CaptureResult, CaptureRoute, ComposerTarget
 from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
 from quill.core.announce.service import AnnouncementService
@@ -228,7 +229,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             self._continuous_capture = False
             expected = self._expected
             unchanged = expected is not None and expected.same_as(self._target.target())
-            if self.continuous_result(result, unchanged):
+            if automatic_voice_released() and self.continuous_result(result, unchanged):
                 self._result = None
                 self._expected = None
                 self._update_buttons()
@@ -239,7 +240,11 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             return
         if self._release_capture:
             self._release_capture = False
-            if self.release_send is not None and self.release_send.submit(result):
+            if (
+                automatic_voice_released()
+                and self.release_send is not None
+                and self.release_send.submit(result)
+            ):
                 self._expected = self._result = None
                 self._status("Text request sent on key release.")
                 return
@@ -332,6 +337,10 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
     ) -> bool:
         if self._closed or self.capture.active or not self.settings.agent_voice_input_enabled:
             return False
+        if (
+            silence_seconds is not None or on_silence is not None
+        ) and not automatic_voice_released():
+            return False
         if self._target.composer() is None:
             self._status("No native composer is available.")
             return False
@@ -349,7 +358,8 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             self._status("Playback is still stopping. Start listening again when it is quiet.")
             return False
         self._release_capture = bool(
-            not waiting
+            automatic_voice_released()
+            and not waiting
             and from_key
             and self._result is None
             and self.release_send
@@ -390,6 +400,8 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         return running
 
     def append_continuous(self, text: str) -> bool:
+        if not automatic_voice_released():
+            return False
         expected = self._expected
         composer = self._target.composer()
         return bool(

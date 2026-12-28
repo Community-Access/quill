@@ -30,6 +30,8 @@ def send_task_instruction(window: Any) -> None:
             return
         if views is not None and views.handle_terminal_command(raw):
             return
+        if not AgentRuntimeMixin._task_authorized(window):
+            return
         if not AgentRuntimeMixin._document_target_ready(window):
             return
         text = raw.strip()
@@ -45,6 +47,8 @@ def send_task_instruction(window: Any) -> None:
         if not lease.unchanged(receipt):
             refuse_draft(window)
             return
+        if not AgentRuntimeMixin._task_authorized(window):
+            return
         if not AgentRuntimeMixin._document_target_ready(window):
             return
         if window._running and window._runner is not None:
@@ -53,6 +57,7 @@ def send_task_instruction(window: Any) -> None:
         if not lease.consume(receipt):
             refuse_draft(window)
             return
+        AgentRuntimeMixin._authorization_remember(window, raw, receipt=receipt)
         if prepared is None:
             record = window._write_message("You", text)
         else:

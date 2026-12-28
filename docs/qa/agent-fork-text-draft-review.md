@@ -1,5 +1,10 @@
 # Fork from This Turn: separate text-only draft
 
+> **Development acceptance only.** External reviewed text fork launch is held from the supported
+> QUILL/QUILL Lite release cut. The following scenarios are retained for
+> engineering and future verification, not as instructions for an available
+> stable feature. No provider calls or repository actions are implied.
+
 This Phase 7 increment creates a fresh editable **text conversation**, not a
 second project worker or a file-changing task. The source task and its project,
 conversation, permissions, attachments, grants and unsent draft are unchanged.

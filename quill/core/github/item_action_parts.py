@@ -9,6 +9,7 @@ deploy keys, autolinks and sponsorships. wx-free and strict-typed.
 
 from __future__ import annotations
 
+from quill.core.ai import agent_release_scope
 from quill.core.workbench.actions import ActionRow, Tier
 
 __all__ = [
@@ -447,7 +448,7 @@ AUTHORING_ROWS: dict[str, tuple[ActionRow, ...]] = {
 _FAVORITE = _a("favorite", "Add to or Remove from Favorites", _O, "", "Keep it in Favorites.")
 
 # Opt-in pull request watch and its explicitly scoped failure review commands.
-PR_WATCH_ROWS = (
+PR_WATCH_ROWS: tuple[ActionRow, ...] = (
     _a(
         "watch_pull_request",
         "Watch This Pull Request...",
@@ -478,3 +479,9 @@ PR_WATCH_ROWS = (
         help="Verify a selected local checkout and proposed separate folder; review only.",
     ),
 )
+if not agent_release_scope.released(agent_release_scope.PreviewFeature.PR_REPAIR):
+    PR_WATCH_ROWS = tuple(
+        row
+        for row in PR_WATCH_ROWS
+        if row.command_id != "github.workbench.review_local_repair_setup"
+    )

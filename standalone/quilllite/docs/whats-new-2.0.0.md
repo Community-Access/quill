@@ -30,4 +30,8 @@ Word documents open and save as Word, and PDFs open as text you can search, with
 
 QUILL Lite now remembers what it has told you. **Repeat Last Result** (F9) says the last thing again, and **Activity** (Shift+F9) lists everything, newest first. **Post to Mastodon** and the rest of QUILL's Mastodon commands are on **Tools > Share via Mastodon**.
 
+## Read an AI conversation your way
+
+Ctrl+6 asks AI a question; Ctrl+3 starts a supported task. In the agent window, choose Agent Look (Ctrl+Shift+L where available) to keep Classic or try Answer List, Terminal, Workbench, Outline, Document, Changes, Braille-first or Guided. Your draft stays put. Alt+F2 reads the selection; Plan First and explicit keyboard approvals put you in control. Sessions returns to open tasks. Local reviewed dictation and reply narration are optional and off by default. Automatic voice sending, spoken approval, external AI forks and automated repair are not enabled.
+
 To read more, choose **Help > What's New**, read the [QUILL Lite 2.0 release notes](https://www.quillforall.org/docs/quilllite-release-notes.html), or open **Help > Open User Guide** (Ctrl+Shift+F1) and the [QUILL Lite user guide](https://www.quillforall.org/docs/quilllite-userguide.html).

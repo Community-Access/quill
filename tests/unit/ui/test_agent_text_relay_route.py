@@ -11,6 +11,8 @@ from quill.ui import agent_text_relay_dialog as ui
 from tests.unit.core.ai.test_agent_text_relay import Service
 from tests.unit.ui.test_live_fork_comparison import fixture
 
+pytestmark = pytest.mark.usefixtures("preview_agent_features")
+
 
 def test_actual_fork_owner_can_open_review_but_send_only_explicitly(monkeypatch):
     owner, _parent, _editor, _project, source, lease, frame, model, lineage = fixture()

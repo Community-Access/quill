@@ -300,7 +300,9 @@ def test_inspection_refuses_wrong_job_link_and_head_drift(monkeypatch):
 
 
 @pytest.mark.parametrize("late_import", [False, True])
-def test_local_repair_review_actual_selected_command(monkeypatch, tmp_path, late_import):
+def test_local_repair_review_actual_selected_command(
+    monkeypatch, tmp_path, late_import, preview_agent_features
+):
     import shutil
     import subprocess
     from pathlib import Path
@@ -360,7 +362,7 @@ def test_local_repair_review_actual_selected_command(monkeypatch, tmp_path, late
         setup, "show_local_repair_review", lambda _parent, intent: shown.append(intent) or True
     )
     command = PREFIX + "review_local_repair_setup"
-    assert command in {row.command_id for row in GITHUB_ACTIONS.rows_for("pull_request")}
+    assert command not in {row.command_id for row in GITHUB_ACTIONS.rows_for("pull_request")}
     assert not window.supports(command)
     window.run_action(PREFIX + "watch_pull_request", REF, PULL)
     window.finish()

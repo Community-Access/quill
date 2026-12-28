@@ -13,6 +13,7 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import agent_release_scope
 from quill.core.ai.agent_fork import ForkContext, prepare_fork
 from quill.core.ai.agent_row_projection import RowChanges
 from quill.core.ai.agent_session_projection import SessionListProjection
@@ -217,14 +218,15 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
             "Messages oldest first, each with position, speaker, and text. "
             + route
             + " C copies, B lists code blocks, Q jumps to a waiting question, "
-            "D reviews file changes, R quotes in the composer, F reviews fork context "
-            "or prepares a separate draft where available. "
+            "D reviews file changes, R quotes in the composer, F reviews fork context locally. "
             "Alt F2 opens accessible view."
             + (" Context menu: Review Restore Readiness." if self._restore_review else "")
         )
 
     def set_restore_review(self, callback: Callable[[str, Callable[[], bool]], None]) -> None:
-        if self._review_only_exit is not None:
+        if self._review_only_exit is not None or not agent_release_scope.released(
+            agent_release_scope.PreviewFeature.RESTORE
+        ):
             return
         if self._restore_review is None:
             self.messages.Bind(wx.EVT_CONTEXT_MENU, self._restore_review_menu)
@@ -234,7 +236,11 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
     def _restore_review_menu(self, event: Any) -> None:
         identity = self._messages.selected()
         callback = self._restore_review
-        if not identity or callback is None:
+        if (
+            not identity
+            or callback is None
+            or not agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE)
+        ):
             event.Skip()
             return
         menu = wx.Menu()
@@ -500,7 +506,8 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
     def set_fork_draft(
         self, callback: Callable[[ForkContext, str, Callable[[], bool]], bool]
     ) -> None:
-        self._fork_draft = callback
+        if agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+            self._fork_draft = callback
 
     def review_fork_context(self) -> None:
         """Read the bounded context for an actual selected completed turn, without launching."""
@@ -517,17 +524,23 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
         except (KeyError, ValueError, UnicodeError) as error:
             self._announce(str(error))
             return
-        if self._fork_draft is not None and self._fork_draft(
-            preview,
-            identity,
-            lambda: bool(self and self.IsShownOnScreen() and self._messages.selected() == identity),
+        if (
+            agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE)
+            and self._fork_draft is not None
+            and self._fork_draft(
+                preview,
+                identity,
+                lambda: bool(
+                    self and self.IsShownOnScreen() and self._messages.selected() == identity
+                ),
+            )
         ):
             return
         description = (
             f"Fork context preview, through turn {preview.turn}. "
             "Read-only: no new task, engine, attachment, permission, or file change "
             "is carried over. "
-            "Nothing is sent. A new supervised fork is not available here. "
+            "Nothing is sent. A new task is not available here. "
             "Review the text yourself. "
             f"{preview.omitted_turns} earlier turns omitted. "
             + ("Recognized sensitive text was masked. " if preview.redacted else "")

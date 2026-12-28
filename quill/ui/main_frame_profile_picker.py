@@ -51,6 +51,9 @@ class ProfilePickerMixin:
 
     def _refresh_profile_feature_runtime(self) -> None:
         """Rebuild feature-dependent UI after a live profile change."""
+        recheck = getattr(self, "_recheck_task_authorizations", None)
+        if callable(recheck):
+            recheck()
         self._ensure_profile_feature_runtime()
         self._build_menu()
         self._apply_accelerators()

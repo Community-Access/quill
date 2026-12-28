@@ -27,6 +27,7 @@ from quill.core.podcasts.models import PodcastShow
 from quill.core.podcasts.models_episode import PodcastEpisode
 from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.podcasts.cast_ai_task import APP, FIND_AND_FOLLOW, cast_task_tools
+from tests.unit.ui.agent_task_service_fixture import TaskRouteFacts, bind_task_service
 
 # --------------------------------------------------------------------------- #
 # The command, on a real QUILL Cast window
@@ -52,7 +53,7 @@ class _Window:
         pass
 
 
-class _Service:
+class _Service(TaskRouteFacts):
     signed_in = True
     direct = True
 
@@ -61,7 +62,7 @@ class _Service:
         self.tools = tools
         self.harnesses: list[str] = []
 
-    def can_do(self, capability: str) -> bool:
+    def can_do(self, capability: str, _connection: str = "") -> bool:
         return capability != "agent_tools" or self.tools
 
     def request_connection(self, _requires: tuple[str, ...], on_error: Any) -> str:
@@ -120,12 +121,13 @@ _REAL = pytest.mark.machine_global  # a real Cast window registers global hotkey
 @_REAL
 def test_on_copilot_find_and_follow_opens_on_casts_tools(cast, agent_window, monkeypatch) -> None:
     service = _Service("copilot", tools=True)
-    monkeypatch.setattr(cast, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, cast, service)
 
     (lambda w: w.cmd_ai_task())(cast)
 
     assert service.harnesses == ["copilot"]
     hooks = agent_window.last["args"][1]
+    assert hooks.authorization.current()
     assert hooks.title == "Find and Follow"
     assert hooks.starter == ""
     assert hooks.plan_first_available
@@ -152,7 +154,7 @@ def test_on_a_connection_without_agent_tools_it_sends_nothing(
     import quill.ui.hosted_ai_connections as connections
 
     service = _Service("free", tools=False)
-    monkeypatch.setattr(cast, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, cast, service)
     asked: list[str] = []
     monkeypatch.setattr(
         connections, "ask_yes_no", lambda _p, sentence, **_kw: asked.append(sentence) or False
@@ -167,7 +169,7 @@ def test_on_a_connection_without_agent_tools_it_sends_nothing(
 
 @_REAL
 def test_safe_mode_refuses_find_and_follow(cast, agent_window, monkeypatch) -> None:
-    monkeypatch.setattr(cast, "_ai_service", lambda: _Service("copilot", tools=True))
+    bind_task_service(monkeypatch, cast, _Service("copilot", tools=True))
     cast._safe_mode = True
 
     (lambda w: w.cmd_ai_task())(cast)

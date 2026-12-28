@@ -213,9 +213,10 @@ carries a tier: **Lightweight**, **Balanced** or **High accuracy**.
   or switch tabs while a phrase is being recognised.
 - **"Correct that"** reads Windows speech recognition's other guesses, and
   "choose two" swaps one in.
-- **Talk to the AI.** **Ctrl+F11** in the AI Conversation window dictates your
-  message; it is sent when you pause, the reply is read aloud, and the
-  microphone waits while it is read.
+- **Dictate a message for the AI.** **Ctrl+F11** in the native AI
+  Conversation message field dictates into the draft where supported.
+  Stop, review or edit it, then choose Send yourself. Neither a pause nor
+  a reply automatically sends a message or restarts the microphone.
 - **OpenAI dictation, with your own key**, off until you choose it and agree
   to a plain question about what is sent. You pick the model from OpenAI's own
   current list. The local engines stay the default.
@@ -1087,6 +1088,45 @@ no cut.
 
 Everything is on the **AI** menu at the top level, and all of it is turned
 off in Safe Mode.
+
+### Read and navigate an agent conversation your way
+
+You can choose how to read an AI conversation instead of making the AI
+choose for you. Ctrl+6 opens **Ask AI a Question**; Ctrl+3 opens **Do a
+Document Task**, or the current project task in the Developer profile.
+In the agent window itself, Ctrl+Shift+L opens **Agent Look** when the
+key is available. Otherwise press F10 and use that window's View menu.
+Keep Classic or choose Answer List, Terminal, Workbench, Outline,
+Document, Changes, Braille-first or Guided where supported. Your
+conversation and unsent instruction stay the same as you change looks.
+
+Arrow through messages, read the selected message with Alt+F2, and press
+Alt+F1 for help with the current reading area. F1 describes the focused
+control. In a supported task, **Plan First** lets you read and edit a plan
+before explicitly approving work. A waiting permission always requires
+the task's actual keyboard-accessible decision; selecting a look or
+speaking an approval never authorizes work. Use Sessions to return to an
+open task. Optional local reviewed dictation and optional reply narration
+start off; choose them in the agent window's **Agent voice controls...**.
+Use Ctrl+F9 from the composer where available, review the words, then
+send with the ordinary keyboard control. Brief Me and a reviewed local
+recap are available in supported windows.
+
+The supported release does not enable automatic voice sending, continuous
+hands-free Ask, global Presenting, a docked instruction composer or true
+detachment, external fork/relay/comparison, atomic restore, winner apply
+or automatic PR repair. It keeps the familiar keyboard reviews and
+explicit decisions. Actual device and screen-reader testing remains
+separate from the software checks.
+
+For exact keyboard navigation see Chapter 10 of the User Guide,
+including local reader keys, the plan review decisions, the distinction
+between Full QUILL's leader chords and QUILL Lite's menu access, and how
+to return to an originating document or task. In a live task, Minimize
+Task (Keep Running) keeps the same native window and task available; it
+does not detach a task or create another composer. In a supported
+project task, Ctrl+3 returns to the existing task for the current project.
+An existing document task remains tied to its original document.
 
 ### Choose Your AI
 

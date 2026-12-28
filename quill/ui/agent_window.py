@@ -109,6 +109,7 @@ class AgentTaskHooks:
     runtime_owner: Any = None
     editor_origin: Any = None
     document_target: Any = None
+    authorization: Any = None
 
 
 class AgentWindow(
@@ -298,12 +299,15 @@ class AgentWindow(
 
     def resume(self) -> None:
         """Carry on a task held at a limit -- only ever because the person asked."""
+        if not AgentRuntimeMixin._task_authorized(self):
+            return
         if not AgentRuntimeMixin._document_target_ready(self):
             return
         if self._running or not self._held:
             self._hooks.announce(words.NOTHING_TO_RESUME)
             return
         instruction = self._held
+        AgentRuntimeMixin._authorization_remember(self, instruction)
         self._release_hold()
         self._write(words.RESUMED)
         if getattr(self, "_last_plan_mode", False):
@@ -388,6 +392,9 @@ class AgentWindow(
     ) -> None:
         from quill.ui.agent_guided_host import configure_supervision
 
+        if not AgentRuntimeMixin._task_authorized(self):
+            self._restore_unsent_authorization()
+            return
         if not AgentRuntimeMixin._document_target_ready(self):
             return
         self._approval.reset()
@@ -408,6 +415,7 @@ class AgentWindow(
                 self._watch_usage(runner)
                 session = runner.start_plan(instruction) if read_only else runner.start(instruction)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
+            self._authorization_pending = None
             self._plan_launch_failed()
             said = str(error) or words.NO_ENGINE
             self._write(said, kind=RecordKind.ERROR)

@@ -1518,3 +1518,13 @@ def closed_machine_doors(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(wx.Frame, "RegisterHotKey", lambda *_a: True, raising=False)
     monkeypatch.setattr(wx.Frame, "UnregisterHotKey", lambda *_a: True, raising=False)
     monkeypatch.setattr(app_shell.AppShellFrame, "_ensure_tray_icon", lambda *_a, **_k: None)
+
+
+@pytest.fixture
+def preview_agent_features(monkeypatch):
+    """Explicit internal acceptance seam; the shipped policy has no override."""
+    from quill.core.ai import agent_release_scope
+
+    monkeypatch.setattr(
+        agent_release_scope, "_RELEASED", frozenset(agent_release_scope.PreviewFeature)
+    )

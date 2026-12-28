@@ -14,6 +14,7 @@ from quill.core.ai.agent_voice_scope import (
     LOCAL_NARRATOR_ROLE,
     deliver_narration,
 )
+from quill.core.ai.agent_voice_turns import automatic_voice_released
 from quill.core.announce.adapters import BrailleSink
 from quill.core.announce.service import AnnouncementService
 from quill.core.dictation_owner import microphone_holder
@@ -381,6 +382,8 @@ class AgentVoiceViewsMixin:
     ) -> None:
         if hooks is None or self._voice is not None:
             return
+        if not automatic_voice_released():
+            continuous_send = None
         from quill.core.ai.conversation_model import RecordState
 
         self._voice = AgentVoiceBinding(
@@ -513,12 +516,13 @@ def _talk_to_it(frame: Any, host: Any) -> None:
     from quill.ui.windows_dictation_tools import bind_field_dictation
 
     box = frame.message_box
-    box._quill_dictation_profile = "ai"  # type: ignore[attr-defined]
-    box._quill_dictation_after_phrase = frame.send_dictated  # type: ignore[attr-defined]
+    if automatic_voice_released():
+        box._quill_dictation_profile = "ai"  # type: ignore[attr-defined]
+        box._quill_dictation_after_phrase = frame.send_dictated  # type: ignore[attr-defined]
+        mute = getattr(host, "_dictation_mute_for_reply", None)
+        if callable(mute):
+            frame.on_reply = lambda text: mute(text, box)
     bind_field_dictation(frame, [box], host)
-    mute = getattr(host, "_dictation_mute_for_reply", None)
-    if callable(mute):
-        frame.on_reply = lambda text: mute(text, box)
 
 
 def speak_task_outcome(window: Any, outcome: Any, said: str, paused: bool) -> None:

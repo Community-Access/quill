@@ -28,4 +28,8 @@ Ctrl+Enter inserts a page break, and Ctrl+Alt+T inserts a table you can read cel
 
 **Choose Your AI** (Ctrl+4) picks who answers: QUILL's free AI, your ChatGPT plan, Copilot, Codex or your own key. **Which AI Am I Using** (Ctrl+8) says which in one line, and **Do a Document Task** (Ctrl+3) hands your ChatGPT plan, Copilot, Codex or your own key a job with several steps, asking before every change. Scribe for Documents, from Pneuma Solutions, turns an inaccessible file into Word, tagged PDF, audio or braille once you sign in.
 
+## Read an AI conversation your way
+
+Ctrl+6 asks AI a question; Ctrl+3 starts a supported task. In the agent window, choose Agent Look (Ctrl+Shift+L where available) to keep Classic or try Answer List, Terminal, Workbench, Outline, Document, Changes, Braille-first or Guided. Your draft stays put. Alt+F2 reads the selection; Plan First and explicit keyboard approvals put you in control. Sessions returns to open tasks. Local reviewed dictation and reply narration are optional and off by default. Automatic voice sending, spoken approval, external AI forks and automated repair are not enabled.
+
 Help > What's New opens the full changelog. For every key and detail, read the [QUILL 1.0 release notes](https://www.quillforall.org/docs/release1.0.0.html) or the [QUILL user guide](https://www.quillforall.org/docs/userguide.html), also at Help > Open User Guide (Ctrl+Shift+F1).

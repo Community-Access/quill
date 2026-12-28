@@ -1,5 +1,10 @@
 # Local text-only conversation: interruption and finite consent
 
+> **Development acceptance only.** Automatic local sending and continuous text-only AI voice conversation is held from the supported
+> QUILL/QUILL Lite release cut. The following scenarios are retained for
+> engineering and future verification, not as instructions for an available
+> stable feature. No provider calls or repository actions are implied.
+
 An explicit Start voice conversation confirmation applies only to the
 current live owner, settings object, conversation model and composer. Its
 silence choice is still the chosen local pause. Replacing any of those

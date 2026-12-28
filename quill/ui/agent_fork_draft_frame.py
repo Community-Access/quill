@@ -7,6 +7,7 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import agent_release_scope
 from quill.core.ai.fork_comparison import ForkLineage
 from quill.core.ai.fork_text_draft import ForkConnection, ForkTextService, new_fork_conversation
 from quill.ui.hosted_ai_chat import AiChatFrame
@@ -28,6 +29,8 @@ class ForkDraftFrame(AiChatFrame):
         announce: Callable[[str], None],
         source: LiveForkSource | None = None,
     ) -> None:
+        if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+            raise ValueError("External agent forks are not released.")
         conversation = new_fork_conversation(choice)
         self._fork_source = source
         self._relay_route = service
@@ -126,6 +129,8 @@ class ForkDraftFrame(AiChatFrame):
         return [button, relay, comparison]
 
     def _compare_independent(self) -> None:
+        if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+            return
         from quill.core.ai.chat_navigation import ChatMessage
         from quill.ui.ai_conversation_tools import read_message_as_text
         from quill.ui.independent_fork_review import compare_live_forks
@@ -139,6 +144,8 @@ class ForkDraftFrame(AiChatFrame):
         )
 
     def _open_relay(self) -> None:
+        if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+            return
         from quill.ui.agent_text_relay_dialog import open_text_relay
 
         open_text_relay(
@@ -146,6 +153,8 @@ class ForkDraftFrame(AiChatFrame):
         )
 
     def _compare_related(self) -> None:
+        if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+            return
         from quill.core.ai.chat_navigation import ChatMessage
         from quill.ui.ai_conversation_tools import read_message_as_text
         from quill.ui.external_change_timer import modal_window_open
@@ -168,7 +177,10 @@ class ForkDraftFrame(AiChatFrame):
     def _send(self, *, local_commands: bool = True, continuous: bool = False) -> None:
         # The existing text-only route bypasses local setup and slash commands.
         # This frame has no dictation/continuous host: only the ordinary Send invokes it.
-        super()._send(local_commands=False, continuous=True)
+        if not continuous and agent_release_scope.released(
+            agent_release_scope.PreviewFeature.TEXT_EXCHANGE
+        ):
+            super()._send(local_commands=False, local_setup=False)
 
     def _on_closing(self, event: Any) -> None:
         self._fork_service.cancel_pending()

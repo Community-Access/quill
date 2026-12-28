@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 9: Dictation and transcription</title>
   <style>
@@ -11,10 +11,7 @@
     */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +36,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +54,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,11 +87,8 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -119,7 +112,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +129,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -179,6 +172,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -1964,8 +1958,9 @@ quietly, or do not show them</td>
 </tr>
 <tr>
 <td>Send a dictated message to the AI</td>
-<td>When I pause, or When I press Enter</td>
-<td>When I pause</td>
+<td>Legacy preference; native AI Conversation in this release requires
+an explicit reviewed Send regardless</td>
+<td>Manual Send in native AI Conversation</td>
 </tr>
 <tr>
 <td>Pause before the message is written</td>
@@ -3079,38 +3074,35 @@ consent questions in
 <code>windows_dictation_speech_provider_consent</code>. Keys are never
 there.</p>
 <h4 id="talking-to-the-ai">Talking to the AI</h4>
-<p>You can have a spoken conversation with AI help. Open the <strong>AI
-Conversation</strong> window (see the AI chapter). The cursor is already
-in <strong>Your message</strong>.</p>
+<p>The native <strong>AI Conversation</strong> has a reviewed dictation
+path, separate from ordinary editor speech commands. Open Ask AI a
+Question (Ctrl+6) and leave the cursor in <strong>Your
+message</strong>.</p>
 <ol type="1">
-<li>Press <code>Ctrl+F11</code> and ask your question.</li>
-<li>Pause. Your message is sent, and you hear “Working.”</li>
-<li>The reply is read aloud. While it is being read, the microphone does
-not listen, so the reply is never taken as your next message.</li>
-<li>When the reply has been read, just carry on talking. If you want to
-speak before it has finished, press <code>Escape</code>: you hear
-“Listening.” and you can talk straight away.</li>
-<li>Press <code>Ctrl+F11</code> again when you are done.</li>
+<li>Press <strong>Ctrl+F11</strong> to dictate into that field where
+supported. This is ordinary dictation into the message, not a request to
+the AI.</li>
+<li>Stop dictation and read or edit the message. Pausing does not send
+it.</li>
+<li>Use the window’s ordinary Send control (Alt+S) when you want the AI
+to receive the reviewed text. You may instead leave the draft
+unsent.</li>
+<li>Read the reply normally. To dictate another message, explicitly
+start listening again. Reply speech never automatically rearms the
+microphone.</li>
 </ol>
-<p>While you are in that box, dictation uses its <strong>Talking to
-AI</strong> settings, and it goes back to your usual ones by itself when
-you leave:</p>
-<ul>
-<li><strong>A longer pause</strong> (about a second and a half), so a
-breath does not send half a question.</li>
-<li><strong>Filler words removed</strong>, because the AI does not need
-them.</li>
-<li><strong>Automatic punctuation on.</strong></li>
-<li>“Just write what I say” does not apply here, because the pause is
-what sends your message.</li>
-</ul>
-<p>All four are in <strong>More Dictation Settings</strong>, under
-<strong>Talking to the AI</strong>. If you would rather check each
-message before it goes, set <strong>Send a dictated message to the
-AI</strong> to <strong>When I press Enter</strong>. Then pause as often
-as you like, and press Enter when the message is right.</p>
-<p>Each message costs the same as a typed one: one request on QUILL’s
-free AI, or nothing extra beyond your own key or plan.</p>
+<p>In supported native agent windows, a separate opt-in Agent voice
+controls panel also provides local reviewed recognition and optional
+local reply voice (see Chapter 10). Ctrl+F9 starts that local input from
+the composer when the key is available. Both routes keep an AI request
+and approval separate from recognition. Automatic sending on a pause or
+key release and continuous native AI voice conversation are held from
+this release. This does not remove ordinary editor dictation, offline
+voice commands, or the editor’s existing speech settings.</p>
+<p>A message you explicitly send uses the selected AI’s ordinary
+allowance or billing. No microphone audio is sent to the AI through the
+local agent voice controls; separately configured cloud dictation
+services still have their own explicit agreements.</p>
 <h4 id="where-the-words-go">Where the words go</h4>
 <p><strong>Where the words go.</strong> Into the document you started
 in, replacing any selection. Each phrase is one step for

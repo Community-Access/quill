@@ -1,5 +1,10 @@
 # Review Local Repair Setup
 
+> **Development acceptance only.** Local PR repair setup is held from the supported
+> QUILL/QUILL Lite release cut. The following scenarios are retained for
+> engineering and future verification, not as instructions for an available
+> stable feature. No provider calls or repository actions are implied.
+
 From a selected pull request in the editor's GitHub Workbench, choose Watch This
 Pull Request. Once the watch reports failed checks, use Review Local Repair
 Setup. Only a single selected row in a window with local Git access is eligible.

@@ -8,9 +8,10 @@
 Press F1 anywhere, in any Quill app, and a help window opens with two
 answers: what the window you are in is *for*, and what the control
 under focus wants. This document is the complete authored content of
-that experience -- every window purpose and every control help
-sentence, per app -- generated from the same catalogues and
+that released experience -- window purposes and control help
+sentences, per app -- generated from the same catalogues and
 `SetHelpText` calls the apps read at runtime, so it cannot drift.
+Held future controls remain audited but are omitted from this public reference.
 
 Controls without an authored sentence still answer F1: the engine
 composes their accessible name (in this family, usually a teaching
@@ -5619,8 +5620,6 @@ Control coverage: 449 audited sites (449 helped).
 
 **Inspect Watched Failure Log.** Choose one verified failed Actions job and confirm a bounded local log review.
 
-**Review Local Repair Setup.** Verify a selected local checkout and proposed separate folder; review only.
-
 **Watch Readiness.** Say when it can merge, or stops.
 
 **Merge Selected.** Merge the selected pull requests one at a time, each checked on its own, after a preview of which will merge and which will not.
@@ -7036,8 +7035,6 @@ Control coverage: 489 audited sites (489 helped).
 
 **Commands Allowed in This Project.** The commands this project runs without asking, kept in QUILL and never in the project. Run commands without asking is here too, off until you check it and confirm.
 
-**Compare Two Independent Fork Replies.** Choose a second completed fresh fork from the same reviewed source, using a different configured text-only AI and the exact same first message. Read the two bounded excerpts privately. Nothing is sent, chosen or applied.
-
 **Copy Tray.** Twelve numbered clipboard slots that outlive a restart. Copy into a slot, and paste from it an hour later -- the system clipboard holds one thing, and this is what to do when that is one fewer than you need.
 
 **Customize QUILL Lite Features.** Turn whole parts of QUILL Lite on or off. Unchecking an area removes its menu and its keys entirely, which is how this stays a small editor without being a poor one. Type in the search box to narrow the list, or choose a profile -- Notepad, WordPad, Recommended, Everything -- to set them all at once. Three areas start switched off and are found here rather than hidden: autocorrect, timestamped backups, and Go To Anything.
@@ -7208,10 +7205,6 @@ Control coverage: 489 audited sites (489 helped).
 
 **Second Opinion.** Ask a different AI you have set up to review the last answer. Choose the AI, read exactly what will be sent, then choose Send for Review; nothing is sent before that. The review is labelled with which AI wrote it, is shown only here, and is not added to the conversation or sent to the first AI.
 
-**Send Last Answer to Another Agent.** Review the selected fork's last answer with two configured text-only AIs. At most two more requests can use your plan or billing, each only when you review and choose Send Reviewed Text. Nothing else is sent or applied.
-
-**Send ordinary text on release.** Enable automatic ordinary text requests only after a deliberate hold and release of the local dictation key in this conversation. Commands and approvals stay in review.
-
 **Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Test asks before sending three seconds of generated silence. You must agree separately for every recording.
 
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -7234,8 +7227,6 @@ Control coverage: 489 audited sites (489 helped).
 
 **Spelling Suggestions.** Better spellings for the word the cursor was in, closest first. Choose one and press Enter to replace the word; press Escape to leave it as you wrote it. Alt F7 adds it to your dictionary instead, if it was right all along.
 
-**Start local voice conversation.** Choose whether recognized ordinary text may be submitted automatically in this text-only conversation. No microphone opens until you give consent and start.
-
 **Suggested Headings.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
 **Summary.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -7255,8 +7246,6 @@ Control coverage: 489 audited sites (489 helped).
 **Use This Project's Agent Notes?.** This project has notes written for AI agents. Use them, leave them out, or read them first. QUILL asks once per project, and nothing in them can approve a command or a change.
 
 **Use the Shared Word List.** Which of your words will be added to the list QUILL, QUILL Transcribe and Quill Inkwell share, before QUILL Lite starts using it. Use the Shared List goes ahead; Cancel keeps QUILL Lite's own list.
-
-**Voice conversation silence.** Choose how long ordinary speech must be quiet before a text-only request can send.
 
 **WriteFreely Post.** Where the post went and its address. Copy Link puts the address on the clipboard; Open in Browser shows the post.
 
@@ -7606,7 +7595,7 @@ Control coverage: 489 audited sites (489 helped).
 - `self.working_tick`: When a phrase takes more than a second to turn into text after you pause, play a soft tick every second until it arrives. The first time a phrase takes four seconds, dictation also says Still working on that phrase. While a tick plays the microphone is not listened to, as with every QUILL sound. Off by default in QUILL and QUILL Lite, on in QUILL Transcribe.
 - `self.timestamps`: In a live transcript, start each new paragraph with the time, like 10:42 in square brackets, so you can find a moment later. A new paragraph starts when the speaker pauses for four seconds or more. Off by default.
 - `self.share_family`: When this is on, the dictation settings you save here are used by QUILL, QUILL Lite, QUILL Transcribe and Quill Inkwell on this computer, and a change saved in any of them reaches this one the next time it comes to the front. The keys, the tray, the working tick, strict mode, the read-back's sound and every permission to send your speech somewhere stay with each program. If two programs save at once, the last one saved wins; nothing is half written. On for a new install, off for one whose settings you had already changed, until you turn it on. The first time a program takes the family's settings, its own are kept in a backup file, and if the shared copy cannot be saved you are told why. A portable copy shares only with programs in its own folder.
-- `self.send`: In the AI Conversation window, Ctrl+F11 dictates your message. When I pause sends it as soon as you stop talking, the reply is read aloud, and the microphone waits until it has been read before it listens again; Escape listens at once. When I press Enter lets you check the message first.
+- `self.send`: This stored Talking to AI preference is retained for compatibility. In a native AI Conversation window, Ctrl+F11 dictates into your unsent message. Stop and review the words, then choose Send yourself. The native conversation does not send after a pause or automatically resume listening after a reply.
 - `self.ai_pause`: How long you can stop to think while talking to the AI before what you said is written -- and, with When I pause, sent. Long is the default, so a breath does not send half a question.
 - `self.ai_fillers`: Leave out um, uh and their kin from what you say to the AI. On by default, because the AI does not need them.
 - `self.ai_punctuation`: Let the speech engine put in full stops, commas and question marks in what you say to the AI.
@@ -7797,8 +7786,7 @@ Control coverage: 489 audited sites (489 helped).
 #### AgentGuidedPanel (`quill/ui/agent_guided_panel.py`)
 
 - `self.answer`: Read the answer in plain words. Alt F2 reads the original answer. Tab moves to What happened; Escape returns to the instruction prompt. A new answer does not move your reading position.
-- `self.outcome_button`: Opens a read-only review of the recorded turn for the shown answer. Reads what was asked, what the task recorded, and review decisions. This does not ask the AI a new question, change files or undo anything. Tab moves to Review restore readiness when available, then Ask something else.
-- `self.restore_button`: Alt Y checks the shown project's recorded changes and earlier file copies. This is a read-only review, not Undo. It is available only for a settled answer with complete recorded evidence. Nothing is changed or sent.
+- `self.outcome_button`: Opens a read-only review of the recorded turn for the shown answer. Reads what was asked, what the task recorded, and review decisions. This does not ask the AI a new question, change files or undo anything. Tab moves to Ask something else.
 - `self.ask_button`: Returns to this conversation's instruction or message box when it is idle. Keeps any unsent draft and its selection, and does not send anything.
 #### (module level) (`quill/ui/agent_live_task_search.py`)
 
@@ -7860,24 +7848,6 @@ Control coverage: 489 audited sites (489 helped).
 - `self.corrections`: In manual voice command mode, change quoted words if uniquely present; scratch that discards this review; read it back reads the review. The actual composer remains unchanged until Append is pressed.
 - `ok`: Save these aliases and review correction setting. Recording stays off.
 - `cancel`: Leave previous saved preferences unchanged.
-#### NativeVoiceConversation (`quill/ui/agent_voice_conversation_host.py`)
-
-- `dialog`: Choose Yes to opt into automatic text-only requests for this session.
-- `silence`: 12 means 1.2 seconds. 2 to 100 tenths are supported. Your accepted pause is remembered for this editor; Cancel does not start listening or change it.
-#### NativeReleaseSend (`quill/ui/agent_release_send_host.py`)
-
-- `dialog`: Enable automatic ordinary text-only requests for this window only.
-#### TextRelayDialog (`quill/ui/agent_text_relay_dialog.py`)
-
-- `self.outgoing`: Only this displayed text goes to the named AI when you press Send Reviewed Text. Nothing goes automatically. Edit or shorten it before sending.
-- `self.send_button`: Sends only the reviewed text to the named AI. Never retries elsewhere.
-- `self.stop_button`: Cancels this relay's pending request and prevents any further send.
-- `close`: Closes this private exchange and stops any pending request.
-#### ForkDraftFrame (`quill/ui/agent_fork_draft_frame.py`)
-
-- `button`: Read the redacted original selected answer and first actual fork reply if the exact reviewed context and owner are still current. This is not a same-task benchmark. Nothing is sent or applied.
-- `relay`: Opens a separate reviewed text relay with at most two more AI requests. Each must be reviewed and explicitly sent. Nothing is sent by opening.
-- `comparison`: Choose another completed fresh fork with the same reviewed source and exact first message, using a different named text AI. Reads only. Nothing is sent.
 #### (module level) (`quill/ui/ai_prompt_box.py`)
 
 - `toggle`: When checked, Enter makes a new line in the box above and Control Enter sends. When not checked, the default, Enter sends and Shift Enter makes a new line. The same choice as Key that sends an AI prompt in the settings, and it changes every AI window at once.

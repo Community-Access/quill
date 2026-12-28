@@ -26,6 +26,7 @@ from quill.core.ai.approvals import ApprovalChoice
 from quill.core.ai.family_tools import FamilyToolRegistry
 from quill.core.ai.permissions import PermissionBroker, RiskLevel
 from quill.core.ai.tool_gateway import AgentIdentity
+from tests.unit.ui.agent_task_service_fixture import TaskRouteFacts, bind_task_service
 
 wx = pytest.importorskip("wx")
 
@@ -59,7 +60,7 @@ class _Window:
         pass
 
 
-class _Service:
+class _Service(TaskRouteFacts):
     signed_in = True
     direct = True
 
@@ -68,7 +69,7 @@ class _Service:
         self.tools = tools
         self.harnesses: list[str] = []
 
-    def can_do(self, capability: str) -> bool:
+    def can_do(self, capability: str, _connection: str = "") -> bool:
         return capability != "agent_tools" or self.tools
 
     def request_connection(self, _requires: tuple[str, ...], on_error: Any) -> str:
@@ -126,13 +127,14 @@ def test_on_copilot_the_task_opens_on_the_transcript_with_a_starter(
     transcribe, agent_window, monkeypatch
 ) -> None:
     service = _Service("copilot", tools=True)
-    monkeypatch.setattr(transcribe, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, transcribe, service)
     transcribe._last_transcript = ("Board meeting", _DIARIZED)
 
     (lambda w: w.cmd_ai_task())(transcribe)
 
     assert service.harnesses == ["copilot"]
     hooks = agent_window.last["args"][1]
+    assert hooks.authorization.current()
     assert hooks.title == "Speakers, Sections and Summary"
     assert hooks.starter.startswith("Name the speakers, add section headings")
     assert "never your voice" in hooks.instruction_help
@@ -154,7 +156,7 @@ def test_on_a_connection_without_agent_tools_it_sends_nothing(
     import quill.ui.hosted_ai_connections as connections
 
     service = _Service("free", tools=False)
-    monkeypatch.setattr(transcribe, "_ai_service", lambda: service)
+    bind_task_service(monkeypatch, transcribe, service)
     asked: list[str] = []
     monkeypatch.setattr(
         connections, "ask_yes_no", lambda _p, sentence, **_kw: asked.append(sentence) or False

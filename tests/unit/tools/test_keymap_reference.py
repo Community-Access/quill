@@ -39,3 +39,15 @@ def test_titles_are_harvested_not_derived_for_the_menu_backed_commands() -> None
     # Two commands whose only human name lives in different table shapes:
     assert titles.get("file.open"), "register() harvest broken"
     assert titles.get("radio.browse"), "app-menu tuple harvest broken"
+
+
+def test_native_agent_window_keys_are_scoped_not_new_global_bindings() -> None:
+    text = build_keymap_reference.generate()
+    native = text.split("## Native agent windows (QUILL and QUILL Lite)", 1)[1]
+    assert "| Ctrl+Shift+L | Agent Look chooser" in native
+    assert "| Alt+F2 | Accessible View" in native
+    assert "| Alt+F1 | Contextual Accessibility Help" in native
+    assert "local read-only fork context" in native
+    assert "manual Send" in native
+    assert "not new editor bindings" in native
+    assert "| Ctrl+Shift+L | Toggle Bullet List" in text

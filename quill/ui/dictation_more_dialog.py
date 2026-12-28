@@ -10,8 +10,8 @@ window because every Alt letter is taken there, and nobody needs these on day on
 * **Tick while a phrase is being worked on** (on only in QUILL Transcribe).
 * **Send dictation to review first** and **Allow polishing**, only where Review
   Dictation exists: in Quill Inkwell (``review=False``) both hide, values kept.
-* **Talking to the AI**: the AI Conversation window's own profile -- send at
-  the pause or wait for Enter, its own pause length, fillers and punctuation.
+* **Talking to the AI**: retained speech preferences for compatibility. Native AI
+  Conversation uses reviewed draft entry and explicit Send, not old automatic send.
 * **OpenAI**: whether your speech may be sent (an agreement taken back here),
   and the models your key can use, read live from OpenAI, never kept in QUILL.
 * **My Dictation Instructions...**: the file Tidy Dictated Text follows.
@@ -214,10 +214,10 @@ class MoreDictationDialog(wx.Dialog):
         sending = str(value("windows_dictation_ai_send", "pause"))
         self.send.SetSelection(self._sends.index(sending) if sending in self._sends else 0)
         self.send.SetHelpText(
-            "In the AI Conversation window, Ctrl+F11 dictates your message. When I pause "
-            "sends it as soon as you stop talking, the reply is read aloud, and the "
-            "microphone waits until it has been read before it listens again; Escape "
-            "listens at once. When I press Enter lets you check the message first."
+            "This stored Talking to AI preference is retained for compatibility. "
+            "In a native AI Conversation window, Ctrl+F11 dictates into your unsent message. "
+            "Stop and review the words, then choose Send yourself. The native conversation "
+            "does not send after a pause or automatically resume listening after a reply."
         )
         ai_pause_label = wx.StaticText(ai, label="&Pause before the message is written:")
         self._pauses = [choice for choice, _label in PAUSE_CHOICES]

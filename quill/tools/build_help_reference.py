@@ -298,7 +298,59 @@ HELD_BACK: frozenset[tuple[str, str]] = frozenset({
 
 
 def _held_back(rel: str, receiver: str) -> bool:
-    return (rel, "*") in HELD_BACK or (rel, receiver) in HELD_BACK
+    if (rel, "*") in HELD_BACK or (rel, receiver) in HELD_BACK:
+        return True
+    # Keep every future native control in the actual accessibility audits;
+    # like the held YouTube actions above, do not publish it to users until
+    # its real release gate permits the surface.
+    from quill.core.ai import agent_release_scope
+    from quill.core.ai.agent_voice_turns import automatic_voice_released
+
+    if not automatic_voice_released() and rel in (
+        "quill/ui/agent_voice_conversation_host.py",
+        "quill/ui/agent_release_send_host.py",
+    ):
+        return True
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+        if rel in (
+            "quill/ui/agent_text_relay_dialog.py",
+            "quill/ui/agent_fork_draft_frame.py",
+            "quill/ui/independent_fork_review.py",
+        ):
+            return True
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE):
+        if rel == "quill/ui/agent_guided_panel.py" and receiver == "self.restore_button":
+            return True
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.PR_REPAIR):
+        if rel == "quill/ui/pr_repair_review.py":
+            return True
+    return False
+
+
+def _held_title(title: str) -> bool:
+    from quill.core.ai import agent_release_scope
+    from quill.core.ai.agent_voice_turns import automatic_voice_released
+
+    if not automatic_voice_released() and title in (
+        "Start local voice conversation",
+        "Voice conversation silence",
+        "Send ordinary text on release",
+    ):
+        return True
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+        if title in (
+            "Forked AI Conversation",
+            "Compare Two Independent Fork Replies",
+            "Send Last Answer to Another Agent",
+        ):
+            return True
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE):
+        if title == "Review Restore Readiness":
+            return True
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.PR_REPAIR):
+        if title == "Review Local Repair Setup":
+            return True
+    return False
 
 
 def _scan_paths(config: AppConfig) -> list[Path]:
@@ -391,9 +443,10 @@ def generate() -> str:
         "Press F1 anywhere, in any Quill app, and a help window opens with two",
         "answers: what the window you are in is *for*, and what the control",
         "under focus wants. This document is the complete authored content of",
-        "that experience -- every window purpose and every control help",
-        "sentence, per app -- generated from the same catalogues and",
+        "that released experience -- window purposes and control help",
+        "sentences, per app -- generated from the same catalogues and",
         "`SetHelpText` calls the apps read at runtime, so it cannot drift.",
+        "Held future controls remain audited but are omitted from this public reference.",
         "",
         "Controls without an authored sentence still answer F1: the engine",
         "composes their accessible name (in this family, usually a teaching",
@@ -422,9 +475,13 @@ def generate() -> str:
         lines.append("### Every window, and what it is for")
         lines.append("")
         for title in sorted(purposes):
+            if _held_title(title):
+                continue
             lines.append(f"**{title}.** {purposes[title]}")
             lines.append("")
         for prefix in sorted(prefixes):
+            if _held_title(prefix):
+                continue
             lines.append(f'**Windows titled "{prefix}...".** {prefixes[prefix]}')
             lines.append("")
         sections = getattr(

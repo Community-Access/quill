@@ -104,3 +104,38 @@ def test_native_readers_include_guided_when_supervised_host_is_available() -> No
     assert build_help_reference._authored_help(guided)
     assert "AgentGuidedPanel" in text
     assert "Read the answer in plain words." in text
+
+
+def test_held_agent_reference_filters_uses_actual_release_policy() -> None:
+    from quill.core.ai import agent_release_scope
+    from quill.core.ai.agent_voice_turns import automatic_voice_released
+
+    # Never remove future controls from native help coverage. Only publish
+    # the released experience, using the very same release decisions.
+    assert not automatic_voice_released()
+    assert not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE)
+    assert not agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE)
+    source = build_help_reference._REPO_ROOT / "quill/ui/agent_guided_panel.py"
+    assert any(
+        entry[1] == "self.restore_button" for entry in build_help_reference._authored_help(source)
+    )
+    text = build_help_reference.generate()
+    for path in (
+        "quill/ui/agent_voice_conversation_host.py",
+        "quill/ui/agent_release_send_host.py",
+        "quill/ui/agent_fork_draft_frame.py",
+        "quill/ui/agent_text_relay_dialog.py",
+        "quill/ui/independent_fork_review.py",
+    ):
+        assert path not in text
+    for title in (
+        "Start local voice conversation",
+        "Voice conversation silence",
+        "Send ordinary text on release",
+        "Compare Two Independent Fork Replies",
+        "Send Last Answer to Another Agent",
+    ):
+        assert f"**{title}.**" not in text
+    assert "Read the answer in plain words." in text
+    source = build_help_reference._REPO_ROOT / "quill/ui/agent_answer_list_panel.py"
+    assert "F reviews fork context locally" in source.read_text(encoding="utf-8")

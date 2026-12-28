@@ -3,6 +3,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.ai.agent_presenting import Presenting
 from quill.core.ai.change_set import ChangeSet
 from quill.core.ai.checkpoints import CheckpointStore
@@ -11,6 +13,8 @@ from quill.core.ai.project import Project
 from quill.core.ai.restore_identity import TurnAnchor, TurnRestoreEvidence
 from quill.core.ai.restore_readiness import RestoreModelSnapshot, preview_project_restore
 from quill.ui.project_restore_review import begin_restore_review
+
+pytestmark = pytest.mark.usefixtures("preview_agent_features")
 
 
 class Owner:
