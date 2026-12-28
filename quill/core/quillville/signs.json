@@ -100,8 +100,10 @@
       "waived": []
     },
     "quilllite": {
-      "lit": true,
-      "missing_signs": [],
+      "lit": false,
+      "missing_signs": [
+        "held by its owner"
+      ],
       "published": "1.1.2",
       "version": "1.1.2",
       "waived": [
