@@ -2,6 +2,16 @@
 
 ## 1.0.0
 
+- **Back Up and Restore Family Settings in the File menu.** File > Back Up
+  Family Settings... (Ctrl+Shift+F10) saves one zip with the settings of every
+  QUILL app on this computer, Quill Inkwell's settings and your abbreviations
+  among them, so you can move to a new computer without QuillVille or another
+  app. File > Restore Family Settings... (Ctrl+Shift+F11) reads one back: it
+  says which apps it changes, stops if another QUILL app is open and names it,
+  and asks first, with No the default. Nothing is written until a QUILL app next
+  starts with no other open. The same rows and keys as Quill Radio, QUILL Cast,
+  QUILL Player, QUILL Scan and Quill Weather.
+
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

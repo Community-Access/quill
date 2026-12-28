@@ -2423,6 +2423,8 @@ Control coverage: 6 audited sites (6 helped).
 
 **Ask.** A conversation about your abbreviations, on whichever AI is in use: each abbreviation by name and expansion, most used first, goes with every message, and nothing you type in other programs ever does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds What do I type most? and a few more.
 
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, Quill Inkwell's and your abbreviations among them. Caches, logs and recordings are left out, and so are passwords and keys.
+
 **Choose Your AI.** Choose where Quill Inkwell's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Inkwell signs in on its own, as QUILL Inkwell. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Choose a Document.** Pick the document Suggest Abbreviations reads: plain text, Markdown, Word or rich text. Nothing is sent yet; you are asked first, and Cancel sends nothing.
@@ -2444,6 +2446,8 @@ Control coverage: 6 audited sites (6 helped).
 **Quick Insert Key.** Choose one key that opens Quick Insert from any program, so an entry you only insert by hand is always a keystroke away. There is none until you choose one. Type it, or leave the box empty for no key; a key another QuillVille app already uses is refused, and you are told whose it is.
 
 **Quill Inkwell.** The manager window for a service that lives in the system tray: type an abbreviation in any application -- a browser, a mail client, a form -- and Inkwell replaces it with the text you saved. The list shows your library, which is the same library QUILL's editor expands from, so an abbreviation added in either works in both immediately. Closing this window keeps expansion running in the tray unless you turn that off in Options.
+
+**Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
 
 **Send the Document?.** Whether the text of the document you picked goes to the AI in use, and how much of it. The file's name and folder stay on this computer. No is the default and sends nothing.
 

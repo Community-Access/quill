@@ -31,6 +31,7 @@ import wx
 from quill.apps import inkwell_first_task, release_channel_menu
 from quill.apps.inkwell_ai import InkwellAiMixin
 from quill.apps.inkwell_dictation import InkwellDictationMixin
+from quill.apps.inkwell_family import InkwellFamilyMixin
 from quill.apps.inkwell_keys import InkwellKeysMixin
 from quill.apps.inkwell_preference_save import InkwellPreferenceSaver
 from quill.apps.inkwell_preferences import InkwellStartupMixin, open_preferences
@@ -72,6 +73,7 @@ class QuillInkwellFrame(
     InkwellDictationMixin,
     InkwellStartupMixin,
     InkwellAiMixin,
+    InkwellFamilyMixin,
 ):
     """The manager window for a system-wide expander that runs in the tray."""
 
@@ -135,6 +137,7 @@ class QuillInkwellFrame(
 
         file_menu = wx.Menu()
         tray_id, exit_id = wx.NewIdRef(), wx.NewIdRef()
+        self._append_family_backup_rows(file_menu)  # moving computers (inkwell_family)
         file_menu.Append(tray_id, "Minimize to &Tray\tCtrl+W")
         self._append_inkwell_key_items(file_menu)
         file_menu.Append(exit_id, "E&xit\tCtrl+Q")
@@ -446,21 +449,6 @@ class QuillInkwellFrame(
             save_settings(self._data_dir, self._settings)
             self._announce(f"{len(self._settings.excluded_processes)} applications excluded.")
         dialog.Destroy()
-
-    # -- preferences -------------------------------------------------------------
-
-    def _set_pref(self, name: str, value: bool) -> None:
-        setattr(self._settings, name, value)
-        self._preference_saver.queue(self._settings)
-
-    def _set_injection_mode(self, paste: bool) -> None:
-        self._settings.injection_mode = "paste" if paste else "type"
-        self._preference_saver.queue(self._settings)
-        self._announce(
-            "Expansions offer Copy Replacement or Cancel. Nothing is pasted automatically."
-            if paste
-            else "Expansions are typed; the clipboard is never touched."
-        )
 
     # -- lifecycle ---------------------------------------------------------------
 

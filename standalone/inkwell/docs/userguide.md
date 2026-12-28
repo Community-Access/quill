@@ -445,6 +445,8 @@ Which sounds you hear comes from the family's sound scheme, and two come with it
 | New abbreviation from the clipboard | Ctrl+Shift+N |
 | Turn expansion on or off | Ctrl+Shift+E |
 | Minimize to the tray | Ctrl+W |
+| Back Up Family Settings | Ctrl+Shift+F10 |
+| Restore Family Settings | Ctrl+Shift+F11 |
 | Ask about your abbreviations | Ctrl+Shift+8 |
 | Which AI Am I Using | Ctrl+F8 |
 | Choose Your AI | Ctrl+Shift+F8 |
@@ -985,20 +987,26 @@ away.
 
 ## Moving to a new computer
 
-Quill Inkwell has no backup command of its own, because
-the family backup already carries its settings. Make the backup from any QUILL
-app: **Tools > Back Up Family Settings...** in QuillVille (Ctrl+Shift+B), or
-**Back Up Family Settings...** in the File menu of QUILL,
-QUILL Lite, QUILL Player or QUILL Scan, the Station menu of Quill Radio or the
-Podcasts menu of QUILL Cast. They all make the same file: one ordinary zip with
-the settings of every QUILL app on the computer.
+On the old computer, choose **File > Back Up Family Settings...**
+(Ctrl+Shift+F10). Choose a folder and a name, and save. The file is one
+ordinary zip with the settings of every QUILL app on the computer: Quill
+Inkwell's settings, your abbreviations library, which Inkwell shares with QUILL,
+and the settings of the other QUILL apps you use. Copy it to the new computer by
+memory stick, email or a cloud folder.
 
-On the new computer, install Quill Inkwell and restore the file with **Tools > Restore
-Family Settings...** in QuillVille (Ctrl+Shift+R), or **Restore Family
-Settings...** in any of those apps. Close Quill Inkwell first. The restore says which
-apps it will change and writes nothing until you choose Yes.
+On the new computer, install Quill Inkwell, choose **File > Restore Family
+Settings...** (Ctrl+Shift+F11) and pick the file. If another QUILL app is
+open, Inkwell names it and asks you to close it first, and nothing is changed.
+Otherwise it says which apps' settings the backup has and asks whether to
+restore them; No is the default. Even after Yes nothing is written yet: close
+Quill Inkwell, and the settings are put back the next time a QUILL app starts
+while no other QUILL app is open. That app tells you what it restored.
 
-Your abbreviations library is not part of the family backup. Take it with you using Import and export (section 13).
+The same two commands, and the same file, are in every other QUILL app and in
+QuillVille's Tools menu, so a backup made in any of them restores in Inkwell,
+and one made in Inkwell restores in any of them. Import and export (section 13)
+is still the way to move only your abbreviations, or to share them with
+somebody else.
 
 Caches, logs, recordings and downloads stay behind. So do passwords, keys and
 sign-ins: Windows protects them for the old computer only, so you sign in again

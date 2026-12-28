@@ -1109,6 +1109,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+A | Ai suggest | `inkwell.ai_suggest` |
+| Ctrl+Shift+F10 | Back Up Family Settings... | `inkwell.family_backup` |
+| Ctrl+Shift+F11 | Restore Family Settings... | `inkwell.family_restore` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 
 ## QuillBeacon (app keys)

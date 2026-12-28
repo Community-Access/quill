@@ -10,6 +10,10 @@ Manage Abbreviations (Ctrl+M) makes, edits, imports and exports your library, an
 
 Dictation Settings has Hear Start, Phrase and Stop, which plays what dictation will do with your choices before you press OK. The tray menu keeps Quick Insert, Resume and Discard while dictation is paused.
 
+## Moving to a new computer
+
+File > Back Up Family Settings (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one file, your abbreviations among them, and File > Restore Family Settings (Ctrl+Shift+F11) brings them back on the new one. Restore asks first, No is the default, and nothing changes until the next time a QUILL app starts with no other open.
+
 ## Help that answers
 
 F1 says what each window is for and what the control you are on does. Help > What's New (Ctrl+Shift+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change, from your own copy or from quillforall.org. Help > Repeat Last Result (F9) says a result you missed again.

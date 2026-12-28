@@ -22,7 +22,7 @@ __all__ = ["InkwellStartupMixin", "open_preferences"]
 
 
 class InkwellStartupMixin:
-    """Start Quill Inkwell with Windows: read and set (moved here under GATE-11)."""
+    """Start with Windows and the Options switches: read and set (moved here under GATE-11)."""
 
     def _launch_at_startup_enabled(self) -> bool:
         try:
@@ -79,6 +79,22 @@ class InkwellStartupMixin:
             "Quill Inkwell will start minimized to the tray when Windows starts."
             if enabled
             else "Quill Inkwell will start with its window open when Windows starts."
+        )
+
+    # The Options menu's switches, saved off the UI path (moved here under GATE-11
+    # when File > Back Up and Restore Family Settings arrived in inkwell.py).
+
+    def _set_pref(self, name: str, value: bool) -> None:
+        setattr(self._settings, name, value)  # type: ignore[attr-defined]
+        self._preference_saver.queue(self._settings)  # type: ignore[attr-defined]
+
+    def _set_injection_mode(self, paste: bool) -> None:
+        self._settings.injection_mode = "paste" if paste else "type"  # type: ignore[attr-defined]
+        self._preference_saver.queue(self._settings)  # type: ignore[attr-defined]
+        self._announce(  # type: ignore[attr-defined]
+            "Expansions offer Copy Replacement or Cancel. Nothing is pasted automatically."
+            if paste
+            else "Expansions are typed; the clipboard is never touched."
         )
 
 

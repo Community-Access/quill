@@ -57,6 +57,7 @@ _TITLE_SOURCE_FILES = (
     "quill/apps/studio_auphonic.py",  # Studio's Process with Auphonic in Quill Converter
     "quill/apps/radio_help_docs.py",  # Help > Key Card (app.key_card, #2217)
     "quill/apps/weather_family.py",  # Weather's Back Up and Restore Family Settings
+    "quill/apps/inkwell_family.py",  # Inkwell's Back Up and Restore Family Settings
 )
 
 _APP_DISPLAY = {

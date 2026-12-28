@@ -108,6 +108,17 @@ PURPOSES: dict[str, str] = {
         "sign-in prompts are always excluded whether or not you list them. "
         "OK saves the list immediately."
     ),
+    # -- moving computers (quill/apps/inkwell_family.py) -------------------------
+    "Back Up Family Settings": (
+        "Choose where to save one zip file with the settings of every QUILL app on "
+        "this computer, Quill Inkwell's and your abbreviations among them. Caches, "
+        "logs and recordings are left out, and so are passwords and keys."
+    ),
+    "Restore Family Settings": (
+        "Choose a family settings backup to read back. You are told which apps it "
+        "changes and asked to close any other QUILL app first; No is the default, and "
+        "even after Yes nothing is written until a QUILL app next starts with no other open."
+    ),
     # -- the AI (codex.md Phase 3, quill/apps/inkwell_ai.py) ---------------------
     "Ask": (
         "A conversation about your abbreviations, on whichever AI is in use: each "

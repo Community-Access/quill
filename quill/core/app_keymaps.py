@@ -20,6 +20,7 @@ from __future__ import annotations
 from quill.core.app_keymap_overrides import calculate_app_keymap_overrides
 from quill.core.app_keymaps_ai import SMALL_APP_AI_KEYMAPS, with_agent_tasks
 from quill.core.app_keymaps_cast import CAST_FILE_KEYMAPS
+from quill.core.app_keymaps_inkwell import INKWELL_KEYMAPS
 from quill.core.app_keymaps_quillville import QUILLVILLE_KEYMAPS
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
 from quill.core.app_keymaps_studio import STUDIO_FAMILY_KEYMAPS
@@ -82,22 +83,7 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         "studio.broadcast_hear": "Alt+Shift+H",
         **STUDIO_FAMILY_KEYMAPS,  # the family's AI keys, Auphonic hand-over: app_keymaps_studio.py
     },
-    # QUILL Transcribe's AI rows (codex.md Phase 3); its other keys are in
-    # transcribe_menus.py. Ctrl+1 to Ctrl+9 are its Window menu keys, so the
-    # editors' Ctrl+4, Ctrl+6 and Ctrl+8 would each be claimed twice: it takes
-    # Radio's and Cast's set -- Ask Ctrl+Shift+8, Which AI Ctrl+F8, Choose
-    # Your AI Ctrl+Shift+F8 (rule 2) -- and their Alt+Shift+F2 for Privacy
-    # Agreement, Ctrl+Alt+Shift+K being its Command Key. Each divergence is
-    # this comment and an app_ai_keys row (rule 11); the rest are the editors'.
-    "transcribe": {
-        "tools.hosted_ai_chat_key": "Ctrl+Shift+8",
-        "tools.hosted_ai_which": "Ctrl+F8",
-        "tools.hosted_ai_choose": "Ctrl+Shift+F8",
-        "tools.hosted_ai_chatgpt": "Alt+F5",
-        "tools.hosted_ai_own_key": "Alt+F2",
-        "tools.hosted_ai_usage": "Ctrl+Alt+Shift+F2",
-        "tools.hosted_ai_privacy": "Alt+Shift+F2",
-    },
+    "transcribe": SMALL_APP_AI_KEYMAPS["transcribe"],  # its AI rows: app_keymaps_ai.py
     "quillville": QUILLVILLE_KEYMAPS,  # the rows and their reasons: app_keymaps_quillville.py
     "radio": RADIO_KEYMAPS,
     "cast": {
@@ -226,6 +212,7 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
     },
     "weather": WEATHER_KEYMAPS,  # the rows and their reasons: app_keymaps_weather.py
     **{app: rows for app, rows in SMALL_APP_AI_KEYMAPS.items() if app != "weather"},
+    "inkwell": INKWELL_KEYMAPS,  # after the AI rows it holds; reasons: app_keymaps_inkwell.py
     **WORKBENCH_KEYMAPS,  # the GitHub and WordPress Workbench windows (PRD Part C)
 })
 
