@@ -54,6 +54,21 @@ class _FakeEngine:
         pass
 
 
+@pytest.fixture(autouse=True)
+def _no_native_engine(monkeypatch):
+    """Never build the real Windows media engine on a frame the test destroys.
+
+    The controller used to build it and the test swapped in a fake, leaving a
+    live native media control on the frame. Destroying that frame and pumping
+    afterwards crashed the worker with an access violation in the teardown pump
+    (pool 2, twice running, 2026-12-28), while every test passed run alone.
+    The sibling Radio tests patch the same factory.
+    """
+    from quill.ui.radio import player_controller
+
+    monkeypatch.setattr(player_controller, "create_windows_engine", lambda *_a, **_k: _FakeEngine())
+
+
 def _controller(frame: wx.Frame, resolver, engine: _FakeEngine) -> RadioPlayerController:
     controller = RadioPlayerController(frame, playback_engine="wx", resolve_youtube=resolver)
     controller._wx_engine = engine  # type: ignore[assignment]
