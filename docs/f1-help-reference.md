@@ -6999,7 +6999,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 489 audited sites (489 helped).
+Control coverage: 496 audited sites (496 helped).
 
 ### Every window, and what it is for
 
@@ -7893,6 +7893,9 @@ Control coverage: 489 audited sites (489 helped).
 
 - `self.list`: Your saved replace jobs, each a list of find and replace steps run in order. Enter edits the one you are on.
 - `close`: Close this window. Every change is already kept.
+#### FillInDialog (`quill/ui/fill_in_dialog.py`)
+
+- `review_button`: Reads the finished text, keys and all, before anything is typed. Close it to come back to the form.
 #### WriteFreelySignInDialog (`quill/ui/writefreely_dialogs.py`)
 
 - `self.instance`: The address of your WriteFreely instance: write.as for Write.as itself, or your own instance's address. https is added for you.
