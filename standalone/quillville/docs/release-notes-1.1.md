@@ -1,12 +1,25 @@
 # QuillVille 1.1 Release Notes
 
-*Version 1.1.0. Help > About QuillVille shows the exact build you have.*
+*Version 1.1.1. Help > About QuillVille shows the exact build you have.*
 
 You arrow up the list of apps and your screen reader says "not selected"
 instead of the app's name. QuillVille 1.1 fixes that in every list it has. It
 also tells you when the QUILL family adds an app, lets you clear the
 notifications you have read, and shows each download in a window of its own.
 Your apps, settings and choices carry over when you update.
+
+## 1.1.1
+
+QuillVille 1.1.1 restores the new family backups in full. The QUILL apps now
+write a fuller backup, with abbreviations, personal dictionaries, macros,
+snippets, sound schemes, Quillin settings, publishing accounts without their
+passwords and much more of what Radio, Cast, Player, Weather and Scan keep, and
+QuillVille 1.1.0 could put back only part of one. Tools > Restore Family
+Settings (**Ctrl+Shift+R**) now restores all of it, and Tools > Back Up Family
+Settings (**Ctrl+Shift+B**) writes the same fuller file. Both name the
+accounts to sign in to again on the new computer, Back Up names any large
+folder it leaves out with its size, and older backups still restore. Help >
+What's New always opens, online if your copy has no changelog.
 
 ## The arrows always land on an app
 
@@ -67,13 +80,13 @@ at each quarter, or every thirty seconds on a slow connection.
 
 ## Getting QuillVille 1.1
 
-Help > Check for Updates offers 1.1.0 to QuillVille 1.0.0. QuillVille also
+Help > Check for Updates offers 1.1.1 to QuillVille 1.0.0 and 1.1.0. QuillVille also
 comes two ways:
 
-- `Quill-QuillVille-Setup-1.1.0.exe` installs QuillVille for you alone, with
+- `Quill-QuillVille-Setup-1.1.1.exe` installs QuillVille for you alone, with
   no administrator rights needed, and adds the shared QuillVille Runtime if it
   is not already on your computer.
-- `Quill-QuillVille-Portable-1.1.0.zip` runs from any folder or USB stick.
+- `Quill-QuillVille-Portable-1.1.1.zip` runs from any folder or USB stick.
 
 To learn the app, open Help > QuillVille User Guide (**Ctrl+F1**), or press F1
 anywhere in QuillVille to hear what the window is for and what the focused

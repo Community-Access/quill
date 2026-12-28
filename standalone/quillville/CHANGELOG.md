@@ -3,6 +3,21 @@
 All notable changes to QuillVille are recorded here. The fuller version lives
 in `docs/CHANGELOG.md` (and its HTML and EPUB twins) and ships with the app.
 
+## 1.1.1
+
+Build 1 (2026-12-27). Restore Family Settings reads the new family backups.
+The QUILL apps now write a fuller backup (format 2): abbreviations, personal
+dictionaries, macros, snippets, sound schemes, Quillin settings, blogs and
+publishing accounts without their passwords, and much more of what Radio,
+Cast, Player, Weather and Scan keep. QuillVille 1.1.0 could restore only part
+of one; 1.1.1 restores all of it, and its own Back Up Family Settings writes
+the same fuller backup. Back Up and Restore name the accounts to sign in to
+again on the new computer, and Back Up names any large folder it leaves out,
+with where it is and its size, also listed in "What is in this backup.txt"
+inside the zip. Older backups still restore. When a backup holds the settings
+every app shares, Restore waits until every QUILL app is closed. Help > What's
+New always opens. Details are in `docs/CHANGELOG.md`.
+
 ## 1.1.0
 
 Build 1 (2026-12-26). The arrows always land on an app: in the app list, on
