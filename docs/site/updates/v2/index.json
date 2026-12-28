@@ -53,7 +53,7 @@
       "app": "quillscan",
       "app_name": "QUILL Scan",
       "path": "quillscan.json",
-      "sequence": 8
+      "sequence": 9
     },
     {
       "app": "quillville",
