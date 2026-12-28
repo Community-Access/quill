@@ -2,19 +2,76 @@
   "format": "quillville-release-feed/2",
   "app": "cast",
   "app_name": "QUILL Cast",
-  "sequence": 4,
-  "generated_at": "2026-12-27T16:03:14Z",
-  "expires_at": "2027-03-27T16:03:14Z",
+  "sequence": 5,
+  "generated_at": "2026-12-28T08:37:45Z",
+  "expires_at": "2027-03-28T08:37:45Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "2.0.0+1"
     },
     "beta": {
-      "current": "2.0.0+1"
+      "current": "2.0.1+1"
     }
   },
   "releases": [
+    {
+      "version": "2.0.1+1",
+      "tag": "quill-cast-v2.0.1-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-28T08:37:45Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-28T08:37:45Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-cast-v2.0.1-build.1",
+      "notes_summary": "What's new in QUILL Cast 2.0.1\n\nQUILL Cast 2.0.1 helps you move to a new computer and gives each version its own notes. The podcasts you follow, your folders and your settings carry over when you update.\n\nMoving to a new computer\n\nPodcasts > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file. On the new computer, Podcasts > Restore Family Settings... (Ctrl+Shift+F11) says what it will change and writes nothing until you choose Yes. Downloaded episodes and passwords stay behind.\n\nWhat's New and the changelog\n\nHelp > What's New (Ctrl+Shift+F1) now opens this page, the notes for the version you have. Every version's changes are one row below it, at Help > Changelog (Alt+Shift+F12). If a copy has no page for its version, What's New asks whether to open the changelog instead, and a copy with no changelog opens the one online.\n\nThe QUILL Cast changelog (https://www.quillforall.org/docs/cast-changelog.html) lists every version. If you get stuck, Help > Get Help from Support reaches a person, or write to support@community-access.org.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "QUILL-Cast-Portable-2.0.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-cast-v2.0.1-build.1/QUILL-Cast-Portable-2.0.1.zip",
+          "size": 664450876,
+          "sha256": "5539f28a33d59a6531cb63ee99972f42868187c7496fa82a591cfbc39ce7684b"
+        },
+        {
+          "kind": "installer",
+          "name": "QUILL-Cast-Setup-Shared-2.0.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-cast-v2.0.1-build.1/QUILL-Cast-Setup-Shared-2.0.1.exe",
+          "size": 527479248,
+          "sha256": "b8c2fbe62040e8f16e739fb7e0926f00bbd59d8070e890f18cbbee259c18d7f5"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "cast.library": 3,
+        "cast.history": 1,
+        "shared.media_bookmarks": 1,
+        "shared.listens": 1
+      },
+      "reads_formats": {
+        "cast.library": 3,
+        "cast.history": 1,
+        "shared.media_bookmarks": 1,
+        "shared.listens": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "2.0.0+1"
+      ],
+      "min_safe_downgrade": "2.0.0+1",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "2.0.0+1",
       "tag": "quill-cast-v2.0.0-build.1",
