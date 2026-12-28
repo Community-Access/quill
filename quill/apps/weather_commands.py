@@ -79,6 +79,16 @@ def register_weather_commands(host: Any) -> None:
         ("weather.report_fields", "Weather: Report Fields...", host.open_weather_report_fields),
         ("weather.around", "Weather: Weather Around Me...", host.weather_around_me),
         (
+            "weather.family_backup",
+            "Weather: Back Up Family Settings...",
+            host.back_up_family_settings,
+        ),
+        (
+            "weather.family_restore",
+            "Weather: Restore Family Settings...",
+            host.restore_family_settings,
+        ),
+        (
             "weather.report_style",
             "Weather: Compact Report On or Off",
             host.toggle_report_style,

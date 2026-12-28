@@ -1010,18 +1010,26 @@ channel, so Weather can be on Stable while another app is on Beta.
 
 ## Moving to a new computer
 
-Quill Weather has no backup command of its own, because
-the family backup already carries its settings, such as your places and alert choices. Make the backup from any QUILL
-app: **Tools > Back Up Family Settings...** in QuillVille (Ctrl+Shift+B), or
-**Back Up Family Settings...** in the File menu of QUILL,
-QUILL Lite, QUILL Player or QUILL Scan, the Station menu of Quill Radio or the
-Podcasts menu of QUILL Cast. They all make the same file: one ordinary zip with
-the settings of every QUILL app on the computer.
+Quill Weather's File menu has the two commands for it:
 
-On the new computer, install Quill Weather and restore the file with **Tools > Restore
-Family Settings...** in QuillVille (Ctrl+Shift+R), or **Restore Family
-Settings...** in any of those apps. Close Quill Weather first. The restore says which
-apps it will change and writes nothing until you choose Yes.
+- **File > Back Up Family Settings...** (Ctrl+Shift+F10) saves one ordinary zip
+  file with the settings of every QUILL app on this computer, not only Quill
+  Weather's. Choose where to save it, such as a memory stick, an email to
+  yourself or a cloud folder. From Quill Weather it carries your places, the
+  alerts you chose, the places you watch, your alert monitoring and the dates
+  you looked up, as well as its settings.
+- **File > Restore Family Settings...** (Ctrl+Shift+F11) reads that file back on
+  the new computer. It says which apps the backup changes, asks you to close any
+  other QUILL app that is open, and writes nothing until you choose Yes. Then
+  close Quill Weather: the settings are put back the next time a QUILL app
+  starts while no other QUILL app is open, and that app says which apps it
+  restored.
+
+You can also make and restore the same file from any other QUILL app: **Tools >
+Back Up Family Settings...** in QuillVille (Ctrl+Shift+B), the File menu of
+QUILL, QUILL Lite, QUILL Player or QUILL Scan, the Station menu of Quill Radio
+or the Podcasts menu of QUILL Cast. A backup made in any of them restores in any
+other.
 
 Caches, logs, recordings and downloads stay behind. So do passwords, keys and
 sign-ins: Windows protects them for the old computer only, so you sign in again

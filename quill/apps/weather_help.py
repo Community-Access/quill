@@ -79,3 +79,19 @@ def show_about(host: Any, wx: Any, title: str, version: str) -> None:
     from quill.ui.about_notices import show_app_about
 
     show_app_about(host, f"{title} {version}\n{ABOUT_BODY}", app="weather", app_name=title)
+
+
+class WeatherHelpDocsMixin:
+    """Help > User Guide, Release Notes and Tutorials, for ``WeatherAppFrame``.
+
+    Moved out of ``quill/apps/weather.py`` under GATE-11 (extract, never
+    rebaseline) when File > Back Up and Restore Family Settings arrived.
+    """
+
+    def _open_weather_doc(self, stem: str) -> None:
+        """A bundled document, in the browser."""
+        open_doc(self, stem)
+
+    def open_weather_tutorials(self, slug: str = "") -> None:
+        """Help > Tutorials...: the guided lessons."""
+        open_tutorials(self, slug)

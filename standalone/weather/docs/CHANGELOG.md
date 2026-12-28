@@ -48,10 +48,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   copy has none, Help > What's New (Ctrl+Shift+F1) opens the Quill Weather
   changelog on quillforall.org and says so.
 
-- **Moving to a new computer.** The user guide has a new section on it. Quill
-  Weather has no backup command of its own: your places and alert choices
-  travel in the family backup you make from QuillVille or from another QUILL
-  app.
+- **Back Up Family Settings and Restore Family Settings in the File menu.**
+  File > Back Up Family Settings... (Ctrl+Shift+F10) and File > Restore Family
+  Settings... (Ctrl+Shift+F11), the same commands and keys as Quill Radio,
+  QUILL Cast, QUILL Player and QUILL Scan, and the same file as QuillVille's
+  Tools menu: one zip with the settings of every QUILL app on this computer,
+  Quill Weather's places, alert choices, watched places and monitoring among
+  them. Restore says which apps it changes, writes nothing until you choose
+  Yes, and puts the settings back the next time a QUILL app starts with no
+  other open. The user guide has a new section, Moving to a new computer.
 
 ## [3.2.3]
 

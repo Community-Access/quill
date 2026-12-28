@@ -19,6 +19,6 @@ Each nearby CoCoRaHS volunteer gauge gives its new snowfall separately, for exam
 ## Also in this update
 
 - **Help > What's New (Ctrl+Shift+F1) always opens.** The installer always puts the changelog in place now, and if your copy has none, it opens the Quill Weather changelog on quillforall.org and says so.
-- **Moving to a new computer** is a new section in the user guide. Quill Weather has no backup command of its own; your places and alert choices travel in the family backup you make from QuillVille or another QUILL app.
+- **Back Up Family Settings and Restore Family Settings** are in the File menu now (Ctrl+Shift+F10 and Ctrl+Shift+F11), as in Quill Radio, QUILL Cast, QUILL Player and QUILL Scan. One file holds the settings of every QUILL app on this computer, Quill Weather's places, alert choices and watched places among them, for moving to a new computer; the user guide's Moving to a new computer section says how.
 
 For every change, open Help > Release Notes (Ctrl+Alt+R). To learn the app, open Help > User Guide (Ctrl+Alt+G) or read the [Quill Weather user guide](https://www.quillforall.org/docs/weather-userguide.html). If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.

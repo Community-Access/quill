@@ -1047,6 +1047,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+Alt+A | Alerts | `weather.alerts` |
 | Ctrl+Shift+E | Report Fields... | `weather.report_fields` |
+| Ctrl+Shift+F10 | Back Up Family Settings... | `weather.family_backup` |
+| Ctrl+Shift+F11 | Restore Family Settings... | `weather.family_restore` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+G | Ai go out | `weather.ai_go_out` |
 | Ctrl+Shift+K | Report style | `weather.report_style` |

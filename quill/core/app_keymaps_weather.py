@@ -75,5 +75,10 @@ WEATHER_KEYMAPS: dict[str, str] = {
     # View > Compact Report (Weather 3.0.1), the report-style switch. C is Open in
     # Weather Center, so K, the hard sound of compact; free on this bar.
     "weather.report_style": "Ctrl+Shift+K",
+    # File > Back Up Family Settings and Restore Family Settings: the keys Quill
+    # Radio, QUILL Cast, QUILL Player and QUILL Scan give the same two rows (rule 2),
+    # once-a-year commands on a long key (rule 9). Free on this bar.
+    "weather.family_backup": "Ctrl+Shift+F10",
+    "weather.family_restore": "Ctrl+Shift+F11",
     **SMALL_APP_AI_KEYMAPS["weather"],  # AI rows, rule-11 comments: app_keymaps_ai.py
 }
