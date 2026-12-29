@@ -405,6 +405,68 @@ begin
   Result := gRuntimeNeeded;
 end;
 
+// -- the Select Components page ---------------------------------------------
+//
+// The runtime row is Flags: fixed, so it is always checked and Space does
+// nothing -- and a screen reader does not say the box is unavailable, so a
+// tester heard a checkbox that looked broken, even when the runtime was
+// already installed. A listener must never meet a box they cannot change
+// without being told why, so:
+//   1. a components page where no row can be changed is skipped outright;
+//   2. where a row can be changed (the documentation, today), the page stays
+//      and the runtime row says it is always installed -- or that it is
+//      already installed, when RuntimeNeedsInstall finds this build or a
+//      newer one in place.
+// QuillVille starts an app's setup with no arguments (install_handoff.py), so
+// its installs and updates meet this same page; the updater runs /VERYSILENT
+// and meets no page at all. Pinned by tests/unit/structure/test_components_page.py.
+const
+  FamilyRuntimeRowPrefix = 'Shared QuillVille runtime';
+
+function FamilyNoComponentCanChange(): Boolean;
+var
+  I: Integer;
+begin
+  Result := True;
+  for I := 0 to WizardForm.ComponentsList.Items.Count - 1 do
+    if WizardForm.ComponentsList.ItemEnabled[I] then
+    begin
+      Result := False;
+      exit;
+    end;
+end;
+
+procedure FamilyLabelRuntimeRow();
+var
+  I: Integer;
+begin
+  for I := 0 to WizardForm.ComponentsList.Items.Count - 1 do
+    if Pos(FamilyRuntimeRowPrefix, WizardForm.ComponentsList.ItemCaption[I]) = 1 then
+    begin
+      if RuntimeNeedsInstall() then
+        WizardForm.ComponentsList.ItemCaption[I] :=
+          'Shared QuillVille runtime (Python): always installed, cannot be turned off; ' +
+          'reused by every QuillVille app'
+      else
+        WizardForm.ComponentsList.ItemCaption[I] :=
+          'Shared QuillVille runtime (Python): already installed and up to date, ' +
+          'cannot be turned off';
+    end;
+end;
+
+<event('ShouldSkipPage')>
+function ShouldSkipPage_FamilyFixedComponents(PageID: Integer): Boolean;
+begin
+  Result := (PageID = wpSelectComponents) and FamilyNoComponentCanChange();
+end;
+
+<event('CurPageChanged')>
+procedure CurPageChanged_FamilyRuntimeRow(CurPageID: Integer);
+begin
+  if CurPageID = wpSelectComponents then
+    FamilyLabelRuntimeRow();
+end;
+
 // On uninstall: drop this app's reference. runtime_cli exits 10 when the slot
 // is now unreferenced -- then, and only then, remove that slot's folder. The
 // slot is read from the marker BEFORE the app's files go (an uninstall has no
