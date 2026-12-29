@@ -477,13 +477,15 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
             caret_from_end=_caret_from_end(match),
             **extra,
         )
-        if result.reason is ExternalTextReason.TYPED_UNCONFIRMED:
-            # Typed, and the read-back did not find it: keep it to copy (IW-SR-1).
+        pasted = result.reason is ExternalTextReason.PASTE_UNCONFIRMED
+        if pasted or result.reason is ExternalTextReason.TYPED_UNCONFIRMED:
+            # Typed or pasted (formatted too, IW-TPL-21), and the read-back did
+            # not find it: keep it to copy (IW-SR-1).
             from quill.core.expansion.arrival_check import unconfirmed_sentence
 
             self._keep_unconfirmed(match.text + _tail(match))
             key = str(getattr(self, "_show_hide_key", "") or "")
-            wx.CallAfter(self._announce, unconfirmed_sentence(key))
+            wx.CallAfter(self._announce, unconfirmed_sentence(key, pasted=pasted))
             return
         if result.status is not OperationStatus.APPLIED:
             # Nothing was erased: the abbreviation stays as typed.

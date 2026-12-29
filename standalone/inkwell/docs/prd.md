@@ -811,9 +811,11 @@ Status: Built.
 
 #### IW-TPL-21 Formatted expansions
 
-Status: In progress. Built: formatted text is pasted as HTML beside the plain
-text, and plain text everywhere else. Still to build: the UI Automation read-
-back after a formatted paste.
+Status: Built; not yet tried in Word and Outlook. Formatted text is pasted as
+HTML beside the plain text, and plain text everywhere else. After the paste,
+the field is read back through UI Automation: a paste it does not see land is
+reported as unconfirmed rather than claimed, and its text is kept for Copy
+Unconfirmed Text. The acceptance check in Word and Outlook is the owner's.
 
 - Bold, links and lists for mail and Word, delivered by pasting, because
   formatted text cannot be typed.

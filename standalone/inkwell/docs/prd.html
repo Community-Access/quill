@@ -1420,9 +1420,12 @@ is reported on save.</li>
 <h3 id="158-formatted-expansions">15.8 Formatted expansions</h3>
 <h4 id="iw-tpl-21-formatted-expansions">IW-TPL-21 Formatted
 expansions</h4>
-<p>Status: In progress. Built: formatted text is pasted as HTML beside
-the plain text, and plain text everywhere else. Still to build: the UI
-Automation read- back after a formatted paste.</p>
+<p>Status: Built; not yet tried in Word and Outlook. Formatted text is
+pasted as HTML beside the plain text, and plain text everywhere else.
+After the paste, the field is read back through UI Automation: a paste
+it does not see land is reported as unconfirmed rather than claimed, and
+its text is kept for Copy Unconfirmed Text. The acceptance check in Word
+and Outlook is the owner’s.</p>
 <ul>
 <li>Bold, links and lists for mail and Word, delivered by pasting,
 because formatted text cannot be typed.</li>

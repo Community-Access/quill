@@ -76,12 +76,13 @@ def outcome_sentence(outcome: ArrivalVerdict, reason: str = "") -> str:
     return f"Not tested, because {because}."
 
 
-def unconfirmed_sentence(show_hide_key: str = "") -> str:
+def unconfirmed_sentence(show_hide_key: str = "", *, pasted: bool = False) -> str:
     """What an expansion whose read-back did not find the text says (IW-SR-1).
 
     The text is kept for Edit > Copy Unconfirmed Text. Those keys work in
     Inkwell's window, so the sentence names how to get there: the show and
-    hide key when one is chosen, otherwise the tray.
+    hide key when one is chosen, otherwise the tray. *pasted* is a paste,
+    formatted or plain, that the read-back did not see land (IW-TPL-21).
     """
     route = (
         f"press {show_hide_key} to open Quill Inkwell"
@@ -89,6 +90,7 @@ def unconfirmed_sentence(show_hide_key: str = "") -> str:
         else "open Quill Inkwell from the tray"
     )
     return (
-        "The text may not have arrived as typed; check it. To copy it, "
+        f"The text may not have arrived as {'pasted' if pasted else 'typed'}; check it. "
+        "To copy it, "
         f"{route}, then press {COPY_UNCONFIRMED_KEY}."
     )

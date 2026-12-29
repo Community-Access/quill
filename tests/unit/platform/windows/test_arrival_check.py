@@ -91,3 +91,9 @@ def test_the_unconfirmed_sentence_names_the_keys_that_really_copy() -> None:
     assert with_key.endswith(f"then press {COPY_UNCONFIRMED_KEY}.")
     assert "F9" not in with_key
     assert "from the tray" in unconfirmed_sentence("")
+
+
+def test_an_unconfirmed_paste_says_pasted() -> None:
+    assert unconfirmed_sentence("", pasted=True).startswith(
+        "The text may not have arrived as pasted; check it."
+    )

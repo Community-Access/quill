@@ -11,6 +11,7 @@
 - **Your own order.** In Manage Abbreviations, Alt+Up and Alt+Down move an entry and say its new neighbour, Ctrl+Shift+M moves it to another category, and Ctrl+Shift+S sorts A to Z; a new entry goes in at its alphabetical place.
 - **Expands from a braille keyboard.** An abbreviation typed from a braille display's keyboard through NVDA, or by an on-screen keyboard or AAC program that sends characters rather than keys, now expands; before, those characters cleared what Inkwell had seen typed.
 - **Typing chosen per screen reader.** Inkwell finds out whether NVDA, JAWS or Narrator is running and types with the method set for that reader and program; at first every reader uses real keys, the method with a field result.
+- **Formatted expansions are checked too.** After a formatted paste Inkwell reads the field back; if it cannot see the text, it says so and keeps it for Copy Unconfirmed Text.
 - **Typing echo and punctuation.** The guide says where NVDA, JAWS and Narrator keep these; Inkwell leaves them to your screen reader.
 - **Both clocks.** `${time:12-hour}` types 2:30 PM and `${time:24-hour}` types 14:30, both in Insert Variable with an example. A time style (setting `plain_time_style`: as before, 12-hour, 24-hour or the Windows short time) sets what a bare `${time}` and `${datetime}` type in abbreviations and snippets; as before, the default, changes nothing anyone wrote.
 - **Templates in the edit window.** Insert Variable... (Alt+V) in the

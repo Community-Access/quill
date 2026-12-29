@@ -161,3 +161,63 @@ def test_a_web_rich_editor_takes_formatting() -> None:
 )
 def test_plain_and_read_only_controls_do_not(control_class: str, element: dict) -> None:
     assert TextCapability.RICH_TEXT not in _facts(control_class, **element)
+
+
+# -- the read-back after a formatted paste (IW-TPL-21) -------------------------- #
+
+
+class _Field:
+    """A rich field whose text reads back through UI Automation as plain text."""
+
+    def __init__(self, text: str = "x ") -> None:
+        self.text = text
+
+    def read_around(self, _target: TargetSnapshot, before: int, _after: int) -> tuple[str, str]:
+        return (self.text[-before:] if before else ""), ""
+
+
+def _read_back_transaction(
+    target: TargetSnapshot, clipboard: _Clipboard, field: _Field, lands: str
+):  # type: ignore[no-untyped-def]
+    clock = iter(float(n) * 0.05 for n in range(10_000))
+    return TextTransaction(
+        lambda: target,
+        clipboard=clipboard,
+        send_backspaces=lambda count: InjectionResult(2 * count, 2 * count),
+        send_text=lambda _text: InjectionResult(2, 2),
+        send_paste=lambda: setattr(field, "text", field.text + lands) or InjectionResult(4, 4),
+        read_around=field.read_around,
+        clock=lambda: next(clock),
+        sleep=lambda _s: None,
+    )
+
+
+def test_a_formatted_paste_is_confirmed_by_reading_the_field_back() -> None:
+    from quill.core.external_text import ExternalTextReason
+
+    field = _Field()
+    transaction = _read_back_transaction(
+        _target(TextCapability.RICH_TEXT), _Clipboard(), field, "Note: closed "
+    )
+    result = transaction.replace_typed_text(
+        "Note: closed", backspace_count=0, trailing_text=" ", html="<b>Note:</b> closed"
+    )
+    assert result.status is OperationStatus.APPLIED
+    assert result.reason is ExternalTextReason.APPLIED
+
+
+def test_a_formatted_paste_that_never_reads_back_is_reported_not_claimed() -> None:
+    from quill.core.external_text import ExternalTextReason
+
+    field = _Field()
+    transaction = _read_back_transaction(
+        _target(TextCapability.RICH_TEXT),
+        _Clipboard(),
+        field,
+        "",  # the paste went nowhere
+    )
+    result = transaction.replace_typed_text(
+        "Note: closed", backspace_count=0, trailing_text=" ", html="<b>Note:</b> closed"
+    )
+    assert result.status is OperationStatus.NEEDS_REVIEW
+    assert result.reason is ExternalTextReason.PASTE_UNCONFIRMED
