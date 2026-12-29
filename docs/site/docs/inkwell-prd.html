@@ -1420,9 +1420,12 @@ is reported on save.</li>
 <h3 id="158-formatted-expansions">15.8 Formatted expansions</h3>
 <h4 id="iw-tpl-21-formatted-expansions">IW-TPL-21 Formatted
 expansions</h4>
-<p>Status: In progress. Built: formatted text is pasted as HTML beside
-the plain text, and plain text everywhere else. Still to build: the UI
-Automation read- back after a formatted paste.</p>
+<p>Status: Built; not yet tried in Word and Outlook. Formatted text is
+pasted as HTML beside the plain text, and plain text everywhere else.
+After the paste, the field is read back through UI Automation: a paste
+it does not see land is reported as unconfirmed rather than claimed, and
+its text is kept for Copy Unconfirmed Text. The acceptance check in Word
+and Outlook is the owner’s.</p>
 <ul>
 <li>Bold, links and lists for mail and Word, delivered by pasting,
 because formatted text cannot be typed.</li>
@@ -1471,13 +1474,7 @@ and tested.</li>
 </ul>
 <h3 id="iw-org-4-conflicts-said-in-words-when-you-save">IW-ORG-4
 Conflicts said in words when you save</h3>
-<<<<<<< HEAD
-<p>Status: In progress. Built: the same trigger and the start of
-another, in any group, are said on save. Still to build: conflicts with
-a subscribed library (IW-LIB).</p>
-=======
 <p>Status: Built (the subscribed-library case since 2026-12-28).</p>
->>>>>>> 953a01e88 (Inkwell docs: libraries, the built-in libraries and copying where you are)
 <ul>
 <li>Saving an entry says any conflict: “sig is also the start of sig2 in
 the Work group”.</li>
@@ -2062,7 +2059,8 @@ the expansion into the focused program.</li>
 </ul>
 <h4 id="iw-txt-5-abbreviations-from-a-braille-keyboard">IW-TXT-5
 Abbreviations from a braille keyboard</h4>
-<p>Status: To build (test, then fix).</p>
+<p>Status: In progress. The fix is built (see IW-SR-3); matrix rows B1
+and B2 are written and not yet recorded.</p>
 <ul>
 <li>Typing an abbreviation from a braille keyboard through NVDA and JAWS
 expands it. Part of IW-SR-3.</li>
@@ -2342,7 +2340,12 @@ paste mode, and it is what makes Inkwell the one blind users trust.</li>
 </ul>
 <h3 id="iw-sr-2-typing-method-chosen-per-screen-reader-tested">IW-SR-2
 Typing method chosen per screen reader, tested</h3>
-<p>Status: To build.</p>
+<p>Status: In progress. Built: Inkwell detects the reader and types with
+the method its table gives for that reader and program (real keys or
+Unicode), with a row per program as the override. The matrix is written
+(<code>docs/qa/inkwell-screen-reader-test-matrix.md</code>) and no cell
+is recorded yet: every reader uses real keys until a cell says
+otherwise. Still to do: the owner runs the matrix.</p>
 <ul>
 <li>Inkwell detects NVDA, JAWS or Narrator and uses the typing method
 tested for each, with per-program overrides.</li>
@@ -2358,8 +2361,11 @@ keys are injected.</li>
 </ul>
 <h3 id="iw-sr-3-expansion-from-any-input">IW-SR-3 Expansion from any
 input</h3>
-<p>Status: In progress. Still to build: the matrix rows and the guide
-section.</p>
+<p>Status: In progress. Built: an abbreviation typed as Unicode
+keystrokes (NVDA’s braille input, on-screen keyboards, AAC programs)
+expands, where before each such key cleared the buffer; the matrix rows
+(B1 to K3) and the guide section (10a) are written. Still to do: the
+owner records the rows.</p>
 <ul>
 <li>Test and document braille-keyboard input (through NVDA and JAWS),
 dictation software and on-screen keyboards. Fix whatever does not
