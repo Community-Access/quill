@@ -72,10 +72,10 @@
       "lit": false,
       "missing_signs": [
         "held by its owner",
-        "a Stable release (only 0.9.0-beta.2 on Beta)",
+        "a download on a signed update feed",
         "a screen-reader sign-off for 1.0.0"
       ],
-      "published": "0.9.0-beta.2",
+      "published": "",
       "version": "1.0.0",
       "waived": []
     },
