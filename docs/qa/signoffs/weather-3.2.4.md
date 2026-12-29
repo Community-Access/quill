@@ -1,4 +1,4 @@
-# Screen-reader sign-off: Quill Weather 3.2.4 (build 2)
+# Screen-reader sign-off: Quill Weather 3.2.4 (build 3)
 
 Result: pass
 
@@ -9,6 +9,31 @@ Screen readers: not retested by the release process for this build, this sheet r
 Date: 2026-12-28
 
 ## Notes
+
+## Build 3 (2026-12-28)
+
+The owner's go, in their words, on 2026-12-28: "get the fix written,
+rerelease the fixes for quillville and weather and then keep going."
+Straight to Stable as for builds 1 and 2; the Beta soak is bypassed.
+
+Build 3 is the signed one built from release commit 6c3246734 plus only
+these fixes, on the branch release-fix-2026-12-28 at 74195d212 (version
+3.2.4 build 3, feed 3.2.4+3):
+
+- Recent Rain wording (07f2ac608, 3abf36395): every Recent Rain line starts
+  with the NOAA estimate it comes from, gauge-informed or radar-only.
+- Family backup (#5290, 3006f7b81): a backup records which data folder each
+  file came from, so same-named files restore to their own places, and an
+  ambiguous older backup is refused with nothing changed.
+- Installers (6d58a9d55, 56f3d4327): no Select Components page; the
+  documentation choice is an ordinary checkbox on the Additional Tasks page.
+
+Checks on build 3: Setup is Authenticode Valid; every executable and
+library in the portable (82 of 82) is Authenticode Valid;
+quill-app-version.ini reads 3.2.4+3. The portable has 2,207 files and the
+Setup carries 2,367. The launch probe passed, What's New and the changelog
+open, a test backup was written and read back, and the portable closed in
+0.4 seconds in an isolated data folder.
 
 ## Build 2 (2026-12-28)
 
