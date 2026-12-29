@@ -2449,13 +2449,13 @@ Control coverage: 57 audited sites (57 helped).
 
 **Clear the Clipboard History.** Confirms deleting every entry in the clipboard history. Pinned entries are kept. No is the default.
 
-**Clipboard History.** What you copied in any program, newest first, kept while the clipboard history is on. Type in Search to narrow the list. On an entry, Enter pastes it where you were working, Space marks it, full stop unmarks it and slash clears every mark; Paste in Order then pastes the marked entries one per Ctrl+V, and Combine joins them. The Applications key lists everything else.
+**Clipboard History.** What you copied in any program, newest first, kept while the clipboard history is on. Type in Search to narrow the list. On an entry, Enter pastes it where you were working, Space marks it, full stop unmarks it and slash clears every mark; Paste in Order then pastes the marked entries one per Ctrl+V, and Combine joins them. Ctrl+K opens a web address in your browser and Ctrl+E shows a file or folder in File Explorer. Pictures are listed by their size and shape. When Clipman is on this computer, its entries follow Inkwell's, read from Clipman as the window opens; F5 reads them again, and nothing is written back. The Applications key lists everything else.
 
 **Clipman Entries.** Entries you copied inside Clipman are on the clipboard. Make Abbreviations turns the named ones into Quick Insert abbreviations; Add to History adds them all to Inkwell's clipboard history.
 
 **Clipman Is Running.** Clipman already keeps a clipboard history on this computer. Keep Using Clipman leaves the history to Clipman, so you are not keeping two; Let Inkwell Keep It Too turns on Inkwell's history as well.
 
-**Clipman Password.** Clipman keeps its history behind a password. Type it to import Clipman's history into Inkwell's. Inkwell uses it once and does not keep it.
+**Clipman Password.** Clipman keeps its history behind a password. Type it to import Clipman's history into Inkwell's, or to see Clipman's entries in Clipboard History. Inkwell does not keep it: an import uses it once, and the history window holds it only until it closes.
 
 **Combine Marked Entries.** Choose what goes between the marked entries when they are joined into one. The joined text is copied to the clipboard.
 
@@ -2581,7 +2581,7 @@ Control coverage: 57 audited sites (57 helped).
 #### ClipboardHistoryWindow (`quill/apps/inkwell_clipboard_window.py`)
 
 - `self._search`: Type words to show only the entries that hold them, in any order: their text, their name or the program they came from. Empty shows every entry.
-- `self._list`: What you copied, newest first: where the entry is in the marked order, what it is and its first words, the program it came from, and whether it is pinned. Enter pastes it where you were working; Space marks it, full stop unmarks it and slash clears every mark; Delete deletes it; F2 names it; Ctrl+C copies it back. The Applications key or Shift+F10 opens a menu of everything you can do with it.
+- `self._list`: What you copied, newest first: where the entry is in the marked order, what it is and its first words, the program it came from, and whether it is pinned. Enter pastes it where you were working; Space marks it, full stop unmarks it and slash clears every mark; Delete deletes it; F2 names it; Ctrl+C copies it back; Ctrl+K opens a web address and Ctrl+E shows a file or folder. When Clipman is on this computer its entries follow Inkwell's, read from Clipman as the window opens; F5 reads them again. The Applications key or Shift+F10 opens a menu of everything you can do with it.
 - `close`: Close the clipboard history. Marks are kept until Inkwell closes.
 #### ExcludedEditor (`quill/apps/inkwell_preference_pages.py`)
 

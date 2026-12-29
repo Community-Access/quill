@@ -1015,6 +1015,19 @@ While the history is on, these keys work in every program:
 
 The entry is pasted where you were working, and Inkwell says what it pasted.
 
+### Pictures
+
+A picture you copy, such as a screenshot or an image copied in your browser,
+is kept too, and described by its size and shape: "Image, 1024 by 768, 3.1 MB,
+from Edge". When a program copies text and a picture together, as a
+spreadsheet does, the text is what is kept. Pasting a picture puts it back on
+the clipboard and pastes it where you were; if that place is not in front any
+more, Inkwell says the picture is on the clipboard so you can press Ctrl+V
+yourself. Pictures are encrypted like the rest of the history. Inkwell keeps
+the 50 most recent, removing the oldest unpinned one first, and skips a
+picture larger than 40 MB. A picture cannot be marked, combined or made an
+abbreviation, because those work on text.
+
 ### The Clipboard menu
 
 | Command | Key | What it does |
@@ -1045,6 +1058,11 @@ On an entry:
   mark. The marks are numbered in the order you make them.
 - **Delete** deletes it, **F2** names it, and **Ctrl+C** copies it back to the
   clipboard.
+- **Ctrl+K** (Open Link) opens an entry that is a web address in your
+  browser, and **Ctrl+E** (Open Folder) shows an entry that is a file or
+  folder in File Explorer: a folder opens, and a file is shown selected in its
+  folder. Each button is available only when the entry is the right kind; if
+  you press the key on another entry, Inkwell says why.
 - **Ctrl+P** pins it, so it is never removed to make room, and **Ctrl+N** makes
   it an abbreviation.
 - The Applications key, or Shift+F10, opens a menu of everything you can do,
@@ -1075,6 +1093,19 @@ changes Clipman's own history.
 
 In the Clipboard History window, the **Send to Clipman** button sends the
 selected entry, or the marked ones.
+
+**Clipman's entries in Clipboard History.** When Clipman is on your computer,
+the Clipboard History window also lists Clipman's entries, after Inkwell's
+own, and the From column says Clipman. Inkwell asks Clipman for a fresh copy
+of its history each time the window opens; press **F5** to ask again. An entry
+both apps kept is listed once. Clipman's entries keep their names and pins,
+and you can paste them, copy them, make them abbreviations, store them in a
+clip slot and open their links. Inkwell only reads them: pinning, naming,
+deleting and marking are not available on Clipman's entries, so change those
+in Clipman. If Clipman keeps its history behind a password, Inkwell asks for
+it once and forgets it when the window closes. The window opens for
+Clipman's entries even when Inkwell's own history is off. Without Clipman,
+nothing about the window changes.
 
 ## 15. Keyboard reference
 

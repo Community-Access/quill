@@ -2,6 +2,9 @@
 
 ## 1.0.0
 
+- **Open Link and Open Folder in Clipboard History.** Ctrl+K opens an entry that is a web address in your browser, and Ctrl+E shows an entry that is a file or folder in File Explorer. Each is available only on the right kind of entry.
+- **Pictures in the clipboard history.** A copied picture is kept, encrypted, and described by its size and shape, such as "Image, 1024 by 768, 3.1 MB, from Edge". Pasting one pastes the picture. The 50 most recent are kept, and one over 40 MB is skipped.
+- **Clipman's entries beside Inkwell's.** When Clipman is on your computer, Clipboard History lists Clipman's entries after Inkwell's, read fresh from Clipman as the window opens and again on F5. Inkwell only reads them; a password Clipman asks for is forgotten when the window closes.
 - **Test Expansion Here.** Ctrl+T, or a Test Expansion key of your own from anywhere, types a test sentence in the field you are in, reads it back and says passed, failed, cannot tell or not tested; a passed test takes the sentence out again.
 - **Copy Unconfirmed Text.** When an expansion may not have arrived as typed, Inkwell keeps it and says the real keys to get it: open Inkwell, then Edit > Copy Unconfirmed Text (Ctrl+Shift+C).
 - **Is Inkwell running?** A Running key of your own says from anywhere whether Inkwell is running and whether expansion is on, paused, starting or off in Safe Mode.

@@ -1013,9 +1013,12 @@ Status: Built.
 
 #### IW-CLIP-9 A history list
 
-Status: In progress. Built: search, pin, name, copy back, delete, turn into an
-abbreviation or a Copy Tray slot. Still to build: Open Link, Open Folder and the
-image description.
+Status: Built. Search, pin, name, copy back, delete, turn into an abbreviation
+or a Copy Tray slot; Open Link (Ctrl+K) for a web address and Open Folder
+(Ctrl+E) for a file list or a path, each enabled exactly when it can act; and
+pictures, kept and described by size and shape ("Image, 1024 by 768, 3.1 MB",
+from the program). A picture is its own encrypted file beside the history, at
+most 50 are kept (the oldest unpinned first), and one over 40 MB is skipped.
 
 - Search; pin; name; copy back; delete; turn into an abbreviation; turn into a
   Copy Tray slot.
@@ -1102,9 +1105,11 @@ Status: Built.
 
 #### IW-CLIP-17 Clipman to Inkwell
 
-Status: In progress. Built: the export reader and Clipman's entries clipboard
-format. Still to build: Clipman's entries beside Inkwell's in the history
-window.
+Status: Built. The export reader, Clipman's entries clipboard format, and
+Clipman's entries after Inkwell's in the history window, from a fresh
+`--export` snapshot as the window opens and on F5, only when Clipman is on
+this computer. A protected history asks for the password once; the window
+holds it only while it is open. Nothing is stored or written back.
 
 - **A snapshot, not the live file:** `clipman.exe --export <file>` makes Clipman
   write a copy of its history with its own saved password, if any. Inkwell reads
@@ -1841,10 +1846,10 @@ Each step says where it stands as of 2026-12-28.
    Variable menu, Review before typing, and one meaning for `${date}`
    (IW-TPL-1 to IW-TPL-11, IW-PRE-2), and IW-SR-4, including Hear.
 4. **The typing-buffer fix, then clipboard history Parts 0 to 2 (built except
-   IW-CLIP-5 and IW-CLIP-9, in progress):** IW-PRE-3, then IW-CLIP-1
+   IW-CLIP-5, in progress):** IW-PRE-3, then IW-CLIP-1
    to IW-CLIP-14, including the recent-clip keys, mark and paste in order,
-   append mode, speak and clear, and clip slot keys. Part 3 (IW-CLIP-15,
-   IW-CLIP-16, IW-CLIP-18) is built as well; IW-CLIP-17 is in progress.
+   append mode, speak and clear, and clip slot keys. Part 3 (IW-CLIP-15 to
+   IW-CLIP-18) is built as well.
 5. **Importers and organising (built except IW-ORG-2 to IW-ORG-4):** IW-IMP-1
    to IW-IMP-7 and the IW-IMP-8 refusal, groups with switches (IW-ORG-1) and
    the program-rules screen (IW-PRE-1) are built; IW-ORG-2 and IW-ORG-4 are in
