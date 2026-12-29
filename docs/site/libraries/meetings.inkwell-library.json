@@ -1,0 +1,128 @@
+{
+  "manifest": {
+    "name": "Meeting notes and agendas",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "An agenda, meeting notes, action items, invitations and the sentences that make a meeting accessible.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "mtagenda",
+      "abbreviation": ";mtagenda",
+      "expansion": "Agenda: ${field:Meeting name}\nDate: ${datefield:Date}\nTime: ${field:Time}\nWhere: ${field:Place or link}\n\n1. Welcome and introductions\n2. ${cursor}\n3. Any other business\n4. Date of the next meeting\n",
+      "description": "An agenda."
+    },
+    {
+      "id": "mtnotes",
+      "abbreviation": ";mtnotes",
+      "expansion": "Meeting notes: ${field:Meeting name}\nDate: ${date}\nPresent: ${field:Who was there}\nApologies: ${field:Who sent apologies=None}\nNotes by: ${field:Your name; remember}\n\nDecisions\n- \n\nAction items\n- \n\nNotes\n${cursor}\n",
+      "description": "Meeting notes, dated today."
+    },
+    {
+      "id": "mtrecap",
+      "abbreviation": ";mtrecap",
+      "expansion": "Thank you all for coming. A short summary of what we agreed:\n\n${area:Summary}\n\nAction items:\n\n${area:Action items}\n",
+      "description": "Follow-up email."
+    },
+    {
+      "id": "mtaction",
+      "abbreviation": ";mtaction",
+      "expansion": "Action: ${field:Who} to ${field:Do what} by ${datefield:By when=+7d}.",
+      "description": "An action item with an owner and a date."
+    },
+    {
+      "id": "mtdecision",
+      "abbreviation": ";mtdecision",
+      "expansion": "Decision: ${cursor}",
+      "description": "A decision."
+    },
+    {
+      "id": "mtpresent",
+      "abbreviation": ";mtpresent",
+      "expansion": "Present: ${cursor}",
+      "description": "Who was there."
+    },
+    {
+      "id": "mtapologies",
+      "abbreviation": ";mtapologies",
+      "expansion": "Apologies: ${cursor}",
+      "description": "Who could not come."
+    },
+    {
+      "id": "mtaob",
+      "abbreviation": ";mtaob",
+      "expansion": "Any other business",
+      "description": "Agenda item."
+    },
+    {
+      "id": "mtparking",
+      "abbreviation": ";mtparking",
+      "expansion": "Parking lot (to discuss later): ${cursor}",
+      "description": "An item set aside."
+    },
+    {
+      "id": "mtnext",
+      "abbreviation": ";mtnext",
+      "expansion": "Next meeting: ${datefield:Date=+7d} at ${field:Time}.",
+      "description": "Next meeting."
+    },
+    {
+      "id": "mtinvite",
+      "abbreviation": ";mtinvite",
+      "expansion": "You are invited to ${field:Meeting name} on ${datefield:Date} at ${field:Time} (${field:Time zone=Eastern Time}). Join here: ${field:Link}\n\nThe agenda is below.\n\n${cursor}",
+      "description": "An invitation."
+    },
+    {
+      "id": "mtreschedule",
+      "abbreviation": ";mtreschedule",
+      "expansion": "I need to move our meeting on ${field:Original date}. Would ${field:New date and time} work instead?",
+      "description": "Rescheduling."
+    },
+    {
+      "id": "mtdecline",
+      "abbreviation": ";mtdecline",
+      "expansion": "Thank you for the invitation. I am not able to attend on ${field:Date}, but please send me the notes.",
+      "description": "Declining."
+    },
+    {
+      "id": "mtaccess",
+      "abbreviation": ";mtaccess",
+      "expansion": "If you need an accommodation to take part, such as captions, a sign language interpreter or the documents in advance, please let me know by ${field:Date}.",
+      "description": "Invite accommodation requests."
+    },
+    {
+      "id": "mtdocs",
+      "abbreviation": ";mtdocs",
+      "expansion": "The documents for this meeting are attached as accessible Word files. Please tell me if you need another format.",
+      "description": "Accessible documents."
+    },
+    {
+      "id": "mtcaptions",
+      "abbreviation": ";mtcaptions",
+      "expansion": "Captions are available in this meeting. To turn them on, ${field:How to turn them on}.",
+      "description": "Captions notice."
+    },
+    {
+      "id": "mtrecording",
+      "abbreviation": ";mtrecording",
+      "expansion": "This meeting is being recorded. Please say now if you have any concerns.",
+      "description": "Recording notice."
+    },
+    {
+      "id": "mtdescribe",
+      "abbreviation": ";mtdescribe",
+      "expansion": "For anyone listening, I will describe what is on the screen as I go.",
+      "description": "Describing shared slides."
+    },
+    {
+      "id": "mtnames",
+      "abbreviation": ";mtnames",
+      "expansion": "Please say your name before you speak, so everyone knows who is talking.",
+      "description": "Helps listeners and captioners."
+    }
+  ]
+}

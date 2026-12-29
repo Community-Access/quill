@@ -1,0 +1,202 @@
+{
+  "manifest": {
+    "name": "Greek letters",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "The 24 letters of the Greek alphabet, small and capital, for math, science and fraternity names."
+  },
+  "abbreviations": [
+    {
+      "id": "alpha",
+      "abbreviation": ";alpha",
+      "expansion": "α",
+      "description": "Greek small alpha: significance level, angles.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "beta",
+      "abbreviation": ";beta",
+      "expansion": "β",
+      "description": "Greek small beta: beta particles, coefficients.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "gamma",
+      "abbreviation": ";gamma",
+      "expansion": "γ",
+      "description": "Greek small gamma: gamma rays.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "delta",
+      "abbreviation": ";delta",
+      "expansion": "δ",
+      "description": "Greek small delta: change in (Δ capital).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "epsilon",
+      "abbreviation": ";epsilon",
+      "expansion": "ε",
+      "description": "Greek small epsilon: a small quantity.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "zeta",
+      "abbreviation": ";zeta",
+      "expansion": "ζ",
+      "description": "Greek small zeta.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "eta",
+      "abbreviation": ";eta",
+      "expansion": "η",
+      "description": "Greek small eta.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "theta",
+      "abbreviation": ";theta",
+      "expansion": "θ",
+      "description": "Greek small theta: angles.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "iota",
+      "abbreviation": ";iota",
+      "expansion": "ι",
+      "description": "Greek small iota.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "kappa",
+      "abbreviation": ";kappa",
+      "expansion": "κ",
+      "description": "Greek small kappa.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "lambda",
+      "abbreviation": ";lambda",
+      "expansion": "λ",
+      "description": "Greek small lambda: wavelength.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "greekmu",
+      "abbreviation": ";greekmu",
+      "expansion": "μ",
+      "description": "Greek small mu: mean; the micro prefix is in the Units pack.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "nu",
+      "abbreviation": ";nu",
+      "expansion": "ν",
+      "description": "Greek small nu.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "xi",
+      "abbreviation": ";xi",
+      "expansion": "ξ",
+      "description": "Greek small xi.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "omicron",
+      "abbreviation": ";omicron",
+      "expansion": "ο",
+      "description": "Greek small omicron.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "greekpi",
+      "abbreviation": ";greekpi",
+      "expansion": "π",
+      "description": "Greek small pi: 3.14159….",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "rho",
+      "abbreviation": ";rho",
+      "expansion": "ρ",
+      "description": "Greek small rho: density.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sigma",
+      "abbreviation": ";sigma",
+      "expansion": "σ",
+      "description": "Greek small sigma: standard deviation (Σ capital: sum).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "tau",
+      "abbreviation": ";tau",
+      "expansion": "τ",
+      "description": "Greek small tau: time constant.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "upsilon",
+      "abbreviation": ";upsilon",
+      "expansion": "υ",
+      "description": "Greek small upsilon.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "phi",
+      "abbreviation": ";phi",
+      "expansion": "φ",
+      "description": "Greek small phi: golden ratio, angles.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "chi",
+      "abbreviation": ";chi",
+      "expansion": "χ",
+      "description": "Greek small chi: chi-squared test.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "psi",
+      "abbreviation": ";psi",
+      "expansion": "ψ",
+      "description": "Greek small psi: wave function.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "omega",
+      "abbreviation": ";omega",
+      "expansion": "ω",
+      "description": "Greek small omega: angular frequency (Ω capital: ohms).",
+      "immediate": true,
+      "anywhere": true
+    }
+  ]
+}

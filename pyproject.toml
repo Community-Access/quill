@@ -784,6 +784,9 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.ruff.lint.per-file-ignores]
 "scripts/build_windows_distribution.py" = ["E501"]
 "scripts/local_ai_editing_proof.py" = ["E501"]
+# Inkwell community library data: tables of prose notes and expansions that are
+# published word for word, so wrapping them would only split sentences.
+"scripts/community_libraries/*.py" = ["E501"]
 "tests/unit/core/ai/test_foundation_models.py" = ["E402", "E501"]
 # This test asserts the exact long Inno Setup script lines emitted by
 # scripts/build_windows_distribution.py (which itself carries the same E501

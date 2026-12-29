@@ -1,0 +1,380 @@
+{
+  "manifest": {
+    "name": "Music terms",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Italian tempo, dynamics and expression terms spelled correctly, score directions, and music symbols."
+  },
+  "abbreviations": [
+    {
+      "id": "mslargo",
+      "abbreviation": ";mslargo",
+      "expansion": "largo",
+      "description": "Very slow and broad."
+    },
+    {
+      "id": "mslento",
+      "abbreviation": ";mslento",
+      "expansion": "lento",
+      "description": "Slow."
+    },
+    {
+      "id": "msadagio",
+      "abbreviation": ";msadagio",
+      "expansion": "adagio",
+      "description": "Slow, at ease."
+    },
+    {
+      "id": "msandante",
+      "abbreviation": ";msandante",
+      "expansion": "andante",
+      "description": "At a walking pace."
+    },
+    {
+      "id": "msmoderato",
+      "abbreviation": ";msmoderato",
+      "expansion": "moderato",
+      "description": "Moderate."
+    },
+    {
+      "id": "msallegretto",
+      "abbreviation": ";msallegretto",
+      "expansion": "allegretto",
+      "description": "Moderately fast."
+    },
+    {
+      "id": "msallegro",
+      "abbreviation": ";msallegro",
+      "expansion": "allegro",
+      "description": "Fast, lively."
+    },
+    {
+      "id": "msvivace",
+      "abbreviation": ";msvivace",
+      "expansion": "vivace",
+      "description": "Lively."
+    },
+    {
+      "id": "mspresto",
+      "abbreviation": ";mspresto",
+      "expansion": "presto",
+      "description": "Very fast."
+    },
+    {
+      "id": "msprestissimo",
+      "abbreviation": ";msprestissimo",
+      "expansion": "prestissimo",
+      "description": "As fast as possible."
+    },
+    {
+      "id": "msaccelerando",
+      "abbreviation": ";msaccelerando",
+      "expansion": "accelerando",
+      "description": "Getting faster (accel.)."
+    },
+    {
+      "id": "msritardando",
+      "abbreviation": ";msritardando",
+      "expansion": "ritardando",
+      "description": "Slowing down (rit.)."
+    },
+    {
+      "id": "msrallentando",
+      "abbreviation": ";msrallentando",
+      "expansion": "rallentando",
+      "description": "Slowing down (rall.)."
+    },
+    {
+      "id": "msatempo",
+      "abbreviation": ";msatempo",
+      "expansion": "a tempo",
+      "description": "Back to the original speed."
+    },
+    {
+      "id": "msrubato",
+      "abbreviation": ";msrubato",
+      "expansion": "rubato",
+      "description": "Flexible tempo."
+    },
+    {
+      "id": "msfermata",
+      "abbreviation": ";msfermata",
+      "expansion": "fermata",
+      "description": "Hold the note."
+    },
+    {
+      "id": "mspianissimo",
+      "abbreviation": ";mspianissimo",
+      "expansion": "pianissimo",
+      "description": "Very soft (pp)."
+    },
+    {
+      "id": "mspiano",
+      "abbreviation": ";mspiano",
+      "expansion": "piano",
+      "description": "Soft (p)."
+    },
+    {
+      "id": "msmezzopiano",
+      "abbreviation": ";msmezzopiano",
+      "expansion": "mezzo-piano",
+      "description": "Moderately soft (mp)."
+    },
+    {
+      "id": "msmezzoforte",
+      "abbreviation": ";msmezzoforte",
+      "expansion": "mezzo-forte",
+      "description": "Moderately loud (mf)."
+    },
+    {
+      "id": "msforte",
+      "abbreviation": ";msforte",
+      "expansion": "forte",
+      "description": "Loud (f)."
+    },
+    {
+      "id": "msfortissimo",
+      "abbreviation": ";msfortissimo",
+      "expansion": "fortissimo",
+      "description": "Very loud (ff)."
+    },
+    {
+      "id": "mssforzando",
+      "abbreviation": ";mssforzando",
+      "expansion": "sforzando",
+      "description": "A sudden strong accent (sfz)."
+    },
+    {
+      "id": "mscrescendo",
+      "abbreviation": ";mscrescendo",
+      "expansion": "crescendo",
+      "description": "Getting louder (cresc.)."
+    },
+    {
+      "id": "msdecrescendo",
+      "abbreviation": ";msdecrescendo",
+      "expansion": "decrescendo",
+      "description": "Getting softer (decresc.)."
+    },
+    {
+      "id": "msdiminuendo",
+      "abbreviation": ";msdiminuendo",
+      "expansion": "diminuendo",
+      "description": "Getting softer (dim.)."
+    },
+    {
+      "id": "msstaccato",
+      "abbreviation": ";msstaccato",
+      "expansion": "staccato",
+      "description": "Short and detached."
+    },
+    {
+      "id": "mslegato",
+      "abbreviation": ";mslegato",
+      "expansion": "legato",
+      "description": "Smoothly connected."
+    },
+    {
+      "id": "mstenuto",
+      "abbreviation": ";mstenuto",
+      "expansion": "tenuto",
+      "description": "Held for full value."
+    },
+    {
+      "id": "msmarcato",
+      "abbreviation": ";msmarcato",
+      "expansion": "marcato",
+      "description": "Marked, accented."
+    },
+    {
+      "id": "mspizzicato",
+      "abbreviation": ";mspizzicato",
+      "expansion": "pizzicato",
+      "description": "Plucked (pizz.)."
+    },
+    {
+      "id": "msarco",
+      "abbreviation": ";msarco",
+      "expansion": "arco",
+      "description": "With the bow."
+    },
+    {
+      "id": "msglissando",
+      "abbreviation": ";msglissando",
+      "expansion": "glissando",
+      "description": "Sliding between pitches."
+    },
+    {
+      "id": "mstremolo",
+      "abbreviation": ";mstremolo",
+      "expansion": "tremolo",
+      "description": "Rapidly repeated."
+    },
+    {
+      "id": "mssordino",
+      "abbreviation": ";mssordino",
+      "expansion": "con sordino",
+      "description": "With a mute."
+    },
+    {
+      "id": "msdolce",
+      "abbreviation": ";msdolce",
+      "expansion": "dolce",
+      "description": "Sweetly."
+    },
+    {
+      "id": "mscantabile",
+      "abbreviation": ";mscantabile",
+      "expansion": "cantabile",
+      "description": "In a singing style."
+    },
+    {
+      "id": "msconbrio",
+      "abbreviation": ";msconbrio",
+      "expansion": "con brio",
+      "description": "With vigor."
+    },
+    {
+      "id": "msespressivo",
+      "abbreviation": ";msespressivo",
+      "expansion": "espressivo",
+      "description": "Expressively."
+    },
+    {
+      "id": "mssottovoce",
+      "abbreviation": ";mssottovoce",
+      "expansion": "sotto voce",
+      "description": "In an undertone."
+    },
+    {
+      "id": "mstutti",
+      "abbreviation": ";mstutti",
+      "expansion": "tutti",
+      "description": "Everyone plays."
+    },
+    {
+      "id": "msdacapo",
+      "abbreviation": ";msdacapo",
+      "expansion": "da capo",
+      "description": "From the beginning (D.C.)."
+    },
+    {
+      "id": "msdalsegno",
+      "abbreviation": ";msdalsegno",
+      "expansion": "dal segno",
+      "description": "From the sign (D.S.)."
+    },
+    {
+      "id": "msdcalfine",
+      "abbreviation": ";msdcalfine",
+      "expansion": "D.C. al Fine",
+      "description": "From the beginning to Fine."
+    },
+    {
+      "id": "msdsalcoda",
+      "abbreviation": ";msdsalcoda",
+      "expansion": "D.S. al Coda",
+      "description": "From the sign to the coda."
+    },
+    {
+      "id": "mscoda",
+      "abbreviation": ";mscoda",
+      "expansion": "coda",
+      "description": "Closing section."
+    },
+    {
+      "id": "msfine",
+      "abbreviation": ";msfine",
+      "expansion": "Fine",
+      "description": "The end."
+    },
+    {
+      "id": "msflat",
+      "abbreviation": ";msflat",
+      "expansion": "♭",
+      "description": "Flat.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mssharp",
+      "abbreviation": ";mssharp",
+      "expansion": "♯",
+      "description": "Sharp.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "msnatural",
+      "abbreviation": ";msnatural",
+      "expansion": "♮",
+      "description": "Natural.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "msquarter",
+      "abbreviation": ";msquarter",
+      "expansion": "♩",
+      "description": "Quarter note (UK: crotchet).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mseighth",
+      "abbreviation": ";mseighth",
+      "expansion": "♪",
+      "description": "Eighth note (UK: quaver).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "msbeamed",
+      "abbreviation": ";msbeamed",
+      "expansion": "♫",
+      "description": "Beamed eighth notes.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "msgclef",
+      "abbreviation": ";msgclef",
+      "expansion": "𝄞",
+      "description": "Treble clef (G clef).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "msfclef",
+      "abbreviation": ";msfclef",
+      "expansion": "𝄢",
+      "description": "Bass clef (F clef).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mssignsegno",
+      "abbreviation": ";mssignsegno",
+      "expansion": "𝄋",
+      "description": "Segno sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mssigncoda",
+      "abbreviation": ";mssigncoda",
+      "expansion": "𝄌",
+      "description": "Coda sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mssignfermata",
+      "abbreviation": ";mssignfermata",
+      "expansion": "𝄐",
+      "description": "Fermata sign.",
+      "immediate": true,
+      "anywhere": true
+    }
+  ]
+}

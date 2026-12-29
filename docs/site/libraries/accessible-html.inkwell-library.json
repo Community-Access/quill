@@ -1,0 +1,206 @@
+{
+  "manifest": {
+    "name": "Accessible HTML snippets",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Accessible patterns for web pages: a page skeleton, skip link, labelled fields, fieldsets, dialogs, live regions and captions.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "htdoc",
+      "abbreviation": ";htdoc",
+      "expansion": "<!DOCTYPE html>\n<html lang=\"${field:Language=en}\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>${field:Page title}</title>\n</head>\n<body>\n  <a class=\"skip-link\" href=\"#main-content\">Skip to main content</a>\n  <main id=\"main-content\" tabindex=\"-1\">\n    <h1>${field:Page title}</h1>\n    ${cursor}\n  </main>\n</body>\n</html>",
+      "description": "A whole page: language, title, skip link and main."
+    },
+    {
+      "id": "htskip",
+      "abbreviation": ";htskip",
+      "expansion": "<a class=\"skip-link\" href=\"#main-content\">Skip to main content</a>",
+      "description": "Skip link; pair it with ;htmain, which focus can land on."
+    },
+    {
+      "id": "htmain",
+      "abbreviation": ";htmain",
+      "expansion": "<main id=\"main-content\" tabindex=\"-1\">\n${cursor}\n</main>",
+      "description": "Main landmark and skip-link target; tabindex=\"-1\" lets focus land without adding a tab stop."
+    },
+    {
+      "id": "htnav",
+      "abbreviation": ";htnav",
+      "expansion": "<nav aria-label=\"${field:Navigation name=Main}\">\n  <ul>\n    <li><a href=\"${field:First address}\">${field:First link}</a></li>\n    ${cursor}\n  </ul>\n</nav>",
+      "description": "Named navigation landmark."
+    },
+    {
+      "id": "htlang",
+      "abbreviation": ";htlang",
+      "expansion": "<span lang=\"${field:Language code, such as fr}\">${cursor}</span>",
+      "description": "A phrase in another language."
+    },
+    {
+      "id": "htbutton",
+      "abbreviation": ";htbutton",
+      "expansion": "<button type=\"button\">${field:Button text}</button>",
+      "description": "A real button."
+    },
+    {
+      "id": "hticonbtn",
+      "abbreviation": ";hticonbtn",
+      "expansion": "<button type=\"button\" aria-label=\"${field:What it does}\">\n  <svg aria-hidden=\"true\" focusable=\"false\">${cursor}</svg>\n</button>",
+      "description": "Icon-only button with an accessible name."
+    },
+    {
+      "id": "htexpand",
+      "abbreviation": ";htexpand",
+      "expansion": "<button type=\"button\" aria-expanded=\"false\" aria-controls=\"${field:Panel id}\">${field:Button text}</button>\n<div id=\"${field:Panel id}\" hidden>\n  ${cursor}\n</div>",
+      "description": "Show and hide; script toggles aria-expanded and hidden."
+    },
+    {
+      "id": "htdetails",
+      "abbreviation": ";htdetails",
+      "expansion": "<details>\n  <summary>${field:Summary}</summary>\n  ${cursor}\n</details>",
+      "description": "Native disclosure, no script needed."
+    },
+    {
+      "id": "htdialog",
+      "abbreviation": ";htdialog",
+      "expansion": "<dialog aria-labelledby=\"${field:Heading id=dialog-title}\">\n  <h2 id=\"${field:Heading id=dialog-title}\">${field:Dialog title}</h2>\n  ${cursor}\n  <form method=\"dialog\"><button>Close</button></form>\n</dialog>",
+      "description": "Native dialog; open it with showModal()."
+    },
+    {
+      "id": "htnewtab",
+      "abbreviation": ";htnewtab",
+      "expansion": "<a href=\"${field:Address=https://}\" target=\"_blank\" rel=\"noopener\">${field:Link text} (opens in a new tab)</a>",
+      "description": "A link that warns it opens a new tab."
+    },
+    {
+      "id": "htlabel",
+      "abbreviation": ";htlabel",
+      "expansion": "<label for=\"${field:Field id}\">${field:Label}</label>\n<input id=\"${field:Field id}\" type=\"${choice:Type|text|email|tel|number|password|search|url|date}\" autocomplete=\"${field:Autocomplete=off}\">",
+      "description": "Labelled input."
+    },
+    {
+      "id": "htrequired",
+      "abbreviation": ";htrequired",
+      "expansion": "<label for=\"${field:Field id}\">${field:Label} (required)</label>\n<input id=\"${field:Field id}\" required aria-describedby=\"${field:Field id}-hint\">\n<p id=\"${field:Field id}-hint\">${field:Hint}</p>",
+      "description": "Required field with a hint."
+    },
+    {
+      "id": "hterror",
+      "abbreviation": ";hterror",
+      "expansion": "<input id=\"${field:Field id}\" aria-invalid=\"true\" aria-describedby=\"${field:Field id}-error\">\n<p id=\"${field:Field id}-error\">${field:Error message}</p>",
+      "description": "A field in error, with its message connected."
+    },
+    {
+      "id": "htfieldset",
+      "abbreviation": ";htfieldset",
+      "expansion": "<fieldset>\n  <legend>${field:Question}</legend>\n  <input type=\"radio\" id=\"${field:First id}\" name=\"${field:Group name}\" value=\"${field:First value}\">\n  <label for=\"${field:First id}\">${field:First label}</label>\n  ${cursor}\n</fieldset>",
+      "description": "Radio group with a legend."
+    },
+    {
+      "id": "htcheckbox",
+      "abbreviation": ";htcheckbox",
+      "expansion": "<input type=\"checkbox\" id=\"${field:Id}\">\n<label for=\"${field:Id}\">${field:Label}</label>",
+      "description": "Labelled check box."
+    },
+    {
+      "id": "htselect",
+      "abbreviation": ";htselect",
+      "expansion": "<label for=\"${field:Id}\">${field:Label}</label>\n<select id=\"${field:Id}\">\n  <option value=\"\">${field:First option}</option>\n  ${cursor}\n</select>",
+      "description": "Labelled select."
+    },
+    {
+      "id": "httextarea",
+      "abbreviation": ";httextarea",
+      "expansion": "<label for=\"${field:Id}\">${field:Label}</label>\n<textarea id=\"${field:Id}\" rows=\"${field:Rows=4}\"></textarea>",
+      "description": "Labelled text area."
+    },
+    {
+      "id": "htfigure",
+      "abbreviation": ";htfigure",
+      "expansion": "<figure>\n  <img src=\"${field:Picture address}\" alt=\"${field:Alt text}\">\n  <figcaption>${field:Caption}</figcaption>\n</figure>",
+      "description": "Picture with a caption."
+    },
+    {
+      "id": "htdecor",
+      "abbreviation": ";htdecor",
+      "expansion": "<img src=\"${field:Picture address}\" alt=\"\">",
+      "description": "Decorative picture: empty alt."
+    },
+    {
+      "id": "htiframe",
+      "abbreviation": ";htiframe",
+      "expansion": "<iframe src=\"${field:Address=https://}\" title=\"${field:What it shows}\"></iframe>",
+      "description": "Frame with a title."
+    },
+    {
+      "id": "htvideo",
+      "abbreviation": ";htvideo",
+      "expansion": "<video controls>\n  <source src=\"${field:Video address}\" type=\"video/mp4\">\n  <track kind=\"captions\" src=\"${field:Captions address}\" srclang=\"${field:Language=en}\" label=\"${field:Caption label=English}\" default>\n</video>",
+      "description": "Video with a captions track."
+    },
+    {
+      "id": "htthcol",
+      "abbreviation": ";htthcol",
+      "expansion": "<th scope=\"col\">${cursor}</th>",
+      "description": "Column header cell."
+    },
+    {
+      "id": "htthrow",
+      "abbreviation": ";htthrow",
+      "expansion": "<th scope=\"row\">${cursor}</th>",
+      "description": "Row header cell."
+    },
+    {
+      "id": "htstatus",
+      "abbreviation": ";htstatus",
+      "expansion": "<div role=\"status\">${cursor}</div>",
+      "description": "Polite live region for status messages."
+    },
+    {
+      "id": "htalert",
+      "abbreviation": ";htalert",
+      "expansion": "<div role=\"alert\">${cursor}</div>",
+      "description": "Assertive live region, for errors only."
+    },
+    {
+      "id": "htsronly",
+      "abbreviation": ";htsronly",
+      "expansion": "<span class=\"visually-hidden\">${cursor}</span>",
+      "description": "Text for screen readers only (needs the CSS below)."
+    },
+    {
+      "id": "htabbr",
+      "abbreviation": ";htabbr",
+      "expansion": "<abbr title=\"${field:Full form}\">${field:Abbreviation}</abbr>",
+      "description": "An abbreviation with its full form."
+    },
+    {
+      "id": "httime",
+      "abbreviation": ";httime",
+      "expansion": "<time datetime=\"${date:yyyy-MM-dd}\">${date}</time>",
+      "description": "Today's date, machine-readable."
+    },
+    {
+      "id": "htsrcss",
+      "abbreviation": ";htsrcss",
+      "expansion": ".visually-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n  border: 0;\n}",
+      "description": "Hide text visually but keep it for screen readers."
+    },
+    {
+      "id": "htfocuscss",
+      "abbreviation": ";htfocuscss",
+      "expansion": ":focus-visible {\n  outline: 3px solid ${field:Color=#1a5fb4};\n  outline-offset: 2px;\n}",
+      "description": "A clear focus outline."
+    },
+    {
+      "id": "htmotioncss",
+      "abbreviation": ";htmotioncss",
+      "expansion": "@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n}",
+      "description": "Respect the reduce-motion setting."
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "manifest": {
+    "name": "Dates and times",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Today's date in US, UK and ISO styles, the time, timestamps, and dates worked out from today such as next Monday.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "dttoday",
+      "abbreviation": ";dttoday",
+      "expansion": "${date}",
+      "description": "Long date: December 29, 2026."
+    },
+    {
+      "id": "dtiso",
+      "abbreviation": ";dtiso",
+      "expansion": "${date:yyyy-MM-dd}",
+      "description": "ISO 8601: 2026-12-29. Sorts correctly in file names."
+    },
+    {
+      "id": "dtnumus",
+      "abbreviation": ";dtnumus",
+      "expansion": "${date:MM/dd/yyyy}",
+      "description": "US numeric: 12/29/2026."
+    },
+    {
+      "id": "dtnumuk",
+      "abbreviation": ";dtnumuk",
+      "expansion": "${date:dd/MM/yyyy}",
+      "description": "UK and most of the world: 29/12/2026."
+    },
+    {
+      "id": "dtwordus",
+      "abbreviation": ";dtwordus",
+      "expansion": "${date:dddd, MMMM d, yyyy}",
+      "description": "US with weekday: Tuesday, December 29, 2026."
+    },
+    {
+      "id": "dtworduk",
+      "abbreviation": ";dtworduk",
+      "expansion": "${date:dddd d MMMM yyyy}",
+      "description": "UK with weekday: Tuesday 29 December 2026."
+    },
+    {
+      "id": "dtday",
+      "abbreviation": ";dtday",
+      "expansion": "${date:dddd}",
+      "description": "The weekday: Tuesday."
+    },
+    {
+      "id": "dtyear",
+      "abbreviation": ";dtyear",
+      "expansion": "${year}",
+      "description": "The year: 2026."
+    },
+    {
+      "id": "dtclock12",
+      "abbreviation": ";dtclock12",
+      "expansion": "${time:12-hour}",
+      "description": "12-hour clock: 2:30 PM."
+    },
+    {
+      "id": "dtclock24",
+      "abbreviation": ";dtclock24",
+      "expansion": "${time:24-hour}",
+      "description": "24-hour clock: 14:30."
+    },
+    {
+      "id": "dtstamp",
+      "abbreviation": ";dtstamp",
+      "expansion": "${date:yyyy-MM-dd} ${time:24-hour}",
+      "description": "Timestamp: 2026-12-29 14:30."
+    },
+    {
+      "id": "dtnow",
+      "abbreviation": ";dtnow",
+      "expansion": "${date}, ${time:12-hour}",
+      "description": "Date and time: December 29, 2026, 2:30 PM."
+    },
+    {
+      "id": "dtinhour",
+      "abbreviation": ";dtinhour",
+      "expansion": "${time+1h:12-hour}",
+      "description": "An hour from now: 3:30 PM."
+    },
+    {
+      "id": "dttomorrow",
+      "abbreviation": ";dttomorrow",
+      "expansion": "${date:tomorrow:dddd, MMMM d}",
+      "description": "Tomorrow: Wednesday, December 30."
+    },
+    {
+      "id": "dtyesterday",
+      "abbreviation": ";dtyesterday",
+      "expansion": "${date:yesterday:dddd, MMMM d}",
+      "description": "Yesterday: Monday, December 28."
+    },
+    {
+      "id": "dtnextmon",
+      "abbreviation": ";dtnextmon",
+      "expansion": "${date:next monday:dddd, MMMM d}",
+      "description": "Next Monday: Monday, January 4."
+    },
+    {
+      "id": "dtnextfri",
+      "abbreviation": ";dtnextfri",
+      "expansion": "${date:next friday:dddd, MMMM d}",
+      "description": "Next Friday: Friday, January 1."
+    },
+    {
+      "id": "dtweek",
+      "abbreviation": ";dtweek",
+      "expansion": "${date+7d:dddd, MMMM d}",
+      "description": "A week from today: Tuesday, January 5."
+    },
+    {
+      "id": "dt2work",
+      "abbreviation": ";dt2work",
+      "expansion": "${date+2 workdays:dddd, MMMM d}",
+      "description": "Two working days ahead: Thursday, December 31."
+    },
+    {
+      "id": "dt5work",
+      "abbreviation": ";dt5work",
+      "expansion": "${date+5 workdays:dddd, MMMM d}",
+      "description": "Five working days ahead: Tuesday, January 5."
+    },
+    {
+      "id": "dtmonth",
+      "abbreviation": ";dtmonth",
+      "expansion": "${date+1m:MMMM d, yyyy}",
+      "description": "A month from today: January 29, 2027."
+    },
+    {
+      "id": "dtasof",
+      "abbreviation": ";dtasof",
+      "expansion": "As of ${date:MMMM d, yyyy}, ",
+      "description": "Start of a dated statement."
+    },
+    {
+      "id": "dtupdated",
+      "abbreviation": ";dtupdated",
+      "expansion": "Last updated: ${date}",
+      "description": "Document footer."
+    },
+    {
+      "id": "dtlog",
+      "abbreviation": ";dtlog",
+      "expansion": "## ${date:yyyy-MM-dd}, ${date:dddd}\n\n${cursor}",
+      "description": "A journal or log heading in Markdown."
+    },
+    {
+      "id": "dtcopyright",
+      "abbreviation": ";dtcopyright",
+      "expansion": "© ${year} ${field:Owner; remember}",
+      "description": "Copyright line with this year."
+    },
+    {
+      "id": "dtdue",
+      "abbreviation": ";dtdue",
+      "expansion": "Due ${datefield:Due date=+7d}",
+      "description": "Asks for a due date, starting a week ahead."
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "manifest": {
+    "name": "Alt text and image descriptions",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Starters for alt text, image descriptions on social media, charts, screenshots and other pictures.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "alid",
+      "abbreviation": ";alid",
+      "expansion": "[Image description: ${area:Description}]",
+      "description": "Image description in a post, for platforms without an alt text box."
+    },
+    {
+      "id": "almulti",
+      "abbreviation": ";almulti",
+      "expansion": "[Image descriptions, in order: 1. ${area:First image}. 2. ${cursor}]",
+      "description": "Several images in one post."
+    },
+    {
+      "id": "altext",
+      "abbreviation": ";altext",
+      "expansion": "Text in the image reads: \"${area:Text in the image}\"",
+      "description": "A picture that is mostly text."
+    },
+    {
+      "id": "alalt",
+      "abbreviation": ";alalt",
+      "expansion": "Alt text: ${cursor}",
+      "description": "Label for alt text written beside a picture."
+    },
+    {
+      "id": "allong",
+      "abbreviation": ";allong",
+      "expansion": "A longer description of this image follows.",
+      "description": "Before a long description."
+    },
+    {
+      "id": "alsign",
+      "abbreviation": ";alsign",
+      "expansion": "A sign reading \"${field:Words on the sign}\"",
+      "description": "A sign."
+    },
+    {
+      "id": "alquote",
+      "abbreviation": ";alquote",
+      "expansion": "Quote card: \"${field:Quote}\" — ${field:Who said it}",
+      "description": "A quote shared as a picture."
+    },
+    {
+      "id": "almeme",
+      "abbreviation": ";almeme",
+      "expansion": "Meme. ${field:Picture}, with the text: \"${field:Top text}\" and \"${field:Bottom text}\"",
+      "description": "Two-line meme."
+    },
+    {
+      "id": "algif",
+      "abbreviation": ";algif",
+      "expansion": "Animated GIF: ${cursor}",
+      "description": "An animation."
+    },
+    {
+      "id": "alposter",
+      "abbreviation": ";alposter",
+      "expansion": "Poster for ${field:Event} on ${field:Date} at ${field:Time}, ${field:Place}. ${cursor}",
+      "description": "An event poster: put every detail in."
+    },
+    {
+      "id": "alheadshot",
+      "abbreviation": ";alheadshot",
+      "expansion": "${field:Name}, ${field:Role}",
+      "description": "Headshot: the person's name and role is usually enough."
+    },
+    {
+      "id": "algroup",
+      "abbreviation": ";algroup",
+      "expansion": "${field:Number} people ${field:Doing what}${cursor}",
+      "description": "A group photo."
+    },
+    {
+      "id": "alplace",
+      "abbreviation": ";alplace",
+      "expansion": "${field:Place}, ${cursor}",
+      "description": "A photo of a place."
+    },
+    {
+      "id": "allogo",
+      "abbreviation": ";allogo",
+      "expansion": "${field:Organization} logo",
+      "description": "A logo; if it is a link, say where it goes instead."
+    },
+    {
+      "id": "alchart",
+      "abbreviation": ";alchart",
+      "expansion": "${choice:Kind|Bar chart|Line chart|Pie chart|Scatter plot} of ${field:What it shows}. ${field:The main point}. ${cursor}",
+      "description": "A chart: name the kind, the topic, then the point."
+    },
+    {
+      "id": "altrend",
+      "abbreviation": ";altrend",
+      "expansion": "Line chart of ${field:What} from ${field:Start} to ${field:End}, ${choice:Direction|rising|falling|holding steady} from ${field:First value} to ${field:Last value}.",
+      "description": "A trend in one sentence."
+    },
+    {
+      "id": "aldata",
+      "abbreviation": ";aldata",
+      "expansion": "The data is in the table below the chart.",
+      "description": "Point to the data table."
+    },
+    {
+      "id": "aldiagram",
+      "abbreviation": ";aldiagram",
+      "expansion": "Diagram of ${field:What it shows}: ${cursor}",
+      "description": "A diagram."
+    },
+    {
+      "id": "alflow",
+      "abbreviation": ";alflow",
+      "expansion": "Flowchart with ${field:Number} steps: 1. ${cursor}",
+      "description": "A flowchart as steps."
+    },
+    {
+      "id": "almap",
+      "abbreviation": ";almap",
+      "expansion": "Map of ${field:Area} showing ${cursor}",
+      "description": "A map."
+    },
+    {
+      "id": "alequation",
+      "abbreviation": ";alequation",
+      "expansion": "Equation: ${cursor}",
+      "description": "An equation, written out."
+    },
+    {
+      "id": "alscreenshot",
+      "abbreviation": ";alscreenshot",
+      "expansion": "Screenshot of ${field:Program or page} showing ${cursor}",
+      "description": "A screenshot."
+    },
+    {
+      "id": "alerror",
+      "abbreviation": ";alerror",
+      "expansion": "Screenshot of an error message: \"${field:Exact message}\"",
+      "description": "An error message picture."
+    },
+    {
+      "id": "alicon",
+      "abbreviation": ";alicon",
+      "expansion": "${field:What the button does}",
+      "description": "Icon button: the alt text is the action, such as \"Search\"."
+    },
+    {
+      "id": "alqr",
+      "abbreviation": ";alqr",
+      "expansion": "QR code linking to ${field:Address}",
+      "description": "A QR code: always give the address too."
+    },
+    {
+      "id": "aldecor",
+      "abbreviation": ";aldecor",
+      "expansion": "alt=\"\"",
+      "description": "Empty alt, for a decorative image in HTML."
+    }
+  ]
+}

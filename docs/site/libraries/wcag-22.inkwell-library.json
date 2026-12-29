@@ -1,0 +1,559 @@
+{
+  "manifest": {
+    "name": "WCAG 2.2 success criteria",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Every WCAG 2.2 success criterion by number, with its exact name and level, for reports and tickets.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "wc1101",
+      "abbreviation": ";wc1101",
+      "expansion": "1.1.1 Non-text Content (Level A)",
+      "description": "Level A. Text alternatives for images and other non-text content."
+    },
+    {
+      "id": "wc1201",
+      "abbreviation": ";wc1201",
+      "expansion": "1.2.1 Audio-only and Video-only (Prerecorded) (Level A)",
+      "description": "Level A. A transcript or audio track."
+    },
+    {
+      "id": "wc1202",
+      "abbreviation": ";wc1202",
+      "expansion": "1.2.2 Captions (Prerecorded) (Level A)",
+      "description": "Level A. Captions for recorded video."
+    },
+    {
+      "id": "wc1203",
+      "abbreviation": ";wc1203",
+      "expansion": "1.2.3 Audio Description or Media Alternative (Prerecorded) (Level A)",
+      "description": "Level A. Description or full text alternative."
+    },
+    {
+      "id": "wc1204",
+      "abbreviation": ";wc1204",
+      "expansion": "1.2.4 Captions (Live) (Level AA)",
+      "description": "Level AA. Captions for live video."
+    },
+    {
+      "id": "wc1205",
+      "abbreviation": ";wc1205",
+      "expansion": "1.2.5 Audio Description (Prerecorded) (Level AA)",
+      "description": "Level AA. Audio description for recorded video."
+    },
+    {
+      "id": "wc1206",
+      "abbreviation": ";wc1206",
+      "expansion": "1.2.6 Sign Language (Prerecorded) (Level AAA)",
+      "description": "Level AAA. Sign language interpretation."
+    },
+    {
+      "id": "wc1207",
+      "abbreviation": ";wc1207",
+      "expansion": "1.2.7 Extended Audio Description (Prerecorded) (Level AAA)",
+      "description": "Level AAA. Video pauses for description."
+    },
+    {
+      "id": "wc1208",
+      "abbreviation": ";wc1208",
+      "expansion": "1.2.8 Media Alternative (Prerecorded) (Level AAA)",
+      "description": "Level AAA. A full text alternative for video."
+    },
+    {
+      "id": "wc1209",
+      "abbreviation": ";wc1209",
+      "expansion": "1.2.9 Audio-only (Live) (Level AAA)",
+      "description": "Level AAA. A text alternative for live audio."
+    },
+    {
+      "id": "wc1301",
+      "abbreviation": ";wc1301",
+      "expansion": "1.3.1 Info and Relationships (Level A)",
+      "description": "Level A. Structure in the code: headings, lists, tables, labels."
+    },
+    {
+      "id": "wc1302",
+      "abbreviation": ";wc1302",
+      "expansion": "1.3.2 Meaningful Sequence (Level A)",
+      "description": "Level A. Reading order makes sense."
+    },
+    {
+      "id": "wc1303",
+      "abbreviation": ";wc1303",
+      "expansion": "1.3.3 Sensory Characteristics (Level A)",
+      "description": "Level A. Instructions do not rely on shape, place or sound alone."
+    },
+    {
+      "id": "wc1304",
+      "abbreviation": ";wc1304",
+      "expansion": "1.3.4 Orientation (Level AA)",
+      "description": "Level AA. Works in portrait and landscape."
+    },
+    {
+      "id": "wc1305",
+      "abbreviation": ";wc1305",
+      "expansion": "1.3.5 Identify Input Purpose (Level AA)",
+      "description": "Level AA. Form fields about the user say what they are for (autocomplete)."
+    },
+    {
+      "id": "wc1306",
+      "abbreviation": ";wc1306",
+      "expansion": "1.3.6 Identify Purpose (Level AAA)",
+      "description": "Level AAA. The purpose of regions and icons can be determined."
+    },
+    {
+      "id": "wc1401",
+      "abbreviation": ";wc1401",
+      "expansion": "1.4.1 Use of Color (Level A)",
+      "description": "Level A. Color is not the only way information is shown."
+    },
+    {
+      "id": "wc1402",
+      "abbreviation": ";wc1402",
+      "expansion": "1.4.2 Audio Control (Level A)",
+      "description": "Level A. Audio that plays over 3 seconds can be stopped."
+    },
+    {
+      "id": "wc1403",
+      "abbreviation": ";wc1403",
+      "expansion": "1.4.3 Contrast (Minimum) (Level AA)",
+      "description": "Level AA. Text 4.5:1; large text 3:1."
+    },
+    {
+      "id": "wc1404",
+      "abbreviation": ";wc1404",
+      "expansion": "1.4.4 Resize Text (Level AA)",
+      "description": "Level AA. Text resizes to 200 percent."
+    },
+    {
+      "id": "wc1405",
+      "abbreviation": ";wc1405",
+      "expansion": "1.4.5 Images of Text (Level AA)",
+      "description": "Level AA. Real text, not pictures of it."
+    },
+    {
+      "id": "wc1406",
+      "abbreviation": ";wc1406",
+      "expansion": "1.4.6 Contrast (Enhanced) (Level AAA)",
+      "description": "Level AAA. Text 7:1; large text 4.5:1."
+    },
+    {
+      "id": "wc1407",
+      "abbreviation": ";wc1407",
+      "expansion": "1.4.7 Low or No Background Audio (Level AAA)",
+      "description": "Level AAA. Speech stands out from background sound."
+    },
+    {
+      "id": "wc1408",
+      "abbreviation": ";wc1408",
+      "expansion": "1.4.8 Visual Presentation (Level AAA)",
+      "description": "Level AAA. Control over text blocks: width, spacing, colors."
+    },
+    {
+      "id": "wc1409",
+      "abbreviation": ";wc1409",
+      "expansion": "1.4.9 Images of Text (No Exception) (Level AAA)",
+      "description": "Level AAA. Pictures of text only for decoration or logos."
+    },
+    {
+      "id": "wc1410",
+      "abbreviation": ";wc1410",
+      "expansion": "1.4.10 Reflow (Level AA)",
+      "description": "Level AA. No two-way scrolling at 320 CSS pixels wide."
+    },
+    {
+      "id": "wc1411",
+      "abbreviation": ";wc1411",
+      "expansion": "1.4.11 Non-text Contrast (Level AA)",
+      "description": "Level AA. Controls and graphics 3:1."
+    },
+    {
+      "id": "wc1412",
+      "abbreviation": ";wc1412",
+      "expansion": "1.4.12 Text Spacing (Level AA)",
+      "description": "Level AA. Nothing lost when spacing is increased."
+    },
+    {
+      "id": "wc1413",
+      "abbreviation": ";wc1413",
+      "expansion": "1.4.13 Content on Hover or Focus (Level AA)",
+      "description": "Level AA. Pop-ups can be dismissed, hovered and stay put."
+    },
+    {
+      "id": "wc2101",
+      "abbreviation": ";wc2101",
+      "expansion": "2.1.1 Keyboard (Level A)",
+      "description": "Level A. Everything works from the keyboard."
+    },
+    {
+      "id": "wc2102",
+      "abbreviation": ";wc2102",
+      "expansion": "2.1.2 No Keyboard Trap (Level A)",
+      "description": "Level A. Focus can always move away."
+    },
+    {
+      "id": "wc2103",
+      "abbreviation": ";wc2103",
+      "expansion": "2.1.3 Keyboard (No Exception) (Level AAA)",
+      "description": "Level AAA. Everything works from the keyboard, without exception."
+    },
+    {
+      "id": "wc2104",
+      "abbreviation": ";wc2104",
+      "expansion": "2.1.4 Character Key Shortcuts (Level A)",
+      "description": "Level A. Single-key shortcuts can be turned off or remapped."
+    },
+    {
+      "id": "wc2201",
+      "abbreviation": ";wc2201",
+      "expansion": "2.2.1 Timing Adjustable (Level A)",
+      "description": "Level A. Time limits can be turned off, adjusted or extended."
+    },
+    {
+      "id": "wc2202",
+      "abbreviation": ";wc2202",
+      "expansion": "2.2.2 Pause, Stop, Hide (Level A)",
+      "description": "Level A. Moving or updating content can be paused."
+    },
+    {
+      "id": "wc2203",
+      "abbreviation": ";wc2203",
+      "expansion": "2.2.3 No Timing (Level AAA)",
+      "description": "Level AAA. No time limits."
+    },
+    {
+      "id": "wc2204",
+      "abbreviation": ";wc2204",
+      "expansion": "2.2.4 Interruptions (Level AAA)",
+      "description": "Level AAA. Interruptions can be postponed."
+    },
+    {
+      "id": "wc2205",
+      "abbreviation": ";wc2205",
+      "expansion": "2.2.5 Re-authenticating (Level AAA)",
+      "description": "Level AAA. No data lost when a session expires."
+    },
+    {
+      "id": "wc2206",
+      "abbreviation": ";wc2206",
+      "expansion": "2.2.6 Timeouts (Level AAA)",
+      "description": "Level AAA. Users are warned of data-losing inactivity."
+    },
+    {
+      "id": "wc2301",
+      "abbreviation": ";wc2301",
+      "expansion": "2.3.1 Three Flashes or Below Threshold (Level A)",
+      "description": "Level A. Nothing flashes more than three times a second."
+    },
+    {
+      "id": "wc2302",
+      "abbreviation": ";wc2302",
+      "expansion": "2.3.2 Three Flashes (Level AAA)",
+      "description": "Level AAA. Nothing flashes more than three times a second, at all."
+    },
+    {
+      "id": "wc2303",
+      "abbreviation": ";wc2303",
+      "expansion": "2.3.3 Animation from Interactions (Level AAA)",
+      "description": "Level AAA. Motion animation can be turned off."
+    },
+    {
+      "id": "wc2401",
+      "abbreviation": ";wc2401",
+      "expansion": "2.4.1 Bypass Blocks (Level A)",
+      "description": "Level A. A way to skip repeated content."
+    },
+    {
+      "id": "wc2402",
+      "abbreviation": ";wc2402",
+      "expansion": "2.4.2 Page Titled (Level A)",
+      "description": "Level A. Pages have descriptive titles."
+    },
+    {
+      "id": "wc2403",
+      "abbreviation": ";wc2403",
+      "expansion": "2.4.3 Focus Order (Level A)",
+      "description": "Level A. Focus moves in a meaningful order."
+    },
+    {
+      "id": "wc2404",
+      "abbreviation": ";wc2404",
+      "expansion": "2.4.4 Link Purpose (In Context) (Level A)",
+      "description": "Level A. Link text, with its context, says where it goes."
+    },
+    {
+      "id": "wc2405",
+      "abbreviation": ";wc2405",
+      "expansion": "2.4.5 Multiple Ways (Level AA)",
+      "description": "Level AA. More than one way to find a page."
+    },
+    {
+      "id": "wc2406",
+      "abbreviation": ";wc2406",
+      "expansion": "2.4.6 Headings and Labels (Level AA)",
+      "description": "Level AA. Headings and labels describe their topic."
+    },
+    {
+      "id": "wc2407",
+      "abbreviation": ";wc2407",
+      "expansion": "2.4.7 Focus Visible (Level AA)",
+      "description": "Level AA. The keyboard focus can be seen."
+    },
+    {
+      "id": "wc2408",
+      "abbreviation": ";wc2408",
+      "expansion": "2.4.8 Location (Level AAA)",
+      "description": "Level AAA. Users know where they are in a set of pages."
+    },
+    {
+      "id": "wc2409",
+      "abbreviation": ";wc2409",
+      "expansion": "2.4.9 Link Purpose (Link Only) (Level AAA)",
+      "description": "Level AAA. Link text alone says where it goes."
+    },
+    {
+      "id": "wc2410",
+      "abbreviation": ";wc2410",
+      "expansion": "2.4.10 Section Headings (Level AAA)",
+      "description": "Level AAA. Sections have headings."
+    },
+    {
+      "id": "wc2411",
+      "abbreviation": ";wc2411",
+      "expansion": "2.4.11 Focus Not Obscured (Minimum) (Level AA)",
+      "description": "Level AA. The focused item is not entirely hidden. New in 2.2."
+    },
+    {
+      "id": "wc2412",
+      "abbreviation": ";wc2412",
+      "expansion": "2.4.12 Focus Not Obscured (Enhanced) (Level AAA)",
+      "description": "Level AAA. No part of the focused item is hidden. New in 2.2."
+    },
+    {
+      "id": "wc2413",
+      "abbreviation": ";wc2413",
+      "expansion": "2.4.13 Focus Appearance (Level AAA)",
+      "description": "Level AAA. The focus indicator is large and has contrast. New in 2.2."
+    },
+    {
+      "id": "wc2501",
+      "abbreviation": ";wc2501",
+      "expansion": "2.5.1 Pointer Gestures (Level A)",
+      "description": "Level A. Multipoint or path gestures have a single-pointer alternative."
+    },
+    {
+      "id": "wc2502",
+      "abbreviation": ";wc2502",
+      "expansion": "2.5.2 Pointer Cancellation (Level A)",
+      "description": "Level A. Actions fire on release, or can be undone."
+    },
+    {
+      "id": "wc2503",
+      "abbreviation": ";wc2503",
+      "expansion": "2.5.3 Label in Name (Level A)",
+      "description": "Level A. The accessible name contains the visible label."
+    },
+    {
+      "id": "wc2504",
+      "abbreviation": ";wc2504",
+      "expansion": "2.5.4 Motion Actuation (Level A)",
+      "description": "Level A. Shaking or tilting has an alternative and can be turned off."
+    },
+    {
+      "id": "wc2505",
+      "abbreviation": ";wc2505",
+      "expansion": "2.5.5 Target Size (Enhanced) (Level AAA)",
+      "description": "Level AAA. Targets at least 44 by 44 CSS pixels."
+    },
+    {
+      "id": "wc2506",
+      "abbreviation": ";wc2506",
+      "expansion": "2.5.6 Concurrent Input Mechanisms (Level AAA)",
+      "description": "Level AAA. Users can switch between input methods."
+    },
+    {
+      "id": "wc2507",
+      "abbreviation": ";wc2507",
+      "expansion": "2.5.7 Dragging Movements (Level AA)",
+      "description": "Level AA. Dragging has a single-pointer alternative. New in 2.2."
+    },
+    {
+      "id": "wc2508",
+      "abbreviation": ";wc2508",
+      "expansion": "2.5.8 Target Size (Minimum) (Level AA)",
+      "description": "Level AA. Targets at least 24 by 24 CSS pixels, or spaced. New in 2.2."
+    },
+    {
+      "id": "wc3101",
+      "abbreviation": ";wc3101",
+      "expansion": "3.1.1 Language of Page (Level A)",
+      "description": "Level A. The page's language is set."
+    },
+    {
+      "id": "wc3102",
+      "abbreviation": ";wc3102",
+      "expansion": "3.1.2 Language of Parts (Level AA)",
+      "description": "Level AA. Changes of language are marked."
+    },
+    {
+      "id": "wc3103",
+      "abbreviation": ";wc3103",
+      "expansion": "3.1.3 Unusual Words (Level AAA)",
+      "description": "Level AAA. Definitions for jargon and idioms."
+    },
+    {
+      "id": "wc3104",
+      "abbreviation": ";wc3104",
+      "expansion": "3.1.4 Abbreviations (Level AAA)",
+      "description": "Level AAA. Abbreviations can be expanded."
+    },
+    {
+      "id": "wc3105",
+      "abbreviation": ";wc3105",
+      "expansion": "3.1.5 Reading Level (Level AAA)",
+      "description": "Level AAA. A simpler version when text is above lower secondary level."
+    },
+    {
+      "id": "wc3106",
+      "abbreviation": ";wc3106",
+      "expansion": "3.1.6 Pronunciation (Level AAA)",
+      "description": "Level AAA. Pronunciation given where meaning depends on it."
+    },
+    {
+      "id": "wc3201",
+      "abbreviation": ";wc3201",
+      "expansion": "3.2.1 On Focus (Level A)",
+      "description": "Level A. Focus alone does not change the context."
+    },
+    {
+      "id": "wc3202",
+      "abbreviation": ";wc3202",
+      "expansion": "3.2.2 On Input (Level A)",
+      "description": "Level A. Changing a setting does not change the context unexpectedly."
+    },
+    {
+      "id": "wc3203",
+      "abbreviation": ";wc3203",
+      "expansion": "3.2.3 Consistent Navigation (Level AA)",
+      "description": "Level AA. Repeated navigation stays in the same order."
+    },
+    {
+      "id": "wc3204",
+      "abbreviation": ";wc3204",
+      "expansion": "3.2.4 Consistent Identification (Level AA)",
+      "description": "Level AA. The same function has the same name."
+    },
+    {
+      "id": "wc3205",
+      "abbreviation": ";wc3205",
+      "expansion": "3.2.5 Change on Request (Level AAA)",
+      "description": "Level AAA. Context changes only when the user asks."
+    },
+    {
+      "id": "wc3206",
+      "abbreviation": ";wc3206",
+      "expansion": "3.2.6 Consistent Help (Level A)",
+      "description": "Level A. Help is in the same place on each page. New in 2.2."
+    },
+    {
+      "id": "wc3301",
+      "abbreviation": ";wc3301",
+      "expansion": "3.3.1 Error Identification (Level A)",
+      "description": "Level A. Errors are described in text."
+    },
+    {
+      "id": "wc3302",
+      "abbreviation": ";wc3302",
+      "expansion": "3.3.2 Labels or Instructions (Level A)",
+      "description": "Level A. Inputs have labels or instructions."
+    },
+    {
+      "id": "wc3303",
+      "abbreviation": ";wc3303",
+      "expansion": "3.3.3 Error Suggestion (Level AA)",
+      "description": "Level AA. Suggestions for fixing errors are given."
+    },
+    {
+      "id": "wc3304",
+      "abbreviation": ";wc3304",
+      "expansion": "3.3.4 Error Prevention (Legal, Financial, Data) (Level AA)",
+      "description": "Level AA. Submissions can be checked, corrected or reversed."
+    },
+    {
+      "id": "wc3305",
+      "abbreviation": ";wc3305",
+      "expansion": "3.3.5 Help (Level AAA)",
+      "description": "Level AAA. Context-sensitive help is available."
+    },
+    {
+      "id": "wc3306",
+      "abbreviation": ";wc3306",
+      "expansion": "3.3.6 Error Prevention (All) (Level AAA)",
+      "description": "Level AAA. Every submission can be checked, corrected or reversed."
+    },
+    {
+      "id": "wc3307",
+      "abbreviation": ";wc3307",
+      "expansion": "3.3.7 Redundant Entry (Level A)",
+      "description": "Level A. Information already given is not asked again. New in 2.2."
+    },
+    {
+      "id": "wc3308",
+      "abbreviation": ";wc3308",
+      "expansion": "3.3.8 Accessible Authentication (Minimum) (Level AA)",
+      "description": "Level AA. No cognitive test to sign in, such as remembering a password without paste. New in 2.2."
+    },
+    {
+      "id": "wc3309",
+      "abbreviation": ";wc3309",
+      "expansion": "3.3.9 Accessible Authentication (Enhanced) (Level AAA)",
+      "description": "Level AAA. No cognitive test to sign in, with no object or image exceptions. New in 2.2."
+    },
+    {
+      "id": "wc4102",
+      "abbreviation": ";wc4102",
+      "expansion": "4.1.2 Name, Role, Value (Level A)",
+      "description": "Level A. Controls expose their name, role, state and value."
+    },
+    {
+      "id": "wc4103",
+      "abbreviation": ";wc4103",
+      "expansion": "4.1.3 Status Messages (Level AA)",
+      "description": "Level AA. Status messages are announced without moving focus."
+    },
+    {
+      "id": "wcaa",
+      "abbreviation": ";wcaa",
+      "expansion": "WCAG 2.2 Level AA",
+      "description": "The usual conformance target."
+    },
+    {
+      "id": "wcref",
+      "abbreviation": ";wcref",
+      "expansion": "WCAG 2.2 Success Criterion ${field:Number, such as 1.4.3} ${field:Name} (Level ${choice:Level|A|AA|AAA})",
+      "description": "Any criterion, asked for."
+    },
+    {
+      "id": "wcfail",
+      "abbreviation": ";wcfail",
+      "expansion": "Fails WCAG 2.2 Success Criterion ${field:Number, such as 1.4.3} ${field:Name}.",
+      "description": "A failure statement."
+    },
+    {
+      "id": "wcunderstand",
+      "abbreviation": ";wcunderstand",
+      "expansion": "Understanding WCAG 2.2: https://www.w3.org/WAI/WCAG22/Understanding/",
+      "description": "Address of the Understanding documents."
+    },
+    {
+      "id": "wcquickref",
+      "abbreviation": ";wcquickref",
+      "expansion": "How to Meet WCAG (Quick Reference): https://www.w3.org/WAI/WCAG22/quickref/",
+      "description": "Address of the Quick Reference."
+    }
+  ]
+}

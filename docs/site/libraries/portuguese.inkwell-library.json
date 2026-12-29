@@ -1,0 +1,313 @@
+{
+  "manifest": {
+    "name": "Portuguese phrases and words",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Greetings, courtesy, email openings and closings, celebrations and common accented words in Portuguese.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "ptola",
+      "abbreviation": ";ptola",
+      "expansion": "Olá",
+      "description": "Hello."
+    },
+    {
+      "id": "ptoi",
+      "abbreviation": ";ptoi",
+      "expansion": "Oi",
+      "description": "Hi (Brazil)."
+    },
+    {
+      "id": "ptbomdia",
+      "abbreviation": ";ptbomdia",
+      "expansion": "Bom dia",
+      "description": "Good morning."
+    },
+    {
+      "id": "ptboatarde",
+      "abbreviation": ";ptboatarde",
+      "expansion": "Boa tarde",
+      "description": "Good afternoon."
+    },
+    {
+      "id": "ptboanoite",
+      "abbreviation": ";ptboanoite",
+      "expansion": "Boa noite",
+      "description": "Good evening, good night."
+    },
+    {
+      "id": "pttudobem",
+      "abbreviation": ";pttudobem",
+      "expansion": "Tudo bem?",
+      "description": "How are things?"
+    },
+    {
+      "id": "ptcomovai",
+      "abbreviation": ";ptcomovai",
+      "expansion": "Como vai?",
+      "description": "How are you?"
+    },
+    {
+      "id": "ptprazer",
+      "abbreviation": ";ptprazer",
+      "expansion": "Muito prazer.",
+      "description": "Pleased to meet you."
+    },
+    {
+      "id": "ptatelogo",
+      "abbreviation": ";ptatelogo",
+      "expansion": "Até logo.",
+      "description": "See you later."
+    },
+    {
+      "id": "ptateamanha",
+      "abbreviation": ";ptateamanha",
+      "expansion": "Até amanhã.",
+      "description": "See you tomorrow."
+    },
+    {
+      "id": "pttchau",
+      "abbreviation": ";pttchau",
+      "expansion": "Tchau!",
+      "description": "Bye!"
+    },
+    {
+      "id": "ptobrigado",
+      "abbreviation": ";ptobrigado",
+      "expansion": "Obrigado.",
+      "description": "Thank you (said by a man)."
+    },
+    {
+      "id": "ptobrigada",
+      "abbreviation": ";ptobrigada",
+      "expansion": "Obrigada.",
+      "description": "Thank you (said by a woman)."
+    },
+    {
+      "id": "ptdenada",
+      "abbreviation": ";ptdenada",
+      "expansion": "De nada.",
+      "description": "You are welcome."
+    },
+    {
+      "id": "ptporfavor",
+      "abbreviation": ";ptporfavor",
+      "expansion": "por favor",
+      "description": "Please."
+    },
+    {
+      "id": "ptcomlicenca",
+      "abbreviation": ";ptcomlicenca",
+      "expansion": "Com licença.",
+      "description": "Excuse me."
+    },
+    {
+      "id": "ptdesculpe",
+      "abbreviation": ";ptdesculpe",
+      "expansion": "Desculpe.",
+      "description": "Sorry."
+    },
+    {
+      "id": "ptsinto",
+      "abbreviation": ";ptsinto",
+      "expansion": "Sinto muito.",
+      "description": "I am very sorry."
+    },
+    {
+      "id": "ptprezado",
+      "abbreviation": ";ptprezado",
+      "expansion": "${choice:Saudação|Prezada|Prezado} ${field:Nome},",
+      "description": "Dear (formal, Brazil)."
+    },
+    {
+      "id": "ptcaro",
+      "abbreviation": ";ptcaro",
+      "expansion": "${choice:Saudação|Cara|Caro} ${field:Nome},",
+      "description": "Dear (both countries)."
+    },
+    {
+      "id": "ptemanexo",
+      "abbreviation": ";ptemanexo",
+      "expansion": "Segue em anexo ${field:Documento}.",
+      "description": "Attached is (Brazil)."
+    },
+    {
+      "id": "ptaguardo",
+      "abbreviation": ";ptaguardo",
+      "expansion": "Fico no aguardo do seu retorno.",
+      "description": "I look forward to your reply (Brazil)."
+    },
+    {
+      "id": "ptdisposicao",
+      "abbreviation": ";ptdisposicao",
+      "expansion": "Estou à disposição para qualquer dúvida.",
+      "description": "I am available for any questions."
+    },
+    {
+      "id": "ptatenciosamente",
+      "abbreviation": ";ptatenciosamente",
+      "expansion": "Atenciosamente,\n${field:Your name; remember}",
+      "description": "Yours sincerely (Brazil)."
+    },
+    {
+      "id": "ptcordialmente",
+      "abbreviation": ";ptcordialmente",
+      "expansion": "Cordialmente,\n${field:Your name; remember}",
+      "description": "Regards."
+    },
+    {
+      "id": "ptcumprimentos",
+      "abbreviation": ";ptcumprimentos",
+      "expansion": "Com os melhores cumprimentos,\n${field:Your name; remember}",
+      "description": "Best regards (Portugal)."
+    },
+    {
+      "id": "ptabracos",
+      "abbreviation": ";ptabracos",
+      "expansion": "Abraços,\n${field:Your name; remember}",
+      "description": "Hugs: friendly (Brazil)."
+    },
+    {
+      "id": "ptaniversario",
+      "abbreviation": ";ptaniversario",
+      "expansion": "Feliz aniversário!",
+      "description": "Happy birthday!"
+    },
+    {
+      "id": "ptnatal",
+      "abbreviation": ";ptnatal",
+      "expansion": "Feliz Natal!",
+      "description": "Merry Christmas!"
+    },
+    {
+      "id": "ptanonovo",
+      "abbreviation": ";ptanonovo",
+      "expansion": "Feliz Ano Novo!",
+      "description": "Happy New Year!"
+    },
+    {
+      "id": "ptparabens",
+      "abbreviation": ";ptparabens",
+      "expansion": "Parabéns!",
+      "description": "Congratulations!"
+    },
+    {
+      "id": "ptnao",
+      "abbreviation": ";ptnao",
+      "expansion": "não",
+      "description": "No; not."
+    },
+    {
+      "id": "ptvoce",
+      "abbreviation": ";ptvoce",
+      "expansion": "você",
+      "description": "You."
+    },
+    {
+      "id": "pttambem",
+      "abbreviation": ";pttambem",
+      "expansion": "também",
+      "description": "Also."
+    },
+    {
+      "id": "ptinformacao",
+      "abbreviation": ";ptinformacao",
+      "expansion": "informação",
+      "description": "Information."
+    },
+    {
+      "id": "ptportugues",
+      "abbreviation": ";ptportugues",
+      "expansion": "português",
+      "description": "Portuguese."
+    },
+    {
+      "id": "ptcoracao",
+      "abbreviation": ";ptcoracao",
+      "expansion": "coração",
+      "description": "Heart."
+    },
+    {
+      "id": "ptacao",
+      "abbreviation": ";ptacao",
+      "expansion": "ação",
+      "description": "Action (Portugal writes ação too since the 1990 spelling agreement)."
+    },
+    {
+      "id": "ptentao",
+      "abbreviation": ";ptentao",
+      "expansion": "então",
+      "description": "So; then."
+    },
+    {
+      "id": "ptmae",
+      "abbreviation": ";ptmae",
+      "expansion": "mãe",
+      "description": "Mother."
+    },
+    {
+      "id": "ptirma",
+      "abbreviation": ";ptirma",
+      "expansion": "irmã",
+      "description": "Sister."
+    },
+    {
+      "id": "ptpao",
+      "abbreviation": ";ptpao",
+      "expansion": "pão",
+      "description": "Bread."
+    },
+    {
+      "id": "ptja",
+      "abbreviation": ";ptja",
+      "expansion": "já",
+      "description": "Already."
+    },
+    {
+      "id": "ptesta",
+      "abbreviation": ";ptesta",
+      "expansion": "está",
+      "description": "Is (estar)."
+    },
+    {
+      "id": "ptlicao",
+      "abbreviation": ";ptlicao",
+      "expansion": "lição",
+      "description": "Lesson."
+    },
+    {
+      "id": "ptmusica",
+      "abbreviation": ";ptmusica",
+      "expansion": "música",
+      "description": "Music."
+    },
+    {
+      "id": "ptonibus",
+      "abbreviation": ";ptonibus",
+      "expansion": "ônibus",
+      "description": "Bus (Brazil; Portugal says autocarro)."
+    },
+    {
+      "id": "ptpossivel",
+      "abbreviation": ";ptpossivel",
+      "expansion": "possível",
+      "description": "Possible."
+    },
+    {
+      "id": "ptduvida",
+      "abbreviation": ";ptduvida",
+      "expansion": "dúvida",
+      "description": "Question; doubt."
+    },
+    {
+      "id": "ptsaopaulo",
+      "abbreviation": ";ptsaopaulo",
+      "expansion": "São Paulo",
+      "description": "The city and state."
+    }
+  ]
+}

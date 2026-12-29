@@ -1,0 +1,146 @@
+{
+  "manifest": {
+    "name": "Markdown extras",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Task lists, footnotes, alerts, collapsed sections, front matter and more, beyond the built-in Markdown library.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "mdtask",
+      "abbreviation": ";mdtask",
+      "expansion": "- [ ] ${cursor}",
+      "description": "An unchecked task-list item."
+    },
+    {
+      "id": "mddone",
+      "abbreviation": ";mddone",
+      "expansion": "- [x] ${cursor}",
+      "description": "A checked task-list item."
+    },
+    {
+      "id": "mdstrike",
+      "abbreviation": ";mdstrike",
+      "expansion": "~~${cursor}~~",
+      "description": "Strikethrough."
+    },
+    {
+      "id": "mdh5",
+      "abbreviation": ";mdh5",
+      "expansion": "##### ${field:Heading}",
+      "description": "Heading, level 5."
+    },
+    {
+      "id": "mdh6",
+      "abbreviation": ";mdh6",
+      "expansion": "###### ${field:Heading}",
+      "description": "Heading, level 6."
+    },
+    {
+      "id": "mdkbd",
+      "abbreviation": ";mdkbd",
+      "expansion": "<kbd>${cursor}</kbd>",
+      "description": "A key name, such as Ctrl+C, on GitHub."
+    },
+    {
+      "id": "mdcomment",
+      "abbreviation": ";mdcomment",
+      "expansion": "<!-- ${cursor} -->",
+      "description": "A comment that does not show."
+    },
+    {
+      "id": "mdmath",
+      "abbreviation": ";mdmath",
+      "expansion": "$${cursor}$",
+      "description": "Inline math on GitHub."
+    },
+    {
+      "id": "mdauto",
+      "abbreviation": ";mdauto",
+      "expansion": "<${field:Address=https://}>",
+      "description": "A bare link."
+    },
+    {
+      "id": "mdlinkref",
+      "abbreviation": ";mdlinkref",
+      "expansion": "[${field:Link text}][${field:Reference name}]",
+      "description": "A reference-style link."
+    },
+    {
+      "id": "mdlinkdef",
+      "abbreviation": ";mdlinkdef",
+      "expansion": "[${field:Reference name}]: ${field:Address=https://}",
+      "description": "The address for a reference-style link."
+    },
+    {
+      "id": "mdanchor",
+      "abbreviation": ";mdanchor",
+      "expansion": "[${field:Link text}](#${field:Heading anchor, such as getting-started})",
+      "description": "A link to a heading on the same page."
+    },
+    {
+      "id": "mdnoteref",
+      "abbreviation": ";mdnoteref",
+      "expansion": "[^${field:Note number=1}]",
+      "description": "A footnote marker."
+    },
+    {
+      "id": "mdnotetext",
+      "abbreviation": ";mdnotetext",
+      "expansion": "[^${field:Note number=1}]: ${field:Footnote text}",
+      "description": "The footnote itself."
+    },
+    {
+      "id": "mddetails",
+      "abbreviation": ";mddetails",
+      "expansion": "<details>\n<summary>${field:Summary}</summary>\n\n${cursor}\n\n</details>",
+      "description": "A collapsed section."
+    },
+    {
+      "id": "mdtable2",
+      "abbreviation": ";mdtable2",
+      "expansion": "| ${field:First column} | ${field:Second column} |\n| --- | --- |\n| ${cursor} |  |",
+      "description": "A two-column table."
+    },
+    {
+      "id": "mdfront",
+      "abbreviation": ";mdfront",
+      "expansion": "---\ntitle: ${field:Title}\ndate: ${date:yyyy-MM-dd}\n---\n\n",
+      "description": "Front matter with today's date."
+    },
+    {
+      "id": "mdalertnote",
+      "abbreviation": ";mdalertnote",
+      "expansion": "> [!NOTE]\n> ${cursor}",
+      "description": "Note alert."
+    },
+    {
+      "id": "mdalerttip",
+      "abbreviation": ";mdalerttip",
+      "expansion": "> [!TIP]\n> ${cursor}",
+      "description": "Tip alert."
+    },
+    {
+      "id": "mdalertimportant",
+      "abbreviation": ";mdalertimportant",
+      "expansion": "> [!IMPORTANT]\n> ${cursor}",
+      "description": "Important alert."
+    },
+    {
+      "id": "mdalertwarning",
+      "abbreviation": ";mdalertwarning",
+      "expansion": "> [!WARNING]\n> ${cursor}",
+      "description": "Warning alert."
+    },
+    {
+      "id": "mdalertcaution",
+      "abbreviation": ";mdalertcaution",
+      "expansion": "> [!CAUTION]\n> ${cursor}",
+      "description": "Caution alert."
+    }
+  ]
+}

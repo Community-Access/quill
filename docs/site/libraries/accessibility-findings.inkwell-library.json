@@ -1,0 +1,236 @@
+{
+  "manifest": {
+    "name": "Accessibility test findings",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Ready-written findings for accessibility reports: the issue, WCAG reference, impact and recommendation, with fields for the location and severity.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "afheader",
+      "abbreviation": ";afheader",
+      "expansion": "Accessibility review: ${field:Product or page}\nDate: ${date:MMMM d, yyyy}\nTester: ${field:Your name; remember}\nStandard: WCAG 2.2 Level AA\nTested with: ${area:Browsers, assistive technology and versions}\n",
+      "description": "Report heading."
+    },
+    {
+      "id": "afsteps",
+      "abbreviation": ";afsteps",
+      "expansion": "Steps to reproduce:\n1. ${cursor}\n2. \n3. \n\nExpected: \nActual: \n",
+      "description": "Steps to reproduce."
+    },
+    {
+      "id": "afenv",
+      "abbreviation": ";afenv",
+      "expansion": "Tested on ${field:Operating system} with ${field:Browser and version} and ${field:Assistive technology and version}.",
+      "description": "Test environment sentence."
+    },
+    {
+      "id": "afpass",
+      "abbreviation": ";afpass",
+      "expansion": "No issues were found for this criterion in the pages tested.",
+      "description": "Pass statement."
+    },
+    {
+      "id": "afretest",
+      "abbreviation": ";afretest",
+      "expansion": "Retested on ${date:MMMM d, yyyy}: ${choice:Result|fixed|partly fixed|not fixed}. ${cursor}",
+      "description": "Retest note."
+    },
+    {
+      "id": "afnoalt",
+      "abbreviation": ";afnoalt",
+      "expansion": "Issue: An image that conveys information has no text alternative.\nLocation: ${field:Location}\nWCAG: 1.1.1 Non-text Content (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users do not get the information in the image.\nRecommendation: Give the image alt text that conveys the same information. Use empty alt (alt=\"\") only for decorative images.\n",
+      "description": "Missing alt text."
+    },
+    {
+      "id": "afaltbad",
+      "abbreviation": ";afaltbad",
+      "expansion": "Issue: An image's alt text does not describe it (for example a file name or \"image\").\nLocation: ${field:Location}\nWCAG: 1.1.1 Non-text Content (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users hear text that tells them nothing.\nRecommendation: Replace the alt text with a short description of what the image shows or does.\n",
+      "description": "Unhelpful alt text."
+    },
+    {
+      "id": "afdecor",
+      "abbreviation": ";afdecor",
+      "expansion": "Issue: A decorative image has alt text, so screen readers announce it.\nLocation: ${field:Location}\nWCAG: 1.1.1 Non-text Content (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users hear clutter that adds nothing.\nRecommendation: Give decorative images an empty alt attribute (alt=\"\"), or use CSS backgrounds.\n",
+      "description": "Decorative image announced."
+    },
+    {
+      "id": "afcaptions",
+      "abbreviation": ";afcaptions",
+      "expansion": "Issue: A video with speech has no captions, or the captions are automatic and inaccurate.\nLocation: ${field:Location}\nWCAG: 1.2.2 Captions (Prerecorded) (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Deaf and hard of hearing users miss the spoken content.\nRecommendation: Provide accurate, synchronized captions, including speaker names and meaningful sounds.\n",
+      "description": "Missing captions."
+    },
+    {
+      "id": "afheadings",
+      "abbreviation": ";afheadings",
+      "expansion": "Issue: Text that looks like a heading is not marked up as one.\nLocation: ${field:Location}\nWCAG: 1.3.1 Info and Relationships (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users cannot find sections by heading or understand the page's structure.\nRecommendation: Mark section titles as headings (h1 to h6) in a logical order.\n",
+      "description": "Visual headings not marked up."
+    },
+    {
+      "id": "aftable",
+      "abbreviation": ";aftable",
+      "expansion": "Issue: A data table has no header cells marked up.\nLocation: ${field:Location}\nWCAG: 1.3.1 Info and Relationships (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users hear values without knowing which row or column they belong to.\nRecommendation: Use th elements with scope for row and column headers, and add a caption.\n",
+      "description": "Table headers missing."
+    },
+    {
+      "id": "aflabel",
+      "abbreviation": ";aflabel",
+      "expansion": "Issue: A form field has no programmatic label.\nLocation: ${field:Location}\nWCAG: 1.3.1 Info and Relationships (Level A); 4.1.2 Name, Role, Value (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users do not know what to type into the field.\nRecommendation: Associate a visible label with the field using a label element (for and id), or aria-labelledby.\n",
+      "description": "Unlabelled form field."
+    },
+    {
+      "id": "afplaceholder",
+      "abbreviation": ";afplaceholder",
+      "expansion": "Issue: A form field uses placeholder text as its only label.\nLocation: ${field:Location}\nWCAG: 3.3.2 Labels or Instructions (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: The label disappears while typing, and some assistive technology does not read placeholders.\nRecommendation: Add a visible, persistent label associated with the field.\n",
+      "description": "Placeholder used as a label."
+    },
+    {
+      "id": "afcolor",
+      "abbreviation": ";afcolor",
+      "expansion": "Issue: Information is shown by color alone (for example required fields or errors in red).\nLocation: ${field:Location}\nWCAG: 1.4.1 Use of Color (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users who cannot see or tell colors apart miss the information.\nRecommendation: Add text, an icon with a text alternative, or a pattern as well as color.\n",
+      "description": "Color alone."
+    },
+    {
+      "id": "afcontrast",
+      "abbreviation": ";afcontrast",
+      "expansion": "Issue: Text does not have enough contrast with its background.\nLocation: ${field:Location}\nWCAG: 1.4.3 Contrast (Minimum) (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users with low vision or in bright light cannot read the text.\nRecommendation: Raise the contrast to at least 4.5:1 (3:1 for large text). Measured ratio: ${field:Measured ratio}.\n",
+      "description": "Low text contrast."
+    },
+    {
+      "id": "afuicontrast",
+      "abbreviation": ";afuicontrast",
+      "expansion": "Issue: A control's boundary, icon or focus indicator does not have enough contrast.\nLocation: ${field:Location}\nWCAG: 1.4.11 Non-text Contrast (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users with low vision cannot find or identify the control.\nRecommendation: Raise the contrast of the boundary, icon or indicator to at least 3:1 against adjacent colors.\n",
+      "description": "Low control contrast."
+    },
+    {
+      "id": "afreflow",
+      "abbreviation": ";afreflow",
+      "expansion": "Issue: At 400 percent zoom (320 CSS pixels wide), content requires horizontal scrolling or is cut off.\nLocation: ${field:Location}\nWCAG: 1.4.10 Reflow (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users who magnify must scroll in two directions, and may lose content.\nRecommendation: Use a responsive layout so content reflows into one column.\n",
+      "description": "Fails reflow."
+    },
+    {
+      "id": "afhover",
+      "abbreviation": ";afhover",
+      "expansion": "Issue: Content that appears on hover or focus cannot be dismissed, or disappears when the pointer moves onto it.\nLocation: ${field:Location}\nWCAG: 1.4.13 Content on Hover or Focus (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Magnifier users cannot read the pop-up, and it can cover other content.\nRecommendation: Let Escape dismiss it, keep it open while hovered, and keep it until the user moves away.\n",
+      "description": "Tooltip problems."
+    },
+    {
+      "id": "afkeyboard",
+      "abbreviation": ";afkeyboard",
+      "expansion": "Issue: A control cannot be reached or operated with the keyboard.\nLocation: ${field:Location}\nWCAG: 2.1.1 Keyboard (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Keyboard and screen reader users cannot use the feature.\nRecommendation: Use a native interactive element (button, link, input), or add tabindex=\"0\" and keyboard handlers for Enter and Space.\n",
+      "description": "Not keyboard operable."
+    },
+    {
+      "id": "aftrap",
+      "abbreviation": ";aftrap",
+      "expansion": "Issue: Keyboard focus enters a component and cannot leave it.\nLocation: ${field:Location}\nWCAG: 2.1.2 No Keyboard Trap (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Keyboard users are stuck and must reload or leave the page.\nRecommendation: Make sure Tab, Shift+Tab and Escape can always move focus out.\n",
+      "description": "Keyboard trap."
+    },
+    {
+      "id": "aftimeout",
+      "abbreviation": ";aftimeout",
+      "expansion": "Issue: A time limit ends the session without warning or a way to extend it.\nLocation: ${field:Location}\nWCAG: 2.2.1 Timing Adjustable (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users who need more time lose their work.\nRecommendation: Warn before time runs out and allow at least 20 seconds to extend with a simple action.\n",
+      "description": "Time limit."
+    },
+    {
+      "id": "afmotion",
+      "abbreviation": ";afmotion",
+      "expansion": "Issue: Content moves, scrolls or auto-updates for more than five seconds with no way to pause it.\nLocation: ${field:Location}\nWCAG: 2.2.2 Pause, Stop, Hide (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users with attention or reading difficulties, and screen reader users, are distracted or lose their place.\nRecommendation: Provide a pause or stop control, or stop the movement after five seconds.\n",
+      "description": "Auto-moving content."
+    },
+    {
+      "id": "afskip",
+      "abbreviation": ";afskip",
+      "expansion": "Issue: There is no way to skip repeated navigation.\nLocation: ${field:Location}\nWCAG: 2.4.1 Bypass Blocks (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Keyboard users must tab through every link on every page.\nRecommendation: Add a skip link to the main content, and landmarks such as main and nav.\n",
+      "description": "No skip link."
+    },
+    {
+      "id": "aftitle",
+      "abbreviation": ";aftitle",
+      "expansion": "Issue: The page title is missing or does not describe the page.\nLocation: ${field:Location}\nWCAG: 2.4.2 Page Titled (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users cannot tell pages or browser tabs apart.\nRecommendation: Give each page a unique title that starts with its own topic.\n",
+      "description": "Page title."
+    },
+    {
+      "id": "aforder",
+      "abbreviation": ";aforder",
+      "expansion": "Issue: Focus moves in an order that does not match the visual or reading order.\nLocation: ${field:Location}\nWCAG: 2.4.3 Focus Order (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Keyboard users get lost and may miss content.\nRecommendation: Make the DOM order match the visual order, and avoid positive tabindex values.\n",
+      "description": "Focus order."
+    },
+    {
+      "id": "aflink",
+      "abbreviation": ";aflink",
+      "expansion": "Issue: Link text does not say where the link goes (for example \"click here\" or \"read more\").\nLocation: ${field:Location}\nWCAG: 2.4.4 Link Purpose (In Context) (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users browsing a list of links cannot tell them apart.\nRecommendation: Write link text that names the destination, or add context with aria-describedby or visually hidden text.\n",
+      "description": "Vague link text."
+    },
+    {
+      "id": "affocus",
+      "abbreviation": ";affocus",
+      "expansion": "Issue: The keyboard focus indicator is not visible.\nLocation: ${field:Location}\nWCAG: 2.4.7 Focus Visible (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Sighted keyboard users cannot tell where they are.\nRecommendation: Do not remove the outline; provide a clear focus style with enough contrast.\n",
+      "description": "Focus not visible."
+    },
+    {
+      "id": "afobscured",
+      "abbreviation": ";afobscured",
+      "expansion": "Issue: The focused element is hidden behind a sticky header, footer or banner.\nLocation: ${field:Location}\nWCAG: 2.4.11 Focus Not Obscured (Minimum) (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Keyboard users cannot see what has focus.\nRecommendation: Use scroll-padding or reposition sticky content so the focused element stays visible.\n",
+      "description": "Focus obscured."
+    },
+    {
+      "id": "afnamelabel",
+      "abbreviation": ";afnamelabel",
+      "expansion": "Issue: A control's accessible name does not contain its visible label.\nLocation: ${field:Location}\nWCAG: 2.5.3 Label in Name (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Speech-input users cannot activate the control by saying what they see.\nRecommendation: Start the accessible name with the visible label text.\n",
+      "description": "Label not in name."
+    },
+    {
+      "id": "aftarget",
+      "abbreviation": ";aftarget",
+      "expansion": "Issue: A clickable target is smaller than 24 by 24 CSS pixels and too close to others.\nLocation: ${field:Location}\nWCAG: 2.5.8 Target Size (Minimum) (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users with tremors or limited dexterity hit the wrong target.\nRecommendation: Make targets at least 24 by 24 CSS pixels, or space them so a 24-pixel circle around each does not overlap another.\n",
+      "description": "Small targets."
+    },
+    {
+      "id": "aflang",
+      "abbreviation": ";aflang",
+      "expansion": "Issue: The page language is not set, or is set wrongly.\nLocation: ${field:Location}\nWCAG: 3.1.1 Language of Page (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen readers read the text with the wrong pronunciation rules.\nRecommendation: Set the lang attribute on the html element, such as lang=\"en\".\n",
+      "description": "Page language."
+    },
+    {
+      "id": "afcontext",
+      "abbreviation": ";afcontext",
+      "expansion": "Issue: Choosing an option or moving focus changes the page or submits a form without warning.\nLocation: ${field:Location}\nWCAG: 3.2.2 On Input (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader and keyboard users are taken somewhere unexpected.\nRecommendation: Change the context only when the user activates a button, or warn them first.\n",
+      "description": "Unexpected change."
+    },
+    {
+      "id": "aferror",
+      "abbreviation": ";aferror",
+      "expansion": "Issue: An error is shown only by color or an icon, or is not described in text.\nLocation: ${field:Location}\nWCAG: 3.3.1 Error Identification (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users do not know that an error happened or what it is.\nRecommendation: Describe each error in text next to the field, and connect it with aria-describedby.\n",
+      "description": "Errors not described."
+    },
+    {
+      "id": "afstatus",
+      "abbreviation": ";afstatus",
+      "expansion": "Issue: Error or status messages are not announced to screen readers.\nLocation: ${field:Location}\nWCAG: 4.1.3 Status Messages (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users do not know the form failed or that something changed.\nRecommendation: Put status messages in a live region (role=\"status\" or role=\"alert\"), or move focus to an error summary.\n",
+      "description": "Messages not announced."
+    },
+    {
+      "id": "afauth",
+      "abbreviation": ";afauth",
+      "expansion": "Issue: Signing in requires a cognitive test, such as a puzzle, or blocks pasting a password.\nLocation: ${field:Location}\nWCAG: 3.3.8 Accessible Authentication (Minimum) (Level AA)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Users with memory or cognitive disabilities, and password-manager users, cannot sign in.\nRecommendation: Allow paste and password managers, and offer an alternative to puzzles.\n",
+      "description": "Inaccessible sign-in."
+    },
+    {
+      "id": "afnamerole",
+      "abbreviation": ";afnamerole",
+      "expansion": "Issue: A custom control does not expose its role, name or state (for example a div used as a button or a toggle with no pressed state).\nLocation: ${field:Location}\nWCAG: 4.1.2 Name, Role, Value (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Screen reader users do not know what the control is or what state it is in.\nRecommendation: Use a native element, or add the correct role, accessible name and states such as aria-expanded or aria-pressed.\n",
+      "description": "Name, role, value."
+    },
+    {
+      "id": "afmodal",
+      "abbreviation": ";afmodal",
+      "expansion": "Issue: When a dialog opens, focus does not move into it, or can move behind it.\nLocation: ${field:Location}\nWCAG: 2.4.3 Focus Order (Level A)\nSeverity: ${choice:Severity|High|Medium|Low|Critical}\nImpact: Keyboard and screen reader users work behind the dialog without knowing it is there.\nRecommendation: Move focus into the dialog, keep it there while open (or use the dialog element), and return it on close.\n",
+      "description": "Dialog focus."
+    }
+  ]
+}

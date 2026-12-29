@@ -1,0 +1,355 @@
+{
+  "manifest": {
+    "name": "Spanish phrases and words",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Greetings, courtesy, email openings and closings, celebrations and common accented words in Spanish.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "eshola",
+      "abbreviation": ";eshola",
+      "expansion": "¡Hola!",
+      "description": "Hello."
+    },
+    {
+      "id": "esbuenosdias",
+      "abbreviation": ";esbuenosdias",
+      "expansion": "Buenos días",
+      "description": "Good morning."
+    },
+    {
+      "id": "esbuenastardes",
+      "abbreviation": ";esbuenastardes",
+      "expansion": "Buenas tardes",
+      "description": "Good afternoon."
+    },
+    {
+      "id": "esbuenasnoches",
+      "abbreviation": ";esbuenasnoches",
+      "expansion": "Buenas noches",
+      "description": "Good evening, good night."
+    },
+    {
+      "id": "esquetal",
+      "abbreviation": ";esquetal",
+      "expansion": "¿Qué tal?",
+      "description": "How are things?"
+    },
+    {
+      "id": "escomoestas",
+      "abbreviation": ";escomoestas",
+      "expansion": "¿Cómo estás?",
+      "description": "How are you? (informal)"
+    },
+    {
+      "id": "escomousted",
+      "abbreviation": ";escomousted",
+      "expansion": "¿Cómo está usted?",
+      "description": "How are you? (formal)"
+    },
+    {
+      "id": "esmuchogusto",
+      "abbreviation": ";esmuchogusto",
+      "expansion": "Mucho gusto.",
+      "description": "Pleased to meet you."
+    },
+    {
+      "id": "eshastaluego",
+      "abbreviation": ";eshastaluego",
+      "expansion": "Hasta luego.",
+      "description": "See you later."
+    },
+    {
+      "id": "eshastamanana",
+      "abbreviation": ";eshastamanana",
+      "expansion": "Hasta mañana.",
+      "description": "See you tomorrow."
+    },
+    {
+      "id": "esadios",
+      "abbreviation": ";esadios",
+      "expansion": "Adiós.",
+      "description": "Goodbye."
+    },
+    {
+      "id": "esgracias",
+      "abbreviation": ";esgracias",
+      "expansion": "Muchas gracias.",
+      "description": "Thank you very much."
+    },
+    {
+      "id": "esdenada",
+      "abbreviation": ";esdenada",
+      "expansion": "De nada.",
+      "description": "You are welcome."
+    },
+    {
+      "id": "esporfavor",
+      "abbreviation": ";esporfavor",
+      "expansion": "por favor",
+      "description": "Please."
+    },
+    {
+      "id": "esperdon",
+      "abbreviation": ";esperdon",
+      "expansion": "Perdón.",
+      "description": "Sorry; excuse me."
+    },
+    {
+      "id": "esdisculpe",
+      "abbreviation": ";esdisculpe",
+      "expansion": "Disculpe.",
+      "description": "Excuse me (formal)."
+    },
+    {
+      "id": "eslosiento",
+      "abbreviation": ";eslosiento",
+      "expansion": "Lo siento.",
+      "description": "I am sorry."
+    },
+    {
+      "id": "esnohay",
+      "abbreviation": ";esnohay",
+      "expansion": "No hay problema.",
+      "description": "No problem."
+    },
+    {
+      "id": "esestimado",
+      "abbreviation": ";esestimado",
+      "expansion": "${choice:Saludo|Estimada|Estimado} ${field:Nombre}:",
+      "description": "Dear (to a woman or a man)."
+    },
+    {
+      "id": "esmuysenores",
+      "abbreviation": ";esmuysenores",
+      "expansion": "Muy señores míos:",
+      "description": "Dear Sirs (formal, mostly Spain)."
+    },
+    {
+      "id": "essumensaje",
+      "abbreviation": ";essumensaje",
+      "expansion": "Gracias por su mensaje.",
+      "description": "Thank you for your message (formal)."
+    },
+    {
+      "id": "esadjunto",
+      "abbreviation": ";esadjunto",
+      "expansion": "Le adjunto ${field:Documento}.",
+      "description": "I attach (formal)."
+    },
+    {
+      "id": "esquedo",
+      "abbreviation": ";esquedo",
+      "expansion": "Quedo a su disposición para cualquier consulta.",
+      "description": "I remain at your disposal for any questions."
+    },
+    {
+      "id": "esespero",
+      "abbreviation": ";esespero",
+      "expansion": "Quedo a la espera de su respuesta.",
+      "description": "I look forward to your reply."
+    },
+    {
+      "id": "esatentamente",
+      "abbreviation": ";esatentamente",
+      "expansion": "Atentamente,\n${field:Your name; remember}",
+      "description": "Yours sincerely (formal)."
+    },
+    {
+      "id": "escordiales",
+      "abbreviation": ";escordiales",
+      "expansion": "Saludos cordiales,\n${field:Your name; remember}",
+      "description": "Kind regards."
+    },
+    {
+      "id": "esunsaludo",
+      "abbreviation": ";esunsaludo",
+      "expansion": "Un saludo,\n${field:Your name; remember}",
+      "description": "Regards (common in Spain)."
+    },
+    {
+      "id": "esabrazo",
+      "abbreviation": ";esabrazo",
+      "expansion": "Un abrazo,\n${field:Your name; remember}",
+      "description": "A hug: warm, informal."
+    },
+    {
+      "id": "escumple",
+      "abbreviation": ";escumple",
+      "expansion": "¡Feliz cumpleaños!",
+      "description": "Happy birthday!"
+    },
+    {
+      "id": "esnavidad",
+      "abbreviation": ";esnavidad",
+      "expansion": "¡Feliz Navidad!",
+      "description": "Merry Christmas!"
+    },
+    {
+      "id": "esanonuevo",
+      "abbreviation": ";esanonuevo",
+      "expansion": "¡Feliz Año Nuevo!",
+      "description": "Happy New Year!"
+    },
+    {
+      "id": "esfelicidades",
+      "abbreviation": ";esfelicidades",
+      "expansion": "¡Felicidades!",
+      "description": "Congratulations! (everywhere)"
+    },
+    {
+      "id": "esenhorabuena",
+      "abbreviation": ";esenhorabuena",
+      "expansion": "¡Enhorabuena!",
+      "description": "Congratulations! (mostly Spain)"
+    },
+    {
+      "id": "esmanana",
+      "abbreviation": ";esmanana",
+      "expansion": "mañana",
+      "description": "Tomorrow; morning."
+    },
+    {
+      "id": "esyear",
+      "abbreviation": ";esyear",
+      "expansion": "año",
+      "description": "Year."
+    },
+    {
+      "id": "estambien",
+      "abbreviation": ";estambien",
+      "expansion": "también",
+      "description": "Also."
+    },
+    {
+      "id": "esinformacion",
+      "abbreviation": ";esinformacion",
+      "expansion": "información",
+      "description": "Information."
+    },
+    {
+      "id": "esnumero",
+      "abbreviation": ";esnumero",
+      "expansion": "número",
+      "description": "Number."
+    },
+    {
+      "id": "estelefono",
+      "abbreviation": ";estelefono",
+      "expansion": "teléfono",
+      "description": "Telephone."
+    },
+    {
+      "id": "escorreo",
+      "abbreviation": ";escorreo",
+      "expansion": "correo electrónico",
+      "description": "Email."
+    },
+    {
+      "id": "esdireccion",
+      "abbreviation": ";esdireccion",
+      "expansion": "dirección",
+      "description": "Address; direction."
+    },
+    {
+      "id": "essir",
+      "abbreviation": ";essir",
+      "expansion": "señor",
+      "description": "Mr.; sir."
+    },
+    {
+      "id": "esmadam",
+      "abbreviation": ";esmadam",
+      "expansion": "señora",
+      "description": "Mrs.; madam."
+    },
+    {
+      "id": "esmiss",
+      "abbreviation": ";esmiss",
+      "expansion": "señorita",
+      "description": "Miss."
+    },
+    {
+      "id": "esnino",
+      "abbreviation": ";esnino",
+      "expansion": "niño",
+      "description": "Child (boy)."
+    },
+    {
+      "id": "esespanol",
+      "abbreviation": ";esespanol",
+      "expansion": "español",
+      "description": "Spanish."
+    },
+    {
+      "id": "esingles",
+      "abbreviation": ";esingles",
+      "expansion": "inglés",
+      "description": "English."
+    },
+    {
+      "id": "esdespues",
+      "abbreviation": ";esdespues",
+      "expansion": "después",
+      "description": "After."
+    },
+    {
+      "id": "esaqui",
+      "abbreviation": ";esaqui",
+      "expansion": "aquí",
+      "description": "Here."
+    },
+    {
+      "id": "esmas",
+      "abbreviation": ";esmas",
+      "expansion": "más",
+      "description": "More."
+    },
+    {
+      "id": "esyes",
+      "abbreviation": ";esyes",
+      "expansion": "sí",
+      "description": "Yes (with accent; si without it means if)."
+    },
+    {
+      "id": "esporque",
+      "abbreviation": ";esporque",
+      "expansion": "¿Por qué?",
+      "description": "Why?"
+    },
+    {
+      "id": "esdonde",
+      "abbreviation": ";esdonde",
+      "expansion": "¿Dónde?",
+      "description": "Where?"
+    },
+    {
+      "id": "esfacil",
+      "abbreviation": ";esfacil",
+      "expansion": "fácil",
+      "description": "Easy."
+    },
+    {
+      "id": "esdificil",
+      "abbreviation": ";esdificil",
+      "expansion": "difícil",
+      "description": "Difficult."
+    },
+    {
+      "id": "espagina",
+      "abbreviation": ";espagina",
+      "expansion": "página",
+      "description": "Page."
+    },
+    {
+      "id": "esmusica",
+      "abbreviation": ";esmusica",
+      "expansion": "música",
+      "description": "Music."
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "manifest": {
+    "name": "Help desk and support replies",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Greetings, questions, troubleshooting steps and closings for support tickets and chat, including assistive technology support.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "hdhi",
+      "abbreviation": ";hdhi",
+      "expansion": "Hello ${field:Customer name},\n\nThank you for contacting ${field:Team name; remember}. ",
+      "description": "Opening line of a reply; remembers your team name."
+    },
+    {
+      "id": "hdthanks",
+      "abbreviation": ";hdthanks",
+      "expansion": "Thank you for getting in touch, and for the detail you gave. It helps a lot.",
+      "description": "Thanks for a clear report."
+    },
+    {
+      "id": "hdsorry",
+      "abbreviation": ";hdsorry",
+      "expansion": "I am sorry for the trouble this has caused, and thank you for your patience while we look into it.",
+      "description": "Apology for a problem."
+    },
+    {
+      "id": "hdwait",
+      "abbreviation": ";hdwait",
+      "expansion": "Thank you for waiting. ",
+      "description": "After a hold in chat."
+    },
+    {
+      "id": "hdgot",
+      "abbreviation": ";hdgot",
+      "expansion": "I have received your request and opened ticket ${field:Ticket number}. We will reply within ${field:Reply time=one working day}.",
+      "description": "Acknowledge a new ticket."
+    },
+    {
+      "id": "hdlooking",
+      "abbreviation": ";hdlooking",
+      "expansion": "I am looking into this now and will update you by ${field:Update by=the end of the day}.",
+      "description": "Holding reply with a time."
+    },
+    {
+      "id": "hdwhich",
+      "abbreviation": ";hdwhich",
+      "expansion": "So that I can help, could you tell me:\n\n- Which version of Windows you use (for example Windows 11 24H2)\n- Which program and version this happens in\n- Whether you use a screen reader or magnifier, and which version\n- What you expected to happen, and what happened instead\n",
+      "description": "The standard set of questions."
+    },
+    {
+      "id": "hdsteps",
+      "abbreviation": ";hdsteps",
+      "expansion": "Could you tell me the exact steps that lead to the problem, one per line, starting from when you open the program?",
+      "description": "Ask for steps to reproduce."
+    },
+    {
+      "id": "hdwhen",
+      "abbreviation": ";hdwhen",
+      "expansion": "When did this start? Did anything change around that time, such as an update, a new program or a new device?",
+      "description": "Ask what changed."
+    },
+    {
+      "id": "hdmsg",
+      "abbreviation": ";hdmsg",
+      "expansion": "If an error message appears, could you copy its exact words into your reply? With a screen reader, the reader's \"read window\" or \"read dialog\" command often reads it in full.",
+      "description": "Ask for the exact error text."
+    },
+    {
+      "id": "hdsr",
+      "abbreviation": ";hdsr",
+      "expansion": "Which screen reader and version are you using, and which speech synthesizer or braille display?",
+      "description": "Ask about the assistive technology."
+    },
+    {
+      "id": "hdkbd",
+      "abbreviation": ";hdkbd",
+      "expansion": "Are you using the keyboard, a mouse, touch, speech input or a switch?",
+      "description": "Ask how they control the computer."
+    },
+    {
+      "id": "hdother",
+      "abbreviation": ";hdother",
+      "expansion": "Does the same thing happen in another program, or with another account on the same computer?",
+      "description": "Narrow the problem down."
+    },
+    {
+      "id": "hdcontact",
+      "abbreviation": ";hdcontact",
+      "expansion": "What is the best way and time to reach you: email, phone or a remote session?",
+      "description": "Ask how to reach them."
+    },
+    {
+      "id": "hdrestart",
+      "abbreviation": ";hdrestart",
+      "expansion": "Please restart the computer (Start, then Power, then Restart), then try again. A restart clears many temporary problems.",
+      "description": "Ask for a restart."
+    },
+    {
+      "id": "hdupdate",
+      "abbreviation": ";hdupdate",
+      "expansion": "Please check for updates: open Settings with Windows+I, choose Windows Update, then Check for updates. Install anything offered and restart.",
+      "description": "Windows Update steps."
+    },
+    {
+      "id": "hdversion",
+      "abbreviation": ";hdversion",
+      "expansion": "To find the version, open the program's Help menu and choose About. The version number is near the top.",
+      "description": "How to find a version number."
+    },
+    {
+      "id": "hdcache",
+      "abbreviation": ";hdcache",
+      "expansion": "Please clear the browser's cache: press Ctrl+Shift+Delete, choose Cached images and files, then Clear data. Then reload the page with Ctrl+F5.",
+      "description": "Clear browser cache (Chrome and Edge wording)."
+    },
+    {
+      "id": "hdprivate",
+      "abbreviation": ";hdprivate",
+      "expansion": "Could you try the same page in a private window (Ctrl+Shift+N in Chrome and Edge, Ctrl+Shift+P in Firefox)? That rules out an extension.",
+      "description": "Rule out browser extensions."
+    },
+    {
+      "id": "hdscreenshot",
+      "abbreviation": ";hdscreenshot",
+      "expansion": "If you can, please send a screenshot: press Windows+Shift+S, choose an area or the whole screen, then paste it into your reply with Ctrl+V.",
+      "description": "How to take a screenshot."
+    },
+    {
+      "id": "hdremote",
+      "abbreviation": ";hdremote",
+      "expansion": "If you agree, I can connect to your computer to look at this with you. I will send a link and a code, and nothing happens until you accept it.",
+      "description": "Offer a remote session."
+    },
+    {
+      "id": "hdreinstall",
+      "abbreviation": ";hdreinstall",
+      "expansion": "Please uninstall the program from Settings, Apps, Installed apps, restart the computer, then install the latest version from ${field:Download address=https://}.",
+      "description": "Clean reinstall steps."
+    },
+    {
+      "id": "hdescalate",
+      "abbreviation": ";hdescalate",
+      "expansion": "I have passed this to ${field:Team=our specialist team}, who will contact you directly. Your ticket number is ${field:Ticket number}.",
+      "description": "Escalation."
+    },
+    {
+      "id": "hdknown",
+      "abbreviation": ";hdknown",
+      "expansion": "This is a known problem, and our developers are working on a fix. I will let you know as soon as it is available.",
+      "description": "Known issue."
+    },
+    {
+      "id": "hdworkaround",
+      "abbreviation": ";hdworkaround",
+      "expansion": "Until it is fixed, this works around it:\n\n${area:Workaround steps}",
+      "description": "Offer a workaround."
+    },
+    {
+      "id": "hdfixed",
+      "abbreviation": ";hdfixed",
+      "expansion": "Good news: this is fixed in version ${field:Version}, released ${date}. To get it, ${field:How to update=check for updates in the Help menu}.",
+      "description": "Fix released."
+    },
+    {
+      "id": "hdcheckin",
+      "abbreviation": ";hdcheckin",
+      "expansion": "I wanted to check how things are going since my last message. Is the problem solved, or is there anything else I can do?",
+      "description": "Follow-up check-in."
+    },
+    {
+      "id": "hdnoreply",
+      "abbreviation": ";hdnoreply",
+      "expansion": "I have not heard back, so I will close this ticket on ${date+7d:dddd, MMMM d}. Reply at any time and it will reopen.",
+      "description": "No reply: closing in a week."
+    },
+    {
+      "id": "hdfeature",
+      "abbreviation": ";hdfeature",
+      "expansion": "Thank you for the suggestion. I have passed it to the product team as a feature request. I cannot promise when or whether it will be added, but every request is read.",
+      "description": "Feature request received."
+    },
+    {
+      "id": "hdaccessible",
+      "abbreviation": ";hdaccessible",
+      "expansion": "Thank you for telling us about this accessibility barrier. I have logged it as a bug, not a feature request, because the product should work with your assistive technology.",
+      "description": "Accessibility bug report received."
+    },
+    {
+      "id": "hdanything",
+      "abbreviation": ";hdanything",
+      "expansion": "Is there anything else I can help you with today?",
+      "description": "Before closing a chat."
+    },
+    {
+      "id": "hdresolved",
+      "abbreviation": ";hdresolved",
+      "expansion": "I am glad that is working now. I will mark this ticket as resolved; reply to this message if it comes back.",
+      "description": "Resolved."
+    },
+    {
+      "id": "hdbye",
+      "abbreviation": ";hdbye",
+      "expansion": "Kind regards,\n${field:Your name; remember}\n${field:Team name; remember}",
+      "description": "Sign-off; remembers your name and team."
+    },
+    {
+      "id": "hdsurvey",
+      "abbreviation": ";hdsurvey",
+      "expansion": "You may receive a short survey about this conversation. It takes about a minute, and every answer is read.",
+      "description": "Survey notice."
+    }
+  ]
+}

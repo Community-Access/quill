@@ -1,0 +1,188 @@
+{
+  "manifest": {
+    "name": "Podcast and internet radio",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Show notes, chapters, intros and outros, transcript conventions, and on-air lines for internet radio.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "pdshownotes",
+      "abbreviation": ";pdshownotes",
+      "expansion": "${field:Show name; remember}, episode ${field:Episode number}: ${field:Episode title}\n\n${area:Summary}\n\nIn this episode:\n- ${cursor}\n\nLinks:\n- \n\nTranscript: ${field:Transcript address=https://}\n",
+      "description": "Show notes."
+    },
+    {
+      "id": "pdepisode",
+      "abbreviation": ";pdepisode",
+      "expansion": "Episode ${field:Episode number}: ${field:Episode title}",
+      "description": "Episode title line."
+    },
+    {
+      "id": "pdchapterlist",
+      "abbreviation": ";pdchapterlist",
+      "expansion": "Chapters:\n00:00 Introduction\n${cursor}",
+      "description": "Start of a chapter list."
+    },
+    {
+      "id": "pdchapterline",
+      "abbreviation": ";pdchapterline",
+      "expansion": "${field:Time, such as 12:34} ${field:Chapter title}",
+      "description": "One chapter."
+    },
+    {
+      "id": "pdguest",
+      "abbreviation": ";pdguest",
+      "expansion": "${field:Guest name} is ${field:Who they are}. Find ${field:Guest name} at ${field:Guest link}.",
+      "description": "Guest bio."
+    },
+    {
+      "id": "pdrecorded",
+      "abbreviation": ";pdrecorded",
+      "expansion": "Recorded on ${date}.",
+      "description": "Recording date."
+    },
+    {
+      "id": "pdcontent",
+      "abbreviation": ";pdcontent",
+      "expansion": "Content note: this episode discusses ${field:Topics}.",
+      "description": "Content note."
+    },
+    {
+      "id": "pdlicense",
+      "abbreviation": ";pdlicense",
+      "expansion": "Music: \"${field:Track}\" by ${field:Artist}, licensed under ${field:License, such as CC BY 4.0}.",
+      "description": "Music credit."
+    },
+    {
+      "id": "pdrss",
+      "abbreviation": ";pdrss",
+      "expansion": "RSS feed: ${field:Feed address=https://}",
+      "description": "Feed address."
+    },
+    {
+      "id": "pdintro",
+      "abbreviation": ";pdintro",
+      "expansion": "Welcome to ${field:Show name; remember}, the show about ${field:Topic; remember}. I'm ${field:Host name; remember}.",
+      "description": "Opening script."
+    },
+    {
+      "id": "pdoutro",
+      "abbreviation": ";pdoutro",
+      "expansion": "Thanks for listening to ${field:Show name; remember}. If you enjoyed this episode, please share it with a friend. Show notes and a full transcript are at ${field:Website; remember}.",
+      "description": "Closing script."
+    },
+    {
+      "id": "pdsubscribe",
+      "abbreviation": ";pdsubscribe",
+      "expansion": "Subscribe wherever you get your podcasts.",
+      "description": "Call to subscribe."
+    },
+    {
+      "id": "pdreview",
+      "abbreviation": ";pdreview",
+      "expansion": "If you have a moment, a rating or review helps new listeners find the show.",
+      "description": "Ask for reviews."
+    },
+    {
+      "id": "pdfeedback",
+      "abbreviation": ";pdfeedback",
+      "expansion": "Send us your feedback at ${field:Email; remember}.",
+      "description": "Feedback address."
+    },
+    {
+      "id": "pdsponsor",
+      "abbreviation": ";pdsponsor",
+      "expansion": "This episode is supported by ${field:Sponsor}. ${cursor}",
+      "description": "Sponsor read."
+    },
+    {
+      "id": "pdtranscript",
+      "abbreviation": ";pdtranscript",
+      "expansion": "A full transcript of this episode is at ${field:Transcript address=https://}.",
+      "description": "Transcript notice."
+    },
+    {
+      "id": "pdnowplaying",
+      "abbreviation": ";pdnowplaying",
+      "expansion": "Now playing: \"${field:Title}\" by ${field:Artist}",
+      "description": "Now playing."
+    },
+    {
+      "id": "pdupnext",
+      "abbreviation": ";pdupnext",
+      "expansion": "Coming up next: \"${field:Title}\" by ${field:Artist}",
+      "description": "Up next."
+    },
+    {
+      "id": "pdstationid",
+      "abbreviation": ";pdstationid",
+      "expansion": "You're listening to ${field:Station name; remember}, ${field:Station slogan; remember}.",
+      "description": "Station identification."
+    },
+    {
+      "id": "pdschedule",
+      "abbreviation": ";pdschedule",
+      "expansion": "${field:Show name} airs ${field:Day and time} on ${field:Station name; remember}.",
+      "description": "Schedule line."
+    },
+    {
+      "id": "pdlive",
+      "abbreviation": ";pdlive",
+      "expansion": "We're live! Listen at ${field:Stream address=https://}",
+      "description": "Going live."
+    },
+    {
+      "id": "pdrequest",
+      "abbreviation": ";pdrequest",
+      "expansion": "Song request: \"${field:Title}\" by ${field:Artist}, for ${field:Dedicated to}.",
+      "description": "A listener request."
+    },
+    {
+      "id": "pdspeaker",
+      "abbreviation": ";pdspeaker",
+      "expansion": "${field:Speaker name}: ",
+      "description": "Speaker label."
+    },
+    {
+      "id": "pdtimestamp",
+      "abbreviation": ";pdtimestamp",
+      "expansion": "[${field:Time, such as 12:34}]",
+      "description": "Timestamp."
+    },
+    {
+      "id": "pdcrosstalk",
+      "abbreviation": ";pdcrosstalk",
+      "expansion": "[crosstalk]",
+      "description": "People talking at once."
+    },
+    {
+      "id": "pdinaudible",
+      "abbreviation": ";pdinaudible",
+      "expansion": "[inaudible ${field:Time, such as 12:34}]",
+      "description": "Unclear words, with the time."
+    },
+    {
+      "id": "pdlaughter",
+      "abbreviation": ";pdlaughter",
+      "expansion": "[laughter]",
+      "description": "Laughter."
+    },
+    {
+      "id": "pdmusic",
+      "abbreviation": ";pdmusic",
+      "expansion": "[music]",
+      "description": "Music playing."
+    },
+    {
+      "id": "pdpause",
+      "abbreviation": ";pdpause",
+      "expansion": "[pause]",
+      "description": "A long pause."
+    }
+  ]
+}

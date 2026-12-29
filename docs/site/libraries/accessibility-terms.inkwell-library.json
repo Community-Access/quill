@@ -1,0 +1,376 @@
+{
+  "manifest": {
+    "name": "Accessibility and assistive technology terms",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Accessibility laws, standards, organizations and assistive technology terms, spelled out with their acronyms."
+  },
+  "abbreviations": [
+    {
+      "id": "axa11y",
+      "abbreviation": ";axa11y",
+      "expansion": "accessibility (a11y)",
+      "description": "\"a11y\" is a numeronym: a, 11 letters, y."
+    },
+    {
+      "id": "axwcag",
+      "abbreviation": ";axwcag",
+      "expansion": "Web Content Accessibility Guidelines (WCAG) 2.2",
+      "description": "Current W3C Recommendation (October 2023)."
+    },
+    {
+      "id": "axaria",
+      "abbreviation": ";axaria",
+      "expansion": "Accessible Rich Internet Applications (ARIA)",
+      "description": "WAI-ARIA."
+    },
+    {
+      "id": "axwai",
+      "abbreviation": ";axwai",
+      "expansion": "Web Accessibility Initiative (WAI)",
+      "description": "Part of the W3C."
+    },
+    {
+      "id": "axw3c",
+      "abbreviation": ";axw3c",
+      "expansion": "World Wide Web Consortium (W3C)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axatag",
+      "abbreviation": ";axatag",
+      "expansion": "Authoring Tool Accessibility Guidelines (ATAG)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axuaag",
+      "abbreviation": ";axuaag",
+      "expansion": "User Agent Accessibility Guidelines (UAAG)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axen549",
+      "abbreviation": ";axen549",
+      "expansion": "EN 301 549",
+      "description": "The European accessibility standard for ICT products and services."
+    },
+    {
+      "id": "axpdfua",
+      "abbreviation": ";axpdfua",
+      "expansion": "PDF/UA (ISO 14289)",
+      "description": "PDF/Universal Accessibility."
+    },
+    {
+      "id": "axdaisy",
+      "abbreviation": ";axdaisy",
+      "expansion": "Digital Accessible Information System (DAISY)",
+      "description": "Accessible talking-book format and consortium."
+    },
+    {
+      "id": "axacr",
+      "abbreviation": ";axacr",
+      "expansion": "Accessibility Conformance Report (ACR)",
+      "description": "The completed report."
+    },
+    {
+      "id": "axvpat",
+      "abbreviation": ";axvpat",
+      "expansion": "Voluntary Product Accessibility Template (VPAT)",
+      "description": "The template an ACR is written on."
+    },
+    {
+      "id": "ax508",
+      "abbreviation": ";ax508",
+      "expansion": "Section 508 of the Rehabilitation Act",
+      "description": "US federal ICT accessibility."
+    },
+    {
+      "id": "ax504",
+      "abbreviation": ";ax504",
+      "expansion": "Section 504 of the Rehabilitation Act",
+      "description": "US: programs receiving federal funds."
+    },
+    {
+      "id": "axada",
+      "abbreviation": ";axada",
+      "expansion": "Americans with Disabilities Act (ADA)",
+      "description": "US."
+    },
+    {
+      "id": "axidea",
+      "abbreviation": ";axidea",
+      "expansion": "Individuals with Disabilities Education Act (IDEA)",
+      "description": "US special education law."
+    },
+    {
+      "id": "axeaa",
+      "abbreviation": ";axeaa",
+      "expansion": "European Accessibility Act (EAA)",
+      "description": "EU; applies from June 28, 2025."
+    },
+    {
+      "id": "axaoda",
+      "abbreviation": ";axaoda",
+      "expansion": "Accessibility for Ontarians with Disabilities Act (AODA)",
+      "description": "Ontario, Canada."
+    },
+    {
+      "id": "axcrpd",
+      "abbreviation": ";axcrpd",
+      "expansion": "United Nations Convention on the Rights of Persons with Disabilities (CRPD)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axmarrakesh",
+      "abbreviation": ";axmarrakesh",
+      "expansion": "Marrakesh Treaty to Facilitate Access to Published Works for Persons Who Are Blind, Visually Impaired, or Otherwise Print Disabled",
+      "description": "The full title of the Marrakesh Treaty (2013)."
+    },
+    {
+      "id": "axnls",
+      "abbreviation": ";axnls",
+      "expansion": "National Library Service for the Blind and Print Disabled (NLS)",
+      "description": "Library of Congress, US. The name since 2019."
+    },
+    {
+      "id": "axbard",
+      "abbreviation": ";axbard",
+      "expansion": "Braille and Audio Reading Download (BARD)",
+      "description": "NLS download service."
+    },
+    {
+      "id": "axiep",
+      "abbreviation": ";axiep",
+      "expansion": "Individualized Education Program (IEP)",
+      "description": "US school plan under IDEA."
+    },
+    {
+      "id": "axcart",
+      "abbreviation": ";axcart",
+      "expansion": "Communication Access Realtime Translation (CART)",
+      "description": "Live captioning by a person."
+    },
+    {
+      "id": "axasl",
+      "abbreviation": ";axasl",
+      "expansion": "American Sign Language (ASL)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axbsl",
+      "abbreviation": ";axbsl",
+      "expansion": "British Sign Language (BSL)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axudl",
+      "abbreviation": ";axudl",
+      "expansion": "Universal Design for Learning (UDL)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axuniversal",
+      "abbreviation": ";axuniversal",
+      "expansion": "universal design",
+      "description": "Design usable by everyone without adaptation."
+    },
+    {
+      "id": "axassistive",
+      "abbreviation": ";axassistive",
+      "expansion": "assistive technology (AT)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axsr",
+      "abbreviation": ";axsr",
+      "expansion": "screen reader",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axmagnifier",
+      "abbreviation": ";axmagnifier",
+      "expansion": "screen magnification software",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axbd",
+      "abbreviation": ";axbd",
+      "expansion": "refreshable braille display",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axvideomag",
+      "abbreviation": ";axvideomag",
+      "expansion": "video magnifier (also called a CCTV)",
+      "description": "Desktop or handheld camera magnifier."
+    },
+    {
+      "id": "axocr",
+      "abbreviation": ";axocr",
+      "expansion": "optical character recognition (OCR)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axtts",
+      "abbreviation": ";axtts",
+      "expansion": "text-to-speech (TTS)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axstt",
+      "abbreviation": ";axstt",
+      "expansion": "speech recognition (speech-to-text)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axaac",
+      "abbreviation": ";axaac",
+      "expansion": "augmentative and alternative communication (AAC)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axswitch",
+      "abbreviation": ";axswitch",
+      "expansion": "switch access",
+      "description": "Control with one or two switches."
+    },
+    {
+      "id": "axeyegaze",
+      "abbreviation": ";axeyegaze",
+      "expansion": "eye-gaze system",
+      "description": "Control by where the eyes look."
+    },
+    {
+      "id": "axbrowse",
+      "abbreviation": ";axbrowse",
+      "expansion": "browse mode (also called virtual cursor or reading mode)",
+      "description": "Screen-reader mode for reading a page."
+    },
+    {
+      "id": "axformsmode",
+      "abbreviation": ";axformsmode",
+      "expansion": "focus mode (also called forms mode)",
+      "description": "Screen-reader mode for typing into controls."
+    },
+    {
+      "id": "axname",
+      "abbreviation": ";axname",
+      "expansion": "accessible name",
+      "description": "What assistive technology calls a control."
+    },
+    {
+      "id": "axdesc",
+      "abbreviation": ";axdesc",
+      "expansion": "accessible description",
+      "description": "Extra information after the name."
+    },
+    {
+      "id": "axtree",
+      "abbreviation": ";axtree",
+      "expansion": "accessibility tree",
+      "description": "What the browser or app exposes to assistive technology."
+    },
+    {
+      "id": "axuia",
+      "abbreviation": ";axuia",
+      "expansion": "Microsoft UI Automation (UIA)",
+      "description": "Windows accessibility API."
+    },
+    {
+      "id": "axmsaa",
+      "abbreviation": ";axmsaa",
+      "expansion": "Microsoft Active Accessibility (MSAA)",
+      "description": "Older Windows accessibility API."
+    },
+    {
+      "id": "axia2",
+      "abbreviation": ";axia2",
+      "expansion": "IAccessible2",
+      "description": "Accessibility API used by browsers on Windows."
+    },
+    {
+      "id": "axlandmark",
+      "abbreviation": ";axlandmark",
+      "expansion": "landmark region",
+      "description": "Main, navigation, banner and so on."
+    },
+    {
+      "id": "axlive",
+      "abbreviation": ";axlive",
+      "expansion": "live region",
+      "description": "Content a screen reader announces when it changes."
+    },
+    {
+      "id": "axfocusring",
+      "abbreviation": ";axfocusring",
+      "expansion": "visible focus indicator",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axskip",
+      "abbreviation": ";axskip",
+      "expansion": "skip link",
+      "description": "\"Skip to main content\"."
+    },
+    {
+      "id": "axalt",
+      "abbreviation": ";axalt",
+      "expansion": "alternative text (alt text)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axcontrast",
+      "abbreviation": ";axcontrast",
+      "expansion": "contrast ratio",
+      "description": "Such as 4.5:1."
+    },
+    {
+      "id": "axtrap",
+      "abbreviation": ";axtrap",
+      "expansion": "keyboard trap",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axthemes",
+      "abbreviation": ";axthemes",
+      "expansion": "contrast themes (formerly high contrast mode)",
+      "description": "Windows 11 naming."
+    },
+    {
+      "id": "axpwd",
+      "abbreviation": ";axpwd",
+      "expansion": "people with disabilities",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axpfl",
+      "abbreviation": ";axpfl",
+      "expansion": "person-first language",
+      "description": "\"A person who is blind\"."
+    },
+    {
+      "id": "axifl",
+      "abbreviation": ";axifl",
+      "expansion": "identity-first language",
+      "description": "\"A blind person\"; preferred by many blind people."
+    },
+    {
+      "id": "axblv",
+      "abbreviation": ";axblv",
+      "expansion": "blind and low vision (BLV)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "axdhh",
+      "abbreviation": ";axdhh",
+      "expansion": "Deaf and hard of hearing (DHH)",
+      "description": "Capital D Deaf refers to Deaf culture."
+    },
+    {
+      "id": "axprintdis",
+      "abbreviation": ";axprintdis",
+      "expansion": "print disability",
+      "description": "Unable to read standard print."
+    }
+  ]
+}

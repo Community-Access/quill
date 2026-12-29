@@ -1,0 +1,211 @@
+{
+  "manifest": {
+    "name": "Code review and GitHub comments",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Review comment labels, common review replies, closing keywords, trailers, and pull request and bug report templates.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "rvpraise",
+      "abbreviation": ";rvpraise",
+      "expansion": "**praise:** ${cursor}",
+      "description": "Something done well."
+    },
+    {
+      "id": "rvnit",
+      "abbreviation": ";rvnit",
+      "expansion": "**nitpick (non-blocking):** ${cursor}",
+      "description": "A small preference."
+    },
+    {
+      "id": "rvsuggest",
+      "abbreviation": ";rvsuggest",
+      "expansion": "**suggestion:** ${cursor}",
+      "description": "A proposed change."
+    },
+    {
+      "id": "rvissue",
+      "abbreviation": ";rvissue",
+      "expansion": "**issue:** ${cursor}",
+      "description": "A problem to fix."
+    },
+    {
+      "id": "rvblocking",
+      "abbreviation": ";rvblocking",
+      "expansion": "**issue (blocking):** ${cursor}",
+      "description": "Must be fixed before merging."
+    },
+    {
+      "id": "rvquestion",
+      "abbreviation": ";rvquestion",
+      "expansion": "**question:** ${cursor}",
+      "description": "Asking, not requesting."
+    },
+    {
+      "id": "rvthought",
+      "abbreviation": ";rvthought",
+      "expansion": "**thought:** ${cursor}",
+      "description": "An idea, not a request."
+    },
+    {
+      "id": "rvtodo",
+      "abbreviation": ";rvtodo",
+      "expansion": "**todo:** ${cursor}",
+      "description": "A small necessary change."
+    },
+    {
+      "id": "rvchore",
+      "abbreviation": ";rvchore",
+      "expansion": "**chore:** ${cursor}",
+      "description": "A task before merging, such as updating docs."
+    },
+    {
+      "id": "rvnote",
+      "abbreviation": ";rvnote",
+      "expansion": "**note:** ${cursor}",
+      "description": "Information only."
+    },
+    {
+      "id": "rvtypo",
+      "abbreviation": ";rvtypo",
+      "expansion": "**typo:** ${cursor}",
+      "description": "A spelling mistake."
+    },
+    {
+      "id": "rvlgtm",
+      "abbreviation": ";rvlgtm",
+      "expansion": "Looks good to me.",
+      "description": "Approval."
+    },
+    {
+      "id": "rvthanks",
+      "abbreviation": ";rvthanks",
+      "expansion": "Thank you for the review.",
+      "description": "Thanks a reviewer."
+    },
+    {
+      "id": "rvaddressed",
+      "abbreviation": ";rvaddressed",
+      "expansion": "Addressed in ${field:Commit}.",
+      "description": "Point to the fixing commit."
+    },
+    {
+      "id": "rvwhy",
+      "abbreviation": ";rvwhy",
+      "expansion": "Could you say a little about why this approach? I want to make sure I understand it.",
+      "description": "Ask for reasoning."
+    },
+    {
+      "id": "rvtest",
+      "abbreviation": ";rvtest",
+      "expansion": "Could you add a test that covers this case?",
+      "description": "Ask for a test."
+    },
+    {
+      "id": "rvsplit",
+      "abbreviation": ";rvsplit",
+      "expansion": "This pull request does several things. Could it be split, so each part can be reviewed on its own?",
+      "description": "Ask to split."
+    },
+    {
+      "id": "rvfollow",
+      "abbreviation": ";rvfollow",
+      "expansion": "Happy to take this as a follow-up issue, so it does not hold up this pull request.",
+      "description": "Defer to later."
+    },
+    {
+      "id": "rvrebase",
+      "abbreviation": ";rvrebase",
+      "expansion": "Could you rebase on the latest main? There are conflicts in ${field:Files}.",
+      "description": "Ask for a rebase."
+    },
+    {
+      "id": "rvci",
+      "abbreviation": ";rvci",
+      "expansion": "CI is failing on ${field:Job}. The log says: ${cursor}",
+      "description": "Report a CI failure."
+    },
+    {
+      "id": "rvchange",
+      "abbreviation": ";rvchange",
+      "expansion": "```suggestion\n${cursor}\n```",
+      "description": "A GitHub suggested-change block."
+    },
+    {
+      "id": "rvsr",
+      "abbreviation": ";rvsr",
+      "expansion": "Tested with a screen reader: ${field:Screen reader and version} on ${field:Browser or app and version}. ${cursor}",
+      "description": "How you tested."
+    },
+    {
+      "id": "rvname",
+      "abbreviation": ";rvname",
+      "expansion": "This control has no accessible name, so a screen reader announces only its role. Could it have a visible label, or an aria-label?",
+      "description": "Missing accessible name."
+    },
+    {
+      "id": "rvkbd",
+      "abbreviation": ";rvkbd",
+      "expansion": "I could not reach this with the keyboard alone. Could it be a native button, or have tabindex=\"0\" and Enter and Space handlers?",
+      "description": "Not keyboard reachable."
+    },
+    {
+      "id": "rvannounce",
+      "abbreviation": ";rvannounce",
+      "expansion": "When this updates, nothing is announced to a screen reader. A role=\"status\" region would announce it without moving focus.",
+      "description": "Silent update."
+    },
+    {
+      "id": "rvfixes",
+      "abbreviation": ";rvfixes",
+      "expansion": "Fixes #${field:Issue number}",
+      "description": "Closes the issue when merged to the default branch."
+    },
+    {
+      "id": "rvcloses",
+      "abbreviation": ";rvcloses",
+      "expansion": "Closes #${field:Issue number}",
+      "description": "Same effect as Fixes."
+    },
+    {
+      "id": "rvrefs",
+      "abbreviation": ";rvrefs",
+      "expansion": "Refs #${field:Issue number}",
+      "description": "Mentions without closing."
+    },
+    {
+      "id": "rvcoauthor",
+      "abbreviation": ";rvcoauthor",
+      "expansion": "Co-authored-by: ${field:Name} <${field:Email}>",
+      "description": "Credit a co-author in a commit."
+    },
+    {
+      "id": "rvsignoff",
+      "abbreviation": ";rvsignoff",
+      "expansion": "Signed-off-by: ${field:Your name; remember} <${field:Your email; remember}>",
+      "description": "Developer Certificate of Origin sign-off."
+    },
+    {
+      "id": "rvprbody",
+      "abbreviation": ";rvprbody",
+      "expansion": "## Summary\n\n${area:What this changes and why}\n\n## Testing\n\n${area:How it was tested}\n\n## Accessibility\n\n- [ ] Keyboard only\n- [ ] Screen reader: ${field:Screen reader and version}\n- [ ] Zoom to 200 percent\n\nFixes #${field:Issue number}\n",
+      "description": "Pull request description."
+    },
+    {
+      "id": "rvbug",
+      "abbreviation": ";rvbug",
+      "expansion": "## What happens\n\n${area:What happens}\n\n## Steps to reproduce\n\n1. ${cursor}\n\n## What I expected\n\n\n## Environment\n\n- Operating system: \n- Version: \n- Assistive technology and version: \n",
+      "description": "Bug report."
+    },
+    {
+      "id": "rvfeature",
+      "abbreviation": ";rvfeature",
+      "expansion": "## The problem\n\n${area:What is hard or impossible today}\n\n## What would help\n\n${area:What you would like}\n\n## Who it helps\n\n${cursor}\n",
+      "description": "Feature request."
+    }
+  ]
+}

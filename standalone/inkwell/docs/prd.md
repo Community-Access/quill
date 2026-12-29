@@ -1203,7 +1203,7 @@ Status: Built.
 
 ### IW-LIB-5 A QUILL community library page
 
-Status: Built in Inkwell (Libraries, Community Libraries); the reviewed list and its signature still have to be published on the site.
+Status: Built in Inkwell (Libraries, Community Libraries). The list and its 36 libraries are on the site, from `docs/site/libraries/` (made by `scripts/community_libraries/build.py`); Inkwell uses each only once the release-feeds workflow has signed it (`sign_libraries`).
 
 - A list of reviewed libraries on quillforall.org, for example: help-desk
   replies; accessibility terms; Markdown and HTML snippets; medical and legal

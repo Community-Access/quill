@@ -1,0 +1,496 @@
+{
+  "manifest": {
+    "name": "Latin and borrowed words, correctly accented",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Latin phrases and words English borrowed from French, Spanish, German and others, with their accents: déjà vu, piñata, naïve."
+  },
+  "abbreviations": [
+    {
+      "id": "lwadhoc",
+      "abbreviation": ";lwadhoc",
+      "expansion": "ad hoc",
+      "description": "For this purpose only."
+    },
+    {
+      "id": "lwadinfinitum",
+      "abbreviation": ";lwadinfinitum",
+      "expansion": "ad infinitum",
+      "description": "Endlessly."
+    },
+    {
+      "id": "lwadnauseam",
+      "abbreviation": ";lwadnauseam",
+      "expansion": "ad nauseam",
+      "description": "To a tiresome degree."
+    },
+    {
+      "id": "lwapriori",
+      "abbreviation": ";lwapriori",
+      "expansion": "a priori",
+      "description": "From reasoning, before experience."
+    },
+    {
+      "id": "lwaposteriori",
+      "abbreviation": ";lwaposteriori",
+      "expansion": "a posteriori",
+      "description": "From experience."
+    },
+    {
+      "id": "lwcarpediem",
+      "abbreviation": ";lwcarpediem",
+      "expansion": "carpe diem",
+      "description": "Seize the day."
+    },
+    {
+      "id": "lwcirca",
+      "abbreviation": ";lwcirca",
+      "expansion": "circa",
+      "description": "Around (a date): circa 1850."
+    },
+    {
+      "id": "lwcv",
+      "abbreviation": ";lwcv",
+      "expansion": "curriculum vitae",
+      "description": "CV."
+    },
+    {
+      "id": "lwetc",
+      "abbreviation": ";lwetc",
+      "expansion": "et cetera",
+      "description": "And so on."
+    },
+    {
+      "id": "lwinsitu",
+      "abbreviation": ";lwinsitu",
+      "expansion": "in situ",
+      "description": "In its original place."
+    },
+    {
+      "id": "lwinvitro",
+      "abbreviation": ";lwinvitro",
+      "expansion": "in vitro",
+      "description": "In a test tube."
+    },
+    {
+      "id": "lwinvivo",
+      "abbreviation": ";lwinvivo",
+      "expansion": "in vivo",
+      "description": "In a living body."
+    },
+    {
+      "id": "lwipsofacto",
+      "abbreviation": ";lwipsofacto",
+      "expansion": "ipso facto",
+      "description": "By that very fact."
+    },
+    {
+      "id": "lwlinguafranca",
+      "abbreviation": ";lwlinguafranca",
+      "expansion": "lingua franca",
+      "description": "A shared language."
+    },
+    {
+      "id": "lwmagnumopus",
+      "abbreviation": ";lwmagnumopus",
+      "expansion": "magnum opus",
+      "description": "Great work."
+    },
+    {
+      "id": "lwmeaculpa",
+      "abbreviation": ";lwmeaculpa",
+      "expansion": "mea culpa",
+      "description": "My fault."
+    },
+    {
+      "id": "lwmodusoperandi",
+      "abbreviation": ";lwmodusoperandi",
+      "expansion": "modus operandi",
+      "description": "Method of working."
+    },
+    {
+      "id": "lwnonsequitur",
+      "abbreviation": ";lwnonsequitur",
+      "expansion": "non sequitur",
+      "description": "Something that does not follow."
+    },
+    {
+      "id": "lwpercapita",
+      "abbreviation": ";lwpercapita",
+      "expansion": "per capita",
+      "description": "Per person."
+    },
+    {
+      "id": "lwperannum",
+      "abbreviation": ";lwperannum",
+      "expansion": "per annum",
+      "description": "Per year."
+    },
+    {
+      "id": "lwperse",
+      "abbreviation": ";lwperse",
+      "expansion": "per se",
+      "description": "In itself."
+    },
+    {
+      "id": "lwpersona",
+      "abbreviation": ";lwpersona",
+      "expansion": "persona non grata",
+      "description": "An unwelcome person."
+    },
+    {
+      "id": "lwpostmortem",
+      "abbreviation": ";lwpostmortem",
+      "expansion": "post mortem",
+      "description": "After death; hyphenated (post-mortem) as an adjective."
+    },
+    {
+      "id": "lwprorata",
+      "abbreviation": ";lwprorata",
+      "expansion": "pro rata",
+      "description": "In proportion."
+    },
+    {
+      "id": "lwquidproquo",
+      "abbreviation": ";lwquidproquo",
+      "expansion": "quid pro quo",
+      "description": "Something for something."
+    },
+    {
+      "id": "lwsic",
+      "abbreviation": ";lwsic",
+      "expansion": "[sic]",
+      "description": "Quoted exactly, errors included."
+    },
+    {
+      "id": "lwsinequanon",
+      "abbreviation": ";lwsinequanon",
+      "expansion": "sine qua non",
+      "description": "An essential condition."
+    },
+    {
+      "id": "lwstatusquo",
+      "abbreviation": ";lwstatusquo",
+      "expansion": "status quo",
+      "description": "The existing state."
+    },
+    {
+      "id": "lwtabularasa",
+      "abbreviation": ";lwtabularasa",
+      "expansion": "tabula rasa",
+      "description": "A blank slate."
+    },
+    {
+      "id": "lwviceversa",
+      "abbreviation": ";lwviceversa",
+      "expansion": "vice versa",
+      "description": "The other way round."
+    },
+    {
+      "id": "lwcumlaude",
+      "abbreviation": ";lwcumlaude",
+      "expansion": "cum laude",
+      "description": "With honors."
+    },
+    {
+      "id": "lwmagna",
+      "abbreviation": ";lwmagna",
+      "expansion": "magna cum laude",
+      "description": "With great honors."
+    },
+    {
+      "id": "lwsumma",
+      "abbreviation": ";lwsumma",
+      "expansion": "summa cum laude",
+      "description": "With highest honors."
+    },
+    {
+      "id": "lwalmamater",
+      "abbreviation": ";lwalmamater",
+      "expansion": "alma mater",
+      "description": "One's former school."
+    },
+    {
+      "id": "lwdeusex",
+      "abbreviation": ";lwdeusex",
+      "expansion": "deus ex machina",
+      "description": "A contrived rescue in a plot."
+    },
+    {
+      "id": "lwdejavu",
+      "abbreviation": ";lwdejavu",
+      "expansion": "déjà vu",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwfauxpas",
+      "abbreviation": ";lwfauxpas",
+      "expansion": "faux pas",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwraisondetre",
+      "abbreviation": ";lwraisondetre",
+      "expansion": "raison d'être",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwalacarte",
+      "abbreviation": ";lwalacarte",
+      "expansion": "à la carte",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwalamode",
+      "abbreviation": ";lwalamode",
+      "expansion": "à la mode",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwbonappetit",
+      "abbreviation": ";lwbonappetit",
+      "expansion": "bon appétit",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwcafe",
+      "abbreviation": ";lwcafe",
+      "expansion": "café",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwaulait",
+      "abbreviation": ";lwaulait",
+      "expansion": "café au lait",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwcliche",
+      "abbreviation": ";lwcliche",
+      "expansion": "cliché",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwnaive",
+      "abbreviation": ";lwnaive",
+      "expansion": "naïve",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwfacade",
+      "abbreviation": ";lwfacade",
+      "expansion": "façade",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwfiancem",
+      "abbreviation": ";lwfiancem",
+      "expansion": "fiancé",
+      "description": "A man engaged to be married."
+    },
+    {
+      "id": "lwfiancef",
+      "abbreviation": ";lwfiancef",
+      "expansion": "fiancée",
+      "description": "A woman engaged to be married."
+    },
+    {
+      "id": "lwprotege",
+      "abbreviation": ";lwprotege",
+      "expansion": "protégé",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwvisavis",
+      "abbreviation": ";lwvisavis",
+      "expansion": "vis-à-vis",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwcoupdetat",
+      "abbreviation": ";lwcoupdetat",
+      "expansion": "coup d'état",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwjoiedevivre",
+      "abbreviation": ";lwjoiedevivre",
+      "expansion": "joie de vivre",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwbrulee",
+      "abbreviation": ";lwbrulee",
+      "expansion": "crème brûlée",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwdelacreme",
+      "abbreviation": ";lwdelacreme",
+      "expansion": "crème de la crème",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwentree",
+      "abbreviation": ";lwentree",
+      "expansion": "entrée",
+      "description": "US: a main course; UK: a starter."
+    },
+    {
+      "id": "lwsoiree",
+      "abbreviation": ";lwsoiree",
+      "expansion": "soirée",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwpiece",
+      "abbreviation": ";lwpiece",
+      "expansion": "pièce de résistance",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwteteatete",
+      "abbreviation": ";lwteteatete",
+      "expansion": "tête-à-tête",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwnee",
+      "abbreviation": ";lwnee",
+      "expansion": "née",
+      "description": "Born as: Jane Smith, née Brown."
+    },
+    {
+      "id": "lwattache",
+      "abbreviation": ";lwattache",
+      "expansion": "attaché",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwcommunique",
+      "abbreviation": ";lwcommunique",
+      "expansion": "communiqué",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwdecor",
+      "abbreviation": ";lwdecor",
+      "expansion": "décor",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lweclair",
+      "abbreviation": ";lweclair",
+      "expansion": "éclair",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwpapiermache",
+      "abbreviation": ";lwpapiermache",
+      "expansion": "papier-mâché",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwpasse",
+      "abbreviation": ";lwpasse",
+      "expansion": "passé",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwpremiere",
+      "abbreviation": ";lwpremiere",
+      "expansion": "première",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwpuree",
+      "abbreviation": ";lwpuree",
+      "expansion": "purée",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwsaute",
+      "abbreviation": ";lwsaute",
+      "expansion": "sauté",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwtouche",
+      "abbreviation": ";lwtouche",
+      "expansion": "touché",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwmatinee",
+      "abbreviation": ";lwmatinee",
+      "expansion": "matinée",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwexpose",
+      "abbreviation": ";lwexpose",
+      "expansion": "exposé",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwpinata",
+      "abbreviation": ";lwpinata",
+      "expansion": "piñata",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwjalapeno",
+      "abbreviation": ";lwjalapeno",
+      "expansion": "jalapeño",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwquinceanera",
+      "abbreviation": ";lwquinceanera",
+      "expansion": "quinceañera",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwelnino",
+      "abbreviation": ";lwelnino",
+      "expansion": "El Niño",
+      "description": "Also a weather term."
+    },
+    {
+      "id": "lwlanina",
+      "abbreviation": ";lwlanina",
+      "expansion": "La Niña",
+      "description": "Also a weather term."
+    },
+    {
+      "id": "lwdoppelganger",
+      "abbreviation": ";lwdoppelganger",
+      "expansion": "doppelgänger",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwzeitgeist",
+      "abbreviation": ";lwzeitgeist",
+      "expansion": "Zeitgeist",
+      "description": "Capitalized as in German; English often writes zeitgeist."
+    },
+    {
+      "id": "lwschadenfreude",
+      "abbreviation": ";lwschadenfreude",
+      "expansion": "Schadenfreude",
+      "description": "Capitalized as in German."
+    },
+    {
+      "id": "lwwanderlust",
+      "abbreviation": ";lwwanderlust",
+      "expansion": "wanderlust",
+      "description": "Accented spelling."
+    },
+    {
+      "id": "lwsmorgasbord",
+      "abbreviation": ";lwsmorgasbord",
+      "expansion": "smörgåsbord",
+      "description": "From Swedish."
+    }
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "manifest": {
+    "name": "Weather terms",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "US National Weather Service alert names, weather terms and agencies spelled out, and report templates.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "wxtorwatch",
+      "abbreviation": ";wxtorwatch",
+      "expansion": "Tornado Watch",
+      "description": "Conditions favor tornadoes."
+    },
+    {
+      "id": "wxtorwarn",
+      "abbreviation": ";wxtorwarn",
+      "expansion": "Tornado Warning",
+      "description": "A tornado is happening or imminent."
+    },
+    {
+      "id": "wxsvrwatch",
+      "abbreviation": ";wxsvrwatch",
+      "expansion": "Severe Thunderstorm Watch",
+      "description": "The term."
+    },
+    {
+      "id": "wxsvrwarn",
+      "abbreviation": ";wxsvrwarn",
+      "expansion": "Severe Thunderstorm Warning",
+      "description": "The term."
+    },
+    {
+      "id": "wxffwarn",
+      "abbreviation": ";wxffwarn",
+      "expansion": "Flash Flood Warning",
+      "description": "The term."
+    },
+    {
+      "id": "wxfloodwatch",
+      "abbreviation": ";wxfloodwatch",
+      "expansion": "Flood Watch",
+      "description": "The term."
+    },
+    {
+      "id": "wxwswatch",
+      "abbreviation": ";wxwswatch",
+      "expansion": "Winter Storm Watch",
+      "description": "The term."
+    },
+    {
+      "id": "wxwswarn",
+      "abbreviation": ";wxwswarn",
+      "expansion": "Winter Storm Warning",
+      "description": "The term."
+    },
+    {
+      "id": "wxwwadv",
+      "abbreviation": ";wxwwadv",
+      "expansion": "Winter Weather Advisory",
+      "description": "The term."
+    },
+    {
+      "id": "wxblizzard",
+      "abbreviation": ";wxblizzard",
+      "expansion": "Blizzard Warning",
+      "description": "The term."
+    },
+    {
+      "id": "wxicestorm",
+      "abbreviation": ";wxicestorm",
+      "expansion": "Ice Storm Warning",
+      "description": "The term."
+    },
+    {
+      "id": "wxheatadv",
+      "abbreviation": ";wxheatadv",
+      "expansion": "Heat Advisory",
+      "description": "The term."
+    },
+    {
+      "id": "wxheatwarn",
+      "abbreviation": ";wxheatwarn",
+      "expansion": "Extreme Heat Warning",
+      "description": "Called Excessive Heat Warning until 2025."
+    },
+    {
+      "id": "wxcoldwarn",
+      "abbreviation": ";wxcoldwarn",
+      "expansion": "Extreme Cold Warning",
+      "description": "Replaced the Wind Chill Warning in 2024."
+    },
+    {
+      "id": "wxcoldadv",
+      "abbreviation": ";wxcoldadv",
+      "expansion": "Cold Weather Advisory",
+      "description": "Replaced the Wind Chill Advisory in 2024."
+    },
+    {
+      "id": "wxhurrwatch",
+      "abbreviation": ";wxhurrwatch",
+      "expansion": "Hurricane Watch",
+      "description": "The term."
+    },
+    {
+      "id": "wxhurrwarn",
+      "abbreviation": ";wxhurrwarn",
+      "expansion": "Hurricane Warning",
+      "description": "The term."
+    },
+    {
+      "id": "wxtswarn",
+      "abbreviation": ";wxtswarn",
+      "expansion": "Tropical Storm Warning",
+      "description": "The term."
+    },
+    {
+      "id": "wxredflag",
+      "abbreviation": ";wxredflag",
+      "expansion": "Red Flag Warning",
+      "description": "Fire weather."
+    },
+    {
+      "id": "wxwindadv",
+      "abbreviation": ";wxwindadv",
+      "expansion": "Wind Advisory",
+      "description": "The term."
+    },
+    {
+      "id": "wxhighwind",
+      "abbreviation": ";wxhighwind",
+      "expansion": "High Wind Warning",
+      "description": "The term."
+    },
+    {
+      "id": "wxfogadv",
+      "abbreviation": ";wxfogadv",
+      "expansion": "Dense Fog Advisory",
+      "description": "The term."
+    },
+    {
+      "id": "wxsps",
+      "abbreviation": ";wxsps",
+      "expansion": "Special Weather Statement",
+      "description": "The term."
+    },
+    {
+      "id": "wxaqa",
+      "abbreviation": ";wxaqa",
+      "expansion": "Air Quality Alert",
+      "description": "The term."
+    },
+    {
+      "id": "wxwatchwarn",
+      "abbreviation": ";wxwatchwarn",
+      "expansion": "A watch means conditions are right for ${field:Hazard} to develop. A warning means it is happening or about to happen.",
+      "description": "Watch and warning explained."
+    },
+    {
+      "id": "wxdewpoint",
+      "abbreviation": ";wxdewpoint",
+      "expansion": "dew point",
+      "description": "The term."
+    },
+    {
+      "id": "wxhumidity",
+      "abbreviation": ";wxhumidity",
+      "expansion": "relative humidity",
+      "description": "The term."
+    },
+    {
+      "id": "wxpressure",
+      "abbreviation": ";wxpressure",
+      "expansion": "barometric pressure",
+      "description": "The term."
+    },
+    {
+      "id": "wxheatindex",
+      "abbreviation": ";wxheatindex",
+      "expansion": "heat index",
+      "description": "How hot it feels with humidity."
+    },
+    {
+      "id": "wxwindchill",
+      "abbreviation": ";wxwindchill",
+      "expansion": "wind chill",
+      "description": "How cold it feels with wind."
+    },
+    {
+      "id": "wxgusts",
+      "abbreviation": ";wxgusts",
+      "expansion": "with gusts up to ${field:Speed} mph",
+      "description": "Wind gusts."
+    },
+    {
+      "id": "wxchance",
+      "abbreviation": ";wxchance",
+      "expansion": "${field:Percent} percent chance of ${choice:Kind|rain|showers|thunderstorms|snow}",
+      "description": "Chance of precipitation."
+    },
+    {
+      "id": "wxprecip",
+      "abbreviation": ";wxprecip",
+      "expansion": "precipitation",
+      "description": "The term."
+    },
+    {
+      "id": "wxvisibility",
+      "abbreviation": ";wxvisibility",
+      "expansion": "visibility",
+      "description": "The term."
+    },
+    {
+      "id": "wxinhg",
+      "abbreviation": ";wxinhg",
+      "expansion": "inches of mercury (inHg)",
+      "description": "US pressure unit."
+    },
+    {
+      "id": "wxhpa",
+      "abbreviation": ";wxhpa",
+      "expansion": "hectopascals (hPa)",
+      "description": "Same value as millibars."
+    },
+    {
+      "id": "wxriver",
+      "abbreviation": ";wxriver",
+      "expansion": "atmospheric river",
+      "description": "The term."
+    },
+    {
+      "id": "wxderecho",
+      "abbreviation": ";wxderecho",
+      "expansion": "derecho",
+      "description": "A long-lived, widespread windstorm."
+    },
+    {
+      "id": "wxmicroburst",
+      "abbreviation": ";wxmicroburst",
+      "expansion": "microburst",
+      "description": "The term."
+    },
+    {
+      "id": "wxgraupel",
+      "abbreviation": ";wxgraupel",
+      "expansion": "graupel",
+      "description": "Soft hail."
+    },
+    {
+      "id": "wxnoreaster",
+      "abbreviation": ";wxnoreaster",
+      "expansion": "nor'easter",
+      "description": "The term."
+    },
+    {
+      "id": "wxpolarvortex",
+      "abbreviation": ";wxpolarvortex",
+      "expansion": "polar vortex",
+      "description": "The term."
+    },
+    {
+      "id": "wxelnino",
+      "abbreviation": ";wxelnino",
+      "expansion": "El Niño",
+      "description": "The term."
+    },
+    {
+      "id": "wxlanina",
+      "abbreviation": ";wxlanina",
+      "expansion": "La Niña",
+      "description": "The term."
+    },
+    {
+      "id": "wxsaffir",
+      "abbreviation": ";wxsaffir",
+      "expansion": "Saffir-Simpson Hurricane Wind Scale",
+      "description": "Categories 1 to 5."
+    },
+    {
+      "id": "wxef",
+      "abbreviation": ";wxef",
+      "expansion": "Enhanced Fujita (EF) Scale",
+      "description": "Tornado ratings EF0 to EF5."
+    },
+    {
+      "id": "wxnws",
+      "abbreviation": ";wxnws",
+      "expansion": "National Weather Service (NWS)",
+      "description": "The term."
+    },
+    {
+      "id": "wxnoaa",
+      "abbreviation": ";wxnoaa",
+      "expansion": "National Oceanic and Atmospheric Administration (NOAA)",
+      "description": "The term."
+    },
+    {
+      "id": "wxspc",
+      "abbreviation": ";wxspc",
+      "expansion": "Storm Prediction Center (SPC)",
+      "description": "The term."
+    },
+    {
+      "id": "wxnhc",
+      "abbreviation": ";wxnhc",
+      "expansion": "National Hurricane Center (NHC)",
+      "description": "The term."
+    },
+    {
+      "id": "wxnwr",
+      "abbreviation": ";wxnwr",
+      "expansion": "NOAA Weather Radio All Hazards (NWR)",
+      "description": "The term."
+    },
+    {
+      "id": "wxsame",
+      "abbreviation": ";wxsame",
+      "expansion": "Specific Area Message Encoding (SAME)",
+      "description": "The codes weather radios use for areas."
+    },
+    {
+      "id": "wxwea",
+      "abbreviation": ";wxwea",
+      "expansion": "Wireless Emergency Alerts (WEA)",
+      "description": "Alerts sent to phones."
+    },
+    {
+      "id": "wxeas",
+      "abbreviation": ";wxeas",
+      "expansion": "Emergency Alert System (EAS)",
+      "description": "Alerts on broadcast radio and TV."
+    },
+    {
+      "id": "wxskywarn",
+      "abbreviation": ";wxskywarn",
+      "expansion": "SKYWARN storm spotter",
+      "description": "NWS volunteer spotter program."
+    },
+    {
+      "id": "wxmetar",
+      "abbreviation": ";wxmetar",
+      "expansion": "Meteorological Aerodrome Report (METAR)",
+      "description": "Airport observation."
+    },
+    {
+      "id": "wxtaf",
+      "abbreviation": ";wxtaf",
+      "expansion": "Terminal Aerodrome Forecast (TAF)",
+      "description": "Airport forecast."
+    },
+    {
+      "id": "wxmetoffice",
+      "abbreviation": ";wxmetoffice",
+      "expansion": "Met Office",
+      "description": "The UK national weather service."
+    },
+    {
+      "id": "wxeccc",
+      "abbreviation": ";wxeccc",
+      "expansion": "Environment and Climate Change Canada (ECCC)",
+      "description": "The term."
+    },
+    {
+      "id": "wxreport",
+      "abbreviation": ";wxreport",
+      "expansion": "Weather for ${field:Place; remember} at ${time:12-hour} on ${date}: ${field:Conditions}, ${field:Temperature}°F, wind ${field:Wind}, humidity ${field:Humidity} percent.",
+      "description": "A current conditions line."
+    },
+    {
+      "id": "wxspotter",
+      "abbreviation": ";wxspotter",
+      "expansion": "Spotter report: ${choice:Hazard|hail|tornado|funnel cloud|wind damage|flooding|heavy snow} at ${field:Location} at ${time:12-hour}. ${field:Details, such as hail size or wind speed}.",
+      "description": "A storm spotter report."
+    }
+  ]
+}

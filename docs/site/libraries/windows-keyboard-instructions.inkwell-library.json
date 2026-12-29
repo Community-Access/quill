@@ -1,0 +1,238 @@
+{
+  "manifest": {
+    "name": "Keyboard instructions for Windows",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Plain sentences that tell someone which keys to press in Windows 11, for training notes and support replies."
+  },
+  "abbreviations": [
+    {
+      "id": "kbcopy",
+      "abbreviation": ";kbcopy",
+      "expansion": "Press Ctrl+C to copy.",
+      "description": "Copy."
+    },
+    {
+      "id": "kbcut",
+      "abbreviation": ";kbcut",
+      "expansion": "Press Ctrl+X to cut.",
+      "description": "Cut."
+    },
+    {
+      "id": "kbpaste",
+      "abbreviation": ";kbpaste",
+      "expansion": "Press Ctrl+V to paste.",
+      "description": "Paste."
+    },
+    {
+      "id": "kbundo",
+      "abbreviation": ";kbundo",
+      "expansion": "Press Ctrl+Z to undo.",
+      "description": "Undo."
+    },
+    {
+      "id": "kbredo",
+      "abbreviation": ";kbredo",
+      "expansion": "Press Ctrl+Y to redo.",
+      "description": "Redo."
+    },
+    {
+      "id": "kball",
+      "abbreviation": ";kball",
+      "expansion": "Press Ctrl+A to select everything.",
+      "description": "Select all."
+    },
+    {
+      "id": "kbselect",
+      "abbreviation": ";kbselect",
+      "expansion": "Hold Shift and use the arrow keys to select text. Add Ctrl to select a word at a time.",
+      "description": "Selecting with the keyboard."
+    },
+    {
+      "id": "kbfind",
+      "abbreviation": ";kbfind",
+      "expansion": "Press Ctrl+F to find text.",
+      "description": "Find."
+    },
+    {
+      "id": "kbsave",
+      "abbreviation": ";kbsave",
+      "expansion": "Press Ctrl+S to save.",
+      "description": "Save."
+    },
+    {
+      "id": "kbprint",
+      "abbreviation": ";kbprint",
+      "expansion": "Press Ctrl+P to print.",
+      "description": "Print."
+    },
+    {
+      "id": "kbclipboard",
+      "abbreviation": ";kbclipboard",
+      "expansion": "Press Windows+V to open clipboard history. The first time, Windows asks you to turn it on.",
+      "description": "Clipboard history."
+    },
+    {
+      "id": "kbemoji",
+      "abbreviation": ";kbemoji",
+      "expansion": "Press Windows+Period to open the emoji panel.",
+      "description": "Emoji panel."
+    },
+    {
+      "id": "kbdictate",
+      "abbreviation": ";kbdictate",
+      "expansion": "Press Windows+H to start voice typing.",
+      "description": "Voice typing."
+    },
+    {
+      "id": "kbtab",
+      "abbreviation": ";kbtab",
+      "expansion": "Press Tab to move to the next control, and Shift+Tab to move back.",
+      "description": "Tab order."
+    },
+    {
+      "id": "kbmenu",
+      "abbreviation": ";kbmenu",
+      "expansion": "Press Alt, or F10, to move to the menu bar.",
+      "description": "Menu bar."
+    },
+    {
+      "id": "kbcontext",
+      "abbreviation": ";kbcontext",
+      "expansion": "Press the Applications key, or Shift+F10, to open the context menu.",
+      "description": "Context menu."
+    },
+    {
+      "id": "kbpanes",
+      "abbreviation": ";kbpanes",
+      "expansion": "Press F6 to move between the parts of a window, such as the address bar and the page.",
+      "description": "Moving between panes."
+    },
+    {
+      "id": "kbtop",
+      "abbreviation": ";kbtop",
+      "expansion": "Press Ctrl+Home to go to the top, and Ctrl+End to go to the bottom.",
+      "description": "Top and bottom of a document."
+    },
+    {
+      "id": "kbaddress",
+      "abbreviation": ";kbaddress",
+      "expansion": "Press Ctrl+L, or Alt+D, to move to the browser's address bar.",
+      "description": "Browser address bar."
+    },
+    {
+      "id": "kbbrowsertab",
+      "abbreviation": ";kbbrowsertab",
+      "expansion": "Press Ctrl+Tab to move to the next browser tab, and Ctrl+W to close the tab.",
+      "description": "Browser tabs."
+    },
+    {
+      "id": "kbrefresh",
+      "abbreviation": ";kbrefresh",
+      "expansion": "Press F5 to refresh the page.",
+      "description": "Refresh."
+    },
+    {
+      "id": "kbstart",
+      "abbreviation": ";kbstart",
+      "expansion": "Press the Windows key to open Start, then type the name of the program and press Enter.",
+      "description": "Start a program."
+    },
+    {
+      "id": "kbswitch",
+      "abbreviation": ";kbswitch",
+      "expansion": "Hold Alt and press Tab to switch between open windows.",
+      "description": "Switch windows."
+    },
+    {
+      "id": "kbclose",
+      "abbreviation": ";kbclose",
+      "expansion": "Press Alt+F4 to close the window.",
+      "description": "Close a window."
+    },
+    {
+      "id": "kbdesktop",
+      "abbreviation": ";kbdesktop",
+      "expansion": "Press Windows+D to show the desktop, and press it again to bring the windows back.",
+      "description": "Show the desktop."
+    },
+    {
+      "id": "kbminimize",
+      "abbreviation": ";kbminimize",
+      "expansion": "Press Windows+M to minimize all windows.",
+      "description": "Minimize all."
+    },
+    {
+      "id": "kbexplorer",
+      "abbreviation": ";kbexplorer",
+      "expansion": "Press Windows+E to open File Explorer.",
+      "description": "File Explorer."
+    },
+    {
+      "id": "kbsettings",
+      "abbreviation": ";kbsettings",
+      "expansion": "Press Windows+I to open Settings.",
+      "description": "Settings."
+    },
+    {
+      "id": "kbrun",
+      "abbreviation": ";kbrun",
+      "expansion": "Press Windows+R to open the Run box.",
+      "description": "Run box."
+    },
+    {
+      "id": "kbtask",
+      "abbreviation": ";kbtask",
+      "expansion": "Press Ctrl+Shift+Escape to open Task Manager.",
+      "description": "Task Manager."
+    },
+    {
+      "id": "kbtray",
+      "abbreviation": ";kbtray",
+      "expansion": "Press Windows+B to move to the notification area (system tray), then use the arrow keys.",
+      "description": "System tray."
+    },
+    {
+      "id": "kbnotify",
+      "abbreviation": ";kbnotify",
+      "expansion": "Press Windows+N to open notifications and the calendar.",
+      "description": "Notification center (Windows 11)."
+    },
+    {
+      "id": "kbquick",
+      "abbreviation": ";kbquick",
+      "expansion": "Press Windows+A to open Quick Settings, for Wi-Fi, Bluetooth and volume.",
+      "description": "Quick Settings (Windows 11)."
+    },
+    {
+      "id": "kbwinx",
+      "abbreviation": ";kbwinx",
+      "expansion": "Press Windows+X to open the Quick Link menu, with Device Manager, Terminal and Power options.",
+      "description": "Quick Link menu."
+    },
+    {
+      "id": "kbaccess",
+      "abbreviation": ";kbaccess",
+      "expansion": "Press Windows+U to open the Accessibility settings.",
+      "description": "Accessibility settings."
+    },
+    {
+      "id": "kblock",
+      "abbreviation": ";kblock",
+      "expansion": "Press Windows+L to lock the computer.",
+      "description": "Lock."
+    },
+    {
+      "id": "kbsnip",
+      "abbreviation": ";kbsnip",
+      "expansion": "Press Windows+Shift+S to take a screenshot of part of the screen. It goes to the clipboard.",
+      "description": "Screenshot."
+    },
+    {
+      "id": "kbvirtual",
+      "abbreviation": ";kbvirtual",
+      "expansion": "Press Windows+Ctrl+D to make a new virtual desktop, and Windows+Ctrl+Left or Right Arrow to move between desktops.",
+      "description": "Virtual desktops."
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "manifest": {
+    "name": "Units and measurements",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Degrees, squares and cubes, micro units, ohms and other units with characters the keyboard lacks."
+  },
+  "abbreviations": [
+    {
+      "id": "degree",
+      "abbreviation": ";degree",
+      "expansion": "°",
+      "description": "Degree sign, on its own.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "degc",
+      "abbreviation": ";degc",
+      "expansion": "°C",
+      "description": "Degrees Celsius.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "degf",
+      "abbreviation": ";degf",
+      "expansion": "°F",
+      "description": "Degrees Fahrenheit.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mm2",
+      "abbreviation": ";mm2",
+      "expansion": "mm²",
+      "description": "Square millimeters.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "cm2",
+      "abbreviation": ";cm2",
+      "expansion": "cm²",
+      "description": "Square centimeters.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "m2",
+      "abbreviation": ";m2",
+      "expansion": "m²",
+      "description": "Square meters.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "km2",
+      "abbreviation": ";km2",
+      "expansion": "km²",
+      "description": "Square kilometers.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "in2",
+      "abbreviation": ";in2",
+      "expansion": "in²",
+      "description": "Square inches.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ft2",
+      "abbreviation": ";ft2",
+      "expansion": "ft²",
+      "description": "Square feet.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mi2",
+      "abbreviation": ";mi2",
+      "expansion": "mi²",
+      "description": "Square miles.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "cm3",
+      "abbreviation": ";cm3",
+      "expansion": "cm³",
+      "description": "Cubic centimeters.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "m3",
+      "abbreviation": ";m3",
+      "expansion": "m³",
+      "description": "Cubic meters.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ft3",
+      "abbreviation": ";ft3",
+      "expansion": "ft³",
+      "description": "Cubic feet.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "microm",
+      "abbreviation": ";microm",
+      "expansion": "µm",
+      "description": "Micrometers (microns).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "microg",
+      "abbreviation": ";microg",
+      "expansion": "µg",
+      "description": "Micrograms. In medicine, write \"mcg\" or the word in full instead.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "microl",
+      "abbreviation": ";microl",
+      "expansion": "µL",
+      "description": "Microliters.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "micros",
+      "abbreviation": ";micros",
+      "expansion": "µs",
+      "description": "Microseconds.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ms2",
+      "abbreviation": ";ms2",
+      "expansion": "m/s²",
+      "description": "Meters per second squared.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "kgm3",
+      "abbreviation": ";kgm3",
+      "expansion": "kg/m³",
+      "description": "Kilograms per cubic meter.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "gcm3",
+      "abbreviation": ";gcm3",
+      "expansion": "g/cm³",
+      "description": "Grams per cubic centimeter.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ohm",
+      "abbreviation": ";ohm",
+      "expansion": "Ω",
+      "description": "Ohms (Greek capital omega, which Unicode recommends over the ohm sign).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "kohm",
+      "abbreviation": ";kohm",
+      "expansion": "kΩ",
+      "description": "Kilohms.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "megohm",
+      "abbreviation": ";megohm",
+      "expansion": "MΩ",
+      "description": "Megohms.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "angstrom",
+      "abbreviation": ";angstrom",
+      "expansion": "Å",
+      "description": "Ångström, 0.1 nanometer.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "x10",
+      "abbreviation": ";x10",
+      "expansion": "×10",
+      "description": "Times ten, for scientific notation: 3×10, then ;sup8.",
+      "immediate": true,
+      "anywhere": true
+    }
+  ]
+}

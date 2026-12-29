@@ -1,0 +1,618 @@
+{
+  "manifest": {
+    "name": "Math and logic symbols",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Operators, comparisons, sets, logic, fractions, superscripts and subscripts."
+  },
+  "abbreviations": [
+    {
+      "id": "plusmn",
+      "abbreviation": ";plusmn",
+      "expansion": "±",
+      "description": "Plus or minus.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mp",
+      "abbreviation": ";mp",
+      "expansion": "∓",
+      "description": "Minus or plus.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "times",
+      "abbreviation": ";times",
+      "expansion": "×",
+      "description": "Multiplication sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "divide",
+      "abbreviation": ";divide",
+      "expansion": "÷",
+      "description": "Division sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "cdot",
+      "abbreviation": ";cdot",
+      "expansion": "⋅",
+      "description": "Dot operator, for multiplication: a ⋅ b.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "neq",
+      "abbreviation": ";neq",
+      "expansion": "≠",
+      "description": "Not equal to.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "leq",
+      "abbreviation": ";leq",
+      "expansion": "≤",
+      "description": "Less than or equal to.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "geq",
+      "abbreviation": ";geq",
+      "expansion": "≥",
+      "description": "Greater than or equal to.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "asymp",
+      "abbreviation": ";asymp",
+      "expansion": "≈",
+      "description": "Almost equal to.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "equiv",
+      "abbreviation": ";equiv",
+      "expansion": "≡",
+      "description": "Identical to; congruent in modular arithmetic.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "cong",
+      "abbreviation": ";cong",
+      "expansion": "≅",
+      "description": "Approximately equal to; congruent, in geometry.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "propto",
+      "abbreviation": ";propto",
+      "expansion": "∝",
+      "description": "Proportional to.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "infin",
+      "abbreviation": ";infin",
+      "expansion": "∞",
+      "description": "Infinity.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sqrt",
+      "abbreviation": ";sqrt",
+      "expansion": "√",
+      "description": "Square root.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "cbrt",
+      "abbreviation": ";cbrt",
+      "expansion": "∛",
+      "description": "Cube root.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "permil",
+      "abbreviation": ";permil",
+      "expansion": "‰",
+      "description": "Per mille: parts per thousand.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "prime",
+      "abbreviation": ";prime",
+      "expansion": "′",
+      "description": "Prime: feet, minutes of arc, or f′(x).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "dprime",
+      "abbreviation": ";dprime",
+      "expansion": "″",
+      "description": "Double prime: inches, seconds of arc, or f″(x).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sum",
+      "abbreviation": ";sum",
+      "expansion": "∑",
+      "description": "Summation (n-ary summation).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "prod",
+      "abbreviation": ";prod",
+      "expansion": "∏",
+      "description": "Product (n-ary product).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "integral",
+      "abbreviation": ";integral",
+      "expansion": "∫",
+      "description": "Integral.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "partial",
+      "abbreviation": ";partial",
+      "expansion": "∂",
+      "description": "Partial derivative.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "nabla",
+      "abbreviation": ";nabla",
+      "expansion": "∇",
+      "description": "Nabla (del).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "angle",
+      "abbreviation": ";angle",
+      "expansion": "∠",
+      "description": "Angle.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "perp",
+      "abbreviation": ";perp",
+      "expansion": "⊥",
+      "description": "Perpendicular to.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "parallel",
+      "abbreviation": ";parallel",
+      "expansion": "∥",
+      "description": "Parallel to.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "isin",
+      "abbreviation": ";isin",
+      "expansion": "∈",
+      "description": "Is an element of.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "notin",
+      "abbreviation": ";notin",
+      "expansion": "∉",
+      "description": "Is not an element of.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "subset",
+      "abbreviation": ";subset",
+      "expansion": "⊂",
+      "description": "Is a subset of.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sube",
+      "abbreviation": ";sube",
+      "expansion": "⊆",
+      "description": "Is a subset of or equal to.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "union",
+      "abbreviation": ";union",
+      "expansion": "∪",
+      "description": "Union.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "intersect",
+      "abbreviation": ";intersect",
+      "expansion": "∩",
+      "description": "Intersection.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "emptyset",
+      "abbreviation": ";emptyset",
+      "expansion": "∅",
+      "description": "Empty set.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "forall",
+      "abbreviation": ";forall",
+      "expansion": "∀",
+      "description": "For all.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "exists",
+      "abbreviation": ";exists",
+      "expansion": "∃",
+      "description": "There exists.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "land",
+      "abbreviation": ";land",
+      "expansion": "∧",
+      "description": "Logical and.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "lor",
+      "abbreviation": ";lor",
+      "expansion": "∨",
+      "description": "Logical or.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "lnot",
+      "abbreviation": ";lnot",
+      "expansion": "¬",
+      "description": "Logical not.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "implies",
+      "abbreviation": ";implies",
+      "expansion": "⇒",
+      "description": "Implies.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "iff",
+      "abbreviation": ";iff",
+      "expansion": "⇔",
+      "description": "If and only if.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "therefore",
+      "abbreviation": ";therefore",
+      "expansion": "∴",
+      "description": "Therefore.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "because",
+      "abbreviation": ";because",
+      "expansion": "∵",
+      "description": "Because.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac12",
+      "abbreviation": ";frac12",
+      "expansion": "½",
+      "description": "One half.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac13",
+      "abbreviation": ";frac13",
+      "expansion": "⅓",
+      "description": "One third.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac23",
+      "abbreviation": ";frac23",
+      "expansion": "⅔",
+      "description": "Two thirds.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac14",
+      "abbreviation": ";frac14",
+      "expansion": "¼",
+      "description": "One quarter.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac34",
+      "abbreviation": ";frac34",
+      "expansion": "¾",
+      "description": "Three quarters.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac15",
+      "abbreviation": ";frac15",
+      "expansion": "⅕",
+      "description": "One fifth.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac16",
+      "abbreviation": ";frac16",
+      "expansion": "⅙",
+      "description": "One sixth.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac18",
+      "abbreviation": ";frac18",
+      "expansion": "⅛",
+      "description": "One eighth.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac38",
+      "abbreviation": ";frac38",
+      "expansion": "⅜",
+      "description": "Three eighths.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac58",
+      "abbreviation": ";frac58",
+      "expansion": "⅝",
+      "description": "Five eighths.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "frac78",
+      "abbreviation": ";frac78",
+      "expansion": "⅞",
+      "description": "Seven eighths.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup0",
+      "abbreviation": ";sup0",
+      "expansion": "⁰",
+      "description": "Superscript 0.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup1",
+      "abbreviation": ";sup1",
+      "expansion": "¹",
+      "description": "Superscript 1.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup2",
+      "abbreviation": ";sup2",
+      "expansion": "²",
+      "description": "Superscript 2.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup3",
+      "abbreviation": ";sup3",
+      "expansion": "³",
+      "description": "Superscript 3.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup4",
+      "abbreviation": ";sup4",
+      "expansion": "⁴",
+      "description": "Superscript 4.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup5",
+      "abbreviation": ";sup5",
+      "expansion": "⁵",
+      "description": "Superscript 5.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup6",
+      "abbreviation": ";sup6",
+      "expansion": "⁶",
+      "description": "Superscript 6.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup7",
+      "abbreviation": ";sup7",
+      "expansion": "⁷",
+      "description": "Superscript 7.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup8",
+      "abbreviation": ";sup8",
+      "expansion": "⁸",
+      "description": "Superscript 8.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sup9",
+      "abbreviation": ";sup9",
+      "expansion": "⁹",
+      "description": "Superscript 9.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "supplus",
+      "abbreviation": ";supplus",
+      "expansion": "⁺",
+      "description": "Superscript plus, for ions: Na⁺.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "supminus",
+      "abbreviation": ";supminus",
+      "expansion": "⁻",
+      "description": "Superscript minus: Cl⁻, or 10⁻³.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "supn",
+      "abbreviation": ";supn",
+      "expansion": "ⁿ",
+      "description": "Superscript n: xⁿ.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub0",
+      "abbreviation": ";sub0",
+      "expansion": "₀",
+      "description": "Subscript 0.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub1",
+      "abbreviation": ";sub1",
+      "expansion": "₁",
+      "description": "Subscript 1.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub2",
+      "abbreviation": ";sub2",
+      "expansion": "₂",
+      "description": "Subscript 2: H₂O, CO₂.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub3",
+      "abbreviation": ";sub3",
+      "expansion": "₃",
+      "description": "Subscript 3.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub4",
+      "abbreviation": ";sub4",
+      "expansion": "₄",
+      "description": "Subscript 4.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub5",
+      "abbreviation": ";sub5",
+      "expansion": "₅",
+      "description": "Subscript 5.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub6",
+      "abbreviation": ";sub6",
+      "expansion": "₆",
+      "description": "Subscript 6.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub7",
+      "abbreviation": ";sub7",
+      "expansion": "₇",
+      "description": "Subscript 7.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub8",
+      "abbreviation": ";sub8",
+      "expansion": "₈",
+      "description": "Subscript 8.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sub9",
+      "abbreviation": ";sub9",
+      "expansion": "₉",
+      "description": "Subscript 9.",
+      "immediate": true,
+      "anywhere": true
+    }
+  ]
+}

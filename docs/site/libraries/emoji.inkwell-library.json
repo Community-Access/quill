@@ -1,0 +1,1494 @@
+{
+  "manifest": {
+    "name": "Emoji by name",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "About 200 of the most used emoji by name, from faces and hands to hearts, weather, animals and food."
+  },
+  "abbreviations": [
+    {
+      "id": "joy",
+      "abbreviation": ";joy",
+      "expansion": "😂",
+      "description": "Face with tears of joy.",
+      "immediate": true
+    },
+    {
+      "id": "rofl",
+      "abbreviation": ";rofl",
+      "expansion": "🤣",
+      "description": "Rolling on the floor laughing.",
+      "immediate": true
+    },
+    {
+      "id": "smile",
+      "abbreviation": ";smile",
+      "expansion": "🙂",
+      "description": "Slightly smiling face.",
+      "immediate": true
+    },
+    {
+      "id": "grin",
+      "abbreviation": ";grin",
+      "expansion": "😀",
+      "description": "Grinning face.",
+      "immediate": true
+    },
+    {
+      "id": "beam",
+      "abbreviation": ";beam",
+      "expansion": "😁",
+      "description": "Beaming face with smiling eyes.",
+      "immediate": true
+    },
+    {
+      "id": "laughing",
+      "abbreviation": ";laughing",
+      "expansion": "😆",
+      "description": "Grinning squinting face.",
+      "immediate": true
+    },
+    {
+      "id": "sweatsmile",
+      "abbreviation": ";sweatsmile",
+      "expansion": "😅",
+      "description": "Grinning face with sweat.",
+      "immediate": true
+    },
+    {
+      "id": "blush",
+      "abbreviation": ";blush",
+      "expansion": "😊",
+      "description": "Smiling face with smiling eyes.",
+      "immediate": true
+    },
+    {
+      "id": "halo",
+      "abbreviation": ";halo",
+      "expansion": "😇",
+      "description": "Smiling face with halo.",
+      "immediate": true
+    },
+    {
+      "id": "smilinghearts",
+      "abbreviation": ";smilinghearts",
+      "expansion": "🥰",
+      "description": "Smiling face with hearts.",
+      "immediate": true
+    },
+    {
+      "id": "loveeyes",
+      "abbreviation": ";loveeyes",
+      "expansion": "😍",
+      "description": "Smiling face with heart-eyes.",
+      "immediate": true
+    },
+    {
+      "id": "blowkiss",
+      "abbreviation": ";blowkiss",
+      "expansion": "😘",
+      "description": "Face blowing a kiss.",
+      "immediate": true
+    },
+    {
+      "id": "savor",
+      "abbreviation": ";savor",
+      "expansion": "😋",
+      "description": "Face savoring food.",
+      "immediate": true
+    },
+    {
+      "id": "tongue",
+      "abbreviation": ";tongue",
+      "expansion": "😜",
+      "description": "Winking face with tongue.",
+      "immediate": true
+    },
+    {
+      "id": "zany",
+      "abbreviation": ";zany",
+      "expansion": "🤪",
+      "description": "Zany face.",
+      "immediate": true
+    },
+    {
+      "id": "wink",
+      "abbreviation": ";wink",
+      "expansion": "😉",
+      "description": "Winking face.",
+      "immediate": true
+    },
+    {
+      "id": "upsidedown",
+      "abbreviation": ";upsidedown",
+      "expansion": "🙃",
+      "description": "Upside-down face.",
+      "immediate": true
+    },
+    {
+      "id": "melting",
+      "abbreviation": ";melting",
+      "expansion": "🫠",
+      "description": "Melting face.",
+      "immediate": true
+    },
+    {
+      "id": "hugging",
+      "abbreviation": ";hugging",
+      "expansion": "🤗",
+      "description": "Smiling face with open hands: often used as a hug.",
+      "immediate": true
+    },
+    {
+      "id": "handmouth",
+      "abbreviation": ";handmouth",
+      "expansion": "🤭",
+      "description": "Face with hand over mouth.",
+      "immediate": true
+    },
+    {
+      "id": "shush",
+      "abbreviation": ";shush",
+      "expansion": "🤫",
+      "description": "Shushing face.",
+      "immediate": true
+    },
+    {
+      "id": "thinking",
+      "abbreviation": ";thinking",
+      "expansion": "🤔",
+      "description": "Thinking face.",
+      "immediate": true
+    },
+    {
+      "id": "salute",
+      "abbreviation": ";salute",
+      "expansion": "🫡",
+      "description": "Saluting face.",
+      "immediate": true
+    },
+    {
+      "id": "cool",
+      "abbreviation": ";cool",
+      "expansion": "😎",
+      "description": "Smiling face with sunglasses.",
+      "immediate": true
+    },
+    {
+      "id": "nerd",
+      "abbreviation": ";nerd",
+      "expansion": "🤓",
+      "description": "Nerd face.",
+      "immediate": true
+    },
+    {
+      "id": "cowboyhat",
+      "abbreviation": ";cowboyhat",
+      "expansion": "🤠",
+      "description": "Cowboy hat face.",
+      "immediate": true
+    },
+    {
+      "id": "partyface",
+      "abbreviation": ";partyface",
+      "expansion": "🥳",
+      "description": "Partying face.",
+      "immediate": true
+    },
+    {
+      "id": "smirk",
+      "abbreviation": ";smirk",
+      "expansion": "😏",
+      "description": "Smirking face.",
+      "immediate": true
+    },
+    {
+      "id": "unamused",
+      "abbreviation": ";unamused",
+      "expansion": "😒",
+      "description": "Unamused face.",
+      "immediate": true
+    },
+    {
+      "id": "eyeroll",
+      "abbreviation": ";eyeroll",
+      "expansion": "🙄",
+      "description": "Face with rolling eyes.",
+      "immediate": true
+    },
+    {
+      "id": "raisedbrow",
+      "abbreviation": ";raisedbrow",
+      "expansion": "🤨",
+      "description": "Face with raised eyebrow.",
+      "immediate": true
+    },
+    {
+      "id": "relieved",
+      "abbreviation": ";relieved",
+      "expansion": "😌",
+      "description": "Relieved face.",
+      "immediate": true
+    },
+    {
+      "id": "pensive",
+      "abbreviation": ";pensive",
+      "expansion": "😔",
+      "description": "Pensive face.",
+      "immediate": true
+    },
+    {
+      "id": "sleeping",
+      "abbreviation": ";sleeping",
+      "expansion": "😴",
+      "description": "Sleeping face.",
+      "immediate": true
+    },
+    {
+      "id": "mask",
+      "abbreviation": ";mask",
+      "expansion": "😷",
+      "description": "Face with medical mask.",
+      "immediate": true
+    },
+    {
+      "id": "sickface",
+      "abbreviation": ";sickface",
+      "expansion": "🤒",
+      "description": "Face with thermometer.",
+      "immediate": true
+    },
+    {
+      "id": "mindblown",
+      "abbreviation": ";mindblown",
+      "expansion": "🤯",
+      "description": "Exploding head.",
+      "immediate": true
+    },
+    {
+      "id": "confused",
+      "abbreviation": ";confused",
+      "expansion": "😕",
+      "description": "Confused face.",
+      "immediate": true
+    },
+    {
+      "id": "sad",
+      "abbreviation": ";sad",
+      "expansion": "🙁",
+      "description": "Slightly frowning face.",
+      "immediate": true
+    },
+    {
+      "id": "flushed",
+      "abbreviation": ";flushed",
+      "expansion": "😳",
+      "description": "Flushed face.",
+      "immediate": true
+    },
+    {
+      "id": "pleading",
+      "abbreviation": ";pleading",
+      "expansion": "🥺",
+      "description": "Pleading face.",
+      "immediate": true
+    },
+    {
+      "id": "holdingtears",
+      "abbreviation": ";holdingtears",
+      "expansion": "🥹",
+      "description": "Face holding back tears.",
+      "immediate": true
+    },
+    {
+      "id": "surprised",
+      "abbreviation": ";surprised",
+      "expansion": "😮",
+      "description": "Face with open mouth.",
+      "immediate": true
+    },
+    {
+      "id": "scream",
+      "abbreviation": ";scream",
+      "expansion": "😱",
+      "description": "Face screaming in fear.",
+      "immediate": true
+    },
+    {
+      "id": "cry",
+      "abbreviation": ";cry",
+      "expansion": "😢",
+      "description": "Crying face.",
+      "immediate": true
+    },
+    {
+      "id": "sob",
+      "abbreviation": ";sob",
+      "expansion": "😭",
+      "description": "Loudly crying face.",
+      "immediate": true
+    },
+    {
+      "id": "angry",
+      "abbreviation": ";angry",
+      "expansion": "😠",
+      "description": "Angry face.",
+      "immediate": true
+    },
+    {
+      "id": "skull",
+      "abbreviation": ";skull",
+      "expansion": "💀",
+      "description": "Skull.",
+      "immediate": true
+    },
+    {
+      "id": "ghost",
+      "abbreviation": ";ghost",
+      "expansion": "👻",
+      "description": "Ghost.",
+      "immediate": true
+    },
+    {
+      "id": "poo",
+      "abbreviation": ";poo",
+      "expansion": "💩",
+      "description": "Pile of poo.",
+      "immediate": true
+    },
+    {
+      "id": "seenoevil",
+      "abbreviation": ";seenoevil",
+      "expansion": "🙈",
+      "description": "See-no-evil monkey.",
+      "immediate": true
+    },
+    {
+      "id": "thumbsup",
+      "abbreviation": ";thumbsup",
+      "expansion": "👍",
+      "description": "Thumbs up.",
+      "immediate": true
+    },
+    {
+      "id": "thumbsdown",
+      "abbreviation": ";thumbsdown",
+      "expansion": "👎",
+      "description": "Thumbs down.",
+      "immediate": true
+    },
+    {
+      "id": "clap",
+      "abbreviation": ";clap",
+      "expansion": "👏",
+      "description": "Clapping hands.",
+      "immediate": true
+    },
+    {
+      "id": "wave",
+      "abbreviation": ";wave",
+      "expansion": "👋",
+      "description": "Waving hand.",
+      "immediate": true
+    },
+    {
+      "id": "pray",
+      "abbreviation": ";pray",
+      "expansion": "🙏",
+      "description": "Folded hands: please, or thank you.",
+      "immediate": true
+    },
+    {
+      "id": "okhand",
+      "abbreviation": ";okhand",
+      "expansion": "👌",
+      "description": "OK hand.",
+      "immediate": true
+    },
+    {
+      "id": "raisedhands",
+      "abbreviation": ";raisedhands",
+      "expansion": "🙌",
+      "description": "Raising hands.",
+      "immediate": true
+    },
+    {
+      "id": "handheart",
+      "abbreviation": ";handheart",
+      "expansion": "🫶",
+      "description": "Heart hands.",
+      "immediate": true
+    },
+    {
+      "id": "handshake",
+      "abbreviation": ";handshake",
+      "expansion": "🤝",
+      "description": "Handshake.",
+      "immediate": true
+    },
+    {
+      "id": "victory",
+      "abbreviation": ";victory",
+      "expansion": "✌️",
+      "description": "Victory hand.",
+      "immediate": true
+    },
+    {
+      "id": "crossedfingers",
+      "abbreviation": ";crossedfingers",
+      "expansion": "🤞",
+      "description": "Crossed fingers.",
+      "immediate": true
+    },
+    {
+      "id": "loveyou",
+      "abbreviation": ";loveyou",
+      "expansion": "🤟",
+      "description": "Love-you gesture: I love you in American Sign Language.",
+      "immediate": true
+    },
+    {
+      "id": "fistbump",
+      "abbreviation": ";fistbump",
+      "expansion": "👊",
+      "description": "Oncoming fist.",
+      "immediate": true
+    },
+    {
+      "id": "stophand",
+      "abbreviation": ";stophand",
+      "expansion": "✋",
+      "description": "Raised hand.",
+      "immediate": true
+    },
+    {
+      "id": "pointright",
+      "abbreviation": ";pointright",
+      "expansion": "👉",
+      "description": "Backhand index pointing right.",
+      "immediate": true
+    },
+    {
+      "id": "pointleft",
+      "abbreviation": ";pointleft",
+      "expansion": "👈",
+      "description": "Backhand index pointing left.",
+      "immediate": true
+    },
+    {
+      "id": "flexed",
+      "abbreviation": ";flexed",
+      "expansion": "💪",
+      "description": "Flexed biceps.",
+      "immediate": true
+    },
+    {
+      "id": "writing",
+      "abbreviation": ";writing",
+      "expansion": "✍️",
+      "description": "Writing hand.",
+      "immediate": true
+    },
+    {
+      "id": "shrug",
+      "abbreviation": ";shrug",
+      "expansion": "🤷",
+      "description": "Person shrugging.",
+      "immediate": true
+    },
+    {
+      "id": "facepalm",
+      "abbreviation": ";facepalm",
+      "expansion": "🤦",
+      "description": "Person facepalming.",
+      "immediate": true
+    },
+    {
+      "id": "raisinghand",
+      "abbreviation": ";raisinghand",
+      "expansion": "🙋",
+      "description": "Person raising hand.",
+      "immediate": true
+    },
+    {
+      "id": "bow",
+      "abbreviation": ";bow",
+      "expansion": "🙇",
+      "description": "Person bowing.",
+      "immediate": true
+    },
+    {
+      "id": "dancer",
+      "abbreviation": ";dancer",
+      "expansion": "💃",
+      "description": "Woman dancing.",
+      "immediate": true
+    },
+    {
+      "id": "baby",
+      "abbreviation": ";baby",
+      "expansion": "👶",
+      "description": "Baby.",
+      "immediate": true
+    },
+    {
+      "id": "technologist",
+      "abbreviation": ";technologist",
+      "expansion": "🧑‍💻",
+      "description": "Technologist (several characters joined).",
+      "immediate": true
+    },
+    {
+      "id": "teacher",
+      "abbreviation": ";teacher",
+      "expansion": "🧑‍🏫",
+      "description": "Teacher (several characters joined).",
+      "immediate": true
+    },
+    {
+      "id": "student",
+      "abbreviation": ";student",
+      "expansion": "🧑‍🎓",
+      "description": "Student (several characters joined).",
+      "immediate": true
+    },
+    {
+      "id": "eyes",
+      "abbreviation": ";eyes",
+      "expansion": "👀",
+      "description": "Eyes: I am looking at it.",
+      "immediate": true
+    },
+    {
+      "id": "brain",
+      "abbreviation": ";brain",
+      "expansion": "🧠",
+      "description": "Brain.",
+      "immediate": true
+    },
+    {
+      "id": "wheelchair",
+      "abbreviation": ";wheelchair",
+      "expansion": "♿",
+      "description": "Wheelchair symbol.",
+      "immediate": true
+    },
+    {
+      "id": "guidedog",
+      "abbreviation": ";guidedog",
+      "expansion": "🦮",
+      "description": "Guide dog.",
+      "immediate": true
+    },
+    {
+      "id": "servicedog",
+      "abbreviation": ";servicedog",
+      "expansion": "🐕‍🦺",
+      "description": "Service dog (several characters joined).",
+      "immediate": true
+    },
+    {
+      "id": "whitecane",
+      "abbreviation": ";whitecane",
+      "expansion": "🦯",
+      "description": "White cane.",
+      "immediate": true
+    },
+    {
+      "id": "personcane",
+      "abbreviation": ";personcane",
+      "expansion": "🧑‍🦯",
+      "description": "Person with white cane (several characters joined).",
+      "immediate": true
+    },
+    {
+      "id": "hearingaid",
+      "abbreviation": ";hearingaid",
+      "expansion": "🦻",
+      "description": "Ear with hearing aid.",
+      "immediate": true
+    },
+    {
+      "id": "deafperson",
+      "abbreviation": ";deafperson",
+      "expansion": "🧏",
+      "description": "Deaf person.",
+      "immediate": true
+    },
+    {
+      "id": "manualchair",
+      "abbreviation": ";manualchair",
+      "expansion": "🦽",
+      "description": "Manual wheelchair.",
+      "immediate": true
+    },
+    {
+      "id": "powerchair",
+      "abbreviation": ";powerchair",
+      "expansion": "🦼",
+      "description": "Motorized wheelchair.",
+      "immediate": true
+    },
+    {
+      "id": "heart",
+      "abbreviation": ";heart",
+      "expansion": "❤️",
+      "description": "Red heart.",
+      "immediate": true
+    },
+    {
+      "id": "orangeheart",
+      "abbreviation": ";orangeheart",
+      "expansion": "🧡",
+      "description": "Orange heart.",
+      "immediate": true
+    },
+    {
+      "id": "yellowheart",
+      "abbreviation": ";yellowheart",
+      "expansion": "💛",
+      "description": "Yellow heart.",
+      "immediate": true
+    },
+    {
+      "id": "greenheart",
+      "abbreviation": ";greenheart",
+      "expansion": "💚",
+      "description": "Green heart.",
+      "immediate": true
+    },
+    {
+      "id": "blueheart",
+      "abbreviation": ";blueheart",
+      "expansion": "💙",
+      "description": "Blue heart.",
+      "immediate": true
+    },
+    {
+      "id": "purpleheart",
+      "abbreviation": ";purpleheart",
+      "expansion": "💜",
+      "description": "Purple heart.",
+      "immediate": true
+    },
+    {
+      "id": "blackheart",
+      "abbreviation": ";blackheart",
+      "expansion": "🖤",
+      "description": "Black heart.",
+      "immediate": true
+    },
+    {
+      "id": "whiteheart",
+      "abbreviation": ";whiteheart",
+      "expansion": "🤍",
+      "description": "White heart.",
+      "immediate": true
+    },
+    {
+      "id": "twohearts",
+      "abbreviation": ";twohearts",
+      "expansion": "💕",
+      "description": "Two hearts.",
+      "immediate": true
+    },
+    {
+      "id": "sparklingheart",
+      "abbreviation": ";sparklingheart",
+      "expansion": "💖",
+      "description": "Sparkling heart.",
+      "immediate": true
+    },
+    {
+      "id": "cupid",
+      "abbreviation": ";cupid",
+      "expansion": "💘",
+      "description": "Heart with arrow.",
+      "immediate": true
+    },
+    {
+      "id": "brokenheart",
+      "abbreviation": ";brokenheart",
+      "expansion": "💔",
+      "description": "Broken heart.",
+      "immediate": true
+    },
+    {
+      "id": "tada",
+      "abbreviation": ";tada",
+      "expansion": "🎉",
+      "description": "Party popper: congratulations.",
+      "immediate": true
+    },
+    {
+      "id": "balloon",
+      "abbreviation": ";balloon",
+      "expansion": "🎈",
+      "description": "Balloon.",
+      "immediate": true
+    },
+    {
+      "id": "gift",
+      "abbreviation": ";gift",
+      "expansion": "🎁",
+      "description": "Wrapped gift.",
+      "immediate": true
+    },
+    {
+      "id": "cake",
+      "abbreviation": ";cake",
+      "expansion": "🎂",
+      "description": "Birthday cake.",
+      "immediate": true
+    },
+    {
+      "id": "clinking",
+      "abbreviation": ";clinking",
+      "expansion": "🥂",
+      "description": "Clinking glasses.",
+      "immediate": true
+    },
+    {
+      "id": "xmastree",
+      "abbreviation": ";xmastree",
+      "expansion": "🎄",
+      "description": "Christmas tree.",
+      "immediate": true
+    },
+    {
+      "id": "pumpkin",
+      "abbreviation": ";pumpkin",
+      "expansion": "🎃",
+      "description": "Jack-o-lantern.",
+      "immediate": true
+    },
+    {
+      "id": "trophy",
+      "abbreviation": ";trophy",
+      "expansion": "🏆",
+      "description": "Trophy.",
+      "immediate": true
+    },
+    {
+      "id": "sparkles",
+      "abbreviation": ";sparkles",
+      "expansion": "✨",
+      "description": "Sparkles: new, or special.",
+      "immediate": true
+    },
+    {
+      "id": "star",
+      "abbreviation": ";star",
+      "expansion": "⭐",
+      "description": "Star.",
+      "immediate": true
+    },
+    {
+      "id": "glowingstar",
+      "abbreviation": ";glowingstar",
+      "expansion": "🌟",
+      "description": "Glowing star.",
+      "immediate": true
+    },
+    {
+      "id": "fire",
+      "abbreviation": ";fire",
+      "expansion": "🔥",
+      "description": "Fire: excellent.",
+      "immediate": true
+    },
+    {
+      "id": "hundred",
+      "abbreviation": ";hundred",
+      "expansion": "💯",
+      "description": "Hundred points: completely agree.",
+      "immediate": true
+    },
+    {
+      "id": "checkbutton",
+      "abbreviation": ";checkbutton",
+      "expansion": "✅",
+      "description": "Check mark button: done.",
+      "immediate": true
+    },
+    {
+      "id": "crossmark",
+      "abbreviation": ";crossmark",
+      "expansion": "❌",
+      "description": "Cross mark: not done, or no.",
+      "immediate": true
+    },
+    {
+      "id": "warning",
+      "abbreviation": ";warning",
+      "expansion": "⚠️",
+      "description": "Warning.",
+      "immediate": true
+    },
+    {
+      "id": "noentry",
+      "abbreviation": ";noentry",
+      "expansion": "⛔",
+      "description": "No entry.",
+      "immediate": true
+    },
+    {
+      "id": "prohibited",
+      "abbreviation": ";prohibited",
+      "expansion": "🚫",
+      "description": "Prohibited.",
+      "immediate": true
+    },
+    {
+      "id": "question",
+      "abbreviation": ";question",
+      "expansion": "❓",
+      "description": "Red question mark.",
+      "immediate": true
+    },
+    {
+      "id": "exclaim",
+      "abbreviation": ";exclaim",
+      "expansion": "❗",
+      "description": "Red exclamation mark.",
+      "immediate": true
+    },
+    {
+      "id": "redcircle",
+      "abbreviation": ";redcircle",
+      "expansion": "🔴",
+      "description": "Red circle.",
+      "immediate": true
+    },
+    {
+      "id": "greencircle",
+      "abbreviation": ";greencircle",
+      "expansion": "🟢",
+      "description": "Green circle.",
+      "immediate": true
+    },
+    {
+      "id": "bulb",
+      "abbreviation": ";bulb",
+      "expansion": "💡",
+      "description": "Light bulb: an idea or a tip.",
+      "immediate": true
+    },
+    {
+      "id": "bell",
+      "abbreviation": ";bell",
+      "expansion": "🔔",
+      "description": "Bell.",
+      "immediate": true
+    },
+    {
+      "id": "pushpin",
+      "abbreviation": ";pushpin",
+      "expansion": "📌",
+      "description": "Pushpin.",
+      "immediate": true
+    },
+    {
+      "id": "speechballoon",
+      "abbreviation": ";speechballoon",
+      "expansion": "💬",
+      "description": "Speech balloon.",
+      "immediate": true
+    },
+    {
+      "id": "boom",
+      "abbreviation": ";boom",
+      "expansion": "💥",
+      "description": "Collision.",
+      "immediate": true
+    },
+    {
+      "id": "recycle",
+      "abbreviation": ";recycle",
+      "expansion": "♻️",
+      "description": "Recycling symbol.",
+      "immediate": true
+    },
+    {
+      "id": "rocket",
+      "abbreviation": ";rocket",
+      "expansion": "🚀",
+      "description": "Rocket: launched.",
+      "immediate": true
+    },
+    {
+      "id": "hourglass",
+      "abbreviation": ";hourglass",
+      "expansion": "⏳",
+      "description": "Hourglass not done.",
+      "immediate": true
+    },
+    {
+      "id": "alarm",
+      "abbreviation": ";alarm",
+      "expansion": "⏰",
+      "description": "Alarm clock.",
+      "immediate": true
+    },
+    {
+      "id": "memo",
+      "abbreviation": ";memo",
+      "expansion": "📝",
+      "description": "Memo.",
+      "immediate": true
+    },
+    {
+      "id": "calendar",
+      "abbreviation": ";calendar",
+      "expansion": "📅",
+      "description": "Calendar.",
+      "immediate": true
+    },
+    {
+      "id": "emailicon",
+      "abbreviation": ";emailicon",
+      "expansion": "📧",
+      "description": "E-mail.",
+      "immediate": true
+    },
+    {
+      "id": "chainlink",
+      "abbreviation": ";chainlink",
+      "expansion": "🔗",
+      "description": "Link.",
+      "immediate": true
+    },
+    {
+      "id": "lock",
+      "abbreviation": ";lock",
+      "expansion": "🔒",
+      "description": "Locked.",
+      "immediate": true
+    },
+    {
+      "id": "keyemoji",
+      "abbreviation": ";keyemoji",
+      "expansion": "🔑",
+      "description": "Key.",
+      "immediate": true
+    },
+    {
+      "id": "gear",
+      "abbreviation": ";gear",
+      "expansion": "⚙️",
+      "description": "Gear.",
+      "immediate": true
+    },
+    {
+      "id": "magnify",
+      "abbreviation": ";magnify",
+      "expansion": "🔍",
+      "description": "Magnifying glass tilted left.",
+      "immediate": true
+    },
+    {
+      "id": "trash",
+      "abbreviation": ";trash",
+      "expansion": "🗑️",
+      "description": "Wastebasket.",
+      "immediate": true
+    },
+    {
+      "id": "pencil",
+      "abbreviation": ";pencil",
+      "expansion": "✏️",
+      "description": "Pencil.",
+      "immediate": true
+    },
+    {
+      "id": "openbook",
+      "abbreviation": ";openbook",
+      "expansion": "📖",
+      "description": "Open book.",
+      "immediate": true
+    },
+    {
+      "id": "books",
+      "abbreviation": ";books",
+      "expansion": "📚",
+      "description": "Books.",
+      "immediate": true
+    },
+    {
+      "id": "barchart",
+      "abbreviation": ";barchart",
+      "expansion": "📊",
+      "description": "Bar chart.",
+      "immediate": true
+    },
+    {
+      "id": "chartup",
+      "abbreviation": ";chartup",
+      "expansion": "📈",
+      "description": "Chart increasing.",
+      "immediate": true
+    },
+    {
+      "id": "moneybag",
+      "abbreviation": ";moneybag",
+      "expansion": "💰",
+      "description": "Money bag.",
+      "immediate": true
+    },
+    {
+      "id": "cart",
+      "abbreviation": ";cart",
+      "expansion": "🛒",
+      "description": "Shopping cart.",
+      "immediate": true
+    },
+    {
+      "id": "phone",
+      "abbreviation": ";phone",
+      "expansion": "📞",
+      "description": "Telephone receiver.",
+      "immediate": true
+    },
+    {
+      "id": "mobile",
+      "abbreviation": ";mobile",
+      "expansion": "📱",
+      "description": "Mobile phone.",
+      "immediate": true
+    },
+    {
+      "id": "laptop",
+      "abbreviation": ";laptop",
+      "expansion": "💻",
+      "description": "Laptop.",
+      "immediate": true
+    },
+    {
+      "id": "camera",
+      "abbreviation": ";camera",
+      "expansion": "📷",
+      "description": "Camera.",
+      "immediate": true
+    },
+    {
+      "id": "speakerloud",
+      "abbreviation": ";speakerloud",
+      "expansion": "🔊",
+      "description": "Speaker high volume.",
+      "immediate": true
+    },
+    {
+      "id": "microphone",
+      "abbreviation": ";microphone",
+      "expansion": "🎙️",
+      "description": "Studio microphone: podcasts.",
+      "immediate": true
+    },
+    {
+      "id": "karaoke",
+      "abbreviation": ";karaoke",
+      "expansion": "🎤",
+      "description": "Microphone: singing.",
+      "immediate": true
+    },
+    {
+      "id": "headphone",
+      "abbreviation": ";headphone",
+      "expansion": "🎧",
+      "description": "Headphone.",
+      "immediate": true
+    },
+    {
+      "id": "radioset",
+      "abbreviation": ";radioset",
+      "expansion": "📻",
+      "description": "Radio.",
+      "immediate": true
+    },
+    {
+      "id": "singlenote",
+      "abbreviation": ";singlenote",
+      "expansion": "🎵",
+      "description": "Musical note.",
+      "immediate": true
+    },
+    {
+      "id": "notes",
+      "abbreviation": ";notes",
+      "expansion": "🎶",
+      "description": "Musical notes.",
+      "immediate": true
+    },
+    {
+      "id": "piano",
+      "abbreviation": ";piano",
+      "expansion": "🎹",
+      "description": "Musical keyboard: piano.",
+      "immediate": true
+    },
+    {
+      "id": "coffee",
+      "abbreviation": ";coffee",
+      "expansion": "☕",
+      "description": "Hot beverage.",
+      "immediate": true
+    },
+    {
+      "id": "house",
+      "abbreviation": ";house",
+      "expansion": "🏠",
+      "description": "House.",
+      "immediate": true
+    },
+    {
+      "id": "airplane",
+      "abbreviation": ";airplane",
+      "expansion": "✈️",
+      "description": "Airplane.",
+      "immediate": true
+    },
+    {
+      "id": "automobile",
+      "abbreviation": ";automobile",
+      "expansion": "🚗",
+      "description": "Automobile.",
+      "immediate": true
+    },
+    {
+      "id": "sunny",
+      "abbreviation": ";sunny",
+      "expansion": "☀️",
+      "description": "Sun.",
+      "immediate": true
+    },
+    {
+      "id": "partlycloudy",
+      "abbreviation": ";partlycloudy",
+      "expansion": "⛅",
+      "description": "Sun behind cloud.",
+      "immediate": true
+    },
+    {
+      "id": "cloudy",
+      "abbreviation": ";cloudy",
+      "expansion": "☁️",
+      "description": "Cloud.",
+      "immediate": true
+    },
+    {
+      "id": "rainy",
+      "abbreviation": ";rainy",
+      "expansion": "🌧️",
+      "description": "Cloud with rain.",
+      "immediate": true
+    },
+    {
+      "id": "umbrella",
+      "abbreviation": ";umbrella",
+      "expansion": "☔",
+      "description": "Umbrella with rain drops.",
+      "immediate": true
+    },
+    {
+      "id": "lightning",
+      "abbreviation": ";lightning",
+      "expansion": "⚡",
+      "description": "High voltage.",
+      "immediate": true
+    },
+    {
+      "id": "snowflake",
+      "abbreviation": ";snowflake",
+      "expansion": "❄️",
+      "description": "Snowflake.",
+      "immediate": true
+    },
+    {
+      "id": "snowman",
+      "abbreviation": ";snowman",
+      "expansion": "⛄",
+      "description": "Snowman without snow.",
+      "immediate": true
+    },
+    {
+      "id": "tornado",
+      "abbreviation": ";tornado",
+      "expansion": "🌪️",
+      "description": "Tornado.",
+      "immediate": true
+    },
+    {
+      "id": "thermometer",
+      "abbreviation": ";thermometer",
+      "expansion": "🌡️",
+      "description": "Thermometer.",
+      "immediate": true
+    },
+    {
+      "id": "rainbow",
+      "abbreviation": ";rainbow",
+      "expansion": "🌈",
+      "description": "Rainbow.",
+      "immediate": true
+    },
+    {
+      "id": "crescent",
+      "abbreviation": ";crescent",
+      "expansion": "🌙",
+      "description": "Crescent moon.",
+      "immediate": true
+    },
+    {
+      "id": "globe",
+      "abbreviation": ";globe",
+      "expansion": "🌍",
+      "description": "Globe showing Europe-Africa.",
+      "immediate": true
+    },
+    {
+      "id": "oceanwave",
+      "abbreviation": ";oceanwave",
+      "expansion": "🌊",
+      "description": "Water wave.",
+      "immediate": true
+    },
+    {
+      "id": "rose",
+      "abbreviation": ";rose",
+      "expansion": "🌹",
+      "description": "Rose.",
+      "immediate": true
+    },
+    {
+      "id": "sunflower",
+      "abbreviation": ";sunflower",
+      "expansion": "🌻",
+      "description": "Sunflower.",
+      "immediate": true
+    },
+    {
+      "id": "bouquet",
+      "abbreviation": ";bouquet",
+      "expansion": "💐",
+      "description": "Bouquet.",
+      "immediate": true
+    },
+    {
+      "id": "tree",
+      "abbreviation": ";tree",
+      "expansion": "🌳",
+      "description": "Deciduous tree.",
+      "immediate": true
+    },
+    {
+      "id": "fourleaf",
+      "abbreviation": ";fourleaf",
+      "expansion": "🍀",
+      "description": "Four leaf clover.",
+      "immediate": true
+    },
+    {
+      "id": "dog",
+      "abbreviation": ";dog",
+      "expansion": "🐶",
+      "description": "Dog face.",
+      "immediate": true
+    },
+    {
+      "id": "cat",
+      "abbreviation": ";cat",
+      "expansion": "🐱",
+      "description": "Cat face.",
+      "immediate": true
+    },
+    {
+      "id": "fox",
+      "abbreviation": ";fox",
+      "expansion": "🦊",
+      "description": "Fox.",
+      "immediate": true
+    },
+    {
+      "id": "bear",
+      "abbreviation": ";bear",
+      "expansion": "🐻",
+      "description": "Bear.",
+      "immediate": true
+    },
+    {
+      "id": "panda",
+      "abbreviation": ";panda",
+      "expansion": "🐼",
+      "description": "Panda.",
+      "immediate": true
+    },
+    {
+      "id": "cowface",
+      "abbreviation": ";cowface",
+      "expansion": "🐮",
+      "description": "Cow face.",
+      "immediate": true
+    },
+    {
+      "id": "pig",
+      "abbreviation": ";pig",
+      "expansion": "🐷",
+      "description": "Pig face.",
+      "immediate": true
+    },
+    {
+      "id": "unicorn",
+      "abbreviation": ";unicorn",
+      "expansion": "🦄",
+      "description": "Unicorn.",
+      "immediate": true
+    },
+    {
+      "id": "bird",
+      "abbreviation": ";bird",
+      "expansion": "🐦",
+      "description": "Bird.",
+      "immediate": true
+    },
+    {
+      "id": "butterfly",
+      "abbreviation": ";butterfly",
+      "expansion": "🦋",
+      "description": "Butterfly.",
+      "immediate": true
+    },
+    {
+      "id": "honeybee",
+      "abbreviation": ";honeybee",
+      "expansion": "🐝",
+      "description": "Honeybee.",
+      "immediate": true
+    },
+    {
+      "id": "pizza",
+      "abbreviation": ";pizza",
+      "expansion": "🍕",
+      "description": "Pizza.",
+      "immediate": true
+    },
+    {
+      "id": "burger",
+      "abbreviation": ";burger",
+      "expansion": "🍔",
+      "description": "Hamburger.",
+      "immediate": true
+    },
+    {
+      "id": "taco",
+      "abbreviation": ";taco",
+      "expansion": "🌮",
+      "description": "Taco.",
+      "immediate": true
+    },
+    {
+      "id": "sushi",
+      "abbreviation": ";sushi",
+      "expansion": "🍣",
+      "description": "Sushi.",
+      "immediate": true
+    },
+    {
+      "id": "redapple",
+      "abbreviation": ";redapple",
+      "expansion": "🍎",
+      "description": "Red apple.",
+      "immediate": true
+    },
+    {
+      "id": "strawberry",
+      "abbreviation": ";strawberry",
+      "expansion": "🍓",
+      "description": "Strawberry.",
+      "immediate": true
+    },
+    {
+      "id": "doughnut",
+      "abbreviation": ";doughnut",
+      "expansion": "🍩",
+      "description": "Doughnut.",
+      "immediate": true
+    },
+    {
+      "id": "chocolate",
+      "abbreviation": ";chocolate",
+      "expansion": "🍫",
+      "description": "Chocolate bar.",
+      "immediate": true
+    },
+    {
+      "id": "icecream",
+      "abbreviation": ";icecream",
+      "expansion": "🍦",
+      "description": "Soft ice cream.",
+      "immediate": true
+    },
+    {
+      "id": "teacup",
+      "abbreviation": ";teacup",
+      "expansion": "🍵",
+      "description": "Teacup without handle.",
+      "immediate": true
+    },
+    {
+      "id": "wine",
+      "abbreviation": ";wine",
+      "expansion": "🍷",
+      "description": "Wine glass.",
+      "immediate": true
+    },
+    {
+      "id": "beer",
+      "abbreviation": ";beer",
+      "expansion": "🍺",
+      "description": "Beer mug.",
+      "immediate": true
+    },
+    {
+      "id": "flagus",
+      "abbreviation": ";flagus",
+      "expansion": "🇺🇸",
+      "description": "Flag: United States.",
+      "immediate": true
+    },
+    {
+      "id": "flaguk",
+      "abbreviation": ";flaguk",
+      "expansion": "🇬🇧",
+      "description": "Flag: United Kingdom.",
+      "immediate": true
+    },
+    {
+      "id": "flagca",
+      "abbreviation": ";flagca",
+      "expansion": "🇨🇦",
+      "description": "Flag: Canada.",
+      "immediate": true
+    },
+    {
+      "id": "flagau",
+      "abbreviation": ";flagau",
+      "expansion": "🇦🇺",
+      "description": "Flag: Australia.",
+      "immediate": true
+    },
+    {
+      "id": "prideflag",
+      "abbreviation": ";prideflag",
+      "expansion": "🏳️‍🌈",
+      "description": "Rainbow flag (several characters joined).",
+      "immediate": true
+    },
+    {
+      "id": "chequered",
+      "abbreviation": ";chequered",
+      "expansion": "🏁",
+      "description": "Chequered flag.",
+      "immediate": true
+    }
+  ]
+}

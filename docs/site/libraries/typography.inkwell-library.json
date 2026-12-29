@@ -1,0 +1,234 @@
+{
+  "manifest": {
+    "name": "Typography and punctuation",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Dashes, curly quotes, ellipsis, spaces that do not break, and the marks a keyboard lacks."
+  },
+  "abbreviations": [
+    {
+      "id": "mdash",
+      "abbreviation": ";mdash",
+      "expansion": "—",
+      "description": "Em dash: a break in a sentence. Book style closes it up; news style and UK style space it, or use a spaced en dash.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ndash",
+      "abbreviation": ";ndash",
+      "expansion": "–",
+      "description": "En dash: ranges such as 9–5 or pages 10–12.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "minus",
+      "abbreviation": ";minus",
+      "expansion": "−",
+      "description": "Minus sign, for numbers: −5 °C.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "nbhyphen",
+      "abbreviation": ";nbhyphen",
+      "expansion": "‑",
+      "description": "Non-breaking hyphen: keeps a phone number or name on one line.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "hellip",
+      "abbreviation": ";hellip",
+      "expansion": "…",
+      "description": "Ellipsis, as one character.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ldquo",
+      "abbreviation": ";ldquo",
+      "expansion": "“",
+      "description": "Opening double quotation mark.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "rdquo",
+      "abbreviation": ";rdquo",
+      "expansion": "”",
+      "description": "Closing double quotation mark.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "lsquo",
+      "abbreviation": ";lsquo",
+      "expansion": "‘",
+      "description": "Opening single quotation mark.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "rsquo",
+      "abbreviation": ";rsquo",
+      "expansion": "’",
+      "description": "Closing single quotation mark, and the curly apostrophe.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "laquo",
+      "abbreviation": ";laquo",
+      "expansion": "«",
+      "description": "Opening guillemet, used in French, Spanish, Italian and others.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "raquo",
+      "abbreviation": ";raquo",
+      "expansion": "»",
+      "description": "Closing guillemet.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "bdquo",
+      "abbreviation": ";bdquo",
+      "expansion": "„",
+      "description": "Low opening double quotation mark, used in German: „so“.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sbquo",
+      "abbreviation": ";sbquo",
+      "expansion": "‚",
+      "description": "Low opening single quotation mark, used in German.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "nbsp",
+      "abbreviation": ";nbsp",
+      "expansion": " ",
+      "description": "Non-breaking space: keeps 10 kg or Mr. Smith together on a line.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "nnbsp",
+      "abbreviation": ";nnbsp",
+      "expansion": " ",
+      "description": "Narrow non-breaking space: French uses it before ; ! and ?.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "thinsp",
+      "abbreviation": ";thinsp",
+      "expansion": " ",
+      "description": "Thin space: between a number and its unit in careful typesetting.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "bull",
+      "abbreviation": ";bull",
+      "expansion": "•",
+      "description": "Bullet.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "middot",
+      "abbreviation": ";middot",
+      "expansion": "·",
+      "description": "Middle dot, a separator: Home · About · Contact.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "copy",
+      "abbreviation": ";copy",
+      "expansion": "©",
+      "description": "Copyright sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "reg",
+      "abbreviation": ";reg",
+      "expansion": "®",
+      "description": "Registered trademark sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "trade",
+      "abbreviation": ";trade",
+      "expansion": "™",
+      "description": "Trademark sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "sect",
+      "abbreviation": ";sect",
+      "expansion": "§",
+      "description": "Section sign, for laws and regulations: § 504.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "pilcrow",
+      "abbreviation": ";pilcrow",
+      "expansion": "¶",
+      "description": "Pilcrow, the paragraph sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "dagger",
+      "abbreviation": ";dagger",
+      "expansion": "†",
+      "description": "Dagger, for a second footnote.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ddagger",
+      "abbreviation": ";ddagger",
+      "expansion": "‡",
+      "description": "Double dagger, for a third footnote.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "brvbar",
+      "abbreviation": ";brvbar",
+      "expansion": "¦",
+      "description": "Broken bar.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "caret",
+      "abbreviation": ";caret",
+      "expansion": "‸",
+      "description": "Caret insertion point, used in proofreading.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "interrobang",
+      "abbreviation": ";interrobang",
+      "expansion": "‽",
+      "description": "Interrobang: a question and an exclamation at once.",
+      "immediate": true,
+      "anywhere": true
+    }
+  ]
+}

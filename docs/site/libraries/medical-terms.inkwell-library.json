@@ -1,0 +1,547 @@
+{
+  "manifest": {
+    "name": "Medical terms and abbreviations, written out",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Prescription abbreviations, tests, conditions and eye-care terms typed out in full, plus a few patient messages.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "mxqd",
+      "abbreviation": ";mxqd",
+      "expansion": "daily",
+      "description": "QD. Write it out: on the Joint Commission's Do Not Use list."
+    },
+    {
+      "id": "mxqod",
+      "abbreviation": ";mxqod",
+      "expansion": "every other day",
+      "description": "QOD. Write it out: on the Joint Commission's Do Not Use list."
+    },
+    {
+      "id": "mxbid",
+      "abbreviation": ";mxbid",
+      "expansion": "twice a day",
+      "description": "BID, from Latin bis in die."
+    },
+    {
+      "id": "mxtid",
+      "abbreviation": ";mxtid",
+      "expansion": "three times a day",
+      "description": "TID."
+    },
+    {
+      "id": "mxqid",
+      "abbreviation": ";mxqid",
+      "expansion": "four times a day",
+      "description": "QID."
+    },
+    {
+      "id": "mxq4h",
+      "abbreviation": ";mxq4h",
+      "expansion": "every 4 hours",
+      "description": "q4h."
+    },
+    {
+      "id": "mxq6h",
+      "abbreviation": ";mxq6h",
+      "expansion": "every 6 hours",
+      "description": "q6h."
+    },
+    {
+      "id": "mxq8h",
+      "abbreviation": ";mxq8h",
+      "expansion": "every 8 hours",
+      "description": "q8h."
+    },
+    {
+      "id": "mxq12h",
+      "abbreviation": ";mxq12h",
+      "expansion": "every 12 hours",
+      "description": "q12h."
+    },
+    {
+      "id": "mxqhs",
+      "abbreviation": ";mxqhs",
+      "expansion": "at bedtime",
+      "description": "QHS or HS. Write it out: on the ISMP list of error-prone abbreviations."
+    },
+    {
+      "id": "mxprn",
+      "abbreviation": ";mxprn",
+      "expansion": "as needed",
+      "description": "PRN, from Latin pro re nata."
+    },
+    {
+      "id": "mxac",
+      "abbreviation": ";mxac",
+      "expansion": "before meals",
+      "description": "AC, from Latin ante cibum."
+    },
+    {
+      "id": "mxpc",
+      "abbreviation": ";mxpc",
+      "expansion": "after meals",
+      "description": "PC, from Latin post cibum."
+    },
+    {
+      "id": "mxstat",
+      "abbreviation": ";mxstat",
+      "expansion": "immediately",
+      "description": "STAT."
+    },
+    {
+      "id": "mxpo",
+      "abbreviation": ";mxpo",
+      "expansion": "by mouth",
+      "description": "PO, from Latin per os."
+    },
+    {
+      "id": "mxnpo",
+      "abbreviation": ";mxnpo",
+      "expansion": "nothing by mouth",
+      "description": "NPO, from Latin nil per os."
+    },
+    {
+      "id": "mxsl",
+      "abbreviation": ";mxsl",
+      "expansion": "under the tongue (sublingual)",
+      "description": "SL."
+    },
+    {
+      "id": "mxim",
+      "abbreviation": ";mxim",
+      "expansion": "into a muscle (intramuscular)",
+      "description": "IM."
+    },
+    {
+      "id": "mxiv",
+      "abbreviation": ";mxiv",
+      "expansion": "into a vein (intravenous)",
+      "description": "IV."
+    },
+    {
+      "id": "mxsubq",
+      "abbreviation": ";mxsubq",
+      "expansion": "under the skin (subcutaneous)",
+      "description": "SC, SQ or subq. Write it out: on the ISMP list of error-prone abbreviations."
+    },
+    {
+      "id": "mxunits",
+      "abbreviation": ";mxunits",
+      "expansion": "units",
+      "description": "U. Write it out: on the Joint Commission's Do Not Use list."
+    },
+    {
+      "id": "mxgtt",
+      "abbreviation": ";mxgtt",
+      "expansion": "drops",
+      "description": "gtt, from Latin guttae."
+    },
+    {
+      "id": "mxtab",
+      "abbreviation": ";mxtab",
+      "expansion": "tablet",
+      "description": "tab."
+    },
+    {
+      "id": "mxcap",
+      "abbreviation": ";mxcap",
+      "expansion": "capsule",
+      "description": "cap."
+    },
+    {
+      "id": "mxbp",
+      "abbreviation": ";mxbp",
+      "expansion": "blood pressure (BP)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxhr",
+      "abbreviation": ";mxhr",
+      "expansion": "heart rate (HR)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxrr",
+      "abbreviation": ";mxrr",
+      "expansion": "respiratory rate (RR)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxspo2",
+      "abbreviation": ";mxspo2",
+      "expansion": "oxygen saturation (SpO2)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxbmi",
+      "abbreviation": ";mxbmi",
+      "expansion": "body mass index (BMI)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxcbc",
+      "abbreviation": ";mxcbc",
+      "expansion": "complete blood count (CBC)",
+      "description": "UK: full blood count (FBC)."
+    },
+    {
+      "id": "mxbmp",
+      "abbreviation": ";mxbmp",
+      "expansion": "basic metabolic panel (BMP)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxcmp",
+      "abbreviation": ";mxcmp",
+      "expansion": "comprehensive metabolic panel (CMP)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxa1c",
+      "abbreviation": ";mxa1c",
+      "expansion": "hemoglobin A1c (HbA1c)",
+      "description": "UK spelling: haemoglobin."
+    },
+    {
+      "id": "mxldl",
+      "abbreviation": ";mxldl",
+      "expansion": "low-density lipoprotein (LDL) cholesterol",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxhdl",
+      "abbreviation": ";mxhdl",
+      "expansion": "high-density lipoprotein (HDL) cholesterol",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxecg",
+      "abbreviation": ";mxecg",
+      "expansion": "electrocardiogram (ECG or EKG)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxeeg",
+      "abbreviation": ";mxeeg",
+      "expansion": "electroencephalogram (EEG)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxmri",
+      "abbreviation": ";mxmri",
+      "expansion": "magnetic resonance imaging (MRI)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxct",
+      "abbreviation": ";mxct",
+      "expansion": "computed tomography (CT) scan",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxhtn",
+      "abbreviation": ";mxhtn",
+      "expansion": "hypertension (high blood pressure)",
+      "description": "HTN."
+    },
+    {
+      "id": "mxmi",
+      "abbreviation": ";mxmi",
+      "expansion": "myocardial infarction (heart attack)",
+      "description": "MI."
+    },
+    {
+      "id": "mxchf",
+      "abbreviation": ";mxchf",
+      "expansion": "congestive heart failure (CHF)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxcopd",
+      "abbreviation": ";mxcopd",
+      "expansion": "chronic obstructive pulmonary disease (COPD)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxcva",
+      "abbreviation": ";mxcva",
+      "expansion": "cerebrovascular accident (stroke)",
+      "description": "CVA."
+    },
+    {
+      "id": "mxtia",
+      "abbreviation": ";mxtia",
+      "expansion": "transient ischemic attack (TIA)",
+      "description": "UK spelling: ischaemic."
+    },
+    {
+      "id": "mxdvt",
+      "abbreviation": ";mxdvt",
+      "expansion": "deep vein thrombosis (DVT)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxpe",
+      "abbreviation": ";mxpe",
+      "expansion": "pulmonary embolism (PE)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxgerd",
+      "abbreviation": ";mxgerd",
+      "expansion": "gastroesophageal reflux disease (GERD)",
+      "description": "UK: gastro-oesophageal reflux disease (GORD)."
+    },
+    {
+      "id": "mxuti",
+      "abbreviation": ";mxuti",
+      "expansion": "urinary tract infection (UTI)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxt1d",
+      "abbreviation": ";mxt1d",
+      "expansion": "type 1 diabetes",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxt2d",
+      "abbreviation": ";mxt2d",
+      "expansion": "type 2 diabetes",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxra",
+      "abbreviation": ";mxra",
+      "expansion": "rheumatoid arthritis (RA)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxms",
+      "abbreviation": ";mxms",
+      "expansion": "multiple sclerosis (MS)",
+      "description": "As a diagnosis; MS for a drug name is on the Do Not Use list."
+    },
+    {
+      "id": "mxod",
+      "abbreviation": ";mxod",
+      "expansion": "right eye",
+      "description": "OD. Write it out: on the ISMP list of error-prone abbreviations."
+    },
+    {
+      "id": "mxos",
+      "abbreviation": ";mxos",
+      "expansion": "left eye",
+      "description": "OS. Write it out: on the ISMP list of error-prone abbreviations."
+    },
+    {
+      "id": "mxou",
+      "abbreviation": ";mxou",
+      "expansion": "both eyes",
+      "description": "OU. Write it out: on the ISMP list of error-prone abbreviations."
+    },
+    {
+      "id": "mxva",
+      "abbreviation": ";mxva",
+      "expansion": "visual acuity (VA)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxvf",
+      "abbreviation": ";mxvf",
+      "expansion": "visual field",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxiop",
+      "abbreviation": ";mxiop",
+      "expansion": "intraocular pressure (IOP)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxlp",
+      "abbreviation": ";mxlp",
+      "expansion": "light perception (LP)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxnlp",
+      "abbreviation": ";mxnlp",
+      "expansion": "no light perception (NLP)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxamd",
+      "abbreviation": ";mxamd",
+      "expansion": "age-related macular degeneration (AMD)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxdr",
+      "abbreviation": ";mxdr",
+      "expansion": "diabetic retinopathy",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxrp",
+      "abbreviation": ";mxrp",
+      "expansion": "retinitis pigmentosa (RP)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxrop",
+      "abbreviation": ";mxrop",
+      "expansion": "retinopathy of prematurity (ROP)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxlca",
+      "abbreviation": ";mxlca",
+      "expansion": "Leber congenital amaurosis (LCA)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxlhon",
+      "abbreviation": ";mxlhon",
+      "expansion": "Leber hereditary optic neuropathy (LHON)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxonh",
+      "abbreviation": ";mxonh",
+      "expansion": "optic nerve hypoplasia (ONH)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxcvi",
+      "abbreviation": ";mxcvi",
+      "expansion": "cerebral visual impairment (CVI)",
+      "description": "Also called cortical visual impairment."
+    },
+    {
+      "id": "mxdx",
+      "abbreviation": ";mxdx",
+      "expansion": "diagnosis",
+      "description": "Dx."
+    },
+    {
+      "id": "mxrx",
+      "abbreviation": ";mxrx",
+      "expansion": "prescription",
+      "description": "Rx."
+    },
+    {
+      "id": "mxtx",
+      "abbreviation": ";mxtx",
+      "expansion": "treatment",
+      "description": "Tx."
+    },
+    {
+      "id": "mxhx",
+      "abbreviation": ";mxhx",
+      "expansion": "history",
+      "description": "Hx."
+    },
+    {
+      "id": "mxsx",
+      "abbreviation": ";mxsx",
+      "expansion": "symptoms",
+      "description": "Sx."
+    },
+    {
+      "id": "mxfx",
+      "abbreviation": ";mxfx",
+      "expansion": "fracture",
+      "description": "Fx."
+    },
+    {
+      "id": "mxphys",
+      "abbreviation": ";mxphys",
+      "expansion": "physical therapy (PT)",
+      "description": "UK: physiotherapy."
+    },
+    {
+      "id": "mxocc",
+      "abbreviation": ";mxocc",
+      "expansion": "occupational therapy (OT)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxadl",
+      "abbreviation": ";mxadl",
+      "expansion": "activities of daily living (ADLs)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxdnr",
+      "abbreviation": ";mxdnr",
+      "expansion": "do not resuscitate (DNR)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxnsaid",
+      "abbreviation": ";mxnsaid",
+      "expansion": "nonsteroidal anti-inflammatory drug (NSAID)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxotc",
+      "abbreviation": ";mxotc",
+      "expansion": "over the counter (OTC)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxprimary",
+      "abbreviation": ";mxprimary",
+      "expansion": "primary care provider (PCP)",
+      "description": "PCP. UK: GP."
+    },
+    {
+      "id": "mxer",
+      "abbreviation": ";mxer",
+      "expansion": "emergency room (ER)",
+      "description": "UK: accident and emergency (A&E)."
+    },
+    {
+      "id": "mxicu",
+      "abbreviation": ";mxicu",
+      "expansion": "intensive care unit (ICU)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxehr",
+      "abbreviation": ";mxehr",
+      "expansion": "electronic health record (EHR)",
+      "description": "Spelled out."
+    },
+    {
+      "id": "mxhipaa",
+      "abbreviation": ";mxhipaa",
+      "expansion": "Health Insurance Portability and Accountability Act (HIPAA)",
+      "description": "US."
+    },
+    {
+      "id": "mxappt",
+      "abbreviation": ";mxappt",
+      "expansion": "I would like to make an appointment with ${field:Doctor or clinic} about ${field:Reason}. I am available ${field:Days and times}.",
+      "description": "Booking."
+    },
+    {
+      "id": "mxrefill",
+      "abbreviation": ";mxrefill",
+      "expansion": "I would like to request a refill of ${field:Medicine and strength}, prescribed by ${field:Prescriber}.",
+      "description": "Refill request."
+    },
+    {
+      "id": "mxformat",
+      "abbreviation": ";mxformat",
+      "expansion": "I am blind, so please send my test results, visit summaries and letters in an accessible format, such as ${field:Format=email or an accessible PDF}.",
+      "description": "Accessible formats request."
+    }
+  ]
+}

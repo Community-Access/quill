@@ -1,0 +1,115 @@
+{
+  "manifest": {
+    "name": "Job search and cover letters",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "A cover letter, thank-you and follow-up messages, offer replies, a resignation letter and interview phrases.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "jbcover",
+      "abbreviation": ";jbcover",
+      "expansion": "Dear ${field:Hiring manager's name=Hiring Manager},\n\nI am writing to apply for the ${field:Job title} position at ${field:Company}, which I saw on ${field:Where you saw it}. ${cursor}\n\nThank you for considering my application. I would welcome the chance to discuss how I could contribute to ${field:Company}.\n\nSincerely,\n${field:Your name; remember}",
+      "description": "A cover letter."
+    },
+    {
+      "id": "jbthanks",
+      "abbreviation": ";jbthanks",
+      "expansion": "Dear ${field:Interviewer's name},\n\nThank you for taking the time to meet with me on ${field:Day} about the ${field:Job title} role. I enjoyed learning about ${field:Something you discussed}, and I am even more interested in joining ${field:Company}.\n\nPlease let me know if you need anything else from me.\n\nBest regards,\n${field:Your name; remember}",
+      "description": "Thank you after an interview."
+    },
+    {
+      "id": "jbfollow",
+      "abbreviation": ";jbfollow",
+      "expansion": "Dear ${field:Name},\n\nI applied for the ${field:Job title} position on ${field:Date applied} and wanted to confirm that my application arrived. I am still very interested in the role and happy to provide anything else you need.\n\nBest regards,\n${field:Your name; remember}",
+      "description": "Following up on an application."
+    },
+    {
+      "id": "jbaccept",
+      "abbreviation": ";jbaccept",
+      "expansion": "Dear ${field:Name},\n\nThank you for offering me the position of ${field:Job title}. I am delighted to accept, and I look forward to starting on ${field:Start date}.\n\nBest regards,\n${field:Your name; remember}",
+      "description": "Accepting an offer."
+    },
+    {
+      "id": "jbdecline",
+      "abbreviation": ";jbdecline",
+      "expansion": "Dear ${field:Name},\n\nThank you for offering me the position of ${field:Job title}. After careful thought, I have decided to decline. I appreciated the time you and the team gave me, and I hope our paths cross again.\n\nBest regards,\n${field:Your name; remember}",
+      "description": "Declining an offer."
+    },
+    {
+      "id": "jbresign",
+      "abbreviation": ";jbresign",
+      "expansion": "Dear ${field:Manager's name},\n\nPlease accept this letter as notice of my resignation from my position as ${field:Job title}. My last day will be ${field:Last day}.\n\nThank you for the opportunities I have had here. I will do everything I can to make the handover smooth.\n\nSincerely,\n${field:Your name; remember}",
+      "description": "Resignation letter."
+    },
+    {
+      "id": "jbreference",
+      "abbreviation": ";jbreference",
+      "expansion": "Dear ${field:Name},\n\nI am applying for a ${field:Job title} role and wondered whether you would be willing to act as a reference for me. I enjoyed working with you at ${field:Where}, and I think you could speak to ${field:What they could speak to}.\n\nThank you,\n${field:Your name; remember}",
+      "description": "Asking for a reference."
+    },
+    {
+      "id": "jbconnect",
+      "abbreviation": ";jbconnect",
+      "expansion": "Hello ${field:Name}, I am ${field:Your role or field} and I admire your work on ${field:Their work}. I would value connecting and learning from your experience.",
+      "description": "Networking message."
+    },
+    {
+      "id": "jbskills",
+      "abbreviation": ";jbskills",
+      "expansion": "In my current role as ${field:Current role} at ${field:Current employer}, I ${cursor}",
+      "description": "Experience sentence."
+    },
+    {
+      "id": "jbexcited",
+      "abbreviation": ";jbexcited",
+      "expansion": "I was excited to see this role because ${cursor}",
+      "description": "Why this job."
+    },
+    {
+      "id": "jbavail",
+      "abbreviation": ";jbavail",
+      "expansion": "I am available for an interview on ${field:Days and times}.",
+      "description": "Availability."
+    },
+    {
+      "id": "jbaccom",
+      "abbreviation": ";jbaccom",
+      "expansion": "For the interview, I would like to request an accommodation: ${field:What you need, such as the documents in advance or an accessible format}.",
+      "description": "Interview accommodation request."
+    },
+    {
+      "id": "jbsalary",
+      "abbreviation": ";jbsalary",
+      "expansion": "My salary expectation is in the range of ${field:Range}, depending on the full benefits package.",
+      "description": "Salary range."
+    },
+    {
+      "id": "jbrefs",
+      "abbreviation": ";jbrefs",
+      "expansion": "References are available on request.",
+      "description": "End of a résumé."
+    },
+    {
+      "id": "jbresume",
+      "abbreviation": ";jbresume",
+      "expansion": "résumé",
+      "description": "Correctly accented."
+    },
+    {
+      "id": "jbsummary",
+      "abbreviation": ";jbsummary",
+      "expansion": "${field:Job title} with ${field:Number} years of experience in ${field:Field}. ${cursor}",
+      "description": "Résumé summary line."
+    },
+    {
+      "id": "jbstar",
+      "abbreviation": ";jbstar",
+      "expansion": "Situation: ${cursor}\nTask: \nAction: \nResult: ",
+      "description": "STAR outline for interview answers."
+    }
+  ]
+}

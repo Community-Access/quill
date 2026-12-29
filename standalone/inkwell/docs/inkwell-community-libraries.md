@@ -77,8 +77,7 @@ If an abbreviation expands when you did not want it, press Backspace straight aw
 
 Each table lists the abbreviation, exactly what it types, and a note. In the middle column:
 
-- `
-` means a new line.
+- `\n` means a new line.
 - `${field:Name}` asks you for a value labelled Name; `${field:Name=Ana}` starts the box with Ana; `${area:...}` is a box for several lines; `${choice:Tone|Formal|Friendly}` offers a list; `${datefield:...}` asks for a date.
 - `${date}`, `${time}` and the forms after them type today's date or the time.
 - `${cursor}` is where the cursor is left afterwards.

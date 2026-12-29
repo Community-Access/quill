@@ -1,0 +1,169 @@
+{
+  "manifest": {
+    "name": "Vision rehabilitation and orientation and mobility",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Cane techniques, travel terms, street features and the professions of vision rehabilitation.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "omom",
+      "abbreviation": ";omom",
+      "expansion": "orientation and mobility (O&M)",
+      "description": "The term."
+    },
+    {
+      "id": "omcane",
+      "abbreviation": ";omcane",
+      "expansion": "long white cane",
+      "description": "The term."
+    },
+    {
+      "id": "omtouch",
+      "abbreviation": ";omtouch",
+      "expansion": "two-point touch technique",
+      "description": "Cane taps either side."
+    },
+    {
+      "id": "omconstant",
+      "abbreviation": ";omconstant",
+      "expansion": "constant-contact technique",
+      "description": "Cane tip stays on the ground."
+    },
+    {
+      "id": "omguide",
+      "abbreviation": ";omguide",
+      "expansion": "human guide technique (formerly called sighted guide)",
+      "description": "The term."
+    },
+    {
+      "id": "omtrail",
+      "abbreviation": ";omtrail",
+      "expansion": "trailing",
+      "description": "Following a wall or surface with a hand or the cane."
+    },
+    {
+      "id": "omshore",
+      "abbreviation": ";omshore",
+      "expansion": "shorelining",
+      "description": "Following an edge, such as grass beside a path, with the cane."
+    },
+    {
+      "id": "omsquare",
+      "abbreviation": ";omsquare",
+      "expansion": "squaring off",
+      "description": "Aligning the body with a surface to set a straight line of travel."
+    },
+    {
+      "id": "omprotect",
+      "abbreviation": ";omprotect",
+      "expansion": "protective techniques (upper and lower body)",
+      "description": "The term."
+    },
+    {
+      "id": "omdog",
+      "abbreviation": ";omdog",
+      "expansion": "guide dog",
+      "description": "The term."
+    },
+    {
+      "id": "omclock",
+      "abbreviation": ";omclock",
+      "expansion": "at ${field:Hour} o'clock",
+      "description": "Clock-face directions: 12 is straight ahead."
+    },
+    {
+      "id": "omlandmark",
+      "abbreviation": ";omlandmark",
+      "expansion": "landmarks and clues",
+      "description": "The term."
+    },
+    {
+      "id": "omaps",
+      "abbreviation": ";omaps",
+      "expansion": "accessible pedestrian signal (APS)",
+      "description": "Signal with sound and vibration."
+    },
+    {
+      "id": "omdomes",
+      "abbreviation": ";omdomes",
+      "expansion": "detectable warning surface (truncated domes)",
+      "description": "US term."
+    },
+    {
+      "id": "omtactile",
+      "abbreviation": ";omtactile",
+      "expansion": "tactile paving",
+      "description": "UK and international term."
+    },
+    {
+      "id": "omcurb",
+      "abbreviation": ";omcurb",
+      "expansion": "curb ramp",
+      "description": "UK: dropped kerb."
+    },
+    {
+      "id": "omsurge",
+      "abbreviation": ";omsurge",
+      "expansion": "parallel traffic surge",
+      "description": "Traffic beside you starting to move: a crossing cue."
+    },
+    {
+      "id": "omroute",
+      "abbreviation": ";omroute",
+      "expansion": "route planning",
+      "description": "The term."
+    },
+    {
+      "id": "omwayfinding",
+      "abbreviation": ";omwayfinding",
+      "expansion": "GPS wayfinding app",
+      "description": "The term."
+    },
+    {
+      "id": "omcoms",
+      "abbreviation": ";omcoms",
+      "expansion": "Certified Orientation and Mobility Specialist (COMS)",
+      "description": "The term."
+    },
+    {
+      "id": "omcvrt",
+      "abbreviation": ";omcvrt",
+      "expansion": "Certified Vision Rehabilitation Therapist (CVRT)",
+      "description": "The term."
+    },
+    {
+      "id": "omclvt",
+      "abbreviation": ";omclvt",
+      "expansion": "Certified Low Vision Therapist (CLVT)",
+      "description": "The term."
+    },
+    {
+      "id": "omtvi",
+      "abbreviation": ";omtvi",
+      "expansion": "teacher of students with visual impairments (TVI or TSVI)",
+      "description": "The term."
+    },
+    {
+      "id": "omecc",
+      "abbreviation": ";omecc",
+      "expansion": "Expanded Core Curriculum (ECC)",
+      "description": "The nine areas taught to blind and low-vision students."
+    },
+    {
+      "id": "omacvrep",
+      "abbreviation": ";omacvrep",
+      "expansion": "Academy for Certification of Vision Rehabilitation and Education Professionals (ACVREP)",
+      "description": "Certifies COMS, CVRT and CLVT."
+    },
+    {
+      "id": "omvr",
+      "abbreviation": ";omvr",
+      "expansion": "vocational rehabilitation (VR)",
+      "description": "The term."
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "manifest": {
+    "name": "Currency symbols",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Currency signs the keyboard lacks, by their three-letter ISO code: ;eur gives €."
+  },
+  "abbreviations": [
+    {
+      "id": "eur",
+      "abbreviation": ";eur",
+      "expansion": "€",
+      "description": "Euro.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "gbp",
+      "abbreviation": ";gbp",
+      "expansion": "£",
+      "description": "Pound sterling, United Kingdom.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "jpy",
+      "abbreviation": ";jpy",
+      "expansion": "¥",
+      "description": "Japanese yen. The same sign is used for the Chinese yuan (CNY).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "inr",
+      "abbreviation": ";inr",
+      "expansion": "₹",
+      "description": "Indian rupee.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "krw",
+      "abbreviation": ";krw",
+      "expansion": "₩",
+      "description": "South Korean won.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "rub",
+      "abbreviation": ";rub",
+      "expansion": "₽",
+      "description": "Russian ruble.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "try",
+      "abbreviation": ";try",
+      "expansion": "₺",
+      "description": "Turkish lira.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ils",
+      "abbreviation": ";ils",
+      "expansion": "₪",
+      "description": "Israeli new shekel.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ngn",
+      "abbreviation": ";ngn",
+      "expansion": "₦",
+      "description": "Nigerian naira.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "php",
+      "abbreviation": ";php",
+      "expansion": "₱",
+      "description": "Philippine peso.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "thb",
+      "abbreviation": ";thb",
+      "expansion": "฿",
+      "description": "Thai baht.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "vnd",
+      "abbreviation": ";vnd",
+      "expansion": "₫",
+      "description": "Vietnamese dong.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "uah",
+      "abbreviation": ";uah",
+      "expansion": "₴",
+      "description": "Ukrainian hryvnia.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "crc",
+      "abbreviation": ";crc",
+      "expansion": "₡",
+      "description": "Costa Rican colón.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "pyg",
+      "abbreviation": ";pyg",
+      "expansion": "₲",
+      "description": "Paraguayan guaraní.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ghs",
+      "abbreviation": ";ghs",
+      "expansion": "₵",
+      "description": "Ghanaian cedi.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "kzt",
+      "abbreviation": ";kzt",
+      "expansion": "₸",
+      "description": "Kazakhstani tenge.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "mnt",
+      "abbreviation": ";mnt",
+      "expansion": "₮",
+      "description": "Mongolian tögrög.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "azn",
+      "abbreviation": ";azn",
+      "expansion": "₼",
+      "description": "Azerbaijani manat.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "gel",
+      "abbreviation": ";gel",
+      "expansion": "₾",
+      "description": "Georgian lari.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "bdt",
+      "abbreviation": ";bdt",
+      "expansion": "৳",
+      "description": "Bangladeshi taka.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "btc",
+      "abbreviation": ";btc",
+      "expansion": "₿",
+      "description": "Bitcoin (not an ISO code; the sign was added to Unicode in 2017).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "cent",
+      "abbreviation": ";cent",
+      "expansion": "¢",
+      "description": "Cent sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "curren",
+      "abbreviation": ";curren",
+      "expansion": "¤",
+      "description": "Generic currency sign.",
+      "immediate": true,
+      "anywhere": true
+    }
+  ]
+}

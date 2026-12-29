@@ -1,0 +1,199 @@
+{
+  "manifest": {
+    "name": "Braille terms",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Braille codes, indicators, devices and organizations, with their correct names.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "brueb",
+      "abbreviation": ";brueb",
+      "expansion": "Unified English Braille (UEB)",
+      "description": "The English braille code adopted in the US in 2016."
+    },
+    {
+      "id": "brebae",
+      "abbreviation": ";brebae",
+      "expansion": "English Braille American Edition (EBAE)",
+      "description": "The US code before UEB."
+    },
+    {
+      "id": "brnemeth",
+      "abbreviation": ";brnemeth",
+      "expansion": "Nemeth Code for Mathematics and Science Notation",
+      "description": "Math code still used in the US alongside UEB."
+    },
+    {
+      "id": "brcontracted",
+      "abbreviation": ";brcontracted",
+      "expansion": "contracted braille (formerly called Grade 2)",
+      "description": "The term."
+    },
+    {
+      "id": "bruncontracted",
+      "abbreviation": ";bruncontracted",
+      "expansion": "uncontracted braille (formerly called Grade 1)",
+      "description": "The term."
+    },
+    {
+      "id": "brcomputer",
+      "abbreviation": ";brcomputer",
+      "expansion": "computer braille",
+      "description": "One cell for each print character."
+    },
+    {
+      "id": "br8dot",
+      "abbreviation": ";br8dot",
+      "expansion": "eight-dot braille",
+      "description": "Six dots plus dots 7 and 8."
+    },
+    {
+      "id": "brmusic",
+      "abbreviation": ";brmusic",
+      "expansion": "braille music code",
+      "description": "The term."
+    },
+    {
+      "id": "brjumbo",
+      "abbreviation": ";brjumbo",
+      "expansion": "jumbo braille",
+      "description": "Enlarged cells."
+    },
+    {
+      "id": "brcell",
+      "abbreviation": ";brcell",
+      "expansion": "braille cell",
+      "description": "Six dots, two columns of three."
+    },
+    {
+      "id": "brdots",
+      "abbreviation": ";brdots",
+      "expansion": "dots ${field:Dot numbers, such as 1-2-5}",
+      "description": "Dot numbers."
+    },
+    {
+      "id": "brnumind",
+      "abbreviation": ";brnumind",
+      "expansion": "numeric indicator (dots 3-4-5-6)",
+      "description": "UEB and EBAE."
+    },
+    {
+      "id": "brcapind",
+      "abbreviation": ";brcapind",
+      "expansion": "capital letter indicator (dot 6)",
+      "description": "UEB."
+    },
+    {
+      "id": "brcapword",
+      "abbreviation": ";brcapword",
+      "expansion": "capitalized word indicator (dots 6-6)",
+      "description": "UEB."
+    },
+    {
+      "id": "brg1ind",
+      "abbreviation": ";brg1ind",
+      "expansion": "grade 1 indicator (dots 5-6)",
+      "description": "UEB: the next symbol is not a contraction."
+    },
+    {
+      "id": "brdisplay",
+      "abbreviation": ";brdisplay",
+      "expansion": "refreshable braille display",
+      "description": "The term."
+    },
+    {
+      "id": "brnotetaker",
+      "abbreviation": ";brnotetaker",
+      "expansion": "braille notetaker",
+      "description": "The term."
+    },
+    {
+      "id": "brrouting",
+      "abbreviation": ";brrouting",
+      "expansion": "cursor routing keys",
+      "description": "Keys above each braille cell."
+    },
+    {
+      "id": "brperkins",
+      "abbreviation": ";brperkins",
+      "expansion": "Perkins Brailler",
+      "description": "Manual braille writer."
+    },
+    {
+      "id": "brslate",
+      "abbreviation": ";brslate",
+      "expansion": "slate and stylus",
+      "description": "The term."
+    },
+    {
+      "id": "brembosser",
+      "abbreviation": ";brembosser",
+      "expansion": "braille embosser",
+      "description": "A braille printer."
+    },
+    {
+      "id": "brtactile",
+      "abbreviation": ";brtactile",
+      "expansion": "tactile graphics",
+      "description": "The term."
+    },
+    {
+      "id": "brbrf",
+      "abbreviation": ";brbrf",
+      "expansion": "Braille Ready Format (BRF)",
+      "description": "Formatted braille file."
+    },
+    {
+      "id": "brebraille",
+      "abbreviation": ";brebraille",
+      "expansion": "eBraille",
+      "description": "The DAISY Consortium's digital braille format."
+    },
+    {
+      "id": "brbana",
+      "abbreviation": ";brbana",
+      "expansion": "Braille Authority of North America (BANA)",
+      "description": "The term."
+    },
+    {
+      "id": "bricb",
+      "abbreviation": ";bricb",
+      "expansion": "International Council on English Braille (ICEB)",
+      "description": "The term."
+    },
+    {
+      "id": "brtranscriber",
+      "abbreviation": ";brtranscriber",
+      "expansion": "NLS-certified braille transcriber",
+      "description": "Certified by the National Library Service."
+    },
+    {
+      "id": "brproof",
+      "abbreviation": ";brproof",
+      "expansion": "braille proofreader",
+      "description": "The term."
+    },
+    {
+      "id": "brprintbr",
+      "abbreviation": ";brprintbr",
+      "expansion": "print-braille",
+      "description": "Print and braille on the same page."
+    },
+    {
+      "id": "brlouis",
+      "abbreviation": ";brlouis",
+      "expansion": "Louis Braille (1809–1852)",
+      "description": "The term."
+    },
+    {
+      "id": "brday",
+      "abbreviation": ";brday",
+      "expansion": "World Braille Day (January 4)",
+      "description": "Louis Braille's birthday; a UN observance since 2019."
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "libraries": [
+    {
+      "name": "Typography and punctuation",
+      "description": "Dashes, curly quotes, ellipsis, spaces that do not break, and the marks a keyboard lacks.",
+      "address": "https://community-access.github.io/quill/libraries/typography.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Accented letters",
+      "description": "Letters with accents for Spanish, French, German, Portuguese, Italian and the Nordic languages, typed in the middle of a word.",
+      "address": "https://community-access.github.io/quill/libraries/accented-letters.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Math and logic symbols",
+      "description": "Operators, comparisons, sets, logic, fractions, superscripts and subscripts.",
+      "address": "https://community-access.github.io/quill/libraries/math-symbols.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Greek letters",
+      "description": "The 24 letters of the Greek alphabet, small and capital, for math, science and fraternity names.",
+      "address": "https://community-access.github.io/quill/libraries/greek-letters.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Arrows, checks and shapes",
+      "description": "Arrows, check marks, ballot boxes, bullets, stars and card suits.",
+      "address": "https://community-access.github.io/quill/libraries/arrows-and-shapes.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Currency symbols",
+      "description": "Currency signs the keyboard lacks, by their three-letter ISO code: ;eur gives €.",
+      "address": "https://community-access.github.io/quill/libraries/currency-symbols.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Units and measurements",
+      "description": "Degrees, squares and cubes, micro units, ohms and other units with characters the keyboard lacks.",
+      "address": "https://community-access.github.io/quill/libraries/units.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Emoji by name",
+      "description": "About 200 of the most used emoji by name, from faces and hands to hearts, weather, animals and food.",
+      "address": "https://community-access.github.io/quill/libraries/emoji.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Help desk and support replies",
+      "description": "Greetings, questions, troubleshooting steps and closings for support tickets and chat, including assistive technology support.",
+      "address": "https://community-access.github.io/quill/libraries/help-desk-replies.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Email openings, closings and signatures",
+      "description": "Greetings, everyday sentences, sign-offs and a signature with fill-in fields.",
+      "address": "https://community-access.github.io/quill/libraries/email.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Keyboard instructions for Windows",
+      "description": "Plain sentences that tell someone which keys to press in Windows 11, for training notes and support replies.",
+      "address": "https://community-access.github.io/quill/libraries/windows-keyboard-instructions.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Accessibility and assistive technology terms",
+      "description": "Accessibility laws, standards, organizations and assistive technology terms, spelled out with their acronyms.",
+      "address": "https://community-access.github.io/quill/libraries/accessibility-terms.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "WCAG 2.2 success criteria",
+      "description": "Every WCAG 2.2 success criterion by number, with its exact name and level, for reports and tickets.",
+      "address": "https://community-access.github.io/quill/libraries/wcag-22.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Accessibility test findings",
+      "description": "Ready-written findings for accessibility reports: the issue, WCAG reference, impact and recommendation, with fields for the location and severity.",
+      "address": "https://community-access.github.io/quill/libraries/accessibility-findings.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Alt text and image descriptions",
+      "description": "Starters for alt text, image descriptions on social media, charts, screenshots and other pictures.",
+      "address": "https://community-access.github.io/quill/libraries/alt-text.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Braille terms",
+      "description": "Braille codes, indicators, devices and organizations, with their correct names.",
+      "address": "https://community-access.github.io/quill/libraries/braille-terms.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Vision rehabilitation and orientation and mobility",
+      "description": "Cane techniques, travel terms, street features and the professions of vision rehabilitation.",
+      "address": "https://community-access.github.io/quill/libraries/orientation-mobility.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Markdown extras",
+      "description": "Task lists, footnotes, alerts, collapsed sections, front matter and more, beyond the built-in Markdown library.",
+      "address": "https://community-access.github.io/quill/libraries/markdown-extras.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Accessible HTML snippets",
+      "description": "Accessible patterns for web pages: a page skeleton, skip link, labelled fields, fieldsets, dialogs, live regions and captions.",
+      "address": "https://community-access.github.io/quill/libraries/accessible-html.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Code review and GitHub comments",
+      "description": "Review comment labels, common review replies, closing keywords, trailers, and pull request and bug report templates.",
+      "address": "https://community-access.github.io/quill/libraries/code-review.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Dates and times",
+      "description": "Today's date in US, UK and ISO styles, the time, timestamps, and dates worked out from today such as next Monday.",
+      "address": "https://community-access.github.io/quill/libraries/dates-and-times.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Meeting notes and agendas",
+      "description": "An agenda, meeting notes, action items, invitations and the sentences that make a meeting accessible.",
+      "address": "https://community-access.github.io/quill/libraries/meetings.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Job search and cover letters",
+      "description": "A cover letter, thank-you and follow-up messages, offer replies, a resignation letter and interview phrases.",
+      "address": "https://community-access.github.io/quill/libraries/job-search.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Teacher comments",
+      "description": "Report card comments, marking feedback and notes to families, with the student's name asked once and remembered.",
+      "address": "https://community-access.github.io/quill/libraries/teacher-comments.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Medical terms and abbreviations, written out",
+      "description": "Prescription abbreviations, tests, conditions and eye-care terms typed out in full, plus a few patient messages.",
+      "address": "https://community-access.github.io/quill/libraries/medical-terms.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Legal and formal phrases",
+      "description": "Latin legal terms, contract and correspondence phrases, and disability rights terms, correctly spelled.",
+      "address": "https://community-access.github.io/quill/libraries/legal-phrases.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Latin and borrowed words, correctly accented",
+      "description": "Latin phrases and words English borrowed from French, Spanish, German and others, with their accents: déjà vu, piñata, naïve.",
+      "address": "https://community-access.github.io/quill/libraries/borrowed-words.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Spanish phrases and words",
+      "description": "Greetings, courtesy, email openings and closings, celebrations and common accented words in Spanish.",
+      "address": "https://community-access.github.io/quill/libraries/spanish.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "French phrases and words",
+      "description": "Greetings, courtesy, letter openings and formal closings, celebrations and common accented words in French.",
+      "address": "https://community-access.github.io/quill/libraries/french.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "German phrases and words",
+      "description": "Greetings, courtesy, letter openings and closings, celebrations and common words with umlauts and ß.",
+      "address": "https://community-access.github.io/quill/libraries/german.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Portuguese phrases and words",
+      "description": "Greetings, courtesy, email openings and closings, celebrations and common accented words in Portuguese.",
+      "address": "https://community-access.github.io/quill/libraries/portuguese.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Italian phrases and words",
+      "description": "Greetings, courtesy, email openings and closings, celebrations, the days of the week and common accented words in Italian.",
+      "address": "https://community-access.github.io/quill/libraries/italian.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Podcast and internet radio",
+      "description": "Show notes, chapters, intros and outros, transcript conventions, and on-air lines for internet radio.",
+      "address": "https://community-access.github.io/quill/libraries/podcast-and-radio.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Ham radio",
+      "description": "Q-codes, prosigns and common amateur radio abbreviations with their meanings, plus a CQ call, log line and net check-in.",
+      "address": "https://community-access.github.io/quill/libraries/ham-radio.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Weather terms",
+      "description": "US National Weather Service alert names, weather terms and agencies spelled out, and report templates.",
+      "address": "https://community-access.github.io/quill/libraries/weather-terms.inkwell-library.json",
+      "version": "1.0.0"
+    },
+    {
+      "name": "Music terms",
+      "description": "Italian tempo, dynamics and expression terms spelled correctly, score directions, and music symbols.",
+      "address": "https://community-access.github.io/quill/libraries/music-terms.inkwell-library.json",
+      "version": "1.0.0"
+    }
+  ]
+}

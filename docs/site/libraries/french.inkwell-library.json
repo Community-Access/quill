@@ -1,0 +1,301 @@
+{
+  "manifest": {
+    "name": "French phrases and words",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Greetings, courtesy, letter openings and formal closings, celebrations and common accented words in French.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "frbonjour",
+      "abbreviation": ";frbonjour",
+      "expansion": "Bonjour",
+      "description": "Hello, good morning."
+    },
+    {
+      "id": "frbonsoir",
+      "abbreviation": ";frbonsoir",
+      "expansion": "Bonsoir",
+      "description": "Good evening."
+    },
+    {
+      "id": "frsalut",
+      "abbreviation": ";frsalut",
+      "expansion": "Salut",
+      "description": "Hi (informal)."
+    },
+    {
+      "id": "frcava",
+      "abbreviation": ";frcava",
+      "expansion": "Ça va ?",
+      "description": "How are you? (informal)"
+    },
+    {
+      "id": "frcomment",
+      "abbreviation": ";frcomment",
+      "expansion": "Comment allez-vous ?",
+      "description": "How are you? (formal)"
+    },
+    {
+      "id": "frenchante",
+      "abbreviation": ";frenchante",
+      "expansion": "Enchanté.",
+      "description": "Pleased to meet you (a woman writes Enchantée)."
+    },
+    {
+      "id": "fraurevoir",
+      "abbreviation": ";fraurevoir",
+      "expansion": "Au revoir.",
+      "description": "Goodbye."
+    },
+    {
+      "id": "frabientot",
+      "abbreviation": ";frabientot",
+      "expansion": "À bientôt.",
+      "description": "See you soon."
+    },
+    {
+      "id": "frademain",
+      "abbreviation": ";frademain",
+      "expansion": "À demain.",
+      "description": "See you tomorrow."
+    },
+    {
+      "id": "frbonnejournee",
+      "abbreviation": ";frbonnejournee",
+      "expansion": "Bonne journée.",
+      "description": "Have a good day."
+    },
+    {
+      "id": "frbonnesoiree",
+      "abbreviation": ";frbonnesoiree",
+      "expansion": "Bonne soirée.",
+      "description": "Have a good evening."
+    },
+    {
+      "id": "frmerci",
+      "abbreviation": ";frmerci",
+      "expansion": "Merci beaucoup.",
+      "description": "Thank you very much."
+    },
+    {
+      "id": "frjevous",
+      "abbreviation": ";frjevous",
+      "expansion": "Je vous en prie.",
+      "description": "You are welcome (formal)."
+    },
+    {
+      "id": "frderien",
+      "abbreviation": ";frderien",
+      "expansion": "De rien.",
+      "description": "You are welcome."
+    },
+    {
+      "id": "frsvp",
+      "abbreviation": ";frsvp",
+      "expansion": "s'il vous plaît",
+      "description": "Please (formal)."
+    },
+    {
+      "id": "frexcusez",
+      "abbreviation": ";frexcusez",
+      "expansion": "Excusez-moi.",
+      "description": "Excuse me."
+    },
+    {
+      "id": "frdesole",
+      "abbreviation": ";frdesole",
+      "expansion": "Désolé.",
+      "description": "Sorry (a woman writes Désolée)."
+    },
+    {
+      "id": "frpasdeprobleme",
+      "abbreviation": ";frpasdeprobleme",
+      "expansion": "Pas de problème.",
+      "description": "No problem."
+    },
+    {
+      "id": "frmadamemonsieur",
+      "abbreviation": ";frmadamemonsieur",
+      "expansion": "Madame, Monsieur,",
+      "description": "Dear Sir or Madam."
+    },
+    {
+      "id": "frcher",
+      "abbreviation": ";frcher",
+      "expansion": "${choice:Formule|Chère|Cher} ${field:Nom},",
+      "description": "Dear (to a woman or a man)."
+    },
+    {
+      "id": "frvotremessage",
+      "abbreviation": ";frvotremessage",
+      "expansion": "Merci pour votre message.",
+      "description": "Thank you for your message."
+    },
+    {
+      "id": "frcijoint",
+      "abbreviation": ";frcijoint",
+      "expansion": "Veuillez trouver ci-joint ${field:Document}.",
+      "description": "Please find attached."
+    },
+    {
+      "id": "frdisposition",
+      "abbreviation": ";frdisposition",
+      "expansion": "Je reste à votre disposition pour tout renseignement complémentaire.",
+      "description": "I remain available for any further information."
+    },
+    {
+      "id": "frattente",
+      "abbreviation": ";frattente",
+      "expansion": "Dans l'attente de votre réponse, ",
+      "description": "Looking forward to your reply."
+    },
+    {
+      "id": "frcordialement",
+      "abbreviation": ";frcordialement",
+      "expansion": "Cordialement,\n${field:Your name; remember}",
+      "description": "Regards: the usual email close."
+    },
+    {
+      "id": "frbiencordialement",
+      "abbreviation": ";frbiencordialement",
+      "expansion": "Bien cordialement,\n${field:Your name; remember}",
+      "description": "Kind regards."
+    },
+    {
+      "id": "frdistinguees",
+      "abbreviation": ";frdistinguees",
+      "expansion": "Je vous prie d'agréer, ${field:Formule=Madame, Monsieur}, l'expression de mes salutations distinguées.\n\n${field:Your name; remember}",
+      "description": "Formal letter close."
+    },
+    {
+      "id": "franniversaire",
+      "abbreviation": ";franniversaire",
+      "expansion": "Joyeux anniversaire !",
+      "description": "Happy birthday!"
+    },
+    {
+      "id": "frjoyeuxnoel",
+      "abbreviation": ";frjoyeuxnoel",
+      "expansion": "Joyeux Noël !",
+      "description": "Merry Christmas!"
+    },
+    {
+      "id": "frbonneannee",
+      "abbreviation": ";frbonneannee",
+      "expansion": "Bonne année !",
+      "description": "Happy New Year!"
+    },
+    {
+      "id": "frfelicitations",
+      "abbreviation": ";frfelicitations",
+      "expansion": "Félicitations !",
+      "description": "Congratulations!"
+    },
+    {
+      "id": "frtres",
+      "abbreviation": ";frtres",
+      "expansion": "très",
+      "description": "Very."
+    },
+    {
+      "id": "frdeja",
+      "abbreviation": ";frdeja",
+      "expansion": "déjà",
+      "description": "Already."
+    },
+    {
+      "id": "frou",
+      "abbreviation": ";frou",
+      "expansion": "où",
+      "description": "Where (ou without the accent means or)."
+    },
+    {
+      "id": "fretre",
+      "abbreviation": ";fretre",
+      "expansion": "être",
+      "description": "To be."
+    },
+    {
+      "id": "frapres",
+      "abbreviation": ";frapres",
+      "expansion": "après",
+      "description": "After."
+    },
+    {
+      "id": "freleve",
+      "abbreviation": ";freleve",
+      "expansion": "élève",
+      "description": "Pupil."
+    },
+    {
+      "id": "frfrancais",
+      "abbreviation": ";frfrancais",
+      "expansion": "français",
+      "description": "French."
+    },
+    {
+      "id": "frete",
+      "abbreviation": ";frete",
+      "expansion": "été",
+      "description": "Summer; been."
+    },
+    {
+      "id": "frpremiere",
+      "abbreviation": ";frpremiere",
+      "expansion": "première",
+      "description": "First (feminine)."
+    },
+    {
+      "id": "frprobleme",
+      "abbreviation": ";frprobleme",
+      "expansion": "problème",
+      "description": "Problem."
+    },
+    {
+      "id": "frfenetre",
+      "abbreviation": ";frfenetre",
+      "expansion": "fenêtre",
+      "description": "Window."
+    },
+    {
+      "id": "frgarcon",
+      "abbreviation": ";frgarcon",
+      "expansion": "garçon",
+      "description": "Boy."
+    },
+    {
+      "id": "frecole",
+      "abbreviation": ";frecole",
+      "expansion": "école",
+      "description": "School."
+    },
+    {
+      "id": "frmeme",
+      "abbreviation": ";frmeme",
+      "expansion": "même",
+      "description": "Same; even."
+    },
+    {
+      "id": "frpeutetre",
+      "abbreviation": ";frpeutetre",
+      "expansion": "peut-être",
+      "description": "Maybe."
+    },
+    {
+      "id": "frhopital",
+      "abbreviation": ";frhopital",
+      "expansion": "hôpital",
+      "description": "Hospital."
+    },
+    {
+      "id": "frtelephone",
+      "abbreviation": ";frtelephone",
+      "expansion": "téléphone",
+      "description": "Telephone."
+    }
+  ]
+}

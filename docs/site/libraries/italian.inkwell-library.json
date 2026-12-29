@@ -1,0 +1,301 @@
+{
+  "manifest": {
+    "name": "Italian phrases and words",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Greetings, courtesy, email openings and closings, celebrations, the days of the week and common accented words in Italian.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "itciao",
+      "abbreviation": ";itciao",
+      "expansion": "Ciao",
+      "description": "Hi; bye (informal)."
+    },
+    {
+      "id": "itbuongiorno",
+      "abbreviation": ";itbuongiorno",
+      "expansion": "Buongiorno",
+      "description": "Good morning, hello."
+    },
+    {
+      "id": "itbuonasera",
+      "abbreviation": ";itbuonasera",
+      "expansion": "Buonasera",
+      "description": "Good evening."
+    },
+    {
+      "id": "itbuonanotte",
+      "abbreviation": ";itbuonanotte",
+      "expansion": "Buonanotte",
+      "description": "Good night."
+    },
+    {
+      "id": "itcomesta",
+      "abbreviation": ";itcomesta",
+      "expansion": "Come sta?",
+      "description": "How are you? (formal)"
+    },
+    {
+      "id": "itcomeva",
+      "abbreviation": ";itcomeva",
+      "expansion": "Come va?",
+      "description": "How is it going?"
+    },
+    {
+      "id": "itpiacere",
+      "abbreviation": ";itpiacere",
+      "expansion": "Piacere.",
+      "description": "Pleased to meet you."
+    },
+    {
+      "id": "itarrivederci",
+      "abbreviation": ";itarrivederci",
+      "expansion": "Arrivederci.",
+      "description": "Goodbye."
+    },
+    {
+      "id": "itapresto",
+      "abbreviation": ";itapresto",
+      "expansion": "A presto.",
+      "description": "See you soon."
+    },
+    {
+      "id": "itadomani",
+      "abbreviation": ";itadomani",
+      "expansion": "A domani.",
+      "description": "See you tomorrow."
+    },
+    {
+      "id": "itgrazie",
+      "abbreviation": ";itgrazie",
+      "expansion": "Grazie mille.",
+      "description": "Thank you very much."
+    },
+    {
+      "id": "itprego",
+      "abbreviation": ";itprego",
+      "expansion": "Prego.",
+      "description": "You are welcome."
+    },
+    {
+      "id": "itperfavore",
+      "abbreviation": ";itperfavore",
+      "expansion": "per favore",
+      "description": "Please."
+    },
+    {
+      "id": "itscusi",
+      "abbreviation": ";itscusi",
+      "expansion": "Scusi.",
+      "description": "Excuse me (formal)."
+    },
+    {
+      "id": "itmidispiace",
+      "abbreviation": ";itmidispiace",
+      "expansion": "Mi dispiace.",
+      "description": "I am sorry."
+    },
+    {
+      "id": "itdinulla",
+      "abbreviation": ";itdinulla",
+      "expansion": "Di nulla.",
+      "description": "It was nothing."
+    },
+    {
+      "id": "itgentile",
+      "abbreviation": ";itgentile",
+      "expansion": "${choice:Saluto|Gentile|Gentilissima|Gentilissimo} ${field:Nome},",
+      "description": "Dear (formal)."
+    },
+    {
+      "id": "itegregio",
+      "abbreviation": ";itegregio",
+      "expansion": "Egregio ${field:Nome},",
+      "description": "Dear (very formal, to a man)."
+    },
+    {
+      "id": "itinallegato",
+      "abbreviation": ";itinallegato",
+      "expansion": "In allegato trova ${field:Documento}.",
+      "description": "Attached you will find."
+    },
+    {
+      "id": "itdisposizione",
+      "abbreviation": ";itdisposizione",
+      "expansion": "Resto a disposizione per qualsiasi chiarimento.",
+      "description": "I remain available for any clarification."
+    },
+    {
+      "id": "itattesa",
+      "abbreviation": ";itattesa",
+      "expansion": "In attesa di un Suo cortese riscontro, ",
+      "description": "Awaiting your kind reply."
+    },
+    {
+      "id": "itcordiali",
+      "abbreviation": ";itcordiali",
+      "expansion": "Cordiali saluti,\n${field:Your name; remember}",
+      "description": "Kind regards."
+    },
+    {
+      "id": "itdistinti",
+      "abbreviation": ";itdistinti",
+      "expansion": "Distinti saluti,\n${field:Your name; remember}",
+      "description": "Yours faithfully (formal)."
+    },
+    {
+      "id": "itunsaluto",
+      "abbreviation": ";itunsaluto",
+      "expansion": "Un saluto,\n${field:Your name; remember}",
+      "description": "Regards (friendly)."
+    },
+    {
+      "id": "itcompleanno",
+      "abbreviation": ";itcompleanno",
+      "expansion": "Buon compleanno!",
+      "description": "Happy birthday!"
+    },
+    {
+      "id": "itauguri",
+      "abbreviation": ";itauguri",
+      "expansion": "Tanti auguri!",
+      "description": "Best wishes!"
+    },
+    {
+      "id": "itnatale",
+      "abbreviation": ";itnatale",
+      "expansion": "Buon Natale!",
+      "description": "Merry Christmas!"
+    },
+    {
+      "id": "itannonuovo",
+      "abbreviation": ";itannonuovo",
+      "expansion": "Felice anno nuovo!",
+      "description": "Happy New Year!"
+    },
+    {
+      "id": "itcomplimenti",
+      "abbreviation": ";itcomplimenti",
+      "expansion": "Complimenti!",
+      "description": "Well done!"
+    },
+    {
+      "id": "itlunedi",
+      "abbreviation": ";itlunedi",
+      "expansion": "lunedì",
+      "description": "Monday."
+    },
+    {
+      "id": "itmartedi",
+      "abbreviation": ";itmartedi",
+      "expansion": "martedì",
+      "description": "Tuesday."
+    },
+    {
+      "id": "itmercoledi",
+      "abbreviation": ";itmercoledi",
+      "expansion": "mercoledì",
+      "description": "Wednesday."
+    },
+    {
+      "id": "itgiovedi",
+      "abbreviation": ";itgiovedi",
+      "expansion": "giovedì",
+      "description": "Thursday."
+    },
+    {
+      "id": "itvenerdi",
+      "abbreviation": ";itvenerdi",
+      "expansion": "venerdì",
+      "description": "Friday."
+    },
+    {
+      "id": "itperche",
+      "abbreviation": ";itperche",
+      "expansion": "perché",
+      "description": "Why; because (acute accent)."
+    },
+    {
+      "id": "itpoiche",
+      "abbreviation": ";itpoiche",
+      "expansion": "poiché",
+      "description": "Since (acute accent)."
+    },
+    {
+      "id": "itbenche",
+      "abbreviation": ";itbenche",
+      "expansion": "benché",
+      "description": "Although (acute accent)."
+    },
+    {
+      "id": "itpiu",
+      "abbreviation": ";itpiu",
+      "expansion": "più",
+      "description": "More."
+    },
+    {
+      "id": "itcitta",
+      "abbreviation": ";itcitta",
+      "expansion": "città",
+      "description": "City."
+    },
+    {
+      "id": "itgia",
+      "abbreviation": ";itgia",
+      "expansion": "già",
+      "description": "Already."
+    },
+    {
+      "id": "itcosi",
+      "abbreviation": ";itcosi",
+      "expansion": "così",
+      "description": "So; like this."
+    },
+    {
+      "id": "itcaffe",
+      "abbreviation": ";itcaffe",
+      "expansion": "caffè",
+      "description": "Coffee."
+    },
+    {
+      "id": "ituniversita",
+      "abbreviation": ";ituniversita",
+      "expansion": "università",
+      "description": "University."
+    },
+    {
+      "id": "itpero",
+      "abbreviation": ";itpero",
+      "expansion": "però",
+      "description": "But."
+    },
+    {
+      "id": "itcio",
+      "abbreviation": ";itcio",
+      "expansion": "ciò",
+      "description": "That."
+    },
+    {
+      "id": "itpuo",
+      "abbreviation": ";itpuo",
+      "expansion": "può",
+      "description": "Can (he, she, you formal)."
+    },
+    {
+      "id": "itquantita",
+      "abbreviation": ";itquantita",
+      "expansion": "quantità",
+      "description": "Quantity."
+    },
+    {
+      "id": "itliberta",
+      "abbreviation": ";itliberta",
+      "expansion": "libertà",
+      "description": "Freedom."
+    }
+  ]
+}

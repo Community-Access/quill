@@ -1,0 +1,290 @@
+{
+  "manifest": {
+    "name": "Accented letters",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Letters with accents for Spanish, French, German, Portuguese, Italian and the Nordic languages, typed in the middle of a word."
+  },
+  "abbreviations": [
+    {
+      "id": "aacute",
+      "abbreviation": ";aacute",
+      "expansion": "á",
+      "description": "a acute: Spanish, Portuguese.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "eacute",
+      "abbreviation": ";eacute",
+      "expansion": "é",
+      "description": "e acute: French, Spanish, Portuguese, Italian.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "iacute",
+      "abbreviation": ";iacute",
+      "expansion": "í",
+      "description": "i acute: Spanish, Portuguese.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "oacute",
+      "abbreviation": ";oacute",
+      "expansion": "ó",
+      "description": "o acute: Spanish, Portuguese, Polish.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "uacute",
+      "abbreviation": ";uacute",
+      "expansion": "ú",
+      "description": "u acute: Spanish, Portuguese.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "yacute",
+      "abbreviation": ";yacute",
+      "expansion": "ý",
+      "description": "y acute: Icelandic, Czech.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "agrave",
+      "abbreviation": ";agrave",
+      "expansion": "à",
+      "description": "a grave: French, Italian, Portuguese (à = a + a).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "egrave",
+      "abbreviation": ";egrave",
+      "expansion": "è",
+      "description": "e grave: French, Italian.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "igrave",
+      "abbreviation": ";igrave",
+      "expansion": "ì",
+      "description": "i grave: Italian.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ograve",
+      "abbreviation": ";ograve",
+      "expansion": "ò",
+      "description": "o grave: Italian.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ugrave",
+      "abbreviation": ";ugrave",
+      "expansion": "ù",
+      "description": "u grave: French (où), Italian.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "acirc",
+      "abbreviation": ";acirc",
+      "expansion": "â",
+      "description": "a circumflex: French, Portuguese.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ecirc",
+      "abbreviation": ";ecirc",
+      "expansion": "ê",
+      "description": "e circumflex: French, Portuguese.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "icirc",
+      "abbreviation": ";icirc",
+      "expansion": "î",
+      "description": "i circumflex: French.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ocirc",
+      "abbreviation": ";ocirc",
+      "expansion": "ô",
+      "description": "o circumflex: French, Portuguese.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ucirc",
+      "abbreviation": ";ucirc",
+      "expansion": "û",
+      "description": "u circumflex: French.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "auml",
+      "abbreviation": ";auml",
+      "expansion": "ä",
+      "description": "a umlaut: German, Swedish, Finnish.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "euml",
+      "abbreviation": ";euml",
+      "expansion": "ë",
+      "description": "e diaeresis: French (Noël), Dutch.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "iuml",
+      "abbreviation": ";iuml",
+      "expansion": "ï",
+      "description": "i diaeresis: French (naïf), Dutch.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ouml",
+      "abbreviation": ";ouml",
+      "expansion": "ö",
+      "description": "o umlaut: German, Swedish, Finnish, Turkish.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "uuml",
+      "abbreviation": ";uuml",
+      "expansion": "ü",
+      "description": "u umlaut: German, Spanish (pingüino), Turkish.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "yuml",
+      "abbreviation": ";yuml",
+      "expansion": "ÿ",
+      "description": "y diaeresis: rare French names.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ntilde",
+      "abbreviation": ";ntilde",
+      "expansion": "ñ",
+      "description": "n tilde: Spanish.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "atilde",
+      "abbreviation": ";atilde",
+      "expansion": "ã",
+      "description": "a tilde: Portuguese (não).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "otilde",
+      "abbreviation": ";otilde",
+      "expansion": "õ",
+      "description": "o tilde: Portuguese (põe).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ccedil",
+      "abbreviation": ";ccedil",
+      "expansion": "ç",
+      "description": "c cedilla: French, Portuguese, Turkish.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "szlig",
+      "abbreviation": ";szlig",
+      "expansion": "ß",
+      "description": "Sharp s (Eszett): German. Swiss German writes ss instead.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "aring",
+      "abbreviation": ";aring",
+      "expansion": "å",
+      "description": "a ring: Danish, Norwegian, Swedish.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "oslash",
+      "abbreviation": ";oslash",
+      "expansion": "ø",
+      "description": "o slash: Danish, Norwegian.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "aelig",
+      "abbreviation": ";aelig",
+      "expansion": "æ",
+      "description": "ae ligature: Danish, Norwegian, Icelandic.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "oelig",
+      "abbreviation": ";oelig",
+      "expansion": "œ",
+      "description": "oe ligature: French (cœur, sœur).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "iexcl",
+      "abbreviation": ";iexcl",
+      "expansion": "¡",
+      "description": "Inverted exclamation mark, to open a Spanish exclamation.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "iquest",
+      "abbreviation": ";iquest",
+      "expansion": "¿",
+      "description": "Inverted question mark, to open a Spanish question.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ordf",
+      "abbreviation": ";ordf",
+      "expansion": "ª",
+      "description": "Feminine ordinal indicator: 1.ª (primera).",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ordm",
+      "abbreviation": ";ordm",
+      "expansion": "º",
+      "description": "Masculine ordinal indicator: 1.º (primero). Not the degree sign.",
+      "immediate": true,
+      "anywhere": true
+    }
+  ]
+}

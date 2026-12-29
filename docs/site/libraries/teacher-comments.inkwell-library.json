@@ -1,0 +1,254 @@
+{
+  "manifest": {
+    "name": "Teacher comments",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Report card comments, marking feedback and notes to families, with the student's name asked once and remembered.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "tcprogress",
+      "abbreviation": ";tcprogress",
+      "expansion": "${field:Student name; remember} has made excellent progress in ${field:Subject} this term.",
+      "description": "Progress."
+    },
+    {
+      "id": "tceffort",
+      "abbreviation": ";tceffort",
+      "expansion": "${field:Student name; remember} works hard and puts real effort into every task.",
+      "description": "Effort."
+    },
+    {
+      "id": "tcparticipates",
+      "abbreviation": ";tcparticipates",
+      "expansion": "${field:Student name; remember} takes an active part in class discussions and shares thoughtful ideas.",
+      "description": "Participation."
+    },
+    {
+      "id": "tckind",
+      "abbreviation": ";tckind",
+      "expansion": "${field:Student name; remember} is kind and helpful to classmates.",
+      "description": "Kindness."
+    },
+    {
+      "id": "tcindependent",
+      "abbreviation": ";tcindependent",
+      "expansion": "${field:Student name; remember} works well independently and manages time well.",
+      "description": "Independence."
+    },
+    {
+      "id": "tcgroup",
+      "abbreviation": ";tcgroup",
+      "expansion": "${field:Student name; remember} works well in a group, listens to others and contributes fairly.",
+      "description": "Group work."
+    },
+    {
+      "id": "tccreative",
+      "abbreviation": ";tccreative",
+      "expansion": "${field:Student name; remember} shows creativity and original thinking.",
+      "description": "Creativity."
+    },
+    {
+      "id": "tcreading",
+      "abbreviation": ";tcreading",
+      "expansion": "${field:Student name; remember} reads with growing fluency and understanding.",
+      "description": "Reading."
+    },
+    {
+      "id": "tcwriting",
+      "abbreviation": ";tcwriting",
+      "expansion": "${field:Student name; remember}'s writing is well organized and clear.",
+      "description": "Writing."
+    },
+    {
+      "id": "tcunderstands",
+      "abbreviation": ";tcunderstands",
+      "expansion": "${field:Student name; remember} has a secure understanding of ${field:Topic}.",
+      "description": "Understanding of a topic."
+    },
+    {
+      "id": "tcquestions",
+      "abbreviation": ";tcquestions",
+      "expansion": "${field:Student name; remember} asks thoughtful questions that deepen the discussion.",
+      "description": "Curiosity."
+    },
+    {
+      "id": "tcleader",
+      "abbreviation": ";tcleader",
+      "expansion": "${field:Student name; remember} shows leadership and is a good role model.",
+      "description": "Leadership."
+    },
+    {
+      "id": "tcimproved",
+      "abbreviation": ";tcimproved",
+      "expansion": "${field:Student name; remember}'s ${field:Area} has improved noticeably since the start of the year.",
+      "description": "Improvement."
+    },
+    {
+      "id": "tchomework",
+      "abbreviation": ";tchomework",
+      "expansion": "${field:Student name; remember} would benefit from completing homework more consistently.",
+      "description": "Homework."
+    },
+    {
+      "id": "tcfocus",
+      "abbreviation": ";tcfocus",
+      "expansion": "${field:Student name; remember} is encouraged to stay focused during independent work.",
+      "description": "Focus."
+    },
+    {
+      "id": "tccheck",
+      "abbreviation": ";tccheck",
+      "expansion": "${field:Student name; remember} should take time to check work carefully before handing it in.",
+      "description": "Checking work."
+    },
+    {
+      "id": "tcask",
+      "abbreviation": ";tcask",
+      "expansion": "${field:Student name; remember} is encouraged to ask for help when something is unclear.",
+      "description": "Asking for help."
+    },
+    {
+      "id": "tcorganize",
+      "abbreviation": ";tcorganize",
+      "expansion": "${field:Student name; remember} would benefit from keeping notes and materials better organized.",
+      "description": "Organization."
+    },
+    {
+      "id": "tcreadhome",
+      "abbreviation": ";tcreadhome",
+      "expansion": "Reading at home for ${field:Minutes=20} minutes a day would help ${field:Student name; remember} build fluency.",
+      "description": "Reading at home."
+    },
+    {
+      "id": "tcpractice",
+      "abbreviation": ";tcpractice",
+      "expansion": "Regular practice of ${field:Skill} at home would help ${field:Student name; remember} build confidence.",
+      "description": "Practice."
+    },
+    {
+      "id": "tcshare",
+      "abbreviation": ";tcshare",
+      "expansion": "${field:Student name; remember} has good ideas and is encouraged to share them in class more often.",
+      "description": "Speaking up."
+    },
+    {
+      "id": "tcontime",
+      "abbreviation": ";tcontime",
+      "expansion": "${field:Student name; remember} is encouraged to hand work in on time.",
+      "description": "Deadlines."
+    },
+    {
+      "id": "tcgoal",
+      "abbreviation": ";tcgoal",
+      "expansion": "Next term, ${field:Student name; remember}'s goal is to ${field:Goal}.",
+      "description": "A goal."
+    },
+    {
+      "id": "tcbraille",
+      "abbreviation": ";tcbraille",
+      "expansion": "${field:Student name; remember} is reading braille with growing speed and accuracy.",
+      "description": "Braille reading."
+    },
+    {
+      "id": "tcat",
+      "abbreviation": ";tcat",
+      "expansion": "${field:Student name; remember} is becoming more independent with ${field:Assistive technology, such as a screen reader}.",
+      "description": "Assistive technology skills."
+    },
+    {
+      "id": "tcadvocacy",
+      "abbreviation": ";tcadvocacy",
+      "expansion": "${field:Student name; remember} is learning to ask for accommodations and for materials in accessible formats.",
+      "description": "Self-advocacy."
+    },
+    {
+      "id": "tctravel",
+      "abbreviation": ";tctravel",
+      "expansion": "${field:Student name; remember} is traveling more independently around the school.",
+      "description": "Orientation and mobility."
+    },
+    {
+      "id": "tcgood",
+      "abbreviation": ";tcgood",
+      "expansion": "Good work. ${cursor}",
+      "description": "Short praise."
+    },
+    {
+      "id": "tcexcellent",
+      "abbreviation": ";tcexcellent",
+      "expansion": "Excellent work!",
+      "description": "Strong praise."
+    },
+    {
+      "id": "tcevidence",
+      "abbreviation": ";tcevidence",
+      "expansion": "Good point. Can you support it with evidence from the text?",
+      "description": "Ask for evidence."
+    },
+    {
+      "id": "tcworking",
+      "abbreviation": ";tcworking",
+      "expansion": "Show your working, so I can see how you reached the answer.",
+      "description": "Math working (UK and US)."
+    },
+    {
+      "id": "tcexpand",
+      "abbreviation": ";tcexpand",
+      "expansion": "Can you expand on this idea?",
+      "description": "Ask for more."
+    },
+    {
+      "id": "tccite",
+      "abbreviation": ";tccite",
+      "expansion": "Remember to cite your sources.",
+      "description": "Citations."
+    },
+    {
+      "id": "tcredo",
+      "abbreviation": ";tcredo",
+      "expansion": "Please correct this and hand it in again by ${datefield:By=+7d}.",
+      "description": "Resubmission with a date."
+    },
+    {
+      "id": "tcseeme",
+      "abbreviation": ";tcseeme",
+      "expansion": "Please see me about this assignment.",
+      "description": "Talk in person."
+    },
+    {
+      "id": "tcscore",
+      "abbreviation": ";tcscore",
+      "expansion": "Score: ${field:Score} out of ${field:Out of}. ${cursor}",
+      "description": "A score."
+    },
+    {
+      "id": "tcglow",
+      "abbreviation": ";tcglow",
+      "expansion": "Glow: ${field:What went well}\nGrow: ${field:What to work on next}",
+      "description": "Glow and grow feedback."
+    },
+    {
+      "id": "tcparent",
+      "abbreviation": ";tcparent",
+      "expansion": "Dear ${field:Parent or guardian's name},\n\nI am writing to let you know ${cursor}\n\nPlease contact me if you have any questions.\n\nKind regards,\n${field:Your name; remember}",
+      "description": "A note home."
+    },
+    {
+      "id": "tcnews",
+      "abbreviation": ";tcnews",
+      "expansion": "I wanted to share some good news about ${field:Student name; remember}: ${cursor}",
+      "description": "Good news."
+    },
+    {
+      "id": "tcmeet",
+      "abbreviation": ";tcmeet",
+      "expansion": "I would like to arrange a meeting to talk about ${field:Student name; remember}'s progress. Are you available on ${field:Days and times}?",
+      "description": "Ask to meet."
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "manifest": {
+    "name": "Ham radio",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Q-codes, prosigns and common amateur radio abbreviations with their meanings, plus a CQ call, log line and net check-in.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "amqrl",
+      "abbreviation": ";amqrl",
+      "expansion": "QRL (is this frequency in use?)",
+      "description": "Asked before calling on a frequency."
+    },
+    {
+      "id": "amqrm",
+      "abbreviation": ";amqrm",
+      "expansion": "QRM (interference from other stations)",
+      "description": "Man-made interference."
+    },
+    {
+      "id": "amqrn",
+      "abbreviation": ";amqrn",
+      "expansion": "QRN (static, natural noise)",
+      "description": "Natural interference."
+    },
+    {
+      "id": "amqro",
+      "abbreviation": ";amqro",
+      "expansion": "QRO (high power)",
+      "description": "Increase power."
+    },
+    {
+      "id": "amqrp",
+      "abbreviation": ";amqrp",
+      "expansion": "QRP (low power, usually 5 watts or less)",
+      "description": "Reduce power; low-power operating."
+    },
+    {
+      "id": "amqrq",
+      "abbreviation": ";amqrq",
+      "expansion": "QRQ (send faster)",
+      "description": "Morse speed."
+    },
+    {
+      "id": "amqrs",
+      "abbreviation": ";amqrs",
+      "expansion": "QRS (send more slowly)",
+      "description": "Morse speed."
+    },
+    {
+      "id": "amqrt",
+      "abbreviation": ";amqrt",
+      "expansion": "QRT (stopping transmission, closing down)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqru",
+      "abbreviation": ";amqru",
+      "expansion": "QRU (I have nothing for you)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqrv",
+      "abbreviation": ";amqrv",
+      "expansion": "QRV (I am ready)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqrx",
+      "abbreviation": ";amqrx",
+      "expansion": "QRX (wait, stand by)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqrz",
+      "abbreviation": ";amqrz",
+      "expansion": "QRZ (who is calling me?)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqsb",
+      "abbreviation": ";amqsb",
+      "expansion": "QSB (fading signal)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqsk",
+      "abbreviation": ";amqsk",
+      "expansion": "QSK (full break-in)",
+      "description": "CW: hearing between characters."
+    },
+    {
+      "id": "amqsl",
+      "abbreviation": ";amqsl",
+      "expansion": "QSL (I confirm receipt)",
+      "description": "Also the QSL card that confirms a contact."
+    },
+    {
+      "id": "amqso",
+      "abbreviation": ";amqso",
+      "expansion": "QSO (a contact)",
+      "description": "A two-way conversation."
+    },
+    {
+      "id": "amqsp",
+      "abbreviation": ";amqsp",
+      "expansion": "QSP (relay a message)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqst",
+      "abbreviation": ";amqst",
+      "expansion": "QST (a general call to all amateurs)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqsy",
+      "abbreviation": ";amqsy",
+      "expansion": "QSY (change frequency)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amqth",
+      "abbreviation": ";amqth",
+      "expansion": "QTH (location)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "ampsar",
+      "abbreviation": ";ampsar",
+      "expansion": "AR (end of message)",
+      "description": "Sent as one character: didahdidahdit."
+    },
+    {
+      "id": "ampssk",
+      "abbreviation": ";ampssk",
+      "expansion": "SK (end of contact)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "ampskn",
+      "abbreviation": ";ampskn",
+      "expansion": "KN (go ahead, named station only)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "ampsbk",
+      "abbreviation": ";ampsbk",
+      "expansion": "BK (break)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "ampsbt",
+      "abbreviation": ";ampsbt",
+      "expansion": "BT (pause, new paragraph)",
+      "description": "Often written as =."
+    },
+    {
+      "id": "ampscl",
+      "abbreviation": ";ampscl",
+      "expansion": "CL (closing station, going off the air)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "am73",
+      "abbreviation": ";am73",
+      "expansion": "73 (best regards)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "am88",
+      "abbreviation": ";am88",
+      "expansion": "88 (love and kisses)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amcq",
+      "abbreviation": ";amcq",
+      "expansion": "CQ (calling any station)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amde",
+      "abbreviation": ";amde",
+      "expansion": "DE (from; this is)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amdx",
+      "abbreviation": ";amdx",
+      "expansion": "DX (a distant station)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amom",
+      "abbreviation": ";amom",
+      "expansion": "OM (old man: any male operator)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amyl",
+      "abbreviation": ";amyl",
+      "expansion": "YL (young lady: any female operator)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amxyl",
+      "abbreviation": ";amxyl",
+      "expansion": "XYL (wife)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amrst",
+      "abbreviation": ";amrst",
+      "expansion": "RST (readability, strength, tone)",
+      "description": "Signal report, such as 599."
+    },
+    {
+      "id": "amswr",
+      "abbreviation": ";amswr",
+      "expansion": "SWR (standing wave ratio)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amptt",
+      "abbreviation": ";amptt",
+      "expansion": "PTT (push to talk)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amht",
+      "abbreviation": ";amht",
+      "expansion": "HT (handheld transceiver)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amssb",
+      "abbreviation": ";amssb",
+      "expansion": "SSB (single sideband)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amcw",
+      "abbreviation": ";amcw",
+      "expansion": "CW (continuous wave: Morse code)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amft8",
+      "abbreviation": ";amft8",
+      "expansion": "FT8 (a weak-signal digital mode)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amaprs",
+      "abbreviation": ";amaprs",
+      "expansion": "APRS (Automatic Packet Reporting System)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amares",
+      "abbreviation": ";amares",
+      "expansion": "ARES (Amateur Radio Emergency Service)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amraces",
+      "abbreviation": ";amraces",
+      "expansion": "RACES (Radio Amateur Civil Emergency Service)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amarrl",
+      "abbreviation": ";amarrl",
+      "expansion": "ARRL (the national association for amateur radio in the US)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amelmer",
+      "abbreviation": ";amelmer",
+      "expansion": "Elmer (a mentor to new hams)",
+      "description": "The code with its meaning."
+    },
+    {
+      "id": "amcalling",
+      "abbreviation": ";amcalling",
+      "expansion": "CQ CQ CQ de ${field:Your call sign; remember} ${field:Your call sign; remember} ${field:Your call sign; remember} K",
+      "description": "A CQ call: your call sign asked once, sent three times."
+    },
+    {
+      "id": "amid",
+      "abbreviation": ";amid",
+      "expansion": "This is ${field:Your call sign; remember}.",
+      "description": "Station identification."
+    },
+    {
+      "id": "amnet",
+      "abbreviation": ";amnet",
+      "expansion": "This is ${field:Your call sign; remember}, ${field:Your name; remember}, in ${field:Your location; remember}, checking in with ${choice:Traffic|no traffic|traffic}.",
+      "description": "Net check-in."
+    },
+    {
+      "id": "amlog",
+      "abbreviation": ";amlog",
+      "expansion": "${date:yyyy-MM-dd} ${field:Time in UTC, such as 1432}Z, ${field:Station worked}, ${field:Frequency in MHz} MHz, ${choice:Mode|SSB|CW|FM|FT8|AM|RTTY}, sent ${field:Report sent=59}, received ${field:Report received=59}.",
+      "description": "A log line."
+    }
+  ]
+}

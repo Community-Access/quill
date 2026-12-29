@@ -1,0 +1,314 @@
+{
+  "manifest": {
+    "name": "Arrows, checks and shapes",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Arrows, check marks, ballot boxes, bullets, stars and card suits."
+  },
+  "abbreviations": [
+    {
+      "id": "rarr",
+      "abbreviation": ";rarr",
+      "expansion": "→",
+      "description": "Right arrow: \"Settings → Accessibility\".",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "larr",
+      "abbreviation": ";larr",
+      "expansion": "←",
+      "description": "Left arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "uarr",
+      "abbreviation": ";uarr",
+      "expansion": "↑",
+      "description": "Up arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "darr",
+      "abbreviation": ";darr",
+      "expansion": "↓",
+      "description": "Down arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "harr",
+      "abbreviation": ";harr",
+      "expansion": "↔",
+      "description": "Left right arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "varr",
+      "abbreviation": ";varr",
+      "expansion": "↕",
+      "description": "Up down arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "nearr",
+      "abbreviation": ";nearr",
+      "expansion": "↗",
+      "description": "North-east arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "nwarr",
+      "abbreviation": ";nwarr",
+      "expansion": "↖",
+      "description": "North-west arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "searr",
+      "abbreviation": ";searr",
+      "expansion": "↘",
+      "description": "South-east arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "swarr",
+      "abbreviation": ";swarr",
+      "expansion": "↙",
+      "description": "South-west arrow.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "crarr",
+      "abbreviation": ";crarr",
+      "expansion": "↵",
+      "description": "Return arrow, for the Enter key.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "checkmark",
+      "abbreviation": ";checkmark",
+      "expansion": "✓",
+      "description": "Check mark.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ballotx",
+      "abbreviation": ";ballotx",
+      "expansion": "✗",
+      "description": "Ballot X.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "boxempty",
+      "abbreviation": ";boxempty",
+      "expansion": "☐",
+      "description": "Ballot box: an empty check box.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "boxcheck",
+      "abbreviation": ";boxcheck",
+      "expansion": "☑",
+      "description": "Ballot box with check.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "boxx",
+      "abbreviation": ";boxx",
+      "expansion": "☒",
+      "description": "Ballot box with X.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "whitebullet",
+      "abbreviation": ";whitebullet",
+      "expansion": "◦",
+      "description": "White bullet, for a second-level list.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "squarebullet",
+      "abbreviation": ";squarebullet",
+      "expansion": "▪",
+      "description": "Small black square, a bullet.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "blacksquare",
+      "abbreviation": ";blacksquare",
+      "expansion": "■",
+      "description": "Black square.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "whitesquare",
+      "abbreviation": ";whitesquare",
+      "expansion": "□",
+      "description": "White square.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "blackcircle",
+      "abbreviation": ";blackcircle",
+      "expansion": "●",
+      "description": "Black circle.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "whitecircle",
+      "abbreviation": ";whitecircle",
+      "expansion": "○",
+      "description": "White circle.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "rtriangle",
+      "abbreviation": ";rtriangle",
+      "expansion": "▶",
+      "description": "Black right-pointing triangle: a play button or a pointer.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "ltriangle",
+      "abbreviation": ";ltriangle",
+      "expansion": "◀",
+      "description": "Black left-pointing triangle.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "utriangle",
+      "abbreviation": ";utriangle",
+      "expansion": "▲",
+      "description": "Black up-pointing triangle.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "dtriangle",
+      "abbreviation": ";dtriangle",
+      "expansion": "▼",
+      "description": "Black down-pointing triangle.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "loz",
+      "abbreviation": ";loz",
+      "expansion": "◊",
+      "description": "Lozenge.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "blackstar",
+      "abbreviation": ";blackstar",
+      "expansion": "★",
+      "description": "Black star: a filled rating star.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "whitestar",
+      "abbreviation": ";whitestar",
+      "expansion": "☆",
+      "description": "White star: an empty rating star.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "suitspade",
+      "abbreviation": ";suitspade",
+      "expansion": "♠",
+      "description": "Black spade suit.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "suitheart",
+      "abbreviation": ";suitheart",
+      "expansion": "♥",
+      "description": "Black heart suit.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "suitdiamond",
+      "abbreviation": ";suitdiamond",
+      "expansion": "♦",
+      "description": "Black diamond suit.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "suitclub",
+      "abbreviation": ";suitclub",
+      "expansion": "♣",
+      "description": "Black club suit.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "female",
+      "abbreviation": ";female",
+      "expansion": "♀",
+      "description": "Female sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "male",
+      "abbreviation": ";male",
+      "expansion": "♂",
+      "description": "Male sign.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "telephone",
+      "abbreviation": ";telephone",
+      "expansion": "☎",
+      "description": "Black telephone, before a phone number.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "envelope",
+      "abbreviation": ";envelope",
+      "expansion": "✉",
+      "description": "Envelope, before an email address.",
+      "immediate": true,
+      "anywhere": true
+    },
+    {
+      "id": "scissors",
+      "abbreviation": ";scissors",
+      "expansion": "✂",
+      "description": "Black scissors: cut here.",
+      "immediate": true,
+      "anywhere": true
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "manifest": {
+    "name": "Legal and formal phrases",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Latin legal terms, contract and correspondence phrases, and disability rights terms, correctly spelled.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "lgprobono",
+      "abbreviation": ";lgprobono",
+      "expansion": "pro bono",
+      "description": "Free of charge, for the public good."
+    },
+    {
+      "id": "lgprose",
+      "abbreviation": ";lgprose",
+      "expansion": "pro se",
+      "description": "Representing oneself in court (UK: litigant in person)."
+    },
+    {
+      "id": "lgbonafide",
+      "abbreviation": ";lgbonafide",
+      "expansion": "bona fide",
+      "description": "In good faith; genuine."
+    },
+    {
+      "id": "lghabeas",
+      "abbreviation": ";lghabeas",
+      "expansion": "habeas corpus",
+      "description": "A writ requiring a person to be brought before a court."
+    },
+    {
+      "id": "lgvoirdire",
+      "abbreviation": ";lgvoirdire",
+      "expansion": "voir dire",
+      "description": "Questioning of potential jurors or witnesses."
+    },
+    {
+      "id": "lgresjudicata",
+      "abbreviation": ";lgresjudicata",
+      "expansion": "res judicata",
+      "description": "A matter already decided."
+    },
+    {
+      "id": "lgstare",
+      "abbreviation": ";lgstare",
+      "expansion": "stare decisis",
+      "description": "Following precedent."
+    },
+    {
+      "id": "lgamicus",
+      "abbreviation": ";lgamicus",
+      "expansion": "amicus curiae",
+      "description": "Friend of the court."
+    },
+    {
+      "id": "lgetal",
+      "abbreviation": ";lgetal",
+      "expansion": "et al.",
+      "description": "And others."
+    },
+    {
+      "id": "lginteralia",
+      "abbreviation": ";lginteralia",
+      "expansion": "inter alia",
+      "description": "Among other things."
+    },
+    {
+      "id": "lgprimafacie",
+      "abbreviation": ";lgprimafacie",
+      "expansion": "prima facie",
+      "description": "On first view; at first sight."
+    },
+    {
+      "id": "lgmensrea",
+      "abbreviation": ";lgmensrea",
+      "expansion": "mens rea",
+      "description": "Guilty mind; criminal intent."
+    },
+    {
+      "id": "lgdefacto",
+      "abbreviation": ";lgdefacto",
+      "expansion": "de facto",
+      "description": "In fact, whether or not by law."
+    },
+    {
+      "id": "lgdejure",
+      "abbreviation": ";lgdejure",
+      "expansion": "de jure",
+      "description": "By law."
+    },
+    {
+      "id": "lgincamera",
+      "abbreviation": ";lgincamera",
+      "expansion": "in camera",
+      "description": "In private, in a judge's chambers."
+    },
+    {
+      "id": "lgexparte",
+      "abbreviation": ";lgexparte",
+      "expansion": "ex parte",
+      "description": "For one party, without the other present."
+    },
+    {
+      "id": "lgducestecum",
+      "abbreviation": ";lgducestecum",
+      "expansion": "subpoena duces tecum",
+      "description": "A subpoena to bring documents."
+    },
+    {
+      "id": "lgsubjudice",
+      "abbreviation": ";lgsubjudice",
+      "expansion": "sub judice",
+      "description": "Under judicial consideration."
+    },
+    {
+      "id": "lgforcemajeure",
+      "abbreviation": ";lgforcemajeure",
+      "expansion": "force majeure",
+      "description": "An unforeseeable event beyond control."
+    },
+    {
+      "id": "lgcaveat",
+      "abbreviation": ";lgcaveat",
+      "expansion": "caveat emptor",
+      "description": "Let the buyer beware."
+    },
+    {
+      "id": "lgversus",
+      "abbreviation": ";lgversus",
+      "expansion": "v.",
+      "description": "Versus, in a case name: Smith v. Jones."
+    },
+    {
+      "id": "lgwithout",
+      "abbreviation": ";lgwithout",
+      "expansion": "Without prejudice",
+      "description": "Heading for settlement correspondence."
+    },
+    {
+      "id": "lgnotwithstanding",
+      "abbreviation": ";lgnotwithstanding",
+      "expansion": "Notwithstanding the foregoing, ",
+      "description": "Despite what was said before."
+    },
+    {
+      "id": "lghereinafter",
+      "abbreviation": ";lghereinafter",
+      "expansion": "(hereinafter referred to as \"${field:Short name}\")",
+      "description": "Defining a short name."
+    },
+    {
+      "id": "lgpursuant",
+      "abbreviation": ";lgpursuant",
+      "expansion": "pursuant to ",
+      "description": "In accordance with."
+    },
+    {
+      "id": "lgwitness",
+      "abbreviation": ";lgwitness",
+      "expansion": "IN WITNESS WHEREOF, the parties have executed this Agreement as of the date first written above.",
+      "description": "Contract signing clause."
+    },
+    {
+      "id": "lgundersigned",
+      "abbreviation": ";lgundersigned",
+      "expansion": "the undersigned",
+      "description": "The person signing."
+    },
+    {
+      "id": "lgprivileged",
+      "abbreviation": ";lgprivileged",
+      "expansion": "Privileged and confidential: attorney-client communication",
+      "description": "Header for privileged email."
+    },
+    {
+      "id": "lgsworn",
+      "abbreviation": ";lgsworn",
+      "expansion": "Subscribed and sworn to before me on ${date}.",
+      "description": "Notary line with today's date; check your state's exact wording."
+    },
+    {
+      "id": "lgpoa",
+      "abbreviation": ";lgpoa",
+      "expansion": "power of attorney",
+      "description": "The phrase."
+    },
+    {
+      "id": "lgesq",
+      "abbreviation": ";lgesq",
+      "expansion": "Esq.",
+      "description": "Esquire, after an attorney's name."
+    },
+    {
+      "id": "lgjd",
+      "abbreviation": ";lgjd",
+      "expansion": "Juris Doctor (J.D.)",
+      "description": "US law degree."
+    },
+    {
+      "id": "lgreasonable",
+      "abbreviation": ";lgreasonable",
+      "expansion": "reasonable accommodation",
+      "description": "ADA term (UK Equality Act: reasonable adjustment)."
+    },
+    {
+      "id": "lgundue",
+      "abbreviation": ";lgundue",
+      "expansion": "undue hardship",
+      "description": "ADA employer defense."
+    },
+    {
+      "id": "lginteractive",
+      "abbreviation": ";lginteractive",
+      "expansion": "interactive process",
+      "description": "ADA employer and employee discussion."
+    },
+    {
+      "id": "lgeffective",
+      "abbreviation": ";lgeffective",
+      "expansion": "effective communication",
+      "description": "ADA Titles II and III."
+    },
+    {
+      "id": "lgauxiliary",
+      "abbreviation": ";lgauxiliary",
+      "expansion": "auxiliary aids and services",
+      "description": "ADA term, such as braille, captioning or interpreters."
+    },
+    {
+      "id": "lgrequest",
+      "abbreviation": ";lgrequest",
+      "expansion": "Dear ${field:Name},\n\nI am writing to request a reasonable accommodation under the Americans with Disabilities Act. Because of ${field:Disability or need, in as much detail as you choose}, I need ${field:The accommodation} so that I can ${field:What it lets you do}.\n\nI am happy to discuss this as part of the interactive process. Please reply by ${datefield:Reply by=+14d}.\n\nSincerely,\n${field:Your name; remember}",
+      "description": "Accommodation request letter: a starting point, not legal advice."
+    }
+  ]
+}

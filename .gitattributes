@@ -30,6 +30,10 @@ quill/core/data/family_menu_chords.json text eol=lf
 # convert the JSON or detached signature to CRLF, which invalidates the sign.
 docs/site/updates/v2/** text eol=lf
 
+# Inkwell's community libraries are signed the same way (scripts/sign_community_libraries.py):
+# the .sig covers the exact LF bytes, and the JSON carries accented letters and emoji.
+docs/site/libraries/** text eol=lf
+
 # The VS Code Signals sound pack ships Microsoft's LICENSE.txt and its SOURCES.json
 # exactly as recorded (a SHA-256 test checks them), so no checkout may convert
 # their line endings.

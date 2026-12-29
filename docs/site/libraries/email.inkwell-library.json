@@ -1,0 +1,206 @@
+{
+  "manifest": {
+    "name": "Email openings, closings and signatures",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Greetings, everyday sentences, sign-offs and a signature with fill-in fields.",
+    "uses": [
+      "fields",
+      "dates"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "emhi",
+      "abbreviation": ";emhi",
+      "expansion": "Hi ${field:Name},\n\n",
+      "description": "Informal greeting."
+    },
+    {
+      "id": "emhello",
+      "abbreviation": ";emhello",
+      "expansion": "Hello ${field:Name},\n\n",
+      "description": "Neutral greeting."
+    },
+    {
+      "id": "emdear",
+      "abbreviation": ";emdear",
+      "expansion": "Dear ${field:Name},\n\n",
+      "description": "Formal greeting."
+    },
+    {
+      "id": "emall",
+      "abbreviation": ";emall",
+      "expansion": "Hello everyone,\n\n",
+      "description": "To a group."
+    },
+    {
+      "id": "emconcern",
+      "abbreviation": ";emconcern",
+      "expansion": "To whom it may concern,\n\n",
+      "description": "When you do not know who will read it."
+    },
+    {
+      "id": "emmorning",
+      "abbreviation": ";emmorning",
+      "expansion": "Good morning ${field:Name},\n\n",
+      "description": "Morning greeting."
+    },
+    {
+      "id": "emafternoon",
+      "abbreviation": ";emafternoon",
+      "expansion": "Good afternoon ${field:Name},\n\n",
+      "description": "Afternoon greeting."
+    },
+    {
+      "id": "emhope",
+      "abbreviation": ";emhope",
+      "expansion": "I hope you are well.",
+      "description": "Polite opener."
+    },
+    {
+      "id": "emthanks",
+      "abbreviation": ";emthanks",
+      "expansion": "Thank you for your email.",
+      "description": "Acknowledging a message."
+    },
+    {
+      "id": "emquick",
+      "abbreviation": ";emquick",
+      "expansion": "Thank you for the quick reply.",
+      "description": "Acknowledging a fast answer."
+    },
+    {
+      "id": "emfollow",
+      "abbreviation": ";emfollow",
+      "expansion": "I am following up on my email of ${field:Date sent}, about ${field:Subject}.",
+      "description": "Polite follow-up."
+    },
+    {
+      "id": "emattach",
+      "abbreviation": ";emattach",
+      "expansion": "I have attached ${field:What is attached}.",
+      "description": "Attachment mention."
+    },
+    {
+      "id": "emforgot",
+      "abbreviation": ";emforgot",
+      "expansion": "Apologies, I forgot the attachment. Here it is.",
+      "description": "The forgotten attachment."
+    },
+    {
+      "id": "emlet",
+      "abbreviation": ";emlet",
+      "expansion": "Please let me know if you have any questions.",
+      "description": "Invitation to ask."
+    },
+    {
+      "id": "emlook",
+      "abbreviation": ";emlook",
+      "expansion": "I look forward to hearing from you.",
+      "description": "Looking forward."
+    },
+    {
+      "id": "emconfirm",
+      "abbreviation": ";emconfirm",
+      "expansion": "Could you confirm that this works for you?",
+      "description": "Ask for confirmation."
+    },
+    {
+      "id": "emavail",
+      "abbreviation": ";emavail",
+      "expansion": "I am available on ${field:Days and times}. Please let me know what suits you.",
+      "description": "Offer times."
+    },
+    {
+      "id": "emdelay",
+      "abbreviation": ";emdelay",
+      "expansion": "Sorry for the slow reply.",
+      "description": "Late reply."
+    },
+    {
+      "id": "emintro",
+      "abbreviation": ";emintro",
+      "expansion": "I would like to introduce ${field:Person}, who ${field:Why you are introducing them}. I will let you take it from here.",
+      "description": "Introducing two people."
+    },
+    {
+      "id": "emooo",
+      "abbreviation": ";emooo",
+      "expansion": "Thank you for your email. I am out of the office until ${datefield:Back on=+7d}, with limited access to email. For anything urgent, please contact ${field:Colleague and address}.",
+      "description": "Out-of-office reply."
+    },
+    {
+      "id": "emaccess",
+      "abbreviation": ";emaccess",
+      "expansion": "If you need this information in another format, such as large print, braille or an accessible document, please let me know.",
+      "description": "Offer accessible formats."
+    },
+    {
+      "id": "emformat",
+      "abbreviation": ";emformat",
+      "expansion": "I use a screen reader, so plain text or an accessible Word document works best for me. Scanned PDFs and images of text are hard for me to read.",
+      "description": "Ask for accessible attachments."
+    },
+    {
+      "id": "emregards",
+      "abbreviation": ";emregards",
+      "expansion": "Kind regards,\n${field:Your name; remember}",
+      "description": "Kind regards (common in UK and business)."
+    },
+    {
+      "id": "embest",
+      "abbreviation": ";embest",
+      "expansion": "Best,\n${field:Your name; remember}",
+      "description": "Short, friendly close (common in US)."
+    },
+    {
+      "id": "emwishes",
+      "abbreviation": ";emwishes",
+      "expansion": "Best wishes,\n${field:Your name; remember}",
+      "description": "Warm close."
+    },
+    {
+      "id": "emsincerely",
+      "abbreviation": ";emsincerely",
+      "expansion": "Sincerely,\n${field:Your name; remember}",
+      "description": "Formal close (US). UK letters to a named person use \"Yours sincerely\"."
+    },
+    {
+      "id": "emfaithfully",
+      "abbreviation": ";emfaithfully",
+      "expansion": "Yours faithfully,\n${field:Your name; remember}",
+      "description": "UK formal close when the greeting was \"Dear Sir or Madam\"."
+    },
+    {
+      "id": "emthx",
+      "abbreviation": ";emthx",
+      "expansion": "Thanks,\n${field:Your name; remember}",
+      "description": "Informal close."
+    },
+    {
+      "id": "emcheers",
+      "abbreviation": ";emcheers",
+      "expansion": "Cheers,\n${field:Your name; remember}",
+      "description": "Very informal close."
+    },
+    {
+      "id": "emsig",
+      "abbreviation": ";emsig",
+      "expansion": "${field:Your name; remember}\n${field:Job title; remember}\n${field:Organization; remember}\n${field:Phone; remember}",
+      "description": "Full signature, filled once and remembered."
+    },
+    {
+      "id": "emshortsig",
+      "abbreviation": ";emshortsig",
+      "expansion": "${field:Your name; remember}\n${field:Phone; remember}",
+      "description": "Short signature."
+    },
+    {
+      "id": "empronouns",
+      "abbreviation": ";empronouns",
+      "expansion": "${field:Your name; remember} (${choice:Pronouns|she/her|he/him|they/them})",
+      "description": "Name with pronouns."
+    }
+  ]
+}

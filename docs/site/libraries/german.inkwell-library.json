@@ -1,0 +1,331 @@
+{
+  "manifest": {
+    "name": "German phrases and words",
+    "version": "1.0.0",
+    "author": "QUILL community",
+    "description": "Greetings, courtesy, letter openings and closings, celebrations and common words with umlauts and ß.",
+    "uses": [
+      "fields"
+    ]
+  },
+  "abbreviations": [
+    {
+      "id": "dehallo",
+      "abbreviation": ";dehallo",
+      "expansion": "Hallo",
+      "description": "Hello."
+    },
+    {
+      "id": "degutenmorgen",
+      "abbreviation": ";degutenmorgen",
+      "expansion": "Guten Morgen",
+      "description": "Good morning."
+    },
+    {
+      "id": "degutentag",
+      "abbreviation": ";degutentag",
+      "expansion": "Guten Tag",
+      "description": "Good day, hello."
+    },
+    {
+      "id": "degutenabend",
+      "abbreviation": ";degutenabend",
+      "expansion": "Guten Abend",
+      "description": "Good evening."
+    },
+    {
+      "id": "degutenacht",
+      "abbreviation": ";degutenacht",
+      "expansion": "Gute Nacht",
+      "description": "Good night."
+    },
+    {
+      "id": "degruessgott",
+      "abbreviation": ";degruessgott",
+      "expansion": "Grüß Gott",
+      "description": "Hello (southern Germany and Austria)."
+    },
+    {
+      "id": "dewiegehts",
+      "abbreviation": ";dewiegehts",
+      "expansion": "Wie geht's?",
+      "description": "How are you? (informal)"
+    },
+    {
+      "id": "dewiegehtesihnen",
+      "abbreviation": ";dewiegehtesihnen",
+      "expansion": "Wie geht es Ihnen?",
+      "description": "How are you? (formal)"
+    },
+    {
+      "id": "deaufwiedersehen",
+      "abbreviation": ";deaufwiedersehen",
+      "expansion": "Auf Wiedersehen.",
+      "description": "Goodbye."
+    },
+    {
+      "id": "detschuess",
+      "abbreviation": ";detschuess",
+      "expansion": "Tschüss!",
+      "description": "Bye!"
+    },
+    {
+      "id": "debismorgen",
+      "abbreviation": ";debismorgen",
+      "expansion": "Bis morgen.",
+      "description": "See you tomorrow."
+    },
+    {
+      "id": "debisbald",
+      "abbreviation": ";debisbald",
+      "expansion": "Bis bald.",
+      "description": "See you soon."
+    },
+    {
+      "id": "dedanke",
+      "abbreviation": ";dedanke",
+      "expansion": "Vielen Dank.",
+      "description": "Thank you very much."
+    },
+    {
+      "id": "debitte",
+      "abbreviation": ";debitte",
+      "expansion": "Bitte.",
+      "description": "Please; you are welcome."
+    },
+    {
+      "id": "degerngeschehen",
+      "abbreviation": ";degerngeschehen",
+      "expansion": "Gern geschehen.",
+      "description": "You are welcome."
+    },
+    {
+      "id": "deentschuldigung",
+      "abbreviation": ";deentschuldigung",
+      "expansion": "Entschuldigung.",
+      "description": "Excuse me; sorry."
+    },
+    {
+      "id": "detutmirleid",
+      "abbreviation": ";detutmirleid",
+      "expansion": "Es tut mir leid.",
+      "description": "I am sorry."
+    },
+    {
+      "id": "dekeinproblem",
+      "abbreviation": ";dekeinproblem",
+      "expansion": "Kein Problem.",
+      "description": "No problem."
+    },
+    {
+      "id": "desehrgeehrte",
+      "abbreviation": ";desehrgeehrte",
+      "expansion": "Sehr geehrte Damen und Herren,",
+      "description": "Dear Sir or Madam."
+    },
+    {
+      "id": "desgfrau",
+      "abbreviation": ";desgfrau",
+      "expansion": "Sehr geehrte Frau ${field:Nachname},",
+      "description": "Dear Ms. (formal)."
+    },
+    {
+      "id": "desgherr",
+      "abbreviation": ";desgherr",
+      "expansion": "Sehr geehrter Herr ${field:Nachname},",
+      "description": "Dear Mr. (formal)."
+    },
+    {
+      "id": "deliebe",
+      "abbreviation": ";deliebe",
+      "expansion": "${choice:Anrede|Liebe|Lieber} ${field:Name},",
+      "description": "Dear (to a woman or a man, informal)."
+    },
+    {
+      "id": "deihrenachricht",
+      "abbreviation": ";deihrenachricht",
+      "expansion": "Vielen Dank für Ihre Nachricht.",
+      "description": "Thank you for your message."
+    },
+    {
+      "id": "deanbei",
+      "abbreviation": ";deanbei",
+      "expansion": "Anbei finden Sie ${field:Dokument}.",
+      "description": "Please find attached."
+    },
+    {
+      "id": "defragen",
+      "abbreviation": ";defragen",
+      "expansion": "Bei Fragen stehe ich Ihnen gerne zur Verfügung.",
+      "description": "I am happy to answer any questions."
+    },
+    {
+      "id": "defreue",
+      "abbreviation": ";defreue",
+      "expansion": "Ich freue mich auf Ihre Antwort.",
+      "description": "I look forward to your reply."
+    },
+    {
+      "id": "demfg",
+      "abbreviation": ";demfg",
+      "expansion": "Mit freundlichen Grüßen\n${field:Your name; remember}",
+      "description": "Yours sincerely (formal)."
+    },
+    {
+      "id": "debestegruesse",
+      "abbreviation": ";debestegruesse",
+      "expansion": "Beste Grüße\n${field:Your name; remember}",
+      "description": "Best regards."
+    },
+    {
+      "id": "devielegruesse",
+      "abbreviation": ";devielegruesse",
+      "expansion": "Viele Grüße\n${field:Your name; remember}",
+      "description": "Many greetings: friendly."
+    },
+    {
+      "id": "deherzlichegruesse",
+      "abbreviation": ";deherzlichegruesse",
+      "expansion": "Herzliche Grüße\n${field:Your name; remember}",
+      "description": "Warm regards."
+    },
+    {
+      "id": "delg",
+      "abbreviation": ";delg",
+      "expansion": "Liebe Grüße\n${field:Your name; remember}",
+      "description": "Love: friends and family."
+    },
+    {
+      "id": "degeburtstag",
+      "abbreviation": ";degeburtstag",
+      "expansion": "Alles Gute zum Geburtstag!",
+      "description": "Happy birthday!"
+    },
+    {
+      "id": "deglueckwunsch",
+      "abbreviation": ";deglueckwunsch",
+      "expansion": "Herzlichen Glückwunsch!",
+      "description": "Congratulations!"
+    },
+    {
+      "id": "deweihnachten",
+      "abbreviation": ";deweihnachten",
+      "expansion": "Frohe Weihnachten!",
+      "description": "Merry Christmas!"
+    },
+    {
+      "id": "deneuesjahr",
+      "abbreviation": ";deneuesjahr",
+      "expansion": "Frohes neues Jahr!",
+      "description": "Happy New Year!"
+    },
+    {
+      "id": "defuer",
+      "abbreviation": ";defuer",
+      "expansion": "für",
+      "description": "For."
+    },
+    {
+      "id": "deueber",
+      "abbreviation": ";deueber",
+      "expansion": "über",
+      "description": "Over; about."
+    },
+    {
+      "id": "deschoen",
+      "abbreviation": ";deschoen",
+      "expansion": "schön",
+      "description": "Beautiful; nice."
+    },
+    {
+      "id": "denatuerlich",
+      "abbreviation": ";denatuerlich",
+      "expansion": "natürlich",
+      "description": "Of course."
+    },
+    {
+      "id": "demoeglich",
+      "abbreviation": ";demoeglich",
+      "expansion": "möglich",
+      "description": "Possible."
+    },
+    {
+      "id": "degroesse",
+      "abbreviation": ";degroesse",
+      "expansion": "Größe",
+      "description": "Size."
+    },
+    {
+      "id": "demaedchen",
+      "abbreviation": ";demaedchen",
+      "expansion": "Mädchen",
+      "description": "Girl."
+    },
+    {
+      "id": "defruehstueck",
+      "abbreviation": ";defruehstueck",
+      "expansion": "Frühstück",
+      "description": "Breakfast."
+    },
+    {
+      "id": "dezurueck",
+      "abbreviation": ";dezurueck",
+      "expansion": "zurück",
+      "description": "Back."
+    },
+    {
+      "id": "destrasse",
+      "abbreviation": ";destrasse",
+      "expansion": "Straße",
+      "description": "Street."
+    },
+    {
+      "id": "deheissen",
+      "abbreviation": ";deheissen",
+      "expansion": "heißen",
+      "description": "To be called."
+    },
+    {
+      "id": "deweiss",
+      "abbreviation": ";deweiss",
+      "expansion": "weiß",
+      "description": "White; (I) know."
+    },
+    {
+      "id": "dehoeren",
+      "abbreviation": ";dehoeren",
+      "expansion": "hören",
+      "description": "To hear."
+    },
+    {
+      "id": "demuessen",
+      "abbreviation": ";demuessen",
+      "expansion": "müssen",
+      "description": "Must."
+    },
+    {
+      "id": "dekoennen",
+      "abbreviation": ";dekoennen",
+      "expansion": "können",
+      "description": "Can."
+    },
+    {
+      "id": "deaendern",
+      "abbreviation": ";deaendern",
+      "expansion": "ändern",
+      "description": "To change."
+    },
+    {
+      "id": "defuenf",
+      "abbreviation": ";defuenf",
+      "expansion": "fünf",
+      "description": "Five."
+    },
+    {
+      "id": "demaerz",
+      "abbreviation": ";demaerz",
+      "expansion": "März",
+      "description": "March."
+    }
+  ]
+}
