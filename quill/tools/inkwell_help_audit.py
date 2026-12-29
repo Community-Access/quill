@@ -49,11 +49,22 @@ SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "inkwell_help
 #: and live under ``quill/ui``.
 _SCAN_DIRS: tuple[str, ...] = ()
 #: Suggest Abbreviations' review window is Inkwell's own (codex.md Phase 3).
-_SCAN_GLOBS: tuple[str, ...] = ("quill/apps/inkwell*.py",)
+#: The Template Builder lives in ``quill/ui`` so QUILL can open it too, but it
+#: is reached from Inkwell's abbreviation manager first, so it is audited here
+#: (2026-12-28).
+_SCAN_GLOBS: tuple[str, ...] = ("quill/apps/inkwell*.py", "quill/ui/template_builder_*.py")
 
 #: Surface constructions whose titles the scan cannot resolve, with the
 #: reason they are fine. Keyed ``<module>::<qualname>``.
-TITLE_EXEMPT: dict[str, str] = {}
+TITLE_EXEMPT: dict[str, str] = {
+    "quill/ui/template_builder_steps.py::StepDialog.__init__": (
+        "One generic step window for every kind of piece, titled by the step's "
+        "form: each title in quill.core.expansion.builder_kinds.TITLES ('Question "
+        "to Ask', 'Date or Time', 'Optional Section' and the rest). Every one is "
+        "answered by the catalogue, which tests/unit/core/expansion/test_builder.py "
+        "asserts title by title."
+    ),
+}
 
 
 def scan() -> tuple[list[ControlSite], list[TitleViolation]]:

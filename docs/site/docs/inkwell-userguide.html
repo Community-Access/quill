@@ -265,7 +265,8 @@ that ask you something</a> 6b. <a
 href="#6b-templates-and-insert-variable">Templates, and Insert
 Variable</a> 6c. <a
 href="#6c-checking-an-entry-when-you-save-it">Checking an entry when you
-save it</a></li>
+save it</a> 6d. <a href="#6d-building-a-template-step-by-step">Building
+a template step by step</a></li>
 <li><a href="#7-case-follows-your-typing">Case follows your
 typing</a></li>
 <li><a href="#8-categories-and-groups">Categories and groups</a></li>
@@ -662,6 +663,101 @@ it as it is.</p>
 <p>Deleting an abbreviation that other entries bring in says so first:
 “sig is used by 4 other abbreviations. Delete abbreviation ‘sig’?” No is
 the default.</p>
+<h2 id="6d-building-a-template-step-by-step">6d. Building a template
+step by step</h2>
+<p>The Template Builder makes a template like the ones in section 6a for
+you, one step at a time, so you never type <code>${</code> or remember
+how a field is written. It also shows you what the template will type
+before you use it.</p>
+<p>Open it with <strong>Build with Wizard…</strong> in New Abbreviation
+or Edit Abbreviation. It starts with whatever expansion you have so far,
+and when you finish, the template goes back into the Expansion box for
+you to save.</p>
+<h3 id="the-window-top-to-bottom">The window, top to bottom</h3>
+<ul>
+<li><strong>Text to type.</strong> Type the words that stay the same,
+exactly as you want them, on as many lines as you like. Each piece that
+changes is shown in square brackets, such as “Dear [Question: Customer
+name],”. Arrow through it as you would any text; to take a piece out,
+delete its words.</li>
+<li><strong>Add something that changes each time.</strong> Put the
+cursor where the piece should go and choose this button. Pick a kind of
+piece from the list, answer its questions, and it goes in at the cursor.
+If you select some text first and add a section, the section goes around
+that text.</li>
+<li><strong>Pieces.</strong> Every piece in the template, in order, in
+plain words, such as “Question: Customer name, one line, remembered”. A
+piece inside a section says which section it is inside.</li>
+<li><strong>Preview, with sample answers.</strong> What the template
+would type, worked out again every time you change it. A question with a
+starting answer uses it; one without shows its name in brackets, such as
+“(Customer name)”; dates are today’s real date; repeated rows show two
+rows; keys are said in words, such as “(press Tab)”.</li>
+<li><strong>Summary.</strong> One line, the same one Quick Insert says:
+how many lines it types and what it asks.</li>
+<li><strong>Problems.</strong> Anything wrong, one line each, starting
+with the piece it is about, or “No problems.”</li>
+<li><strong>Try with my own answers.</strong> Opens the real fill-in
+form for this template. Answer it as you would when using the
+abbreviation, choose Insert, and you are shown exactly what your answers
+would type. Nothing is typed anywhere, and no answer is remembered.</li>
+</ul>
+<h3 id="the-kinds-of-piece">The kinds of piece</h3>
+<p>Each kind asks only what it needs.</p>
+<ul>
+<li><strong>A question to answer.</strong> Name the question, such as
+Customer name, and choose the kind of answer: one line, several lines, a
+number, a date, one choice from a list, or several choices. You can give
+a starting answer, or tick Remember the last answer so the form starts
+with what you typed last time. For a list, type each choice on its own
+line; the first is chosen at first. For a date, choose the day it starts
+on and how it is written.</li>
+<li><strong>Today’s date or the time.</strong> The date, the time, both,
+or just the day, month or year, worked out when the abbreviation is
+used. Choose which day: today, tomorrow, some days, weeks, months or
+workdays after or before today, or a weekday such as next Monday. Write
+it as lists each way of writing it, with today’s date or the time shown
+that way, including 12-hour and 24-hour time.</li>
+<li><strong>An optional section.</strong> Text typed only when its box
+is ticked in the form. Name the box and say whether it starts
+ticked.</li>
+<li><strong>A section that depends on an answer.</strong> Text typed
+only when a question has a particular answer, such as Dear Sir only when
+the tone is Formal. Tick Add other text for when it is not to give it a
+second part, such as Hi there.</li>
+<li><strong>A calculation.</strong> One answer times, plus, minus or
+divided by another, the total of an answer over every row, or a formula
+you write.</li>
+<li><strong>Repeated rows.</strong> A block the form can add again and
+again with its Add another button, such as the lines of an invoice.
+Questions you put inside are asked for each row.</li>
+<li><strong>Another abbreviation or snippet.</strong> Puts in another
+entry’s text, with its questions, so something like your signature lives
+in one place.</li>
+<li><strong>Keys to press.</strong> Tab, Shift+Tab, Enter and other safe
+keys, or a short wait, to fill several boxes of a form at once. An
+abbreviation that presses keys is used from Quick Insert only: typing it
+does nothing, so Enter can never send a form by surprise, and Backspace
+does not take it back.</li>
+<li><strong>Formatting.</strong> Bold, italic, underline, a link or a
+list. It is pasted where a program can take formatting, such as mail and
+Word; elsewhere the words are typed plainly.</li>
+<li><strong>Something from elsewhere.</strong> Where the cursor is left
+after typing, the text on the clipboard, or your Windows user name.</li>
+</ul>
+<h3 id="changing-moving-and-removing-pieces">Changing, moving and
+removing pieces</h3>
+<p>In the Pieces list, Enter or Edit asks a piece’s questions again;
+Delete or Remove takes it out; Alt+Up and Alt+Down, or Move Up and Move
+Down, move it past the piece beside it. The Applications key, or
+Shift+F10, lists all of these. Removing a section keeps the words inside
+it; only the section goes.</p>
+<h3 id="finishing">Finishing</h3>
+<p>Finish shows the summary, what the template types with sample
+answers, the template read in words, any problems, and the template code
+for anyone who wants to see it. Use This Template puts it in the
+Expansion box; Back returns to the builder. Escape or Cancel leaves
+without using it, and asks first if you have changed anything.</p>
 <h2 id="7-case-follows-your-typing">7. Case follows your typing</h2>
 <p>For an entry that is not case sensitive, the case you type carries
 over:</p>

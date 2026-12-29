@@ -2415,7 +2415,7 @@ Control coverage: 417 audited sites (417 helped).
 
 ## Quill Inkwell
 
-Control coverage: 13 audited sites (13 helped).
+Control coverage: 35 audited sites (35 helped).
 
 ### Every window, and what it is for
 
@@ -2423,13 +2423,21 @@ Control coverage: 13 audited sites (13 helped).
 
 **Abbreviation Groups.** Every group, which is the Category you give an abbreviation, with whether it is on and where it works. Space turns a whole group off or on without deleting anything; Programs sets where every entry in it works. Conflicts lists every trigger two abbreviations share, or that starts another.
 
+**Add Something That Changes.** Choose the kind of piece to add: a question, the date or time, a section, a calculation, repeated rows, another entry, keys, formatting, or something from elsewhere. Each says what it does, with an example below. Enter goes on to that kind's questions.
+
+**Another Abbreviation or Snippet.** Puts another abbreviation's or snippet's text here, with its questions, so something like a signature is kept in one place and used in many.
+
 **Ask.** A conversation about your abbreviations, on whichever AI is in use: each abbreviation by name and expansion, most used first, goes with every message, and nothing you type in other programs ever does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds What do I type most? and a few more.
 
 **Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, Quill Inkwell's and your abbreviations among them. Caches, logs and recordings are left out, and so are passwords and keys.
 
+**Calculation.** A number worked out from answers in the fill-in form: one answer times, plus, minus or divided by another, the total of an answer over every row, or a formula you write.
+
 **Choose Your AI.** Choose where Quill Inkwell's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Inkwell signs in on its own, as QUILL Inkwell. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Choose a Document.** Pick the document Suggest Abbreviations reads: plain text, Markdown, Word or rich text. Nothing is sent yet; you are asked first, and Cancel sends nothing.
+
+**Date or Time.** Today's date, the time, or both, worked out when the entry is used: today, a day some days, weeks or workdays away, or a weekday such as next Monday. Write it as shows each way of writing it, including 12-hour and 24-hour time.
 
 **Duplicate Abbreviation.** A copy of the abbreviation you chose, to change before it is saved: give it its own trigger word. OK adds it to the shared library; Cancel adds nothing.
 
@@ -2439,17 +2447,27 @@ Control coverage: 13 audited sites (13 helped).
 
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
+**Finish the Template.** The template before it is used: a one-line summary, what it types with sample answers, the template read in words, any problems, and its code. Use This Template returns it; Back goes back to the builder.
+
+**Formatting.** Bold, italic, underline, a link or a list, pasted where a program can take formatting, such as mail and Word; elsewhere the words are typed plainly.
+
 **Import Abbreviations.** Choose where to import from: any supported file, a Quill Inkwell or QUILL backup, one of the listed programs, or Microsoft Word's AutoCorrect list. A program marked needs a sample file cannot be imported yet, and says why. Nothing changes until you press Import on the preview.
 
 **Import Preview.** What the import will do before it does it: the summary first, then every entry left out and why, and every trigger you already have. Choose the group they go into and what to do about a trigger you already use, then Import. Undo Last Import in Manage Abbreviations takes it all back in one step.
 
 **Insert Variable.** Name the part of the expansion you are inserting, such as what a box is called or how far from today a date starts. Each box starts with a suggestion; Insert puts it in the expansion at the caret.
 
+**Keys to Press.** A key to press, such as Tab, Shift+Tab or Enter, or a moment to wait, so one entry can fill several boxes of a form. An entry that presses keys is used from Quick Insert only, and Backspace does not take it back.
+
 **Manage Abbreviations.** Your whole abbreviation library in one place: create, edit, delete, and switch entries on or off, with search and a category filter to find the one you mean. The Applications key on an entry opens a menu to edit, copy, duplicate, switch off or delete it. Import brings a library in from another program or from Word's AutoCorrect, with a preview first, and Undo Last Import takes it back; Export saves yours as a file. Groups switches whole groups on or off. Every change saves immediately and reaches QUILL's editor too, because both apps read the same library.
 
 **New Abbreviation.** Create one abbreviation: the trigger word you will type, and the expansion that replaces it. Insert Variable, Alt V, puts in questions, dates, sections, other entries and keys without typing any syntax. Expand after chooses which keys fire it, including never, for Quick Insert only, and Programs where it works. OK says any problem or conflict first, then saves it into the shared library.
 
+**Optional Section.** A section typed only when its check box is ticked in the fill-in form. Name the check box and say whether it starts ticked; the text you type inside the section afterwards is what it includes.
+
 **Programs.** The programs this abbreviation, or every abbreviation in a group, expands in: type a name or pick one that is running, then Add. An empty list means every program.
+
+**Question to Ask.** A question the fill-in form asks each time the entry is used: name it, and choose one line, several lines, a number, a date, or a choice from a list you write. It can start with an answer, or with the answer given last time.
 
 **Quick Insert.** Pick an abbreviation and Inkwell types its expansion into the window you were just working in -- the way to use an entry set to expand only manually, or one whose trigger you cannot recall. Each row says how many lines it types and what it asks; Review shows exactly what will be typed first. Filter, choose, press Enter; focus returns to where you were and the text is typed there, and only there. If there is nowhere to type, the expansion is copied to the clipboard instead.
 
@@ -2459,9 +2477,15 @@ Control coverage: 13 audited sites (13 helped).
 
 **Quill Inkwell Preferences.** Every Quill Inkwell setting, in five pages: General, Expansion, Excluded Applications, Sound and Speech, and Keys. Arrow through the list of pages, Tab into one, or type in Find a setting. OK keeps your changes; a key chosen on the Keys page takes effect at once.
 
+**Repeated Rows.** A block the fill-in form can add again and again with Add another, such as invoice lines or attendees. Questions put inside it are asked for each row.
+
 **Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
 
+**Result With Your Answers.** Exactly what your answers would type, keys said in words. Close goes back to the Template Builder.
+
 **Review Before Typing.** The abbreviation you chose, exactly as it will be typed: dates worked out, and keys, waits and the cursor said in brackets. Insert types it, asking any questions first; Back returns to the list with nothing typed.
+
+**Section That Depends on an Answer.** A section typed only when a question has a particular answer, or is answered at all, with other text for any other answer if you want it.
 
 **Send the Document?.** Whether the text of the document you picked goes to the AI in use, and how much of it. The file's name and folder stay on this computer. No is the default and sends nothing.
 
@@ -2469,9 +2493,17 @@ Control coverage: 13 audited sites (13 helped).
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
+**Something From Elsewhere.** Where the cursor is left after typing, the text on the clipboard, or your Windows user name, put in when the entry is used.
+
 **Suggest Abbreviations.** The abbreviations the AI suggested from your document, one check box each, all starting cleared. Check the ones you want and press OK to add them to the library QUILL shares; Cancel adds none. An abbreviation you already have is never suggested, so nothing here can replace one of yours.
 
+**Template Builder.** Build a template step by step, without typing any template code. Type the words that stay the same; where something changes each time, put the cursor there and choose Add something that changes each time. Each piece shows in square brackets and in the Pieces list, and the Preview shows what it would type with sample answers and today's date. Finish shows the result before the template is used.
+
+**Template Code.** A piece written in template code the builder has no step for, shown exactly as the template has it, to change by hand.
+
 **Text Not Typed.** The text was kept, not typed, because the focus is not in the field you started in, or that field refused it. Insert goes back to that field and types it there; Copy puts it on the clipboard; Escape lets it go.
+
+**Try With My Own Answers.** The fill-in form the template asks, to answer as you would when using it. Insert shows what your answers would type; nothing is typed anywhere, and no answer is remembered.
 
 **Update downloaded.** A new Quill Inkwell is on disk and ready. Install and restart now applies it and relaunches -- your abbreviations and settings are kept -- or Open folder shows you the installer to run later.
 
@@ -2495,6 +2527,27 @@ Control coverage: 13 audited sites (13 helped).
 - `ok`: Add the abbreviations you checked to your library, the same library QUILL expands from, and close. If none are checked, nothing is added.
 - `cancel`: Close without adding any of the suggested abbreviations.
 - `box`: Check this to add the abbreviation to your library when you press OK. It starts cleared, so nothing the AI suggested is added unless you check it. You can change or delete it later in Manage Abbreviations.
+#### TemplateBuilderDialog (`quill/ui/template_builder_dialog.py`)
+
+- `self._text`: The words the entry types. Each piece that changes shows in square brackets, such as [Question: Name]; delete its words to take it out.
+- `self._add`: Choose a question, a date, a section or another kind of piece, answer its questions, and it goes in at the cursor. Selected text goes inside a section.
+- `self._pieces`: Every piece in the template, in order. Enter changes the selected one, Delete removes it, Alt+Up and Alt+Down move it, and the Applications key lists these.
+- `self._edit`: Changes the selected piece, asking its questions again.
+- `self._up`: Moves the selected piece before the piece in front of it.
+- `self._down`: Moves the selected piece after the piece behind it.
+- `self._remove`: Takes the selected piece out. A section's text stays; only the section goes.
+- `self._preview`: What the template would type, with each question's starting answer or its name in brackets, and today's real date. It changes as the template does.
+- `self._summary`: How many lines it types and what it asks, in one line.
+- `self._problems`: Anything wrong with the template, one line each, beginning with the piece it is about; or that there are none.
+- `self._try`: Opens the fill-in form this template asks, and shows exactly what your answers would type. Nothing is typed anywhere and no answer is remembered.
+#### ResultWindow (`quill/ui/template_builder_dialog.py`)
+
+- `self.box`: Exactly what your answers would type, keys said in words.
+- `close`: Goes back to the Template Builder.
+#### KindChooser (`quill/ui/template_builder_steps.py`)
+
+- `self._list`: Each kind of piece and what it does. Arrow to one and press Enter, or choose Next, to answer its questions.
+- `self._example`: An example of the kind of piece chosen in the list.
 
 ## QUILL Transcribe
 

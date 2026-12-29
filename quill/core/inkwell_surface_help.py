@@ -156,6 +156,84 @@ PURPOSES: dict[str, str] = {
         "and keys, waits and the cursor said in brackets. Insert types it, asking any "
         "questions first; Back returns to the list with nothing typed."
     ),
+    # -- the Template Builder (quill/ui/template_builder_*.py) --------------------
+    "Template Builder": (
+        "Build a template step by step, without typing any template code. Type the "
+        "words that stay the same; where something changes each time, put the cursor "
+        "there and choose Add something that changes each time. Each piece shows in "
+        "square brackets and in the Pieces list, and the Preview shows what it would "
+        "type with sample answers and today's date. Finish shows the result before "
+        "the template is used."
+    ),
+    "Add Something That Changes": (
+        "Choose the kind of piece to add: a question, the date or time, a section, a "
+        "calculation, repeated rows, another entry, keys, formatting, or something "
+        "from elsewhere. Each says what it does, with an example below. Enter goes on "
+        "to that kind's questions."
+    ),
+    "Question to Ask": (
+        "A question the fill-in form asks each time the entry is used: name it, and "
+        "choose one line, several lines, a number, a date, or a choice from a list "
+        "you write. It can start with an answer, or with the answer given last time."
+    ),
+    "Date or Time": (
+        "Today's date, the time, or both, worked out when the entry is used: today, "
+        "a day some days, weeks or workdays away, or a weekday such as next Monday. "
+        "Write it as shows each way of writing it, including 12-hour and 24-hour time."
+    ),
+    "Optional Section": (
+        "A section typed only when its check box is ticked in the fill-in form. Name "
+        "the check box and say whether it starts ticked; the text you type inside the "
+        "section afterwards is what it includes."
+    ),
+    "Section That Depends on an Answer": (
+        "A section typed only when a question has a particular answer, or is answered "
+        "at all, with other text for any other answer if you want it."
+    ),
+    "Calculation": (
+        "A number worked out from answers in the fill-in form: one answer times, "
+        "plus, minus or divided by another, the total of an answer over every row, "
+        "or a formula you write."
+    ),
+    "Repeated Rows": (
+        "A block the fill-in form can add again and again with Add another, such as "
+        "invoice lines or attendees. Questions put inside it are asked for each row."
+    ),
+    "Another Abbreviation or Snippet": (
+        "Puts another abbreviation's or snippet's text here, with its questions, so "
+        "something like a signature is kept in one place and used in many."
+    ),
+    "Keys to Press": (
+        "A key to press, such as Tab, Shift+Tab or Enter, or a moment to wait, so one "
+        "entry can fill several boxes of a form. An entry that presses keys is used "
+        "from Quick Insert only, and Backspace does not take it back."
+    ),
+    "Formatting": (
+        "Bold, italic, underline, a link or a list, pasted where a program can take "
+        "formatting, such as mail and Word; elsewhere the words are typed plainly."
+    ),
+    "Something From Elsewhere": (
+        "Where the cursor is left after typing, the text on the clipboard, or your "
+        "Windows user name, put in when the entry is used."
+    ),
+    "Template Code": (
+        "A piece written in template code the builder has no step for, shown exactly "
+        "as the template has it, to change by hand."
+    ),
+    "Finish the Template": (
+        "The template before it is used: a one-line summary, what it types with "
+        "sample answers, the template read in words, any problems, and its code. "
+        "Use This Template returns it; Back goes back to the builder."
+    ),
+    "Try With My Own Answers": (
+        "The fill-in form the template asks, to answer as you would when using it. "
+        "Insert shows what your answers would type; nothing is typed anywhere, and "
+        "no answer is remembered."
+    ),
+    "Result With Your Answers": (
+        "Exactly what your answers would type, keys said in words. Close goes back to "
+        "the Template Builder."
+    ),
     # -- moving computers (quill/apps/inkwell_family.py) -------------------------
     "Back Up Family Settings": (
         "Choose where to save one zip file with the settings of every QUILL app on "

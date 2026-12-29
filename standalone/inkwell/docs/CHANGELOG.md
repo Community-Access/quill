@@ -47,6 +47,20 @@
   types the long date, as it always has in an abbreviation, so the same text
   gives the same date wherever it is used.
 
+- **Build a template step by step.** The Template Builder (Build with
+  Wizard... in New Abbreviation and Edit Abbreviation; section 6d of the user
+  guide) makes a template without any template code. Type the words that stay
+  the same and add what changes each time from a list, answering only that
+  kind's questions: a question to answer, today's date or the time in a format
+  you pick (12-hour and 24-hour time among them, and days such as a week from
+  today or next Monday), an optional section, a section that depends on an
+  answer, a calculation, repeated rows, another abbreviation or snippet, keys to
+  press, formatting, or the cursor, clipboard or your user name. Each piece
+  shows in words, in the text and in a Pieces list where it can be changed,
+  moved or removed. A preview shows what the template will type with sample
+  answers and today's date, problems are said in words with the piece they
+  belong to, and Try with my own answers shows the real result before you use it.
+
 - **Back Up and Restore Family Settings in the File menu.** File > Back Up
   Family Settings... (Ctrl+Shift+F10) saves one zip with the settings of every
   QUILL app on this computer, Quill Inkwell's settings and your abbreviations
