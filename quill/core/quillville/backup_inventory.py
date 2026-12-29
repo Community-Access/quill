@@ -36,6 +36,8 @@ the rows under it say.
 * ``large`` -- something you made, too big for a settings file: the backup's
   summary names it with its folder, so it can be copied by hand
   (:data:`LARGE_CONTENT`);
+* ``app_backup`` -- private app-specific state, carry only through the owning
+  app's versioned backup, or explicitly re-acquire local media;
 * ``mixed`` -- a folder some of whose files travel (rows below it);
 * ``not_data`` -- a name the source scan sees that is not kept in a data
   folder at all (a file inside a model, a default export name).
@@ -72,6 +74,7 @@ Decision = Literal[
     "secret",
     "download",
     "large",
+    "app_backup",
     "mixed",
     "not_data",
 ]
@@ -87,6 +90,7 @@ DECISIONS: tuple[str, ...] = (
     "secret",
     "download",
     "large",
+    "app_backup",
     "mixed",
     "not_data",
 )
@@ -154,3 +158,13 @@ def is_classified(name: str) -> bool:
     if bare in _ALL_NAMES:
         return True
     return any(fnmatchcase(bare, pattern) for pattern in _PATTERNS)
+
+
+_APP_BACKUP_ONLY = frozenset(
+    entry.name.rstrip("/").casefold() for entry in ENTRIES if entry.decision == "app_backup"
+)
+
+
+def app_backup_only_name(relative: str) -> bool:
+    """App-private files are never included or restored by generic family backups."""
+    return any(part.casefold() in _APP_BACKUP_ONLY for part in relative.split("/"))

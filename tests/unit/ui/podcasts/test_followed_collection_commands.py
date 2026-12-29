@@ -37,33 +37,35 @@ def test_follow_all_gate_does_not_misrepresent_unavailable_subscription(monkeypa
     assert messages == ["Following public collection feeds is not enabled yet."]
 
 
-def test_reviewed_batch_uses_provenance_and_only_selected_new_feeds(monkeypatch, tmp_path):
-    import sys
-    from types import SimpleNamespace
-
+def test_reviewed_batch_uses_sidecar_and_only_selected_new_feeds(monkeypatch, tmp_path):
+    from quill.core.podcasts import public_collection_feed
+    from quill.core.podcasts import public_collection_library as store
+    from quill.core.podcasts.feed_reader import parse_feed
     from quill.core.podcasts.models import PodcastShow
+    from quill.ui.podcasts import collection_membership as membership
 
     source = "https://directory.example.org/collection.opml"
     collections.change(tmp_path, collections.Collection("News", source))
     feeds = [
         (source, collections.Feed(f"Show {i}", f"https://audio.example.org/{i}")) for i in range(23)
     ]
-    fake_module = SimpleNamespace(
-        read_public_collection_feed=lambda address, **kw: address,
-        public_collection_show=lambda address, title, info, collection_url: SimpleNamespace(
-            id=address,
-            title=title,
-            feed_url=address,
-            public_collection_source_url=collection_url,
-            public_collection_only=True,
-        ),
-    )
-    monkeypatch.setitem(sys.modules, "quill.core.podcasts.public_collection_feed", fake_module)
-    monkeypatch.setattr(public_collection_release, "PUBLIC_COLLECTION_FOLLOW_ENABLED", True)
+
+    def read_feed(address, **_kwargs):
+        index = address.rsplit("/", 1)[-1]
+        return parse_feed(
+            f"""<rss version='2.0'><channel><title>Show {index}</title>
+        <item><title>Episode</title><guid>one</guid>
+        <enclosure url='https://audio.example.org/media.mp3' type='audio/mpeg'/>
+        </item></channel></rss>""".encode()
+        )
+
+    monkeypatch.setattr(public_collection_feed, "read_public_collection_feed", read_feed)
+    monkeypatch.setattr(membership, "SIDECAR_MEMBERSHIP_ENABLED", True)
     monkeypatch.setattr(commands, "_source_contains", lambda source, feed: True)
     monkeypatch.setattr(commands.life, "alive", lambda host: True)
     monkeypatch.setattr(commands.life, "modal", lambda host, dlg, title: 1)
     monkeypatch.setattr(commands, "app_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(membership, "app_data_dir", lambda: tmp_path)
     messages, callbacks, stored, confirmed = [], [], [], []
 
     class Dialog:
@@ -80,7 +82,6 @@ def test_reviewed_batch_uses_provenance_and_only_selected_new_feeds(monkeypatch,
             return self.indexes[:2]
 
     library = PodcastLibrary()
-    # Existing user podcast is never converted to collection-owned settings.
     library.add_show(PodcastShow(id="existing", title="Personal Name", feed_url=feeds[0][1].url))
     host = SimpleNamespace(
         _announce=messages.append,
@@ -102,24 +103,24 @@ def test_reviewed_batch_uses_provenance_and_only_selected_new_feeds(monkeypatch,
             CallAfter=lambda callback, *args: callback(*args),
         ),
     )
+    assert not public_collection_release.follow_enabled()
     commands.follow_all(host, [*feeds, feeds[1]])
     assert "other 20" in confirmed[0]
     work, opts = callbacks[0]
     opts["on_success"]("op", work())
-    assert [show.title for show in library.shows] == ["Personal Name", "Show 1", "Show 2"]
-    assert stored == [True]
+    assert [show.title for show in library.shows] == ["Personal Name"]
+    assert [show.title for show in store.load(tmp_path).shows] == ["Show 1", "Show 2"]
+    assert not stored
     assert "Followed 2" in messages[-1] and "20 new eligible" in messages[-1]
-
-    # If an already-approved worker completes after the activation boundary
-    # closes, its result must not be added or saved.
+    # Closing the independent gate before delivery cannot enroll a new feed.
     commands.follow_all(host, [*feeds, feeds[1]])
     work, opts = callbacks[-1]
     prepared = work()
     assert prepared[0]
-    monkeypatch.setattr(public_collection_release, "PUBLIC_COLLECTION_FOLLOW_ENABLED", False)
+    monkeypatch.setattr(membership, "SIDECAR_MEMBERSHIP_ENABLED", False)
     opts["on_success"]("op", prepared)
-    assert [show.title for show in library.shows] == ["Personal Name", "Show 1", "Show 2"]
-    assert stored == [True]
+    assert [show.title for show in store.load(tmp_path).shows] == ["Show 1", "Show 2"]
+    assert not stored
     assert messages[-1] == "Cancelled. No podcasts were followed."
 
 

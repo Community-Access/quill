@@ -40,7 +40,26 @@ CAST_COLLECTION_PURPOSES = {
     ),
     "Collection Podcast Action": "Preview a feed, copy its address, or export the OPML snapshot.",
     "Review Podcasts to Follow": (
-        "Individual collection subscriptions are not available in this release."
+        "Choose which public podcasts to follow in My Collection Podcasts. "
+        "Review and confirm the selected count; ordinary subscriptions stay unchanged."
+    ),
+    "My Collection Podcasts": (
+        "Choose an individually followed public collection podcast. This list stays separate "
+        "from ordinary subscriptions and remains available when a publisher listing changes."
+    ),
+    "Collection Podcast Episodes": (
+        "Review episodes from a public collection podcast and refresh its public feed explicitly. "
+        "Download and Play saves a verified MP3 before playing locally; Stop cancels pending work, "
+        "and closing this window stops its player. Your collection positions stay separate "
+        "from the ordinary Cast library and Play Queue."
+    ),
+    "Unfollow Collection Podcast": (
+        "Confirm removing just this collection podcast from My Collection Podcasts. "
+        "Your ordinary subscriptions and previously saved local audio stay unchanged."
+    ),
+    "Confirm Podcasts to Follow": (
+        "Confirm the count of reviewed individual collection podcasts. No media is "
+        "downloaded automatically and ordinary subscriptions are unchanged."
     ),
     "What's New in Collections": "Review cached publisher additions, removals and name changes.",
     "Search Collections": (

@@ -72,6 +72,9 @@ class PodcastsMixin(
             return
         from quill.ui.sync_places_command import playback_in_progress, sync_at_close_blocking
 
+        guarded = getattr(self, "_guarded_collection_dialog", None)
+        if guarded is not None:
+            guarded.session.close()
         was_playing = playback_in_progress(self)
         monitor = getattr(self, "_podcast_check_monitor", None)
         controller = getattr(self, "_podcast_controller", None)
@@ -96,6 +99,10 @@ class PodcastsMixin(
         """Never double-play: starting an episode silences a playing radio
         stream first. Works in MainFrame (both players live) and is a no-op
         in standalone QUILL Cast, which has no radio controller."""
+        if getattr(self, "_guarded_collection_dialog", None) is not None:
+            from quill.ui.podcasts.collection_episodes_dialog import stop_for_competing_playback
+
+            stop_for_competing_playback(self)
         radio = getattr(self, "_radio_controller", None)
         if radio is not None:
             radio.stop()

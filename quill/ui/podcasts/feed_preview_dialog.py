@@ -41,6 +41,7 @@ class FeedPreviewDialog:
         announce_cb: Callable[[str], None] | None = None,
         episode_action: Callable[[Any, bool], bool] | None = None,
         allow_follow: bool = True,
+        collection_follow: bool = False,
     ) -> None:
         import wx
 
@@ -137,8 +138,15 @@ class FeedPreviewDialog:
         subscribe_btn = wx.Button(self.dialog, wx.ID_OK, "&Follow")
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "&Close")
         subscribe_btn.SetHelpText(
-            "Follows this podcast, so its new episodes arrive in your library, "
-            "and closes this window."
+            (
+                "Follow in My Collection Podcasts, separate from your personal library. "
+                "No media downloads automatically."
+            )
+            if collection_follow
+            else (
+                "Follows this podcast, so its new episodes arrive in your library, "
+                "and closes this window."
+            )
         )
         close_btn.SetHelpText("Closes this window without following the podcast.")
         if allow_follow:

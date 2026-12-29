@@ -805,7 +805,7 @@ Control coverage: 418 audited sites (418 helped).
 
 ## QUILL Cast
 
-Control coverage: 446 audited sites (446 helped).
+Control coverage: 449 audited sites (449 helped).
 
 ### Every window, and what it is for
 
@@ -853,6 +853,8 @@ Control coverage: 446 audited sites (446 helped).
 
 **Collection Podcast Action.** Preview a feed, copy its address, or export the OPML snapshot.
 
+**Collection Podcast Episodes.** Review episodes from a public collection podcast and refresh its public feed explicitly. Download and Play saves a verified MP3 before playing locally; Stop cancels pending work, and closing this window stops its player. Your collection positions stay separate from the ordinary Cast library and Play Queue.
+
 **Collection Podcast Information.** Read the listing and public source, not verified playback.
 
 **Collection Podcasts.** Review the publisher's current or last good podcast list, including its published folders.
@@ -860,6 +862,8 @@ Control coverage: 446 audited sites (446 helped).
 **Collection Search Results.** Select a listed public podcast to preview its feed. Preview does not follow or play it.
 
 **Collections.** Choose a saved podcast collection; opening refreshes only that list.
+
+**Confirm Podcasts to Follow.** Confirm the count of reviewed individual collection podcasts. No media is downloaded automatically and ordinary subscriptions are unchanged.
 
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
@@ -930,6 +934,8 @@ Control coverage: 446 audited sites (446 helped).
 **Move to Folder.** Choose the folder to file into, or make a new one. Folders are yours to invent, and filing changes nothing about what is downloaded or played.
 
 **Move to Position.** Type the position to move to, counting from 1. The new position is said once the item is there.
+
+**My Collection Podcasts.** Choose an individually followed public collection podcast. This list stays separate from ordinary subscriptions and remains available when a publisher listing changes.
 
 **My Commands.** Choose which commands appear in your personal menu and arrange their order.
 
@@ -1007,7 +1013,7 @@ Control coverage: 446 audited sites (446 helped).
 
 **Review Feed Repairs.** The podcasts whose feeds stopped working, and where Cast found each show: the new address and how sure Cast is, or that it found nothing. The findings below the list say why, under a heading for each question. Enter updates the selected podcast, keeping everything you have heard and downloaded; Keep Old Address and Remind Me Later leave it alone; More Actions has the rest. Nothing changes until you choose, and these podcasts are not refreshed while they wait.
 
-**Review Podcasts to Follow.** Individual collection subscriptions are not available in this release.
+**Review Podcasts to Follow.** Choose which public podcasts to follow in My Collection Podcasts. Review and confirm the selected count; ordinary subscriptions stay unchanged.
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
@@ -1052,6 +1058,8 @@ Control coverage: 446 audited sites (446 helped).
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
 **Undo History.** The last ten things you can take back, newest first, each saying what undoing it brings back. Undo This One takes back the highlighted step alone and leaves the rest; Ctrl+Z always takes the newest.
+
+**Unfollow Collection Podcast.** Confirm removing just this collection podcast from My Collection Podcasts. Your ordinary subscriptions and previously saved local audio stay unchanged.
 
 **Update History: QUILL Cast.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
@@ -1209,6 +1217,11 @@ Control coverage: 446 audited sites (446 helped).
 - `exit_btn`: Quits QUILL Cast. Your position in the episode is saved, so it resumes where you left it.
 - `minimize_btn`: Keeps playing and downloading with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to QUILL Cast with everything as it was.
+#### CollectionEpisodesDialog (`quill/ui/podcasts/collection_episodes_dialog.py`)
+
+- `self.episodes`: Choose an episode. Enter downloads the selected public MP3 if needed, then plays its verified local file.
+- `self.notes`: Publisher's text and local listening position. Nothing is fetched by selecting a row.
+- `close`: Close this episode list and stop local playback or pending downloads.
 #### ContentPane (`quill/ui/podcasts/content_pane.py`)
 
 - `self.book`: Shows the place you have chosen. Most places are a list of episodes, podcasts or playlists; the Podcasts place is a tree of your folders. The heading above says the place and how many items it holds.
@@ -1298,7 +1311,6 @@ Control coverage: 446 audited sites (446 helped).
 - `self._description`: The podcast's description in the publisher's own words, followed by what its recent episodes offer, such as chapters or transcripts. Read only; use the arrow keys to read it.
 - `self._episodes`: The podcast's most recent episodes. The box below describes the one you select. Where Play Episode is offered, Enter plays the selected episode without following the podcast.
 - `self._episode_description`: What the episode selected in Recent episodes is about, in the publisher's own words. Choose another episode to read its description.
-- `subscribe_btn`: Follows this podcast, so its new episodes arrive in your library, and closes this window.
 - `close_btn`: Closes this window without following the podcast.
 - `play`: Play the selected episode without following this podcast.
 - `queue`: Queue the selected episode without following this podcast.

@@ -281,7 +281,7 @@ def unfollow(host: Any, feed: core.Feed) -> None:
 
 
 def follow_all(host: Any, row: core.Collection, path: tuple[str, ...] = ()) -> None:
-    from quill.core.podcasts.public_collection_release import follow_enabled
+    from quill.ui.podcasts.collection_membership import enabled as follow_enabled
 
     if not follow_enabled():
         host._announce("Following public collection feeds is not enabled yet.")

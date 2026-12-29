@@ -22,13 +22,17 @@ from pathlib import Path
 import pytest
 
 from quill.core.podcasts import backup
+from quill.core.podcasts import public_collection_library as guarded
 
 
 def _data_dir(tmp_path: Path, *, files: tuple[str, ...] = ()) -> Path:
     data = tmp_path / "data"
     data.mkdir()
     for name in files or backup.CAST_DATA_FILES:
-        (data / name).write_text(json.dumps({"name": name}), encoding="utf-8")
+        if name == guarded.FILENAME:
+            (data / name).write_bytes(guarded.backup_bytes(guarded.Snapshot()))
+        else:
+            (data / name).write_text(json.dumps({"name": name}), encoding="utf-8")
     return data
 
 
@@ -42,7 +46,11 @@ def test_a_backup_round_trips_the_whole_library(tmp_path: Path) -> None:
 
     assert set(result.data_files) == set(backup.CAST_DATA_FILES)
     for name in backup.CAST_DATA_FILES:
-        assert json.loads((restored / name).read_text(encoding="utf-8"))["name"] == name
+        if name == guarded.FILENAME:
+            assert (restored / name).is_file()
+            assert not guarded.load(restored).shows
+        else:
+            assert json.loads((restored / name).read_text(encoding="utf-8"))["name"] == name
 
 
 def test_the_json_is_copied_verbatim_rather_than_re_serialised(tmp_path: Path) -> None:

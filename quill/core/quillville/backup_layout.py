@@ -94,8 +94,10 @@ _BINARY_SUFFIXES = frozenset({".wav", ".ogg", ".mp3", ".flac", ".opus", ".m4a"})
 
 def name_ok(name: str) -> bool:
     """Whether *name* is a safe, non-secret relative name for a carried file."""
+    from quill.core.quillville.backup_inventory import app_backup_only_name
+
     parts = name.rstrip("/").split("/")
-    if not parts or len(parts) > _MAX_DEPTH:
+    if app_backup_only_name(name) or not parts or len(parts) > _MAX_DEPTH:
         return False
     for part in parts:
         if "*" in part:

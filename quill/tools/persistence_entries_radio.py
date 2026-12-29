@@ -30,6 +30,7 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     "core/radio/followed_playlists.py::_refresh_locked": "cache",
     "core/podcasts/followed_collections.py::_refresh_locked": "cache",
     "core/podcasts/followed_collections.py::_save_registry": "content",
+    "core/podcasts/public_collection_library.py::_commit": "content",
     "core/podcasts/followed_collections.py::_remember_attempt": "cache",
     "core/podcasts/collection_review.py::mark_reviewed": "content",
     # The Audiobookshelf servers the listener connected (<data>/audiobookshelf/

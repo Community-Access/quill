@@ -2095,7 +2095,7 @@ server changes.</li>
 <li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 446 audited sites (446 helped).</p>
+<p>Control coverage: 449 audited sites (449 helped).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2173,6 +2173,12 @@ last successful refresh and item count.</p>
 changing any podcast subscriptions.</p>
 <p><strong>Collection Podcast Action.</strong> Preview a feed, copy its
 address, or export the OPML snapshot.</p>
+<p><strong>Collection Podcast Episodes.</strong> Review episodes from a
+public collection podcast and refresh its public feed explicitly.
+Download and Play saves a verified MP3 before playing locally; Stop
+cancels pending work, and closing this window stops its player. Your
+collection positions stay separate from the ordinary Cast library and
+Play Queue.</p>
 <p><strong>Collection Podcast Information.</strong> Read the listing and
 public source, not verified playback.</p>
 <p><strong>Collection Podcasts.</strong> Review the publisher’s current
@@ -2181,6 +2187,9 @@ or last good podcast list, including its published folders.</p>
 podcast to preview its feed. Preview does not follow or play it.</p>
 <p><strong>Collections.</strong> Choose a saved podcast collection;
 opening refreshes only that list.</p>
+<p><strong>Confirm Podcasts to Follow.</strong> Confirm the count of
+reviewed individual collection podcasts. No media is downloaded
+automatically and ordinary subscriptions are unchanged.</p>
 <p><strong>Conversions on This Computer.</strong> Every Scribe for
 Documents job on this computer, from every QUILL app, with its formats
 and stage. Details below the list has the percent, time left and
@@ -2319,6 +2328,10 @@ make a new one. Folders are yours to invent, and filing changes nothing
 about what is downloaded or played.</p>
 <p><strong>Move to Position.</strong> Type the position to move to,
 counting from 1. The new position is said once the item is there.</p>
+<p><strong>My Collection Podcasts.</strong> Choose an individually
+followed public collection podcast. This list stays separate from
+ordinary subscriptions and remains available when a publisher listing
+changes.</p>
 <p><strong>My Commands.</strong> Choose which commands appear in your
 personal menu and arrange their order.</p>
 <p><strong>Name These Chapters.</strong> New chapter titles AI help
@@ -2463,8 +2476,9 @@ podcast, keeping everything you have heard and downloaded; Keep Old
 Address and Remind Me Later leave it alone; More Actions has the rest.
 Nothing changes until you choose, and these podcasts are not refreshed
 while they wait.</p>
-<p><strong>Review Podcasts to Follow.</strong> Individual collection
-subscriptions are not available in this release.</p>
+<p><strong>Review Podcasts to Follow.</strong> Choose which public
+podcasts to follow in My Collection Podcasts. Review and confirm the
+selected count; ordinary subscriptions stay unchanged.</p>
 <p><strong>Rules.</strong> The rules of one lineup, each as a sentence:
 what it brings in, how long its items stay, and what it finds now.
 Anything any rule finds is in the lineup. Below them, where new items
@@ -2552,6 +2566,9 @@ off again in Tools, Customize Features.</p>
 newest first, each saying what undoing it brings back. Undo This One
 takes back the highlighted step alone and leaves the rest; Ctrl+Z always
 takes the newest.</p>
+<p><strong>Unfollow Collection Podcast.</strong> Confirm removing just
+this collection podcast from My Collection Podcasts. Your ordinary
+subscriptions and previously saved local audio stay unchanged.</p>
 <p><strong>Update History: QUILL Cast.</strong> A plain record of what
 the updater did for this app: checks, downloads, channel changes and the
 copies of your settings it saved. Read-only; nothing here changes
@@ -2891,6 +2908,17 @@ window tucked into the system tray; the tray icon brings it back.</li>
 <li><code>cancel_btn</code>: Returns to QUILL Cast with everything as it
 was.</li>
 </ul>
+<h4
+id="collectionepisodesdialog-quilluipodcastscollection_episodes_dialogpy">CollectionEpisodesDialog
+(<code>quill/ui/podcasts/collection_episodes_dialog.py</code>)</h4>
+<ul>
+<li><code>self.episodes</code>: Choose an episode. Enter downloads the
+selected public MP3 if needed, then plays its verified local file.</li>
+<li><code>self.notes</code>: Publisher’s text and local listening
+position. Nothing is fetched by selecting a row.</li>
+<li><code>close</code>: Close this episode list and stop local playback
+or pending downloads.</li>
+</ul>
 <h4 id="contentpane-quilluipodcastscontent_panepy">ContentPane
 (<code>quill/ui/podcasts/content_pane.py</code>)</h4>
 <ul>
@@ -3125,8 +3153,6 @@ Enter plays the selected episode without following the podcast.</li>
 <li><code>self._episode_description</code>: What the episode selected in
 Recent episodes is about, in the publisher’s own words. Choose another
 episode to read its description.</li>
-<li><code>subscribe_btn</code>: Follows this podcast, so its new
-episodes arrive in your library, and closes this window.</li>
 <li><code>close_btn</code>: Closes this window without following the
 podcast.</li>
 <li><code>play</code>: Play the selected episode without following this

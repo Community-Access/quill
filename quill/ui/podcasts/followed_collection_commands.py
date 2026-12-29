@@ -7,8 +7,8 @@ from typing import Any
 
 from quill.core.paths import app_data_dir
 from quill.core.podcasts import followed_collections as collections
-from quill.core.podcasts.public_collection_release import follow_enabled
 from quill.ui import collection_surface as life
+from quill.ui.podcasts import collection_membership as membership
 
 FOLLOW_BATCH_LIMIT = 20
 
@@ -229,10 +229,7 @@ def _show_current(host: Any, row: collections.Collection, snapshot: collections.
 
 
 def _preview(host: Any, row: collections.Feed, *, collection_url: str) -> None:
-    from quill.core.podcasts.public_collection_feed import (
-        public_collection_show,
-        read_public_collection_feed,
-    )
+    from quill.core.podcasts.public_collection_feed import read_public_collection_feed
     from quill.core.public_collection import portable_address
     from quill.ui.podcasts.feed_preview_dialog import FeedPreviewDialog
 
@@ -243,37 +240,53 @@ def _preview(host: Any, row: collections.Feed, *, collection_url: str) -> None:
     if not address or not portable_address(collection_url):
         host._announce("That is not a portable public podcast address.")
         return
+    expected = membership.snapshot(host) if membership.enabled() else None
+    ordinary = membership.ordinary_urls(host) if expected is not None else None
+    can_follow = expected is not None and ordinary is not None and address not in ordinary
+    can_follow = can_follow and not any(show.feed_url == address for show in expected.shows)
     generation = life.begin(host)
 
-    def _work(**_kwargs: object) -> Any:
-        return read_public_collection_feed(address, safe_mode=host._safe_mode)
+    def _work(cancellation_token: Any = None, **_kwargs: object) -> Any:
+        if cancellation_token is not None and cancellation_token.is_cancelled():
+            return None, cancellation_token
+        return read_public_collection_feed(address, safe_mode=host._safe_mode), cancellation_token
 
-    def _show(info: Any) -> None:
-        if not life.current(host, generation):
+    def _show(result: Any) -> None:
+        info, token = result
+        if (
+            not life.current(host, generation)
+            or info is None
+            or (token is not None and token.is_cancelled())
+        ):
             return
         preview = FeedPreviewDialog(
             host.frame,
             feed=info,
             announce_cb=host._announce,
-            allow_follow=follow_enabled(),
+            allow_follow=can_follow and membership.enabled(),
+            collection_follow=can_follow and membership.enabled(),
         )
-        if not preview.show() or not follow_enabled():
+        if not preview.show() or not can_follow or not membership.enabled():
             return
-        if (
-            not follow_enabled()
-            or not life.current(host, generation)
-            or not _source_contains(collection_url, address)
-        ):
+        if not life.current(host, generation) or not _source_contains(collection_url, address):
             return
-        if getattr(host, "_podcast_library_loading", False):
-            host._announce("Wait for the podcast library to finish loading before following.")
+        from quill.core.podcasts import public_collection_library as store
+
+        try:
+            show = store.prepare(address, row.title, info, collection_url=collection_url)
+        except Exception:  # noqa: BLE001 - no unchecked data may enter the sidecar
+            host._announce("This feed could not be followed safely.")
             return
-        show = public_collection_show(address, row.title, info, collection_url=collection_url)
-        if not host._podcast_library.add_show(show):
-            host._announce("You already follow that podcast. Your settings are unchanged.")
-            return
-        host._save_podcast_library()
-        host._announce(f"Now following {show.title}.")
+        result = membership.commit_follow(host, expected, (show,))
+        if result is not None:
+            host._announce(
+                f"Now following {show.title} in My Collection Podcasts."
+                if result[0]
+                else (
+                    "You already follow that podcast or it is no longer in the source. "
+                    "Nothing changed."
+                )
+            )
 
     host._announce("Loading the public feed preview.")
     host._task_manager.submit(
@@ -302,19 +315,25 @@ def _source_contains(collection_url: str, feed_url: str) -> bool:
 
 def follow_all(host: Any, choices: list[tuple[str, collections.Feed]]) -> None:
     """Review at most 20 new public feeds; never silently subscribe to a collection."""
-    if not follow_enabled():
+    if not membership.enabled():
         host._announce("Following public collection feeds is not enabled yet.")
         return
     if not life.alive(host) or host._safe_mode or getattr(host, "_podcast_library_loading", False):
         host._announce("Following collection podcasts is unavailable right now.")
         return
-    from quill.core.podcasts.public_collection_feed import (
-        public_collection_show,
-        read_public_collection_feed,
-    )
+    from quill.core.podcasts.public_collection_feed import read_public_collection_feed
     from quill.core.public_collection import portable_address
 
-    existing = {show.feed_url for show in host._podcast_library.shows}
+    expected = membership.snapshot(host)
+    existing = membership.ordinary_urls(host)
+    if expected is None or existing is None:
+        host._announce(
+            "Could not check your collection podcasts and personal library. Nothing was followed."
+        )
+        return
+    existing.update(show.feed_url for show in expected.shows)
+    from quill.core.podcasts import public_collection_library as store
+
     unique: dict[str, tuple[str, collections.Feed]] = {}
     for source, row in choices:
         if portable_address(row.url) and portable_address(source) and row.url not in existing:
@@ -352,15 +371,15 @@ def follow_all(host: Any, choices: list[tuple[str, collections.Feed]]) -> None:
         return
 
     def _work(cancellation_token: Any = None, progress_callback: Any = None, **_kwargs: Any):
-        if not follow_enabled():
-            return [], 0, True
+        if not membership.enabled():
+            return [], 0, True, cancellation_token
         prepared = []
         failures = 0
         for index, (source, row) in enumerate(selected, 1):
-            if not follow_enabled() or (
+            if not membership.enabled() or (
                 cancellation_token is not None and cancellation_token.is_cancelled()
             ):
-                return [], 0, True
+                return [], 0, True, cancellation_token
             if progress_callback is not None:
                 progress_callback(f"Checking public podcast {index} of {len(selected)}.")
             try:
@@ -368,33 +387,25 @@ def follow_all(host: Any, choices: list[tuple[str, collections.Feed]]) -> None:
                     failures += 1
                     continue
                 info = read_public_collection_feed(row.url, safe_mode=host._safe_mode)
-                prepared.append(
-                    public_collection_show(row.url, row.title, info, collection_url=source)
-                )
+                prepared.append(store.prepare(row.url, row.title, info, collection_url=source))
             except (OSError, ValueError, collections.CollectionError):
                 failures += 1
             except Exception:  # noqa: BLE001 - provider errors fail one selected feed, never the whole batch
                 failures += 1
-        return prepared, failures, False
+        return prepared, failures, False, cancellation_token
 
     def _done(result: Any) -> None:
-        prepared, failed, cancelled = result
-        if cancelled or not follow_enabled():
+        prepared, failed, cancelled, token = result
+        if cancelled or not membership.enabled() or (token is not None and token.is_cancelled()):
             host._announce("Cancelled. No podcasts were followed.")
             return
         if getattr(host, "_podcast_library_loading", False):
             host._announce("The library is loading. No podcasts were followed.")
             return
-        added = skipped = 0
-        for show in prepared:
-            if _source_contains(
-                show.public_collection_source_url, show.feed_url
-            ) and host._podcast_library.add_show(show):
-                added += 1
-            else:
-                skipped += 1
-        if added:
-            host._save_podcast_library()
+        result = membership.commit_follow(host, expected, tuple(prepared))
+        if result is None:
+            return
+        added, skipped = result
         host._announce(
             f"Followed {added}; {failed} failed, {skipped} no longer eligible. "
             f"{len(pending) - len(selected)} new eligible podcasts were not selected."

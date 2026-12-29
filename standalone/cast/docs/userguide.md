@@ -2656,7 +2656,13 @@ personal subscriptions can open their standard episode view.
 
 Public collection feeds use restricted preview, not direct streaming or
 automatic downloads. A collection bookmark never adds its feeds to your personal
-podcast library.
+podcast library. A separate **My Collection Podcasts** membership and verified
+local MP3 player are being tested for a future activation; they are not yet
+available in this candidate. The planned feature will keep personal podcast
+subscriptions and the ordinary Play Queue separate, with explicit Download or
+Download and Play, Stop/cancel, local listening position, and no automatic
+media downloads or true direct streaming. Compatibility with older Radio and
+Cast copies and native keyboard playback must pass before these controls appear.
 
 Stopping following a collection removes only the collection bookmark, not
 any podcast subscription. Safe Mode prevents network refresh and feed

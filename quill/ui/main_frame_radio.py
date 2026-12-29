@@ -161,6 +161,10 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         podcast episode first (position is checkpointed by its stop path).
         Works in MainFrame (both players live) and is a no-op in standalone
         Quill Radio, which has no podcast controller."""
+        if getattr(self, "_guarded_collection_dialog", None) is not None:
+            from quill.ui.podcasts.collection_episodes_dialog import stop_for_competing_playback
+
+            stop_for_competing_playback(self)
         podcast = getattr(self, "_podcast_controller", None)
         if podcast is not None:
             podcast.stop()

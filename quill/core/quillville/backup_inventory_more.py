@@ -74,6 +74,22 @@ _CAST: tuple[Row, ...] = (
     ),
     (S, "podcast_history.json", "cast", B, "QUILL Cast's settings"),
     (S, "cast-followed-collections.json", "cast", B, "your publisher collections and aliases"),
+    (
+        S,
+        "cast-guarded-subscriptions.json",
+        "cast",
+        "app_backup",
+        "your guarded podcast subscriptions and listening positions; use QUILL Cast's "
+        "versioned Back Up command rather than Family Backup or setup transfer",
+    ),
+    (
+        S,
+        "cast-guarded-downloads/",
+        "cast",
+        "app_backup",
+        "your guarded audio files; these private local downloads are not included in backups, "
+        "download them again explicitly in QUILL Cast",
+    ),
     (S, "cast-collection-reviews/", "cast", B, "your last reviewed publisher list"),
     (S, "cast-collection-cache/", "cast", "cache", _CACHE),
     (S, "cast-collection-status/", "cast", "state", _STATE),
@@ -349,9 +365,9 @@ _NOT_DATA: tuple[Row, ...] = (
     (S, "quill-radio-backup.json", "radio", N, "the manifest inside a Radio backup"),
     (S, "quill-cast-backup.json", "cast", N, "the manifest inside a Cast backup"),
     (S, "quill-cast-data.json", "cast", N, "a default name for an export you save"),
-    (S, "collection.opml", "cast", N, "a default name for a publisher list export you save"),
     (S, "quill-radio-listening.csv", "radio", N, "a default name for an export you save"),
     (S, "quill-radio-podcasts.opml", "radio", N, "a default name for an export you save"),
+    (S, "collection.opml", "cast", N, "a default name for a publisher list export you save"),
     (S, "listening-statistics.csv", "cast", N, "a default name for an export you save"),
     (S, "table.csv", "quill", N, "a default name for an export you save"),
     (S, "manifest.json", "beacon", N, "a file inside what Quill Beacon publishes"),

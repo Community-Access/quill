@@ -1271,6 +1271,8 @@
   "quill/ui/podcasts/check_run.py::_FeedProgressWindow.__init__::wx.TextCtrl": "named",
   "quill/ui/podcasts/clip_editor_dialog.py::ClipEditorDialog._field::wx.TextCtrl": "modal-hook",
   "quill/ui/podcasts/clips_window.py::ClipsWindow.__init__::wx.ListBox": "modal-hook",
+  "quill/ui/podcasts/collection_episodes_dialog.py::CollectionEpisodesDialog.__init__::wx.ListBox": "named",
+  "quill/ui/podcasts/collection_episodes_dialog.py::CollectionEpisodesDialog.__init__::wx.TextCtrl": "named",
   "quill/ui/podcasts/directory_credentials_dialog.py::DirectoryCredentialsDialog.__init__::wx.TextCtrl": "named",
   "quill/ui/podcasts/directory_credentials_dialog.py::DirectoryCredentialsDialog.__init__::wx.TextCtrl#2": "named",
   "quill/ui/podcasts/discovery_dialog.py::DiscoveryWindow.__init__::wx.Choice": "named",

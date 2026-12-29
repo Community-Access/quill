@@ -260,3 +260,30 @@ def test_preview_applies_the_same_archive_budget_as_import(tmp_path: Path, monke
     monkeypatch.setattr(setup_transfer, "_IMPORT_MAX_UNCOMPRESSED", 1)
     assert setup_transfer.read_manifest(target) == {}
     assert setup_transfer.import_setup(target, tmp_path).failed == 1
+
+
+def test_guarded_collection_sidecar_requires_cast_specific_backup(tmp_path):
+    import zipfile
+
+    from quill.core import setup_transfer
+    from quill.core.podcasts import public_collection_library as guarded
+
+    source = tmp_path / "source"
+    source.mkdir()
+    ordinary = source / "podcasts_library.json"
+    ordinary.write_bytes(b'{"shows":[]}')
+    sidecar = source / guarded.FILENAME
+    sidecar.write_bytes(b'{"private":"https://publisher.example.org/guarded.xml"}')
+    target = tmp_path / "setup.zip"
+    report = setup_transfer.export_setup_report(source, target, app="cast", stamped="now")
+    assert any("Cast" in item.reason and "Back Up" in item.reason for item in report.skipped)
+    with zipfile.ZipFile(target) as archive:
+        assert guarded.FILENAME not in archive.namelist()
+        assert b"Cast's versioned Back Up command" in archive.read(setup_transfer.MANIFEST_NAME)
+    # An archive crafted with this name must not overwrite existing private state.
+    with zipfile.ZipFile(target, "a") as archive:
+        archive.writestr(guarded.FILENAME, b'{"overwrite":true}')
+    before = sidecar.read_bytes()
+    imported = setup_transfer.import_setup_report(target, source)
+    assert any("Cast backup" in item.reason for item in imported.skipped)
+    assert sidecar.read_bytes() == before

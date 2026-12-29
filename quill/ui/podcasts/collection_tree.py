@@ -67,6 +67,7 @@ def plan(host: Any) -> Node:
     opened: set[str] = getattr(host, "_cast_collection_opened", set())
     pages: dict[str, int] = getattr(host, "_cast_collection_pages", {})
     pending = getattr(host, "_cast_collection_pending", set())
+    guarded = getattr(host, "_cast_guarded_membership_urls", frozenset())
     targets: dict[tuple[str, str], Target] = {ROOT_KEY: Target()}
 
     def node(
@@ -113,7 +114,12 @@ def plan(host: Any) -> Node:
                 feed = value
                 assert isinstance(feed, core.Feed)
                 result.append(
-                    node(FEED, _identity(row.url, feed.url), feed.title, Target(row, path, feed))
+                    node(
+                        FEED,
+                        _identity(row.url, feed.url),
+                        feed.title + (" (followed in collection)" if feed.url in guarded else ""),
+                        Target(row, path, feed),
+                    )
                 )
         remaining = len(rows) - len(result)
         if remaining:
@@ -168,6 +174,11 @@ def plan(host: Any) -> Node:
             elif snapshot is not None and snapshot.status.startswith("Could not refresh"):
                 label += " (last good snapshot)"
             rows.append(node(PUBLISHER, key, label, Target(row), nested))
+    from quill.ui.podcasts.collection_membership import enabled
+
+    if enabled():
+        count = f" ({len(guarded)})" if hasattr(host, "_cast_guarded_membership_urls") else ""
+        rows.append(action(None, (), "my:collections", f"My Collection Podcasts{count}...", "my"))
     host._cast_collection_targets = targets
     return Node(ROOT, ROOT_KEY[1], root_label, rows)
 
@@ -188,6 +199,10 @@ def reload_registry(host: Any) -> None:
         return
     host._cast_collection_registry_error = False
     host._cast_collection_registry = registry
+    from quill.ui.podcasts import collection_membership as membership
+
+    if membership.enabled():
+        membership.snapshot(host)  # local metadata only; plan itself never reads disk
     eligible = {row.url for row in registry}
     snapshots = getattr(host, "_cast_collection_snapshots", {})
     host._cast_collection_snapshots = {
@@ -307,8 +322,13 @@ def _preview(host: Any, row: core.Collection, feed: core.Feed) -> None:
     if not _still_followed(row):
         host._announce("This publisher collection is no longer followed.")
         return
+    from quill.ui.podcasts import collection_membership as membership
     from quill.ui.podcasts.followed_collection_commands import _preview as preview
 
+    guarded = membership.followed(host, feed.url)
+    if guarded is not None:
+        membership.open_show(host, guarded.id)
+        return
     preview(host, feed, collection_url=row.url)
 
 
@@ -325,6 +345,10 @@ def activate(host: Any, selected: tuple[str, str]) -> bool:
         row = target.collection
         if target.action == "registry":
             reload_registry(host)
+        elif target.action == "my":
+            from quill.ui.podcasts.collection_membership import open_my
+
+            open_my(host)
         elif target.action == "follow":
             from quill.ui.podcasts.followed_collection_commands import follow
 
@@ -350,9 +374,9 @@ def context_entries(
     kind, _key = selected
     if kind not in KINDS:
         return None
-    from quill.core.podcasts.public_collection_release import follow_enabled
     from quill.ui.podcasts import collection_tree_actions as actions
     from quill.ui.podcasts import followed_collection_commands as commands
+    from quill.ui.podcasts.collection_membership import enabled as follow_enabled
 
     target = _target(host, selected)
     if kind == ROOT:
@@ -396,7 +420,15 @@ def context_entries(
         return entries
     if kind == FEED and target.feed is not None:
         feed = target.feed
-        if actions.subscribed_show(host, feed) is None:
+        from quill.ui.podcasts import collection_membership as membership
+
+        guarded = membership.followed(host, feed.url)
+        if guarded is not None:
+            entries = [
+                ("&View Collection Episodes...", lambda: membership.open_show(host, guarded.id)),
+                ("&Unfollow Collection Podcast...", lambda: membership.unfollow(host, guarded.id)),
+            ]
+        elif actions.subscribed_show(host, feed) is None:
             label = "&Preview or Follow Podcast..." if follow_enabled() else "&Preview Podcast..."
             entries = [(label, lambda: activate(host, selected))]
         else:
@@ -430,7 +462,7 @@ def selection_help(host: Any, selected: tuple[str, str]) -> str:
             "own podcast folders."
         )
     if kind == FEED:
-        from quill.core.podcasts.public_collection_release import follow_enabled
+        from quill.ui.podcasts.collection_membership import enabled as follow_enabled
 
         if follow_enabled():
             return (
