@@ -381,12 +381,13 @@
       "app": "radio",
       "versions": [
         "4.0.0+3",
-        "4.0.1+1"
+        "4.0.1+1",
+        "4.0.1+2"
       ],
       "reader": "v2-feed",
       "asset_prefix": "Quill-Radio",
       "channel": "stable",
-      "reports_up_to": "4.0.1+1",
+      "reports_up_to": "4.0.1+2",
       "reports_note": "quill-app-version.ini [app] version/version_build beside the launcher (installed_app_version), else the newest 3.14 runtime's constant",
       "installer": {
         "name": "Quill-Radio-Setup-Shared-{version}.exe",
