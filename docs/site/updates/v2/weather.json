@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 32,
-  "generated_at": "2026-12-29T03:07:30Z",
-  "expires_at": "2027-03-29T03:07:30Z",
+  "sequence": 33,
+  "generated_at": "2026-12-29T03:12:14Z",
+  "expires_at": "2027-03-29T03:12:14Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.2.4+2"
+      "current": "3.2.4+3"
     },
     "beta": {
       "current": "3.2.4+3"
@@ -19,6 +19,7 @@
       "version": "3.2.4+3",
       "tag": "quill-weather-v3.2.4-build.3",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-29T03:07:30Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-29T03:12:14Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval 2026-12-28 (get the fix written, rerelease the fixes for quillville and weather and then keep going); Beta bypassed, sign-off docs/qa/signoffs/weather-3.2.4.md"
         }
       ],
       "published_at": "2026-12-29T03:07:30Z",
