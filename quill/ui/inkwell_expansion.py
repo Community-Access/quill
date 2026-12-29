@@ -138,7 +138,11 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin, InkwellOutcomesMixin, Inkwell
             return
         try:
             tasks.submit(
-                "inkwell-uia-warm-up", warm_up_ui_automation, on_success=None, on_failure=None
+                "inkwell-uia-warm-up",
+                # The manager passes cancellation_token and friends; the warm-up takes none.
+                lambda **_kw: warm_up_ui_automation(),
+                on_success=None,
+                on_failure=None,
             )
         except Exception:  # noqa: BLE001 - shutting down: the warm-up is not needed
             logger.info("UI Automation warm-up not started", exc_info=True)

@@ -70,7 +70,9 @@ def test_the_warm_up_never_raises_without_comtypes(monkeypatch: pytest.MonkeyPat
     ink.warm_up_ui_automation()  # logged, not raised
 
 
-def test_the_warm_up_runs_once_in_the_background_and_never_in_safe_mode() -> None:
+def test_the_warm_up_runs_once_in_the_background_and_never_in_safe_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     host = _host()
     host._safe_mode = False
     host._hook = object()
@@ -79,7 +81,12 @@ def test_the_warm_up_runs_once_in_the_background_and_never_in_safe_mode() -> Non
     host._warm_up_ui_automation()
     host._task_manager.submit.assert_called_once()
     args = host._task_manager.submit.call_args.args
-    assert args[1] is ink.warm_up_ui_automation
+    # Called the way QuillTaskManager calls every task: the build-2 test build
+    # logged a TypeError here at every start, which a bare call never showed.
+    ran: list[bool] = []
+    monkeypatch.setattr(ink, "warm_up_ui_automation", lambda: ran.append(True))
+    args[1](cancellation_token=Mock(), operation_id="op", progress_callback=None)
+    assert ran == [True]
 
     safe = _host()
     safe._safe_mode = True
