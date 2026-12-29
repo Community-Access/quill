@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Screen-reader sign-off: QUILL Player 1.0.0 (build 3)</title>
+  <title>Screen-reader sign-off: QUILL Player 1.0.0 (build 4)</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,14 +242,31 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="screen-reader-sign-off-quill-player-100-build-3">Screen-reader
-sign-off: QUILL Player 1.0.0 (build 3)</h1>
+<h1 id="screen-reader-sign-off-quill-player-100-build-4">Screen-reader
+sign-off: QUILL Player 1.0.0 (build 4)</h1>
 <p>Result: pass</p>
 <p>Tester: Jeff Bishop (owner approval)</p>
 <p>Screen readers: not retested by the release process for this build;
 this sheet records the owner’s approval, not a new screen-reader
 pass</p>
 <p>Date: 2026-12-27</p>
+<h2 id="build-4-2026-12-28">Build 4 (2026-12-28)</h2>
+<p>The owner’s go, in their words, on 2026-12-28: “yes, you can publish
+all of them”, after deciding to rebuild the six released apps with new
+build numbers and the same versions. Straight to Stable as for build 3;
+the Beta soak is bypassed.</p>
+<p>Build 4 is the signed one built from the branch
+release-fix-2026-12-28 at 74195d212 (version 1.0.0 build 4, feed
+1.0.0+4). It carries the smaller install (about 2,300 files instead of
+about 11,500 in the portable, with the old files removed on update), the
+family backup fix (#5290: each file restores to the folder it came from,
+and an ambiguous older backup is refused with nothing changed), and the
+installer without a Select Components page.</p>
+<p>Checks on build 4: Setup is Authenticode Valid; every executable and
+library in the portable (83 of 83) is Authenticode Valid;
+quill-app-version.ini reads 1.0.0+4. The portable has 2,274 files. It
+started in an isolated data folder, showed the QUILL Player window, and
+closed in 0.7 seconds with exit code 0.</p>
 <h2 id="notes">Notes</h2>
 <p>The owner’s go, in their words: “when Player is ready release it as
 well”, and on 2026-12-27: “besides quill and quill lite get the
