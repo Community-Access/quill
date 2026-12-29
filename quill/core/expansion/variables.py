@@ -366,6 +366,21 @@ CATALOGUE: tuple[Variable, ...] = (
         keyword="username",
     ),
     Variable(
+        "A folder's path",
+        "The real path of one of your folders, such as Downloads or Documents.",
+        "Text from elsewhere",
+        "${{folder:{name}}}",
+        (
+            Part(
+                "name",
+                "Which folder? Downloads, Documents, Desktop, Pictures, Music, Videos, "
+                "Home or Temp.",
+                "Downloads",
+            ),
+        ),
+        keyword="folder",
+    ),
+    Variable(
         "Part of a pattern trigger",
         "For a pattern trigger: the text one of its bracketed parts matched.",
         "Text from elsewhere",

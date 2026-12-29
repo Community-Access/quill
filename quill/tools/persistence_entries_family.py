@@ -25,6 +25,15 @@ FAMILY_ENTRIES: dict[str, str] = {
     # Undo Last Import works after a restart: version 1, an unreadable file reads
     # as nothing to undo, and losing it loses only that one undo.
     "core/expansion/importers/last_import.py::save_last_import": "cache",
+    # Inkwell's subscribed libraries (IW-LIB): the subscriptions file carries a
+    # "version" and every field defaults on read (a damaged file is kept aside
+    # and read as none); each kept copy is regenerable by checking again; an
+    # exported library is a user-initiated write to a folder they chose; a
+    # team-library save writes the shared folder only after its merge check.
+    "core/expansion/libraries/store.py::save_subscriptions": "versioned",
+    "core/expansion/libraries/store.py::save_content": "cache",
+    "core/expansion/libraries/publish.py::export_group": "export",
+    "core/expansion/libraries/team.py::save_shared_entry": "content",
     # Capture profiles: the device list and preset carry user choices;
     # optional tray and audio cues are local boolean preferences.
     "apps/capture_sources.py::_configure_capture_devices": "needs-versioning",

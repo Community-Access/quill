@@ -16,7 +16,14 @@ they are left out on both sides.
 
 :func:`entry_conflicts` is what the edit window says on save, for one entry
 against the rest; :func:`library_conflicts` is the whole library's list, for
-the Groups window. Pure and wx-free.
+the Groups window.
+
+The fourth kind is **a trigger in a subscribed library** (IW-LIB-6):
+:func:`subscribed_conflicts` says, for an entry of yours being saved, which
+library it overrides or overlaps ("sig is also the trigger of an entry in the
+Help desk replies library, and yours is the one that expands");
+:func:`incoming_conflicts` says, for a library being subscribed or updated,
+which of its triggers are already answered ahead of it. Pure and wx-free.
 """
 
 from __future__ import annotations
@@ -24,7 +31,13 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from typing import Any
 
-__all__ = ["entry_conflicts", "library_conflicts", "plain_triggers"]
+__all__ = [
+    "entry_conflicts",
+    "incoming_conflicts",
+    "library_conflicts",
+    "plain_triggers",
+    "subscribed_conflicts",
+]
 
 _AUTOCORRECT = "AutoCorrect"
 
@@ -56,9 +69,10 @@ def _counted(entry: Any) -> bool:
     return str(getattr(entry, "category", "") or "") != _AUTOCORRECT
 
 
-def _pair_sentences(mine: Sequence[str], other: Any) -> list[str]:
+def _pair_sentences(mine: Sequence[str], other: Any, where: str | None = None) -> list[str]:
     said: list[str] = []
     theirs = plain_triggers(other)
+    place = _where(other) if where is None else where
     for trigger in mine:
         folded = trigger.casefold()
         for their in theirs:
@@ -69,11 +83,11 @@ def _pair_sentences(mine: Sequence[str], other: Any) -> list[str]:
                     what = "the trigger of another abbreviation"
                 else:
                     what = f"an extra trigger of {owner}"
-                said.append(f"{trigger} is also {what}{_where(other)}")
+                said.append(f"{trigger} is also {what}{place}")
             elif other_folded.startswith(folded):
-                said.append(f"{trigger} is also the start of {their}{_where(other)}")
+                said.append(f"{trigger} is also the start of {their}{place}")
             elif folded.startswith(other_folded):
-                said.append(f"{trigger} starts with {their}, another abbreviation{_where(other)}")
+                said.append(f"{trigger} starts with {their}, another abbreviation{place}")
     return said
 
 
@@ -111,4 +125,70 @@ def library_conflicts(entries: Sequence[Any]) -> list[str]:
                 line = f"{_name(entry)}{_where(entry)}: {sentence}."
                 if line not in said:
                     said.append(line)
+    return said
+
+
+#: (library name, its entries): a subscribed library as conflicts reads it.
+NamedEntries = tuple[str, Iterable[Any]]
+
+
+def subscribed_conflicts(entry: Any, libraries: Iterable[NamedEntries]) -> list[str]:
+    """Every clash between *entry* (yours, being saved) and a subscribed library.
+
+    Yours comes first, so on the same trigger yours is the one that expands,
+    and the sentence says so: the library entry is not lost, only behind it.
+    """
+    if not _counted(entry):
+        return []
+    mine = plain_triggers(entry)
+    if not mine:
+        return []
+    said: list[str] = []
+    for name, entries in libraries:
+        place = f" in the {name} library"
+        for other in entries:
+            for sentence in _pair_sentences(mine, other, place):
+                if (
+                    " is also the trigger of " in sentence
+                    or " is also an extra trigger " in sentence
+                ):
+                    sentence += ", and yours is the one that expands"
+                if sentence not in said:
+                    said.append(sentence)
+    return said
+
+
+def incoming_conflicts(
+    name: str, entries: Iterable[Any], ahead: Sequence[NamedEntries]
+) -> list[str]:
+    """For library *name*, every trigger already answered ahead of it, in words.
+
+    *ahead* is what comes first, in order: ``("your abbreviations", yours)``
+    and then each earlier subscription. A trigger taken ahead is not used from
+    this library; a trigger that is the start of one ahead is said too.
+    """
+    said: list[str] = []
+    for entry in entries:
+        mine = plain_triggers(entry)
+        if not mine or not _counted(entry):
+            continue
+        for owner, others in ahead:
+            for other in others:
+                if not _counted(other):
+                    continue
+                theirs = {t.casefold(): t for t in plain_triggers(other)}
+                for trigger in mine:
+                    folded = trigger.casefold()
+                    if folded in theirs:
+                        line = (
+                            f"{trigger} from {name} is not used, because {owner} "
+                            f"already has {theirs[folded]}"
+                        )
+                    else:
+                        longer = next((t for k, t in theirs.items() if k.startswith(folded)), "")
+                        if not longer:
+                            continue
+                        line = f"{trigger} from {name} is the start of {longer} in {owner}"
+                    if line not in said:
+                        said.append(line)
     return said

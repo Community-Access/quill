@@ -322,21 +322,21 @@ def resolve_expansion(
     that pastes HTML (:func:`quill.core.expansion.formatting.to_html`).
     """
     from quill.core.expansion.dates import resolve_dates
+    from quill.core.expansion.folders import resolve_folders  # ${folder:Downloads} (IW-SEL-4)
     from quill.core.expansion.formatting import plain_text_fallback
     from quill.core.expansion.keys import keys_as_text
     from quill.core.expansion.template_fill import fill_defaults
 
     now = now or datetime.datetime.now()
     text = fill_defaults(expansion)
-    text = keys_as_text(resolve_dates(text, now))
+    text = resolve_folders(keys_as_text(resolve_dates(text, now)))
     if not keep_formatting:
         text = plain_text_fallback(text)
     text = text.replace("${day}", now.strftime("%d").lstrip("0") or "0")
     text = text.replace("${month}", now.strftime("%B"))
     text = text.replace("${year}", now.strftime("%Y"))
     text = text.replace("${username}", os.environ.get("USERNAME", os.environ.get("USER", "")))
-    # Resolve the template before inserting opaque clipboard data. The first
-    # explicit cursor wins, and an empty clipboard leaves its placeholder visible.
+    # Resolve before inserting opaque clipboard data; first cursor wins, empty clipboard shows.
     before, marker, after = text.partition("${cursor}")
     after = after.replace("${cursor}", "")
     if clipboard_text:

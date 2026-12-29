@@ -144,6 +144,7 @@ def test_every_keyword_of_the_language_has_a_catalogue_row() -> None:
         "clipboard",
         "username",
         "capture",
+        "folder",
     }
     assert language - covered == set()
 

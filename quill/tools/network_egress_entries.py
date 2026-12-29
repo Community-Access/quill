@@ -20,6 +20,7 @@ from quill.tools.network_egress_entries_cast import (
 from quill.tools.network_egress_entries_command_key import COMMAND_KEY_EGRESS
 from quill.tools.network_egress_entries_connect import CONNECT_EGRESS
 from quill.tools.network_egress_entries_github import GITHUB_WORKBENCH_EGRESS
+from quill.tools.network_egress_entries_inkwell import INKWELL_LIBRARY_EGRESS
 from quill.tools.network_egress_entries_quillins import QUILLIN_EGRESS
 from quill.tools.network_egress_entries_quillville import QUILLVILLE_EGRESS
 from quill.tools.network_egress_entries_radio import RADIO_EGRESS
@@ -53,6 +54,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
     **WEATHER_SOURCES_EGRESS,  # http_get and what it reaches
     **AGENT_HTTP_EGRESS,  # Ollama practice mode, loopback only
     **COMMAND_KEY_EGRESS,  # the Command Key's Jev call, beside this module
+    **INKWELL_LIBRARY_EGRESS,  # Inkwell's web-address libraries, beside this module
     **QUILLVILLE_EGRESS,  # the app list; it reuses the two sites below
     "core/audio/url_import.py::_default_download": (
         "The Universal Audio Converter's optional URL import (#1255 §4.6): "

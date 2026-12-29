@@ -82,7 +82,7 @@ _CALC_OPTIONS = frozenset({"places"})
 #: Variables other stages resolve, so validation does not call them unknown.
 _PASS_THROUGH = re.compile(
     r"^(?:datetime|date|time)(?:[+\-:;\s].*)?$|^(?:cursor|clipboard|selection|username|day|"
-    r"month|year)$|^(?:key|wait|abbr|snippet|capture|name):",
+    r"month|year)$|^(?:key|wait|abbr|snippet|capture|name|folder):",
     re.IGNORECASE | re.DOTALL,
 )
 
