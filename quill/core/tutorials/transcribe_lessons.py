@@ -180,8 +180,8 @@ def transcribe_lessons(track: str) -> tuple[Tutorial, ...]:
             minutes=4,
             surfaces=surfaces,
             summary=(
-                "Insert a saved snippet or a Copy Tray clip by saying its name, as one "
-                "phrase that scratch that takes back."
+                "Insert a saved snippet, one of your abbreviations or a clip by saying "
+                "its name, as one phrase that scratch that takes back."
             ),
             steps=(
                 Step(
@@ -202,15 +202,27 @@ def transcribe_lessons(track: str) -> tuple[Tutorial, ...]:
                     hear="The snippet's text read back.",
                 ),
                 Step(
-                    title="Paste a clip",
+                    title="Insert an abbreviation",
                     body=(
-                        "Say: QUILL paste clip one. The first slot of the Copy Tray is "
-                        "typed, and QUILL scratch that takes all of it back out."
+                        "Say: QUILL insert abbreviation, then one of your Quill Inkwell "
+                        "abbreviations, the way it sounds: sig for semicolon sig. What it "
+                        "expands to is typed, even when Inkwell is not running."
                     ),
-                    hear="The clip's text read back.",
+                    hear='"Inserted", then the abbreviation.',
+                ),
+                Step(
+                    title="Insert a clip",
+                    body=(
+                        "Say: QUILL insert clip one, or the name you gave a clip slot. That "
+                        "slot is typed, and QUILL scratch that takes all of it back out."
+                    ),
+                    hear='"Inserted clip 1".',
                 ),
             ),
-            closing="Snippets and clips only insert; they never read the other program's text.",
+            closing=(
+                "Snippets, abbreviations and clips only insert; they never read the "
+                "other program's text."
+            ),
             then=("transcribe-review",),
         ),
         Tutorial(

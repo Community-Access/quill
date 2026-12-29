@@ -6,6 +6,12 @@ app.
 
 ## 1.0.0 - not yet released
 
+- **Insert your abbreviations and clips by voice.** "QUILL insert abbreviation
+  sig" and "QUILL insert clip 3" (or a clip's name) type your Quill Inkwell
+  abbreviations and clip slots into the program you are dictating into, whether
+  or not Inkwell is running. Fields are asked out loud; nothing is typed when
+  nothing matches. On the Options menu: Insert Abbreviations and Clips by Voice.
+
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

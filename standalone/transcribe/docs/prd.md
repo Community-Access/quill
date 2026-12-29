@@ -184,6 +184,31 @@ open, and what waits for a later version.
    gives it: QUILL Transcribe's changelog (`docs/CHANGELOG`) opened as HTML in
    the browser through the family's shared `quill/ui/whats_new.py`. A build
    with no changelog says so rather than doing nothing.
+20. **Insert by voice** (2026-12-29, Quill Inkwell's IW-TXT-4). Met. "QUILL
+   insert abbreviation sig" types that abbreviation's expansion, and "QUILL
+   insert clip 3" or "QUILL insert clip address" types a clip slot by number or
+   by its name, into the program being dictated into, as one phrase. Inkwell
+   has no dictation, so its voice command lives here, over the shared files and
+   whether or not Inkwell runs: your own abbreviations, then each subscribed
+   library in Inkwell's order (`layering.py`), and the twelve clip slots
+   (Inkwell's clip slots, QUILL's Copy Tray). Spoken words are matched to
+   triggers ignoring case, marks and spaces, with spelled letters and numbers
+   said as words; an exact trigger wins over a description, and a tie is said,
+   never guessed. Nothing matched is said and nothing is typed. What is typed
+   is what Inkwell would type (nesting, variables, the clipboard, formatting as
+   plain text, case as written); text, number and single-choice fields are
+   asked by voice on the snippet-blank loop, and anything else -- dates,
+   several-choice lists, check boxes, repeating rows, keys and waits, the
+   selection -- is refused with the reason and a pointer to Inkwell's Quick
+   Insert. Entries switched off, kept to other programs or held back for their
+   keys stay off, as in Inkwell. The files are read on a worker into a
+   snapshot, compared by file times, and never written; the typing carries
+   the injection signature Inkwell ignores, so nothing is expanded twice or
+   learned from. Options > **Insert Abbreviations and Clips by Voice** (on by
+   default, `insert_by_voice` in `transcribe.json`) turns every insert command,
+   snippets too, into "Insert by voice is off". Strict mode still applies: the
+   command word comes first. Code: `quill/core/windows_dictation/insert_by_voice.py`,
+   `voice_library.py`, `quill/apps/transcribe_insert_voice.py`.
 
 Still to check by hand: speed, memory, screen-reader lag and battery on a real
 4 GB Windows 10 computer with NVDA or JAWS running (B-8), and Whisper medium

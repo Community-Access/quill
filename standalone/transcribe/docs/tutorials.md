@@ -91,9 +91,9 @@ Next: Snippets and clips by voice.
 
 ### Snippets and clips by voice
 
-Insert a saved snippet or a Copy Tray clip by saying its name, as one phrase that scratch that takes back.
+Insert a saved snippet, one of your abbreviations or a clip by saying its name, as one phrase that scratch that takes back.
 
-*3 steps, about 4 minutes.*
+*4 steps, about 4 minutes.*
 
 1. **Start dictation in the practice field.** Open the Practice window and start dictation there, so the snippet goes into a field where it does no harm.
    - Keys: Ctrl+F11
@@ -102,10 +102,13 @@ Insert a saved snippet or a Copy Tray clip by saying its name, as one phrase tha
 2. **Insert a snippet by name.** Say: QUILL insert snippet, then the snippet's name. Snippets are the ones you saved in QUILL; the whole snippet is typed at once.
    - You should hear: The snippet's text read back.
 
-3. **Paste a clip.** Say: QUILL paste clip one. The first slot of the Copy Tray is typed, and QUILL scratch that takes all of it back out.
-   - You should hear: The clip's text read back.
+3. **Insert an abbreviation.** Say: QUILL insert abbreviation, then one of your Quill Inkwell abbreviations, the way it sounds: sig for semicolon sig. What it expands to is typed, even when Inkwell is not running.
+   - You should hear: "Inserted", then the abbreviation.
 
-Snippets and clips only insert; they never read the other program's text.
+4. **Insert a clip.** Say: QUILL insert clip one, or the name you gave a clip slot. That slot is typed, and QUILL scratch that takes all of it back out.
+   - You should hear: "Inserted clip 1".
+
+Snippets, abbreviations and clips only insert; they never read the other program's text.
 
 Next: Review before it is typed.
 

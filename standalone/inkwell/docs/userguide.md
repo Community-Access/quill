@@ -664,6 +664,15 @@ focused file or folder, or of the folder itself when nothing is focused.
 **Copy Web Address**, in a web browser, copies the address of the page. Each
 says what it copied; in any other window it says where it works instead.
 
+**Insert by voice.** Inkwell does not dictate, but QUILL Transcribe can put
+your abbreviations and clip slots in by voice while you dictate: say "QUILL
+insert abbreviation sig" or "QUILL insert clip 3". It uses this library, your
+own entries first and then your subscribed libraries in the order you set
+here, and it works whether or not Inkwell is running. An entry that presses
+keys, asks for a date, or uses the selected text is left to Quick Insert.
+What Transcribe types is never expanded again by Inkwell. The QUILL Transcribe
+User Guide has the details, under "Inserting your abbreviations and clips".
+
 ## 9a. Taking an expansion back with Backspace
 
 If an abbreviation expands when you did not want it, press **Backspace** right

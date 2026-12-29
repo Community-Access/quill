@@ -6,6 +6,22 @@ file is the itemized list.
 
 ## 1.0.0 - not yet released
 
+- **Insert your abbreviations and clips by voice.** While dictating into any
+  program, "QUILL insert abbreviation sig" types what your Quill Inkwell
+  abbreviation *sig* expands to, and "QUILL insert clip 3" or "QUILL insert
+  clip address" types a clip slot by its number or by the name you gave it.
+  Inkwell does not need to be running. Say the abbreviation the way it sounds:
+  "sig" finds *;sig*, letters spelled one at a time count, and numbers can be
+  said as words; an abbreviation's description works too. Your own
+  abbreviations come first, then each library you subscribe to, in Inkwell's
+  order. When two entries match equally, or nothing matches, you hear so and
+  nothing is typed. Dates and other variables are filled in as Inkwell would,
+  and an abbreviation that asks for a name, a number or a choice asks out loud.
+  One that presses keys, asks for a date, or uses the selected text says to
+  use Inkwell's Quick Insert instead. Inkwell never expands what was put in a
+  second time. Turn it off with **Insert Abbreviations and Clips by Voice** on
+  the Options menu (Alt+O, then V); it is on to begin with.
+
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

@@ -471,9 +471,11 @@ These work in any program, after the command word:
   (Windows+R). A program whose font has no picture for it may show a box,
   but your screen reader reads it by name
 - your snippets, abbreviations and clips: "insert snippet" and the snippet's
-  name, "insert abbreviation" and the abbreviation, "paste clip" and a number
-  from one to twelve. They come from the same lists QUILL uses, and are typed
-  as one phrase, so "scratch that" takes all of it back
+  name, "insert abbreviation" and the abbreviation, "insert clip" and a clip's
+  number or name ("paste clip" and a number works too). They come from the
+  same lists QUILL and Quill Inkwell use, and are typed as one phrase, so
+  "scratch that" takes all of it back. See "Inserting your abbreviations and
+  clips" below
 - "what can I say" for a short spoken answer
 - correcting the words dictation itself typed: "correct that" and "choose one"
   to "choose three", "capitalize that", "all caps that", "no caps that",
@@ -502,6 +504,76 @@ Commands that need to read the other program's text, such as "select that",
 "go to", "correct" and a word, or "copy all", only work in QUILL's own
 documents. In another program you hear "That works in QUILL's own documents"
 and nothing changes.
+
+### Inserting your abbreviations and clips
+
+Your Quill Inkwell abbreviations and your clip slots can be put in by voice,
+in whatever program you are dictating into. Quill Inkwell does not need to be
+running.
+
+- **"QUILL insert abbreviation sig"** types what *sig* expands to, and you hear
+  "Inserted sig". "QUILL expand abbreviation sig" does the same.
+- **"QUILL insert clip 3"** types clip slot 3, and **"QUILL insert clip
+  address"** types the slot you named Address. "QUILL paste clip 3" still
+  works too. The clip slots are the same twelve as Quill Inkwell's clip slots
+  and QUILL's Copy Tray.
+
+Say the abbreviation the way it sounds. Capitals, spaces and punctuation do
+not matter, so "sig" finds *;sig*, and so does "semicolon sig". Letters
+spelled one at a time count ("s i g"), and a number can be said as a word
+("addr two" finds *addr2*). You can also say an abbreviation's description, or
+the first words of it: "QUILL insert abbreviation home address" finds the entry
+described as "Home address, full".
+
+Which entry is used is decided the way Quill Inkwell decides it: your own
+abbreviations first, then each library you subscribe to, in the order you set
+in Inkwell. An exact match on an abbreviation always comes before a match on a
+description. If two entries match equally well, QUILL Transcribe does not
+guess: you hear "2 abbreviations match sig. Nothing was typed." When nothing
+matches you hear "No abbreviation called sig", and the words you said are not
+typed either. If you add an abbreviation in Inkwell while you are dictating,
+it is ready by your next phrase.
+
+What goes in is what Inkwell would type:
+
+- dates, times and the other variables are filled in from this computer's
+  clock, an abbreviation that includes another one brings it in, and one that
+  uses the clipboard uses its text;
+- bold, italic and other formatting goes in as plain text;
+- the expansion goes in exactly as it is written in the entry, because spoken
+  words carry no capitals;
+- where an abbreviation would put the cursor in the middle, the cursor stays at
+  the end.
+
+**Questions by voice.** An abbreviation that asks you something before it is
+typed, like a name, a number or a choice, asks it out loud. You hear the
+abbreviation, how many questions it has and the first one, like "Abbreviation
+dear, 1 question. Say cancel to stop. Name?". Say the answer, and spoken
+punctuation works in it. For a choice you hear the options: say one, or
+"choose two". Say "skip" to keep the starting value, "scratch that" to answer
+the one before again, or "cancel" to type nothing. When the last question is
+answered, the whole abbreviation is typed as one phrase. Your answers are not
+remembered for next time.
+
+Some abbreviations cannot be put in by voice, and you hear why:
+
+- one that asks for a date, a choice of several items, a box to tick, or a
+  section that repeats. Insert it from Quill Inkwell's Quick Insert instead;
+- one that presses keys, like Tab or Enter, or waits. Dictation can only type,
+  so insert it from Quill Inkwell's Quick Insert. One from a library where keys
+  are not allowed stays off, as it does in Inkwell;
+- one that uses the selected text, because QUILL Transcribe never reads the
+  other program's text;
+- one that is switched off, is in a group that is switched off, or is kept to
+  other programs.
+
+Putting an abbreviation in by voice changes nothing in Inkwell: it is not
+counted as used, and Inkwell does not expand it again or learn from it.
+
+To turn this off, uncheck **Insert Abbreviations and Clips by Voice** on the
+**Options** menu (Alt+O, then V). It is on unless you turn it off. While it is
+off, "insert abbreviation", "insert clip", "paste clip" and "insert snippet"
+say that it is off and type nothing.
 
 ### Correcting in another program
 
@@ -1433,6 +1505,10 @@ Transcribe.
 - **Start QUILL Transcribe with Windows** (Ctrl+Alt+W) - opens it in the tray when you sign in.
 - **Start minimized to the tray** (Ctrl+Alt+M).
 - **Close button keeps QUILL Transcribe running** (Ctrl+Alt+C) - on by default.
+- **Insert Abbreviations and Clips by Voice** (Alt+O, then V) - on by default.
+  "QUILL insert abbreviation" and "QUILL insert clip" while dictating; see
+  "Inserting your abbreviations and clips".
+
 Open **Options** with **Alt+O**. Press **N** for **Notify When a Transcription
 or Model Download Finishes** or **D** for **Show Windows Notifications for
 Transcriptions and Downloads**. Both start checked. Turn off the first to hear
@@ -2151,6 +2227,9 @@ so you can look at your settings.
   deleted when you insert or discard them. Close keeps them for next time.
 - QUILL Transcribe never writes what you said, or what is in other programs, to
   its logs.
+- To insert your abbreviations and clips by voice, QUILL Transcribe reads Quill
+  Inkwell's abbreviation files and your clip slots on this computer. It never
+  changes them and never sends them anywhere.
 - There is no usage tracking of any kind.
 - Uninstalling QUILL Transcribe leaves your downloaded models, your dictation
   word list and your settings in place, because QUILL and the other apps use

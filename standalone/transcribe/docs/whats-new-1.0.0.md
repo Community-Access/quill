@@ -8,6 +8,8 @@ Each phrase is typed when you pause. If you move to another field, dictation pau
 
 To change the key, open **File > Start and Stop Key** (Ctrl+Alt+Shift+D). **Dictation Settings** (Ctrl+,) can also let you hold the key to talk, or wait for a wake phrase. Spoken commands start with the word QUILL: "QUILL scratch that" takes back your last phrase, while a plain "scratch that" is typed as words. **Review Dictation** (Shift+F4) and **Recent Phrases** (Shift+F11) help when something went wrong.
 
+Your Quill Inkwell abbreviations and clip slots come with you: say "QUILL insert abbreviation sig" or "QUILL insert clip 3" and it is typed where you are dictating, even when Inkwell is not running. An abbreviation that asks for a name or a choice asks out loud.
+
 ## Choose where the listening happens
 
 The built-in Moonshine and Whisper models run on your computer, and **Model Library** (Ctrl+L) offers more. If the model you chose cannot run, Transcribe tells you and waits, rather than quietly switching. **Use the Built-in Model This Time** (Ctrl+B) is there when you want it.

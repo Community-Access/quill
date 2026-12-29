@@ -1419,7 +1419,16 @@ says "running in Safe Mode, expansion off".
 
 #### IW-TXT-4 Insert by voice
 
-Status: To build; needs owner confirmation of the route.
+Status: Built in QUILL Transcribe (2026-12-29; route confirmed by the owner).
+"QUILL insert abbreviation sig" and "QUILL insert clip 3" (or a clip slot's
+name) type into the focused program over the shared library, in this order
+(IW-LIB-6), and the Clip Slots, whether or not Inkwell runs. Text, number and
+single-choice fields are asked by voice; an entry that presses keys, asks for
+a date or several choices, or uses the selection is refused with a pointer to
+Quick Insert; entries held back for keys stay off (IW-LIB-8). The typing
+carries Inkwell's injection signature, so nothing is expanded twice or learned
+from. Options > Insert Abbreviations and Clips by Voice in QUILL Transcribe,
+on by default. See the QUILL Transcribe PRD, decision 20.
 
 - Saying "insert abbreviation sig" or "insert clip 3" while dictating inserts
   that entry or clip. Because Inkwell has no dictation (IW-DICT-1), the voice
