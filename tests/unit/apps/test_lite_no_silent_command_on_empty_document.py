@@ -46,7 +46,6 @@ STUB_CANNOT_REACH: dict[str, str] = {
         "(tested in test_lite_code_nav.py with a stand-in pane)"
         for handler in ("cmd_problems_this_file", "cmd_problems_all_files")
     },
-    "cmd_snippet_gallery": "FakeApp.abbreviations is a dict, not the abbreviation store",
     "cmd_toggle_abbreviations": "FakeApp.abbreviations is a dict, not the abbreviation store",
     "cmd_clipboard_collector": "the collector's wx.Timer needs a real wx owner",
     "cmd_live_transcript": "the dictation session is not faked here",
