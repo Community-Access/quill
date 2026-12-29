@@ -83,6 +83,8 @@ def test_the_raw_restore_is_caught_and_cannot_free_the_provider(wx_session_app) 
         raw_set(previous_provider)  # the old finalizer
         assert siplib.ispyowned(wx.HelpProvider.Get())  # installed, yet Python's to free
         assert "owned by Python" in help_provider_problem(wx)
+        assert not siplib.ispyowned(wx.HelpProvider.Get())  # handed back to wx
+        assert help_provider_problem(wx) == ""  # so the next test is not blamed
         del previous_provider
         frame = wx.Frame(None)
         button = wx.Button(frame)
@@ -92,3 +94,14 @@ def test_the_raw_restore_is_caught_and_cannot_free_the_provider(wx_session_app) 
     finally:
         set_help_provider(original)
     assert help_provider_problem(wx) == ""
+
+
+def test_a_stand_in_wx_is_never_reported() -> None:
+    """Tests that put a MagicMock in ``sys.modules["wx"]`` are not blamed.
+
+    A mock answers every question with a truthy mock, ``ispyowned`` included;
+    the first version of the check failed three such files in PR CI.
+    """
+    from unittest.mock import MagicMock
+
+    assert help_provider_problem(MagicMock()) == ""

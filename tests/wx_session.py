@@ -153,8 +153,9 @@ def help_provider_problem(wx: Any) -> str:
 
     An installed provider must belong to wx. One that belongs to Python is
     deleted with its last Python reference while wx still points at it. A
-    provider found that way is also held here for the rest of the process, so
-    the test that caused it fails by name and the ones after it do not crash.
+    provider found that way is held here for the rest of the process and
+    handed back to wx, so the test that caused it fails by name and the ones
+    after it neither crash nor report it again.
     """
     import sys
 
@@ -163,9 +164,12 @@ def help_provider_problem(wx: Any) -> str:
     if not callable(get) or siplib is None:
         return ""
     current = get()
-    if current is None or not siplib.ispyowned(current):
+    if current is None or siplib.ispyowned(current) is not True:
         return ""
     _HELP_PROVIDERS.append(current)
+    # Give it back to wx, so the one test that did this fails and the tests
+    # after it in the worker do not each report it again.
+    siplib.transferto(current, None)
     return (
         "the installed wx.HelpProvider is owned by Python, so it will be freed while "
         "wx still uses it (the next SetHelpText or window destruction crashes the "

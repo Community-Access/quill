@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import sys
+import types
 import weakref
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -1448,7 +1449,9 @@ def _help_provider_stays_wxs():
     """
     yield
     wx = sys.modules.get("wx")
-    if wx is None or not callable(getattr(wx, "GetApp", None)):
+    # Only the real module: a test that put a MagicMock in sys.modules["wx"]
+    # (several do) would otherwise answer "owned by Python" for anything.
+    if not isinstance(wx, types.ModuleType) or not callable(getattr(wx, "GetApp", None)):
         return
     from tests.wx_session import help_provider_problem
 
