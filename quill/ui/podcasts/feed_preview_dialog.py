@@ -40,12 +40,14 @@ class FeedPreviewDialog:
         feed: Any,
         announce_cb: Callable[[str], None] | None = None,
         episode_action: Callable[[Any, bool], bool] | None = None,
+        allow_follow: bool = True,
     ) -> None:
         import wx
 
         self._wx = wx
         self._announce = announce_cb or (lambda _m: None)
         self._subscribe = False
+        self._allow_follow = allow_follow
         self._episode_action = episode_action
         title = str(getattr(feed, "title", "") or "This podcast")
         episodes = list(getattr(feed, "episodes", []) or [])
@@ -139,7 +141,14 @@ class FeedPreviewDialog:
             "and closes this window."
         )
         close_btn.SetHelpText("Closes this window without following the podcast.")
-        buttons.Add(subscribe_btn, 0, wx.RIGHT, 6)
+        if allow_follow:
+            buttons.Add(subscribe_btn, 0, wx.RIGHT, 6)
+        else:
+            subscribe_btn.Hide()
+            subscribe_btn.Disable()
+            heading.SetLabel(
+                headline + " Preview only; following a public collection feed is not available."
+            )
         buttons.Add(close_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
@@ -189,7 +198,7 @@ class FeedPreviewDialog:
             self.dialog.EndModal(self._wx.ID_CANCEL)
 
     def _on_subscribe(self, event: Any) -> None:
-        self._subscribe = True
+        self._subscribe = self._allow_follow
         event.Skip()
 
     def show(self) -> bool:
@@ -198,15 +207,15 @@ class FeedPreviewDialog:
         self.dialog.CentreOnParent()
         apply_modal_ids(
             self.dialog,
-            affirmative_id=self._wx.ID_OK,
-            affirmative_label="Follow",
+            affirmative_id=self._wx.ID_OK if self._allow_follow else self._wx.ID_CANCEL,
+            affirmative_label="Follow" if self._allow_follow else "Close",
             cancel_id=self._wx.ID_CANCEL,
             escape_id=self._wx.ID_CANCEL,
         )
         self._announce(f"Previewing {self._headline}")
         try:
             answer = show_modal_dialog(self.dialog, "Preview", announce=self._announce)
-            return bool(self._subscribe and answer == self._wx.ID_OK)
+            return bool(self._allow_follow and self._subscribe and answer == self._wx.ID_OK)
         finally:
             self.dialog.Destroy()
 

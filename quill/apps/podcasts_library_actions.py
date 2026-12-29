@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from quill.core.menu_text import unique_access_keys
-from quill.ui.podcasts import context_rows
+from quill.ui.podcasts import collection_tree, context_rows
 
 
 class CastLibraryActionsMixin:
@@ -41,6 +41,8 @@ class CastLibraryActionsMixin:
         selected = self._selected_tree_data()
         if selected is None:
             return
+        if collection_tree.rename_selected(self, selected):
+            return
         kind = selected[0]
         if kind == "folder":
             self._on_library_rename_folder()
@@ -58,6 +60,9 @@ class CastLibraryActionsMixin:
         if selected is None:
             return []
         kind, key = selected
+        collection_entries = collection_tree.context_entries(self, selected)
+        if collection_entries is not None:
+            return collection_entries
         entries: list[tuple[str, Callable[[], object]]] = []
         if kind == "show":
             show = self._podcast_library.find_show(key)
@@ -221,6 +226,9 @@ class CastLibraryActionsMixin:
             self._play_show_next_episode(show.id)
 
     def _on_library_refresh_feed(self) -> None:
+        selected = self._selected_tree_data()
+        if selected is not None and collection_tree.refresh_selected(self, selected):
+            return
         show = self._selected_show()
         if show is None:
             return
@@ -553,6 +561,8 @@ class CastLibraryActionsMixin:
 
         selected = self._selected_tree_data()
         if selected is None:
+            return
+        if collection_tree.remove_selected(self, selected):
             return
         kind, key = selected
         if kind == "show":

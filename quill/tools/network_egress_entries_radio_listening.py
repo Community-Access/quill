@@ -11,6 +11,15 @@ from Andre Louis's StreamSift (https://github.com/OnjLouis/StreamSift).
 from __future__ import annotations
 
 RADIO_LISTENING_EGRESS: dict[str, str] = {
+    "io/receiver_bridge.py::_open_pinned": (
+        "Explicit manual operator-confirmed PhantomSDR-Plus bridge (#5338). Only after "
+        "fresh per-session consent, connects to the exact public HTTPS origin with pinned "
+        "public DNS and TLS hostname verification; refuses an unpinnable configured proxy. "
+        "Sends guest protocol login and one approved start frequency/mode request, receives "
+        "bounded SND frames, no credentials or user files. Refuses reported access challenge, "
+        "never claims confirmed frequency, no scan or retune, one connection per consent; "
+        "Stop releases it. No persisted bridge grant. Safe Mode prevents session start."
+    ),
     "core/radio/scrobble_http.py::post": (
         "Single egress site for scrobbling (core/radio/listenbrainz.py, "
         "core/radio/lastfm.py). Destinations are fixed in code: "

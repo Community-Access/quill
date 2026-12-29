@@ -316,6 +316,11 @@ class PodcastsAppFrame(
         if not item.IsOk():
             return
         tree = self._shows_tree
+        from quill.ui.podcasts.collection_tree import expanding
+
+        selected = tree.GetItemData(item)
+        if isinstance(selected, tuple) and len(selected) == 2 and expanding(self, selected):
+            return
         child, _cookie = tree.GetFirstChild(item)
         if not child.IsOk():
             return
@@ -414,6 +419,10 @@ class PodcastsAppFrame(
             event.Skip()
             return
         kind, key = selected
+        from quill.ui.podcasts.collection_tree import activate
+
+        if activate(self, selected):
+            return
         if kind == "show":
             self._play_show_next_episode(key)
             return
@@ -496,7 +505,7 @@ class PodcastsAppFrame(
         from quill.ui.podcasts.show_actions import start_episode_playback
 
         if not start_episode_playback(
-            self._podcast_controller, self._podcast_library, show, episode
+            self._podcast_controller, self._podcast_library, show, episode, announce=self._announce
         ):
             return
         self._announce(f"Playing {episode.title} from {show.title}{note}")

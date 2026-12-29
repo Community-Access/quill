@@ -135,6 +135,8 @@ def cast_items(
                 "source": show.title,
                 "is_recording": True,
             }
+            if getattr(show, "public_collection_only", False):
+                payload = {"public_collection_only": True}
             if not finished and (next_up is None or published > next_up[0]):
                 next_up = (published, payload)
             episodes.append(
@@ -195,7 +197,9 @@ def episode_facts(show: Any, episode: Any) -> ItemFacts:
         source=show.title,
         finished=bool(episode.played),
         published_at=_epoch_of_rfc(episode.published),
-        payload={
+        payload={"public_collection_only": True}
+        if getattr(show, "public_collection_only", False)
+        else {
             "name": episode.title,
             "stream_url": episode.audio_url,
             "homepage": show.feed_url,

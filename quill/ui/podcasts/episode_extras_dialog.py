@@ -28,6 +28,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.podcasts.extras import (
+    ACTION_ARTWORK,
     ACTION_JUMP,
     ACTION_OPEN,
     ACTION_PLAY,
@@ -71,6 +72,7 @@ class EpisodeExtrasWindow:
         play_url: Callable[[str, str], bool] | None = None,
         subscribe_feed: Callable[[str], bool] | None = None,
         jump_to: Callable[[str], bool] | None = None,
+        view_artwork: Callable[[], bool] | None = None,
     ) -> None:
         import wx
 
@@ -113,6 +115,7 @@ class EpisodeExtrasWindow:
             play_url=play_url,
             subscribe_feed=subscribe_feed,
             jump_to=jump_to,
+            view_artwork=view_artwork,
         )
         self.frame.CentreOnParent()
 
@@ -132,6 +135,7 @@ class EpisodeExtrasWindow:
         play_url: Callable[[str, str], bool] | None = None,
         subscribe_feed: Callable[[str], bool] | None = None,
         jump_to: Callable[[str], bool] | None = None,
+        view_artwork: Callable[[], bool] | None = None,
     ) -> None:
         """Show *extras* -- the first time, or for whichever episode is asked next."""
         from quill.ui.dialog_contract import apply_listbox_activation
@@ -142,6 +146,7 @@ class EpisodeExtrasWindow:
         self._play_url = play_url
         self._subscribe_feed = subscribe_feed
         self._jump_to = jump_to
+        self._view_artwork = view_artwork
         self.frame.SetTitle(TITLE if not episode_title else f"{TITLE} -- {episode_title}")
         self._body.Clear(delete_windows=True)
         self._lists = []
@@ -213,6 +218,8 @@ class EpisodeExtrasWindow:
         self._action_btn.Enable(row.is_actionable and self._handler_for(row) is not None)
 
     def _handler_for(self, row: Row) -> Callable[[], bool] | None:
+        if row.action == ACTION_ARTWORK and self._view_artwork is not None:
+            return self._view_artwork
         if row.action == ACTION_OPEN and self._open_url is not None:
             return lambda: bool(self._open_url and self._open_url(row.target))
         if row.action == ACTION_PLAY and self._play_url is not None:
@@ -238,7 +245,7 @@ class EpisodeExtrasWindow:
         if not handler():
             self._announce(f"{row.label} could not be opened.")
             return False
-        if row.action == ACTION_SUBSCRIBE:
+        if row.action in (ACTION_SUBSCRIBE, ACTION_ARTWORK):
             # Deliberately silent here: subscribing fetches the feed off the UI
             # thread, so the only honest thing to say now is "fetching", and the
             # caller already said it. Announcing success before the fetch

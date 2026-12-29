@@ -45,6 +45,7 @@ from quill.ui.dialog_contract import (
     readable_min_size,
 )
 from quill.ui.radio.playback_state import current_station
+from quill.ui.radio.player_panel_controls import can_favorite, update_button, update_mute
 from quill.ui.spoken_name import set_spoken_name
 
 #: The buttons, in reaching order, as ``(command id, label)``. The labels are
@@ -87,7 +88,7 @@ BUTTONS: tuple[tuple[str, str], ...] = (
     (tc.SKIP_SILENCE, "S&kip Silence"),
     (tc.VOLUME_DOWN, "Volume &Down"),
     (tc.VOLUME_UP, "Vol&ume Up"),
-    (tc.MUTE, "&Mute/Unmute"),
+    (tc.MUTE, "&Mute"),
 )
 
 #: Commands that must never become buttons. Named rather than implied, so the
@@ -118,8 +119,8 @@ _TRANSPORT_HELP: dict[str, str] = {
     ),
     tc.PLAY_PAUSE: (
         "Holds a podcast, recording or local file where it is and picks it up "
-        "there. Live radio cannot be paused -- it is going out now -- so this is "
-        "dimmed on a station, and Stop is what ends one."
+        "there. On a live station, use Rewind and Back to Live when mpv supports "
+        "time-shift; Stop ends live playback."
     ),
 }
 
@@ -345,7 +346,7 @@ class PlayerPanel:
             button.SetHelpText(_BUTTON_HELP[command_id])
             if command is not None:
                 button.SetName(f"{label.replace('&', '')} ({command.key})")
-            if command_id in TRANSPORT_SLOTS:
+            if command_id in TRANSPORT_SLOTS or command_id == tc.MUTE:
                 self._transport_buttons[command_id] = button
             button.Bind(wx.EVT_BUTTON, lambda _e, cid=command_id: self._run(cid))
             grid.Add(button, 0, wx.EXPAND)
@@ -507,14 +508,13 @@ class PlayerPanel:
         favorites = getattr(self._host, "_radio_favorites", None)
         saved = bool(station is not None and favorites is not None and favorites.contains(station))
         label = "Remove from Favorites" if saved else "Add to Favorites"
-        if button.GetLabel() != label:
-            button.SetLabel(label)
-        button.SetName(
-            "Remove the playing station from favorites"
-            if saved
-            else "Add the playing station to favorites"
+        update_button(
+            button,
+            label=label,
+            name=label,
+            enabled=can_favorite(station),
+            help_text=button.GetHelpText(),
         )
-        button.Enable(station is not None)
 
     def status_text(self) -> str:
         """What is playing, where you are in it, and how fast. Never raises.
@@ -538,22 +538,22 @@ class PlayerPanel:
     def _refresh_transport_buttons(self) -> None:
         """Put the current truth on Play/Stop and Pause/Resume. Never raises.
 
-        The accessible name carries the key as well as the label, because these
-        two are the only buttons here whose *verb* changes underneath the
-        listener -- the name has to say Stop (Ctrl+.) rather than keep
-        advertising Ctrl+P after the label flipped.
+        The spoken names track each current verb and its key without churn.
         """
         for command_id, button in getattr(self, "_transport_buttons", {}).items():
             try:
+                if command_id == tc.MUTE:
+                    update_mute(button, self._host, _BUTTON_HELP[tc.MUTE])
+                    continue
                 face = self._transport_face(command_id)
-                if button.GetLabel() != face.label:
-                    button.SetLabel(face.label)
-                button.SetName(f"{face.plain} ({face.key})")
-                button.Enable(face.enabled)
-                button.SetHelpText(
-                    _TRANSPORT_HELP[command_id]
+                update_button(
+                    button,
+                    label=face.label,
+                    name=f"{face.plain} ({face.key})",
+                    enabled=face.enabled,
+                    help_text=_TRANSPORT_HELP[command_id]
                     if face.enabled
-                    else f"Not available: {face.reason}."
+                    else f"Not available: {face.reason}.",
                 )
             except Exception:  # noqa: BLE001 - the window may be closing
                 return

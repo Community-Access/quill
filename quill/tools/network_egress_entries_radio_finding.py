@@ -13,6 +13,13 @@ from __future__ import annotations
 
 RADIO_FINDING_EGRESS: dict[str, str] = {
     "core/net_public.py::_connect_pinned": (
+        "Guarded playback of explicitly selected followed-radio-list rows (#5336): "
+        "io/public_radio_audio.py::open_audio sends only public HTTP(S) GET with "
+        "require_pinned=True, no configured proxy, credentials, query, nested playlist or "
+        "HLS; every redirect is independently checked, at most five. Plain MP3/ADTS AAC "
+        "frames only, one rotating unguessable loopback capability, no LAN bind or raw "
+        "remote URL supplied to media decoders. Stop/switch ends local playback and "
+        "cancels further reads and redirects; socket operations have bounded timeouts. "
         "Direct connections shared with Cast episode downloads "
         "(see core/podcasts/download_queue.py::_fetch_chunked for the consent, "
         "resume and redirect policy). "

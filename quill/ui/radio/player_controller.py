@@ -43,11 +43,17 @@ from quill.core.audio.exact_optilab import ExactOptilab
 from quill.core.audio_enhance import EnhanceRelay
 from quill.core.optilab import optilab_active
 from quill.core.radio.models import RadioStation, is_retired_somafm_station
+from quill.core.radio.public_audio_session import is_guarded_session
 from quill.core.sound_events import SoundEvent
 from quill.core.spotify.models import is_spotify_uri
 from quill.ui.audio.audio_engine import create_windows_engine
 from quill.ui.companion_cues import post_cue
-from quill.ui.radio import media_preflight, output_device_guard, stream_stall
+from quill.ui.radio import (
+    guarded_public_playback,
+    media_preflight,
+    output_device_guard,
+    stream_stall,
+)
 from quill.ui.radio.buffered_switch import BufferedSwitchMixin
 from quill.ui.radio.mpv_radio_engine import MpvRadioEngine
 from quill.ui.radio.playback_state import (
@@ -313,6 +319,8 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
         Compatible live input buffers before taking over; YouTube resolves
         asynchronously before reaching the ordinary playback path.
         """
+        if guarded_public_playback.dispatch(self, station):
+            return
         self._cancel_buffered_switch()
         if is_retired_somafm_station(
             stream_url=station.stream_url,
@@ -626,7 +634,7 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
         HTML document. "" when nothing is playing.
         """
         station = self._state.station
-        if station is None:
+        if station is None or is_guarded_session(station):
             return ""
         return self._playback_url_override or station.stream_url
 
@@ -895,9 +903,7 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
         """One cross-engine rescue per play attempt: retry the current station
         on the other backend. True when a retry was started. See
         :mod:`quill.ui.radio.engine_selection`."""
-        from quill.ui.radio import engine_selection
-
-        return engine_selection.attempt_fallback(self)
+        return guarded_public_playback.attempt_fallback(self)
 
     def toggle_play_pause(self) -> None:
         # RUNNING_STATES, not PLAYING: pressing Play/Pause during a stall used
@@ -923,6 +929,7 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
             self.play_station(self._state.station)
 
     def stop(self) -> None:
+        guarded_public_playback.release(self)
         self._cancel_buffered_switch()
         # Keep the place first: after the engine stops, there is no position to
         # read, and Stop is the most common way to leave a chapter part-heard.
@@ -989,6 +996,7 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
 
     def shutdown(self) -> None:
         """Release the engine; called once, from the frame's close path."""
+        guarded_public_playback.release(self)
         self._shutdown_buffered_switch()
         try:
             self._engine.close()
@@ -1044,9 +1052,7 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
 
     def _on_finished(self) -> None:
         """Playback reached an end. What that means is ``track_end``'s job."""
-        from quill.ui.radio import track_end
-
-        track_end.handle(self)
+        guarded_public_playback.finished(self)
 
     def _schedule_later(self, delay_ms: int, work: Callable[[], None]) -> None:
         """Run *work* on the UI thread after *delay_ms*.
@@ -1058,9 +1064,7 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
 
     def _on_error(self, message: str) -> None:
         """A load failed. What happens next lives in engine_selection."""
-        from quill.ui.radio import engine_selection
-
-        engine_selection.on_load_error(self, message)
+        guarded_public_playback.on_error(self, message)
 
     def _handle_buffering(self, active: bool) -> None:
         """The engine's stall report, turned into a state as well as a sentence.

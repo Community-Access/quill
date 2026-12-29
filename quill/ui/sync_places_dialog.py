@@ -90,6 +90,7 @@ class SyncPlacesDialog:
         show_modal_dialog: Callable[[Any, str], int] | None = None,
         pick_folder: Callable[[], str] | None = None,
         phrase: str = "",
+        allow_collections: bool = False,
     ) -> None:
         import wx
 
@@ -196,6 +197,27 @@ class SyncPlacesDialog:
         self._subscriptions.SetValue(config.share_subscriptions)
         shared.Add(self._subscriptions, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         self._build_subscription_rules(shared, config)
+        self._collections = self._collection_conflicts = None
+        if allow_collections:
+            self._collections = wx.CheckBox(
+                shared.GetStaticBox(), label="Share public Collections (&J)"
+            )
+            self._collections.SetHelpText(
+                "Share public OPML source addresses, labels, aliases, folders and pins "
+                "when you choose Sync Now. People with access to the folder can read them. "
+                "No feed is subscribed to, and no collection cache, private URL or media is shared."
+            )
+            self._collections.SetValue(config.share_collections)
+            shared.Add(self._collections, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+            self._collection_conflicts = wx.CheckBox(
+                shared.GetStaticBox(), label="Keep local collection edits if devices disagree (&Z)"
+            )
+            self._collection_conflicts.SetHelpText(
+                "For the next Sync Now only, resolve reported collection conflicts in favor "
+                "of your local edits. Leave unchecked to stop on conflicts without changing "
+                "either library. Review both devices before choosing this."
+            )
+            shared.Add(self._collection_conflicts, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         describe_group(
             shared,
             self._encrypted,
@@ -207,6 +229,11 @@ class SyncPlacesDialog:
             self._folders,
             self._speed,
             self._new_share,
+            *(
+                control
+                for control in (self._collections, self._collection_conflicts)
+                if control is not None
+            ),
         )
         root.Add(shared, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -310,6 +337,15 @@ class SyncPlacesDialog:
             device_id=self._config.device_id or (_new_device_id() if interchange else ""),
             include_labels=bool(self._labels.GetValue()),
             share_subscriptions=bool(self._subscriptions.GetValue()),
+            share_collections=(
+                self._config.share_collections
+                if self._collections is None
+                else bool(self._collections.GetValue())
+            ),
+            collection_conflicts_keep_local=(
+                self._collection_conflicts is not None
+                and bool(self._collection_conflicts.GetValue())
+            ),
             sub_follow_new=_FOLLOW_NEW[max(0, self._follow_new.GetSelection())][0],
             sub_unfollows=_UNFOLLOWS[max(0, self._unfollows.GetSelection())][0],
             sync_folders=bool(self._folders.GetValue()),
@@ -434,7 +470,7 @@ class SyncPlacesDialog:
             return "Choose a folder both machines can see first."
         if check_folder and not Path(config.remote_dir).is_dir():
             return "That folder does not exist. Choose one both machines can see."
-        if not config.encrypted and not config.interchange:
+        if not config.encrypted and not config.interchange and not config.share_collections:
             return "Choose at least one thing to put in that folder."
         # A phrase is the key to the encrypted half and is meaningless to the
         # plain one, so it is only required when the encrypted half is wanted.
@@ -483,6 +519,9 @@ class SyncPlacesDialog:
             if self._closed:
                 return
             self._sync_btn.Enable(True)
+            conflicts = getattr(self, "_collection_conflicts", None)
+            if conflicts is not None:
+                conflicts.SetValue(False)
             self._set_status(finish())
             self._sync_heading()
 

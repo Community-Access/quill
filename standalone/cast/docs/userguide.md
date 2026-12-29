@@ -1686,7 +1686,12 @@ your library in the way.
      the chapters came from. Read it with the arrow keys. It does not change
      while you are in it, so nothing is read twice; leave it and come back for
      the latest. The percentage is left out when Cast does not know the
-     episode's length.
+     episode's length. With the mpv playback engine, a directly streamed episode that
+     runs short of audio can refill a deeper buffer before continuing. The
+     Now playing box reports buffering or stream recovery and its refill
+     target. Intentional pauses and seeks do not count as interruptions;
+     downloaded episodes and local Sound Enhancements relays do not use this adaptive refill. Changing episode
+     resets the target.
    - A **Position** slider. Left Arrow and Right Arrow move 5 seconds, Page Up
      and Page Down move 30, Home and End go to the start and the end, and Cast
      says where you are. Your screen reader reads the slider as a time, such
@@ -1796,6 +1801,9 @@ If you would rather be walked through it, Help > Tutorials has a lesson called
 Episode and transcripts as well.
 
 ### About This Episode
+
+For a public podcast with publisher artwork, open the **Artwork** tab in About This Episode and choose **Show Artwork**. Episode artwork takes precedence over the show artwork. Publisher text is read separately; if none was supplied, Cast says so. The picture loads only on request, is cached in memory for this session, and never sent to AI by this command. Close returns to the episode without affecting playback. Artwork from private or parameterized addresses is not fetched.
+
 
 Many podcasts send more than a title and an audio file. They might say who is
 on the episode, mark the best moments, recommend other podcasts, or offer a
@@ -2614,6 +2622,47 @@ QUILL, Quill Radio, Quill Weather, Quill Converter and Quill Inkwell. It types
 what you say into any program, not only into Cast. Install it once from its
 download page, open it, and let it set itself up; from
 then on Ctrl+F11 in Cast starts it for you when it is not running.
+
+### Following public podcast collections
+
+Use **Podcasts > Follow Podcast Collection...** to add a named public OPML
+collection without following all its podcasts. Enter its public address.
+Cast uses the publisher name in the OPML head when available, with its title
+to distinguish collections. Otherwise it uses the title or a Source hostname.
+Choose Rename in Collections to set your own label; updates keep that label.
+To revisit it, open **Podcasts > Collections...** and select
+the collection, then choose Open and refresh. Cast reports additions,
+removals and title changes, and keeps the last good list if a refresh fails.
+
+Select a podcast and choose **Preview podcast**. The familiar Preview window
+lets you examine recent episodes. Choose Follow to add the podcast using
+public-only feed refresh and guarded manual MP3 download. Direct streaming
+and automatic media downloads are unavailable for these subscriptions.
+Already-followed podcasts retain their settings and names. Choose **Copy podcast
+feed address** or **Export OPML snapshot** instead. The snapshot reflects the list as last retrieved;
+individual feeds have not been checked for availability.
+
+In the Library tree, **Collections** sits alongside personal podcast
+subscriptions. Press Right Arrow to expand Collections, then its publisher
+collection and any nested OPML folders. Opening a publisher refreshes its list;
+redrawing the library does not contact the publisher. Left Arrow collapses a
+folder. Enter on a podcast opens a reviewed feed preview, not playback.
+Shift+F10 opens the context menu: review changes, refresh all, search cached
+collections, or manage publishers. Publisher and nested-folder menus provide
+scope-specific review, refresh, and OPML export; F2 renames a collection and
+Delete stops following it without removing personal subscriptions. Existing
+personal subscriptions can open their standard episode view.
+
+Public collection feeds use restricted preview and follow handling, not direct
+streaming. A compatible verified MP3 episode can be manually downloaded and
+played locally where this guarded workflow is available. No collection action
+starts automatic downloads.
+
+Stopping following a collection removes only the collection bookmark, not
+any podcast subscription. Safe Mode prevents network refresh and feed
+preview. This feature accepts portable public HTTP or HTTPS addresses
+without queries, fragments or embedded credentials. Cast does not follow
+or remove individual podcasts just because the publisher edits the list.
 
 ### Following ACB Media's podcasts
 
@@ -5798,6 +5847,12 @@ to know before you turn it on:
   one and leaves the phone's second folder alone.
 
 Once podcasts are shared, you decide how much another device may change here.
+#### Sharing followed public collections
+
+In Tools > Carry My Place Between Machines, choose the shared folder you already use and check Share public Collections. Choose Sync Now whenever you want to carry the public OPML collection sources, publisher and default labels, personal aliases, folders and pin order to another updated computer. This is separate from sharing individual podcast subscriptions or listening places; following a collection does not automatically subscribe to any of its feeds. Last-good collection snapshots, media, private addresses and listening history are not part of this option.
+
+If two devices edited the same collection, the sync leaves both libraries unchanged and reports the conflict. Review both devices. To deliberately prefer this computer's edits, choose Keep local collection edits if devices disagree for the next Sync Now; the choice resets after the pass. This option runs only when you ask for Sync Now, not when playback stops. Anyone with access to the shared folder can read the public collection metadata.
+
 These choices are in Carry My Place Between Machines, under the switch:
 
 - **Podcasts followed on another device:** *Follow them here too*, or *Tell

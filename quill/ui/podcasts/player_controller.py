@@ -166,7 +166,6 @@ class PodcastPlayerController(
         #: The engine's own position is relative to wherever the current
         #: relay was started (an ffmpeg -ss offset), not the episode start.
         self._enhanced_offset_ms = 0
-        #: The saved output device applies to the very first episode.
         self._output_device = (output_device or "").strip()
         self._engine: AudioEngine | None = create_engine(
             parent,
@@ -174,6 +173,7 @@ class PodcastPlayerController(
             on_finished=self._on_finished,
             on_error=self._on_error,
             audio_device=self._output_device,
+            adaptive_stream_refill=True,
         )
         #: The mpv/wx stream engine stays the default; a spotify:episode: URI
         #: swaps ``self._engine`` to the Spotify Web Playback engine for the

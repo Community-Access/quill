@@ -373,6 +373,7 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         return ""
 
     def radio_record_toggle(self) -> None:
+        from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
         from quill.core.radio.recording import RecordingError
         from quill.core.speech.ffmpeg import ffmpeg_available
 
@@ -395,6 +396,9 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         station = controller.state.station if controller is not None else None
         if station is None:
             self._announce("Nothing is playing to record. Start a station first.")
+            return
+        if is_guarded_session(station) or is_followed_row(station):
+            self._announce("Recording is not available for guarded playlist playback.")
             return
         if bool(getattr(station, "is_recording", False)):
             # A podcast episode, a book chapter, an Archive item: it is already
@@ -511,6 +515,10 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         if station is None:
             controller = getattr(self, "_radio_controller", None)
             station = controller.state.station if controller is not None else None
+        from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+        if is_guarded_session(station) or is_followed_row(station):
+            station = None
         ScheduleRecordingDialog(
             self.frame,
             app_host=self,
@@ -539,6 +547,7 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         schedule_wake_ui.refresh_wake_task(self)
 
     def _on_radio_state_changed(self, state: RadioPlaybackState) -> None:
+        from quill.core.radio.public_audio_session import is_guarded_session
         from quill.core.settings import save_settings
         from quill.ui.radio import dial_tuning_ui as dial_tuning
         from quill.ui.radio import playback_status, stats_session, youtube_ui
@@ -546,15 +555,24 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         dial_tuning.on_state_changed(self, state)  # dial tuning follows playback
         from quill.ui.radio import abs_radio  # Audiobookshelf: report the place
 
-        abs_radio.on_state(self, state)
-        self._radio_track_history_and_volume(state)
-        # Time only counts while audio is actually coming out (stats_session).
-        stats_session.on_state_changed(self, state)
-        from quill.ui.radio.second_output_ui import follow  # a second device, if in use
+        if is_guarded_session(state.station):
+            # Do not persist the local capability, duplicate its connection,
+            # or run station metadata/recovery probes against it.
+            stats_session.flush(self)
+            self._radio_history_key = ""
+            timer = getattr(self, "_radio_title_timer", None)
+            if timer is not None:
+                timer.Stop()
+            self._radio_track_title = self._radio_track_source = ""
+        else:
+            abs_radio.on_state(self, state)
+            self._radio_track_history_and_volume(state)
+            stats_session.on_state_changed(self, state)
+            from quill.ui.radio.second_output_ui import follow
 
-        follow(self, state)
-        self._radio_track_titles_follow_playback(state)
-        self._radio_maybe_try_fallback_url(state)
+            follow(self, state)
+            self._radio_track_titles_follow_playback(state)
+            self._radio_maybe_try_fallback_url(state)
         # The one transition that is spoken rather than cued: a reconnect.
         # live_reconnect has always composed "Reconnecting to X. Attempt 1 of
         # 3." and its docstring has always promised each attempt is announced
@@ -1098,11 +1116,16 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         from quill.ui.radio.wake_timer_dialog import WakeUpTimerDialog
 
         controller = getattr(self, "_radio_controller", None)
+        from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+        station = controller.state.station if controller is not None else None
         dialog = WakeUpTimerDialog(
             self.frame,
             setting=load_wake_setting(app_data_dir()),
             favorites=self._radio_favorites,
-            now_playing=controller.state.station if controller is not None else None,
+            now_playing=None
+            if is_guarded_session(station) or is_followed_row(station)
+            else station,
             announce_cb=self._announce,
         )
         updated = dialog.show()
@@ -1141,12 +1164,19 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         # Concurrent recording: no longer refuses when something is already
         # recording -- Record Station starts another capture alongside it.
         controller = getattr(self, "_radio_controller", None)
+        from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+        selected = (
+            station
+            if station is not None
+            else (controller.state.station if controller is not None else None)
+        )
         dialog = RecordStationDialog(
             self.frame,
             favorites=self._radio_favorites,
-            now_playing=station
-            if station is not None
-            else (controller.state.station if controller is not None else None),
+            now_playing=None
+            if is_guarded_session(selected) or is_followed_row(selected)
+            else selected,
             default_duration_minutes=min(60, self._radio_recording_settings.max_duration_minutes),
             announce_cb=self._announce,
         )

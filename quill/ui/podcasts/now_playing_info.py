@@ -83,7 +83,13 @@ def cast_facts(host: Any) -> NowPlayingFacts:
 
 def cast_now_playing_text(host: Any) -> str:
     try:
-        return "\n".join(now_playing_lines(cast_facts(host)))
+        lines = now_playing_lines(cast_facts(host))
+        controller = getattr(host, "_podcast_controller", None)
+        engine = getattr(controller, "_engine", None)
+        refill_status = getattr(engine, "refill_status", None)
+        if callable(refill_status) and (status := refill_status()):
+            lines.append(status)
+        return "\n".join(lines)
     except Exception:  # noqa: BLE001 - a readout must never take the window with it
         return "Playing."
 

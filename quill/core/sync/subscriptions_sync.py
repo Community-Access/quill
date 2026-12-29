@@ -108,6 +108,8 @@ def _folder_record_id(local_folder_id: str) -> str:
 def is_private(show: Any) -> bool:
     """A feed with a sign-in, or a key in its address (sync.md 6.7)."""
     url = str(getattr(show, "feed_url", "") or "")
+    if getattr(show, "public_collection_only", False):
+        return True  # restricted collection shows must never become ordinary remote subscriptions
     if str(getattr(show, "feed_username", "") or "").strip():
         return True
     parts = urlsplit(url)

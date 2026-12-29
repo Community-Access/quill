@@ -1,10 +1,7 @@
 """The podcast episode download queue: its own thread, resumable transfers,
 and two independent pause controls.
 
-Runs on a dedicated background worker thread rather than the shared
-``QuillTaskManager`` pool, so a backlog of podcast downloads never competes
-with or slows down other QUILL background work (AI calls, transcription,
-etc.) for a pool slot.
+The dedicated worker keeps downloads out of the shared task manager pool.
 
 Two genuinely independent pause controls, not one setting wearing two hats:
 
@@ -12,10 +9,8 @@ Two genuinely independent pause controls, not one setting wearing two hats:
   from *starting* new transfers; anything already mid-transfer keeps running
   to completion.
 - :meth:`PodcastDownloadQueue.pause_item` / :meth:`resume_item` halt one
-  specific transfer immediately, wherever it is (queued-but-not-started, or
-  actively downloading) -- resuming continues from the partial bytes already
-  on disk via an HTTP ``Range`` request when the server supports it, falling
-  back to a clean restart when it doesn't.
+  transfer, queued or active; ordinary downloads resume via Range where
+  supported. Collection MP3 downloads restart through their pinned path.
 
 wx-free, strict-typed. All callbacks fire on the worker thread; callers that
 touch wx must marshal back to the UI thread themselves (e.g. via
@@ -338,6 +333,7 @@ class PodcastDownloadQueue:
         url: str,
         destination: Path,
         auth_header: str = "",
+        public_collection_only: bool = False,
     ) -> DownloadItem:
         item = DownloadItem(
             item_id=item_id,
@@ -345,7 +341,8 @@ class PodcastDownloadQueue:
             episode_guid=episode_guid,
             url=url,
             destination=destination,
-            auth_header=auth_header,
+            auth_header="" if public_collection_only else auth_header,
+            public_collection_only=public_collection_only,
         )
         with self._lock:
             # Reinsert at the end so the Status page follows the same order
@@ -572,7 +569,10 @@ class PodcastDownloadQueue:
         try:
             while True:
                 try:
-                    result = _fetch_chunked(
+                    from quill.core.podcasts.public_collection_download import fetch_for_item
+
+                    fetch = fetch_for_item(item, _fetch_chunked)
+                    result = fetch(
                         item.url,
                         item.destination,
                         auth_header=item.auth_header,

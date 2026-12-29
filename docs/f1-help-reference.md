@@ -25,7 +25,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 413 audited sites (413 helped).
+Control coverage: 418 audited sites (418 helped).
 
 ### Every window, and what it is for
 
@@ -54,6 +54,8 @@ Control coverage: 413 audited sites (413 helped).
 **Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
 
 **Audiobookshelf Servers.** The Audiobookshelf servers this computer is connected to, shared by Quill Radio and Quill Player. Add another, sign in to one again, or remove one; nothing on the server itself changes.
+
+**Bridge receive mode.** Choose the operator-permitted mode for this one guest listening session. Radio does not send subsequent tune commands.
 
 **Browse Sources.** Choose which sources appear in the Browse Stations tree. A source that is off is not merely hidden -- it is never contacted at all.
 
@@ -89,11 +91,17 @@ Control coverage: 413 audited sites (413 helped).
 
 **Edit Station Tags.** Your own words for a station, so a search finds it by them: a team it carries, a show you like, anything. Type them in Your tags, separated by commas, and press Enter. The directory's own tags are listed below, read-only, because they are searched too. Empty the box to remove your tags; Escape leaves everything as it was.
 
+**Export Playlist Snapshot.** Save the public station list without changing favorites.
+
 **Export Rules.** Save this lineup's rules to a file, to share or to use on another computer.
 
 **Find Streams from a Website.** Point Quill Radio at a web page you know carries a stream, and it scans the page for playable stream links. Useful for the station whose website plays fine in a browser but appears in no directory. In the list, Shift and the arrow keys or Ctrl+A select several, Ctrl+F finds a stream, and the Applications key opens a menu to sort, filter, copy links, or add them all to Favorites. The address box remembers the last ten sites that found a live stream; Clear Recent Searches... in the Station menu forgets them. Reopen Last Results shows the streams from your last scan again, as you left them, without scanning or playing anything; Alt+Shift+O plays a random stream from the rows shown.
 
 **Find something to listen to.** The second first-run screen: the two doors to stations -- Browse Stations for wandering by category, Find Stations for searching by name -- and the button that opens Browse right now.
+
+**Follow Online Playlist.** Keep a changing public playlist as one favorite.
+
+**Followed Playlist Stations.** Review the latest or cached list. Select a station for guarded play or its address.
 
 **Go To.** Every place in Quill Radio, one keystroke away: a numbered list of destinations that never renumbers itself. Press an entry's number to go there -- open or not, it opens or comes to the front. Go To Settings chooses what is listed and in what order.
 
@@ -108,6 +116,8 @@ Control coverage: 413 audited sites (413 helped).
 **Import Rules.** Open a lineup rules file; a new lineup with those rules is made.
 
 **Import Stations.** Bring stations in from a playlist file -- M3U, PLS -- or another player's export. What arrives lands in your favorites; nothing already there is touched.
+
+**Initial bridge frequency.** Enter the initial frequency the operator permits you to request. It does not confirm what is actually received.
 
 **Internet Radio.** Field-based station search across every enabled directory at once. Type a name, narrow by country, language or genre, and play or save what comes back. Browse Stations (Ctrl+B) is the wandering counterpart; this window is for when you can already name what you want.
 
@@ -141,7 +151,15 @@ Control coverage: 413 audited sites (413 helped).
 
 **New from an Example.** Ready-made lineups, each showing a different way rules keep items. The one you choose becomes yours; change its rules as you like.
 
+**Operator-confirmed Kiwi bridge.** Confirm the operator-published guest bridge and permitted initial frequency. Native listening cannot verify tuning.
+
 **Player.** The whole transport in one small window: what is playing, where you are in it, and buttons for play, stop, skipping, speed, chapters and volume. Ctrl+Shift+G opens it from anywhere -- or brings it to the front if it is already open -- and Escape puts you back where you came from.
+
+**Playlist Action.** Play guarded plain MP3/AAC, copy a public address, or export a snapshot.
+
+**Playlist Name.** Name your followed playlist. Rename it later without changing its source.
+
+**Publisher Artwork.** Review publisher-supplied podcast artwork and the publisher text, if present. The image loads only because you asked; Close returns without changing playback.
 
 **Quiet Hours.** The window in which this app stops speaking on its own: check ticks, new-episode notices, download notices. Feeds are still checked and downloads still run -- only the announcements wait -- and anything you press a key for still answers. The window is shared with the other Quill listening apps.
 
@@ -155,7 +173,7 @@ Control coverage: 413 audited sites (413 helped).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, Open Receiver Website lets you choose a different profile if its operator allows it; changing the profile may interrupt other listeners. Return to Radio and reconnect.
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, Open Receiver Website lets you choose a different profile if its operator allows it; changing the profile may interrupt other listeners. UberSDR and PhantomSDR directory rows open their websites; only an explicitly approved manual Phantom bridge can listen natively, and Radio cannot confirm or change its frequency.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -178,6 +196,8 @@ Control coverage: 413 audited sites (413 helped).
 **Resume Recording.** Quill Radio closed while this recording was still being written -- a crash, a shutdown, a log-off. The message says which recording, how much it recorded and where that is kept. Resume records the remaining time on the same station as a separate file; Skip records nothing more. Neither deletes what was recorded. Don't ask me again remembers the answer; Preferences can change it.
 
 **Resume Recordings.** Quill Radio closed while these recordings were still being written. The list gives each one's station, start, how much it recorded and how much is left. Resume All records the remaining time of each as a separate file; Skip All records nothing more. Neither deletes what was recorded.
+
+**Review Replacement Stream.** Review a public replacement address before saving.
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
@@ -204,6 +224,8 @@ Control coverage: 413 audited sites (413 helped).
 **Station Details.** Search stations by name, call sign, frequency, slogan or place, and read what the signed station pack knows about each one, with where each fact came from. Each result says why it matched. Read only; nothing here changes your favorites.
 
 **Suggest a Station or Podcast.** Tell us about something worth adding to the Community Picks list. It goes by email to support@community-access.org, where a person at Community Access reads it: press Send Suggestion and your own mail program opens with it written, then press Send there. No account and no website. It is checked first, so a missing address or something already on the list is caught here. With no mail program, the whole suggestion goes on your clipboard to paste into any email. Nothing is sent at all in Safe Mode.
+
+**Sync Public Radio Library.** Choose a public library category and shared folder, review each change and apply only what you approve. Private addresses and receiver permissions stay here.
 
 **Test.** One test of a rule: a field, a comparison and a value. A number test never matches an item that does not say, so a podcast with no length is never 'at most 10 minutes'.
 
@@ -385,6 +407,11 @@ Control coverage: 413 audited sites (413 helped).
 #### (module level) (`quill/ui/radio/import_stations_dialog.py`)
 
 - `combo`: Where the imported stations land in your favorites: pick an existing folder, or type a new name to create one.
+#### (module level) (`quill/ui/radio/library_sync_command.py`)
+
+- `field`: Read each proposed change, including address, alias and folder. A conflict states which edit would win. Cancel to review the changes on the other device before trying again.
+- `apply`: Apply this reviewed category to Radio and write the shared device file.
+- `cancel`: Make no changes to your library or the shared folder.
 #### LinkFinderDialog (`quill/ui/radio/link_finder_dialog.py`)
 
 - `self._scan_btn`: Fetches the web page whose address you typed and lists every stream link found on it.
@@ -444,12 +471,12 @@ Control coverage: 413 audited sites (413 helped).
 - `self._apply_tune`: Apply a previously previewed tuning change after permission confirmation.
 - `self._save_preset`: Save the previewed frequency, mode and filter as a named receiver preset.
 - `self._refresh`: Refresh public receiver directories.
-- `self._manual`: Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name.
+- `self._manual`: Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX, WebSDR, UberSDR or PhantomSDR receiver, then give its address and a name.
 - `self._website`: Open the highlighted receiver website in the default browser. For OpenWebRX, use its own profile controls only with operator permission.
 - `close_button`: Close the receiver browser. Playback is not changed.
 #### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
 
-- `self.listen`: Play the highlighted FM-DX, KiwiSDR or OpenWebRX receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
+- `self.listen`: Play the highlighted FM-DX, KiwiSDR or OpenWebRX receiver inside Radio, or one explicitly operator-confirmed Phantom bridge. You are asked before connecting. Up and Down tune a supported dial; a manual bridge cannot confirm frequency.
 - `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 
@@ -478,6 +505,10 @@ Control coverage: 413 audited sites (413 helped).
 - `self._remember_check`: Check this to make the button you press now the answer every time, without this question. Preferences can turn the question back on.
 - `resume_btn`: Starts every interrupted recording again, each for the time it had left. What was already captured is kept as it is.
 - `skip_btn`: Leaves all of these recordings unfinished. Nothing more is recorded, and every part already captured is kept.
+#### (module level) (`quill/ui/radio/saved_receiver_commands.py`)
+
+- `save`: Save the highlighted public HTTPS receiver address for future listening and optional sync.
+- `forget`: Remove the selected saved receiver identity. Does not interrupt playback or delete presets.
 #### ScheduleRecordingDialog (`quill/ui/radio/schedule_recording_dialog.py`)
 
 - `self._list`: Every recording you have scheduled, with its station and when it runs. Highlight one to edit, duplicate, disable or remove it; Delete removes it and Shift+F10 lists the rest.
@@ -772,7 +803,7 @@ Control coverage: 413 audited sites (413 helped).
 
 ## QUILL Cast
 
-Control coverage: 444 audited sites (444 helped).
+Control coverage: 446 audited sites (446 helped).
 
 ### Every window, and what it is for
 
@@ -810,6 +841,24 @@ Control coverage: 444 audited sites (444 helped).
 
 **Closing QUILL Cast.** What closing the window should do: exit, or keep playing with QUILL Cast tucked into the system tray. Cancel leaves everything as it was. Don't ask me again remembers your answer, and Preferences can set it back to asking.
 
+**Collection Action.** Open, refresh or stop following a collection. Subscriptions stay intact.
+
+**Collection Changes.** Read the changes in the displayed publisher snapshot.
+
+**Collection Information.** Read the source, publisher, last successful refresh and item count.
+
+**Collection Name.** Name the collection without changing any podcast subscriptions.
+
+**Collection Podcast Action.** Preview a feed, copy its address, or export the OPML snapshot.
+
+**Collection Podcast Information.** Read the listing and public source, not verified playback.
+
+**Collection Podcasts.** Review the publisher's current or last good podcast list.
+
+**Collection Search Results.** Select a public podcast to preview its feed.
+
+**Collections.** Choose a saved podcast collection; opening refreshes only that list.
+
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
 **Convert from a Link.** The address of a file for Scribe for Documents to fetch, such as a link to a PDF. It must start with https:// or http:// and point straight at a file, not a web page or a page behind a sign-in.
@@ -834,6 +883,8 @@ Control coverage: 444 audited sites (444 helped).
 
 **Episode Filter Test.** One test inside an Episode Filter rule: what it looks at -- the title, the show notes, the people on the episode, its type, length, age, season or number -- how to compare, and the value. Words, wildcards and regular expressions all work on text.
 
+**Export Collection Snapshot.** Save the publisher's list, not your subscription library.
+
 **Export Layout.** Write a named layout file containing arrangement settings only.
 
 **Export Rules.** Save this lineup's rules to a file, to share or to use on another computer.
@@ -845,6 +896,8 @@ Control coverage: 444 audited sites (444 helped).
 **Feed Refresh Progress.** A background feed check: completed and total counts, active podcast names, and Stop Checks. Stop keeps feeds already updated and ignores late results; requests already running may finish their network timeout. Close hides this window; the Window menu brings it back.
 
 **Folder Settings.** Settings that apply to every show in one folder: how it is checked, how much is kept, and what happens when an episode finishes. A show with its own answer keeps it; the folder answers for the rest.
+
+**Follow Podcast Collection.** Enter a publisher's public OPML collection address.
 
 **Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
@@ -918,6 +971,8 @@ Control coverage: 444 audited sites (444 helped).
 
 **Progress Settings.** Choose this app's settings or set up your own cloud transcription account.
 
+**Publisher Artwork.** Review publisher-supplied podcast artwork and the publisher text, if present. The image loads only because you asked; Close returns without changing playback.
+
 **QUILL Cast.** One window: Find at the top, the Places list -- Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications, Podcasts -- and beside it the place you chose, with its show notes and the buttons below. The buttons name what they act on, the View menu reaches each place in one key, and F6 reaches the status bar. Nothing here needs an account, and nothing you listen to leaves this computer.
 
 **QUILL Cast Preferences.** Everything that is not about one podcast, in nine sections: when Cast opens, playing, fetching, the Inbox, the library, chapters, telling you, the window, and data. The shared defaults here are what every podcast follows until Settings for This Podcast says otherwise. Save writes only what you changed.
@@ -950,6 +1005,8 @@ Control coverage: 444 audited sites (444 helped).
 
 **Review Feed Repairs.** The podcasts whose feeds stopped working, and where Cast found each show: the new address and how sure Cast is, or that it found nothing. The findings below the list say why, under a heading for each question. Enter updates the selected podcast, keeping everything you have heard and downloaded; Keep Old Address and Remind Me Later leave it alone; More Actions has the rest. Nothing changes until you choose, and these podcasts are not refreshed while they wait.
 
+**Review Podcasts to Follow.** Select up to twenty new public podcasts. Review the count before confirming.
+
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
 **Save Filter in Places.** Name a shortcut to the current episode filter. Open it again to get an updated list.
@@ -965,6 +1022,8 @@ Control coverage: 444 audited sites (444 helped).
 **Scribe Status.** Who is signed in to Scribe for Documents, the pages left, and every conversion on this computer, in one text field to arrow through or pan in braille. The first line is the most important fact; Account, Usage, Now converting, Waiting and Recent follow. Refresh reads your account again. Escape closes it.
 
 **Scribe for Documents Options.** One set of Scribe for Documents choices for the whole QUILL family: who is signed in and the pages left, Sign In or Sign Out, your account in the browser, the default formats, the download folder, whether results open by themselves, and Progress and results: a sound, speech, both or neither for a conversion starting, each stage, finishing, and failing or needing you, with a button to hear the success and the failure sound. OK saves; Cancel leaves things as they were.
+
+**Search Collections.** Search cached publisher podcast titles and folders.
 
 **Search Everywhere.** One search across everything Cast knows: your shows, their episodes, show notes and transcripts. Each result says which show and which episode it came from, and Enter opens the row it names.
 
@@ -1001,6 +1060,8 @@ Control coverage: 444 audited sites (444 helped).
 **Welcome to QUILL Cast.** One screen for a first launch: where you would like to land each time Cast opens, whether to hear a tip now and then, and Add Your First Podcast. Nothing here is a setting you can get wrong; Skip, or Escape, leaves at once, and Preferences changes where you land later.
 
 **What Was Left Out.** Everything a backup, a restore or a setup file left out, one row per item, each with the reason -- stored only in OneDrive, in use by another program, a path too long for Windows. Nothing listed here was deleted. What to do about it is under the list, and Copy List takes the whole thing with you.
+
+**What's New in Collections.** Review cached publisher additions, removals and name changes.
 
 **Why Is This Here.** Why one item is in the lineup -- the rule that found it, or your own hand -- and how long it will stay.
 
@@ -1096,6 +1157,10 @@ Control coverage: 444 audited sites (444 helped).
 - `skip_all`: Marks every suggestion Skip, so you can accept just a few.
 - `apply_btn`: Does every suggestion marked Accept, and nothing else.
 - `cancel`: Closes this window. Nothing changes.
+#### (module level) (`quill/ui/podcasts/artwork_preview.py`)
+
+- `detail`: Read the publisher's text, if supplied. QUILL does not invent a description.
+- `close`: Close the artwork preview and return to episode details. Playback is unchanged.
 #### (module level) (`quill/ui/podcasts/audiobook_collections_command.py`)
 
 - `add_button`: Adds the selected collection. You are asked first.
@@ -1278,7 +1343,7 @@ Control coverage: 444 audited sites (444 helped).
 
 - `self._now_playing_text`: What is playing, how far in, and the speed when it is not normal. Read only; arrow through it to check a title. Ctrl+T says it from anywhere.
 - `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere. Alt+Shift+L saves these Find words in Places.
-- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs.
+- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs. Collections holds followed publishers separately. Open a publisher to refresh its podcasts; Enter on a collection podcast previews it, not plays or subscribes.
 - `self._play_pause_btn`: Starts the selected podcast or episode when stopped, pauses current playback, or resumes it from the saved position when paused. The label names what it would play, pause or resume.
 - `self._stop_btn`: Stops the current episode. Enabled only while something is playing or paused; Play starts playback again. Ctrl+. stops from anywhere.
 - `self._favorite_toggle_btn`: Adds the playing podcast to Favorites, or removes it if already there. Disabled when there is no playing podcast.
@@ -1341,7 +1406,7 @@ Control coverage: 444 audited sites (444 helped).
 - `close`: Closes this window and returns to where you were.
 #### (module level) (`quill/ui/podcasts/now_playing_layout.py`)
 
-- `self._info`: Everything about what is playing, one fact a line: the episode, the chapter, the position and how far through, speed and volume, and where the chapters came from. Read it with the arrow keys; it does not change while you are in it.
+- `self._info`: Everything about what is playing, one fact a line: the episode, the chapter, the position and how far through, speed and volume, and where the chapters came from. A streamed episode may also show its buffer refill target. Read it with the arrow keys; it does not change while you are in it.
 - `self._slider`: Where you are in the episode. Left and Right move five seconds, Page Up and Page Down thirty, Home and End to the ends. The time beside it says minutes and seconds of the whole.
 - `self._speed`: Playback speed, for this show or for every podcast, as the Speed keys choose it: quarter steps from 0.25 to 5, then whole numbers up to your Fastest speed. Custom... takes a typed speed or a change such as x2 or +20%. The status bar and the keys change the same setting.
 - `self._volume`: Playback volume, from silent to full. Arrow keys change it; Home is 0 and End 100 percent.

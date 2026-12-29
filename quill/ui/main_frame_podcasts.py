@@ -710,6 +710,8 @@ class PodcastsMixin(
         """Auto-trim / loudness-normalize a finished download when the show's
         settings ask for it (Phase 4; reuses the audiobook builder's ffmpeg
         passes). Best-effort, off-thread; failure leaves the file as-is."""
+        if getattr(show, "public_collection_only", False):
+            return  # preserve the verified local MPEG audio, no background transforms
         settings = self._podcast_library.effective_settings(show)
         wants_trim = bool(getattr(settings, "auto_trim_silence", False))
         wants_normalize = bool(getattr(settings, "normalize_loudness", False))

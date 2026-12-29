@@ -733,7 +733,10 @@ words are chosen to tell them apart:
 
 So **buffering** means the stream is still there and the sound ran out for a
 moment, and **reconnecting** means the connection was lost and is being
-rebuilt.
+rebuilt. With mpv, repeated underruns raise the adaptive refill target.
+Open **View > Audio Health** to read the applied target in seconds while
+a station is loaded; it is not a measurement of the audio already buffered.
+Changing station resets the target.
 
 ### Go To: one key for every place
 
@@ -1432,7 +1435,7 @@ other window.
    dimmed on live radio with the reason), **Skip Back**, **Skip Forward**,
    **Where Am I?**, **Previous Chapter**, **Next Chapter**, **Chapters...**,
    **Slower**, **Faster**, **Normal Speed**, **Skip Silence**, **Volume
-   Down**, **Volume Up**, **Mute/Unmute**, then **Add to Favorites** (reads
+   Down**, **Volume Up**, **Mute** (reads **Unmute** while muted), then **Add to Favorites** (reads
    **Remove from Favorites** when the playing station is already a favorite).
 4. Press **Space** on a button to use it. Each button does the same as its
    key, and the box updates.
@@ -3673,14 +3676,72 @@ a direct stream. The import count includes only stations that came in. If one
 line of the file is damaged, you lose at most that station's name, never the
 rest of the list.
 
+#### Follow Online Playlist
+
+Use **Station > Follow Online Playlist...** to keep a whole public station
+collection as one favorite instead of importing its stations separately. Enter
+the public playlist address and a name. Radio saves the favorite only after
+reading an eligible station list. A live HLS manifest is one audio stream, not
+a station list; add that stream as a station instead.
+
+Select your new favorite and press Enter. Radio refreshes the list and reports
+the number of stations added, removed or renamed. Arrow to a station and press
+Enter; choose **Play plain MP3/AAC (guarded)**, **Copy station address**,
+**Export playlist snapshot**, or **Copy playlist address**. Press Escape to cancel.
+Guarded playback accepts plain MP3 and ADTS AAC, not HLS, nested manifests
+or streams requiring credentials or proxies. Individual saving, recording,
+preloading and automatic reconnection remain unavailable for guarded rows.
+The playlist follows subsequent publisher updates, while individual saved
+stations and their personal names stay independent. Rename, move, pin or
+remove the favorite using the ordinary Favorites controls. Removing it does
+not remove stations saved separately. The Favorites context menu offers
+**Refresh Playlist**. In Browse Favorites, activate the playlist row to open
+the same safe address-review window. Highlighting the row does not fetch it.
+
+If the source does not answer or sends an invalid or empty list, Radio keeps
+the last good snapshot and reports its timestamp. In Safe Mode Radio does not
+fetch the list. Only public HTTP/HTTPS station addresses without credentials,
+query strings or fragments are accepted by this feature. A snapshot export
+does not verify playback or speaker compatibility. Ordinary playlist import
+remains a separate, static snapshot action.
+
+For an existing station with a moved stream, choose **Repair Stream...**
+from its Favorites context menu. Radio looks for a replacement from the
+known public playlist or its existing recovery sources. Choose a candidate
+or type a known public address, review the confirmation, and save only if
+correct. No reimport is necessary. The station's existing name, order and
+pin remain. If a URL-keyed private or temporary address cannot be repaired
+without changing its identity, Radio refuses rather than silently losing it.
+
 #### Radio Receivers
 
 Choose **Station > Radio Receivers...**, or press **Ctrl+Alt+Shift+F7**.
-The window searches public FM-DX and AetherSDR KiwiSDR listings. Search
+The window searches public FM-DX, AetherSDR KiwiSDR, UberSDR and PhantomSDR listings. Search
 place names, call signs or receiver names, and filter by receiver type or
 access. Each row says the receiver name, location, type and access state.
 Unknown access is distinct from listen-only and denied access. The window
 does not play or occupy a receiver merely because a row is highlighted.
+
+Arrow through the receiver list, then Tab to **Operator notes and source**.
+UberSDR and PhantomSDR listing information can include call sign, location,
+antenna, equipment, operator remarks, frequency range or listener capacity.
+Radio reads the published fields, not guesses. Missing fields are unknown.
+Use **Open Receiver Website** for directory-discovered receivers of these two
+types: native audio and tuning are not verified merely by a listing. Radio never probes a receiver simply because
+it is listed. The directory does not prove support for optional Kiwi-compatible
+ports or a guest connection, and never bypasses an operator restriction.
+
+If a PhantomSDR-Plus operator explicitly publishes an enabled Kiwi bridge
+on a real input and permits guests to request a receive frequency, choose
+**Add Manual Receiver**, select **PhantomSDR**, and give that exact public
+HTTPS origin and a name. Confirm the optional bridge question only if the
+operator permits it. Enter the initial frequency and select the permitted
+receive mode. **Listen** asks again before opening one native listening
+session. Radio can hear demodulated audio, but the bridge does not confirm
+the applied frequency. Radio therefore never displays a confirmed dial,
+retunes, scans or reconnects automatically. Stop releases the slot. The
+bridge choice is not remembered, stored, or synced. This path needs native
+Windows and permitted live receiver acceptance before release.
 
 Refresh preserves the search and filters and reports failed providers and
 cached-data age. **Open Receiver Website** hands the highlighted receiver
@@ -3688,7 +3749,8 @@ to the default browser. **Add Manual Receiver** accepts a public HTTPS
 address and keeps it in the session for review. Radio also remembers eligible
 public HTTPS receiver listings when you close and reopen the app. It does not
 save credentials, recording data or a tuning permission in the directory.
-Addresses with paths, queries or fragments stay in the session only.
+Addresses with paths stay in the session only; credential-bearing, local-network,
+query and fragment addresses are refused.
 
 For an FM-DX receiver whose operator allows guest tuning, enter a frequency
 such as `88.1 MHz` or `88100 kHz`, choose the mode, and press **Preview**
@@ -4112,6 +4174,18 @@ this message when you export a folder or use **Save as Playlist** in
 **Find Streams**. If no entry has a usable address, Radio explains why
 and leaves any existing file alone. Exporting does not remove favorites
 or test whether the stations are on the air.
+
+### Syncing your public Radio library between computers
+
+Choose Station > Sync Public Radio Library to share one category at a time: public favorite stations (including folders, aliases and pins), followed public playlists, saved public receiver addresses, or named public receiver frequency presets. This is independent of a full backup and does not sync listening history, app settings, recordings, private feeds or receiver permissions.
+
+To carry a receiver address without saving a frequency, open Radio Receivers, highlight it, then choose Save Receiver. Forget Saved Receiver removes the saved identity, not the public directory listing or its presets. The saved receiver's access is unknown until its operator's current permission is verified. Sync its address and presets separately.
+
+Choose a separate folder both computers can access, for example one inside your own OneDrive or Dropbox. The shared records are readable by anyone with access to that folder, so read the review of station and receiver addresses and confirm that they are public. No station or receiver is contacted while preparing the review. Private, credential-bearing and ambiguous addresses stay on this computer.
+
+Review the proposed additions, removals, updates and conflicts. If two computers changed the same item, the review explains which proposed edit wins; Cancel keeps both computers unchanged. Apply and Sync applies the displayed changes and publishes this computer's records. Repeat on each other computer, selecting the same folder and category. A changed or incomplete shared file is refused rather than silently replacing your library. If the local changes were applied but publishing failed, the status tells you; review again after the shared folder is available. Nothing syncs in the background. To stop sharing, simply stop using this command; the records already written remain in the shared folder until you remove them from the folder on all devices.
+
+In QUILL Cast, use its existing Tools > Carry My Place Between Machines command and opt in to sharing public podcast subscriptions separately. Radio's receiver presets and station lists do not belong in Cast's podcast subscription list.
 
 ### Backing up and restoring
 
@@ -4979,6 +5053,8 @@ chapter: **Follow a podcast**, **Audiobooks, archives and free music**,
 Radio**, **Save a copy, and find it on disk** and **Spotify, honestly**.
 
 ### Podcasts in Browse Stations
+
+When browsing podcast episodes, use Shift+F10 and **Show Artwork...** if the publisher supplies eligible artwork. Radio displays episode artwork first, or show artwork if the episode has none. Publisher text is available in the preview without asking AI. The preview fetches only when you choose it, keeps a small session cache, and closing it leaves playback unchanged. Private or parameterized artwork addresses are not fetched.
 
 1. Press **Ctrl+B**, arrow to **Podcasts (Apple)** and press **Right Arrow**.
    The first folder is **Subscriptions**, then the storefronts.

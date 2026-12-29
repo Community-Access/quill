@@ -30,19 +30,41 @@ _WINDOW_KEY = "_episode_extras_window"
 def episode_extras(host: Any, show: Any, episode: Any) -> Any:
     """Build the extras for one episode of one show."""
     from quill.core.podcasts import extras as extras_module
+    from quill.core.podcasts.artwork import artwork_for
 
-    return extras_module.build(
+    extras = extras_module.build(
         show_tags=getattr(show, "tags", None),
         episode_tags=getattr(episode, "tags", None),
         show_title=str(getattr(show, "title", "")),
     )
+    artwork = artwork_for(show, episode)
+    if artwork is not None:
+        extras.sections.append(
+            extras_module.Section(
+                "artwork",
+                "Artwork",
+                (
+                    extras_module.Row(
+                        f"{artwork.label}. {artwork.description}",
+                        extras_module.ACTION_ARTWORK,
+                        "selected",
+                    ),
+                ),
+                "Publisher artwork. Opens a preview only when you choose Show Artwork.",
+                ("picture", "pictures"),
+            )
+        )
+    return extras
 
 
 def has_extras(show: Any, episode: Any) -> bool:
     """Whether the menu item is worth appending for this episode."""
+    from quill.core.podcasts.artwork import artwork_for
     from quill.core.podcasts.extras import has_extras as _has
 
-    return _has(getattr(show, "tags", None), getattr(episode, "tags", None))
+    return bool(artwork_for(show, episode)) or _has(
+        getattr(show, "tags", None), getattr(episode, "tags", None)
+    )
 
 
 def open_episode_extras(host: Any, show: Any, episode: Any) -> Any:
@@ -62,12 +84,24 @@ def open_episode_extras(host: Any, show: Any, episode: Any) -> Any:
         extras.sections.append(marks)
     host._announce(extras_module.summary(extras))
 
+    def view_artwork() -> bool:
+        from quill.core.podcasts.artwork import artwork_for
+        from quill.ui.podcasts.artwork_preview import show_artwork
+
+        artwork = artwork_for(show, episode)
+        owner = getattr(host, _WINDOW_KEY, None)
+        if artwork is None or owner is None or not owner.frame:
+            return False
+        show_artwork(host, owner.frame, artwork)
+        return True
+
     content: dict[str, Any] = {
         "episode_title": str(getattr(episode, "title", "")),
         "open_url": lambda url: open_link(host, url),
         "play_url": lambda url, label: play_stream(host, show, url, label),
         "subscribe_feed": lambda url: subscribe_to(host, url),
         "jump_to": lambda target: _jump(host, show, episode, target),
+        "view_artwork": view_artwork,
     }
     existing = getattr(host, _WINDOW_KEY, None)
     if existing is not None and existing.frame:
@@ -129,6 +163,9 @@ def play_stream(host: Any, show: Any, url: str, label: str) -> bool:
     transport would mean a different set of keys for pause and volume depending
     on where the audio came from.
     """
+    if getattr(show, "public_collection_only", False):
+        host._announce("Live and alternate media are not available for public collection podcasts.")
+        return False
     controller = (
         getattr(host, "_controller", None)
         or getattr(host, "_podcast_controller", None)
@@ -182,6 +219,7 @@ def subscribe_to(host: Any, feed_url: str) -> bool:
             feed_url=address,
             homepage=info.homepage,
             artwork_url=info.artwork_url,
+            artwork_alt=info.artwork_alt,
             tags=info.tags,
             episodes=info.episodes,
         )

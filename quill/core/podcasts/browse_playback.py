@@ -44,6 +44,8 @@ def remember_episode(
         matches = [row for row in followed[0].episodes if row.guid == episode.guid]
         if len(matches) == 1:
             return followed[0], matches[0]
+        if getattr(followed[0], "public_collection_only", False):
+            return None  # do not invent an unrestricted duplicate browse record
     show_id = _PREFIX + sha256(identity.encode()).hexdigest()
     show = library.browse_shows.get(show_id)
     if show is None:

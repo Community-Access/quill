@@ -52,7 +52,8 @@ def build_controls(self: Any, host: Any) -> None:
     self._info.SetHelpText(
         "Everything about what is playing, one fact a line: the episode, the "
         "chapter, the position and how far through, speed and volume, and where "
-        "the chapters came from. Read it with the arrow keys; it does not change "
+        "the chapters came from. A streamed episode may also show its buffer refill target. "
+        "Read it with the arrow keys; it does not change "
         "while you are in it."
     )
     root.Add(info_caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)

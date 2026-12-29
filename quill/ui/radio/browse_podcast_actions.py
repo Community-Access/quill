@@ -292,6 +292,9 @@ def download_all_episodes(dialog: Any, args: list[str]) -> None:
     if show is None:
         dialog._announce("That show is not in your subscriptions.")
         return
+    if getattr(show, "public_collection_only", False):
+        dialog._announce("Open this collection podcast in QUILL Cast to download episodes safely.")
+        return
     rows = [
         RadioStation(
             name=episode.title or "Episode",

@@ -3,8 +3,7 @@
 Three entry points in one dialog: iTunes search (network, explicit Search
 action), Add by Feed URL (any RSS URL, including shows iTunes doesn't
 index), and Import OPML... (a whole subscription list at once). Stays open
-after a successful add so several podcasts can be added in one session;
-Close ends it.
+after a successful add for multiple subscriptions; Close ends it.
 """
 
 from __future__ import annotations
@@ -447,6 +446,7 @@ class AddPodcastWindow:
             feed_url=feed_url,
             homepage=info.homepage,
             artwork_url=info.artwork_url,
+            artwork_alt=info.artwork_alt,
             feed_username=username,
             tags=info.tags,
             episodes=info.episodes,

@@ -101,6 +101,7 @@ ADD_YOUTUBE_PLAYLIST = row_actions_youtube.ADD_PLAYLIST
 ADD_YOUTUBE_VIDEO = row_actions_youtube.ADD_VIDEO
 VIEW_TRANSCRIPT = "view.transcript"
 VIEW_SHOW_NOTES = "view.show_notes"
+VIEW_ARTWORK = "view.artwork"
 NEW_PODCAST_FOLDER = "podcastfolder.new"
 RENAME_PODCAST_FOLDER = "podcastfolder.rename"
 DELETE_PODCAST_FOLDER = "podcastfolder.delete"
@@ -163,13 +164,10 @@ SEARCHABLE_SOURCES: dict[str, str] = {
 class RowAction:
     """One menu item: what it is, and what it should read as.
 
-    ``enabled`` is the one sanctioned departure from "a row that cannot do a
-    thing has no item for it": Mark All as Played with nothing unheard is a
-    *state* of a verb the row genuinely owns, and a dimmed item teaches that
-    state -- where a vanishing one would read as the feature coming and going.
+    ``enabled`` distinguishes a row that genuinely owns a verb but cannot do it
+    now (Mark All as Played with nothing unheard) from a verb it never owns.
 
-    ``reason`` is the other half of that bargain, added 2026-08-24: a dimmed
-    item teaches the state only if it *says* the state. One lower-case clause
+    A dimmed item teaches the state only if it says so. ``reason`` is one clause
     from :mod:`quill.core.dimmed_reason`, spent by the menu's help string and
     by any surface that has to refuse the action out loud. A dimmed action
     with no reason fails ``tests/unit/ui/test_dimmed_action_reasons.py``.
@@ -613,6 +611,8 @@ def actions_for(
                 actions.append(RowAction(VIEW_TRANSCRIPT, "View Transcr&ipt..."))
         if getattr(station, "notes_html", ""):  # links followable, unlike Details
             actions.append(RowAction(VIEW_SHOW_NOTES, "View Show Not&es..."))
+        if getattr(station, "artwork", None) is not None:
+            actions.append(RowAction(VIEW_ARTWORK, "Show Artwork..."))
         actions.extend(row_actions_youtube.video_actions(station, RowAction))
         if kind == "ytvideo":  # removable from the menu that plays it
             actions.append(RowAction(REMOVE_SAVED, "Remo&ve from YouTube"))

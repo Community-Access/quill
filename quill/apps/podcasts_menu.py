@@ -110,14 +110,9 @@ class CastMenuBarMixin(
         self._area_row(subs_menu, "acb_media", acb_id, "Follo&w ACB Media Podcasts\tCtrl+Alt+B")
         # LibriVox books, a podcast each, a collection at a time: Quill Radio
         # has the same command on the same key (ui/podcasts/audiobook_collections_command).
-        from quill.ui.podcasts import audiobook_collections_command as audiobooks
+        from quill.ui.podcasts.followed_collection_commands import add_collection_items
 
-        audiobooks_id = wx.NewIdRef()
-        subs_menu.Append(
-            audiobooks_id, self._menu_label(audiobooks.MENU_LABEL, audiobooks.COMMAND_ID)
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_audiobook_collections(), id=audiobooks_id)
-        self._keep_menu_ids(audiobooks_id)
+        add_collection_items(self, subs_menu, wx)
         subs_menu.AppendSeparator()
         subs_menu.Append(settings_id, "&Settings for This Podcast...\tCtrl+Alt+,")
         # The second directory's key. Somewhere you go, not something you meet:

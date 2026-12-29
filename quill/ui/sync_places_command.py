@@ -85,7 +85,9 @@ def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
     return _sync_once(config, phrase).summary
 
 
-def _sync_once(config: places_config.PlacesConfig, phrase: str) -> _SyncOutcome:
+def _sync_once(
+    config: places_config.PlacesConfig, phrase: str, *, include_collections: bool = False
+) -> _SyncOutcome:
     """One sync with separate signals for normal completion and recovery needed.
 
     The vault is opened (or created) first, so a mistyped phrase is caught
@@ -143,6 +145,16 @@ def _sync_once(config: places_config.PlacesConfig, phrase: str) -> _SyncOutcome:
                 problem = True
         said.append(report.summary())
         problem = problem or bool(report.problems)
+    if include_collections and config.enabled and config.share_collections:
+        from quill.core.sync.cast_collections_sync import sync_collections
+
+        summary, trouble = sync_collections(
+            app_data_dir(),
+            Path(config.remote_dir),
+            prefer_local=config.collection_conflicts_keep_local,
+        )
+        said.append(summary)
+        problem = problem or trouble
     if not said:
         return _SyncOutcome("Nothing is switched on to sync.")
     return _SyncOutcome(" ".join(said), problem=problem)
@@ -177,6 +189,7 @@ def open_sync_places(host: Any) -> None:
         prepare_sync=lambda cfg, phrase: _prepare_manual(host, cfg, phrase),
         announce=getattr(host, "_announce", None),
         show_modal_dialog=getattr(host, "_show_modal_dialog", None),
+        allow_collections=getattr(host, "_startup_app_id", None) == "cast",
     ).show()
 
 
@@ -189,14 +202,28 @@ def _prepare_manual(
 ) -> Callable[[], Callable[[], str]]:
     """Capture UI state now, do disk work in the worker and apply on the UI thread."""
 
+    collections_requested = (
+        getattr(host, "_startup_app_id", None) == "cast" and config.share_collections
+    )
+
     def simple() -> Callable[[], str]:
-        outcome = sync_once(config, phrase)
+        outcome = (
+            _sync_once(config, phrase, include_collections=True).summary
+            if collections_requested
+            else sync_once(config, phrase)
+        )
         return lambda: outcome
 
     if getattr(host, "_startup_app_id", None) != "cast":
         return simple
     live = getattr(host, "_podcast_library", None)
-    if live is None or not config.interchange or config.encrypted or config.share_subscriptions:
+    if (
+        live is None
+        or not config.interchange
+        or config.encrypted
+        or config.share_subscriptions
+        or collections_requested
+    ):
         return simple
 
     from quill.core.podcasts.library_payload import serialize

@@ -975,6 +975,7 @@ class PodcastManagerDialog(
             episode,
             resume_ms=resume_ms,
             automatic_resume=True,
+            announce=self._announce,
         ):
             return
         self._update_now_playing()

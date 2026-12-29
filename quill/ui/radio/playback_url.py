@@ -18,6 +18,7 @@ from dataclasses import replace
 
 from quill.core.audio_enhance import EnhanceError
 from quill.core.radio.models import RadioStation
+from quill.core.radio.public_audio_session import is_guarded_session
 
 _log = logging.getLogger(__name__)
 
@@ -62,6 +63,8 @@ class PlaybackUrlMixin:
         express "someone else's DSP" to mpv. That is the whole cost of the
         option, and it is why it is opt-in and off by default."""
         self._enhance_relay.stop()
+        if is_guarded_session(station):
+            return station.stream_url
         graph = self._current_filter_graph()
         station = (
             station

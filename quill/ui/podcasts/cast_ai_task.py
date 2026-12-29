@@ -318,6 +318,7 @@ def cast_task_tools(
                 feed_url=row.feed_url,
                 homepage=info.homepage,
                 artwork_url=info.artwork_url,
+                artwork_alt=info.artwork_alt,
                 tags=info.tags,
                 episodes=info.episodes,
             )

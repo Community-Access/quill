@@ -56,6 +56,8 @@
   "quill/ui/podcasts/ai_review_dialog.py::review::wx.Button#3": "helped",
   "quill/ui/podcasts/ai_review_dialog.py::review::wx.Button#4": "helped",
   "quill/ui/podcasts/ai_review_dialog.py::review::wx.ListBox": "helped",
+  "quill/ui/podcasts/artwork_preview.py::show_artwork::wx.Button": "helped",
+  "quill/ui/podcasts/artwork_preview.py::show_artwork::wx.TextCtrl": "helped",
   "quill/ui/podcasts/audiobook_collections_command.py::choose_collection::wx.Button": "helped",
   "quill/ui/podcasts/audiobook_collections_command.py::choose_collection::wx.Button#2": "helped",
   "quill/ui/podcasts/audiobook_collections_command.py::choose_collection::wx.ListBox": "helped",

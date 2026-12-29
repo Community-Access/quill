@@ -203,6 +203,11 @@ class FeedRepairWindow:
         if picked is None:
             return
         show, findings = picked
+        if getattr(show, "public_collection_only", False):
+            self._host._announce(
+                "Collection feeds cannot be replaced here. Follow a new entry instead."
+            )
+            return
         target = feed_url or (findings.best.feed_url if findings.best else "")
         if not target:
             self._host._announce(

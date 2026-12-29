@@ -23,6 +23,15 @@ __all__ = ["ReceiverConsentDialog", "ask_receiver_consent", "consent_text"]
 
 def consent_text(receiver: RemoteReceiver) -> str:
     host = urlsplit(receiver.address).hostname or receiver.address
+    if receiver.bridge_initial is not None:
+        return (
+            f"Quill Radio is about to connect to {receiver.name} at {host} for one session. "
+            f"It requests {receiver.bridge_initial.frequency_mhz:f} MHz "
+            f"{receiver.bridge_initial.mode}; "
+            "the applied frequency cannot be confirmed. The operator sees your internet address. "
+            "No account or password is sent, and no connection is remembered. "
+            "You can stop at any time."
+        )
     return (
         f"Quill Radio is about to connect to {receiver.name} at {host}. "
         "It is a public receiver run by someone else, and its operator can see "
@@ -55,6 +64,7 @@ class ReceiverConsentDialog(wx.Dialog):
         outer.Add(self._text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         self._remember = wx.CheckBox(panel, label="&Remember my choice for this receiver")
         self._remember.SetValue(False)
+        self._remember.Enable(receiver.bridge_initial is None)
         self._remember.SetHelpText(
             "When checked, Radio will not ask again before connecting to this one receiver. "
             "Other receivers still ask."

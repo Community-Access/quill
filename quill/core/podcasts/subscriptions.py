@@ -351,7 +351,7 @@ class PodcastLibrary(OpenLibrary):
 
 
 def merge_episode_metadata(current: PodcastEpisode, fetched_episode: PodcastEpisode) -> None:
-    """Refresh publisher-owned fields without replacing a listener-owned record."""
+    """Refresh publisher-owned fields; preserve listener-owned state."""
     if current.feed_title:
         current.feed_title = fetched_episode.title
     else:
@@ -363,6 +363,10 @@ def merge_episode_metadata(current: PodcastEpisode, fetched_episode: PodcastEpis
     current.episode_number = fetched_episode.episode_number or current.episode_number
     current.episode_type = fetched_episode.episode_type or current.episode_type
     current.description = fetched_episode.description
+    current.artwork_url, current.artwork_alt = (
+        fetched_episode.artwork_url,
+        fetched_episode.artwork_alt,
+    )
     current.chapters_url = fetched_episode.chapters_url
     current.transcript_url = fetched_episode.transcript_url
     current.transcript_type = fetched_episode.transcript_type
@@ -376,19 +380,12 @@ def merge_episodes(
     *,
     republished: list[str] | None = None,
 ) -> int:
-    """Merge freshly-fetched episodes into *show* in place; returns the
-    count of genuinely new episodes. Existing episodes (matched by guid) get
-    their feed-supplied metadata refreshed but keep their local state
-    (played, position, downloaded_path, mode_override) untouched -- a feed
-    republishing an old guid with new text must not reset what you already
-    did with that episode.
+    """Merge fetched episodes by guid; return the genuinely new count. Refresh
+    publisher metadata but preserve local played, position, file and mode state.
 
-    *republished*, when given, collects the guids of episodes the publisher
-    **re-published**: the feed now carries a later ``published`` stamp for a
-    guid already in the library. That is a deliberate act by the publisher --
-    a corrected file, a re-cut, an episode pulled and reissued -- and it is
+    *republished* collects existing guids with a later publication stamp,
     the signal :func:`quill.core.podcasts.inbox.resurface_republished` uses to
-    bring an episode back to the Inbox.
+    bring an episode with corrected/reissued content back to the Inbox.
 
     Collected here rather than computed by the caller because this is the only
     moment both stamps exist: the line below overwrites the old one.
