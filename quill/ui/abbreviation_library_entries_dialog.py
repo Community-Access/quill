@@ -91,6 +91,10 @@ class LibraryEntriesDialog:
         self.refresh(0)
         self.list.SetFocus()
 
+    def show(self) -> int:
+        """Show the window through the host's accessible modal helper."""
+        return int(self._host.show_modal(self.dialog, self.title))
+
     def close(self) -> None:
         self.dialog.Destroy()
 

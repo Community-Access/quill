@@ -22,7 +22,7 @@ from typing import Any
 import wx
 
 from quill.core.abbreviations import Abbreviation
-from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
 from quill.ui.dpi import dip_size
 
 __all__ = ["InkwellTriggerChoiceMixin", "TriggerChoiceDialog", "choice_row", "choice_title"]
@@ -77,7 +77,7 @@ class TriggerChoiceDialog:
         apply_modal_ids(
             self.dialog, affirmative_id=wx.ID_OK, affirmative_label="Type", cancel_id=wx.ID_CANCEL
         )
-        self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self.dialog.EndModal(wx.ID_OK))
+        apply_listbox_activation(self.list, lambda _e: self.dialog.EndModal(wx.ID_OK))
         if self.entries:
             self.list.SetSelection(0)
         self.list.SetFocus()

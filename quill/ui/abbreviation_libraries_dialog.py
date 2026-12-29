@@ -513,7 +513,7 @@ class LibrariesDialog:
             return
         window = LibraryEntriesDialog(self.dialog, self._host, sub)
         try:
-            self._host.show_modal(window.dialog, window.title)
+            window.show()
         finally:
             window.close()
         self.refresh()
