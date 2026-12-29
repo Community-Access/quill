@@ -2,6 +2,14 @@
 
 ## 1.0.0
 
+- **Test Expansion Here.** Ctrl+T, or a Test Expansion key of your own from anywhere, types a test sentence in the field you are in, reads it back and says passed, failed, cannot tell or not tested; a passed test takes the sentence out again.
+- **Copy Unconfirmed Text.** When an expansion may not have arrived as typed, Inkwell keeps it and says the real keys to get it: open Inkwell, then Edit > Copy Unconfirmed Text (Ctrl+Shift+C).
+- **Is Inkwell running?** A Running key of your own says from anywhere whether Inkwell is running and whether expansion is on, paused, starting or off in Safe Mode.
+- **File holds three rows.** Import Abbreviations (Ctrl+O) and Undo Last Import (Ctrl+Shift+Z) are in the Abbreviations menu now; File has Back Up, Restore and Exit.
+- **Hear and View in Quick Insert.** Hear (Alt+H) says and brailles the whole entry with every question and date in words, typing nothing; View (Alt+W) opens it in a read-only window that stays open while you work and reopens at the line you left.
+- **Statistics.** Ctrl+Shift+T: this week's expansions and the minutes they saved, your most used abbreviations and those not used in 90 days. Counts only, never what was typed.
+- **Your own order.** In Manage Abbreviations, Alt+Up and Alt+Down move an entry and say its new neighbour, Ctrl+Shift+M moves it to another category, and Ctrl+Shift+S sorts A to Z; a new entry goes in at its alphabetical place.
+- **Typing echo and punctuation.** The guide says where NVDA, JAWS and Narrator keep these; Inkwell leaves them to your screen reader.
 - **Both clocks.** `${time:12-hour}` types 2:30 PM and `${time:24-hour}` types 14:30, both in Insert Variable with an example. A time style (setting `plain_time_style`: as before, 12-hour, 24-hour or the Windows short time) sets what a bare `${time}` and `${datetime}` type in abbreviations and snippets; as before, the default, changes nothing anyone wrote.
 - **Templates in the edit window.** Insert Variable... (Alt+V) in the
   abbreviation edit window opens a menu of every piece of template syntax,

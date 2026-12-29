@@ -387,7 +387,8 @@ Status: Built.
 
 ### IW-BAK-2 File keeps only Back Up, Restore and Exit
 
-Status: In progress.
+Status: Built. Import Abbreviations and Undo Last Import moved to the
+Abbreviations menu on the same keys.
 
 - The File menu holds Back Up Family Settings, Restore Family Settings and
   Exit, and nothing else. Tray and window commands move to the View menu
@@ -981,14 +982,20 @@ Status: Built.
 
 #### IW-CLIP-7 How history is watched and stored
 
-Status: In progress. Built: watching uses Windows' clipboard-change
-notification. Still to settle: where history is stored.
+Status: Built. Changed on 2026-12-28: history keeps its own store.
 
 - **Watching:** Windows' clipboard-change notification, not polling.
-- **Storage:** QUILL's existing Clip Library, so QUILL and QUILL Lite see the
-  same history at once. No third store.
-- **Acceptance:** a copy made in Notepad appears in QUILL's Clip Library
-  without a restart; no timer polls the clipboard.
+- **Storage:** history stays in its own store, encrypted for your Windows
+  account, and is not written into QUILL's Clip Library. Why: the Clip Library
+  is plain text that QUILL and QUILL Lite share and sync, and history holds
+  whatever was copied, which can be an address, a code or a password the
+  private markers missed. A clip you want in QUILL is put there on purpose,
+  through the clip slots (IW-CLIP-13). This was the smaller safe fix:
+  writing history into the Clip Library would have needed the Clip Library
+  encrypted first, in both editors.
+- **Acceptance:** a copy made in Notepad appears in Inkwell's Clipboard History
+  without a restart; no timer polls the clipboard; nothing from history is
+  written to the Clip Library unless a slot is stored on purpose.
 
 #### IW-CLIP-8 What history never records
 
@@ -1355,7 +1362,9 @@ Dropbox (QUILL's Data folder).
 
 #### IW-TXT-1 Reorder with a spoken confirmation, and Move to Category
 
-Status: To build.
+Status: Built. Alt+Up and Alt+Down move among the entries shown, Ctrl+Shift+M
+is Move to Category and Ctrl+Shift+S sorts A to Z, all on the list's context
+menu; a new entry goes in at its A-to-Z place.
 
 - The manager can move an entry up or down and says "moved X below Y"; Move to
   Category moves the focused entry; the list can be sorted A to Z.
@@ -1363,7 +1372,7 @@ Status: To build.
 
 #### IW-TXT-2 View an entry in a window that stays open
 
-Status: To build.
+Status: Built. View is Alt+W in Quick Insert.
 
 - "View" in Quick Insert opens a read-only, copyable viewer that stays open
   while you work, and reopens the last one at the same line.
@@ -1372,7 +1381,8 @@ Status: To build.
 
 #### IW-TXT-3 "Is Inkwell running?"
 
-Status: To build.
+Status: Built, as the Running key on the Keys page (none at first). Safe Mode
+says "running in Safe Mode, expansion off".
 
 - A key answers "Inkwell is running, expansion on" (or off, or paused).
 - **Acceptance:** the key speaks and brailles the current state.
@@ -1516,7 +1526,7 @@ Status: To build.
 
 #### IW-SPELL-9 Typing echo and punctuation stay with the screen reader
 
-Status: To build (documentation).
+Status: Built: user guide section 18a.
 
 - Inkwell does not change typing echo or punctuation level. The user guide says
   where NVDA and JAWS keep these settings.
@@ -1625,16 +1635,20 @@ no product publishes an accessibility statement.
 
 ### IW-SR-1 Proof that the text went in
 
-Status: In progress. Built: typed text is read back and an unconfirmed arrival
-is spoken. Still to build: Test Expansion Here.
+Status: Built. Test Expansion Here is Ctrl+T in the Abbreviations menu and a
+system-wide key of your choice. Changed on 2026-12-28: F9 only repeats a result
+and cannot copy, so the kept text is copied with Edit > Copy Unconfirmed Text
+(Ctrl+Shift+C), and the message names the show and hide key (or the tray) and
+that command.
 
 - After typing, Inkwell reads the field back. If it does not match, it says
-  "The text may not have arrived; press F9 to copy it", and keeps it ready to
-  paste.
+  "The text may not have arrived as typed; check it", names the keys that copy
+  it, and keeps it ready to paste.
 - A "Test expansion here" command types a test sentence into the focused field
   and reports whether it arrived intact.
-- **Acceptance:** in a field that drops characters, the mismatch is spoken and F9
-  copies the text; Test expansion here reports pass and fail correctly.
+- **Acceptance:** in a field that drops characters, the mismatch is spoken and
+  Copy Unconfirmed Text copies the text; Test expansion here reports pass and
+  fail correctly.
 - **Why:** this is how a user finds out a program needs paste mode, and it is
   what makes Inkwell the one blind users trust.
 
@@ -1664,8 +1678,7 @@ Status: In progress. Still to build: the matrix rows and the guide section.
 
 ### IW-SR-4 Hear before you insert
 
-Status: In progress. Built: Quick Insert's summary and the field form's Review.
-Still to build: the key that reads the whole text with variables in words.
+Status: Built. The key is Hear (Alt+H) in Quick Insert.
 
 - Quick Insert says the name, the trigger and a summary: "3 lines, 2 fields:
   Name, Date".
@@ -1705,7 +1718,8 @@ Status: To build.
 
 ### IW-SR-8 Statistics you can listen to
 
-Status: To build.
+Status: Built, as Abbreviations > Statistics (Ctrl+Shift+T). It keeps a count
+and a character total a day, never the words.
 
 - "This week you expanded 412 times, about 38 minutes of typing saved at 50
   words a minute" (characters saved, five to a word, at 50 words a minute).
@@ -1715,7 +1729,9 @@ Status: To build.
 
 ### IW-SR-9 Speech and braille say the same
 
-Status: Built for speech; to check for braille.
+Status: Built. Checked 2026-12-28: every Inkwell sentence goes through the
+shell's announcement service, which writes braille, and the braille parity
+audit has no Inkwell call to classify.
 
 - Confirmations of what was inserted (label only, first words, or full text,
   per entry) reach braille exactly as they reach speech (GATE-BRAILLE).
@@ -1806,15 +1822,14 @@ Each step says where it stands as of 2026-12-28.
 
 1. **Built:** the fixes IW-EXP-1 and IW-EXP-2, and Back Up and Restore
    (IW-BAK-1).
-2. **The 2026-12-28 decisions (built except IW-BAK-2):** IW-EXP-3 to IW-EXP-5,
-   IW-SND, IW-DICT and IW-UI are built; IW-BAK-2 is in progress.
+2. **The 2026-12-28 decisions (built):** IW-EXP-3 to IW-EXP-5, IW-SND,
+   IW-DICT, IW-UI and IW-BAK-2.
 3. **First template batch (built):** multi-line fields, optional sections, date
    formats and maths, remembered values, multi-select choices, the Insert
    Variable menu, Review before typing, and one meaning for `${date}`
-   (IW-TPL-1 to IW-TPL-11, IW-PRE-2). IW-SR-4 is in progress: its third part,
-   the key that reads the whole text, is still to build.
+   (IW-TPL-1 to IW-TPL-11, IW-PRE-2), and IW-SR-4, including Hear.
 4. **The typing-buffer fix, then clipboard history Parts 0 to 2 (built except
-   IW-CLIP-5, IW-CLIP-7 and IW-CLIP-9, in progress):** IW-PRE-3, then IW-CLIP-1
+   IW-CLIP-5 and IW-CLIP-9, in progress):** IW-PRE-3, then IW-CLIP-1
    to IW-CLIP-14, including the recent-clip keys, mark and paste in order,
    append mode, speak and clear, and clip slot keys. Part 3 (IW-CLIP-15,
    IW-CLIP-16, IW-CLIP-18) is built as well; IW-CLIP-17 is in progress.
@@ -1822,8 +1837,9 @@ Each step says where it stands as of 2026-12-28.
    to IW-IMP-7 and the IW-IMP-8 refusal, groups with switches (IW-ORG-1) and
    the program-rules screen (IW-PRE-1) are built; IW-ORG-2 and IW-ORG-4 are in
    progress and IW-ORG-3 is still to build.
-6. **Trust (in progress):** proof of arrival, the per-screen-reader typing
-   method and the test matrix (IW-SR-1 to IW-SR-3).
+6. **Trust (in progress):** proof of arrival and Test Expansion Here (IW-SR-1)
+   are built; the per-screen-reader typing method and the test matrix (IW-SR-2,
+   IW-SR-3) are in progress.
 7. **Words and characters:** AutoCorrect, spell the selection, define, symbols
    and emoji, Alt codes, change case (IW-SPELL).
 8. **Libraries:** files and folders first, then web addresses with consent, plus

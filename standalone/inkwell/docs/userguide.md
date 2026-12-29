@@ -24,6 +24,7 @@ abbreviations QUILL's editor expands. There is one library, shared.
 8. [Categories and groups](#8-categories-and-groups)
 9. [Quick Insert, and expanding on demand](#9-quick-insert-and-expanding-on-demand)
 9a. [Taking an expansion back with Backspace](#9a-taking-an-expansion-back-with-backspace)
+9b. [Is it working? Test Expansion Here, and Statistics](#9b-is-it-working-test-expansion-here-and-statistics)
 10. [Sharing one library with QUILL](#10-sharing-one-library-with-quill)
 10a. [Where it works](#10a-where-it-works)
 10b. [Inside QUILL itself](#10b-inside-quill-itself)
@@ -36,6 +37,7 @@ abbreviations QUILL's editor expands. There is one library, shared.
 16. [Portable mode](#16-portable-mode)
 17. [Safe Mode](#17-safe-mode)
 18. [Privacy](#18-privacy)
+18a. [Typing echo and punctuation](#18a-typing-echo-and-punctuation)
 19. [Troubleshooting](#19-troubleshooting)
 20. [AI: Ask, and suggested abbreviations](#20-ai-ask-and-suggested-abbreviations)
 
@@ -487,7 +489,16 @@ their formatting in Word, Outlook and web editors that accept formatting.
 Everywhere else the plain text is typed.
 
 In Quick Insert, the Applications key (or Shift+F10) on an abbreviation opens a
-small menu: **Insert** (Enter), **Review...** (Alt+R) and **Copy Expansion** (Ctrl+C).
+small menu: **Insert** (Enter), **Review...** (Alt+R), **Hear** (Alt+H), **View**
+(Alt+W) and **Copy Expansion** (Ctrl+C).
+
+**Hear** (Alt+H) says the whole entry, and shows it on your braille display,
+without typing anything: every question, date and cursor position is said in
+words, such as "Dear (ask: Name), (today's date)". **View** (Alt+W) closes
+Quick Insert and opens the entry in a window of its own that stays open while
+you work in other programs. The text is read-only, so you can read it line by
+line, select part of it, or press Copy All. Escape or Close puts it away, and
+viewing the same entry again opens it at the line you left.
 
 **Hear it before it is typed.** Each row in Quick Insert says what the entry
 is, read with the row: "letter, 3 lines, 2 fields: Name, Date", or "presses
@@ -551,6 +562,45 @@ An ordinary expansion, and taking one back with Backspace (section 9a), follow
 the same rule: they are typed only in the window you typed the abbreviation in. If the
 focus has already moved on, Inkwell says "Not expanded" or "Not undone" with
 the reason, and your abbreviation stays exactly as you typed it.
+
+## 9b. Is it working? Test Expansion Here, and Statistics
+
+**Test Expansion Here** (Ctrl+T in the Abbreviations menu, or a Test Expansion
+key of your own from anywhere, chosen on the Keys page of Preferences) answers
+"will typing work in this field?" before you rely on it. Put the cursor in the
+field and press the key. Inkwell types a short test sentence, reads the field
+back, and says one of four things:
+
+- **Test passed.** The sentence arrived exactly, and Inkwell has taken it out
+  again, so the field is as you left it.
+- **Test failed.** Something else arrived. The text is left where it is, so you
+  can see what went wrong, and Inkwell suggests turning on Offer a copy to
+  paste instead of typing, on the Expansion page of Preferences.
+- **Cannot tell.** The field does not let Inkwell read it back. The sentence
+  stays, so you can check it yourself and delete it.
+- **Not tested**, with the reason: no text field has the cursor, the field is
+  read-only, or Inkwell is set to paste rather than type.
+
+From the menu, Inkwell's window steps aside first so the test goes to the
+program you were in.
+
+**When an expansion may not have arrived.** After every expansion Inkwell reads
+the field back where it can. If what it finds is not what it typed, it says
+"The text may not have arrived as typed; check it", and keeps a copy. To get
+that copy, open Inkwell (with your show and hide key, or from the tray) and
+choose **Edit > Copy Unconfirmed Text** (Ctrl+Shift+C), then paste it where it
+belongs. Inkwell says the real keys in that message.
+
+**Is Inkwell running?** A Running key of your own, chosen on the Keys page,
+says from anywhere whether Inkwell is running and whether expansion is on,
+paused, starting or off in Safe Mode.
+
+**Statistics** (Ctrl+Shift+T in the Abbreviations menu) opens a plain-text
+report in a window that stays open: how many times you expanded this week and
+about how many minutes of typing that saved (at 50 words a minute), the same
+since Inkwell began counting, your ten most used abbreviations, and those not
+used in 90 days, to help tidy a long library. Inkwell counts only how many
+expansions and how many characters each day; it never keeps what was typed.
 
 ## 10. Sharing one library with QUILL
 
@@ -640,7 +690,7 @@ program offers to copy the expansion.
 The manager's **Export...** button writes the shared library as a file. It is
 the honest backup of everything, including every per-entry setting.
 
-**Import...** (Alt+I) brings abbreviations in; so does **File > Import
+**Import...** (Alt+I) brings abbreviations in; so does **Abbreviations > Import
 Abbreviations...** (Ctrl+O) in Inkwell's window. The Import Abbreviations window
 lists where they can come from:
 
@@ -672,7 +722,7 @@ entry of yours whose other trigger is addr. Import does it.
 Inkwell never runs anything from the file: an entry that would run a script or
 a command is left out, and the preview says so.
 
-**Undo Last Import** (Alt+M, or **File > Undo Last Import**, Ctrl+Shift+Z, in
+**Undo Last Import** (Alt+M, or **Abbreviations > Undo Last Import**, Ctrl+Shift+Z, in
 Inkwell's window) takes the most recent import back in one step:
 what it added is removed and what it replaced is put back, even after Inkwell
 has been closed. If you have changed some of the imported entries since, it
@@ -875,8 +925,18 @@ selected entry, or the marked ones.
 | Insert Variable, in the edit window | Alt+V |
 | Groups, in Manage Abbreviations | Alt+G |
 | Import, and Undo Last Import, in Manage Abbreviations | Alt+I, and Alt+M |
-| Import Abbreviations, from Inkwell's File menu | Ctrl+O |
-| Undo Last Import, from Inkwell's File menu | Ctrl+Shift+Z |
+| Import Abbreviations, from Inkwell's Abbreviations menu | Ctrl+O |
+| Undo Last Import, from Inkwell's Abbreviations menu | Ctrl+Shift+Z |
+| Test Expansion Here | Ctrl+T |
+| Statistics | Ctrl+Shift+T |
+| Copy Unconfirmed Text | Ctrl+Shift+C |
+| Test Expansion Here, from anywhere | The key you chose on the Keys page (none at first) |
+| Is Inkwell running, from anywhere | The key you chose on the Keys page (none at first) |
+| Hear an entry, in Quick Insert | Alt+H |
+| View an entry, in Quick Insert | Alt+W |
+| Move Up and Move Down, in Manage Abbreviations | Alt+Up, Alt+Down |
+| Move to Category, in Manage Abbreviations | Ctrl+Shift+M |
+| Sort A to Z, in Manage Abbreviations | Ctrl+Shift+S |
 | Review before typing, in Quick Insert | Alt+R |
 | New abbreviation from the clipboard | Ctrl+Shift+N |
 | Quick Insert | Ctrl+K |
@@ -927,9 +987,17 @@ every row shows its key, and a row that cannot act is dimmed. In the main
 window's list the menu has Edit Abbreviation (Enter), Copy Expansion (Ctrl+C),
 New from Clipboard (Ctrl+Shift+N) and Manage Abbreviations (Ctrl+M). In Manage
 Abbreviations it has Edit (Enter), Copy Expansion (Ctrl+C), Duplicate
-(Ctrl+D), Enable or Disable (Alt+B), Delete (Delete) and New (Alt+N); those
-keys work in the list without the menu too. When the menu closes, you are back
+(Ctrl+D), Enable or Disable (Alt+B), Delete (Delete), Move Up (Alt+Up), Move
+Down (Alt+Down), Move to Category (Ctrl+Shift+M), Sort A to Z (Ctrl+Shift+S)
+and New (Alt+N); those keys work in the list without the menu too. When the menu closes, you are back
 on the same row.
+
+**Your own order.** Manage Abbreviations lists the library in its own order,
+which QUILL uses too. Alt+Up and Alt+Down move the selected entry one place
+among those shown, and Inkwell says where it went: "Moved sig below addr."
+Ctrl+Shift+M moves it to another category, and Ctrl+Shift+S sorts the whole
+library A to Z again. A new entry goes in at its alphabetical place, without
+undoing an order you made.
 
 ## 16. Portable mode
 
@@ -983,6 +1051,27 @@ that means:
 - **Self-repairing, not self-extending.** Windows silently removes a keyboard
   hook that responds too slowly, so Inkwell quietly re-installs its own every few
   minutes. That refresh changes nothing about what is watched or kept.
+
+## 18a. Typing echo and punctuation
+
+Inkwell does not change how your screen reader echoes typing or how much
+punctuation it reads, and has no setting for either: those stay with your
+screen reader, so they behave the same everywhere. When an expansion is typed,
+your screen reader may echo each character or word as it arrives. To change
+that:
+
+- **NVDA:** NVDA menu (NVDA+N), Preferences, Settings, Keyboard: Speak typed
+  characters and Speak typed words. NVDA+2 and NVDA+3 turn them on and off.
+  Punctuation level is on the Speech page, or NVDA+P.
+- **JAWS:** Settings Center (Insert+F2, then Settings Center), Keyboard, Typing
+  Echo: characters, words, both or none. Insert+2 cycles it. Punctuation is under
+  Speech, Punctuation, or Insert+Shift+2.
+- **Narrator:** Narrator settings (Windows+Ctrl+N), Change how much content
+  you hear: Hear characters as you type and Hear words as you type.
+
+If you would rather hear only what Inkwell confirms, set each entry's
+confirmation in its Speak setting (section 5) and turn typing echo down in your
+screen reader.
 
 ## 19. Troubleshooting
 
