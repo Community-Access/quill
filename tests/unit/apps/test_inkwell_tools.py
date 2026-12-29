@@ -115,7 +115,7 @@ def test_the_tools_menu_holds_the_tools_with_their_keys(inkwell) -> None:
         "Spell &Check the Selection\tF7",
         "Spell and &Define the Word\tShift+F7",
         "C&hange Case of the Selection...\tShift+F3",
-        "Co&unt the Selection\tCtrl+Shift+G",
+        "Co&unt the Selection\tCtrl+Alt+Shift+C",
         "Copy a &Table...\tCtrl+Alt+T",
         "Symbols and &Emoji...\tCtrl+Shift+F2",
         "Insert by &Alt Code...\tCtrl+Shift+F3",
@@ -153,8 +153,8 @@ def test_the_command_palette_says_each_commands_key(inkwell) -> None:
     from quill.ui.menu_palette import find, menu_rows
 
     rows = find(menu_rows(inkwell.frame.GetMenuBar()), "count the selection")
-    assert rows[0].key == "Ctrl+Shift+G"
-    assert rows[0].spoken() == "Count the Selection, Ctrl+Shift+G -- Tools"
+    assert rows[0].key == "Ctrl+Alt+Shift+C"
+    assert rows[0].spoken() == "Count the Selection, Ctrl+Alt+Shift+C -- Tools"
     from quill.ui.menu_palette import MenuRow
 
     no_key = MenuRow(1, "Help", "Release Channel", False, False, True)

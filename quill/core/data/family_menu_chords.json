@@ -780,7 +780,7 @@
   ["Quill Inkwell", "apps/inkwell_suggestions.py Suggestions from Your Typing...", "Ctrl+Shift+G"],
   ["Quill Inkwell", "apps/inkwell_tools.py Change Case of the Selection...", "Shift+F3"],
   ["Quill Inkwell", "apps/inkwell_tools.py Copy a Table...", "Ctrl+Alt+T"],
-  ["Quill Inkwell", "apps/inkwell_tools.py Count the Selection", "Ctrl+Shift+G"],
+  ["Quill Inkwell", "apps/inkwell_tools.py Count the Selection", "Ctrl+Alt+Shift+C"],
   ["Quill Inkwell", "apps/inkwell_tools.py Insert by Alt Code...", "Ctrl+Shift+F3"],
   ["Quill Inkwell", "apps/inkwell_tools.py Notes for Programs...", "Ctrl+Alt+Shift+N"],
   ["Quill Inkwell", "apps/inkwell_tools.py Quick Note...", "Ctrl+Alt+N"],

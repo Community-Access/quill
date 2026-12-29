@@ -1246,7 +1246,7 @@ nothing about the window changes.
 | Spell Check the Selection | F7 |
 | Spell and Define the Word before the cursor | Shift+F7 |
 | Change Case of the Selection | Shift+F3 |
-| Count the Selection | Ctrl+Shift+G |
+| Count the Selection | Ctrl+Alt+Shift+C |
 | Copy a Table | Ctrl+Alt+T |
 | Symbols and Emoji | Ctrl+Shift+F2 |
 | Insert by Alt Code | Ctrl+Shift+F3 |
@@ -1558,7 +1558,7 @@ is sent, and only when you press it.
 ### Change case and count
 
 **Shift+F3** offers UPPERCASE, lowercase, Title Case and Sentence case for the
-selection, and changes it in place. **Ctrl+Shift+G** says how many words,
+selection, and changes it in place. **Ctrl+Alt+Shift+C** says how many words,
 characters, lines and paragraphs the selection has, counted as QUILL counts.
 
 ### Symbols, emoji and Alt codes
@@ -1711,7 +1711,7 @@ setting** box. To find a command, **Help > Find a Setting or Command**
    An option also says whether it is on or off.
 3. Press **Down** to move into the list, and **Enter** on the one you want.
    Each row says its key after its name, such as "Count the Selection,
-   Ctrl+Shift+G", so finding a command once teaches you its key.
+   Ctrl+Alt+Shift+C", so finding a command once teaches you its key.
 
 Enter does exactly what choosing that row from its menu would do. For an
 option, it switches it and tells you whether it is now on or off. Escape

@@ -8,7 +8,7 @@
   twice types the key, and the letters can be changed.
 - **Tools for the text in any program.** Spell Check the Selection (F7),
   Spell and Define the Word (Shift+F7) with synonyms to put in its place,
-  Change Case (Shift+F3), Count (Ctrl+Shift+G), Copy a Table (Ctrl+Alt+T), and
+  Change Case (Shift+F3), Count (Ctrl+Alt+Shift+C), Copy a Table (Ctrl+Alt+T), and
   selecting between two marks with the Inkwell key, B and N. What changes is
   put back only where it came from; a password field is never read.
 - **Symbols and Emoji** (Ctrl+Shift+F2), every emoji and symbol found by name,

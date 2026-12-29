@@ -14,7 +14,7 @@ does, and works on the window that comes forward.
   chosen synonym in its place.
 * **Change Case of the Selection** (Shift+F3) -- UPPER, lower, Title or
   Sentence case, put back.
-* **Count the Selection** (Ctrl+Shift+G) -- words, characters, lines and
+* **Count the Selection** (Ctrl+Alt+Shift+C) -- words, characters, lines and
   paragraphs, said.
 
 **Putting it back** (:meth:`InkwellToolsMixin._put_back`) is the same promise
@@ -41,7 +41,7 @@ TOOL_ROWS: tuple[tuple[str, str, str], ...] = (
     ("_tool_spell_id", "Spell &Check the Selection\tF7", "spell_check_selection"),
     ("_tool_define_id", "Spell and &Define the Word\tShift+F7", "look_up_word"),
     ("_tool_case_id", "C&hange Case of the Selection...\tShift+F3", "change_selection_case"),
-    ("_tool_count_id", "Co&unt the Selection\tCtrl+Shift+G", "count_selection"),
+    ("_tool_count_id", "Co&unt the Selection\tCtrl+Alt+Shift+C", "count_selection"),
     ("_tool_table_id", "Copy a &Table...\tCtrl+Alt+T", "capture_table"),
     ("", "", ""),
     ("_tool_symbols_id", "Symbols and &Emoji...\tCtrl+Shift+F2", "open_symbol_picker"),
@@ -306,7 +306,7 @@ class InkwellToolsMixin(InkwellToolsMoreMixin):
         self._put_back(target, text, change_case(text, str(mode)), f"Changed to {label}.")
 
     def count_selection(self) -> None:
-        """Ctrl+Shift+G: words, characters, lines and paragraphs of the selection."""
+        """Ctrl+Alt+Shift+C: words, characters, lines and paragraphs of the selection."""
         self._in_place(self._count_in)
 
     def _count_in(self, target: Any) -> None:

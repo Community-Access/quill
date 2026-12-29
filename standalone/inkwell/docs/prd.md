@@ -1558,7 +1558,7 @@ key and U.
 
 #### IW-SPELL-8 Count the selection anywhere
 
-Status: Built: Tools > Count the Selection (Ctrl+Shift+G), or the Inkwell key
+Status: Built: Tools > Count the Selection (Ctrl+Alt+Shift+C), or the Inkwell key
 and W, with QUILL's own counting.
 
 - Words, characters, lines and paragraphs of the selection, spoken.
