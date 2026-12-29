@@ -103,6 +103,8 @@ def test_inkwell_has_no_key_by_default_and_chooses_keys_in_preferences(
             "tray_hotkey",
             "quick_insert_hotkey",
             "expand_now_hotkey",
+            "test_expansion_hotkey",
+            "state_hotkey",
         ]
         assert later == []  # somebody new is told nothing
     finally:

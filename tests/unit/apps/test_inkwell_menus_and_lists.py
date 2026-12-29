@@ -276,9 +276,14 @@ def test_manage_abbreviations_rows_follow_the_selection(quill_data_dir, wx_sessi
                 ("D&uplicate", "Ctrl+D"),
                 ("E&nable", "Alt+B"),
                 ("De&lete", "Delete"),
+                ("Move U&p", "Alt+Up"),
+                ("Move Do&wn", "Alt+Down"),
+                ("Move to Categor&y...", "Ctrl+Shift+M"),
+                ("Sort &A to Z", "Ctrl+Shift+S"),
                 ("&New...", "Alt+N"),
             ]
-            assert [r.enabled for r in rows] == [False, False, False, False, False, True]
+            # Sort A to Z needs no selection; the moves do (IW-TXT-1).
+            assert [r.enabled for r in rows] == [False] * 8 + [True, True]
             assert not manager._btn_edit.IsEnabled()
             assert not manager._btn_delete.IsEnabled()
             manager._list.Select(0)
