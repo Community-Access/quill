@@ -269,7 +269,7 @@ def _question_form(now: datetime.datetime | None) -> StepForm:
             "remember",
             "&Remember the last answer",
             "check",
-            "Ticked, the form starts with whatever was answered last time.",
+            "Checked, the form starts with whatever was answered last time.",
         ),
     ]
     return StepForm(
@@ -356,14 +356,14 @@ def _if_form(questions: tuple[Question, ...]) -> StepForm:
             "&Used when the answer is:",
             "combo",
             "The answer that uses this section. Leave it empty to use it whenever the "
-            "question is answered at all, or its box is ticked.",
+            "question is answered at all, or its box is checked.",
             options_for=answers_of,
         ),
         Ask(
             "otherwise",
             "&Add other text for when it is not",
             "check",
-            "Ticked, the section has a second part, typed when the answer is anything else.",
+            "Checked, the section has a second part, typed when the answer is anything else.",
         ),
     )
     return StepForm(

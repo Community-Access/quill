@@ -95,7 +95,7 @@ KIND_CHOICES: tuple[KindChoice, ...] = (
     KindChoice(
         "optional",
         "An optional section",
-        "Text typed only when you tick its box in the form.",
+        "Text typed only when you check its box in the form.",
         "A refund paragraph you include only when a refund was given.",
     ),
     KindChoice(
@@ -208,10 +208,10 @@ def _simple_form(kind: str) -> StepForm:  # noqa: PLR0911 - one branch per kind
             kind,
             TITLES[kind],
             "Name the check box the form shows. Text you type inside the section is "
-            "used only when it is ticked.",
+            "used only when it is checked.",
             (
                 Ask("label", "&Check box says:", "text", "Such as Include the refund paragraph."),
-                Ask("ticked", "&Ticked at first", "check", "Whether the box starts ticked."),
+                Ask("checked", "Checked at &first", "check", "Whether the box starts checked."),
             ),
         )
     if kind == "repeat":

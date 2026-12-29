@@ -56,7 +56,7 @@ _SINGULAR = {
 _NEW: dict[str, dict[str, str]] = {
     "question": {"style": "text", "join": "comma", "format": "", "places": ""},
     "when": {"what": "date", "format": ""},
-    "optional": {"ticked": "yes"},
+    "optional": {"checked": "yes"},
     "if": {},
     "calc": {"mode": "times", "places": ""},
     "repeat": {"rows": "1"},
@@ -206,7 +206,7 @@ def _from_piece(piece: Piece) -> dict[str, str]:  # noqa: PLR0911 - one branch p
         out.update(_format_answers(piece.style, piece.pattern))
         return out
     if kind == "optional":
-        return {"label": piece.label, "ticked": "" if piece.default == "no" else "yes"}
+        return {"label": piece.label, "checked": "" if piece.default == "no" else "yes"}
     if kind == "if":
         return {"label": piece.label, "value": piece.value, "otherwise": "yes" * piece.otherwise}
     if kind == "calc":
@@ -258,7 +258,7 @@ def piece_from_answers(kind: str, answers: Answers) -> Piece:  # noqa: PLR0911
         shift, day = _shift_from(answers, "")
         return Piece("when", style, shift=shift, day=day, pattern=_pattern_from(answers))
     if kind == "optional":
-        return Piece("optional", label=label, default="" if get("ticked") else "no")
+        return Piece("optional", label=label, default="" if get("checked") else "no")
     if kind == "if":
         return Piece(
             "if", label=label, value=get("value", "").strip(), otherwise=bool(get("otherwise"))

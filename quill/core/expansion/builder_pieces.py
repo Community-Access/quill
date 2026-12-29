@@ -119,7 +119,7 @@ class Piece:
     and for a date *pattern* (its default is a step or a day, in *default*).
     ``when``: *style* (``date`` ``time`` ``datetime`` ``day`` ``month``
     ``year``), *shift* (steps as written, ``+7d``), *day* (``next monday``),
-    *pattern*. ``optional``: *label*, *default* ``no`` when it starts unticked.
+    *pattern*. ``optional``: *label*, *default* ``no`` when it starts unchecked.
     ``if``: *label* (the question), *value* (the answer; empty is "answered at
     all"), *otherwise*. ``calc``: *value* (the formula), *places*. ``repeat``:
     *label*, *default* (rows to start with). ``nested``: *style* ``abbr`` or
@@ -310,8 +310,8 @@ def _section(word: str, body: str) -> Piece | None:
         return None
     default = default.strip()
     if word == "optional":
-        unticked = fold(default) in ("no", "off", "false", "unticked")
-        return Piece("optional", label=argument.strip(), default="no" if unticked else "")
+        unchecked = fold(default) in ("no", "off", "false", "unticked")  # template_fill's words
+        return Piece("optional", label=argument.strip(), default="no" if unchecked else "")
     rows = default if default.isdigit() and int(default) > 0 else "1"
     return Piece("repeat", label=argument.strip(), default=rows)
 
@@ -480,7 +480,7 @@ def describe(piece: Piece, now: datetime.datetime | None = None) -> str:  # noqa
         tail = f", written as {written}" if written else ""
         return _when_short(piece) + tail + (f", such as {example}" if example else "")
     if kind == "optional":
-        start = "unticked" if piece.default == "no" else "ticked"
+        start = "unchecked" if piece.default == "no" else "checked"
         return f"Optional section: {piece.label}, {start} at first"
     if kind == "if":
         other = ", with other text otherwise" if piece.otherwise else ""
@@ -497,7 +497,7 @@ def describe(piece: Piece, now: datetime.datetime | None = None) -> str:  # noqa
 def _condition_words(piece: Piece) -> str:
     if piece.value:
         return f"{piece.label} is {piece.value}"
-    return f"{piece.label} is ticked or answered"
+    return f"{piece.label} is checked or answered"
 
 
 def _other_words(piece: Piece, *, long: bool) -> str:

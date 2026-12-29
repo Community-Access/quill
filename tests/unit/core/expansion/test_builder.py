@@ -163,7 +163,7 @@ def test_each_piece_is_described_for_the_pieces_list() -> None:
         "Time, written as the pattern HH:mm, such as 21:05"
     )
     assert describe(Piece("optional", label="Extra", default="no")) == (
-        "Optional section: Extra, unticked at first"
+        "Optional section: Extra, unchecked at first"
     )
     assert describe(Piece("if", label="Tone", value="Formal", otherwise=True)) == (
         "Section used when Tone is Formal, with other text otherwise"
@@ -198,7 +198,7 @@ ANSWERS: list[tuple[str, dict[str, str]]] = [
     ("when", {"what": "time", "format": "own", "own": "H.mm"}),
     ("when", {"what": "datetime", "which": "steps", "steps": "+1m +2d"}),
     ("when", {"what": "year"}),
-    ("optional", {"label": "Extra", "ticked": ""}),
+    ("optional", {"label": "Extra", "checked": ""}),
     ("if", {"label": "Tone", "value": "Formal", "otherwise": "yes"}),
     ("calc", {"mode": "times", "first": "Qty", "second": "Price", "places": "2"}),
     ("calc", {"mode": "sum", "first": "Price"}),

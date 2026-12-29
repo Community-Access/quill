@@ -182,8 +182,8 @@ PURPOSES: dict[str, str] = {
         "Write it as shows each way of writing it, including 12-hour and 24-hour time."
     ),
     "Optional Section": (
-        "A section typed only when its check box is ticked in the fill-in form. Name "
-        "the check box and say whether it starts ticked; the text you type inside the "
+        "A section typed only when its check box is checked in the fill-in form. Name "
+        "the check box and say whether it starts checked; the text you type inside the "
         "section afterwards is what it includes."
     ),
     "Section That Depends on an Answer": (

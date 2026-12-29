@@ -2463,7 +2463,7 @@ Control coverage: 35 audited sites (35 helped).
 
 **New Abbreviation.** Create one abbreviation: the trigger word you will type, and the expansion that replaces it. Insert Variable, Alt V, puts in questions, dates, sections, other entries and keys without typing any syntax. Expand after chooses which keys fire it, including never, for Quick Insert only, and Programs where it works. OK says any problem or conflict first, then saves it into the shared library.
 
-**Optional Section.** A section typed only when its check box is ticked in the fill-in form. Name the check box and say whether it starts ticked; the text you type inside the section afterwards is what it includes.
+**Optional Section.** A section typed only when its check box is checked in the fill-in form. Name the check box and say whether it starts checked; the text you type inside the section afterwards is what it includes.
 
 **Programs.** The programs this abbreviation, or every abbreviation in a group, expands in: type a name or pick one that is running, then Add. An empty list means every program.
 

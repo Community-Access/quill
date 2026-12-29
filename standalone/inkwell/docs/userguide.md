@@ -373,7 +373,7 @@ Each kind asks only what it needs.
 
 - **A question to answer.** Name the question, such as Customer name, and choose
   the kind of answer: one line, several lines, a number, a date, one choice from
-  a list, or several choices. You can give a starting answer, or tick Remember
+  a list, or several choices. You can give a starting answer, or check Remember
   the last answer so the form starts with what you typed last time. For a list,
   type each choice on its own line; the first is chosen at first. For a date,
   choose the day it starts on and how it is written.
@@ -382,10 +382,10 @@ Each kind asks only what it needs.
   tomorrow, some days, weeks, months or workdays after or before today, or a
   weekday such as next Monday. Write it as lists each way of writing it, with
   today's date or the time shown that way, including 12-hour and 24-hour time.
-- **An optional section.** Text typed only when its box is ticked in the form.
-  Name the box and say whether it starts ticked.
+- **An optional section.** Text typed only when its box is checked in the form.
+  Name the box and say whether it starts checked.
 - **A section that depends on an answer.** Text typed only when a question has
-  a particular answer, such as Dear Sir only when the tone is Formal. Tick Add
+  a particular answer, such as Dear Sir only when the tone is Formal. Check Add
   other text for when it is not to give it a second part, such as Hi there.
 - **A calculation.** One answer times, plus, minus or divided by another, the
   total of an answer over every row, or a formula you write.
