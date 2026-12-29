@@ -410,12 +410,13 @@
       "app": "cast",
       "versions": [
         "2.0.0+1",
-        "2.0.1+1"
+        "2.0.1+1",
+        "2.0.1+2"
       ],
       "reader": "v2-feed",
       "asset_prefix": "QUILL-Cast",
       "channel": "stable",
-      "reports_up_to": "2.0.1+1",
+      "reports_up_to": "2.0.1+2",
       "reports_note": "quill-app-version.ini [app] version/version_build beside the launcher (installed_app_version), else the newest 3.14 runtime's constant",
       "installer": {
         "name": "QUILL-Cast-Setup-Shared-{version}.exe",
