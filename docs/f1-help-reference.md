@@ -7098,7 +7098,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 518 audited sites (518 helped).
+Control coverage: 519 audited sites (519 helped).
 
 ### Every window, and what it is for
 
@@ -8013,6 +8013,7 @@ Control coverage: 518 audited sites (518 helped).
 #### EditDialogMoreMixin (`quill/ui/abbreviation_edit_more.py`)
 
 - `self._variable_btn`: Alt+V. A menu of everything an expansion can ask for or bring in: text boxes, lists, dates, sections, calculations, other entries and keys. Choose one and it is put in the expansion at the caret, asking first for any name it needs, so you never have to type the dollar sign and brace.
+- `self._wizard_btn`: Alt+W. Build this expansion step by step, without typing any template code, and see what it will type.
 - `self._aliases_ctrl`: More words that expand to the same text, separated by commas, for example myaddr, homeaddr. Leave it empty for just the abbreviation above.
 - `self._apps_ctrl`: The programs this abbreviation expands in, or Every program. Quill Inkwell honours this when it types into other programs; Programs changes it.
 - `self._apps_btn`: Choose the programs this abbreviation expands in, from the programs running now or by name. An empty list means every program.

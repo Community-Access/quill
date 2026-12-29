@@ -11,6 +11,9 @@ out of it under GATE-11.
   that needs parts asks for them in plain words in one small window, then the
   text goes in at the caret -- a section goes in open and closed, with the
   caret between -- so nobody has to type ``${``.
+* **Build with Wizard** (Alt+W) opens the Template Builder
+  (:mod:`quill.ui.template_builder_dialog`) on the expansion, its pieces already
+  in words, and puts what it builds back in the expansion box.
 * **Other triggers** are the entry's aliases ("addr" and "myaddr"), separated
   by commas; **Pattern trigger** reads the abbreviation as a pattern with
   ``${capture:1}`` for its bracketed parts.
@@ -28,6 +31,7 @@ from typing import Any
 import wx
 
 from quill.core.menu_text import unique_access_keys
+from quill.ui.template_builder_dialog import run_template_builder
 
 __all__ = ["EditDialogMoreMixin", "split_triggers"]
 
@@ -124,7 +128,16 @@ class EditDialogMoreMixin:
             "any name it needs, so you never have to type the dollar sign and brace."
         )
         self._variable_btn.Bind(wx.EVT_BUTTON, lambda _e: self.show_variable_menu())
-        grid.Add(self._variable_btn, 0)
+        self._wizard_btn = wx.Button(self.dialog, label="Build with &Wizard...")
+        self._wizard_btn.SetHelpText(
+            "Alt+W. Build this expansion step by step, without typing any template "
+            "code, and see what it will type."
+        )
+        self._wizard_btn.Bind(wx.EVT_BUTTON, lambda _e: self.build_with_wizard())
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        row.Add(self._variable_btn, 0, wx.RIGHT, 4)
+        row.Add(self._wizard_btn, 0)
+        grid.Add(row, 0)
 
     def _add_trigger_rows(self, grid: Any) -> None:
         grid.Add(wx.StaticText(self.dialog, label="&Other triggers:"), 0, wx.ALIGN_CENTER_VERTICAL)
@@ -257,6 +270,23 @@ class EditDialogMoreMixin:
         start, end = self._exp_ctrl.GetSelection()
         self._exp_ctrl.Replace(start, end, before + after)
         self._exp_ctrl.SetInsertionPoint(start + len(before))
+        self._exp_ctrl.SetFocus()
+
+    # -- Build with Wizard -------------------------------------------------------
+
+    def build_with_wizard(self) -> None:
+        """Open the Template Builder on the expansion; its result replaces the expansion."""
+        lookup = None
+        if self._library is not None:
+            from quill.core.expansion.compose import library_lookup
+
+            lookup = library_lookup(self._library, self._snippets) or None
+        built = run_template_builder(
+            self.dialog, initial_text=str(self._exp_ctrl.GetValue()), lookup=lookup
+        )
+        if built is not None:
+            self._exp_ctrl.SetValue(built)
+            self._exp_ctrl.SetInsertionPointEnd()
         self._exp_ctrl.SetFocus()
 
     # -- the check on save -------------------------------------------------------

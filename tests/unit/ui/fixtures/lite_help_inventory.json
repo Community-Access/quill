@@ -84,6 +84,7 @@
   "quill/ui/abbreviation_edit_more.py::EditDialogMoreMixin._add_programs_row::wx.TextCtrl": "helped",
   "quill/ui/abbreviation_edit_more.py::EditDialogMoreMixin._add_trigger_rows::wx.TextCtrl": "helped",
   "quill/ui/abbreviation_edit_more.py::EditDialogMoreMixin._add_variable_button::wx.Button": "helped",
+  "quill/ui/abbreviation_edit_more.py::EditDialogMoreMixin._add_variable_button::wx.Button#2": "helped",
   "quill/ui/abbreviation_edit_more.py::_PartsDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/abbreviation_edit_more.py::_PartsDialog.__init__::wx.TextCtrl#2": "helped",
   "quill/ui/abbreviation_groups_dialog.py::GroupsDialog.__init__::wx.Button": "helped",

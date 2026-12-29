@@ -90,6 +90,61 @@ def test_a_variable_goes_in_at_the_caret_after_asking_its_parts(frame: Any, monk
         dlg.close()
 
 
+def test_build_with_wizard_opens_the_builder_and_writes_its_result_back(
+    frame: Any, monkeypatch
+) -> None:
+    import quill.ui.abbreviation_edit_more as more
+
+    calls: list[dict[str, Any]] = []
+    answers: list[str | None] = ["Dear ${field:Name}, thanks", None]
+
+    def fake_builder(parent: Any, *, initial_text: str = "", lookup: Any = None) -> str | None:
+        calls.append({"parent": parent, "initial_text": initial_text, "lookup": lookup})
+        return answers.pop(0)
+
+    monkeypatch.setattr(more, "run_template_builder", fake_builder)
+    library = _library(_entry("sig", "Best regards"))
+    dlg = _edit(frame, library=library)
+    try:
+        button = dlg._wizard_btn
+        assert button.GetLabel() == "Build with &Wizard..."
+        assert button.GetHelpText().startswith("Alt+W. ")
+        dlg._exp_ctrl.SetValue("Dear , thanks")
+        click = wx.CommandEvent(wx.wxEVT_BUTTON, button.GetId())
+        click.SetEventObject(button)
+        button.GetEventHandler().ProcessEvent(click)
+        assert len(calls) == 1
+        assert calls[0]["parent"] is dlg.dialog
+        assert calls[0]["initial_text"] == "Dear , thanks"
+        # The builder sees the library's entries, so its preview can show them.
+        assert calls[0]["lookup"] is not None
+        assert dlg._exp_ctrl.GetValue() == "Dear ${field:Name}, thanks"
+        # Cancelling the builder leaves the expansion exactly as it was.
+        button.GetEventHandler().ProcessEvent(click)
+        assert len(calls) == 2
+        assert calls[1]["initial_text"] == "Dear ${field:Name}, thanks"
+        assert dlg._exp_ctrl.GetValue() == "Dear ${field:Name}, thanks"
+    finally:
+        dlg.close()
+
+
+def test_build_with_wizard_without_a_library_passes_no_lookup(frame: Any, monkeypatch) -> None:
+    import quill.ui.abbreviation_edit_more as more
+
+    seen: list[Any] = []
+    monkeypatch.setattr(
+        more,
+        "run_template_builder",
+        lambda _parent, *, initial_text="", lookup=None: seen.append(lookup) or None,
+    )
+    dlg = _edit(frame)
+    try:
+        dlg.build_with_wizard()
+        assert seen == [None]
+    finally:
+        dlg.close()
+
+
 def test_the_parts_window_starts_with_each_default(frame: Any) -> None:
     from quill.core.expansion.variables import CATALOGUE
     from quill.ui.abbreviation_edit_more import _PartsDialog
