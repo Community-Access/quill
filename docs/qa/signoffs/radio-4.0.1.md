@@ -1,4 +1,4 @@
-# Screen-reader sign-off: Quill Radio 4.0.1 (build 1)
+# Screen-reader sign-off: Quill Radio 4.0.1 (build 2)
 
 Result: pass
 
@@ -7,6 +7,27 @@ Tester: Jeff Bishop (owner approval)
 Screen readers: not retested by the release process for this build; this sheet records the owner's approval, not a new screen-reader pass
 
 Date: 2026-12-28
+
+## Build 2 (2026-12-29)
+
+The owner's go, in their words, on 2026-12-28: "yes, you can publish all
+of them", after deciding to rebuild the six released apps with new build
+numbers and the same versions. Straight to Stable as for build 1; the Beta
+soak is bypassed.
+
+Build 2 is the signed one built from the branch release-fix-2026-12-28 at
+74195d212 (version 4.0.1 build 2, feed 4.0.1+2). It carries the smaller
+install (2,409 files in the portable, with the old files removed on
+update), the family backup fix (#5290: each file restores to the folder it
+came from, and an ambiguous older backup is refused with nothing changed),
+and the installer without a Select Components page.
+
+Checks on build 2: Setup is Authenticode Valid; every executable and
+library in the portable (98 of 98) is Authenticode Valid;
+quill-app-version.ini reads 4.0.1+2. On a fresh profile the portable
+opened over its startup question (Download Audiobook List); closing that
+and then the Quill Radio window exited in 0.7 seconds with exit code 0 and
+nothing left running.
 
 ## Notes
 
