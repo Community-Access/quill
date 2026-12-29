@@ -139,6 +139,15 @@ KEY_ROWS: tuple[tuple[str, str, str, str], ...] = (
         "Copy Web Address Key",
         "In a web browser, copies the address of the page you are on.",
     ),
+    # IW-CMD-1: one key, then a letter (quill.apps.inkwell_prefix keeps it).
+    (
+        "prefix_key",
+        "In&kwell key:",
+        "Inkwell Key",
+        "Press it, then a letter, to run an Inkwell command in any program: F1 after "
+        "it lists the letters, and pressing it twice types the key itself. Any key or "
+        "combination, such as F12 or the grave accent.",
+    ),
 )
 
 

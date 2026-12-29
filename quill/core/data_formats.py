@@ -143,6 +143,8 @@ FORMATS: tuple[DataFormat, ...] = (
         1,
     ),
     DataFormat("inkwell.settings", "inkwell", ("inkwell.json",), "quill_data", 1, 1),
+    # The Inkwell key, saved prompts, notes for programs and the symbol lists.
+    DataFormat("inkwell.tools", "inkwell", ("inkwell_tools.json",), "quill_data", 1, 1),
     DataFormat("weather.settings", "weather", ("weather_settings.json",), "quill_data", 1, 1),
     DataFormat(
         "beacon.settings",

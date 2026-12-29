@@ -68,7 +68,7 @@ _WILDCARD = (
 )
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique within the menu (A W C D B H O S P).
+#: unique within the menu (A W C D B R V M H O S P).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
@@ -80,6 +80,11 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
         "cmd_inkwell_suggest",
     ),
     ("tools.hosted_ai_task", "Add A&bbreviations from a Document...", "cmd_ai_task"),
+    ("", "", ""),
+    # IW-WRITE-2 and IW-WRITE-3: the selection in any program (inkwell_writing).
+    ("inkwell.ai_selection", "&Rewrite the Selection...", "cmd_inkwell_ai_selection"),
+    ("inkwell.ai_prompt", "Run a Sa&ved Prompt...", "cmd_inkwell_run_prompt"),
+    ("inkwell.ai_prompts", "Manage Saved Pro&mpts...", "cmd_inkwell_prompts"),
     ("", "", ""),
     ("tools.hosted_ai_chatgpt", "Use My C&hatGPT Subscription...", "cmd_ai_chatgpt"),
     ("tools.hosted_ai_own_key", "Use My &Own AI Key...", "cmd_ai_own_key"),

@@ -344,6 +344,15 @@ def build_keys(host: Any, keep: Callable[[str, Any], None]) -> Callable[[Any, An
             )
             refresh()
             keep(field, box)
+        letters = getattr(host, "change_prefix_letters", None)
+        if callable(letters):  # IW-CMD-1: the letters after the Inkwell key
+            change = wx.Button(page, label="Change the &Letters After the Inkwell Key...")
+            change.SetHelpText(
+                "Lists every command after the Inkwell key with its letter now, to give "
+                "any of them another letter, a digit, F2 to F12 or Delete."
+            )
+            change.Bind(wx.EVT_BUTTON, lambda _e: letters())
+            sizer.Add(change, 0, wx.ALL, 8)
         from quill.apps.inkwell_clipboard_prefs import build_clipboard_keys
 
         build_clipboard_keys(host, page, sizer, keep)

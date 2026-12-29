@@ -424,6 +424,58 @@ PURPOSES: dict[str, str] = {
     ),
 }
 
+PURPOSES.update({
+    # The tools for the text in any program (IW-SPELL, IW-SEL, IW-WRITE, IW-CMD).
+    "Symbols and Emoji": (
+        "Every emoji and symbol, found by name: type part of a name, such as check, "
+        "arrow or euro, and Enter inserts the highlighted one where you were typing. "
+        "With the search empty, your favourites and the symbols you used last."
+    ),
+    "Insert by Alt Code": (
+        "Type an Alt code, such as 0233 for e acute, and Enter inserts its character "
+        "where you were typing. The list holds your favourites, your own codes and "
+        "the usual ones, each with its character's name."
+    ),
+    "Notes for Programs": (
+        "Your own note for each program, by its file name. The Inkwell key and F, "
+        "in that program, shows the note: what its keys are, or how you set it up."
+    ),
+    "Ask Inkwell How To": (
+        "Ask how to do something in your own words. The answer comes from Quill "
+        "Inkwell's user guide on this computer, under the name of its section."
+    ),
+    "Review Each Change": (
+        "Every change the AI made to your text, word by word, each accepted or "
+        "rejected. Space switches the highlighted one; Apply puts back your text "
+        "with only the accepted changes."
+    ),
+    "Saved Prompts": (
+        "Your own AI prompts, by name: add, edit or delete them. Each can be run on "
+        "a selection in any program with the Inkwell key and R."
+    ),
+    "Change Case": (
+        "The case to give the text you selected: UPPERCASE, lowercase, Title Case or "
+        "Sentence case. Enter changes it in place, in the program you were in."
+    ),
+    "Copy a Table": (
+        "What to copy from the table you were in, as plain text: the whole table, "
+        "your row, your column, your cell, or the column headers."
+    ),
+    "AI on the Selection": (
+        "What the AI should do with the text you selected: a rewrite, a summary, a "
+        "translation, a reply, one of your saved prompts, or your own words."
+    ),
+    "Letters After the Inkwell Key": (
+        "Every command after the Inkwell key with its letter now. Enter gives the "
+        "highlighted command another letter, digit, function key or Delete."
+    ),
+    "Inkwell Key": (
+        "Type the key that starts an Inkwell command, or press Record Key and press "
+        "it. Any key or combination, such as F12 or the grave accent; leave the box "
+        "empty for none."
+    ),
+})
+
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     (
@@ -431,6 +483,26 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "One abbreviation's text, read-only, in a window that stays open while you "
         "work in other programs. Read it line by line, copy all or part of it, and "
         "close it: viewing it again from Quick Insert opens it at the line you left.",
+    ),
+    (
+        "Word: ",
+        "The word just before your cursor in the program you were in: its letters, "
+        "its phonetic spelling, its syllables, whether it is spelled right and what "
+        "it means, from the dictionary and thesaurus on this computer. The second "
+        "list holds its synonyms and opposites; Enter puts the highlighted one in "
+        "place of your word.",
+    ),
+    (
+        "Quick Note, ",
+        "A note, titled with the date and time it was started. Type it and choose "
+        "Save: it is kept as a text file in Quill Notes in your Documents folder, "
+        "which QUILL opens. Escape closes it without saving.",
+    ),
+    (
+        "AI: ",
+        "What the AI in use wrote for the text you selected, read-only. Replace the "
+        "Selection puts it in place of yours, Review Each Change goes through it "
+        "word by word, and Copy copies it. Nothing changes until you choose.",
     ),
     (
         "Help:",

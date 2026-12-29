@@ -69,6 +69,12 @@ TITLE_EXEMPT: dict[str, str] = {
         "answered by the catalogue, which tests/unit/core/expansion/test_builder.py "
         "asserts title by title."
     ),
+    "quill/apps/inkwell_tools_windows.py::ChoiceDialog.__init__": (
+        "One list-and-OK window for the tools' single choices, titled by its "
+        "caller: 'Change Case', 'Copy a Table', 'AI on the Selection' and "
+        "'Letters After the Inkwell Key', each in the catalogue's PURPOSES; "
+        "tests/unit/apps/test_inkwell_tools.py asserts each is known."
+    ),
 }
 
 

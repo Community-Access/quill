@@ -39,7 +39,10 @@ from quill.apps.inkwell_list import InkwellListMixin
 from quill.apps.inkwell_menu_rows import InkwellMenuRowsMixin
 from quill.apps.inkwell_preference_save import InkwellPreferenceSaver
 from quill.apps.inkwell_preferences import InkwellStartupMixin, open_preferences
+from quill.apps.inkwell_prefix import InkwellPrefixMixin
 from quill.apps.inkwell_suggestions import InkwellSuggestionsMixin
+from quill.apps.inkwell_tools import InkwellToolsMixin
+from quill.apps.inkwell_writing import InkwellWritingMixin
 from quill.core.abbreviations import (
     AbbreviationLibrary,
     load_abbreviation_library,
@@ -73,6 +76,8 @@ class QuillInkwellFrame(
     AppShellFrame,
     InkwellExpansionMixin,
     InkwellDestinationMixin,
+    InkwellToolsMixin,
+    InkwellPrefixMixin,
     InkwellKeysMixin,
     InkwellListMixin,
     InkwellMenuRowsMixin,
@@ -81,6 +86,7 @@ class QuillInkwellFrame(
     InkwellImportMixin,
     InkwellLibrariesMixin,
     InkwellStartupMixin,
+    InkwellWritingMixin,
     InkwellAiMixin,
     InkwellFamilyMixin,
     InkwellSuggestionsMixin,
@@ -121,6 +127,7 @@ class QuillInkwellFrame(
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
         # Show/hide, Quick Insert and Expand Word: none until chosen.
         self._start_inkwell_keys()
+        self._start_inkwell_prefix()  # the Inkwell key: none until chosen (inkwell_prefix)
         self._start_clipboard_history()  # off until turned on (inkwell_clipboard)
         self._start_suggestions()  # from your typing: opt-in only (inkwell_suggestions)
         self.frame.Bind(wx.EVT_CLOSE, self._on_close)
@@ -209,6 +216,7 @@ class QuillInkwellFrame(
         tools_menu.Append(prefs_id, "&Preferences...\tCtrl+,")
         self.frame.Bind(wx.EVT_MENU, lambda _e: open_preferences(self), id=prefs_id)
         app_sounds.append_menu_item(self, tools_menu)  # Alt+Shift+M, family-wide
+        self._append_tool_rows(tools_menu)  # the selection and writing tools (inkwell_tools)
         menu_bar.Append(tools_menu, "&Tools")
         # Ask, Which AI, Choose Your AI, Suggest Abbreviations and the accounts
         # (codex.md Phase 3, inkwell_ai.py). Just before Help, as
@@ -243,7 +251,10 @@ class QuillInkwellFrame(
         append_whats_new_rows(self, help_menu, "inkwell", _TITLE)  # What's New, Changelog
         card = "&Key Card\tAlt+Shift+/"  # the one-page card of the keys used most (#2217)
         append_key_card_row(self, help_menu, card, standalone_folder="inkwell", app_name=_TITLE)
-        append_activity_rows(self, help_menu)  # F9, Shift+F9: kept results (FUX-04)
+        append_activity_rows(self, help_menu)  # F9, Shift+F9, Ctrl+F9 (FUX-04, IW-SEL-3)
+        how_id = wx.NewIdRef()  # IW-CMD-4: answered from the user guide, on this computer
+        help_menu.Append(how_id, "Ask Inkwell How &To...\tCtrl+F1")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.ask_inkwell_how(), id=how_id)
         help_menu.Append(about_id, "&About Quill Inkwell\tCtrl+Alt+I")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._show_about(), id=about_id)
         menu_bar.Append(help_menu, "&Help")
@@ -262,6 +273,7 @@ class QuillInkwellFrame(
             self._expand_now_id,
             self._pause_item_id,
             prefs_id,
+            how_id,
             updates_id,
             channel_id,
             about_id,
@@ -282,18 +294,20 @@ class QuillInkwellFrame(
         # never through the app's frame -- so a handler bound on self.frame is a
         # row that silently does nothing when it is pressed.
         # The shared tray already supplies Show and Exit on either side.
-        quick_id, toggle_id = wx.NewIdRef(), wx.NewIdRef()
+        quick_id, toggle_id, note_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
         menu.Append(quick_id, "&Quick Insert...")
+        menu.Append(note_id, "Quick &Note...")  # IW-WRITE-4
         menu.AppendCheckItem(toggle_id, "Expand in Other &Applications")
         menu.Check(toggle_id, self._settings.expansion_enabled)
         menu.Enable(toggle_id, not self._safe_mode)
         menu.Bind(wx.EVT_MENU, lambda _e: self.open_quick_insert(), id=quick_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self.open_quick_note(), id=note_id)
         menu.Bind(
             wx.EVT_MENU,
             lambda _e: self.set_expansion_enabled(not self._settings.expansion_enabled),
             id=toggle_id,
         )
-        pin_menu(menu, quick_id, toggle_id, *self._append_suggestion_tray_rows(menu))
+        pin_menu(menu, quick_id, toggle_id, note_id, *self._append_suggestion_tray_rows(menu))
 
     # -- main panel --------------------------------------------------------------
 

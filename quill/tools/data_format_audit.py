@@ -138,6 +138,12 @@ PROBES: dict[str, tuple[str, ...]] = {
         "function:quill.core.expansion.settings:save_settings",
         "constant:quill.core.expansion.settings:SCHEMA_VERSION",
     ),
+    "inkwell.tools": (
+        "dataclass:quill.core.inkwell_tools.settings:InkwellToolSettings",
+        "dataclass:quill.core.inkwell_tools.settings:SavedPrompt",
+        "function:quill.core.inkwell_tools.settings:save_tool_settings",
+        "constant:quill.core.inkwell_tools.settings:SCHEMA_VERSION",
+    ),
     "weather.settings": (
         "dataclass:quill.core.weather.settings:WeatherSettings",
         "function:quill.core.weather.settings:save_settings",

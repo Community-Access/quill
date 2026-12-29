@@ -154,6 +154,7 @@ _OTHER_APPS: tuple[Row, ...] = (
     (S, "converter/auphonic_pending.json", "converter", "state", _STATE),
     (S, "converter/downloaded/", "converter", "cache", _CACHE),
     (S, "inkwell.json", "inkwell", B, "Quill Inkwell's settings"),
+    (S, "inkwell_tools.json", "inkwell", B, "the Inkwell key, saved prompts, program notes"),
     (S, "clipboard_history_settings.json", "inkwell", B, "how the clipboard history works"),
     (
         S,

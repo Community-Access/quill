@@ -2415,11 +2415,13 @@ Control coverage: 417 audited sites (417 helped).
 
 ## Quill Inkwell
 
-Control coverage: 65 audited sites (65 helped).
+Control coverage: 100 audited sites (100 helped).
 
 ### Every window, and what it is for
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
+
+**AI on the Selection.** What the AI should do with the text you selected: a rewrite, a summary, a translation, a reply, one of your saved prompts, or your own words.
 
 **Abbreviation Groups.** Every group, which is the Category you give an abbreviation, with whether it is on and where it works. Space turns a whole group off or on without deleting anything; Programs sets where every entry in it works. Conflicts lists every trigger two abbreviations share, or that starts another.
 
@@ -2433,11 +2435,15 @@ Control coverage: 65 audited sites (65 helped).
 
 **Ask.** A conversation about your abbreviations, on whichever AI is in use: each abbreviation by name and expansion, most used first, goes with every message, and nothing you type in other programs ever does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds What do I type most? and a few more.
 
+**Ask Inkwell How To.** Ask how to do something in your own words. The answer comes from Quill Inkwell's user guide on this computer, under the name of its section.
+
 **Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, Quill Inkwell's and your abbreviations among them. Caches, logs and recordings are left out, and so are passwords and keys.
 
 **Built-in Libraries.** Choose one of Inkwell's own libraries to add: Markdown, HTML, or Folders, which types the real paths of your Downloads, Documents and other folders.
 
 **Calculation.** A number worked out from answers in the fill-in form: one answer times, plus, minus or divided by another, the total of an answer over every row, or a formula you write.
+
+**Change Case.** The case to give the text you selected: UPPERCASE, lowercase, Title Case or Sentence case. Enter changes it in place, in the program you were in.
 
 **Check This Address?.** Inkwell asks before its first request to a library's web address: Yes subscribes and checks it once a day; No fetches nothing.
 
@@ -2460,6 +2466,8 @@ Control coverage: 65 audited sites (65 helped).
 **Combine Marked Entries.** Choose what goes between the marked entries when they are joined into one. The joined text is copied to the clipboard.
 
 **Community Libraries.** The reviewed libraries on the QUILL site. Inkwell asks before fetching the list; the one you pick is checked once a day and must be signed by QUILL.
+
+**Copy a Table.** What to copy from the table you were in, as plain text: the whole table, your row, your column, your cell, or the column headers.
 
 **Date or Time.** Today's date, the time, or both, worked out when the entry is used: today, a day some days, weeks or workdays away, or a weekday such as next Monday. Write it as shows each way of writing it, including 12-hour and 24-hour time.
 
@@ -2487,11 +2495,17 @@ Control coverage: 65 audited sites (65 helped).
 
 **Import Preview.** What the import will do before it does it: the summary first, then every entry left out and why, and every trigger you already have. Choose the group they go into and what to do about a trigger you already use, then Import. Undo Last Import in Manage Abbreviations takes it all back in one step.
 
+**Inkwell Key.** Type the key that starts an Inkwell command, or press Record Key and press it. Any key or combination, such as F12 or the grave accent; leave the box empty for none.
+
 **Inkwell Statistics.** How much Quill Inkwell has typed for you, as plain text to read line by line: this week's expansions and the minutes of typing they saved at 50 words a minute, your most-used abbreviations, and those not used in 90 days, to tidy a long library. It stays open while you work; it keeps counts only, never what was typed.
 
 **Insert Variable.** Name the part of the expansion you are inserting, such as what a box is called or how far from today a date starts. Each box starts with a suggestion; Insert puts it in the expansion at the caret.
 
+**Insert by Alt Code.** Type an Alt code, such as 0233 for e acute, and Enter inserts its character where you were typing. The list holds your favourites, your own codes and the usual ones, each with its character's name.
+
 **Keys to Press.** A key to press, such as Tab, Shift+Tab or Enter, or a moment to wait, so one entry can fill several boxes of a form. An entry that presses keys is used from Quick Insert only, and Backspace does not take it back.
+
+**Letters After the Inkwell Key.** Every command after the Inkwell key with its letter now. Enter gives the highlighted command another letter, digit, function key or Delete.
 
 **Library Entries.** Every entry in one subscribed library, read-only. Copy to My Abbreviations makes an editable copy that is yours and wins from then on; in a team library on a folder you can write to, Edit Shared Entry changes it for everybody without ever overwriting somebody else's change.
 
@@ -2504,6 +2518,8 @@ Control coverage: 65 audited sites (65 helped).
 **Name Entry.** A name for a clipboard history entry. The name is said instead of the entry's first words. Leave it empty to remove the name.
 
 **New Abbreviation.** Create one abbreviation: the trigger word you will type, and the expansion that replaces it. Insert Variable, Alt V, puts in questions, dates, sections, other entries and keys without typing any syntax. Expand after chooses which keys fire it, including never, for Quick Insert only, and Programs where it works. OK says any problem or conflict first, then saves it into the shared library.
+
+**Notes for Programs.** Your own note for each program, by its file name. The Inkwell key and F, in that program, shows the note: what its keys are, or how you set it up.
 
 **Optional Section.** A section typed only when its check box is checked in the fill-in form. Name the check box and say whether it starts checked; the text you type inside the section afterwards is what it includes.
 
@@ -2527,6 +2543,10 @@ Control coverage: 65 audited sites (65 helped).
 
 **Review Before Typing.** The abbreviation you chose, exactly as it will be typed: dates worked out, and keys, waits and the cursor said in brackets. Insert types it, asking any questions first; Back returns to the list with nothing typed.
 
+**Review Each Change.** Every change the AI made to your text, word by word, each accepted or rejected. Space switches the highlighted one; Apply puts back your text with only the accepted changes.
+
+**Saved Prompts.** Your own AI prompts, by name: add, edit or delete them. Each can be run on a selection in any program with the Inkwell key and R.
+
 **Section That Depends on an Answer.** A section typed only when a question has a particular answer, or is answered at all, with other text for any other answer if you want it.
 
 **Send the Document?.** Whether the text of the document you picked goes to the AI in use, and how much of it. The file's name and folder stay on this computer. No is the default and sends nothing.
@@ -2547,6 +2567,8 @@ Control coverage: 65 audited sites (65 helped).
 
 **Suggestions from Your Typing.** The phrases you type often, each typed at least 5 times in 14 days, the most often first. Choose one, change the proposed abbreviation if you like, then Make Abbreviation to add it to the library QUILL shares, Not This One so it is never suggested again, or Not in This Program to stop learning where it was typed. Close leaves the rest for later. This window never opens by itself: a new suggestion only plays a sound.
 
+**Symbols and Emoji.** Every emoji and symbol, found by name: type part of a name, such as check, arrow or euro, and Enter inserts the highlighted one where you were typing. With the search empty, your favourites and the symbols you used last.
+
 **Template Builder.** Build a template step by step, without typing any template code. Type the words that stay the same; where something changes each time, put the cursor there and choose Add something that changes each time. Each piece shows in square brackets and in the Pieces list, and the Preview shows what it would type with sample answers and today's date. Finish shows the result before the template is used.
 
 **Template Code.** A piece written in template code the builder has no step for, shown exactly as the template has it, to change by hand.
@@ -2561,9 +2583,15 @@ Control coverage: 65 audited sites (65 helped).
 
 **What Inkwell Has Learned.** Everything Quill Inkwell keeps from your typing, as plain text: where it learns, whether it is paused, every phrase kept in words with how often and where you typed it, how many phrases are only scrambled numbers, and where the encrypted file is. Nothing here is sent anywhere. Forget Everything Learned, in the same menu, empties it.
 
+**Windows titled "AI: ...".** What the AI in use wrote for the text you selected, read-only. Replace the Selection puts it in place of yours, Review Each Change goes through it word by word, and Copy copies it. Nothing changes until you choose.
+
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
+**Windows titled "Quick Note, ...".** A note, titled with the date and time it was started. Type it and choose Save: it is kept as a text file in Quill Notes in your Documents folder, which QUILL opens. Escape closes it without saving.
+
 **Windows titled "Viewing ...".** One abbreviation's text, read-only, in a window that stays open while you work in other programs. Read it line by line, copy all or part of it, and close it: viewing it again from Quick Insert opens it at the line you left.
+
+**Windows titled "Word: ...".** The word just before your cursor in the program you were in: its letters, its phonetic spelling, its syllables, whether it is spelled right and what it means, from the dictionary and thesaurus on this computer. The second list holds its synonyms and opposites; Enter puts the highlighted one in place of your word.
 
 ### Every authored control help sentence
 
@@ -2594,6 +2622,9 @@ Control coverage: 65 audited sites (65 helped).
 - `self.entry`: Type a program's file name, such as notepad.exe, or pick one that is running now from the list, then press Add.
 - `self.add`: Add the program in the box to the list.
 - `self.remove`: Remove the selected program from the list.
+#### (module level) (`quill/apps/inkwell_preference_pages.py`)
+
+- `change`: Lists every command after the Inkwell key with its letter now, to give any of them another letter, a digit, F2 to F12 or Delete.
 #### SuggestionsDialog (`quill/apps/inkwell_suggest_dialog.py`)
 
 - `ok`: Add the abbreviations you checked to your library, the same library QUILL expands from, and close. If none are checked, nothing is added.
@@ -2613,6 +2644,60 @@ Control coverage: 65 audited sites (65 helped).
 
 - `self.enabled`: Suggest abbreviations from my typing: Quill Inkwell notices phrases of 3 to 12 words you type often and offers to make each one an abbreviation. Off until you turn it on, and you are asked first. Until a phrase is typed 5 times in 14 days it is kept only as a scrambled number; everything is encrypted for your Windows account, never sent anywhere and never in a family backup. Turning it off deletes everything it learned.
 - `self.mode`: Where Inkwell learns from your typing: in every program except those in the list below, or only in the programs in the list, such as only Outlook and Word. Password managers, sign-in windows, excluded programs and QUILL's own editor are never learned from either way.
+#### (module level) (`quill/apps/inkwell_tools_windows.py`)
+
+- `cancel`: Closes this window. Nothing changes.
+#### WordInfoDialog (`quill/apps/inkwell_tools_windows.py`)
+
+- `self.facts`: What Quill Inkwell knows about the word before the cursor: its letters, the phonetic alphabet, its syllables, whether it is spelled right, and its meanings from the thesaurus on this computer. Arrow through the rows.
+- `self.words`: Words that could stand in its place, then its opposites. Enter puts the highlighted word in place of the one you typed; Escape changes nothing.
+#### SymbolPickerDialog (`quill/apps/inkwell_tools_windows.py`)
+
+- `self.query`: Type part of a name, such as check, arrow, euro or e acute. The list below narrows as you type; Down moves into it. Empty, it shows your favourites and the symbols you used last.
+- `self.listbox`: Each row is the symbol and its name. Enter inserts it where you were typing. Some are made of several characters; the row says so, because a screen reader may read those in pieces.
+- `self.favourite`: Adds the highlighted symbol to your favourites, which come first when the search is empty, or takes it out.
+#### AltCodeDialog (`quill/apps/inkwell_tools_windows.py`)
+
+- `self.code`: Type an Alt code, such as 0233 for e acute, and press Enter to insert it. A leading zero is the Windows code page, no zero the old DOS one, and a number above 255 is the character's Unicode number.
+- `self.listbox`: Your favourites first, then your own codes, then the usual ones. Enter inserts the highlighted character.
+- `favourite`: Keeps the code in the box, or the highlighted one, first.
+- `mine`: Saves a code of your own for any character, such as 999 for an arrow.
+#### QuickNoteDialog (`quill/apps/inkwell_tools_windows.py`)
+
+- `self.text`: Type your note. Save keeps it as a text file in Quill Notes in your Documents folder, named by today's date and time, where QUILL opens it.
+#### ProgramNotesDialog (`quill/apps/inkwell_tools_windows.py`)
+
+- `self.program`: The program the note is for, by its file name, such as outlook.exe. Pick one running now or type a name. Programs with a note are listed too.
+- `self.text`: What Quill Inkwell shows when you press the Inkwell key and F in that program. Leave it empty to take the note away.
+- `keep`: Keeps the note for the program in the box; OK saves them all.
+#### HowToDialog (`quill/apps/inkwell_tools_windows.py`)
+
+- `self.question`: Ask in your own words, such as how do I turn off a group. Enter finds the answer in Quill Inkwell's user guide, on this computer.
+- `self.answer`: The user guide's answer, under the name of its section. Read it with the arrow keys; it names the command and its key where the guide does.
+- `go`: Looks the question up in the user guide.
+- `close`: Closes this window.
+#### WordInfoDialog (`quill/apps/inkwell_tools_windows.py`)
+
+- `ask`: Asks the AI in use for a short definition of the word. Only the word goes, and only when you press this.
+#### HowToDialog (`quill/apps/inkwell_tools_windows.py`)
+
+- `ai`: Sends your question and the guide's best sections to the AI in use, which answers from those sections only.
+#### AiResultDialog (`quill/apps/inkwell_writing_windows.py`)
+
+- `self.text`: What the AI wrote for your selection. Read it with the arrow keys; nothing is changed in your program until you choose Replace or Review.
+- `close`: Closes this window. Nothing changes.
+#### ReviewChangesDialog (`quill/apps/inkwell_writing_windows.py`)
+
+- `self.listbox`: Every change the AI made, in reading order, each starting Accepted or Rejected. Space switches the highlighted one. Apply puts back your text with only the accepted changes.
+- `every`: Accepts every change.
+- `none`: Rejects every change, so Apply changes nothing.
+- `apply`: Puts back your text with the accepted changes only.
+- `cancel`: Closes this window. Nothing changes.
+#### SavedPromptsDialog (`quill/apps/inkwell_writing_windows.py`)
+
+- `self.listbox`: Your own AI prompts, by name. Run one on a selection in any program with the Inkwell key and R, or from the AI menu. Enter edits the highlighted one.
+- `ok`: Saves the prompts and closes.
+- `cancel`: Closes without saving changes.
 #### TemplateBuilderDialog (`quill/ui/template_builder_dialog.py`)
 
 - `self._text`: The words the entry types. Each piece that changes shows in square brackets, such as [Question: Name]; delete its words to take it out.

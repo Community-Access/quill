@@ -462,6 +462,22 @@ def generate() -> str:
             title = reader_key.label.replace("&", "").rstrip(".")
             lines.append(f"| {reader_key.key} | {title} | {reader_key.help} |")
     lines.append("")
+    from quill.core.inkwell_tools.prefix import PREFIX_COMMANDS
+
+    lines.extend([
+        "## Quill Inkwell key letters",
+        "",
+        "The Inkwell key is optional and has no key until you choose one in "
+        "Preferences, Keys. Press it, then one of these within three seconds, in "
+        "any program. F1 also lists them, Escape cancels, and pressing the Inkwell "
+        "key twice types the key itself. These are the defaults; each can be "
+        "changed on the same page.",
+        "",
+        "| Key after the Inkwell key | Command |",
+        "| --- | --- |",
+    ])
+    lines.extend(f"| {command.key} | {command.title} |" for command in PREFIX_COMMANDS)
+    lines.append("")
     lines.extend([
         "## Studio still-picture commands (development build)",
         "",

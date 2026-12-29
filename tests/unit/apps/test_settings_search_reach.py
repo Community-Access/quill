@@ -31,7 +31,7 @@ def test_menu_rows_carry_path_and_state(app) -> None:
     frame.SetMenuBar(bar)
     rows = menu_rows(bar)
     assert [r.spoken() for r in find(rows, "announce")] == [
-        "Announce every expansion, off -- Options"
+        "Announce every expansion, off, Ctrl+Alt+A -- Options"  # IW-CMD-2: its key
     ]
     assert find(rows, "excluded apps") == []
     frame.Destroy()

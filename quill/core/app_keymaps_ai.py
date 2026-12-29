@@ -97,6 +97,11 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         "tools.hosted_ai_privacy": "Alt+Shift+F2",
         # Suggest Abbreviations from a Document (codex.md 6.12): free here.
         "inkwell.ai_suggest": "Ctrl+Shift+A",
+        # AI on the selection in any program, and saved prompts (IW-WRITE-2/3):
+        # free here; managing them is rare, so it takes the longer key (rule 9).
+        "inkwell.ai_selection": "Ctrl+Shift+W",
+        "inkwell.ai_prompt": "Ctrl+Shift+Y",
+        "inkwell.ai_prompts": "Ctrl+Alt+Shift+Y",
     },
     # QUILL Transcribe's AI rows (codex.md Phase 3), moved here from
     # app_keymaps.py under GATE-11; its other keys are in transcribe_menus.py.

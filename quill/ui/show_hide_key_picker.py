@@ -115,12 +115,15 @@ def choose_show_hide_key(
     caption: str = _CAPTION,
     purpose: str = "",
     own: dict[str, str] | None = None,
+    problem: Any = None,
 ) -> str | None:
     """Ask until the answer is usable. The key (``""`` for none), or None if cancelled.
 
     *purpose* is what the key does ("opens Quick Insert"), when it is not the
     app's show/hide key; *own* is the app's other system-wide keys, which this
-    one may not equal either.
+    one may not equal either. *problem* (``problem(typed) -> str``) replaces
+    the usual rules, for a key with its own (Inkwell's prefix key may be a
+    single key, such as F12 or the grave accent).
     """
     from quill.core.family_chords import show_hide_key_problem
     from quill.core.lite.keymap import normalise_chord
@@ -136,10 +139,17 @@ def choose_show_hide_key(
             dialog.Destroy()
         if answer != wx.ID_OK:
             return None
-        problem = show_hide_key_problem(typed, app_id=app_id, taken=taken, own=own)
-        if not problem:
-            return _spelled(normalise_chord(typed)) if typed else ""
-        host._show_message_box(problem, caption, wx.OK | wx.ICON_WARNING)
+        if problem is not None:
+            refusal = str(problem(typed))
+        else:
+            refusal = show_hide_key_problem(typed, app_id=app_id, taken=taken, own=own)
+        if not refusal:
+            if not typed:
+                return ""
+            spelled = _spelled(normalise_chord(typed))
+            # A lone punctuation key has no modifiers to put in order.
+            return spelled or typed if problem is not None else spelled
+        host._show_message_box(refusal, caption, wx.OK | wx.ICON_WARNING)
         value = typed
 
 

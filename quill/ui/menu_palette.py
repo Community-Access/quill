@@ -32,13 +32,23 @@ class MenuRow:
     checkable: bool
     checked: bool
     enabled: bool
+    #: The row's shortcut, as its menu shows it ("" for none). Said with the
+    #: row (IW-CMD-2), so finding a command once teaches its key.
+    key: str = ""
 
     def spoken(self) -> str:
         state = ""
         if self.checkable:
             state = ", on" if self.checked else ", off"
         unavailable = "" if self.enabled else " (not available now)"
-        return f"{self.label}{state} -- {self.path}{unavailable}"
+        shortcut = f", {self.key}" if self.key else ""
+        return f"{self.label}{state}{shortcut} -- {self.path}{unavailable}"
+
+
+def _key_of(label: str) -> str:
+    """The shortcut after the tab in a menu label ("" when there is none)."""
+    _text, tab, key = label.partition("\t")
+    return key.strip() if tab else ""
 
 
 def _clean(label: str) -> str:
@@ -68,6 +78,7 @@ def menu_rows(menu_bar: Any) -> list[MenuRow]:
                     checkable=bool(item.IsCheckable()),
                     checked=bool(item.IsCheckable() and item.IsChecked()),
                     enabled=bool(item.IsEnabled()),
+                    key=_key_of(item.GetItemLabel()),
                 )
             )
 

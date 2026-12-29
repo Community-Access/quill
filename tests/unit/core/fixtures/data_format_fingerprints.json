@@ -519,6 +519,39 @@
       "classification": "additive, compatible",
       "note": ""
     },
+    "inkwell.tools": {
+      "current": 1,
+      "shape": {
+        "dataclass:quill.core.inkwell_tools.settings:InkwellToolSettings": {
+          "quill.core.inkwell_tools.settings:InkwellToolSettings": {
+            "prefix_key": "str",
+            "prefix_letters": "dict[str, str]",
+            "alt_codes": "dict[str, str]",
+            "alt_favourites": "list[str]",
+            "symbol_recent": "list[str]",
+            "symbol_favourites": "list[str]",
+            "saved_prompts": "list[SavedPrompt]",
+            "program_notes": "dict[str, str]",
+            "table_separator": "str",
+            "read_only": "bool"
+          },
+          "quill.core.inkwell_tools.settings:SavedPrompt": {
+            "name": "str",
+            "text": "str"
+          }
+        },
+        "dataclass:quill.core.inkwell_tools.settings:SavedPrompt": {
+          "quill.core.inkwell_tools.settings:SavedPrompt": {
+            "name": "str",
+            "text": "str"
+          }
+        },
+        "function:quill.core.inkwell_tools.settings:save_tool_settings": "sha256:b64029b6ea185060",
+        "constant:quill.core.inkwell_tools.settings:SCHEMA_VERSION": "1"
+      },
+      "classification": "baseline",
+      "note": ""
+    },
     "lite.keymap": {
       "current": 1,
       "shape": {

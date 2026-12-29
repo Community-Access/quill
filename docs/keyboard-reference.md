@@ -1105,6 +1105,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
+| Ctrl+Alt+Shift+Y | Ai prompts | `inkwell.ai_prompts` |
 | Ctrl+F3 | Add Abbreviations from a Document... | `tools.hosted_ai_task` |
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
@@ -1112,6 +1113,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+F10 | Back Up Family Settings... | `inkwell.family_backup` |
 | Ctrl+Shift+F11 | Restore Family Settings... | `inkwell.family_restore` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
+| Ctrl+Shift+W | Ai selection | `inkwell.ai_selection` |
+| Ctrl+Shift+Y | Ai prompt | `inkwell.ai_prompt` |
 
 ## QuillBeacon (app keys)
 
@@ -1520,6 +1523,48 @@ These shortcuts apply while the read-only transcript has focus. Press Escape to 
 | F | Show Only This Speaker | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
 | D | Key Describer | Describe a reader key without running it. D or Escape exits. |
 | Ctrl+Shift+N | Say the Speaker's Name on Every Paragraph | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
+
+## Quill Inkwell key letters
+
+The Inkwell key is optional and has no key until you choose one in Preferences, Keys. Press it, then one of these within three seconds, in any program. F1 also lists them, Escape cancels, and pressing the Inkwell key twice types the key itself. These are the defaults; each can be changed on the same page.
+
+| Key after the Inkwell key | Command |
+| --- | --- |
+| H | List these letters |
+| L | Clipboard History |
+| T | Make the clipboard plain text |
+| X | Speak the clipboard |
+| Z | Clear the clipboard |
+| S | Spell check the selection |
+| D | Spell and define the word |
+| E | Symbols and emoji |
+| C | Insert by Alt code |
+| U | Change case of the selection |
+| W | Count the selection |
+| B | Mark the start of a selection |
+| N | Mark the end of a selection |
+| Y | Copy the marked text |
+| P | Append the marked text |
+| Delete | Delete the marked text |
+| G | Table Capture |
+| I | AI on the selection |
+| R | Run a saved prompt |
+| Q | Quick Note |
+| F | Note for this program |
+| A | Ask Inkwell how to |
+| V | Copy the last announcement |
+| 1 | Paste clip slot 1 |
+| F2 | Paste clip slot 2 |
+| F3 | Paste clip slot 3 |
+| F4 | Paste clip slot 4 |
+| F5 | Paste clip slot 5 |
+| F6 | Paste clip slot 6 |
+| F7 | Paste clip slot 7 |
+| F8 | Paste clip slot 8 |
+| F9 | Paste clip slot 9 |
+| F10 | Paste clip slot 10 |
+| F11 | Paste clip slot 11 |
+| F12 | Paste clip slot 12 |
 
 ## Studio still-picture commands (development build)
 

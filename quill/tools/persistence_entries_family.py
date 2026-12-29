@@ -33,6 +33,11 @@ FAMILY_ENTRIES: dict[str, str] = {
     # version 1 around a DPAPI token; an unreadable file is kept aside and the
     # store starts empty, and losing it loses only what was learned.
     "core/expansion/suggestions/store.py::save": "versioned",
+    # Inkwell's tools (inkwell_tools.json): the Inkwell key and its letters,
+    # saved prompts, notes for programs, Alt codes and symbol lists. A
+    # "schema_version", every field defaulted on read, a damaged file kept
+    # aside, and a newer build's file read and never written over.
+    "core/inkwell_tools/settings.py::save_tool_settings": "versioned",
     # Inkwell's subscribed libraries (IW-LIB): the subscriptions file carries a
     # "version" and every field defaults on read (a damaged file is kept aside
     # and read as none); each kept copy is regenerable by checking again; an
