@@ -149,6 +149,26 @@ _PRESENT_TTL = 30.0
 _ABSENT_TTL = 2.0
 
 
+_cached_name: str | None = None
+_cached_name_at = 0.0
+
+
+def cached_screen_reader_name() -> str:
+    """Which reader runs ("NVDA", "JAWS", "Narrator" or "none"), cached like
+    :func:`cached_screen_reader_active`. Inkwell asks it once per expansion to
+    choose how to type (IW-SR-2), so it must cost nothing on the next one."""
+    global _cached_name, _cached_name_at
+    now = time.monotonic()
+    ttl = _ABSENT_TTL if _cached_name in (None, "none") else _PRESENT_TTL
+    if _cached_name is None or (now - _cached_name_at) > ttl:
+        try:
+            _cached_name = str(detect_screen_reader().name)
+        except Exception:  # noqa: BLE001 - a probe must never raise
+            _cached_name = "none"
+        _cached_name_at = now
+    return _cached_name
+
+
 def cached_screen_reader_active() -> bool:
     """Whether a screen reader runs, cached (30 s if one does, 2 s if none does)."""
     global _cached, _cached_at

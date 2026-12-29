@@ -49,6 +49,7 @@ from quill.platform.windows.expansion_keys import (
     _is_altgr_char,
     _key_down,
     _key_to_char,
+    packet_char,
 )
 from quill.platform.windows.foreground import foreground_window_info
 from quill.platform.windows.password_focus import focus_is_password
@@ -383,10 +384,14 @@ class ExpansionHook:
             int(event.vkCode),
             injected=bool(int(event.flags) & _LLKHF_INJECTED),
             ours=(event.dwExtraInfo or 0) == INJECTION_SIGNATURE,
+            scan=int(event.scanCode),
         )
 
-    def _on_key(self, w_param: int, vk: int, *, injected: bool, ours: bool) -> bool:
+    _packet_scan = 0  # the scanCode: a Unicode keystroke's character
+
+    def _on_key(self, w_param: int, vk: int, *, injected: bool, ours: bool, scan: int = 0) -> bool:
         """A decoded key event. True to swallow it."""
+        self._packet_scan = scan
         if w_param in (_WM_KEYUP, _WM_SYSKEYUP):
             self._reader_key.key_up(vk)
             return False
@@ -463,7 +468,7 @@ class ExpansionHook:
         # Any real key the user types means an earlier expansion is no longer
         # the thing a Backspace would take back.
         self._undo.interrupt()
-        char = _key_to_char(vk)
+        char = packet_char(self._packet_scan) if vk == 0xE7 else _key_to_char(vk)  # VK_PACKET
         if char is None:
             self._buffer.clear()
             return False

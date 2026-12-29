@@ -638,6 +638,22 @@ means every program. To do the same for a whole group at once, use Groups
 (section 8). It is the opposite of Excluded Applications, which lists the
 programs Inkwell never types into at all.
 
+**However you type.** Inkwell expands an abbreviation however its letters
+arrive: from the keyboard, from a braille display's keyboard through NVDA or
+JAWS, from the Windows On-Screen Keyboard or the touch keyboard, and from a
+switch or AAC program that types for you. Dictation is different: most of it
+puts a whole phrase in at once rather than typing letter by letter, so a
+dictated abbreviation does not expand by itself. Say the abbreviation, then
+press your Expand Word key (section 9), and it expands.
+
+**How Inkwell types.** Inkwell finds out which screen reader is running and
+types the way that works best with it. At first that is the same for every
+screen reader: each character as the key that types it on your keyboard,
+which your screen reader treats as ordinary typing. If a program garbles
+expansions, use Test Expansion Here there (section 9b) and tell us the result,
+with the program and the screen reader, so that program can be given a method
+that works.
+
 ## 10b. Inside QUILL itself
 
 QUILL expands your abbreviations in its own editor, from the document, without

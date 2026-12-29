@@ -1400,7 +1400,8 @@ Status: To build; needs owner confirmation of the route.
 
 #### IW-TXT-5 Abbreviations from a braille keyboard
 
-Status: To build (test, then fix).
+Status: In progress. The fix is built (see IW-SR-3); matrix rows B1 and B2
+are written and not yet recorded.
 
 - Typing an abbreviation from a braille keyboard through NVDA and JAWS expands
   it. Part of IW-SR-3.
@@ -1654,7 +1655,12 @@ that command.
 
 ### IW-SR-2 Typing method chosen per screen reader, tested
 
-Status: To build.
+Status: In progress. Built: Inkwell detects the reader and types with the
+method its table gives for that reader and program (real keys or Unicode),
+with a row per program as the override. The matrix is written
+(`docs/qa/inkwell-screen-reader-test-matrix.md`) and no cell is recorded yet:
+every reader uses real keys until a cell says otherwise. Still to do: the
+owner runs the matrix.
 
 - Inkwell detects NVDA, JAWS or Narrator and uses the typing method tested for
   each, with per-program overrides.
@@ -1667,7 +1673,10 @@ Status: To build.
 
 ### IW-SR-3 Expansion from any input
 
-Status: In progress. Still to build: the matrix rows and the guide section.
+Status: In progress. Built: an abbreviation typed as Unicode keystrokes (NVDA's
+braille input, on-screen keyboards, AAC programs) expands, where before each
+such key cleared the buffer; the matrix rows (B1 to K3) and the guide section
+(10a) are written. Still to do: the owner records the rows.
 
 - Test and document braille-keyboard input (through NVDA and JAWS), dictation
   software and on-screen keyboards. Fix whatever does not trigger, and say in

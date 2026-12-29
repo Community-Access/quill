@@ -2055,7 +2055,8 @@ the expansion into the focused program.</li>
 </ul>
 <h4 id="iw-txt-5-abbreviations-from-a-braille-keyboard">IW-TXT-5
 Abbreviations from a braille keyboard</h4>
-<p>Status: To build (test, then fix).</p>
+<p>Status: In progress. The fix is built (see IW-SR-3); matrix rows B1
+and B2 are written and not yet recorded.</p>
 <ul>
 <li>Typing an abbreviation from a braille keyboard through NVDA and JAWS
 expands it. Part of IW-SR-3.</li>
@@ -2334,7 +2335,12 @@ paste mode, and it is what makes Inkwell the one blind users trust.</li>
 </ul>
 <h3 id="iw-sr-2-typing-method-chosen-per-screen-reader-tested">IW-SR-2
 Typing method chosen per screen reader, tested</h3>
-<p>Status: To build.</p>
+<p>Status: In progress. Built: Inkwell detects the reader and types with
+the method its table gives for that reader and program (real keys or
+Unicode), with a row per program as the override. The matrix is written
+(<code>docs/qa/inkwell-screen-reader-test-matrix.md</code>) and no cell
+is recorded yet: every reader uses real keys until a cell says
+otherwise. Still to do: the owner runs the matrix.</p>
 <ul>
 <li>Inkwell detects NVDA, JAWS or Narrator and uses the typing method
 tested for each, with per-program overrides.</li>
@@ -2350,8 +2356,11 @@ keys are injected.</li>
 </ul>
 <h3 id="iw-sr-3-expansion-from-any-input">IW-SR-3 Expansion from any
 input</h3>
-<p>Status: In progress. Still to build: the matrix rows and the guide
-section.</p>
+<p>Status: In progress. Built: an abbreviation typed as Unicode
+keystrokes (NVDA’s braille input, on-screen keyboards, AAC programs)
+expands, where before each such key cleared the buffer; the matrix rows
+(B1 to K3) and the guide section (10a) are written. Still to do: the
+owner records the rows.</p>
 <ul>
 <li>Test and document braille-keyboard input (through NVDA and JAWS),
 dictation software and on-screen keyboards. Fix whatever does not

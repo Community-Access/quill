@@ -57,6 +57,20 @@ def _async_key_down(vk: int) -> bool:
         return False
 
 
+# A Unicode keystroke: the character is in scanCode, not in any key. NVDA's
+# braille input, on-screen keyboards and AAC programs type this way, and the
+# layout lookup answers nothing for it, so without this an abbreviation typed
+# from a braille keyboard never expanded (IW-SR-3, IW-TXT-5).
+_VK_PACKET = 0xE7
+
+
+def packet_char(scan: int) -> str | None:
+    """The character a Unicode keystroke carries, or None for half an emoji."""
+    if not 0 < scan <= 0xFFFF or 0xD800 <= scan <= 0xDFFF:
+        return None  # a surrogate half is not a character an abbreviation holds
+    return chr(scan)
+
+
 def _key_to_char(vk: int) -> str | None:
     """The character *vk* produces right now, or None when it is not typing.
 

@@ -276,7 +276,9 @@ def _unicode_inputs(text: str) -> list[_INPUT]:
     ]
 
 
-def _text_inputs(text: str) -> list[_INPUT]:
+def _text_inputs(text: str, method: str = "keys") -> list[_INPUT]:
+    if method == "unicode":
+        return _unicode_inputs(text)  # IW-SR-2: chosen for this reader or program
     try:
         layout = _target_layout()
         caps_lock = bool(int(_user32.GetKeyState(_VK_CAPITAL)) & 0x01)
@@ -301,7 +303,9 @@ def _ctrl_tap() -> list[_INPUT]:
     return [_key(vk=_VK_CONTROL), _key(vk=_VK_CONTROL, flags=_KEYEVENTF_KEYUP)]
 
 
-def send_text_checked(text: str, *, hush_reader: bool = False) -> InjectionResult:
+def send_text_checked(
+    text: str, *, hush_reader: bool = False, method: str = "keys"
+) -> InjectionResult:
     """Type *text*, and say how much of it Windows accepted.
 
     ``hush_reader`` presses Ctrl on its own straight after the text, in the
@@ -312,14 +316,37 @@ def send_text_checked(text: str, *, hush_reader: bool = False) -> InjectionResul
     echo had begun; a key in the same queue cannot. Ctrl alone does nothing
     in the program typed into. It is never left down: when Windows takes the
     press and not the release, the release is sent again by itself.
+
+    ``method`` is ``"keys"`` (real layout keys, Unicode only where no key
+    types the character) or ``"unicode"``; see
+    :mod:`quill.core.expansion.typing_method`.
     """
-    inputs = _text_inputs(text)
+    inputs = _text_inputs(text, method)
     if not hush_reader or not inputs:
         return _send(inputs)
     result = _send([*inputs, *_ctrl_tap()])
     if result.sent_events == len(inputs) + 1:  # Ctrl went down and did not come up
         _release_ctrl()
     return InjectionResult(len(inputs), min(result.sent_events, len(inputs)))
+
+
+def chosen_typing_method() -> str:
+    """The typing method for the reader running and the program in front (IW-SR-2)."""
+    from quill.core.expansion.typing_method import typing_method
+    from quill.platform.windows.sr_detect import cached_screen_reader_name
+
+    try:
+        from quill.platform.windows.foreground import foreground_window_info
+
+        process = foreground_window_info().process_name or ""
+    except Exception:  # noqa: BLE001 - no window to ask: the reader's method
+        process = ""
+    return str(typing_method(cached_screen_reader_name(), process))
+
+
+def send_text_as_chosen(text: str) -> InjectionResult:
+    """Type *text* the way :func:`chosen_typing_method` picks."""
+    return send_text_checked(text, method=chosen_typing_method())
 
 
 def _release_ctrl() -> None:

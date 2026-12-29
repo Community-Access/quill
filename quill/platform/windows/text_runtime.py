@@ -34,7 +34,7 @@ from quill.platform.windows.text_injector import (
     move_caret_left_checked,
     send_backspaces_checked,
     send_paste_checked,
-    send_text_checked,
+    send_text_as_chosen,
 )
 from quill.platform.windows.text_transaction import (
     SelectionCapture,
@@ -58,7 +58,7 @@ class InkwellTextRuntime:
         target_probe: TargetProbe = probe_focused_target,
         selection_capture: SelectionCapture = capture_uia_selection,
         clipboard: ClipboardPort | None = None,
-        send_text: Callable[[str], InjectionResult] = send_text_checked,
+        send_text: Callable[[str], InjectionResult] = send_text_as_chosen,
         send_backspaces: Callable[[int], InjectionResult] = send_backspaces_checked,
         send_paste: Callable[[], InjectionResult] = send_paste_checked,
         move_caret: Callable[[int], InjectionResult] = move_caret_left_checked,
