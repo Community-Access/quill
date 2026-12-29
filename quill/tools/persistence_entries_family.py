@@ -25,6 +25,10 @@ FAMILY_ENTRIES: dict[str, str] = {
     # Undo Last Import works after a restart: version 1, an unreadable file reads
     # as nothing to undo, and losing it loses only that one undo.
     "core/expansion/importers/last_import.py::save_last_import": "cache",
+    # Inkwell statistics (inkwell_statistics.json, IW-SR-8): a count and a
+    # character total per day, never the text; format and version 1, and an
+    # unreadable file reads as no history yet.
+    "core/expansion/statistics.py::save_log": "versioned",
     # Inkwell's subscribed libraries (IW-LIB): the subscriptions file carries a
     # "version" and every field defaults on read (a damaged file is kept aside
     # and read as none); each kept copy is regenerable by checking again; an
