@@ -1,18 +1,21 @@
-"""No installer shows a listener a checkbox they cannot change without saying why.
+"""No installer shows the Select Components page; the documentation is a real checkbox.
 
-A tester found the Select Components page's "Shared QuillVille runtime" row
-checked, deaf to Space, and announced by the screen reader as an ordinary
-checkbox -- so it sounded broken, and it was there even when the runtime was
-already installed. The row is ``Flags: fixed`` on purpose (every app needs the
-runtime), so the cure is in what the page says and whether it appears at all:
+Inno Setup draws the Select Components page as a custom check list that a
+screen reader reads as "not checked" whatever its state -- the same control
+``test_installer_accessible_checkboxes.py`` keeps out of ``[Tasks]``. A tester
+met it as a "Shared QuillVille runtime" row that was checked, deaf to Space and
+announced as an ordinary box, so it sounded broken; the optional Documentation
+row beside it read no better.
 
-* a components page on which no row can be changed is skipped, and
-* where a row can be changed (the documentation), the runtime row says it is
-  always installed, or already installed.
-
-``installer/shared-runtime.iss`` does both for every app that includes it.
-QuillVille starts an app's setup with no arguments (``install_handoff.py``), so
-its installs and updates meet the same page and are covered by the same code.
+``installer/components-as-tasks.isi`` (included by ``installer/shared-runtime.iss``
+and by every installer with a ``[Components]`` section that does not carry the
+runtime) therefore skips the page in every installer. The fixed rows -- the
+runtime and the app -- stay always installed, and the one optional row, the
+documentation, becomes a native checkbox on the Additional Tasks page, starting
+from the selection Inno already made (the default type on a first install, the
+previous install's choice on an upgrade). QuillVille starts an app's setup with
+no arguments (``install_handoff.py``) and so meets the same pages; the silent
+updater never builds the box and keeps the same selection.
 
 The text checks run everywhere. The compiled probe, like
 ``test_shared_runtime_channel_compiled.py``, runs the real Pascal under Inno
@@ -33,7 +36,8 @@ from quill.core.updater.runtime_slots import PYTHON_MAJOR
 
 REPO = Path(__file__).resolve().parents[3]
 FRAGMENT = REPO / "installer" / "shared-runtime.iss"
-RUNTIME_PREFIX = "Shared QuillVille runtime"
+TASKS_FRAGMENT = REPO / "installer" / "components-as-tasks.isi"
+FAMILY_FRAGMENT = REPO / "installer" / "desktop-and-launch.isi"
 
 pytestmark = pytest.mark.timeout(600)
 
@@ -47,10 +51,10 @@ def _text(path: Path) -> str:
 
 
 def _with_includes(script: Path) -> str:
-    """The script and every file it ``#include``s, one level at a time."""
+    """The script and every file it ``#include``s, nested includes too."""
     seen: set[Path] = set()
     parts: list[str] = []
-    pending = [script]
+    pending = [script.resolve()]
     while pending:
         path = pending.pop()
         if path in seen or not path.is_file():
@@ -89,9 +93,12 @@ SCRIPTS_WITH_COMPONENTS = [
     if _components(script)
 ]
 
-_SKIP_RULE = re.compile(
-    r"function\s+ShouldSkipPage\w*\(PageID:\s*Integer\):\s*Boolean;.*?wpSelectComponents",
-    re.S | re.I,
+_SKIP_ALWAYS = re.compile(
+    r"function\s+FamilyHidesPage\(PageID:\s*Integer\):\s*Boolean;\s*"
+    r"begin\s*Result\s*:=\s*PageID\s*=\s*wpSelectComponents;\s*end;.*?"
+    r"<event\('ShouldSkipPage'\)>\s*function\s+\w+\(PageID:\s*Integer\):\s*Boolean;\s*"
+    r"begin\s*Result\s*:=\s*FamilyHidesPage\(PageID\);\s*end;",
+    re.I | re.S,
 )
 
 
@@ -100,47 +107,47 @@ def test_there_are_installers_with_components_to_check() -> None:
 
 
 @pytest.mark.parametrize("script", SCRIPTS_WITH_COMPONENTS)
-def test_no_page_offers_only_rows_nobody_can_change(script: Path) -> None:
-    rows = _components(script)
-    if all(fixed for _name, _description, fixed in rows):
-        assert _SKIP_RULE.search(_with_includes(script)), (
-            f"{script.name}: every component is fixed, so its components page holds only "
-            "checkboxes nobody can change -- skip it (ShouldSkipPage, wpSelectComponents)"
+def test_no_installer_shows_a_components_page(script: Path) -> None:
+    expanded = _with_includes(script)
+    assert "components-as-tasks.isi" in expanded and _SKIP_ALWAYS.search(expanded), (
+        f"{script.name} has [Components] but does not include installer/components-as-tasks.isi,"
+        " so it shows Inno's components check list, which a screen reader reads as 'not checked'"
+    )
+
+
+@pytest.mark.parametrize("script", SCRIPTS_WITH_COMPONENTS)
+def test_the_only_choice_is_the_documentation(script: Path) -> None:
+    """With the page gone, a second optional row would be a choice nobody can make."""
+    optional = [(name, text) for name, text, fixed in _components(script) if not fixed]
+    assert [name for name, _text in optional] == ["docs"], (script.name, optional)
+    # The fragment finds the row by its caption to word the checkbox.
+    assert optional[0][1].startswith("Documentation"), (script.name, optional[0][1])
+
+
+def test_the_page_is_never_shown_and_the_box_is_a_native_checkbox() -> None:
+    code = _text(TASKS_FRAGMENT)
+    assert code.startswith("[Code]")
+    assert _SKIP_ALWAYS.search(code)
+    assert "FamilyDocsCheck := TNewCheckBox.Create(Page);" in code
+    assert "TNewCheckListBox" not in code
+    # Its default is the selection Inno made: the default type, or the previous install's.
+    assert "FamilyDocsCheck.Checked := WizardIsComponentSelected('docs');" in code
+    # Written back on leaving the page, both ways.
+    assert "WizardSelectComponents('docs')" in code
+    assert "WizardSelectComponents('!docs')" in code
+    assert "FamilyApplyDocsCheck(CurPageID);" in code
+    # Only on the Additional Tasks page desktop-and-launch.isi builds.
+    assert "SetupMessage(msgWizardSelectTasks)" in code
+    assert "SetupMessage(msgWizardSelectTasks)" in _text(FAMILY_FRAGMENT)
+    assert '#include "components-as-tasks.isi"' in _text(FRAGMENT)
+
+
+def test_no_installer_turns_off_the_previous_components() -> None:
+    """An upgrade keeps the documentation choice only while Inno restores it."""
+    for script in _scripts():
+        assert not re.search(r"^UsePreviousComponents\s*=\s*no", _text(script), re.M | re.I), (
+            script.name
         )
-
-
-@pytest.mark.parametrize("script", SCRIPTS_WITH_COMPONENTS)
-def test_the_runtime_row_is_relabelled_by_the_shared_fragment(script: Path) -> None:
-    runtime = [row for row in _components(script) if row[0] == "runtime"]
-    if not runtime:
-        return
-    (_name, description, fixed) = runtime[0]
-    assert fixed, f"{script.name}: the runtime is no longer fixed; revisit this test"
-    # The fragment finds the row by its caption, so the caption must start the
-    # way the fragment expects, and the fragment must be included.
-    assert description.startswith(RUNTIME_PREFIX), (script.name, description)
-    assert re.search(r'#include\s+"[^"]*shared-runtime\.iss"', _text(script)), script.name
-
-
-@pytest.mark.parametrize("script", SCRIPTS_WITH_COMPONENTS)
-def test_every_other_fixed_row_says_it_is_required(script: Path) -> None:
-    for name, description, fixed in _components(script):
-        if fixed and name != "runtime":
-            assert "required" in description.lower(), (script.name, name, description)
-
-
-def test_the_fragment_skips_an_unchangeable_page_and_explains_the_runtime_row() -> None:
-    code = _text(FRAGMENT)
-    assert "<event('ShouldSkipPage')>" in code
-    assert _SKIP_RULE.search(code)
-    assert "ItemEnabled[I]" in code
-    assert "<event('CurPageChanged')>" in code
-    assert f"FamilyRuntimeRowPrefix = '{RUNTIME_PREFIX}'" in code
-    assert "always installed, cannot be turned off" in code
-    assert "already installed and up to date" in code
-    # The already-installed wording is chosen by the very check [Files] uses.
-    label = code[code.index("procedure FamilyLabelRuntimeRow") :]
-    assert "RuntimeNeedsInstall()" in label[: label.index("end;\n\n")]
 
 
 # -- the real Pascal, compiled and run --------------------------------------------
@@ -149,6 +156,8 @@ _PROBE = """
 #define RuntimeVersion "{runtime}"
 #define RuntimeSourceDir "{payload}"
 #define AppRefId "probe"
+#define AppName "Components Probe"
+#define FamilyLaunchExe "probe.exe"
 
 [Setup]
 AppId=QuillComponentsProbe
@@ -163,34 +172,49 @@ Uninstallable=no
 
 [Types]
 Name: "full"; Description: "Full"
+Name: "compact"; Description: "Compact"
 Name: "custom"; Description: "Custom"; Flags: iscustom
 
 [Components]
-Name: "runtime"; Description: "{prefix} (Python)"; Types: full custom; Flags: fixed
-Name: "main"; Description: "Probe (required)"; Types: full custom; Flags: fixed
+Name: "runtime"; Description: "Shared QuillVille runtime (Python)"; Types: full compact custom; \\
+  Flags: fixed
+Name: "main"; Description: "Probe (required)"; Types: full compact custom; Flags: fixed
 {docs}
 
 #include "{fragment}"
+#include "{family}"
 
 [Code]
 procedure InitializeWizard;
 var
-  I: Integer;
   Answer: string;
 begin
-  FamilyLabelRuntimeRow();
-  if FamilyNoComponentCanChange() then
+  // Runs after the fragments' own InitializeWizard, so the Tasks page exists.
+  if FamilyHidesPage(wpSelectComponents) then
     Answer := 'skip'
   else
     Answer := 'show';
-  for I := 0 to WizardForm.ComponentsList.Items.Count - 1 do
+  FamilyAddDocsCheck(FamilyTasksPage());
+  if FamilyDocsCheck = nil then
+    Answer := Answer + #10 + 'no box'
+  else
   begin
-    Answer := Answer + #10;
-    if WizardForm.ComponentsList.ItemEnabled[I] then
-      Answer := Answer + 'enabled|'
+    Answer := Answer + #10 + FamilyDocsCheck.Caption;
+    if FamilyDocsCheck.Checked then
+      Answer := Answer + #10 + 'checked'
     else
-      Answer := Answer + 'fixed|';
-    Answer := Answer + WizardForm.ComponentsList.ItemCaption[I];
+      Answer := Answer + #10 + 'unchecked';
+    if FamilyDocsCheck.Top > DesktopIconCheck.Top then
+      Answer := Answer + #10 + 'below the desktop box'
+    else
+      Answer := Answer + #10 + 'over the desktop box';
+    // Turn it over and leave the page: the selection follows the box.
+    FamilyDocsCheck.Checked := not FamilyDocsCheck.Checked;
+    FamilyApplyDocsCheck(FamilyDocsPageID);
+    if WizardIsComponentSelected('docs') then
+      Answer := Answer + #10 + 'docs selected'
+    else
+      Answer := Answer + #10 + 'docs not selected';
   end;
   SaveStringToFile(ExpandConstant('{{param:PROBE|}}'), Answer, False);
   // Abort in InitializeWizard ends Setup before any page or file.
@@ -198,7 +222,7 @@ begin
 end;
 """
 
-_DOCS_ROW = 'Name: "docs"; Description: "Documentation"; Types: full'
+_DOCS_ROW = 'Name: "docs"; Description: "Documentation (User Guide)"; Types: full custom'
 
 
 @pytest.fixture(scope="module")
@@ -217,7 +241,7 @@ def probes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     root = tmp_path_factory.mktemp("components probe")
     payload = root / "payload"
     payload.mkdir()
-    # A CPython patch no runtime has: the setup must decide it needs installing.
+    # A CPython patch no runtime has, so nothing installed can match it.
     (payload / "quillville-runtime.json").write_text(
         json.dumps({"python": f"{PYTHON_MAJOR}.999", "build": "2026-12-28T00:00:00Z"}),
         encoding="utf-8",
@@ -245,9 +269,9 @@ def probes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
                 payload=payload,
                 out=root / "out",
                 name=name,
-                prefix=RUNTIME_PREFIX,
                 docs=docs,
                 fragment=FRAGMENT,
+                family=FAMILY_FRAGMENT,
             ),
             encoding="utf-8",
         )
@@ -259,31 +283,41 @@ def probes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     return built
 
 
-def _ask(setup: Path, tmp: Path) -> list[str]:
+def _ask(setup: Path, tmp: Path, *args: str) -> list[str]:
     answer = tmp / "answer.txt"
     answer.unlink(missing_ok=True)
     subprocess.run(
-        [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/PROBE={answer}"],
+        [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/PROBE={answer}", *args],
         timeout=120,
         check=False,
     )
     return answer.read_text(encoding="utf-8").split("\n")
 
 
-def test_a_page_with_an_optional_row_stays_and_says_the_runtime_is_always_installed(
+def test_a_first_install_skips_the_page_and_offers_the_docs_checked(
     probes: dict[str, Path], tmp_path: Path
 ) -> None:
-    verdict, runtime, main, docs = _ask(probes["with-docs"], tmp_path)
-    assert verdict == "show"
-    assert runtime == (
-        "fixed|Shared QuillVille runtime (Python): always installed, cannot be turned off; "
-        "reused by every QuillVille app"
-    )
-    assert main == "fixed|Probe (required)"
-    assert docs == "enabled|Documentation"
+    assert _ask(probes["with-docs"], tmp_path) == [
+        "skip",
+        "Install the d&ocumentation (User Guide)",
+        "checked",
+        "below the desktop box",
+        "docs not selected",
+    ]
 
 
-def test_a_page_of_fixed_rows_only_is_skipped(probes: dict[str, Path], tmp_path: Path) -> None:
-    verdict, *rows = _ask(probes["fixed-only"], tmp_path)
-    assert verdict == "skip"
-    assert [row.split("|")[0] for row in rows] == ["fixed", "fixed"]
+def test_a_previous_choice_without_docs_starts_unchecked(
+    probes: dict[str, Path], tmp_path: Path
+) -> None:
+    """/COMPONENTS sets the starting selection the way a previous install does."""
+    assert _ask(probes["with-docs"], tmp_path, "/COMPONENTS=runtime,main") == [
+        "skip",
+        "Install the d&ocumentation (User Guide)",
+        "unchecked",
+        "below the desktop box",
+        "docs selected",
+    ]
+
+
+def test_without_an_optional_row_there_is_no_box(probes: dict[str, Path], tmp_path: Path) -> None:
+    assert _ask(probes["fixed-only"], tmp_path) == ["skip", "no box"]

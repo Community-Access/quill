@@ -1,0 +1,113 @@
+[Code]
+// -- no Select Components page; the documentation is a real checkbox ----------
+//
+// Inno draws the Select Components page as a custom check list that a screen
+// reader reads as "not checked" whatever its state (the same control
+// test_installer_accessible_checkboxes.py keeps out of [Tasks]). A tester met
+// it as a "Shared QuillVille runtime" row that was checked, deaf to Space and
+// announced as an ordinary box -- broken, to a listener -- and the optional
+// Documentation row beside it read no better. So no app that includes this
+// fragment shows that page at all:
+//   * the runtime and main components are Flags: fixed and always installed,
+//     exactly as before; nothing about them is ever a choice;
+//   * the one optional component, the documentation, is a native checkbox
+//     (TNewCheckBox, which announces checked and not checked) on the
+//     Additional Tasks page desktop-and-launch.isi builds, placed under every
+//     box already there.
+// Its default is the selection Inno already made: "docs" is in the default
+// (full) setup type, so a first install has it checked; an upgrade starts as
+// the person left it, because Inno restores the previous install's components
+// (UsePreviousComponents) before any page is shown. Leaving the page, the box
+// is written back with WizardSelectComponents. A silent install (/VERYSILENT:
+// every app's updater) never builds the box and so keeps that same selection,
+// and QuillVille, which starts an app's setup with no arguments
+// (install_handoff.py), gets the same pages a person running it does.
+// Unchecking it on an upgrade stops installing the documentation; it does not
+// delete what an earlier install put there, as deselecting the component
+// never did. Pinned by tests/unit/structure/test_components_page.py.
+const
+  FamilyDocsRowPrefix = 'Documentation';
+
+var
+  FamilyDocsCheck: TNewCheckBox;
+  FamilyDocsPageID: Integer;
+
+// The documentation row of the components list, or -1 when the script has
+// none (Quill GitHub installs everything and declares no components).
+function FamilyDocsRow(): Integer;
+var
+  I: Integer;
+begin
+  Result := -1;
+  for I := 0 to WizardForm.ComponentsList.Items.Count - 1 do
+    if Pos(FamilyDocsRowPrefix, WizardForm.ComponentsList.ItemCaption[I]) = 1 then
+    begin
+      Result := I;
+      exit;
+    end;
+end;
+
+// Built the first time the Additional Tasks page is shown, below every box
+// the page already holds, so the app's own boxes keep their places.
+procedure FamilyAddDocsCheck(Page: TWizardPage);
+var
+  Row, I, Bottom: Integer;
+begin
+  Row := FamilyDocsRow();
+  if (FamilyDocsCheck <> nil) or (Row < 0) then
+    exit;
+  Bottom := 0;
+  for I := 0 to Page.Surface.ControlCount - 1 do
+    if Page.Surface.Controls[I].Top + Page.Surface.Controls[I].Height > Bottom then
+      Bottom := Page.Surface.Controls[I].Top + Page.Surface.Controls[I].Height;
+  FamilyDocsCheck := TNewCheckBox.Create(Page);
+  FamilyDocsCheck.Parent := Page.Surface;
+  FamilyDocsCheck.Left := 0;
+  FamilyDocsCheck.Top := Bottom + ScaleY(12);
+  FamilyDocsCheck.Width := Page.SurfaceWidth;
+  // "Documentation (User Guide, ...)" becomes "Install the documentation (User Guide, ...)".
+  FamilyDocsCheck.Caption := 'Install the d&ocumentation' +
+    Copy(WizardForm.ComponentsList.ItemCaption[Row], Length(FamilyDocsRowPrefix) + 1, MaxInt);
+  FamilyDocsCheck.Checked := WizardIsComponentSelected('docs');
+  FamilyDocsPageID := Page.ID;
+end;
+
+// The event implementations below only call these, so a test can call them too.
+function FamilyHidesPage(PageID: Integer): Boolean;
+begin
+  Result := PageID = wpSelectComponents;
+end;
+
+procedure FamilyApplyDocsCheck(CurPageID: Integer);
+begin
+  if (FamilyDocsCheck <> nil) and (CurPageID = FamilyDocsPageID) then
+  begin
+    if FamilyDocsCheck.Checked then
+      WizardSelectComponents('docs')
+    else
+      WizardSelectComponents('!docs');
+  end;
+end;
+
+<event('ShouldSkipPage')>
+function ShouldSkipPage_FamilyNoComponentsPage(PageID: Integer): Boolean;
+begin
+  Result := FamilyHidesPage(PageID);
+end;
+
+<event('CurPageChanged')>
+procedure CurPageChanged_FamilyDocsCheck(CurPageID: Integer);
+var
+  Page: TWizardPage;
+begin
+  Page := PageFromID(CurPageID);
+  if (Page <> nil) and (Page.Caption = SetupMessage(msgWizardSelectTasks)) then
+    FamilyAddDocsCheck(Page);
+end;
+
+<event('NextButtonClick')>
+function NextButtonClick_FamilyDocsCheck(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  FamilyApplyDocsCheck(CurPageID);
+end;

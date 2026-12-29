@@ -145,5 +145,6 @@ Type: filesandordirs; Name: "{app}\_internal"
 ; The desktop icon and "Launch ... now" boxes every family installer offers.
 #define FamilyLaunchExe AppExeName
 #include "..\..\..\installer\desktop-and-launch.isi"
+#include "..\..\..\installer\components-as-tasks.isi"
 
 #include "..\..\..\installer\license-radio-group.isi"
