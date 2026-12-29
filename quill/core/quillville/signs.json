@@ -94,14 +94,13 @@
     "quilllite": {
       "lit": false,
       "missing_signs": [
-        "held by its owner"
+        "held by its owner",
+        "a download on a signed update feed",
+        "a screen-reader sign-off for 2.0.0"
       ],
-      "published": "1.1.2",
-      "version": "1.1.2",
-      "waived": [
-        "whats_new",
-        "guest_book"
-      ]
+      "published": "",
+      "version": "2.0.0",
+      "waived": []
     },
     "quillpress": {
       "lit": false,
