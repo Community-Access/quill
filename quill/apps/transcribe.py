@@ -133,6 +133,7 @@ class QuillTranscribeFrame(
             launch_heal.heal_in_background(
                 self._task_manager, transcribe_startup.heal_launch_at_startup
             )
+            self._refresh_voice_library()  # insert by voice's snapshot, read on a worker
         self._transcription_resume_timer = wx.CallLater(500, self._resume_transcription_queue)
 
     def _resume_transcription_queue(self) -> None:

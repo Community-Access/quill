@@ -2000,6 +2000,7 @@
             "toasts_enabled": "bool",
             "dictation": "dict[str, Any]",
             "open_progress_on_start": "bool",
+            "insert_by_voice": "bool",
             "ai_connection": "str",
             "ai_own_key_provider": "str",
             "ai_own_key_model": "str",
@@ -2011,11 +2012,11 @@
             "read_only": "bool"
           }
         },
-        "function:quill.core.transcribe.settings:save_settings": "sha256:79bbcd3f99da4daf",
+        "function:quill.core.transcribe.settings:save_settings": "sha256:4a3d1c9ebcb7df0d",
         "constant:quill.core.transcribe.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
+      "note": "adds insert_by_voice (IW-TXT-4), a switch on by default; older builds ignore the key and keep their behaviour"
     },
     "weather.settings": {
       "current": 1,

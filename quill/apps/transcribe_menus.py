@@ -193,6 +193,16 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
         host._settings.toasts_enabled,
         lambda on: host.set_option("toasts_enabled", on),
     )
+    # Insert by voice (IW-TXT-4): "QUILL insert abbreviation sig", "QUILL insert
+    # clip 3". Set once, so no chord: the Alt path shows (rule 9).
+    options.AppendSeparator()
+    _check(
+        host,
+        options,
+        "Insert Abbreviations and Clips by &Voice (Alt+O, V)",
+        host.insert_by_voice_on(),
+        host.set_insert_by_voice,
+    )
     # Alt+Shift+M and where the sounds play, as in every QUILL app (ui/app_sounds).
     from quill.ui import app_sounds
 

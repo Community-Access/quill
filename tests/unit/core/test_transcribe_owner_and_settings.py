@@ -140,6 +140,7 @@ def test_settings_never_hold_transcript_text_or_keys(tmp_path: Path) -> None:
         "start_in_tray",
         "close_to_tray",
         "open_progress_on_start",
+        "insert_by_voice",  # IW-TXT-4: a switch, never the entries or the clips
         "notify_transcription_finished",
         "toasts_enabled",
         "inkwell_checked",
@@ -154,7 +155,12 @@ def test_settings_never_hold_transcript_text_or_keys(tmp_path: Path) -> None:
         "ai_seeded",
         "ai_sign_in_noticed",
     }
-    for name in ("notify_transcription_finished", "toasts_enabled", "open_progress_on_start"):
+    for name in (
+        "notify_transcription_finished",
+        "toasts_enabled",
+        "open_progress_on_start",
+        "insert_by_voice",
+    ):
         assert saved[name] is True
 
 

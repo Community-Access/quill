@@ -21,6 +21,13 @@ listener chooses another (owner, 2026-10-12: a dictation app with no key to
 start it was one more step before the first word). Emptying it is still a
 choice that is kept: then nothing is registered with Windows.
 
+**Insert by voice** (``insert_by_voice``, IW-TXT-4): "QUILL insert
+abbreviation sig" and "QUILL insert clip 3" while dictating. On by default:
+in QUILL Transcribe a command needs the command word (strict mode), so it
+cannot fire from ordinary dictation; it only reads the family's own files and
+sends nothing anywhere; and someone who never says it never meets it. Off,
+every insert command -- snippets too -- says so and types nothing.
+
 **From Quill Inkwell, once.** Somebody who used Inkwell's Dictate Anywhere
 already chose an engine, a microphone and a key there. The first time
 Transcribe runs it copies those into its own file -- Inkwell's file is read,
@@ -104,6 +111,8 @@ class TranscribeSettings:
     #: The shared dictation settings, under their shared names.
     dictation: dict[str, Any] = field(default_factory=dict)
     open_progress_on_start: bool = True
+    #: Insert by voice (IW-TXT-4): abbreviations, clips and snippets said while dictating.
+    insert_by_voice: bool = True
     #: Choose Your AI (codex.md 10A.6): "" is "not yet decided", migrated once.
     ai_connection: str = ""
     ai_own_key_provider: str = "openai"
@@ -141,6 +150,7 @@ def load_settings(data_dir: Path) -> TranscribeSettings:
     settings.start_in_tray = bool(raw.get("start_in_tray", False))
     settings.close_to_tray = bool(raw.get("close_to_tray", True))
     settings.open_progress_on_start = bool(raw.get("open_progress_on_start", True))
+    settings.insert_by_voice = bool(raw.get("insert_by_voice", True))
     settings.inkwell_checked = bool(raw.get("inkwell_checked", False))
     for name in _NOTIFY_FIELDS:
         setattr(settings, name, bool(raw.get(name, True)))
@@ -187,6 +197,7 @@ def save_settings(data_dir: Path, settings: TranscribeSettings) -> None:
                 "start_in_tray": settings.start_in_tray,
                 "close_to_tray": settings.close_to_tray,
                 "open_progress_on_start": settings.open_progress_on_start,
+                "insert_by_voice": settings.insert_by_voice,
                 "inkwell_checked": settings.inkwell_checked,
                 **{name: getattr(settings, name) for name in _NOTIFY_FIELDS},
                 "dictation": dict(settings.dictation),

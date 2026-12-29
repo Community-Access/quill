@@ -38,6 +38,7 @@ from typing import Any
 
 import wx
 
+from quill.apps.transcribe_insert_voice import TranscribeInsertVoiceMixin
 from quill.apps.transcribe_talk import TranscribeTalkMixin
 from quill.core.sound_events import SoundEvent
 from quill.ui.dictation_field_hold import FieldHoldMixin
@@ -98,6 +99,7 @@ class _Feedback:
     def state_changed(self, state: Any) -> None:
         self._host._dictation_state_changed()
         self._host._braille_state_change()
+        self._host._voice_library_phrase()  # insert by voice: read when dictation starts
 
     def show_commands(self) -> None:
         """Said "what can I say" while dictating: a short spoken answer (D-7).
@@ -105,10 +107,8 @@ class _Feedback:
         self.say(self._host.spoken_commands_summary())
 
     def library(self) -> Any:
-        """Snippets, abbreviations and clips by voice: insert only (D-8 slice)."""
-        from quill.ui.windows_dictation_anywhere_library import AnywhereLibrary
-
-        return AnywhereLibrary()
+        """Snippets, abbreviations and clips by voice: insert only (D-8, IW-TXT-4)."""
+        return self._host._voice_library()  # transcribe_insert_voice.py
 
     def review(self) -> Any:
         """Review Dictation (D-2): the window held words wait in before Insert."""
@@ -143,6 +143,7 @@ class _Feedback:
         written = getattr(self._host, "_practice_phrase_written", None)
         if callable(written):
             written(text)
+        self._host._voice_library_phrase()  # an abbreviation added meanwhile is seen
 
 
 class _ChosenModelOnly:
@@ -177,7 +178,7 @@ class _ChosenModelOnly:
         return getattr(self._inner, name)
 
 
-class TranscribeDictationMixin(TranscribeTalkMixin, FieldHoldMixin):
+class TranscribeDictationMixin(TranscribeTalkMixin, FieldHoldMixin, TranscribeInsertVoiceMixin):
     """On ``QuillTranscribeFrame``: start, stop, pause and resume."""
 
     _settings: Any
