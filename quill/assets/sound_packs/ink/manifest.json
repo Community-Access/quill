@@ -19,6 +19,7 @@
     "inkwell_library_updated": "inkwell_library_updated.wav",
     "inkwell_near_miss": "inkwell_near_miss.wav",
     "inkwell_refused": "inkwell_refused.wav",
+    "inkwell_suggestion": "inkwell_suggestion.wav",
     "inkwell_waiting": "inkwell_waiting.wav",
     "scan_camera_shutter": "scan_camera_shutter.wav",
     "scan_camera_locked": "scan_camera_locked.wav",

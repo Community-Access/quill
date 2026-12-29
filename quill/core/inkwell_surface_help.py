@@ -217,6 +217,26 @@ PURPOSES: dict[str, str] = {
         "a long library. It stays open while you work; it keeps counts only, never "
         "what was typed."
     ),
+    "Suggestions from Your Typing": (
+        "The phrases you type often, each typed at least 5 times in 14 days, the most "
+        "often first. Choose one, change the proposed abbreviation if you like, then "
+        "Make Abbreviation to add it to the library QUILL shares, Not This One so it is "
+        "never suggested again, or Not in This Program to stop learning where it was "
+        "typed. Close leaves the rest for later. This window never opens by itself: a "
+        "new suggestion only plays a sound."
+    ),
+    "What Inkwell Has Learned": (
+        "Everything Quill Inkwell keeps from your typing, as plain text: where it "
+        "learns, whether it is paused, every phrase kept in words with how often and "
+        "where you typed it, how many phrases are only scrambled numbers, and where the "
+        "encrypted file is. Nothing here is sent anywhere. Forget Everything Learned, in "
+        "the same menu, empties it."
+    ),
+    "Forget Everything Learned": (
+        "Whether to forget every phrase and answer Quill Inkwell learned from your "
+        "typing. No is the default and forgets nothing; Yes empties the store and "
+        "learning starts again from nothing."
+    ),
     "Review Before Typing": (
         "The abbreviation you chose, exactly as it will be typed: dates worked out, "
         "and keys, waits and the cursor said in brackets. Insert types it, asking any "

@@ -130,9 +130,13 @@ class InkwellOutcomesMixin:
 
     def _on_hook_notice(self, notice: Any) -> None:
         """Learn mode, a near miss, or a finished word to check. Worker thread."""
-        from quill.platform.windows.expansion_hook_words import LEARN, NEAR_MISS, SPELLING
+        from quill.platform.windows.expansion_hook_words import LEARN, NEAR_MISS, SPELLING, TYPED
 
-        if notice.kind == LEARN:
+        if notice.kind == TYPED:
+            offer = getattr(self, "_offer_typed", None)  # the suggestions learner, queued
+            if callable(offer):
+                offer(notice.payload)
+        elif notice.kind == LEARN:
             from quill.core.expansion.word_watch import describe_for_learning
 
             wx.CallAfter(self._announce, describe_for_learning(notice.payload))

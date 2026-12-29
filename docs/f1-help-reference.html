@@ -5995,7 +5995,7 @@ stop. Speakers would echo.</li>
 and hear the count.</li>
 </ul>
 <h2 id="quill-inkwell">Quill Inkwell</h2>
-<p>Control coverage: 57 audited sites (57 helped).</p>
+<p>Control coverage: 65 audited sites (65 helped).</p>
 <h3 id="every-window-and-what-it-is-for-4">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6122,6 +6122,10 @@ goes back to the builder.</p>
 <p><strong>Folder to Export the Library Into.</strong> Choose where the
 library is written, such as a shared folder; Inkwell makes a folder
 named after the library inside it.</p>
+<p><strong>Forget Everything Learned.</strong> Whether to forget every
+phrase and answer Quill Inkwell learned from your typing. No is the
+default and forgets nothing; Yes empties the store and learning starts
+again from nothing.</p>
 <p><strong>Formatting.</strong> Bold, italic, underline, a link or a
 list, pasted where a program can take formatting, such as mail and Word;
 elsewhere the words are typed plainly.</p>
@@ -6263,6 +6267,13 @@ suggested from your document, one check box each, all starting cleared.
 Check the ones you want and press OK to add them to the library QUILL
 shares; Cancel adds none. An abbreviation you already have is never
 suggested, so nothing here can replace one of yours.</p>
+<p><strong>Suggestions from Your Typing.</strong> The phrases you type
+often, each typed at least 5 times in 14 days, the most often first.
+Choose one, change the proposed abbreviation if you like, then Make
+Abbreviation to add it to the library QUILL shares, Not This One so it
+is never suggested again, or Not in This Program to stop learning where
+it was typed. Close leaves the rest for later. This window never opens
+by itself: a new suggestion only plays a sound.</p>
 <p><strong>Template Builder.</strong> Build a template step by step,
 without typing any template code. Type the words that stay the same;
 where something changes each time, put the cursor there and choose Add
@@ -6288,6 +6299,12 @@ No is the default.</p>
 and ready. Install and restart now applies it and relaunches – your
 abbreviations and settings are kept – or Open folder shows you the
 installer to run later.</p>
+<p><strong>What Inkwell Has Learned.</strong> Everything Quill Inkwell
+keeps from your typing, as plain text: where it learns, whether it is
+paused, every phrase kept in words with how often and where you typed
+it, how many phrases are only scrambled numbers, and where the encrypted
+file is. Nothing here is sent anywhere. Forget Everything Learned, in
+the same menu, empties it.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -6391,10 +6408,55 @@ the same library QUILL expands from, and close. If none are checked,
 nothing is added.</li>
 <li><code>cancel</code>: Close without adding any of the suggested
 abbreviations.</li>
+</ul>
+<h4
+id="typingsuggestionsdialog-quillappsinkwell_suggest_dialogpy">TypingSuggestionsDialog
+(<code>quill/apps/inkwell_suggest_dialog.py</code>)</h4>
+<ul>
+<li><code>self.list</code>: The phrases Quill Inkwell noticed you typing
+at least five times in two weeks, the most often first, each with how
+many times and the program it was last typed in. Choose one; the
+abbreviation box below proposes a short form for it.</li>
+<li><code>self.short</code>: The abbreviation Make Abbreviation adds for
+the selected phrase: the first letter of each word, which you can
+change. Enter makes it.</li>
+<li><code>self.make_button</code>: Add the abbreviation in the box for
+the selected phrase to your library, the one QUILL shares. The phrase is
+not suggested again.</li>
+<li><code>self.refuse_button</code>: Never suggest the selected phrase
+again. Only a scrambled number is kept, so Inkwell remembers the answer
+without keeping the words.</li>
+<li><code>self.not_here_button</code>: Stop learning from your typing in
+the program the selected phrase was typed in, and forget the phrase.
+Preferences, Suggestions, changes the list of programs later.</li>
+<li><code>close</code>: Close the suggestions. Anything not answered
+stays for next time.</li>
+</ul>
+<h4
+id="suggestionsdialog-quillappsinkwell_suggest_dialogpy-1">SuggestionsDialog
+(<code>quill/apps/inkwell_suggest_dialog.py</code>)</h4>
+<ul>
 <li><code>box</code>: Check this to add the abbreviation to your library
 when you press OK. It starts cleared, so nothing the AI suggested is
 added unless you check it. You can change or delete it later in Manage
 Abbreviations.</li>
+</ul>
+<h4
+id="suggestionspage-quillappsinkwell_suggestion_prefspy">SuggestionsPage
+(<code>quill/apps/inkwell_suggestion_prefs.py</code>)</h4>
+<ul>
+<li><code>self.enabled</code>: Suggest abbreviations from my typing:
+Quill Inkwell notices phrases of 3 to 12 words you type often and offers
+to make each one an abbreviation. Off until you turn it on, and you are
+asked first. Until a phrase is typed 5 times in 14 days it is kept only
+as a scrambled number; everything is encrypted for your Windows account,
+never sent anywhere and never in a family backup. Turning it off deletes
+everything it learned.</li>
+<li><code>self.mode</code>: Where Inkwell learns from your typing: in
+every program except those in the list below, or only in the programs in
+the list, such as only Outlook and Word. Password managers, sign-in
+windows, excluded programs and QUILL’s own editor are never learned from
+either way.</li>
 </ul>
 <h4
 id="templatebuilderdialog-quilluitemplate_builder_dialogpy">TemplateBuilderDialog

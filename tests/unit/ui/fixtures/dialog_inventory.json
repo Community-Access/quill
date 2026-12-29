@@ -62,6 +62,7 @@
   "quill/apps/inkwell_libraries.py::InkwellLibrariesMixin.export_group_as_library::wx.DirDialog": "native",
   "quill/apps/inkwell_libraries.py::InkwellLibrariesMixin.export_group_as_library::wx.SingleChoiceDialog": "native",
   "quill/apps/inkwell_suggest_dialog.py::SuggestionsDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/apps/inkwell_suggest_dialog.py::TypingSuggestionsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/lite_dialogs.py::ask_line_number::wx.Dialog": "hardened_custom",
   "quill/apps/lite_dialogs.py::choose_document_language::wx.Dialog": "hardened_custom",
   "quill/apps/lite_dialogs.py::choose_from_rows::wx.Dialog": "hardened_custom",

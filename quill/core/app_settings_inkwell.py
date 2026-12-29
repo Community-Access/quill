@@ -218,4 +218,25 @@ def inkwell_settings(ai_tasks: SettingEntry) -> tuple[SettingEntry, ...]:
             description="Paste recent, clip slot and other clipboard keys. On the Keys page.",
             aliases=("clipboard", "hotkey", "shortcut", "global key", "slot", "paste recent"),
         ),
+        SettingEntry(
+            "inkwell.typing_suggestions",
+            "Suggest abbreviations from my typing",
+            description="Suggestions from your typing, off until you turn them on; turning "
+            "them off deletes what was learned. On the Suggestions page.",
+            aliases=("suggest", "suggestions", "learn", "phrases", "typing", "privacy"),
+        ),
+        SettingEntry(
+            "inkwell.suggestion_programs_mode",
+            "Learn in",
+            description="Learn from typing in every program except those listed, or only "
+            "in them. On the Suggestions page.",
+            aliases=("suggestions", "programs", "only in", "except", "learn"),
+        ),
+        SettingEntry(
+            "inkwell.suggestion_programs",
+            "Programs for that choice",
+            description="The programs suggestions learn in, or leave alone. On the "
+            "Suggestions page.",
+            aliases=("suggestions", "programs", "outlook", "word", "exclude"),
+        ),
     )

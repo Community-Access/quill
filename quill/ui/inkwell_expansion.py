@@ -163,6 +163,9 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin, InkwellOutcomesMixin, Inkwell
         if self._hook is not None:
             self._hook.stop()
             self._hook = None
+        stop_learning = getattr(self, "_stop_suggestions", None)  # inkwell_suggestions
+        if callable(stop_learning):
+            stop_learning()
         if getattr(self, "_uses_pending", 0):
             self._flush_usage(stopping=True)
 

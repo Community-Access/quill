@@ -54,6 +54,8 @@ POSTING_CALLS: frozenset[str] = frozenset({
     "_play_speech_sound",
     "_cue",
     "_play_cue",
+    # Quill Inkwell's outcome cues (quill/ui/inkwell_outcomes.py).
+    "play_cue",
 })
 
 #: Where each app's own code lives. "quill" is everything that is not somebody

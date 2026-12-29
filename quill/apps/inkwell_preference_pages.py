@@ -16,6 +16,8 @@ shape of QUILL Player's (:mod:`quill.apps.player_preference_pages`), drawn by
   (the family list pattern).
 * **Sound and Speech** -- the spoken confirmation, the expansion sound and
   where the app's sounds play.
+* **Suggestions** -- suggestions from your typing, off until you turn them on,
+  and where they learn (:mod:`quill.apps.inkwell_suggestion_prefs`).
 * **Keys** -- Inkwell's three system-wide keys (:func:`build_keys`), each with
   the key it has now, a Change button (the shared picker, with the family's
   conflict checks) and a Clear button. A key changes the moment it is chosen,
@@ -41,6 +43,7 @@ __all__ = [
     "KEYS",
     "PAGE_OF",
     "SOUND",
+    "SUGGESTIONS",
     "build_excluded",
     "build_keys",
     "categories",
@@ -54,6 +57,7 @@ EXCLUDED = "Excluded Applications"
 SOUND = "Sound and Speech"
 KEYS = "Keys"
 CLIPBOARD = "Clipboard"
+SUGGESTIONS = "Suggestions"
 
 #: Each spec row's page, by its settings-index key. A key listed nowhere goes
 #: on General, so a new row is never lost.
@@ -106,6 +110,11 @@ _PAGES: tuple[tuple[str, str], ...] = (
         "Clipboard: whether Quill Inkwell keeps a history of what you copy, how much "
         "and for how long, the programs it never keeps copies from, how append mode "
         "and Combine join text, and where Clipman is.",
+    ),
+    (
+        SUGGESTIONS,
+        "Suggestions: whether Quill Inkwell suggests abbreviations from phrases you type "
+        "often, off until you turn it on, and the programs it learns in or leaves alone.",
     ),
     (
         KEYS,

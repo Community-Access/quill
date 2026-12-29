@@ -196,6 +196,8 @@ class SoundEvent(StrEnum):
     INKWELL_WAITING = "inkwell_waiting"
     INKWELL_LIBRARY_UPDATED = "inkwell_library_updated"
     INKWELL_NEAR_MISS = "inkwell_near_miss"
+    #: A new suggestion from your typing (IW-SUG-5): one quiet sound, no focus.
+    INKWELL_SUGGESTION = "inkwell_suggestion"
     #: QUILL Scan's camera took a picture: a shutter, not a tone.
     SCAN_CAMERA_SHUTTER = "scan_camera_shutter"
     #: QUILL Scan's position tone, a ladder: 0 is nothing in view, 9 is fully

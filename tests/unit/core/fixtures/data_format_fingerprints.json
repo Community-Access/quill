@@ -495,6 +495,9 @@
             "near_miss_speak": "bool",
             "autocorrect_everywhere": "bool",
             "spelling_alert": "bool",
+            "typing_suggestions": "bool",
+            "suggestion_programs_mode": "str",
+            "suggestion_programs": "list[str]",
             "action_feedback": "str",
             "start_in_tray": "bool",
             "close_to_tray": "bool",
@@ -514,7 +517,7 @@
         "constant:quill.core.expansion.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": "Inkwell 1.0.0: learn_mode, near_miss_alert, near_miss_speak, autocorrect_everywhere, spelling_alert (all off) and action_feedback (both). Additive; an older build ignores keys it does not know, and a missing key reads as its default."
+      "note": ""
     },
     "lite.keymap": {
       "current": 1,

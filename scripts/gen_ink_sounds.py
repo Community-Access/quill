@@ -1190,6 +1190,8 @@ def generate_inkwell_outcomes() -> None:
     * **library updated** -- a quick three-note bell turn, down then up: the
       library changed, nothing to act on.
     * **near miss** -- two short high blips a semitone apart: "almost".
+    * **suggestion** -- a soft two-note chime rising a fourth, quieter than the
+      rest: a suggestion from your typing is waiting, nothing to do now.
     """
     refused = _concat(
         _tone(294, 90, tri_at, _swell_env(4, 20, 0.6, 30)),
@@ -1207,6 +1209,8 @@ def generate_inkwell_outcomes() -> None:
         _tone(1480, 45, sine_at, _swell_env(3, 10, 0.7, 20)),
     )
     write_wav("inkwell_near_miss.wav", near, vol=0.30)
+    suggestion = _concat(_bell(659, 90), _silence(30), _bell(880, 180))
+    write_wav("inkwell_suggestion.wav", suggestion, vol=0.26)
 
 
 def generate_inline_note_line() -> None:

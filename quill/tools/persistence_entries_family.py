@@ -29,6 +29,10 @@ FAMILY_ENTRIES: dict[str, str] = {
     # character total per day, never the text; format and version 1, and an
     # unreadable file reads as no history yet.
     "core/expansion/statistics.py::save_log": "versioned",
+    # Suggestions from your typing (inkwell_suggestions.json, IW-SUG): format and
+    # version 1 around a DPAPI token; an unreadable file is kept aside and the
+    # store starts empty, and losing it loses only what was learned.
+    "core/expansion/suggestions/store.py::save": "versioned",
     # Inkwell's subscribed libraries (IW-LIB): the subscriptions file carries a
     # "version" and every field defaults on read (a damaged file is kept aside
     # and read as none); each kept copy is regenerable by checking again; an

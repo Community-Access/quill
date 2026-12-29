@@ -37,7 +37,12 @@ _OFF_SWITCHES: tuple[str, ...] = (
     "near_miss_speak",
     "autocorrect_everywhere",
     "spelling_alert",
+    "typing_suggestions",
 )
+
+#: Where suggestions from your typing learn (IW-SUG-4): everywhere except the
+#: listed programs, or only in them.
+SUGGESTION_PROGRAM_MODES: tuple[str, ...] = ("except", "only")
 
 
 @dataclass(slots=True)
@@ -78,6 +83,15 @@ class InkwellSettings:
     #: Live spelling alert (IW-SPELL-3): a tone when a finished word is
     #: misspelled, in any program. Off by default.
     spelling_alert: bool = False
+    #: Suggestions from your typing (IW-SUG): notice phrases typed often and
+    #: offer each as an abbreviation. Opt-in only: off until somebody says Yes
+    #: to the plain explanation, and turning it off deletes what was learned.
+    typing_suggestions: bool = False
+    #: "except" learns everywhere but :attr:`suggestion_programs`; "only"
+    #: learns only in them (IW-SUG-4).
+    suggestion_programs_mode: str = "except"
+    #: Program file names (lower case) for :attr:`suggestion_programs_mode`.
+    suggestion_programs: list[str] = field(default_factory=list)
     #: How an outcome that worked is reported: "sound", "speech", "both" or
     #: "silent" (the family's :mod:`quill.core.action_feedback`, IW-SR-7).
     #: "both" by default, so nothing anybody hears today is taken away. A
@@ -292,6 +306,13 @@ def _read_fields(raw: dict) -> InkwellSettings:
     settings.copy_address_hotkey = str(raw.get("copy_address_hotkey", "") or "")
     for name in _OFF_SWITCHES:
         setattr(settings, name, bool(raw.get(name, False)))
+    learn_mode = str(raw.get("suggestion_programs_mode", "except") or "except")
+    settings.suggestion_programs_mode = (
+        learn_mode if learn_mode in SUGGESTION_PROGRAM_MODES else "except"
+    )
+    learn_in = raw.get("suggestion_programs", [])
+    if isinstance(learn_in, list):
+        settings.suggestion_programs = [str(p).strip().lower() for p in learn_in if str(p).strip()]
     feedback = str(raw.get("action_feedback", "both") or "both")
     settings.action_feedback = feedback if feedback in FEEDBACK_MODES else "both"
     settings.preferences_category = str(raw.get("preferences_category", "") or "")
@@ -339,6 +360,8 @@ def _document(settings: InkwellSettings) -> dict[str, object]:
         "announce_expansions": settings.announce_expansions,
         "play_expansion_sound": settings.play_expansion_sound,
         **{name: bool(getattr(settings, name)) for name in _OFF_SWITCHES},
+        "suggestion_programs_mode": settings.suggestion_programs_mode,
+        "suggestion_programs": settings.suggestion_programs,
         "action_feedback": settings.action_feedback,
         "start_in_tray": settings.start_in_tray,
         "close_to_tray": settings.close_to_tray,
@@ -388,6 +411,10 @@ def legacy_dictation(data_dir: Path) -> tuple[dict[str, object], str]:
 LOCAL_SETTINGS: frozenset[str] = frozenset({
     "excluded_processes",
     "paste_processes",
+    # Suggestions from your typing are turned on only by a Yes on this
+    # computer (IW-SUG-1), so the switch never arrives in a portable file.
+    "typing_suggestions",
+    "suggestion_programs",
 })
 
 

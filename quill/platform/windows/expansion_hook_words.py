@@ -27,6 +27,7 @@ from typing import Any
 from quill.core.abbreviations import AbbreviationLibrary
 from quill.core.expansion.matcher import TRIGGER_CHARS, GlobalMatch, match_abbreviation, match_entry
 from quill.core.expansion.ring_buffer import RingBuffer
+from quill.core.expansion.suggestions.learner import TypedWord
 from quill.core.expansion.triggers import TriggerHit
 from quill.core.expansion.word_watch import NearMiss, correction, finished_word, near_miss
 
@@ -36,6 +37,9 @@ __all__ = ["HookWordsMixin", "Notice"]
 LEARN = "learn"
 NEAR_MISS = "near_miss"
 SPELLING = "spelling"
+#: A finished word for the suggestions learner (IW-SUG-7): handed over, never
+#: learned from here.
+TYPED = "typed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,12 +97,14 @@ class HookWordsMixin:
         text = self._buffer.text()
         word = finished_word(text)
         if not word:
+            self._hand_to_learner(char, text, process_name, hwnd)  # "help." then a space
             return None
         learning = self._option("learn_mode")
         if self._option("autocorrect_everywhere") and not learning:
             fix = correction(text, library, declined=self._declined)
             if fix is not None:
                 return fix
+        self._hand_to_learner(char, text, process_name, hwnd)  # not a typo just fixed
         if self._option("near_miss_alert"):
             miss = near_miss(word, library, process_name=process_name, trigger_char=char)
             if miss is not None:
@@ -108,6 +114,15 @@ class HookWordsMixin:
         if self._option("spelling_alert"):
             self._notify(Notice(SPELLING, word))
         return None
+
+    def _hand_to_learner(self, char: str, text: str, process_name: str, hwnd: int) -> None:
+        """Suggestions from your typing (IW-SUG-7): one queue.put at a space, no more.
+
+        The learner's own thread does the rest
+        (:mod:`quill.core.expansion.suggestions.learner`).
+        """
+        if char.isspace() and text.strip() and self._option("typing_suggestions"):
+            self._notify(Notice(TYPED, TypedWord(text, process_name, hwnd)))
 
     def _notify(self, notice: Notice) -> None:
         if self._on_notice is not None:

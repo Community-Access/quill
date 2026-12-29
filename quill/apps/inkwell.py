@@ -39,6 +39,7 @@ from quill.apps.inkwell_list import InkwellListMixin
 from quill.apps.inkwell_menu_rows import InkwellMenuRowsMixin
 from quill.apps.inkwell_preference_save import InkwellPreferenceSaver
 from quill.apps.inkwell_preferences import InkwellStartupMixin, open_preferences
+from quill.apps.inkwell_suggestions import InkwellSuggestionsMixin
 from quill.core.abbreviations import (
     AbbreviationLibrary,
     load_abbreviation_library,
@@ -82,6 +83,7 @@ class QuillInkwellFrame(
     InkwellStartupMixin,
     InkwellAiMixin,
     InkwellFamilyMixin,
+    InkwellSuggestionsMixin,
 ):
     """The manager window for a system-wide expander that runs in the tray."""
 
@@ -120,6 +122,7 @@ class QuillInkwellFrame(
         # Show/hide, Quick Insert and Expand Word: none until chosen.
         self._start_inkwell_keys()
         self._start_clipboard_history()  # off until turned on (inkwell_clipboard)
+        self._start_suggestions()  # from your typing: opt-in only (inkwell_suggestions)
         self.frame.Bind(wx.EVT_CLOSE, self._on_close)
         # Safe Mode means "do the minimum and touch nothing": a global keyboard
         # hook is exactly the kind of thing it exists to keep switched off.
@@ -190,6 +193,7 @@ class QuillInkwellFrame(
         abbr_menu.AppendCheckItem(pause, "Expand in &Other Applications\tCtrl+Shift+E")
         abbr_menu.Check(self._pause_item_id, self._settings.expansion_enabled)
         self._append_learn_mode_row(abbr_menu)  # IW-SR-5; keeps its own id (inkwell_outcomes)
+        self._append_suggestion_rows(abbr_menu)  # IW-SUG, a submenu (inkwell_suggestions)
         bind = self.frame.Bind
         bind(wx.EVT_MENU, lambda _e: self.open_manager(), id=manage_id)
         bind(wx.EVT_MENU, lambda _e: self.edit_selected_abbreviation(), id=self._edit_selected_id)
@@ -289,7 +293,7 @@ class QuillInkwellFrame(
             lambda _e: self.set_expansion_enabled(not self._settings.expansion_enabled),
             id=toggle_id,
         )
-        pin_menu(menu, quick_id, toggle_id)
+        pin_menu(menu, quick_id, toggle_id, *self._append_suggestion_tray_rows(menu))
 
     # -- main panel --------------------------------------------------------------
 

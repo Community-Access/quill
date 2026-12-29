@@ -184,6 +184,7 @@ EVENT_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "inkwell_waiting",
             "inkwell_library_updated",
             "inkwell_near_miss",
+            "inkwell_suggestion",
         ),
     ),
     (
@@ -340,6 +341,7 @@ LABELS: dict[str, str] = {
     "inkwell_waiting": "Expansion waiting on a form or a choice",
     "inkwell_library_updated": "Abbreviation library updated",
     "inkwell_near_miss": "Near miss: one letter from an abbreviation",
+    "inkwell_suggestion": "A new suggestion from your typing",
     "scan_camera_shutter": "Camera picture taken",
     "scan_camera_locked": "Camera lined up, hold still",
     "progress_tick": "Working (indeterminate)",

@@ -20,6 +20,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.apps.inkwell_clipboard_prefs import apply_clipboard_page, build_clipboard_page
+from quill.apps.inkwell_suggestion_prefs import apply_suggestions_page, build_suggestions_page
 from quill.core.app_settings_index import INKWELL_SETTINGS
 
 __all__ = ["InkwellStartupMixin", "open_preferences"]
@@ -120,12 +121,14 @@ def open_preferences(host: Any, category: str = "") -> None:
     editors: list[Any] = []
     key_boxes: dict[str, Any] = {}
     clipboard: list[Any] = []
+    suggestions: list[Any] = []  # Suggestions page (IW-SUG)
     builders = {
         pages.EXCLUDED: pages.build_excluded(
             list(settings.excluded_processes), host._announce, editors.append
         ),
         pages.KEYS: pages.build_keys(host, key_boxes.__setitem__),
         pages.CLIPBOARD: build_clipboard_page(host, clipboard.append),
+        pages.SUGGESTIONS: build_suggestions_page(host, suggestions.append),
     }
     dialog = PreferencesDialog(
         host.frame,
@@ -143,6 +146,7 @@ def open_preferences(host: Any, category: str = "") -> None:
     )
     _declare_page_controls(dialog, editors, key_boxes)
     dialog.controls_by_key.update(clipboard[0].controls() if clipboard else {})
+    dialog.controls_by_key.update(suggestions[0].controls() if suggestions else {})
     result = dialog.show()
     _remember_category(host, str(getattr(dialog, "category", "") or ""))
     if result is None:
@@ -193,6 +197,7 @@ def open_preferences(host: Any, category: str = "") -> None:
         host._preference_saver.queue(settings)
         quiet_changes += 1
     quiet_changes += apply_clipboard_page(host, clipboard[0] if clipboard else None)
+    quiet_changes += apply_suggestions_page(host, suggestions[0] if suggestions else None)
     _sync_menu(host)
     if quiet_changes:
         host._announce("Preferences saved.")
