@@ -12,7 +12,9 @@ Distances and heights follow your units. An old reading says "This is an older o
 
 ## Rain, snow and liquid equivalent
 
-NOAA's estimate in **Recent Rain**, and a volunteer gauge's daily total, are the liquid equivalent: rain plus melted snow and ice. So Recent Rain now says "About 0.42 inches of liquid-equivalent precipitation in the 24 hours ending 7:00 AM Eastern time on December 27, 2026." instead of calling it rain.
+NOAA's estimate in **Recent Rain**, and a volunteer gauge's daily total, are the liquid equivalent: rain plus melted snow and ice. So Recent Rain now says "Gauge-informed NOAA MRMS estimate: about 0.42 inches of liquid-equivalent precipitation in the 24 hours ending 7:00 AM Eastern time on December 27, 2026." instead of calling it rain.
+
+In build 3, every Recent Rain line starts with the NOAA estimate it comes from, "Gauge-informed NOAA MRMS estimate" or "Radar-only NOAA MRMS estimate", so a line heard on its own still says which it is. The numbers have not changed.
 
 Each nearby CoCoRaHS volunteer gauge gives its new snowfall separately, for example "Total liquid-equivalent precipitation: 0.42 inches. New snowfall depth: 3.5 inches. New snow water equivalent: 0.38 inches." When the observer did not measure snow you hear "New snowfall depth: not reported.", which never means no snow fell.
 
