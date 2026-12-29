@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "radio",
   "app_name": "Quill Radio",
-  "sequence": 7,
-  "generated_at": "2026-12-29T07:23:56Z",
-  "expires_at": "2027-03-29T07:23:56Z",
+  "sequence": 8,
+  "generated_at": "2026-12-29T07:29:58Z",
+  "expires_at": "2027-03-29T07:29:58Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "4.0.1+1"
+      "current": "4.0.1+2"
     },
     "beta": {
       "current": "4.0.1+2"
@@ -19,6 +19,7 @@
       "version": "4.0.1+2",
       "tag": "quill-radio-v4.0.1-build.2",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-29T07:23:56Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-29T07:29:58Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval 2026-12-28 (yes, you can publish all of them); Beta bypassed, sign-off docs/qa/signoffs/radio-4.0.1.md"
         }
       ],
       "published_at": "2026-12-29T07:23:56Z",
