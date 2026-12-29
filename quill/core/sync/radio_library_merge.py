@@ -17,7 +17,7 @@ from typing import Any
 from quill.core.storage import write_json_atomic
 from quill.core.sync.radio_library_records import LibraryRow
 
-FORMAT = "quill-radio-library/2"
+FORMAT = "quill-radio-library/3"
 DIRECTORY = "QUILL Radio Library"
 _MAX_ROWS = 20000
 _MAX_BYTES = 8 * 1024 * 1024
@@ -25,7 +25,7 @@ _MAX_TOTAL_BYTES = 32 * 1024 * 1024
 _MAX_TOTAL_ROWS = 40000
 _DEVICE = re.compile(r"^[a-f0-9]{16}$")
 _KEY = re.compile(
-    r"^(stations|playlists|receivers|receiver_entries|cast_collections):[a-f0-9]{64}$"
+    r"^(stations|playlists|guarded_stations|receivers|receiver_entries|cast_collections):[a-f0-9]{64}$"
 )
 
 
@@ -197,6 +197,7 @@ def preview(
     if not categories or not categories <= {
         "stations",
         "playlists",
+        "guarded_stations",
         "receivers",
         "receiver_entries",
         "cast_collections",

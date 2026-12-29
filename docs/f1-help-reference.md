@@ -91,7 +91,7 @@ Control coverage: 418 audited sites (418 helped).
 
 **Edit Station Tags.** Your own words for a station, so a search finds it by them: a team it carries, a show you like, anything. Type them in Your tags, separated by commas, and press Enter. The directory's own tags are listed below, read-only, because they are searched too. Empty the box to remove your tags; Escape leaves everything as it was.
 
-**Export Playlist Snapshot.** Save the public station list without changing favorites.
+**Export Playlist Snapshot.** Save a snapshot of the current public station list without changing your favorites.
 
 **Export Rules.** Save this lineup's rules to a file, to share or to use on another computer.
 
@@ -99,7 +99,7 @@ Control coverage: 418 audited sites (418 helped).
 
 **Find something to listen to.** The second first-run screen: the two doors to stations -- Browse Stations for wandering by category, Find Stations for searching by name -- and the button that opens Browse right now.
 
-**Follow Online Playlist.** Keep a changing public playlist as one favorite.
+**Follow Online Playlist.** Keep a changing public playlist as one favorite. Enter its public address and name.
 
 **Followed Playlist Stations.** Review the latest or cached list. Select a station for guarded play or its address.
 
@@ -155,9 +155,11 @@ Control coverage: 418 audited sites (418 helped).
 
 **Player.** The whole transport in one small window: what is playing, where you are in it, and buttons for play, stop, skipping, speed, chapters and volume. Ctrl+Shift+G opens it from anywhere -- or brings it to the front if it is already open -- and Escape puts you back where you came from.
 
-**Playlist Action.** Play guarded plain MP3/AAC, copy a public address, or export a snapshot.
+**Playlist Action.** Play guarded MP3/AAC or compatible audio-only HLS, save a guarded station, read its information, copy an address, or export a snapshot.
 
 **Playlist Name.** Name your followed playlist. Rename it later without changing its source.
+
+**Playlist Station Information.** Read the public station and its Found on playlist address. Follow that playlist if needed.
 
 **Publisher Artwork.** Review publisher-supplied podcast artwork and the publisher text, if present. The image loads only because you asked; Close returns without changing playback.
 
@@ -173,7 +175,7 @@ Control coverage: 418 audited sites (418 helped).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, Open Receiver Website lets you choose a different profile if its operator allows it; changing the profile may interrupt other listeners. UberSDR and PhantomSDR directory rows open their websites; only an explicitly approved manual Phantom bridge can listen natively, and Radio cannot confirm or change its frequency.
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, Open Receiver Website lets you choose a different profile if its operator allows it; changing the profile may interrupt other listeners. UberSDR and PhantomSDR directory rows open their websites; only an explicitly approved manual Kiwi bridge can listen natively, and Radio cannot confirm or change its frequency.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -197,7 +199,7 @@ Control coverage: 418 audited sites (418 helped).
 
 **Resume Recordings.** Quill Radio closed while these recordings were still being written. The list gives each one's station, start, how much it recorded and how much is left. Resume All records the remaining time of each as a separate file; Skip All records nothing more. Neither deletes what was recorded.
 
-**Review Replacement Stream.** Review a public replacement address before saving.
+**Review Replacement Stream.** Review a public replacement stream address and confirm before changing the saved station.
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
@@ -843,7 +845,7 @@ Control coverage: 446 audited sites (446 helped).
 
 **Collection Action.** Open, refresh or stop following a collection. Subscriptions stay intact.
 
-**Collection Changes.** Read the changes in the displayed publisher snapshot.
+**Collection Changes.** Read the additions, removals and renamed podcasts since the last reviewed publisher snapshot.
 
 **Collection Information.** Read the source, publisher, last successful refresh and item count.
 
@@ -853,9 +855,9 @@ Control coverage: 446 audited sites (446 helped).
 
 **Collection Podcast Information.** Read the listing and public source, not verified playback.
 
-**Collection Podcasts.** Review the publisher's current or last good podcast list.
+**Collection Podcasts.** Review the publisher's current or last good podcast list, including its published folders.
 
-**Collection Search Results.** Select a public podcast to preview its feed.
+**Collection Search Results.** Select a listed public podcast to preview its feed. Preview does not follow or play it.
 
 **Collections.** Choose a saved podcast collection; opening refreshes only that list.
 
@@ -883,7 +885,7 @@ Control coverage: 446 audited sites (446 helped).
 
 **Episode Filter Test.** One test inside an Episode Filter rule: what it looks at -- the title, the show notes, the people on the episode, its type, length, age, season or number -- how to compare, and the value. Words, wildcards and regular expressions all work on text.
 
-**Export Collection Snapshot.** Save the publisher's list, not your subscription library.
+**Export Collection Snapshot.** Save the publisher's current OPML podcast list, not the personal podcasts you follow.
 
 **Export Layout.** Write a named layout file containing arrangement settings only.
 
@@ -897,7 +899,7 @@ Control coverage: 446 audited sites (446 helped).
 
 **Folder Settings.** Settings that apply to every show in one folder: how it is checked, how much is kept, and what happens when an episode finishes. A show with its own answer keeps it; the folder answers for the rest.
 
-**Follow Podcast Collection.** Enter a publisher's public OPML collection address.
+**Follow Podcast Collection.** Enter a publisher's public OPML collection address to follow its changing list of podcasts.
 
 **Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
@@ -1005,7 +1007,7 @@ Control coverage: 446 audited sites (446 helped).
 
 **Review Feed Repairs.** The podcasts whose feeds stopped working, and where Cast found each show: the new address and how sure Cast is, or that it found nothing. The findings below the list say why, under a heading for each question. Enter updates the selected podcast, keeping everything you have heard and downloaded; Keep Old Address and Remind Me Later leave it alone; More Actions has the rest. Nothing changes until you choose, and these podcasts are not refreshed while they wait.
 
-**Review Podcasts to Follow.** Select up to twenty new public podcasts. Review the count before confirming.
+**Review Podcasts to Follow.** Individual collection subscriptions are not available in this release.
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
@@ -1023,7 +1025,7 @@ Control coverage: 446 audited sites (446 helped).
 
 **Scribe for Documents Options.** One set of Scribe for Documents choices for the whole QUILL family: who is signed in and the pages left, Sign In or Sign Out, your account in the browser, the default formats, the download folder, whether results open by themselves, and Progress and results: a sound, speech, both or neither for a conversion starting, each stage, finishing, and failing or needing you, with a button to hear the success and the failure sound. OK saves; Cancel leaves things as they were.
 
-**Search Collections.** Search cached publisher podcast titles and folders.
+**Search Collections.** Find podcasts by title, publisher or folder in your last retrieved collection lists.
 
 **Search Everywhere.** One search across everything Cast knows: your shows, their episodes, show notes and transcripts. Each result says which show and which episode it came from, and Enter opens the row it names.
 
@@ -1343,7 +1345,7 @@ Control coverage: 446 audited sites (446 helped).
 
 - `self._now_playing_text`: What is playing, how far in, and the speed when it is not normal. Read only; arrow through it to check a title. Ctrl+T says it from anywhere.
 - `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere. Alt+Shift+L saves these Find words in Places.
-- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs. Collections holds followed publishers separately. Open a publisher to refresh its podcasts; Enter on a collection podcast previews it, not plays or subscribes.
+- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs. Collections holds followed publishers separately. Open a publisher to refresh its podcasts; Enter on a collection podcast previews it without playing or following.
 - `self._play_pause_btn`: Starts the selected podcast or episode when stopped, pauses current playback, or resumes it from the saved position when paused. The label names what it would play, pause or resume.
 - `self._stop_btn`: Stops the current episode. Enabled only while something is playing or paused; Play starts playback again. Ctrl+. stops from anywhere.
 - `self._favorite_toggle_btn`: Adds the playing podcast to Favorites, or removes it if already there. Disabled when there is no playing podcast.

@@ -446,7 +446,7 @@ class AddPodcastWindow:
             feed_url=feed_url,
             homepage=info.homepage,
             artwork_url=info.artwork_url,
-            artwork_alt=info.artwork_alt,
+            artwork_alt=getattr(info, "artwork_alt", ""),
             feed_username=username,
             tags=info.tags,
             episodes=info.episodes,

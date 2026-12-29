@@ -428,7 +428,7 @@ class PodcastsAppFrame(
             return
         if kind == "episode":
             show_id, _, guid = key.partition("\x00")
-            self._play_specific_episode(show_id, guid)
+            self._play_specific_episode(show_id, guid, explicit=True)
             return
         if kind in ("more", "view", "placeholder", "placeholder_view", "review", "review_show"):
             # One answer with the context menu's first row
@@ -491,7 +491,7 @@ class PodcastsAppFrame(
         note = " (no unplayed episodes; playing the most recent)" if episode.played else ""
         self._play_episode_object(show, episode, note=note)
 
-    def _play_specific_episode(self, show_id: str, guid: str) -> None:
+    def _play_specific_episode(self, show_id: str, guid: str, *, explicit: bool = False) -> None:
         """Play one chosen episode -- Enter on an episode expanded under its show
         in the library tree (#1192)."""
         show = self._podcast_library.find_show(show_id)
@@ -499,10 +499,16 @@ class PodcastsAppFrame(
             return
         episode = next((e for e in show.episodes if e.guid == guid), None)
         if episode is not None:
-            self._play_episode_object(show, episode)
+            self._play_episode_object(show, episode, explicit=explicit)
 
-    def _play_episode_object(self, show: object, episode: object, *, note: str = "") -> None:
+    def _play_episode_object(
+        self, show: object, episode: object, *, note: str = "", explicit: bool = False
+    ) -> None:
+        from quill.ui.podcasts.public_collection_play import request
         from quill.ui.podcasts.show_actions import start_episode_playback
+
+        if explicit and request(self, show, episode):
+            return
 
         if not start_episode_playback(
             self._podcast_controller, self._podcast_library, show, episode, announce=self._announce

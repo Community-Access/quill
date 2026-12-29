@@ -21,6 +21,7 @@ _CATEGORIES = (
     ("playlists", "Followed public playlists; sources only, no cached stations"),
     ("receiver_entries", "Saved public HTTPS receiver addresses"),
     ("receivers", "Named public HTTPS receiver frequency presets"),
+    ("guarded_stations", "Saved public playlist stations; source and address, guarded play only"),
 )
 
 

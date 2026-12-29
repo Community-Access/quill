@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 from quill.core.arrange import ListState, ordered
 from quill.core.arrange_presentation import NamedView, ViewCollection
+from quill.core.radio import guarded_favorites
 from quill.core.radio.address_kind import is_subscriber_only_url
 from quill.core.radio.browse_nodes import make_id, split_id
 from quill.core.radio.favorites import (
@@ -24,11 +25,13 @@ from quill.core.radio.favorites import (
     place_station,
 )
 from quill.core.radio.models import RadioStation, is_retired_somafm_station
+from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
 from quill.core.radio.receiver_presets import StoredReceiverPreset
 
 _CATEGORIES = frozenset({
     "stations",
     "playlists",
+    "guarded_stations",
     "receivers",
     "receiver_entries",
     "cast_collections",
@@ -134,6 +137,8 @@ class LibraryRow:
         identity = "folder\0" + self.name if self.folder_marker else self.address
         if self.category == "stations" and not self.folder_marker:
             identity = self.portable_id
+        if self.category == "guarded_stations":
+            identity = self.source_url + "\0" + self.address
         if self.category == "receivers":
             identity += "\0" + self.name
         return _key(self.category, identity)
@@ -225,8 +230,34 @@ class LibraryRow:
         if alias != raw.get("alias") or folder != raw.get("folder"):
             return None
         source = raw.get("source_url", "")
-        if source and (category == "stations" or not public_url(source)):
-            return None  # guarded playlist children cannot become ordinary favorites through sync
+        if category == "guarded_stations":
+            if not raw.keys() <= {
+                "category",
+                "address",
+                "name",
+                "alias",
+                "folder",
+                "order",
+                "pinned",
+                "source_url",
+                "pin_order",
+                "portable_id",
+                "directory_uuid",
+                "publisher",
+                "title",
+            }:
+                return None
+            if (
+                not isinstance(source, str)
+                or not public_url(source)
+                or guarded_favorites.from_row(
+                    RadioStation(name, address, playlist_source_url=source)
+                )
+                is None
+            ):
+                return None
+        elif source != "":
+            return None  # no provenance may be silently downgraded to an ordinary stream
         portable_id, directory_uuid = raw.get("portable_id", ""), raw.get("directory_uuid", "")
         if category == "stations":
             if not isinstance(portable_id, str) or not re.fullmatch(r"[a-f0-9]{64}", portable_id):
@@ -282,16 +313,23 @@ def favorite_row(favorite: FavoriteStation, order: int, pinned: bool) -> Library
     station = favorite.station
     node = place_node_id(station)
     category = "stations"
+    source_url = ""
     if node:
         kind, args = split_id(node)
-        if kind != "followedplaylist" or len(args) != 1:
+        pair = guarded_favorites.addresses(station)
+        if pair is not None and node == make_id(guarded_favorites.KIND, *pair):
+            source_url, address = pair
+            category = "guarded_stations"
+        elif kind == "followedplaylist" and len(args) == 1 and not station.stream_url:
+            address = args[0]
+            category = "playlists"
+        else:
             return None
-        address = args[0]
-        category = "playlists"
     else:
         if (
             station.is_recording
-            or bool(station.playlist_source_url)
+            or is_followed_row(station)
+            or is_guarded_session(station)
             or station.source.casefold() == "iheart"
             or is_retired_somafm_station(source=station.source)
         ):
@@ -317,7 +355,7 @@ def favorite_row(favorite: FavoriteStation, order: int, pinned: bool) -> Library
         "folder": favorite.folder,
         "order": order,
         "pinned": pinned,
-        "source_url": public_url(getattr(station, "playlist_source_url", "")),
+        "source_url": source_url,
         "portable_id": portable_id,
         "directory_uuid": directory_uuid,
     })
@@ -480,11 +518,18 @@ def apply_favorites(store: RadioFavoritesStore, rows: dict[str, LibraryRow | Non
         if row.category == "receivers":
             continue
         if favorite is None:
-            station = (
-                place_station(make_id("followedplaylist", row.address), row.name)
-                if row.category == "playlists"
-                else RadioStation(row.name, row.address, station_uuid=row.directory_uuid)
-            )
+            if row.category == "guarded_stations":
+                station = guarded_favorites.from_row(
+                    RadioStation(row.name, row.address, playlist_source_url=row.source_url)
+                )
+                if station is None:
+                    raise ValueError("A saved playlist station has an invalid public address.")
+            elif row.category == "playlists":
+                station = place_station(make_id("followedplaylist", row.address), row.name)
+            elif row.category == "stations":
+                station = RadioStation(row.name, row.address, station_uuid=row.directory_uuid)
+            else:
+                raise ValueError("Unexpected library category.")
             if station.station_uuid or station.stream_url:
                 lookup_key = station.station_uuid or station.stream_url
                 if lookup_key in original_by_key:
@@ -516,10 +561,6 @@ def apply_favorites(store: RadioFavoritesStore, rows: dict[str, LibraryRow | Non
                         "Review before syncing."
                     )
                 changes[old_key] = favorite.key
-        if hasattr(favorite.station, "playlist_source_url"):
-            local_source = getattr(favorite.station, "playlist_source_url", "")
-            if not local_source or public_url(local_source):
-                favorite.station.playlist_source_url = row.source_url
         favorite.folder, favorite.custom_name = row.folder, row.alias
     ordered = sorted(
         (row.order, key, present[key])

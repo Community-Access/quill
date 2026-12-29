@@ -34,6 +34,7 @@ from quill.core.podcasts.models import (
 )
 from quill.core.podcasts.models_filters import EpisodeFilterConfiguration
 from quill.core.podcasts.onboarding import OnboardingState
+from quill.core.podcasts.public_collection_release import may_enroll
 from quill.core.podcasts.published_date import published_key
 from quill.core.podcasts.watched_folders import WatchedFolder
 from quill.core.podcasts.watched_folders import parse as parse_watched
@@ -175,6 +176,8 @@ class PodcastLibrary(OpenLibrary):
     def add_show(self, show: PodcastShow) -> bool:
         """Add *show*; returns False without changes if its feed URL is
         already subscribed (duplicate detection)."""
+        if not may_enroll(show):
+            return False
         if show.feed_url and self.find_show_by_feed_url(show.feed_url) is not None:
             return False
         self.shows.append(show)
@@ -364,8 +367,8 @@ def merge_episode_metadata(current: PodcastEpisode, fetched_episode: PodcastEpis
     current.episode_type = fetched_episode.episode_type or current.episode_type
     current.description = fetched_episode.description
     current.artwork_url, current.artwork_alt = (
-        fetched_episode.artwork_url,
-        fetched_episode.artwork_alt,
+        getattr(fetched_episode, "artwork_url", ""),
+        getattr(fetched_episode, "artwork_alt", ""),
     )
     current.chapters_url = fetched_episode.chapters_url
     current.transcript_url = fetched_episode.transcript_url

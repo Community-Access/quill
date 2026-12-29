@@ -8,9 +8,10 @@ from typing import Any
 import wx
 
 from quill.core.podcasts.artwork import Artwork, ArtworkCache
-from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.podcasts.cast_ai_ask import _background
+from quill.ui.podcasts.say_status import say_status
 
 
 def show_artwork(host: Any, parent: Any, artwork: Artwork) -> None:
@@ -54,7 +55,7 @@ def show_artwork(host: Any, parent: Any, artwork: Artwork) -> None:
         )
         root.Add(close, 0, wx.EXPAND | wx.ALL, 8)
         close.Bind(wx.EVT_BUTTON, lambda _event: dialog.EndModal(wx.ID_CANCEL))
-        dialog.SetEscapeId(wx.ID_CANCEL)
+        apply_modal_ids(dialog, cancel_id=wx.ID_CANCEL, cancel_label="&Close")
         panel.SetSizer(root)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)
@@ -71,10 +72,9 @@ def show_artwork(host: Any, parent: Any, artwork: Artwork) -> None:
                 return
             bitmap.SetBitmap(wx.Bitmap(native))
             bitmap.Show()
-            status.SetLabel("Publisher artwork loaded.")
+            say_status(status, "Publisher artwork loaded.", host._announce)
             root.Layout()
             outer.Fit(dialog)
-            host._announce("Publisher artwork loaded.")
 
         def fail(_message: str) -> None:
             if not active or not dialog:
@@ -84,8 +84,7 @@ def show_artwork(host: Any, parent: Any, artwork: Artwork) -> None:
                 if safe
                 else "Publisher artwork is unavailable. Your episode is unchanged."
             )
-            status.SetLabel(message)
-            host._announce(message)
+            say_status(status, message, host._announce)
 
         _background(
             host,

@@ -414,7 +414,7 @@ class RadioReceiverDialog(wx.Dialog):
             source="Manual public receiver entry",
             access=ReceiverAccess.UNKNOWN,
         )
-        if receiver.receiver_type is ReceiverType.PHANTOM_SDR:
+        if receiver.receiver_type in (ReceiverType.PHANTOM_SDR, ReceiverType.UBER_SDR):
             from quill.ui.radio.receiver_bridge_prompt import prompt_phantom_bridge
 
             receiver = prompt_phantom_bridge(self, receiver, self._announce)

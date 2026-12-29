@@ -406,7 +406,11 @@ def test_radio_recent_favorites_and_tray(pool):
     # A station row with no favorite behind it opens no menu at all, so the
     # station branch needs a real favorite (with its arrangement) to pop up.
     host._radio_favorites.presentation = NS(rows=NS(pinned=set()), hidden=set())
-    host._selected_favorite = lambda: NS(key="One", folder="", display_label="One")
+    from quill.core.radio.favorites import FavoriteStation
+    from quill.core.radio.models import RadioStation
+
+    favorite = FavoriteStation(RadioStation("One", "https://radio.example/one", station_uuid="One"))
+    host._selected_favorite = lambda: favorite
 
     def update():
         host._rebuild_recent_submenu()

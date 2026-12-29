@@ -7,11 +7,9 @@ from typing import Any
 
 from quill.core.paths import app_data_dir
 from quill.core.podcasts import followed_collections as collections
+from quill.core.podcasts.public_collection_release import follow_enabled
 from quill.ui import collection_surface as life
 
-# Native preview follows only via the integrated, persistent public-only route.
-# Direct network playback and automatic media acquisition remain unavailable.
-PUBLIC_COLLECTION_FOLLOW_ENABLED = True
 FOLLOW_BATCH_LIMIT = 20
 
 
@@ -145,7 +143,9 @@ def remove_collection(host: Any, row: collections.Collection) -> None:
             app_data_dir(), row, remove=True
         ):
             _reload(host)
-            host._announce("Stopped following the collection. Subscriptions are unchanged.")
+            host._announce(
+                "Stopped following the collection. The podcasts you follow stay unchanged."
+            )
     except (OSError, collections.CollectionError):
         host._announce("Could not remove the collection.")
 
@@ -255,11 +255,15 @@ def _preview(host: Any, row: collections.Feed, *, collection_url: str) -> None:
             host.frame,
             feed=info,
             announce_cb=host._announce,
-            allow_follow=PUBLIC_COLLECTION_FOLLOW_ENABLED,
+            allow_follow=follow_enabled(),
         )
-        if not preview.show() or not PUBLIC_COLLECTION_FOLLOW_ENABLED:
+        if not preview.show() or not follow_enabled():
             return
-        if not life.current(host, generation) or not _source_contains(collection_url, address):
+        if (
+            not follow_enabled()
+            or not life.current(host, generation)
+            or not _source_contains(collection_url, address)
+        ):
             return
         if getattr(host, "_podcast_library_loading", False):
             host._announce("Wait for the podcast library to finish loading before following.")
@@ -298,7 +302,7 @@ def _source_contains(collection_url: str, feed_url: str) -> bool:
 
 def follow_all(host: Any, choices: list[tuple[str, collections.Feed]]) -> None:
     """Review at most 20 new public feeds; never silently subscribe to a collection."""
-    if not PUBLIC_COLLECTION_FOLLOW_ENABLED:
+    if not follow_enabled():
         host._announce("Following public collection feeds is not enabled yet.")
         return
     if not life.alive(host) or host._safe_mode or getattr(host, "_podcast_library_loading", False):
@@ -325,7 +329,7 @@ def follow_all(host: Any, choices: list[tuple[str, collections.Feed]]) -> None:
     with wx.MultiChoiceDialog(
         host.frame,
         f"{len(pending)} new eligible podcasts. Select at most {FOLLOW_BATCH_LIMIT}. "
-        "Already followed shows keep their names and settings.",
+        "Already followed podcasts keep their names and settings.",
         "Review Podcasts to Follow",
         labels,
     ) as dialog:
@@ -341,17 +345,21 @@ def follow_all(host: Any, choices: list[tuple[str, collections.Feed]]) -> None:
     if wx.MessageBox(  # MSGBOX-OK: explicit batch subscription confirmation
         f"Follow these {len(selected)} public podcasts? The other {len(pending) - len(selected)} "
         "new eligible podcasts are not included. Media is not downloaded automatically.",
-        "Confirm Podcast Subscriptions",
+        "Confirm Podcasts to Follow",
         wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
         host.frame,
     ) != wx.YES or not life.current(host, generation):
         return
 
     def _work(cancellation_token: Any = None, progress_callback: Any = None, **_kwargs: Any):
+        if not follow_enabled():
+            return [], 0, True
         prepared = []
         failures = 0
         for index, (source, row) in enumerate(selected, 1):
-            if cancellation_token is not None and cancellation_token.is_cancelled():
+            if not follow_enabled() or (
+                cancellation_token is not None and cancellation_token.is_cancelled()
+            ):
                 return [], 0, True
             if progress_callback is not None:
                 progress_callback(f"Checking public podcast {index} of {len(selected)}.")
@@ -371,7 +379,7 @@ def follow_all(host: Any, choices: list[tuple[str, collections.Feed]]) -> None:
 
     def _done(result: Any) -> None:
         prepared, failed, cancelled = result
-        if cancelled:
+        if cancelled or not follow_enabled():
             host._announce("Cancelled. No podcasts were followed.")
             return
         if getattr(host, "_podcast_library_loading", False):

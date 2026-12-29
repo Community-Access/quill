@@ -309,8 +309,8 @@ def _favorite_node(fav: object) -> BrowseNode:
     node_id = place_node_id(station)
     if not node_id:
         return leaf(station)
-    if node_id.startswith("followedplaylist:"):
-        return action(node_id, fav.display_label, note="open followed playlist")  # type: ignore[attr-defined]
+    if node_id.startswith(("followedplaylist:", "guardedplayliststation:")):
+        return action(node_id, fav.display_label, note="open guarded favorite")  # type: ignore[attr-defined]
     return folder(node_id, fav.display_label, note="saved place")  # type: ignore[attr-defined]
 
 

@@ -7,10 +7,11 @@ from typing import Any
 
 from quill.core.paths import app_data_dir
 from quill.core.radio import followed_playlists as lists
-from quill.core.radio.favorites import FavoriteStation
+from quill.core.radio import guarded_favorites
+from quill.core.radio.favorites import FavoriteStation, place_node_id
 from quill.ui import collection_surface as life
 
-# Explicit native playback uses the integrated pinned plain-audio controller.
+# Explicit native playback uses the integrated pinned audio/compatible-HLS controller.
 # Never route HLS or other nested playlists via generic playback.
 PUBLIC_COLLECTION_PLAY_ENABLED = True
 
@@ -26,7 +27,7 @@ def add_playlist_items(host: Any, menu: Any, wx: Any) -> Any:
 def add_menu_item(host: Any, menu: Any, wx: Any) -> None:
     item = wx.NewIdRef()
     host._keep_menu_ids(item)
-    menu.Append(item, "Follow Online Playlist...")
+    menu.Append(item, "Follow Online &Playlist...\tAlt+Shift+Y")
     host.frame.Bind(wx.EVT_MENU, lambda _event: follow(host), id=item)
 
 
@@ -59,7 +60,7 @@ def follow(host: Any, *, source: str = "") -> None:
         if host._radio_favorites.add(station, custom=True):
             host._save_radio_favorites()
             host._reload_favorites_tree()
-            host._announce(f"Following {name}. {snapshot.status}")
+            host._announce(f"Following {name}. {snapshot.status.rstrip('.')}.")
         else:
             host._announce(f"Already following {name}.")
 
@@ -88,6 +89,15 @@ def _load(host: Any, url: str, arrived: Any) -> None:
 
 
 def open_if_followed(host: Any, favorite: FavoriteStation) -> bool:
+    if place_node_id(favorite.station).startswith(f"{guarded_favorites.KIND}:"):
+        station = guarded_favorites.playable(favorite.station, label=favorite.display_label)
+        if not life.alive(host) or host._radio_favorites.find(favorite.key) is not favorite:
+            return True
+        if station is None or not PUBLIC_COLLECTION_PLAY_ENABLED or host._safe_mode:
+            host._announce("Guarded playlist playback is unavailable right now.")
+            return True
+        host._radio_controller.play_station(station)
+        return True
     url = lists.source_url(favorite.station)
     if not url:
         return False
@@ -125,23 +135,26 @@ def _show(host: Any, favorite: FavoriteStation, snapshot: lists.Snapshot) -> Non
         if not 0 <= index < len(rows):
             return
         station = rows[index]
-    # Public-only fetches are guarded, but independently redirected mpv/HLS
-    # playback is not pinned at every hop. Do not route untrusted collection
-    # rows into that engine or create an ordinary favorite that bypasses it.
+    # The guarded worker fetches every supported HLS resource. Never give
+    # a remote manifest directly to mpv or save an ordinary favorite that
+    # bypasses this transport.
     actions = [
+        ("save", "Save station to Favorites (guarded)"),
+        ("info", "Station Information"),
         ("copy_station", "Copy station address"),
         ("export", "Export playlist snapshot"),
         ("copy_playlist", "Copy playlist address"),
     ]
     if PUBLIC_COLLECTION_PLAY_ENABLED:
-        actions.insert(0, ("play", "Play plain MP3/AAC (guarded)"))
+        actions.insert(0, ("play", "Play guarded MP3/AAC or audio-only HLS"))
     with wx.SingleChoiceDialog(
         host.frame,
         f"{station.display_name}. "
         + (
-            "Plain MP3/AAC only; HLS and saving remain unavailable."
+            "Compatible unencrypted audio-only HLS or MP3/AAC; "
+            "saved stations retain guarded playback."
             if PUBLIC_COLLECTION_PLAY_ENABLED
-            else "Direct playback and save are unavailable until public-only streaming is verified."
+            else "Guarded station playback is unavailable right now."
         ),
         "Playlist Action",
         [label for _, label in actions],
@@ -154,6 +167,21 @@ def _show(host: Any, favorite: FavoriteStation, snapshot: lists.Snapshot) -> Non
         choice = actions[index][0]
     if choice == "play":
         host._radio_controller.play_station(station)
+    elif choice == "save":
+        if host._radio_favorites.read_failed:
+            host._announce("Could not read favorites. Reopen Radio before saving.")
+        elif guarded_favorites.save(host._radio_favorites, station, folder=favorite.folder):
+            host._save_radio_favorites()
+            host._reload_favorites_tree()
+            host._announce(
+                f"Saved {station.display_name}. Guarded playback is checked when opened."
+            )
+        else:
+            host._announce(
+                "Station already saved or not eligible. Existing favorites are unchanged."
+            )
+    elif choice == "info":
+        information(host, station)
     elif choice == "copy_station":
         if host._copy_to_clipboard(station.stream_url):
             host._announce("Copied the public station address. Playback is not verified.")
@@ -162,6 +190,32 @@ def _show(host: Any, favorite: FavoriteStation, snapshot: lists.Snapshot) -> Non
     elif choice == "copy_playlist":
         if host._copy_to_clipboard(lists.source_url(favorite.station)):
             host._announce("Copied the playlist address.")
+
+
+def information(host: Any, station: Any) -> None:
+    source = lists.public_station_address(station.playlist_source_url)
+    if not source:
+        return
+    wx = host._wx
+    already = any(
+        lists.source_url(fav.station) == source for fav in host._radio_favorites.favorites
+    )
+    actions = ["Close" if not already else "Close (Playlist already in Favorites)"]
+    if not already:
+        actions.append("Add Playlist to Favorites")
+    with wx.SingleChoiceDialog(
+        host.frame, station.details_text, "Playlist Station Information", actions
+    ) as dlg:
+        if (
+            life.modal(host, dlg, "Playlist Station Information") != wx.ID_OK
+            or not life.alive(host)
+            or dlg.GetSelection() != 1
+        ):
+            return
+    if not already and not any(
+        lists.source_url(fav.station) == source for fav in host._radio_favorites.favorites
+    ):
+        follow(host, source=source)
 
 
 def _export(host: Any, favorite: FavoriteStation, snapshot: lists.Snapshot) -> None:

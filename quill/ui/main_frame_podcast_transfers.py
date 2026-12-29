@@ -67,6 +67,9 @@ class PodcastTransfersMixin:
     def _apply_podcast_download_status(self, item: DownloadItem) -> None:
         if getattr(self, "_cast_closing", False) or getattr(self, "_cast_closed", False):
             return
+        from quill.ui.podcasts.public_collection_play import status
+
+        status(self, item)
         self._refresh_statusbar()
         self._podcast_cue_download_started(item)
         if item.status == "failed":
@@ -151,6 +154,9 @@ class PodcastTransfersMixin:
         from quill.ui.podcasts import download_run
 
         download_run.step(self, item.episode_guid)
+        from quill.ui.podcasts.public_collection_play import complete
+
+        complete(self, item)
 
     def _maybe_notify_downloads_finished(self, item: DownloadItem) -> None:
         """One desktop notification when the queue goes quiet (list.md 2.5).

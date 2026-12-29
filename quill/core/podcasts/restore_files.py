@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
+from quill.core.podcasts.public_collection_release import require_shared_payload
 from quill.core.safe_archive import MAX_TOTAL_UNCOMPRESSED
 
 _Revision = tuple[int, int, int]
@@ -71,6 +72,11 @@ def restore_files(
                     not isinstance(value, dict) or not isinstance(value.get("shows", []), list)
                 ):
                     raise ValueError("Invalid podcast library")
+                if target.name == "podcasts_library.json":
+                    try:
+                        require_shared_payload(value)
+                    except ValueError as error:
+                        raise OSError(str(error)) from error
                 del value
             previous = None
             if original is not None:

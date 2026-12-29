@@ -13,6 +13,7 @@ from quill.ui.radio.playback_state import RadioPlayerState
 from quill.ui.radio.player_controller import RadioPlayerController
 
 URL = "https://radio.example.org/live"
+HLS = "https://radio.example.org/live/index.m3u8"
 CAPABILITY = "http://127.0.0.1:43211/" + "a" * 43 + "/stream"
 
 
@@ -20,7 +21,7 @@ class Relay:
     instances = []
 
     def __init__(self, address):
-        assert address == URL
+        assert address in (URL, HLS)
         self.stopped = False
         self.instances.append(self)
 
@@ -65,18 +66,19 @@ def player(monkeypatch):
     controller.shutdown()
 
 
-def _row():
+def _row(address=URL):
     return RadioStation(
         name="Public station",
-        stream_url=URL,
+        stream_url=address,
         source="Followed playlist",
         playlist_source_url="https://lists.example.org/public.m3u",
     )
 
 
-def test_native_controller_loads_capability_never_origin_and_stop_releases(player):
+@pytest.mark.parametrize("address", [URL, HLS])
+def test_native_controller_loads_capability_never_origin_and_stop_releases(player, address):
     controller, engine = player
-    controller.play_station(_row())
+    controller.play_station(_row(address))
     assert engine.loaded == [CAPABILITY]
     assert controller.state.state is RadioPlayerState.CONNECTING
     station = controller.state.station
@@ -97,16 +99,19 @@ def test_native_controller_loads_capability_never_origin_and_stop_releases(playe
     assert controller.state.state is RadioPlayerState.ERROR
 
 
-def test_native_error_does_not_call_ordinary_fallback(player, monkeypatch):
+@pytest.mark.parametrize("address", [URL, HLS])
+def test_native_error_does_not_call_ordinary_fallback(player, monkeypatch, address):
     controller, engine = player
-    controller.play_station(_row())
+    controller.play_station(_row(address))
     relay = Relay.instances[0]
     monkeypatch.setattr(
         controller, "_attempt_engine_fallback", lambda: pytest.fail("ordinary fallback reached")
     )
+    relay.last_problem = "Unsupported unencrypted HLS format."
     controller._on_error("synthetic failure")
     assert relay.stopped
     assert controller.state.state is RadioPlayerState.ERROR
+    assert controller.state.message == relay.last_problem
     assert engine.loaded == [CAPABILITY]
 
 

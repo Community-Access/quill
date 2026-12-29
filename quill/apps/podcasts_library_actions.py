@@ -418,7 +418,7 @@ class CastLibraryActionsMixin:
         ):
             self.podcast_stop()
         else:
-            self._play_episode_object(show, episode)
+            self._play_episode_object(show, episode, explicit=True)
 
     def _episode_is_downloaded(self, episode: object) -> bool:
         """Whether this episode has a file on disk right now.

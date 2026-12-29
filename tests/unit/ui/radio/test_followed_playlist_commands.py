@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.radio import followed_playlists as lists
 from quill.core.radio.favorites import RadioFavoritesStore
 from quill.core.radio.models import RadioStation
@@ -85,16 +87,17 @@ def test_late_open_does_not_reopen_a_removed_favorite(monkeypatch):
     success("operation", lists.Snapshot((), "", ""))
 
 
-def test_selected_row_reaches_guarded_controller_only_after_explicit_play(monkeypatch):
+@pytest.mark.parametrize(
+    "address", ["https://radio.example.org/live", "https://radio.example.org/live/index.m3u8"]
+)
+def test_selected_row_reaches_guarded_controller_only_after_explicit_play(monkeypatch, address):
     monkeypatch.setattr(commands.life, "alive", lambda host: True)
     monkeypatch.setattr(commands.life, "modal", lambda host, dlg, title: 1)
     host, _messages = _host()
     source = "https://source.example.org/list.m3u"
     host._radio_favorites.add(lists.favorite(source, "News"))
     favorite = host._radio_favorites.favorites[0]
-    row = lists.parse_stations("#EXTM3U\n#EXTINF:-1,News\nhttps://radio.example.org/live", source)[
-        0
-    ]
+    row = lists.parse_stations(f"#EXTM3U\n#EXTINF:-1,News\n{address}", source)[0]
     calls = []
 
     class Choice(_Dialog):
@@ -109,3 +112,73 @@ def test_selected_row_reaches_guarded_controller_only_after_explicit_play(monkey
     success("operation", lists.Snapshot((row,), "", "Refreshed"))
     assert calls == [row]
     assert row.playlist_source_url == source
+
+
+def test_save_from_playlist_and_open_through_guarded_favorite(monkeypatch):
+    from quill.core.radio import guarded_favorites
+
+    monkeypatch.setattr(commands.life, "alive", lambda host: True)
+    monkeypatch.setattr(commands.life, "modal", lambda host, dlg, title: 1)
+    host, messages = _host()
+    source = "https://source.example.org/list.m3u"
+    host._radio_favorites.add(lists.favorite(source, "News"))
+    favorite = host._radio_favorites.favorites[0]
+    row = lists.parse_stations("#EXTM3U\n#EXTINF:-1,News\nhttps://radio.example.org/live", source)[
+        0
+    ]
+    calls = []
+    selections = iter([0, 1])
+
+    class Choice(_Dialog):
+        def GetSelection(self):
+            return next(selections)
+
+    host._wx.SingleChoiceDialog = lambda *_args: Choice(None)
+    host._radio_controller = SimpleNamespace(play_station=calls.append)
+    assert commands.open_if_followed(host, favorite)
+    _work, success, _failure = host._task_manager.task
+    success("operation", lists.Snapshot((row,), "", "Refreshed"))
+    saved = host._radio_favorites.favorites[1]
+    assert not calls
+    assert guarded_favorites.addresses(saved.station) == (source, row.stream_url)
+    assert not saved.station.stream_url
+    assert commands.open_if_followed(host, saved)
+    assert len(calls) == 1
+    assert calls[0].playlist_source_url == source
+    assert calls[0].stream_url == row.stream_url
+    host._safe_mode = True
+    assert commands.open_if_followed(host, saved)
+    assert len(calls) == 1
+    assert any("unavailable" in message for message in messages)
+
+
+def test_actual_favorite_details_offers_add_playlist_if_not_already_followed(monkeypatch):
+    from quill.core.radio import guarded_favorites
+    from quill.ui.radio.favorites_details import show_station_information
+
+    monkeypatch.setattr(commands.life, "alive", lambda host: True)
+    monkeypatch.setattr(commands.life, "modal", lambda host, dlg, title: 1)
+    host, _messages = _host()
+    source = "https://source.example.org/list.m3u"
+    row = RadioStation("News", "https://radio.example.org/live", playlist_source_url=source)
+    assert guarded_favorites.save(host._radio_favorites, row)
+    favorite = host._radio_favorites.favorites[0]
+    calls = []
+
+    class Choice(_Dialog):
+        def GetSelection(self):
+            return 1
+
+    def choose(parent, message, title, choices):
+        assert "Found on playlist" in message and source in message
+        assert title == "Playlist Station Information"
+        calls.append(tuple(choices))
+        return Choice(None)
+
+    host._wx.SingleChoiceDialog = choose
+    monkeypatch.setattr(commands, "follow", lambda host, *, source: calls.append(source))
+    show_station_information(host, favorite)
+    assert calls == [("Close", "Add Playlist to Favorites"), source]
+    assert host._radio_favorites.add(lists.favorite(source, "New list"))
+    show_station_information(host, favorite)
+    assert calls[-1] == ("Close (Playlist already in Favorites)",)

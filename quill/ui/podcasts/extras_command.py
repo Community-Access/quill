@@ -219,7 +219,7 @@ def subscribe_to(host: Any, feed_url: str) -> bool:
             feed_url=address,
             homepage=info.homepage,
             artwork_url=info.artwork_url,
-            artwork_alt=info.artwork_alt,
+            artwork_alt=getattr(info, "artwork_alt", ""),
             tags=info.tags,
             episodes=info.episodes,
         )

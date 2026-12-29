@@ -435,26 +435,9 @@ class RadioFavoritesTreeMixin(RadioFavoritesArrangeMixin):
             self._announce(f"Playing {favorite.display_label}.")
 
     def _on_favorite_details(self) -> None:
-        """Show the selected favorite's details (name, source, stream, format,
-        country) in the same reviewable, copyable window the search results use,
-        so a listener can arrow through them and copy -- reachable per favorite."""
-        favorite = self._selected_favorite()
-        if favorite is None:
-            self._announce("Select a station to see its details.")
-            return
-        from quill.core.radio.station_tags import details_with_tags
-        from quill.ui.radio.now_playing_dialog import NowPlayingDialog
+        from quill.ui.radio.favorites_details import show_station_information
 
-        NowPlayingDialog(
-            self.frame,
-            details_with_tags(favorite.station.details_text, favorite.user_tags),
-            self._show_modal_dialog,
-            self._copy_to_clipboard,
-            self._announce,
-            title=f"Details: {favorite.display_name}",
-            transport_host=self,
-            windows=getattr(self, "_windows", None),
-        ).show()
+        show_station_information(self, self._selected_favorite())
 
     def _on_favorite_add_to_lineup(self) -> None:
         """Add to Lineup... on the selected favorite (a station or a saved place)."""

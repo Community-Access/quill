@@ -64,7 +64,7 @@ PURPOSES: dict[str, str] = {
         "Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, "
         "Open Receiver Website lets you choose a different profile if its operator allows it; "
         "changing the profile may interrupt other listeners. UberSDR and PhantomSDR directory "
-        "rows open their websites; only an explicitly approved manual Phantom bridge can listen "
+        "rows open their websites; only an explicitly approved manual Kiwi bridge can listen "
         "natively, and Radio cannot confirm or change its frequency."
     ),
     "Operator-confirmed Kiwi bridge": (

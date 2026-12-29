@@ -2635,12 +2635,13 @@ the collection, then choose Open and refresh. Cast reports additions,
 removals and title changes, and keeps the last good list if a refresh fails.
 
 Select a podcast and choose **Preview podcast**. The familiar Preview window
-lets you examine recent episodes. Choose Follow to add the podcast using
-public-only feed refresh and guarded manual MP3 download. Direct streaming
-and automatic media downloads are unavailable for these subscriptions.
-Already-followed podcasts retain their settings and names. Choose **Copy podcast
-feed address** or **Export OPML snapshot** instead. The snapshot reflects the list as last retrieved;
-individual feeds have not been checked for availability.
+lets you examine recent episodes. This collection preview is read-only.
+Following an individual collection feed or a batch of collection feeds is not
+available yet, so older Radio or Cast copies cannot lose the public-only
+protection. Already-followed podcasts retain their settings and names. Choose
+**Copy podcast feed address** or **Export OPML snapshot** instead. The snapshot
+reflects the list as last retrieved; individual feeds have not been checked
+for availability.
 
 In the Library tree, **Collections** sits alongside personal podcast
 subscriptions. Press Right Arrow to expand Collections, then its publisher
@@ -2653,10 +2654,9 @@ scope-specific review, refresh, and OPML export; F2 renames a collection and
 Delete stops following it without removing personal subscriptions. Existing
 personal subscriptions can open their standard episode view.
 
-Public collection feeds use restricted preview and follow handling, not direct
-streaming. A compatible verified MP3 episode can be manually downloaded and
-played locally where this guarded workflow is available. No collection action
-starts automatic downloads.
+Public collection feeds use restricted preview, not direct streaming or
+automatic downloads. A collection bookmark never adds its feeds to your personal
+podcast library.
 
 Stopping following a collection removes only the collection bookmark, not
 any podcast subscription. Safe Mode prevents network refresh and feed

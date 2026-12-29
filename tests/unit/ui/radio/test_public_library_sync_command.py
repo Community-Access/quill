@@ -35,13 +35,19 @@ class _Choice:
         return 0
 
 
-def test_manual_radio_entry_requires_review_before_writing(tmp_path, monkeypatch):
+@pytest.mark.parametrize("guarded", (False, True))
+def test_manual_radio_entry_requires_review_before_writing(tmp_path, monkeypatch, guarded):
     local, shared = tmp_path / "local", tmp_path / "shared"
     local.mkdir()
     shared.mkdir()
-    favorites = RadioFavoritesStore([
-        FavoriteStation(RadioStation("Station", "https://radio.example.org/live"))
-    ])
+    station = RadioStation("Station", "https://radio.example.org/live")
+    if guarded:
+        from quill.core.radio.guarded_favorites import from_row
+
+        station.playlist_source_url = "https://publisher.example.org/playlist.m3u"
+        station = from_row(station)
+        assert station is not None
+    favorites = RadioFavoritesStore([FavoriteStation(station)])
     save_favorites(local, favorites)
     messages = []
     reviewed = []
@@ -50,7 +56,15 @@ def test_manual_radio_entry_requires_review_before_writing(tmp_path, monkeypatch
         def GetPath(self):
             return str(shared)
 
-    monkeypatch.setattr(wx, "SingleChoiceDialog", _Choice)
+    class Choice(_Choice):
+        def GetSelection(self):
+            return next(
+                i
+                for i, (name, _) in enumerate(command._CATEGORIES)
+                if name == ("guarded_stations" if guarded else "stations")
+            )
+
+    monkeypatch.setattr(wx, "SingleChoiceDialog", Choice)
     monkeypatch.setattr(wx, "DirDialog", Folder)
     monkeypatch.setattr(command.modal_stack, "parent_window", lambda _host: None)
     monkeypatch.setattr(command, "show_modal_dialog", lambda *_args: wx.ID_OK)
@@ -75,6 +89,8 @@ def test_manual_radio_entry_requires_review_before_writing(tmp_path, monkeypatch
     monkeypatch.setattr(command, "_review", approve)
     command.sync_radio_library(host)
     assert reviewed and "Share Station" in reviewed[0][0]
+    if guarded:
+        assert "found on https://publisher.example.org/playlist.m3u" in reviewed[0][0]
     assert messages[-1] == "Public Radio library synced."
     assert list((shared / "QUILL Radio Library").glob("*.json"))
 

@@ -131,7 +131,7 @@ def record_success(
     republished: list[str] = []
     if info.artwork_url:
         show.artwork_url = info.artwork_url
-        show.artwork_alt = info.artwork_alt
+        show.artwork_alt = getattr(info, "artwork_alt", "")
     if not info.tags.is_empty:
         show.tags = info.tags
     twins = set(check_state.twin_guids(library, show))

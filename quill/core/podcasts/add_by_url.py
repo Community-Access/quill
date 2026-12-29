@@ -113,7 +113,7 @@ def add_podcast_by_url(data_dir: Path, url: str, *, safe_mode: bool = False) -> 
         title=info.title or address,
         homepage=info.homepage,
         artwork_url=info.artwork_url,
-        artwork_alt=info.artwork_alt,
+        artwork_alt=getattr(info, "artwork_alt", ""),
     )
     title = info.title or address
     if not result.added:

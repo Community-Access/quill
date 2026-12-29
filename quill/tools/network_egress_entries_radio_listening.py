@@ -12,11 +12,11 @@ from __future__ import annotations
 
 RADIO_LISTENING_EGRESS: dict[str, str] = {
     "io/receiver_bridge.py::_open_pinned": (
-        "Explicit manual operator-confirmed PhantomSDR-Plus bridge (#5338). Only after "
+        "Explicit manual operator-confirmed PhantomSDR-Plus or UberSDR Kiwi bridge (#5338). After "
         "fresh per-session consent, connects to the exact public HTTPS origin with pinned "
         "public DNS and TLS hostname verification; refuses an unpinnable configured proxy. "
-        "Sends guest protocol login and one approved start frequency/mode request, receives "
-        "bounded SND frames, no credentials or user files. Refuses reported access challenge, "
+        "Sends guest protocol login, app identity on UberSDR and one approved receive request; "
+        "receives bounded SND frames; no credentials or user files. Refuses access challenges, "
         "never claims confirmed frequency, no scan or retune, one connection per consent; "
         "Stop releases it. No persisted bridge grant. Safe Mode prevents session start."
     ),

@@ -290,6 +290,16 @@ def import_setup_report(
                 try:
                     from quill.core.storage import write_json_atomic
 
+                    if item.filename == "podcasts_library.json":
+                        from quill.core.podcasts.public_collection_release import (
+                            SHARED_LIBRARY_MESSAGE,
+                            contains_guarded_shared_records,
+                            follow_enabled,
+                        )
+
+                        if not follow_enabled() and contains_guarded_shared_records(value):
+                            failures.append(SkippedFile(label, SHARED_LIBRARY_MESSAGE))
+                            continue
                     write_json_atomic(target, value)
                     restored += 1
                 except OSError as exc:

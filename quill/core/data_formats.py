@@ -80,17 +80,17 @@ FORMATS: tuple[DataFormat, ...] = (
         readable_with_losses_from=1,
     ),
     DataFormat("lite.keymap", "quilllite", ("lite_keymap.json",), "lite_data", 1, 1),
-    # Version 2 adds the Favorites arrangement (pins, hidden stations, display
-    # names and named views). A version 1 build still reads every station, and
-    # forgets only the arrangement when it next saves, hence the loss promise.
+    # Version 2 added the Favorites arrangement. Version 3 adds stable
+    # portable identities and guarded playlist places. A version 2 reader
+    # would lose enrolled identities and cannot open the new guarded places,
+    # so it must not be offered as a lossy-but-safe downgrade.
     DataFormat(
         "radio.favorites",
         "radio",
         ("radio_favorites.json",),
         "quill_data",
-        2,
-        2,
-        readable_with_losses_from=1,
+        3,
+        3,
     ),
     DataFormat(
         "radio.history",
@@ -103,12 +103,16 @@ FORMATS: tuple[DataFormat, ...] = (
     ),
     DataFormat(
         "cast.library",
-        "cast",
+        "shared",
         ("podcasts_library.json",),
         "quill_data",
-        # Version 2 readers can drop Browse episode records and their queue slots.
-        3,
-        3,
+        # Version 3 added Browse episode records and their queue slots.
+        # Version 4 adds guarded public collection provenance and artwork.
+        # Older readers discard the guard and could make unsafe requests.
+        # Radio writes this same library; its downgrade must also be blocked.
+        4,
+        4,
+        writers=("cast", "radio"),
     ),
     DataFormat("cast.history", "cast", ("podcast_history.json",), "quill_data", 1, 1),
     # QUILL Transcribe's own settings (schema_version 1). A newer file is read

@@ -6,16 +6,26 @@ from typing import Any
 
 import wx
 
-from quill.core.radio.receiver_bridge import BRIDGE_MODES, confirmed_phantom_bridge
-from quill.core.radio.receivers import RemoteReceiver, parse_frequency
+from quill.core.radio.receiver_bridge import (
+    BRIDGE_MODES,
+    confirmed_phantom_bridge,
+    confirmed_uber_bridge,
+)
+from quill.core.radio.receivers import ReceiverType, RemoteReceiver, parse_frequency
 from quill.ui.dialog_contract import show_modal_dialog
 
 
 def prompt_phantom_bridge(parent: Any, receiver: RemoteReceiver, announce: Any) -> RemoteReceiver:
+    uber = receiver.receiver_type is ReceiverType.UBER_SDR
+    provider = (
+        "UberSDR dedicated Kiwi protocol origin (not its normal website)"
+        if uber
+        else "PhantomSDR-Plus Kiwi bridge on a real (not IQ) input"
+    )
     with wx.MessageDialog(
         parent,
         "Did this operator explicitly publish this exact HTTPS address as a guest-accessible "
-        "PhantomSDR-Plus Kiwi bridge on a real (not IQ) input, and explicitly permits guest "
+        f"{provider}, and explicitly permits guest "
         "access without credentials or an access challenge? Only if the operator permits "
         "a receive frequency request, choose Yes to set up one native listening session. "
         "Otherwise Radio will use its website. It cannot verify the applied frequency or retune.",
@@ -46,7 +56,8 @@ def prompt_phantom_bridge(parent: Any, receiver: RemoteReceiver, announce: Any) 
             return receiver
         choice = BRIDGE_MODES[mode.GetSelection()]
     try:
-        return confirmed_phantom_bridge(receiver, value, choice)
+        confirm = confirmed_uber_bridge if uber else confirmed_phantom_bridge
+        return confirm(receiver, value, choice)
     except ValueError as error:
         announce(str(error))
         return receiver

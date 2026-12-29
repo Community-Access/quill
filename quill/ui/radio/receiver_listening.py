@@ -196,13 +196,17 @@ class ReceiverListening:
         from quill.io.receiver_adapters import adapter_for
 
         adapter: ReceiverAdapter | None
-        if (
-            receiver.bridge_initial is not None
-            and receiver.receiver_type is ReceiverType.PHANTOM_SDR
+        if receiver.bridge_initial is not None and receiver.receiver_type in (
+            ReceiverType.PHANTOM_SDR,
+            ReceiverType.UBER_SDR,
         ):
-            from quill.io.receiver_bridge import PhantomBridgeAdapter
+            from quill.io.receiver_bridge import PhantomBridgeAdapter, UberBridgeAdapter
 
-            adapter = PhantomBridgeAdapter()
+            adapter = (
+                UberBridgeAdapter()
+                if receiver.receiver_type is ReceiverType.UBER_SDR
+                else PhantomBridgeAdapter()
+            )
         else:
             adapter = adapter_for(receiver.receiver_type)
         if adapter is None:

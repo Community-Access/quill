@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 from quill.core.podcasts import followed_collections as collections
+from quill.core.podcasts import public_collection_release
 from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.podcasts import followed_collection_commands as commands
 
@@ -29,7 +30,7 @@ def test_follow_collection_does_not_subscribe(monkeypatch, tmp_path):
 
 
 def test_follow_all_gate_does_not_misrepresent_unavailable_subscription(monkeypatch):
-    monkeypatch.setattr(commands, "PUBLIC_COLLECTION_FOLLOW_ENABLED", False)
+    assert not public_collection_release.follow_enabled()
     messages = []
     host = SimpleNamespace(_announce=messages.append)
     commands.follow_all(host, [])
@@ -50,11 +51,15 @@ def test_reviewed_batch_uses_provenance_and_only_selected_new_feeds(monkeypatch,
     fake_module = SimpleNamespace(
         read_public_collection_feed=lambda address, **kw: address,
         public_collection_show=lambda address, title, info, collection_url: SimpleNamespace(
-            id=address, title=title, feed_url=address, public_collection_source_url=collection_url
+            id=address,
+            title=title,
+            feed_url=address,
+            public_collection_source_url=collection_url,
+            public_collection_only=True,
         ),
     )
     monkeypatch.setitem(sys.modules, "quill.core.podcasts.public_collection_feed", fake_module)
-    monkeypatch.setattr(commands, "PUBLIC_COLLECTION_FOLLOW_ENABLED", True)
+    monkeypatch.setattr(public_collection_release, "PUBLIC_COLLECTION_FOLLOW_ENABLED", True)
     monkeypatch.setattr(commands, "_source_contains", lambda source, feed: True)
     monkeypatch.setattr(commands.life, "alive", lambda host: True)
     monkeypatch.setattr(commands.life, "modal", lambda host, dlg, title: 1)
@@ -104,3 +109,100 @@ def test_reviewed_batch_uses_provenance_and_only_selected_new_feeds(monkeypatch,
     assert [show.title for show in library.shows] == ["Personal Name", "Show 1", "Show 2"]
     assert stored == [True]
     assert "Followed 2" in messages[-1] and "20 new eligible" in messages[-1]
+
+    # If an already-approved worker completes after the activation boundary
+    # closes, its result must not be added or saved.
+    commands.follow_all(host, [*feeds, feeds[1]])
+    work, opts = callbacks[-1]
+    prepared = work()
+    assert prepared[0]
+    monkeypatch.setattr(public_collection_release, "PUBLIC_COLLECTION_FOLLOW_ENABLED", False)
+    opts["on_success"]("op", prepared)
+    assert [show.title for show in library.shows] == ["Personal Name", "Show 1", "Show 2"]
+    assert stored == [True]
+    assert messages[-1] == "Cancelled. No podcasts were followed."
+
+
+def test_disabled_follow_never_exposes_guarded_addresses_to_legacy_store(monkeypatch, tmp_path):
+    import json
+
+    from quill.core.podcasts import public_collection_feed
+    from quill.core.podcasts.models import PodcastShow
+    from quill.core.podcasts.subscriptions import save_library
+    from quill.ui.podcasts import feed_preview_dialog
+
+    source = "https://publisher.example.org/collection.opml"
+    address = "https://publisher.example.org/guarded.xml"
+    enclosure = "https://publisher.example.org/guarded.mp3"
+    ordinary = PodcastShow("ordinary", "Ordinary", feed_url="https://other.example.org/rss")
+    library = PodcastLibrary(shows=[ordinary])
+    save_library(tmp_path, library)
+    path = tmp_path / "podcasts_library.json"
+    before = path.read_bytes()
+    pending, messages, allowed = [], [], []
+
+    class Preview:
+        def __init__(self, *_args, allow_follow, **_kwargs):
+            allowed.append(allow_follow)
+
+        def show(self):
+            # Even a forged or stale affirmative response cannot enroll a feed.
+            return True
+
+    def read(address_, **_kwargs):
+        assert address_ == address
+        return SimpleNamespace(episodes=[SimpleNamespace(audio_url=enclosure)])
+
+    monkeypatch.setattr(feed_preview_dialog, "FeedPreviewDialog", Preview)
+    monkeypatch.setattr(public_collection_feed, "read_public_collection_feed", read)
+    monkeypatch.setattr(commands.life, "alive", lambda _host: True)
+    monkeypatch.setattr(commands, "app_data_dir", lambda: tmp_path)
+    host = SimpleNamespace(
+        frame=None,
+        _safe_mode=False,
+        _announce=messages.append,
+        _podcast_library=library,
+        _save_podcast_library=lambda: save_library(tmp_path, library),
+        _wx=SimpleNamespace(CallAfter=lambda cb, *args: cb(*args)),
+        _task_manager=SimpleNamespace(
+            submit=lambda name, work, **opts: pending.append((name, work, opts))
+        ),
+    )
+    feed = collections.Feed("Guarded show", address)
+    assert not public_collection_release.follow_enabled()
+    commands._preview(host, feed, collection_url=source)
+    name, work, opts = pending.pop()
+    assert name == "cast-collection-preview"
+    opts["on_success"](name, work())
+    assert allowed == [False]
+    commands.follow_all(host, [(source, feed)])
+    assert not pending and messages[-1] == "Following public collection feeds is not enabled yet."
+    assert not library.add_show(
+        PodcastShow(
+            "guarded",
+            "Guarded",
+            feed_url=address,
+            public_collection_only=True,
+            public_collection_source_url=source,
+        )
+    )
+    assert library.shows == [ordinary]
+    # Both old Cast and old Radio read this exact shared file. Their readers
+    # may ignore provenance but neither gets the guarded addresses at all.
+    assert path.read_bytes() == before
+    legacy = json.loads(path.read_text(encoding="utf-8"))
+    assert [row["feed_url"] for row in legacy["shows"]] == [ordinary.feed_url]
+    assert all(url.encode() not in before for url in (source, address, enclosure))
+    # Simulate the essential older writer behavior: it drops unknown guarded
+    # fields as it reserializes each show. No guarded feed is visible to that
+    # parser before OR after the write, while the ordinary record survives.
+    old_fields = ("id", "title", "feed_url", "episodes")
+    legacy["shows"] = [
+        {key: value for key, value in row.items() if key in old_fields} for row in legacy["shows"]
+    ]
+    path.write_text(json.dumps(legacy), encoding="utf-8")
+    from quill.core.podcasts.subscriptions import load_library
+
+    after = load_library(tmp_path)
+    assert [show.feed_url for show in after.shows] == [ordinary.feed_url]
+    assert all(url.encode() not in path.read_bytes() for url in (source, address, enclosure))

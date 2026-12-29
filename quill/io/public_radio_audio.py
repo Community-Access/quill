@@ -2,7 +2,8 @@
 
 Only plain MPEG layer III and ADTS AAC frames cross the loopback boundary. No
 playlist, container, redirect, ID3 data or remote URL is handed to a media
-engine. There is one upstream request chain and one local consumer per token.
+engine. There is one local consumer per token. Plain streams use one upstream chain;
+supported HLS is resolved to packed audio by the guarded network worker.
 """
 
 from __future__ import annotations
@@ -43,7 +44,7 @@ class PublicAudioError(CodedError):
     user_hint = "Choose a different public station or copy its source address."
 
 
-def check_public_audio_url(url: str) -> None:
+def check_public_audio_url(url: str, *, allow_manifest: bool = False) -> None:
     if (
         not portable_address(url)
         or is_subscriber_only_url(url)
@@ -58,17 +59,22 @@ def check_public_audio_url(url: str) -> None:
     host = (parts.hostname or "").casefold().rstrip(".")
     if host == "iheart.com" or host.endswith((".iheart.com", ".ihrhls.com")):
         raise PublicAudioError("That provider does not offer this public playback route.")
-    if parts.path.casefold().endswith((".m3u", ".m3u8", ".pls", ".xspf", ".asx")):
-        raise PublicAudioError("Nested playlists and HLS cannot use guarded plain audio playback.")
+    suffix = parts.path.casefold()
+    if suffix.endswith((".pls", ".xspf", ".asx")) or (
+        not allow_manifest and suffix.endswith((".m3u", ".m3u8"))
+    ):
+        raise PublicAudioError("A nested playlist cannot be opened as a plain audio segment.")
 
 
-def _open(url: str, stop: threading.Event, opener: Callable[..., Any]) -> Any:
+def _open(
+    url: str, stop: threading.Event, opener: Callable[..., Any], *, allow_manifest: bool = False
+) -> tuple[Any, str]:
     deadline = time.monotonic() + _OPEN_SECONDS
     current = url
     for hop in range(net_public.MAX_REDIRECTS + 1):
         if stop.is_set() or time.monotonic() >= deadline:
             raise PublicAudioError("The stream connection was cancelled or took too long.")
-        check_public_audio_url(current)
+        check_public_audio_url(current, allow_manifest=allow_manifest)
         request = urllib.request.Request(
             current,
             headers={
@@ -86,7 +92,7 @@ def _open(url: str, stop: threading.Event, opener: Callable[..., Any]) -> Any:
             if stop.is_set() or time.monotonic() >= deadline:
                 response.close()
                 raise PublicAudioError("The stream connection was cancelled or took too long.")
-            return response
+            return response, current
         except urllib.error.HTTPError as error:
             location = error.headers.get("Location", "") if error.headers else ""
             code = error.code
@@ -167,7 +173,10 @@ def open_audio(
     url: str, stop: threading.Event, *, opener: Callable[..., Any] | None = None
 ) -> Iterator[tuple[str, Iterator[bytes]]]:
     """Open and inspect media on a worker; close the response on every exit."""
-    response = _open(url, stop, opener or net_public.open_public_once)
+    from quill.io import public_radio_hls
+
+    request = opener or net_public.open_public_once
+    response, resolved = _open(url, stop, request, allow_manifest=True)
     try:
         status = int(response.status)
         headers = response.headers
@@ -175,11 +184,16 @@ def open_audio(
         kind = _MIME.get(mime, "")
         if (
             status != 200
-            or not kind
             or str(headers.get("Content-Encoding", "identity")).casefold() not in ("", "identity")
             or headers.get("icy-metaint")
         ):
-            raise PublicAudioError("The server did not offer plain MP3 or ADTS AAC audio.")
+            raise PublicAudioError("The server did not offer supported public audio.")
+        if mime in public_radio_hls.MANIFEST_MIME:
+            with public_radio_hls.open_hls(response, resolved, stop, request) as result:
+                yield result
+            return
+        if not kind:
+            raise PublicAudioError("The server did not offer plain MP3, ADTS AAC or supported HLS.")
         iterator = _frames(response, kind, stop)
         first = next(iterator, b"")
         second = next(iterator, b"")
@@ -202,7 +216,7 @@ class GuardedPublicAudioRelay:
     """One rotating capability URL. No LAN bind, redirect or upstream forwarding."""
 
     def __init__(self, address: str, *, opener: Callable[..., Any] | None = None):
-        check_public_audio_url(address)
+        check_public_audio_url(address, allow_manifest=True)
         self._address = address
         self._opener = opener
         self._stop = threading.Event()
@@ -267,8 +281,12 @@ class GuardedPublicAudioRelay:
                             if relay._stop.is_set():
                                 break
                             self.wfile.write(chunk)
-                except (PublicAudioError, OSError, ValueError, http.client.HTTPException):
-                    relay.last_problem = "The guarded public audio stream could not continue."
+                except (PublicAudioError, OSError, ValueError, http.client.HTTPException) as error:
+                    relay.last_problem = (
+                        str(error)
+                        if isinstance(error, PublicAudioError)
+                        else "The guarded public audio stream could not continue."
+                    )
                     if not started and not relay._stop.is_set():
                         try:
                             self.send_error(502)

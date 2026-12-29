@@ -3678,7 +3678,7 @@ rest of the list.
 
 #### Follow Online Playlist
 
-Use **Station > Follow Online Playlist...** to keep a whole public station
+Use **Station > Follow Online Playlist...**, or press **Alt+Shift+Y**, to keep a whole public station
 collection as one favorite instead of importing its stations separately. Enter
 the public playlist address and a name. Radio saves the favorite only after
 reading an eligible station list. A live HLS manifest is one audio stream, not
@@ -3686,11 +3686,26 @@ a station list; add that stream as a station instead.
 
 Select your new favorite and press Enter. Radio refreshes the list and reports
 the number of stations added, removed or renamed. Arrow to a station and press
-Enter; choose **Play plain MP3/AAC (guarded)**, **Copy station address**,
+Enter; choose **Play guarded MP3/AAC or audio-only HLS**, **Copy station address**,
+**Save station to Favorites (guarded)**, **Station Information**,
 **Export playlist snapshot**, or **Copy playlist address**. Press Escape to cancel.
-Guarded playback accepts plain MP3 and ADTS AAC, not HLS, nested manifests
-or streams requiring credentials or proxies. Individual saving, recording,
-preloading and automatic reconnection remain unavailable for guarded rows.
+Guarded playback accepts plain MP3 and ADTS AAC, plus compatible public,
+unencrypted HLS using those packed audio formats or complete single-audio-track
+MPEG-TS segments. Radio checks every manifest, redirect and segment; only
+validated audio frames reach the local player. A compatible master selects a
+supported audio-only variant. Encryption, keys, video, fragmented MP4, byte
+ranges, low-latency parts, credential or signed-query addresses, configured
+proxies and unsupported tags are refused. Stop or changing station cancels
+further segment fetches. Live playlists begin near the latest available
+segments; missing or changed segments are refused rather than silently skipped.
+Saved guarded stations are independent Favorites with their original public
+address. Open one explicitly to play with the same restrictions. Ordinary
+playlist export, dial, recording, wake/scheduling, preloading and automatic
+reconnection remain unavailable for these guarded records; the separate public
+playlist-stations sync category preserves guarded provenance. Older apps cannot
+play these saved places. Existing favorites remain unchanged when saving a
+matching station. Details shows Found on playlist; its context menu offers Add
+Playlist to Favorites if you no longer follow the source.
 The playlist follows subsequent publisher updates, while individual saved
 stations and their personal names stay independent. Rename, move, pin or
 remove the favorite using the ordinary Favorites controls. Removing it does
@@ -3742,6 +3757,16 @@ the applied frequency. Radio therefore never displays a confirmed dial,
 retunes, scans or reconnects automatically. Stop releases the slot. The
 bridge choice is not remembered, stored, or synced. This path needs native
 Windows and permitted live receiver acceptance before release.
+
+UberSDR can use the same one-session workflow when an operator explicitly
+publishes a dedicated public HTTPS origin for its optional KiwiSDR protocol
+and permits guest listening and a receive-frequency request. Select
+**UberSDR** in Add Manual Receiver; use the operator's exact Kiwi origin, not
+the ordinary UberSDR website. The connection must explicitly accept guest
+access. Radio identifies itself as QUILL Radio. No credentials, challenge
+bypass, or automatic reconnect are used. Native audio remains unconfirmed as
+to frequency; use the website to tune. This is not the native UberSDR JSON
+tune API, and live receiver and Windows acceptance are still required.
 
 Refresh preserves the search and filters and reports failed providers and
 cached-data age. **Open Receiver Website** hands the highlighted receiver
@@ -4166,6 +4191,11 @@ brings those stations back. M3U has no folders, so your folders
 are not carried across. To export one folder, use **Export This Folder...** in
 Manage Favorite Stations.
 
+Ordinary public station selection query parameters (such as station or format)
+are preserved exactly in this local export. Credentials, private addresses,
+unknown or authentication query fields, and guarded playlist station records
+are excluded. This does not change the stricter rule for public library sync.
+
 The count is the number actually saved. A message
 such as "Skipped 2 streams without a usable address" means those entries
 are missing from the playlist. Check the stream addresses in your favorites,
@@ -4177,7 +4207,7 @@ or test whether the stations are on the air.
 
 ### Syncing your public Radio library between computers
 
-Choose Station > Sync Public Radio Library to share one category at a time: public favorite stations (including folders, aliases and pins), followed public playlists, saved public receiver addresses, or named public receiver frequency presets. This is independent of a full backup and does not sync listening history, app settings, recordings, private feeds or receiver permissions.
+Choose Station > Sync Public Radio Library to share one category at a time: public favorite stations (including folders, aliases and pins), followed public playlists, saved public receiver addresses, named public receiver frequency presets, or saved public playlist stations (both their publisher-list source and station address, for guarded listening only). A shared guarded station keeps its separate saved-place identity and does not grant permission to play or contact a source. This is independent of a full backup and does not sync listening history, app settings, recordings, private feeds or receiver permissions.
 
 To carry a receiver address without saving a frequency, open Radio Receivers, highlight it, then choose Save Receiver. Forget Saved Receiver removes the saved identity, not the public directory listing or its presets. The saved receiver's access is unknown until its operator's current permission is verified. Sync its address and presets separately.
 

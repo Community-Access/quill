@@ -4,8 +4,10 @@ from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import pytest
+
 from quill.core.radio.receiver_adapter import PreparedReceiver
-from quill.core.radio.receiver_bridge import confirmed_phantom_bridge
+from quill.core.radio.receiver_bridge import confirmed_phantom_bridge, confirmed_uber_bridge
 from quill.core.radio.receiver_dial import remember_consent
 from quill.core.radio.receivers import (
     ReceiverAccess,
@@ -13,19 +15,26 @@ from quill.core.radio.receivers import (
     ReceiverType,
     RemoteReceiver,
 )
-from quill.io.receiver_bridge import PhantomBridgeAdapter
+from quill.io.receiver_bridge import PhantomBridgeAdapter, UberBridgeAdapter
 from quill.ui.radio.receiver_listening import ReceiverListening
 
 
+@pytest.mark.parametrize(
+    ("receiver_type", "confirm", "adapter"),
+    [
+        (ReceiverType.PHANTOM_SDR, confirmed_phantom_bridge, PhantomBridgeAdapter),
+        (ReceiverType.UBER_SDR, confirmed_uber_bridge, UberBridgeAdapter),
+    ],
+)
 def test_bridge_session_requires_fresh_consent_and_never_sets_dial(
-    monkeypatch, tmp_path, wx_call_after
+    monkeypatch, tmp_path, wx_call_after, receiver_type, confirm, adapter
 ):
     wx_call_after()
     addr = "https://phantom.example.org"
     row = RemoteReceiver(
-        addr, "Remote", "", "", ReceiverType.PHANTOM_SDR, addr, addr, "Manual public receiver entry"
+        addr, "Remote", "", "", receiver_type, addr, addr, "Manual public receiver entry"
     )
-    row = confirmed_phantom_bridge(row, Decimal("7.1"), "LSB")
+    row = confirm(row, Decimal("7.1"), "LSB")
     remember_consent(tmp_path, row.identity)  # Previous unrelated session approval cannot apply.
     close = Mock()
     prepared = PreparedReceiver(
@@ -37,7 +46,7 @@ def test_bridge_session_requires_fresh_consent_and_never_sets_dial(
         close=close,
     )
     native = Mock(return_value=prepared)
-    monkeypatch.setattr(PhantomBridgeAdapter, "prepare", native)
+    monkeypatch.setattr(adapter, "prepare", native)
     consent = Mock(return_value=(False, True))
     said = []
     controller = SimpleNamespace(

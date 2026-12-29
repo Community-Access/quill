@@ -125,7 +125,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "waits there, lists podcasts whose feeds stopped working; Enter on it, "
             "or on a podcast under it, opens Review Feed Repairs. Collections holds "
             "followed publishers separately. Open a publisher to refresh its podcasts; "
-            "Enter on a collection podcast previews it, not plays or subscribes."
+            "Enter on a collection podcast previews it without playing or following."
         )
         from quill.ui import app_context_help
         from quill.ui.podcasts.library_tree import describe_review_row
@@ -133,7 +133,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         app_context_help.set_selection_help(self._shows_tree, lambda: describe_review_row(self))
         set_accessible_name(
             self._shows_tree,
-            "Your podcasts and collections: Enter on a subscribed podcast plays "
+            "Your podcasts and collections: Enter on a podcast you follow plays "
             "its next episode; Enter on a collection podcast previews it; Shift+F10 actions",
         )
         self._content.attach(episode_list, self._shows_tree, list_heading=self._list_heading)

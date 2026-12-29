@@ -43,6 +43,7 @@ from quill.ui.podcasts.folder_prompts import (
 )
 from quill.ui.podcasts.manager_lookups import active_download, download_id
 from quill.ui.podcasts.player_volume_boost import apply as _apply_volume_boost
+from quill.ui.podcasts.public_collection_play import cancel as cancel_pending_collection_play
 
 
 def toggle_favorite(
@@ -86,13 +87,11 @@ def start_episode_playback(
     automatic_resume: bool = False,
     announce: Callable[[str], None] | None = None,
 ) -> bool:
-    """Shared player path: effective settings, feed auth and cached audio.
-
-    Public collections only play their explicitly downloaded, verified MP3.
-    Returns False when no permitted playable source is available."""
+    """Start eligible audio; public collections require verified local MP3."""
     from quill.core.podcasts import feed_auth, intro_skip, playback_cache, resume_rewind
     from quill.core.podcasts.public_collection_feed import PUBLIC_DOWNLOAD_MESSAGE, restricted
 
+    cancel_pending_collection_play(controller)
     settings = library.effective_settings(show)
     source = ""
     if restricted(show):

@@ -17,24 +17,23 @@ from quill.core.radio.receivers import (
 BRIDGE_MODES = ("AM", "USB", "LSB", "NBFM")
 
 
-def confirmed_phantom_bridge(
-    receiver: RemoteReceiver, frequency_mhz: Decimal, mode: str
+def _confirmed_bridge(
+    receiver: RemoteReceiver,
+    frequency_mhz: Decimal,
+    mode: str,
+    *,
+    receiver_type: ReceiverType,
+    provider: str,
 ) -> RemoteReceiver:
-    """Construct a single listen request after the operator's public authorization.
-
-    PhantomSDR-Plus real-input Kiwi emulation is opt-in. The operator must have
-    explicitly published the exact HTTPS bridge endpoint and permission to
-    request this start frequency/mode as a guest. The caller's explicit dialog
-    establishes this; directory records must never invoke this function.
-    """
+    """Construct a request only for an exact, operator-published guest origin."""
     clean = public_https_address(receiver.address)
     if (
-        receiver.receiver_type is not ReceiverType.PHANTOM_SDR
+        receiver.receiver_type is not receiver_type
         or not clean
         or urlsplit(clean).path
         or receiver.access in (ReceiverAccess.DENIED, ReceiverAccess.LISTEN_ONLY)
         or receiver.source
-        not in ("Manual public receiver entry", "Manual operator-confirmed PhantomSDR-Plus bridge")
+        not in ("Manual public receiver entry", f"Manual operator-confirmed {provider} bridge")
         or receiver.offline
         or not frequency_mhz.is_finite()
         or not Decimal("0.001") <= frequency_mhz <= Decimal("1000")
@@ -42,7 +41,7 @@ def confirmed_phantom_bridge(
         or mode not in BRIDGE_MODES
     ):
         raise ValueError(
-            "A public PhantomSDR-Plus bridge origin and an approved receive "
+            f"A public {provider} bridge origin and an approved receive "
             "frequency and mode are required."
         )
     return replace(
@@ -50,5 +49,31 @@ def confirmed_phantom_bridge(
         address=clean,
         access=ReceiverAccess.UNKNOWN,
         bridge_initial=ReceiverPreset("Initial request", frequency_mhz, mode),
-        source="Manual operator-confirmed PhantomSDR-Plus bridge",
+        source=f"Manual operator-confirmed {provider} bridge",
+    )
+
+
+def confirmed_phantom_bridge(
+    receiver: RemoteReceiver, frequency_mhz: Decimal, mode: str
+) -> RemoteReceiver:
+    """The operator must publish an enabled real-input PhantomSDR-Plus Kiwi origin."""
+    return _confirmed_bridge(
+        receiver,
+        frequency_mhz,
+        mode,
+        receiver_type=ReceiverType.PHANTOM_SDR,
+        provider="PhantomSDR-Plus",
+    )
+
+
+def confirmed_uber_bridge(
+    receiver: RemoteReceiver, frequency_mhz: Decimal, mode: str
+) -> RemoteReceiver:
+    """The operator must publish a dedicated guest-accessible UberSDR Kiwi origin."""
+    return _confirmed_bridge(
+        receiver,
+        frequency_mhz,
+        mode,
+        receiver_type=ReceiverType.UBER_SDR,
+        provider="UberSDR",
     )

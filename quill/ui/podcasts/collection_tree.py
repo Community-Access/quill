@@ -164,7 +164,7 @@ def plan(host: Any) -> Node:
                     ]
             label = _label(row)
             if row.url in pending and snapshot is not None:
-                label += " (refreshing; cached feeds)"
+                label += " (refreshing; last retrieved podcasts)"
             elif snapshot is not None and snapshot.status.startswith("Could not refresh"):
                 label += " (last good snapshot)"
             rows.append(node(PUBLISHER, key, label, Target(row), nested))
@@ -350,6 +350,7 @@ def context_entries(
     kind, _key = selected
     if kind not in KINDS:
         return None
+    from quill.core.podcasts.public_collection_release import follow_enabled
     from quill.ui.podcasts import collection_tree_actions as actions
     from quill.ui.podcasts import followed_collection_commands as commands
 
@@ -367,35 +368,42 @@ def context_entries(
         return [("&Open", lambda: activate(host, selected))]
     row = target.collection
     if kind == PUBLISHER:
-        return [
+        entries = [
             ("&Open or Close", lambda: activate(host, selected)),
-            ("&Follow All Podcasts...", lambda: actions.follow_all(host, row)),
             ("&Refresh Collection", lambda: refresh_publisher(host, row)),
             ("Collection &Information...", lambda: actions.information(host, row)),
             ("Re&name Collection...\tF2", lambda: rename_selected(host, selected)),
             ("&Export OPML Snapshot...", lambda: actions.export(host, row)),
             ("S&top Following Collection...\tDelete", lambda: remove_selected(host, selected)),
         ]
+        if follow_enabled():
+            entries.insert(1, ("&Follow All Podcasts...", lambda: actions.follow_all(host, row)))
+        return entries
     if kind == FOLDER:
-        return [
+        entries = [
             ("&Open or Close Folder", lambda: activate(host, selected)),
-            (
-                "&Follow All Podcasts in Folder...",
-                lambda: actions.follow_all(host, row, target.path),
-            ),
             ("&Refresh Publisher Collection", lambda: refresh_publisher(host, row)),
             ("&Export Folder Snapshot...", lambda: actions.export(host, row, target.path)),
         ]
+        if follow_enabled():
+            entries.insert(
+                1,
+                (
+                    "&Follow All Podcasts in Folder...",
+                    lambda: actions.follow_all(host, row, target.path),
+                ),
+            )
+        return entries
     if kind == FEED and target.feed is not None:
         feed = target.feed
-        entries = [("&View Episodes...", lambda: actions.view_episodes(host, row, feed))]
         if actions.subscribed_show(host, feed) is None:
-            entries.insert(0, ("&Preview or Follow Podcast...", lambda: activate(host, selected)))
+            label = "&Preview or Follow Podcast..." if follow_enabled() else "&Preview Podcast..."
+            entries = [(label, lambda: activate(host, selected))]
         else:
-            entries.append((
-                "&Unfollow Personal Subscription...",
-                lambda: actions.unfollow(host, feed),
-            ))
+            entries = [
+                ("&View Episodes...", lambda: actions.view_episodes(host, row, feed)),
+                ("&Unfollow This Podcast...", lambda: actions.unfollow(host, feed)),
+            ]
         entries.append((
             "Podcast &Information and Source...",
             lambda: actions.information(host, row, feed),
@@ -408,7 +416,7 @@ def selection_help(host: Any, selected: tuple[str, str]) -> str:
     kind = selected[0]
     if kind == ROOT:
         return (
-            "Collections: independently followed publishers, separate from personal subscriptions. "
+            "Collections: followed publishers, separate from the podcasts you follow. "
             "Right Arrow opens it; Shift+F10 manages collections."
         )
     if kind == PUBLISHER:
@@ -418,13 +426,19 @@ def selection_help(host: Any, selected: tuple[str, str]) -> str:
         )
     if kind == FOLDER:
         return (
-            "Publisher's folder from the OPML. Expand to browse; this does not change personal "
-            "subscription folders."
+            "Publisher's folder from the OPML. Expand to browse; this does not change your "
+            "own podcast folders."
         )
     if kind == FEED:
+        from quill.core.podcasts.public_collection_release import follow_enabled
+
+        if follow_enabled():
+            return (
+                "Public collection podcast. Enter previews the feed; explicitly choose whether "
+                "to follow it. Selecting it does not play or follow it automatically."
+            )
         return (
-            "Public collection podcast. Enter previews the feed; explicitly choose whether to "
-            "follow it. Selecting it does not play or subscribe."
+            "Public collection podcast. Enter previews the feed, without following or playing it."
         )
     if kind == ACTION:
         return "Enter performs the named collection action."
@@ -465,7 +479,7 @@ def remove_selected(host: Any, selected: tuple[str, str]) -> bool:
             commands.open_collections(host)
     else:
         host._announce(
-            "Remove the followed collection itself; personal subscriptions are unchanged."
+            "Remove the followed collection itself; the podcasts you follow stay unchanged."
         )
     return True
 

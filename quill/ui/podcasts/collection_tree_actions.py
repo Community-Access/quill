@@ -76,7 +76,7 @@ def review_new(host: Any) -> None:
     def arrived(changes: Any) -> None:
         if not changes:
             host._announce(
-                "No new collection changes in the cached snapshots. Refresh All to check online."
+                "No new changes in the last collection snapshots. Refresh All to check online."
             )
             return
         labels = [
@@ -87,7 +87,7 @@ def review_new(host: Any) -> None:
         index = _choose(
             host,
             "What's New in Collections",
-            "Choose a publisher's cached changes to review.",
+            "Choose a publisher's last retrieved changes to review.",
             labels,
         )
         if index is None:
@@ -104,7 +104,7 @@ def review_new(host: Any) -> None:
         if _confirm(
             host,
             "Mark Collection Changes Reviewed",
-            "Mark this displayed snapshot as reviewed? No subscriptions change.",
+            "Mark this displayed snapshot as reviewed? The podcasts you follow stay unchanged.",
         ):
             try:
                 count = collection_review.mark_reviewed(
@@ -122,7 +122,9 @@ def search(host: Any) -> None:
     from quill.core.podcasts import collection_review
     from quill.ui.podcasts.followed_collection_commands import _choose, _entry
 
-    query = _entry(host, "Search Collections", "Search the last cached publisher collections:")
+    query = _entry(
+        host, "Search Collections", "Find podcasts in the last retrieved publisher collections:"
+    )
     if not query:
         return
 
@@ -132,11 +134,11 @@ def search(host: Any) -> None:
     def arrived(matches: Any) -> None:
         if not matches:
             host._announce(
-                "No matching cached collection podcasts. Refresh All to include recent changes."
+                "No matches in the last retrieved collections. Refresh All to check again."
             )
             return
         labels = [f"{match.feed.title}, {_label(match.collection)}" for match in matches]
-        index = _choose(host, "Collection Search Results", "Choose a podcast to preview.", labels)
+        index = _choose(host, "Collection Matches", "Choose a podcast to preview.", labels)
         if index is not None:
             match = matches[index]
             from quill.ui.podcasts.collection_tree import _preview
@@ -152,7 +154,7 @@ def refresh_all(host: Any) -> None:
 
     if getattr(host, "_safe_mode", False):
         host._announce(
-            "Collection refresh is off in Safe Mode. Cached collections remain available."
+            "Collection refresh is off in Safe Mode. The last retrieved lists remain available."
         )
         return
     if getattr(host, "_cast_collection_refresh_all_running", False):
@@ -193,7 +195,9 @@ def refresh_all(host: Any) -> None:
         def show() -> None:
             host._cast_collection_refresh_all_running = False
             if not _closed(host):
-                host._announce("Collection refresh stopped. Cached data remains available.")
+                host._announce(
+                    "Collection refresh stopped. The last retrieved data remains available."
+                )
 
         host._wx.CallAfter(show)
 
@@ -236,7 +240,7 @@ def export(host: Any, row: core.Collection, path: tuple[str, ...] = ()) -> None:
 
     snapshot = core.cached_snapshot(app_data_dir(), row.url)
     if snapshot is None:
-        host._announce("Open the collection before exporting its cached OPML.")
+        host._announce("Open the collection before exporting its last retrieved OPML.")
         return
     if path:
         snapshot = replace(
@@ -277,6 +281,11 @@ def unfollow(host: Any, feed: core.Feed) -> None:
 
 
 def follow_all(host: Any, row: core.Collection, path: tuple[str, ...] = ()) -> None:
+    from quill.core.podcasts.public_collection_release import follow_enabled
+
+    if not follow_enabled():
+        host._announce("Following public collection feeds is not enabled yet.")
+        return
     from quill.ui.podcasts.collection_tree import _still_followed
     from quill.ui.podcasts.followed_collection_commands import follow_all as review_follow
 

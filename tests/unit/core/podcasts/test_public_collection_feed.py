@@ -143,12 +143,17 @@ def test_mp3_mime_with_playlist_payload_is_refused(monkeypatch, tmp_path):
 
 
 def test_reviewed_constructor_carries_source_and_flag(monkeypatch):
+    from quill.core.podcasts import public_collection_release
     from quill.core.podcasts.public_collection_feed import public_collection_show
 
     monkeypatch.setattr(net_public, "fetch", Mock(return_value=net_public.HttpReply(200, {}, FEED)))
     address = "https://example.org/feed.xml"
     collection = "https://example.org/list.opml"
     info = read_public_collection_feed(address)
+    assert not public_collection_release.follow_enabled()
+    with pytest.raises(net_public.RefusedAddress, match="not enabled"):
+        public_collection_show(address, "Publisher", info, collection_url=collection)
+    monkeypatch.setattr(public_collection_release, "PUBLIC_COLLECTION_FOLLOW_ENABLED", True)
     show = public_collection_show(address, "Publisher", info, collection_url=collection)
     restored = PodcastShow.from_dict(show.to_dict())
     assert restored is not None and restored.public_collection_only
@@ -186,3 +191,28 @@ def test_restricted_lineup_episode_cannot_become_radio_station():
     assert facts.payload == {"public_collection_only": True}
     assert station_of(facts.ref, facts, {"stream_url": episode.audio_url}) is None
     assert station_of(facts.ref, None, dict(facts.payload)) is None
+
+
+def test_direct_detached_shared_writer_cannot_bypass_release_boundary(tmp_path):
+    from quill.core.podcasts.library_payload import LibraryPayload
+    from quill.core.podcasts.library_transaction import PodcastLibraryReadError
+    from quill.core.podcasts.subscriptions import save_library
+
+    ordinary = PodcastShow("normal", "Normal", feed_url="https://public.example.org/rss")
+    save_library(tmp_path, PodcastLibrary(shows=[ordinary]))
+    path = tmp_path / "podcasts_library.json"
+    before = path.read_bytes()
+    raw = {
+        "id": "guarded",
+        "title": "Guarded",
+        "feed_url": "https://public.example.org/guarded",
+        "public_collection_only": True,
+        "episodes": [{"audio_url": "https://public.example.org/audio.mp3"}],
+    }
+    for data in (
+        {"shows": [ordinary.to_dict(), raw]},
+        {"extra_settings": {"browse_episode_records": [raw]}},
+    ):
+        with pytest.raises(PodcastLibraryReadError, match="cannot safely be written"):
+            save_library(tmp_path, LibraryPayload(data))
+        assert path.read_bytes() == before

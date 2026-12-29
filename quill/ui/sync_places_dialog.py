@@ -229,11 +229,8 @@ class SyncPlacesDialog:
             self._folders,
             self._speed,
             self._new_share,
-            *(
-                control
-                for control in (self._collections, self._collection_conflicts)
-                if control is not None
-            ),
+            self._collections,
+            self._collection_conflicts,
         )
         root.Add(shared, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 

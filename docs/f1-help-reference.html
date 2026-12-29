@@ -411,8 +411,8 @@ Type them in Your tags, separated by commas, and press Enter. The
 directory’s own tags are listed below, read-only, because they are
 searched too. Empty the box to remove your tags; Escape leaves
 everything as it was.</p>
-<p><strong>Export Playlist Snapshot.</strong> Save the public station
-list without changing favorites.</p>
+<p><strong>Export Playlist Snapshot.</strong> Save a snapshot of the
+current public station list without changing your favorites.</p>
 <p><strong>Export Rules.</strong> Save this lineup’s rules to a file, to
 share or to use on another computer.</p>
 <p><strong>Find Streams from a Website.</strong> Point Quill Radio at a
@@ -431,7 +431,7 @@ screen: the two doors to stations – Browse Stations for wandering by
 category, Find Stations for searching by name – and the button that
 opens Browse right now.</p>
 <p><strong>Follow Online Playlist.</strong> Keep a changing public
-playlist as one favorite.</p>
+playlist as one favorite. Enter its public address and name.</p>
 <p><strong>Followed Playlist Stations.</strong> Review the latest or
 cached list. Select a station for guarded play or its address.</p>
 <p><strong>Go To.</strong> Every place in Quill Radio, one keystroke
@@ -527,10 +527,14 @@ what is playing, where you are in it, and buttons for play, stop,
 skipping, speed, chapters and volume. Ctrl+Shift+G opens it from
 anywhere – or brings it to the front if it is already open – and Escape
 puts you back where you came from.</p>
-<p><strong>Playlist Action.</strong> Play guarded plain MP3/AAC, copy a
-public address, or export a snapshot.</p>
+<p><strong>Playlist Action.</strong> Play guarded MP3/AAC or compatible
+audio-only HLS, save a guarded station, read its information, copy an
+address, or export a snapshot.</p>
 <p><strong>Playlist Name.</strong> Name your followed playlist. Rename
 it later without changing its source.</p>
+<p><strong>Playlist Station Information.</strong> Read the public
+station and its Found on playlist address. Follow that playlist if
+needed.</p>
 <p><strong>Publisher Artwork.</strong> Review publisher-supplied podcast
 artwork and the publisher text, if present. The image loads only because
 you asked; Close returns without changing playback.</p>
@@ -574,7 +578,7 @@ frequency, mode and filter for that receiver. For OpenWebRX, Open
 Receiver Website lets you choose a different profile if its operator
 allows it; changing the profile may interrupt other listeners. UberSDR
 and PhantomSDR directory rows open their websites; only an explicitly
-approved manual Phantom bridge can listen natively, and Radio cannot
+approved manual Kiwi bridge can listen natively, and Radio cannot
 confirm or change its frequency.</p>
 <p><strong>Radio Recordings.</strong> Everything you have recorded,
 live: the capture being written right now with its size growing, every
@@ -624,7 +628,8 @@ start, how much it recorded and how much is left. Resume All records the
 remaining time of each as a separate file; Skip All records nothing
 more. Neither deletes what was recorded.</p>
 <p><strong>Review Replacement Stream.</strong> Review a public
-replacement address before saving.</p>
+replacement stream address and confirm before changing the saved
+station.</p>
 <p><strong>Rules.</strong> The rules of one lineup, each as a sentence:
 what it brings in, how long its items stay, and what it finds now.
 Anything any rule finds is in the lineup. Below them, where new items
@@ -2160,8 +2165,8 @@ Cancel leaves everything as it was. Don’t ask me again remembers your
 answer, and Preferences can set it back to asking.</p>
 <p><strong>Collection Action.</strong> Open, refresh or stop following a
 collection. Subscriptions stay intact.</p>
-<p><strong>Collection Changes.</strong> Read the changes in the
-displayed publisher snapshot.</p>
+<p><strong>Collection Changes.</strong> Read the additions, removals and
+renamed podcasts since the last reviewed publisher snapshot.</p>
 <p><strong>Collection Information.</strong> Read the source, publisher,
 last successful refresh and item count.</p>
 <p><strong>Collection Name.</strong> Name the collection without
@@ -2171,9 +2176,9 @@ address, or export the OPML snapshot.</p>
 <p><strong>Collection Podcast Information.</strong> Read the listing and
 public source, not verified playback.</p>
 <p><strong>Collection Podcasts.</strong> Review the publisher’s current
-or last good podcast list.</p>
-<p><strong>Collection Search Results.</strong> Select a public podcast
-to preview its feed.</p>
+or last good podcast list, including its published folders.</p>
+<p><strong>Collection Search Results.</strong> Select a listed public
+podcast to preview its feed. Preview does not follow or play it.</p>
 <p><strong>Collections.</strong> Choose a saved podcast collection;
 opening refreshes only that list.</p>
 <p><strong>Conversions on This Computer.</strong> Every Scribe for
@@ -2235,7 +2240,7 @@ the episode, its type, length, age, season or number – how to compare,
 and the value. Words, wildcards and regular expressions all work on
 text.</p>
 <p><strong>Export Collection Snapshot.</strong> Save the publisher’s
-list, not your subscription library.</p>
+current OPML podcast list, not the personal podcasts you follow.</p>
 <p><strong>Export Layout.</strong> Write a named layout file containing
 arrangement settings only.</p>
 <p><strong>Export Rules.</strong> Save this lineup’s rules to a file, to
@@ -2262,7 +2267,8 @@ in one folder: how it is checked, how much is kept, and what happens
 when an episode finishes. A show with its own answer keeps it; the
 folder answers for the rest.</p>
 <p><strong>Follow Podcast Collection.</strong> Enter a publisher’s
-public OPML collection address.</p>
+public OPML collection address to follow its changing list of
+podcasts.</p>
 <p><strong>Go back to Stable?.</strong> How to come back to Stable from
 a newer version. When Stable can read everything you have saved, you can
 go back now. When it can’t, you can wait for Stable to catch up, or go
@@ -2457,8 +2463,8 @@ podcast, keeping everything you have heard and downloaded; Keep Old
 Address and Remind Me Later leave it alone; More Actions has the rest.
 Nothing changes until you choose, and these podcasts are not refreshed
 while they wait.</p>
-<p><strong>Review Podcasts to Follow.</strong> Select up to twenty new
-public podcasts. Review the count before confirming.</p>
+<p><strong>Review Podcasts to Follow.</strong> Individual collection
+subscriptions are not available in this release.</p>
 <p><strong>Rules.</strong> The rules of one lineup, each as a sentence:
 what it brings in, how long its items stay, and what it finds now.
 Anything any rule finds is in the lineup. Below them, where new items
@@ -2490,8 +2496,8 @@ themselves, and Progress and results: a sound, speech, both or neither
 for a conversion starting, each stage, finishing, and failing or needing
 you, with a button to hear the success and the failure sound. OK saves;
 Cancel leaves things as they were.</p>
-<p><strong>Search Collections.</strong> Search cached publisher podcast
-titles and folders.</p>
+<p><strong>Search Collections.</strong> Find podcasts by title,
+publisher or folder in your last retrieved collection lists.</p>
 <p><strong>Search Everywhere.</strong> One search across everything Cast
 knows: your shows, their episodes, show notes and transcripts. Each
 result says which show and which episode it came from, and Enter opens
@@ -3258,8 +3264,8 @@ podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top
 while anything waits there, lists podcasts whose feeds stopped working;
 Enter on it, or on a podcast under it, opens Review Feed Repairs.
 Collections holds followed publishers separately. Open a publisher to
-refresh its podcasts; Enter on a collection podcast previews it, not
-plays or subscribes.</li>
+refresh its podcasts; Enter on a collection podcast previews it without
+playing or following.</li>
 <li><code>self._play_pause_btn</code>: Starts the selected podcast or
 episode when stopped, pauses current playback, or resumes it from the
 saved position when paused. The label names what it would play, pause or

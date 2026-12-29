@@ -543,6 +543,12 @@ def restore_family_settings(
                 target = folder / Path(*relative.split("/"))
                 try:
                     if kind == "json":
+                        if target.name == "podcasts_library.json":
+                            from quill.core.podcasts.public_collection_release import (
+                                require_shared_payload,
+                            )
+
+                            require_shared_payload(data)
                         write_json_atomic(target, data, base=folder, sort_keys=False)
                     elif kind == "text":
                         write_text_atomic(target, text, base=folder)

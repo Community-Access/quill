@@ -95,6 +95,10 @@ def public_collection_show(
     address: str, title: str, info: FeedInfo, *, collection_url: str
 ) -> PodcastShow:
     """Construct a subscription after explicit confirmation of this public feed."""
+    from quill.core.podcasts.public_collection_release import follow_enabled
+
+    if not follow_enabled():
+        raise net_public.RefusedAddress("Following public collection feeds is not enabled yet.")
     require_public_url(address)
     require_public_url(collection_url)
     from quill.core.podcasts.models import PodcastShow

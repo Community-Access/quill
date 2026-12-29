@@ -114,9 +114,11 @@ def episode_actions(
 
     from quill.core.podcasts.chapter_sources import episode_has_possible_chapters
     from quill.ui.podcasts import transcript_actions
+    from quill.ui.podcasts.public_collection_play import label as play_label
+    from quill.ui.podcasts.public_collection_play import row_play
 
     return dict([
-        action("play", "&Play", lambda: dialog._winamp_play_pair(show, episode)),
+        action("play", play_label(show, episode), lambda: row_play(dialog, show, episode)),
         action(
             "play_next",
             "Play Ne&xt",

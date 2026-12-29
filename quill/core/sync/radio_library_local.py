@@ -152,7 +152,13 @@ def _check_folder(review: LocalReview) -> None:
 
 
 def prepare(data_dir: Path, folder: Path, category: str) -> LocalReview:
-    if category not in ("stations", "playlists", "receivers", "receiver_entries"):
+    if category not in (
+        "stations",
+        "playlists",
+        "guarded_stations",
+        "receivers",
+        "receiver_entries",
+    ):
         raise ValueError("Choose one library category.")
     resolved = folder.resolve(strict=True)
     local = data_dir.resolve()

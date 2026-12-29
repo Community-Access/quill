@@ -68,7 +68,7 @@ def dispatch(host: Any, station: RadioStation) -> bool:
         host._set_state(
             RadioPlayerState.ERROR,
             station=None,
-            message="This station cannot use guarded plain MP3 or AAC playback.",
+            message="This station cannot use guarded public audio or HLS playback.",
         )
         return True
     try:
@@ -93,8 +93,9 @@ def fail(host: Any, message: str) -> bool:
     """No automatic device/decoder rescue or raw URL retry for a guarded source."""
     if not is_guarded_session(getattr(host._state, "station", None)):
         return False
+    problem = getattr(getattr(host, "_guarded_public_relay", None), "last_problem", "")
     release(host)
-    host._set_state(RadioPlayerState.ERROR, message=message)
+    host._set_state(RadioPlayerState.ERROR, message=problem or message)
     return True
 
 

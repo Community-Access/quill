@@ -45,7 +45,10 @@ from quill.ui.radio.gutenberg_shelf_ui import refresh_from_tree
 
 def is_action_id(node_id: str) -> bool:
     """Whether *node_id* names an action this module knows how to perform."""
-    return node_id in _ACTIONS or node_id.startswith("followedplaylist:")
+    return node_id in _ACTIONS or node_id.startswith((
+        "followedplaylist:",
+        "guardedplayliststation:",
+    ))
 
 
 def perform(host: Any, node_id: str) -> None:
@@ -58,7 +61,7 @@ def perform(host: Any, node_id: str) -> None:
     action = _ACTIONS.get(node_id)
     if action is not None:
         action(host)
-    elif node_id.startswith("followedplaylist:"):
+    elif node_id.startswith(("followedplaylist:", "guardedplayliststation:")):
         from quill.ui.radio.followed_playlist_commands import open_if_followed
 
         frame = getattr(host, "_download_host", None)

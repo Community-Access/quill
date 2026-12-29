@@ -69,3 +69,28 @@ def test_collection_root_context_offers_management_without_personal_subscription
     assert "Refresh All Collections" in labels
     assert "Search Collections..." in labels
     assert "Manage Collections..." in labels
+
+
+def test_preview_only_release_hides_all_subscription_enrollment(monkeypatch):
+    from quill.core.podcasts import public_collection_release
+    from quill.core.podcasts.subscriptions import PodcastLibrary
+
+    assert not public_collection_release.follow_enabled()
+    host, publisher, feed = fixture()
+    host._podcast_library = PodcastLibrary()
+    host._cast_collection_opened.update((
+        tree._folder_id(publisher, ("News",)),
+        tree._folder_id(publisher, feed.folder),
+    ))
+    branch = tree.plan(host).children[0]
+    folder = branch.children[0]
+    nested = folder.children[0]
+    podcast = nested.children[0]
+    for node in (branch, folder, nested):
+        labels = [label for label, _ in tree.context_entries(host, (node.kind, node.id))]
+        assert not any("Follow All" in label for label in labels)
+    labels = [label for label, _ in tree.context_entries(host, (podcast.kind, podcast.id))]
+    assert "&Preview Podcast..." in labels and not any(
+        "Follow Podcast" in label for label in labels
+    )
+    assert "without following or playing" in tree.selection_help(host, (podcast.kind, podcast.id))

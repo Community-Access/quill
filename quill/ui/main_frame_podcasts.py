@@ -391,7 +391,9 @@ class PodcastsMixin(
         queue = getattr(self, "_podcast_download_queue", None)
         if controller is None:
             return ""
-        text = controller.state.status_text
+        from quill.ui.podcasts.public_collection_play import pending_status
+
+        text = pending_status(controller) or controller.state.status_text
         if queue is not None:
             active = queue.active_count()
             if active:
