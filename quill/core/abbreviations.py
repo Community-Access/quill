@@ -209,7 +209,7 @@ class AbbreviationLibrary:
 
     def enabled_only(self) -> list[Abbreviation]:
         """Enabled abbreviations in groups that are on; AutoCorrect corrections are not."""
-        return [a for a in self.abbreviations if self.is_active(a)]
+        return active_entries(self)
 
     def find_by_trigger(self, text: str, case_sensitive: bool = False) -> Abbreviation | None:
         for a in sorted(self.abbreviations, key=lambda x: len(x.abbreviation), reverse=True):
@@ -222,6 +222,23 @@ class AbbreviationLibrary:
                 if a.abbreviation.lower() == text.lower():
                     return a
         return None
+
+
+def active_entries(library: object) -> list[Abbreviation]:
+    """Entries of *library* that may expand: enabled, group on, not AutoCorrect.
+
+    Reads the data, not the methods: the per-keystroke path is handed
+    library-shaped objects too, and the switched-off groups fold once, not per entry.
+    """
+    entries: list[Abbreviation] = getattr(library, "abbreviations", None) or []
+    off = {g.strip().casefold() for g in getattr(library, "disabled_groups", None) or ()} - {""}
+    return [
+        a
+        for a in entries
+        if a.enabled
+        and a.category != AUTOCORRECT_CATEGORY
+        and a.category.strip().casefold() not in off
+    ]
 
 
 @dataclass(slots=True)
@@ -371,7 +388,7 @@ def try_expand(
     token_end = caret - 1
     hit = find_trigger(
         text[:token_end],
-        library.enabled_only(),
+        active_entries(library),
         is_boundary=str.isspace,
         accepts=lambda a: a.accepts_trigger(trigger_char) and fires_on_its_own(a.expansion),  # type: ignore[attr-defined]
     )
@@ -446,6 +463,6 @@ def quick_insert_order(library: AbbreviationLibrary) -> list[Abbreviation]:
     then alphabetically. ``manual`` entries are included -- Quick Insert is the
     only way to reach them."""
     return sorted(
-        library.enabled_only(),
+        active_entries(library),
         key=lambda a: (-a.usage_count, a.abbreviation.lower()),
     )

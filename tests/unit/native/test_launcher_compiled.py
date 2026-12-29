@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -295,6 +297,10 @@ def test_radio_setup_upgrade_repair_and_return_to_stable(
     assert r"ExpandConstant('{app}\Local\QuillVille\Runtime')" in fragment
     include = tmp_path / "runtime.iss"
     include.write_text(fragment, encoding="utf-8-sig")
+    # The fragment's own #include lines (components-as-tasks.isi, 56f3d4327) are
+    # resolved beside the file that names them, so they travel with the copy.
+    for name in re.findall(r'^\s*#include\s+"([^"]+)"', fragment, flags=re.MULTILINE):
+        shutil.copyfile(source.parent / name, tmp_path / name)
     payload = _runtime(tmp_path / "stage", PYTHON_MAJOR, harness["fakeproc"])
     for engine, names in {
         "copilot": ("runtime.node", "COPILOT-CLI-LICENSE.txt"),

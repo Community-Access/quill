@@ -31,6 +31,7 @@ import wx
 
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
+from quill.ui.list_enter_hook import bind_enter_on_list
 
 __all__ = [
     "ImportPreviewDialog",
@@ -149,6 +150,7 @@ class ImportSourceDialog:
         )
         self.list.Bind(wx.EVT_LISTBOX, lambda _e: self.sync())
         self.list.Bind(wx.EVT_LISTBOX_DCLICK, self._on_ok)
+        self._enter_hook = bind_enter_on_list(self.dialog, self.list, lambda: self._on_ok(None))
         self.dialog.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
         self.list.SetSelection(0)
         self.sync()
