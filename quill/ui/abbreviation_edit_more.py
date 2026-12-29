@@ -52,6 +52,8 @@ class _PartsDialog:
         self.dialog = wx.Dialog(parent, title="Insert Variable", style=wx.DEFAULT_DIALOG_STYLE)
         self.dialog.SetHelpText(f"{variable.name}: {variable.description}")
         root = wx.BoxSizer(wx.VERTICAL)
+        # The caption is built first so it names the box on wxMSW (GATE-CTLLABEL).
+        root.Add(wx.StaticText(self.dialog, label="What this inserts:"), 0, wx.ALL, 8)
         about = wx.TextCtrl(
             self.dialog,
             value=f"{variable.name}. {variable.description}",
@@ -59,7 +61,7 @@ class _PartsDialog:
         )
         about.SetName("What this inserts")
         about.SetHelpText("What the variable you chose does when the entry expands.")
-        root.Add(about, 0, wx.EXPAND | wx.ALL, 8)
+        root.Add(about, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self._boxes: dict[str, Any] = {}
         labels = unique_access_keys([f"&{part.prompt}" for part in variable.parts])
         for part, label in zip(variable.parts, labels, strict=True):
