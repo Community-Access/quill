@@ -36,9 +36,17 @@ from pathlib import Path
 
 from quill.core.app_command import GENERIC_INTERPRETERS
 from quill.core.error_codes import CodedError
-from quill.core.updater.apply_script import APPLY_END, staging_cleanup_lines, still_open_lines
+from quill.core.updater.apply_script import (
+    APPLY_END,
+    cancel_check_lines,
+    cancelled_lines,
+    staging_cleanup_lines,
+    status_line,
+    still_open_lines,
+)
 from quill.core.updater.preflight import edition_problem, recovery_problem
 from quill.core.updater.preflight import probe_writable as _probe_writable
+from quill.core.updater.update_window_start import UpdateFiles
 
 #: How many ~1s poll iterations the helper waits for the app to exit. The app
 #: normally exits within seconds, but saving work or a question can hold it, so
@@ -76,6 +84,7 @@ def build_apply_update_script(
     to_version: str = "",
     rollback_setup: Path | None = None,
     health_wait_seconds: int = 120,
+    window: UpdateFiles | None = None,
 ) -> str:
     """The Windows ``.bat`` that applies an update after this process exits (pure).
 
@@ -119,7 +128,8 @@ def build_apply_update_script(
     say it started, and undo the update -- the ``.previous`` folder, or
     ``rollback_setup`` for an installed copy -- when it never does
     (:mod:`quill.core.updater.apply_script`). ``health_wait_seconds`` is how
-    long it waits (two minutes; tests shorten it).
+    long it waits (two minutes; tests shorten it). ``window`` names the files the
+    update window reads, and its Cancel writes (:mod:`.updater.update_watch`).
     """
     if mode == "portable" and source_dir is None:
         raise SelfUpdateError("Portable apply needs a staged source directory.")
@@ -127,6 +137,7 @@ def build_apply_update_script(
         raise SelfUpdateError("Installer apply needs the setup executable.")
 
     data_dir = install_dir / data_dirname
+    status = window.status if window is not None else None
     lines = [
         "@echo off",
         # cmd reads a batch file in the console's OEM code page, not UTF-8, and
@@ -140,6 +151,7 @@ def build_apply_update_script(
         'set "PATH=%SystemRoot%\\System32;%SystemRoot%\\System32\\WindowsPowerShell\\v1.0;%PATH%"',
         f'set "LOG={log_path}"',
         f'echo [apply] start pid={pid} mode={mode} >>"%LOG%" 2>&1',
+        *status_line(status, "waiting"),
         # Wait for the app (and its launcher) to exit -- up to the ceiling, or
         # for as long as it takes when the update is to happen on close.
         "set /a WAITED=0",
@@ -159,11 +171,14 @@ def build_apply_update_script(
     if wait_limit_seconds is None:
         lines.append("goto :waitloop")
     else:
-        what = {"from_version": from_version, "to_version": to_version}
-        lines += still_open_lines(wait_limit_seconds, result_file=result_file, **what)
+        what = {"from_version": from_version, "to_version": to_version, "status_file": status}
+        lines += still_open_lines(wait_limit_seconds, result_file=result_file, **what)  # type: ignore[arg-type]
     lines += [
         ":exited",
         'echo [apply] app exited (waited %WAITED%s) >>"%LOG%" 2>&1',
+        *status_line(status, "exited"),
+        *cancel_check_lines(window.cancel if window is not None else None),
+        *status_line(status, "installing"),
     ]
     if mode == "portable":
         # /IS forces same-size/same-timestamp files to be overwritten too, so
@@ -194,24 +209,11 @@ def build_apply_update_script(
                 'echo [apply] robocopy exit %ERRORLEVEL% >>"%LOG%" 2>&1',
             ]
     else:
-        from quill.core.updater.apply_script import INSTALL_RC, installer_lines, ps_single_quoted
-
-        setup_args = ["'/VERYSILENT'", "'/SUPPRESSMSGBOXES'", "'/NORESTART'"]
-        if channel:
-            setup_args.append(f"'/CHANNEL={channel}'")
-        if setup_log is not None:
-            # /LOG="<path>" with real quotes round the path, built by PowerShell
-            # from [char]34: a doubled "" inside the batch line's own quotes lost
-            # the closing quote on its way through powershell.exe (found running
-            # it, 2026-10-15), which only worked while /LOG was the last argument.
-            setup_args.append(f"('/LOG='+[char]34+{ps_single_quoted(setup_log)}+[char]34)")
         if setup_exe is None:  # checked above; this tells the type checker
             raise SelfUpdateError("Installer apply needs the setup executable.")
-        lines += installer_lines(setup_exe, setup_args, label="the installer")
-        # A failed install is not health-checked: the old version is still
-        # there, and waiting two minutes for the new one to start would end in
-        # "undoing" an update that never happened (:installfailed, below).
-        lines.append(f'if not "%{INSTALL_RC}%"=="0" goto :installfailed')
+        from quill.core.updater.apply_script import setup_block
+
+        lines += setup_block(setup_exe, channel=channel, setup_log=setup_log, window=window)
     # Quoted only when it needs to be: a module name never contains a space, and
     # an unquoted "-m quill.apps.lite" is what the Start Menu shortcut passes and
     # what the apply log should show.
@@ -221,6 +223,7 @@ def build_apply_update_script(
         lines += [
             f'echo [apply] relaunching "{exe_path}" {arguments} >>"%LOG%" 2>&1',
             start,
+            *status_line(status, "relaunched"),
         ]
         if health_marker is not None and result_file is not None:
             from quill.core.updater.apply_script import health_lines
@@ -237,6 +240,7 @@ def build_apply_update_script(
                 rollback_setup=rollback_setup,
                 setup_args=[f"'/CHANNEL={channel}'"] if channel else [],
                 wait_seconds=health_wait_seconds,
+                status_file=status,
             )
     else:
         lines.append('echo [apply] not relaunching: updated on close >>"%LOG%" 2>&1')
@@ -248,11 +252,22 @@ def build_apply_update_script(
             from_version=from_version,
             to_version=to_version,
             relaunch=f'start "" "{exe_path}" {arguments}'.rstrip() if relaunch else "",
+            status_file=status,
+            cancel_file=window.cancel if window is not None else None,
         )
     if mode == "portable" and source_dir is not None:
         lines += staging_cleanup_lines(source_dir)
+    lines += cancelled_lines(
+        cancel_file=window.cancel if window is not None else None,
+        status_file=status,
+        result_file=result_file,
+        from_version=from_version,
+        to_version=to_version,
+        relaunch=f'start "" "{exe_path}" {arguments}'.rstrip() if relaunch else "",
+    )
     lines += [
         APPLY_END,
+        *status_line(status, "done"),
         'echo [apply] done >>"%LOG%" 2>&1',
         # Delete the running batch on exit (self-cleanup).
         '(goto) 2>nul & del "%~f0"',
@@ -584,11 +599,16 @@ def _begin_self_update(
     # the helper waits for it too -- but only a launcher: any other parent
     # (Explorer, for a frozen quill.exe) is not ours to wait for.
     parent = os.getppid() if launcher_exe() is not None else 0
-    timing = {
+    timing: dict[str, object] = {
         "also_wait_for": (parent,) if parent and pid is None else (),
         "relaunch": not on_close,
         "wait_limit_seconds": None if on_close else _PID_WAIT_SECONDS,
     }
+    from quill.core.updater import update_window_start as shown  # the update window (2026-12-29)
+
+    setup_log = updates_dir / f"setup-{download_path.stem}.log"
+    if window := None if portable or on_close else shown.for_update(updates_dir, setup_log):
+        timing["window"] = window
 
     # Release channels, Phase 4: the health check and the undo. The pending
     # note and the kept installer live in quill.core.updater.apply.
@@ -649,12 +669,14 @@ def _begin_self_update(
             setup_exe=download_path,
             relaunch_args=relaunch_args,
             channel=running_channel() if channel is None else channel,
-            setup_log=updates_dir / f"setup-{download_path.stem}.log",
+            setup_log=setup_log,
             **health,  # type: ignore[arg-type]
             **timing,  # type: ignore[arg-type]
         )
     helper_dir = Path(tempfile.gettempdir()) / "quill-apply-update"
     write_and_launch_helper(script, helper_dir)
+    if window is not None:
+        shown.start_update_window(exe_path, window, app_key=running_app_key(), version=version)
 
 
 __all__ = [

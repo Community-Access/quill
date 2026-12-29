@@ -53,6 +53,11 @@ TITLE_EXEMPT: dict[str, str] = {
         "(a PURPOSES entry) or What's New in <app> (a PREFIX_PURPOSES entry); "
         "tests/unit/tools/test_quillville_help_audit.py checks both resolve"
     ),
+    "quill/apps/quillville_update_window.py::UpdateWindow.__init__": (
+        "the update window is titled for the app it updates (window_title): Updating "
+        "<app>, then Finished updating <app>, both PREFIX_PURPOSES entries; "
+        "tests/unit/apps/test_quillville_update_window.py checks both resolve"
+    ),
 }
 
 
