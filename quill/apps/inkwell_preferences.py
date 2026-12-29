@@ -133,6 +133,7 @@ def open_preferences(host: Any, category: str = "") -> None:
         categories=pages.categories(builders),
         initial_category=category or str(getattr(settings, "preferences_category", "") or ""),
         checkboxes=pages.place(_checkboxes(settings, startup, minimized_available, minimized)),
+        choices=pages.place([_time_style_choice(settings)]),
         actions=pages.place([
             app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),
             ai_task_notify.preference_action(host),
@@ -146,7 +147,7 @@ def open_preferences(host: Any, category: str = "") -> None:
     _remember_category(host, str(getattr(dialog, "category", "") or ""))
     if result is None:
         return
-    values, _choices, _texts = result
+    values, choices, _texts = result
     start_windows, start_minimized, start_tray, close_tray, expand, paste, announce, sound = values
     # Each setter that changes something says so; the quiet ones are gathered
     # into one sentence, so a save is never silent and never says a thing twice.
@@ -168,6 +169,11 @@ def open_preferences(host: Any, category: str = "") -> None:
         if value != bool(getattr(settings, name)):
             host._set_pref(name, value)
             quiet_changes += 1
+    style = _time_style_from(choices)
+    if style and style != settings.plain_time_style:
+        settings.plain_time_style = style
+        host._preference_saver.queue(settings)
+        quiet_changes += 1
     if editors and editors[0].names != sorted(settings.excluded_processes):
         settings.excluded_processes = list(editors[0].names)
         host._preference_saver.queue(settings)
@@ -247,6 +253,42 @@ def _checkboxes(settings: Any, startup: bool, minimized_available: bool, minimiz
             key="inkwell.play_expansion_sound",
         ),
     ]
+
+
+#: Plain time code types: each style, as the Expansion page words it.
+_TIME_STYLE_LABELS: tuple[tuple[str, str], ...] = (
+    ("as_before", "As before (abbreviations 12-hour, snippets 24-hour)"),
+    ("12-hour", "12-hour, like 2:30 PM"),
+    ("24-hour", "24-hour, like 14:30"),
+    ("windows", "Windows time format"),
+)
+
+
+def _time_style_choice(settings: Any) -> Any:
+    """The Expansion page's time style: what a bare ${time} code types."""
+    from quill.ui.app_preferences_dialog import PreferenceChoice
+
+    styles = [style for style, _label in _TIME_STYLE_LABELS]
+    current = str(getattr(settings, "plain_time_style", "as_before") or "as_before")
+    return PreferenceChoice(
+        "Plain &time code types",
+        "Plain time code types: what a time code with no style of its own types, in "
+        "abbreviations and snippets alike. As before keeps abbreviations 12-hour, like "
+        "2:30 PM, and snippets 24-hour, like 14:30; or choose 12-hour, 24-hour, or the "
+        "short time format set in Windows. A time code that names its style keeps it.",
+        [label for _style, label in _TIME_STYLE_LABELS],
+        styles.index(current) if current in styles else 0,
+        key="inkwell.plain_time_style",
+    )
+
+
+def _time_style_from(choices: Any) -> str:
+    """The style the choice ended on, or "" when there is no answer."""
+    try:
+        index = int(list(choices)[0])
+    except (IndexError, TypeError, ValueError):
+        return ""
+    return _TIME_STYLE_LABELS[index][0] if 0 <= index < len(_TIME_STYLE_LABELS) else ""
 
 
 def _declare_page_controls(dialog: Any, editors: list[Any], key_boxes: dict[str, Any]) -> None:

@@ -979,8 +979,10 @@ program offers to copy the expansion.</p>
 <p>The manager’s <strong>Export…</strong> button writes the shared
 library as a file. It is the honest backup of everything, including
 every per-entry setting.</p>
-<p><strong>Import…</strong> (Alt+I) brings abbreviations in. The Import
-Abbreviations window lists where they can come from:</p>
+<p><strong>Import…</strong> (Alt+I) brings abbreviations in; so does
+<strong>File &gt; Import Abbreviations…</strong> (Ctrl+O) in Inkwell’s
+window. The Import Abbreviations window lists where they can come
+from:</p>
 <ul>
 <li><strong>Any supported file</strong> – choose a file, and Inkwell
 works out which program made it.</li>
@@ -1012,11 +1014,12 @@ yours; or keep both. Extra triggers count, so an imported
 trigger is addr. Import does it.</p>
 <p>Inkwell never runs anything from the file: an entry that would run a
 script or a command is left out, and the preview says so.</p>
-<p><strong>Undo Last Import</strong> (Alt+M) takes the most recent
-import back in one step: what it added is removed and what it replaced
-is put back, even after Inkwell has been closed. If you have changed
-some of the imported entries since, it names them first, because their
-changes would go too. No is the default.</p>
+<p><strong>Undo Last Import</strong> (Alt+M, or <strong>File &gt; Undo
+Last Import</strong>, Ctrl+Shift+Z, in Inkwell’s window) takes the most
+recent import back in one step: what it added is removed and what it
+replaced is put back, even after Inkwell has been closed. If you have
+changed some of the imported entries since, it names them first, because
+their changes would go too. No is the default.</p>
 <p>Each says what it did, and where, instead of showing a box: “Exported
 42 abbreviations to abbreviations.json in Documents.” An import says how
 many it added from which file, how many were already in your list, and
@@ -1094,6 +1097,14 @@ Applications (Ctrl+Shift+E).</td>
 <td>Offer a copy to paste instead of typing</td>
 <td>Off</td>
 <td>Offer Copy Replacement or Cancel (section 12).</td>
+</tr>
+<tr>
+<td>Expansion</td>
+<td>Plain time code types</td>
+<td>As before</td>
+<td>What a time code with no style of its own types: as before
+(abbreviations 12-hour, snippets 24-hour), 12-hour, 24-hour, or the
+Windows time format.</td>
 </tr>
 <tr>
 <td>Excluded Applications</td>
@@ -1483,6 +1494,14 @@ first)</td>
 <tr>
 <td>Import, and Undo Last Import, in Manage Abbreviations</td>
 <td>Alt+I, and Alt+M</td>
+</tr>
+<tr>
+<td>Import Abbreviations, from Inkwell’s File menu</td>
+<td>Ctrl+O</td>
+</tr>
+<tr>
+<td>Undo Last Import, from Inkwell’s File menu</td>
+<td>Ctrl+Shift+Z</td>
 </tr>
 <tr>
 <td>Review before typing, in Quick Insert</td>

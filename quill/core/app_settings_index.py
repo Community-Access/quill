@@ -458,6 +458,13 @@ INKWELL_SETTINGS: tuple[SettingEntry, ...] = (
         aliases=("paste", "clipboard", "typing", "injection", "keystrokes"),
     ),
     SettingEntry(
+        "inkwell.plain_time_style",
+        "Plain time code types",
+        description="What a time code with no style types: as before, 12-hour, 24-hour "
+        "or the Windows format. On the Expansion page.",
+        aliases=("time", "clock", "12-hour", "24-hour", "time style", "AM PM"),
+    ),
+    SettingEntry(
         "inkwell.excluded_processes",
         "Excluded Applications",
         description="Programs where expansion never runs. Its own page.",

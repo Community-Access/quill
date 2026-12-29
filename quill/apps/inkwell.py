@@ -32,6 +32,7 @@ from quill.apps.inkwell_ai import InkwellAiMixin
 from quill.apps.inkwell_clipboard import InkwellClipboardMixin
 from quill.apps.inkwell_clipboard_menu import InkwellClipboardMenuMixin
 from quill.apps.inkwell_family import InkwellFamilyMixin
+from quill.apps.inkwell_import import InkwellImportMixin
 from quill.apps.inkwell_keys import InkwellKeysMixin
 from quill.apps.inkwell_list import InkwellListMixin
 from quill.apps.inkwell_preference_save import InkwellPreferenceSaver
@@ -73,6 +74,7 @@ class QuillInkwellFrame(
     InkwellListMixin,
     InkwellClipboardMixin,
     InkwellClipboardMenuMixin,
+    InkwellImportMixin,
     InkwellStartupMixin,
     InkwellAiMixin,
     InkwellFamilyMixin,
@@ -149,6 +151,7 @@ class QuillInkwellFrame(
 
         file_menu = wx.Menu()
         exit_id = wx.NewIdRef()
+        self._append_import_rows(file_menu)  # inkwell_import
         self._append_family_backup_rows(file_menu)  # moving computers (inkwell_family)
         file_menu.Append(exit_id, "E&xit\tCtrl+Q")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._exit_application(), id=exit_id)

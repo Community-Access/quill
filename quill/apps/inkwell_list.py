@@ -107,10 +107,11 @@ class InkwellListMixin:
     def _sync_command_states(self, *, all_on: bool = False) -> dict[str, bool]:
         """Enable or dim each state-dependent row; returns ``{attribute: enabled}``."""
         from quill.apps.inkwell_clipboard_menu import CLIP_STATEFUL
+        from quill.apps.inkwell_import import IMPORT_STATEFUL
 
         bar = self.frame.GetMenuBar()
         states: dict[str, bool] = {}
-        for attribute, test in self._STATEFUL + CLIP_STATEFUL:
+        for attribute, test in self._STATEFUL + CLIP_STATEFUL + IMPORT_STATEFUL:
             item_id = getattr(self, attribute, None)
             if item_id is None:
                 continue

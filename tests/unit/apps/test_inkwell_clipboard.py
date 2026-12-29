@@ -631,3 +631,55 @@ def test_clipman_is_paused_around_a_paste_when_chosen(inkwell, monkeypatch) -> N
     with inkwell._clipman_paused():
         signals.append("paste")
     assert signals == ["--pause", "paste", "--resume"]
+
+
+# -- File > Import Abbreviations and Undo Last Import ------------------------ #
+
+
+def test_file_has_import_and_undo_last_import_with_keys(inkwell) -> None:
+    bar = inkwell.frame.GetMenuBar()
+    assert bar.FindItemById(int(inkwell._import_id)).GetItemLabel() == (
+        "&Import Abbreviations...\tCtrl+O"
+    )
+    assert bar.FindItemById(int(inkwell._undo_import_id)).GetItemLabel() == (
+        "U&ndo Last Import\tCtrl+Shift+Z"
+    )
+
+
+def test_undo_last_import_dims_without_an_import(inkwell, monkeypatch) -> None:
+    monkeypatch.setattr(inkwell, "_has_last_import", lambda: False)
+    assert inkwell._sync_command_states()["_undo_import_id"] is False
+    monkeypatch.setattr(inkwell, "_has_last_import", lambda: True)
+    assert inkwell._sync_command_states()["_undo_import_id"] is True
+
+
+def test_the_import_commands_reach_the_shared_importer(inkwell, monkeypatch) -> None:
+    from quill.ui import abbreviation_import_dialog as importer
+
+    calls: list[str] = []
+    monkeypatch.setattr(
+        importer, "run_import", lambda parent, library, host, **kw: calls.append("import")
+    )
+    monkeypatch.setattr(
+        importer, "undo_last_import", lambda parent, library, host, **kw: calls.append("undo")
+    )
+    inkwell.import_abbreviations()
+    inkwell.undo_last_import()
+    assert calls == ["import", "undo"]
+
+
+# -- Preferences, Expansion: Plain time code types --------------------------- #
+
+
+def test_the_time_style_choice_reads_and_writes_the_setting() -> None:
+    from types import SimpleNamespace
+
+    from quill.apps.inkwell_preferences import _time_style_choice, _time_style_from
+    from quill.core.expansion.settings import PLAIN_TIME_STYLES
+
+    spec = _time_style_choice(SimpleNamespace(plain_time_style="24-hour"))
+    assert spec.options[spec.selected_index] == "24-hour, like 14:30"
+    assert spec.options[0] == "As before (abbreviations 12-hour, snippets 24-hour)"
+    assert spec.key == "inkwell.plain_time_style" and spec.help_text
+    assert [_time_style_from([i]) for i in range(4)] == list(PLAIN_TIME_STYLES)
+    assert _time_style_from([]) == ""

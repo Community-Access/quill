@@ -65,6 +65,7 @@ PAGE_OF: dict[str, str] = {
     "ai.task_notify": GENERAL,
     "inkwell.expansion_enabled": EXPANSION,
     "inkwell.paste": EXPANSION,
+    "inkwell.plain_time_style": EXPANSION,
     "inkwell.announce_expansions": SOUND,
     "inkwell.play_expansion_sound": SOUND,
     "app.sounds": SOUND,
@@ -80,7 +81,8 @@ _PAGES: tuple[tuple[str, str], ...] = (
     (
         EXPANSION,
         "Expansion: whether Quill Inkwell expands abbreviations in other programs, "
-        "and whether it offers a copy to paste instead of typing.",
+        "whether it offers a copy to paste instead of typing, and what a plain time "
+        "code types.",
     ),
     (
         EXCLUDED,

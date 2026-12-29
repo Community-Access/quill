@@ -765,6 +765,8 @@
   ["Quill Inkwell", "apps/inkwell_clipboard_menu.py Stop Paste in Order", "Ctrl+Shift+O"],
   ["Quill Inkwell", "apps/inkwell_clipboard_menu.py Store the Clipboard in a Slot...", "Ctrl+Shift+F5"],
   ["Quill Inkwell", "apps/inkwell_clipboard_menu.py Use Copied Clipman Entries...", "Ctrl+Shift+U"],
+  ["Quill Inkwell", "apps/inkwell_import.py Import Abbreviations...", "Ctrl+O"],
+  ["Quill Inkwell", "apps/inkwell_import.py Undo Last Import", "Ctrl+Shift+Z"],
   ["Quill Radio", "apps/radio.py Large", "Ctrl+Alt+2"],
   ["Quill Radio", "apps/radio.py Larger", "Ctrl+Alt+3"],
   ["Quill Radio", "apps/radio.py Normal", "Ctrl+Alt+1"],

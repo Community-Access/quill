@@ -640,7 +640,8 @@ program offers to copy the expansion.
 The manager's **Export...** button writes the shared library as a file. It is
 the honest backup of everything, including every per-entry setting.
 
-**Import...** (Alt+I) brings abbreviations in. The Import Abbreviations window
+**Import...** (Alt+I) brings abbreviations in; so does **File > Import
+Abbreviations...** (Ctrl+O) in Inkwell's window. The Import Abbreviations window
 lists where they can come from:
 
 - **Any supported file** -- choose a file, and Inkwell works out which program
@@ -671,7 +672,8 @@ entry of yours whose other trigger is addr. Import does it.
 Inkwell never runs anything from the file: an entry that would run a script or
 a command is left out, and the preview says so.
 
-**Undo Last Import** (Alt+M) takes the most recent import back in one step:
+**Undo Last Import** (Alt+M, or **File > Undo Last Import**, Ctrl+Shift+Z, in
+Inkwell's window) takes the most recent import back in one step:
 what it added is removed and what it replaced is put back, even after Inkwell
 has been closed. If you have changed some of the imported entries since, it
 names them first, because their changes would go too. No is the default.
@@ -709,6 +711,7 @@ used last. F1 on any setting says what it does.
 | General | AI Task Notifications... | Off | A Windows notification about AI tasks (section 20). |
 | Expansion | Expand abbreviations in other applications | On | The master switch. Also Abbreviations > Expand in Other Applications (Ctrl+Shift+E). |
 | Expansion | Offer a copy to paste instead of typing | Off | Offer Copy Replacement or Cancel (section 12). |
+| Expansion | Plain time code types | As before | What a time code with no style of its own types: as before (abbreviations 12-hour, snippets 24-hour), 12-hour, 24-hour, or the Windows time format. |
 | Excluded Applications | The list | Empty | Your additions to the permanent list (section 11). |
 | Sound and Speech | Announce every expansion | Off | A short spoken confirmation, on top of what each entry says. |
 | Sound and Speech | Play a sound when text expands | On | A short, soft sound after each expansion. |
@@ -872,6 +875,8 @@ selected entry, or the marked ones.
 | Insert Variable, in the edit window | Alt+V |
 | Groups, in Manage Abbreviations | Alt+G |
 | Import, and Undo Last Import, in Manage Abbreviations | Alt+I, and Alt+M |
+| Import Abbreviations, from Inkwell's File menu | Ctrl+O |
+| Undo Last Import, from Inkwell's File menu | Ctrl+Shift+Z |
 | Review before typing, in Quick Insert | Alt+R |
 | New abbreviation from the clipboard | Ctrl+Shift+N |
 | Quick Insert | Ctrl+K |

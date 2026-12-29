@@ -4,7 +4,7 @@ Quill Inkwell 1.0.0 is the first release of the QUILL family's abbreviation expa
 
 ## Abbreviations that keep their place
 
-Manage Abbreviations (Ctrl+M) makes, edits, imports and exports your library, and says where a file went and how many entries came in. New from Clipboard (Ctrl+Shift+N) saves the copied text as an abbreviation. A library that cannot be read is copied aside and kept, never replaced, and F1 on a disabled entry says how to turn it back on.
+Manage Abbreviations (Ctrl+M) makes, edits, imports and exports your library. New from Clipboard (Ctrl+Shift+N) saves the copied text as an abbreviation. A library that cannot be read is kept aside, never replaced.
 
 ## Templates, groups and importing
 
@@ -16,15 +16,15 @@ Build with Wizard... in the edit window makes a template with no template code: 
 
 ## Backspace takes it back
 
-If an abbreviation expands when you did not want it, press Backspace before you type anything else, in any program, and Inkwell puts back what you typed and says "Undone." A mouse click ends the chance to undo, and a Backspace that cannot undo still deletes as usual. There is no time limit, and screen-reader reading keys such as Insert+Up Arrow do not count as typing, so you can check the line first. With JAWS, one Backspace is always one Backspace.
+If an abbreviation expands when you did not want it, press Backspace before you type anything else, in any program, and Inkwell puts back what you typed and says "Undone." A click ends the offer. There is no time limit, and screen-reader reading keys such as Insert+Up Arrow do not count as typing.
 
 ## A clipboard history, off until you want it
 
-Turn on Keep a history of what I copy, on the Clipboard page of Preferences, and Alt+Shift+1 to Alt+Shift+8 paste your recent copies in any program. Clipboard > Clipboard History (Ctrl+H) lists them all: search, pin, name, mark entries with Space and paste them in order with Ctrl+V, or combine them into one. Copies from password managers, sign-in windows and password fields are never kept, the history is encrypted for your Windows account, and turning it off deletes it. If you use Clipman, Inkwell asks before keeping a second history, and the Clipman submenu opens, sends to and imports from it.
+Turn it on on the Clipboard page of Preferences, and Alt+Shift+1 to Alt+Shift+8 paste recent copies anywhere. Clipboard History (Ctrl+H) searches, pins, and pastes marked entries in order. Password managers and password fields are never kept, and turning it off deletes it. The Clipman submenu works with Clipman.
 
 ## Preferences in six pages
 
-Tools > Preferences (Ctrl+,) has General, Expansion, Excluded Applications, Sound and Speech, Clipboard, and Keys, and opens on the page you used last. The Keys page is where you choose the keys that work from any program, each with Change and Clear. Play a sound when text expands is on at first, and the sound is now short and soft. View > Minimize to Tray is Ctrl+W.
+Tools > Preferences (Ctrl+,) has General, Expansion, Excluded Applications, Sound and Speech, Clipboard, and Keys, and opens on the page you used last. The Keys page sets the keys that work from any program. The expansion sound is now short and soft.
 
 ## Menus that say what you can do
 
@@ -32,11 +32,11 @@ A command that cannot act right now is dimmed, and its key says why, such as "No
 
 ## Moving to a new computer
 
-File > Back Up Family Settings (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one file, your abbreviations among them, and File > Restore Family Settings (Ctrl+Shift+F11) brings them back on the new one. Restore asks first, No is the default, and nothing changes until the next time a QUILL app starts with no other open.
+File > Back Up Family Settings (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one file, your abbreviations among them, and File > Restore Family Settings (Ctrl+Shift+F11) brings them back on the new one. Restore asks first, and No is the default.
 
 ## Help that answers
 
-F1 says what each window is for and what the control you are on does. Help > What's New (Ctrl+Shift+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change, from your own copy or from quillforall.org. Help > Repeat Last Result (F9) says a result you missed again.
+F1 says what each window is for and what the control you are on does. Help > What's New (Ctrl+Shift+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change. Help > Repeat Last Result (F9) says a result you missed again.
 
 ## AI, only if you want it
 
