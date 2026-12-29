@@ -1383,7 +1383,7 @@ and conflict checks (IW-ORG-4) cover each.</li>
 </ul>
 <h4 id="iw-tpl-17-one-trigger-several-entries">IW-TPL-17 One trigger,
 several entries</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>When a trigger belongs to several entries, Inkwell says “sig: 3
 choices” and shows a small list.</li>
@@ -1392,7 +1392,7 @@ entry; Escape types nothing.</li>
 </ul>
 <h4 id="iw-tpl-18-whole-word-or-anywhere-in-a-word">IW-TPL-18 Whole word
 or anywhere in a word</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Each entry can fire on a whole word only (the default) or anywhere
 in a word.</li>
@@ -1401,7 +1401,7 @@ of a longer word; a whole-word entry does not.</li>
 </ul>
 <h4 id="iw-tpl-19-immediate-expansion">IW-TPL-19 Immediate
 expansion</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>An entry can expand the moment its last letter is typed, with no
 space. Off by default.</li>
@@ -1451,9 +1451,8 @@ group.</li>
 </ul>
 <h3 id="iw-org-2-program-rules-per-entry-or-per-group">IW-ORG-2 Program
 rules, per entry or per group</h3>
-<p>Status: In progress. Built: only-in-these-programs rules, per entry
-and per group, chosen from the running windows. Still to build: the
-never-in rule.</p>
+<p>Status: Built. Only in these programs and never in these programs,
+per entry and per group, chosen from the running windows.</p>
 <ul>
 <li>“Only in Outlook and Thunderbird”, or “never in Terminal”: the
 opposite of Excluded Applications. The screen is a list you add programs
@@ -1464,7 +1463,9 @@ windows.</li>
 </ul>
 <h3 id="iw-org-3-typing-or-pasting-per-group">IW-ORG-3 Typing or pasting
 per group</h3>
-<p>Status: To build.</p>
+<p>Status: Built. Precedence: the entry’s own choice, then its group’s,
+then the program’s (Use Paste In These Programs), then the
+preference.</p>
 <ul>
 <li>The typing-or-pasting choice can be set per group as well as per
 program.</li>
@@ -1572,7 +1573,9 @@ with Clipman when it is there</h3>
 Detect Clipman and offer its commands</h4>
 <p>Status: In progress. Built: Clipman is detected, and Open Clipman
 History, Send to Clipman, Pause Clipman and the one-time question are in
-place. Still to build: the remaining acceptance checks.</p>
+place, and Pause Clipman also covers an abbreviation that goes through
+the clipboard (a formatted expansion). Still to build: the remaining
+acceptance checks.</p>
 <ul>
 <li>Inkwell detects a running Clipman. The Clipboard menu then offers
 Open Clipman History; Send to Clipman (the selected text or the current
@@ -2134,7 +2137,8 @@ so.</li>
 </ul>
 <h4 id="iw-spell-2-autocorrect-everywhere-opt-in">IW-SPELL-2 AutoCorrect
 everywhere, opt-in</h4>
-<p>Status: To build.</p>
+<p>Status: Built. The Common typos list is the one QUILL and QUILL Lite
+use, with your own corrections.</p>
 <ul>
 <li>A built-in, switchable “Common typos” group of about 250 entries
 (teh to the, alot to a lot), off until you turn it on (decided
@@ -2150,7 +2154,7 @@ is untouched.</li>
 </ul>
 <h4 id="iw-spell-3-live-spelling-alert">IW-SPELL-3 Live spelling
 alert</h4>
-<p>Status: To build. Needs IW-PRE-3. Opt-in.</p>
+<p>Status: Built. Opt-in.</p>
 <ul>
 <li>A tone when you finish a misspelled word, in any program.</li>
 <li><strong>Acceptance:</strong> off by default; when on, a misspelled
@@ -2389,7 +2393,7 @@ before it is typed.</li>
 spoken.</li>
 </ul>
 <h3 id="iw-sr-5-learn-mode">IW-SR-5 Learn mode</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Typing a trigger says what it would do, without expanding, like the
 screen readers’ own key describer. Safe for learning a big or subscribed
@@ -2398,7 +2402,7 @@ library.</li>
 and nothing is typed or erased.</li>
 </ul>
 <h3 id="iw-sr-6-near-misses">IW-SR-6 Near misses</h3>
-<p>Status: To build. Opt-in.</p>
+<p>Status: Built. Opt-in.</p>
 <ul>
 <li>A tone, and optionally a word, when you type something one letter
 away from a real trigger (“sgi”), with “Did you mean sig?” on a
@@ -2408,7 +2412,7 @@ the tone and the key expands sig.</li>
 </ul>
 <h3 id="iw-sr-7-a-distinct-sound-for-each-outcome">IW-SR-7 A distinct
 sound for each outcome</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Expanded, taken back, refused (password field), waiting on a form, a
 library updated, a clip pasted. Failures are always spoken. Follows the

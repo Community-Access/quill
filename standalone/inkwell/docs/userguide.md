@@ -172,7 +172,10 @@ Every entry decides these for itself, in the edit dialog:
 | Sound | Follow **Play a sound when text expands** in Preferences, always play, or never play. |
 | Add a trailing space after punctuation | Adds one space after the punctuation that fired it. |
 | Other triggers | More words that expand to the same text, separated by commas: `addr` with other triggers `myaddr, homeaddr`. |
-| Works in, and Programs (Alt+G) | The programs the entry expands in. Every program at first; see section 10a. |
+| Works in, and Programs (Alt+G) | The programs the entry expands in, or never expands in. Every program at first; see section 10a. |
+| How it arrives (Alt+H) | Follow its group and the program, always type it, or always offer a copy to paste (section 12). |
+| Expand anywhere in a word (Alt+I) | Off means the abbreviation expands only as a whole word, which is how every entry starts. On, it also expands at the end of a longer word: `ign` set to anywhere turns `walkign` into `walking`. |
+| Expand the moment its last letter is typed (Alt+M) | Off at first. On, the abbreviation expands as soon as you type its last letter, with no space or punctuation after it. Best for triggers you would never type by accident, such as `;sig`. |
 | The abbreviation is a pattern (Alt+R) | For advanced use: the abbreviation is read as a pattern. See section 6b. |
 
 Two of these are worth explaining properly.
@@ -180,6 +183,14 @@ Two of these are worth explaining properly.
 **Expand after = Never** means the entry never fires on its own; it is reachable
 only from Quick Insert. That is the right home for a long expansion, or for one
 you would not want appearing by accident.
+
+**One abbreviation, several entries.** Two or more entries can share an
+abbreviation: `sig` for a work signature and a home one, say. When you type
+it, Inkwell opens a short list titled "sig: 2 choices". Arrow to the one you
+want and press Enter, and that entry is typed where you were. Escape types
+nothing and leaves what you typed as it was. Give each entry a description,
+because the list names each one by its description, or by its first line
+when it has none.
 
 **Add a trailing space after punctuation** only applies to punctuation triggers,
 because a space trigger already leaves a space and doubling it reads badly. With
@@ -449,7 +460,11 @@ a **group** you can switch on and off as a whole.
 - **Programs...** (Alt+P) chooses the programs every abbreviation in the group
   expands in, the same window as an entry's own Programs (section 10a). What
   you choose replaces each one's own list.
-- The Applications key, or Shift+F10, opens a menu with both.
+- **How It Arrives...** (Alt+A) chooses how the group's abbreviations go into
+  other programs: follow each program's choice, always type them, or always
+  offer a copy to paste (section 12). The group's line says "always typed" or
+  "always offered to paste" when it has a choice of its own.
+- The Applications key, or Shift+F10, opens a menu with all three.
 
 Below the list, **Conflicts** says in words every trigger two abbreviations
 share and every trigger that is the start of another, with the group each is
@@ -791,6 +806,17 @@ This can also be set **per application**. List the program's file name under
 `paste_processes` in `inkwell.json` beside the abbreviation library; only that
 program offers to copy the expansion.
 
+It can also be set **per group** (How It Arrives in Groups, section 8) and
+**per abbreviation** (How it arrives in the edit window, section 5). When they
+disagree, the most specific choice wins:
+
+1. The abbreviation's own choice, if it has one.
+2. Otherwise its group's choice, if the group has one. A group set to paste
+   is offered as a copy even in a program set to type, and the other way
+   round.
+3. Otherwise the program's choice, from `paste_processes`.
+4. Otherwise **Offer a copy to paste instead of typing** in Preferences.
+
 ## 13. Import and export
 
 The manager's **Export...** button writes the shared library as a file. It is
@@ -867,10 +893,16 @@ used last. F1 on any setting says what it does.
 | General | AI Task Notifications... | Off | A Windows notification about AI tasks (section 20). |
 | Expansion | Expand abbreviations in other applications | On | The master switch. Also Abbreviations > Expand in Other Applications (Ctrl+Shift+E). |
 | Expansion | Offer a copy to paste instead of typing | Off | Offer Copy Replacement or Cancel (section 12). |
+| Expansion | Learn mode: describe triggers instead of expanding | Off | Also Abbreviations > Learn Mode (Ctrl+Shift+R). See "Learning a library" below. |
+| Expansion | Correct common typos in every program | Off | AutoCorrect everywhere. See "Typos and spelling" below. |
 | Expansion | Plain time code types | As before | What a time code with no style of its own types: as before (abbreviations 12-hour, snippets 24-hour), 12-hour, 24-hour, or the Windows time format. |
 | Excluded Applications | The list | Empty | Your additions to the permanent list (section 11). |
 | Sound and Speech | Announce every expansion | Off | A short spoken confirmation, on top of what each entry says. |
 | Sound and Speech | Play a sound when text expands | On | A short, soft sound after each expansion. |
+| Sound and Speech | When an action works | Play a sound and speak | Sound only, speech only, both, or nothing, for an outcome that worked. A failure is always spoken. |
+| Sound and Speech | Play a tone for a near miss | Off | A word one letter away from an abbreviation plays a tone. |
+| Sound and Speech | Also say Did you mean for a near miss | Off | Says "Did you mean sig?" as well as the tone. |
+| Sound and Speech | Play a tone for a misspelled word | Off | The live spelling alert. |
 | Sound and Speech | App Sounds Play On... | System default | Where Inkwell's sounds play (section 14a). |
 | Clipboard | Keep a history of what I copy | Off | The clipboard history (section 14b). Turning it off deletes everything it kept. |
 | Clipboard | Entries to keep | 1000 | When the history is full, the oldest entry that is not pinned makes room. |
@@ -893,6 +925,35 @@ expands** to keep a quiet desk and still hear "Expanded to" when announcing is
 on, or keep the sound and leave announcing off, which is how Inkwell starts. An
 abbreviation whose own Sound is set to always or never play keeps its choice
 (section 5).
+
+**Learning a library.** In learn mode, typing an abbreviation says what it
+would do instead of doing it: "sig types Regards, Jeff. 2 lines." Nothing is
+typed or erased, and the space or punctuation you typed stays. It is a safe way
+to explore a big library, or one somebody shared with you. Turn it off the
+same way, with Ctrl+Shift+R.
+
+**Near misses.** With **Play a tone for a near miss** on, a word one letter
+away from one of your abbreviations -- one letter wrong, missing, extra, or two
+swapped, such as `sgi` for `sig` -- plays a short tone. Press your Expand Word
+key (Keys page) straight away and Inkwell types `sig`'s expansion in place of
+the word. Typing anything else forgets it.
+
+**Typos and spelling.** With **Correct common typos in every program** on,
+Inkwell fixes common typos in any program as you finish the word: `teh `
+becomes `the `, and `Teh ` becomes `The `. It uses the same Common typos list
+as QUILL and QUILL Lite, with any corrections of your own. Web addresses, email
+addresses, file paths and words in capitals are left alone. If a correction is
+wrong, press Backspace straight away: the word you typed comes back, and
+Inkwell will not correct that word again until it restarts. With **Play a tone
+for a misspelled word** on, finishing a word QUILL's spelling dictionary does
+not know plays a tone, once per word.
+
+**A sound for each outcome.** Inkwell has a different sound for each outcome:
+expanded, taken back, refused, waiting for you to fill in a form or choose an
+entry, the library changed in another app, a clip pasted, a typo corrected, and
+a near miss. **When an action works** chooses whether a success is a sound,
+spoken, both, or nothing. A failure, such as "Not expanded, because the focus
+moved", is always spoken whatever you choose.
 
 OK keeps your changes and Cancel leaves them as they were, except a key chosen
 on the Keys page, which changes at once. Inkwell's preferences are kept in
@@ -1054,6 +1115,9 @@ selected entry, or the marked ones.
 | Quick Insert | Ctrl+K |
 | Expand the word I just typed, in Inkwell's menu | Ctrl+Alt+E |
 | Turn expansion in other applications on or off | Ctrl+Shift+E |
+| Learn mode on or off | Ctrl+Shift+R |
+| How it arrives, in the edit window | Alt+H |
+| How It Arrives, in Groups | Alt+A |
 | Preferences | Ctrl+, |
 | App Sounds on or off | Alt+Shift+M |
 | Paste the 1st to 10th most recent clipboard entry, from anywhere | Alt+Shift+1 to Alt+Shift+0, while the history is on |

@@ -459,8 +459,26 @@ Preferences, always play, or never play.</td>
 </tr>
 <tr>
 <td>Works in, and Programs (Alt+G)</td>
-<td>The programs the entry expands in. Every program at first; see
-section 10a.</td>
+<td>The programs the entry expands in, or never expands in. Every
+program at first; see section 10a.</td>
+</tr>
+<tr>
+<td>How it arrives (Alt+H)</td>
+<td>Follow its group and the program, always type it, or always offer a
+copy to paste (section 12).</td>
+</tr>
+<tr>
+<td>Expand anywhere in a word (Alt+I)</td>
+<td>Off means the abbreviation expands only as a whole word, which is
+how every entry starts. On, it also expands at the end of a longer word:
+<code>ign</code> set to anywhere turns <code>walkign</code> into
+<code>walking</code>.</td>
+</tr>
+<tr>
+<td>Expand the moment its last letter is typed (Alt+M)</td>
+<td>Off at first. On, the abbreviation expands as soon as you type its
+last letter, with no space or punctuation after it. Best for triggers
+you would never type by accident, such as <code>;sig</code>.</td>
 </tr>
 <tr>
 <td>The abbreviation is a pattern (Alt+R)</td>
@@ -474,6 +492,13 @@ section 10a.</td>
 its own; it is reachable only from Quick Insert. That is the right home
 for a long expansion, or for one you would not want appearing by
 accident.</p>
+<p><strong>One abbreviation, several entries.</strong> Two or more
+entries can share an abbreviation: <code>sig</code> for a work signature
+and a home one, say. When you type it, Inkwell opens a short list titled
+“sig: 2 choices”. Arrow to the one you want and press Enter, and that
+entry is typed where you were. Escape types nothing and leaves what you
+typed as it was. Give each entry a description, because the list names
+each one by its description, or by its first line when it has none.</p>
 <p><strong>Add a trailing space after punctuation</strong> only applies
 to punctuation triggers, because a space trigger already leaves a space
 and doubling it reads badly. With it on, <code>co.</code> becomes
@@ -796,7 +821,13 @@ was there, because each abbreviation keeps its own Enabled setting.</li>
 abbreviation in the group expands in, the same window as an entry’s own
 Programs (section 10a). What you choose replaces each one’s own
 list.</li>
-<li>The Applications key, or Shift+F10, opens a menu with both.</li>
+<li><strong>How It Arrives…</strong> (Alt+A) chooses how the group’s
+abbreviations go into other programs: follow each program’s choice,
+always type them, or always offer a copy to paste (section 12). The
+group’s line says “always typed” or “always offered to paste” when it
+has a choice of its own.</li>
+<li>The Applications key, or Shift+F10, opens a menu with all
+three.</li>
 </ul>
 <p>Below the list, <strong>Conflicts</strong> says in words every
 trigger two abbreviations share and every trigger that is the start of
@@ -1154,6 +1185,20 @@ text nor the clipboard.</p>
 program’s file name under <code>paste_processes</code> in
 <code>inkwell.json</code> beside the abbreviation library; only that
 program offers to copy the expansion.</p>
+<p>It can also be set <strong>per group</strong> (How It Arrives in
+Groups, section 8) and <strong>per abbreviation</strong> (How it arrives
+in the edit window, section 5). When they disagree, the most specific
+choice wins:</p>
+<ol type="1">
+<li>The abbreviation’s own choice, if it has one.</li>
+<li>Otherwise its group’s choice, if the group has one. A group set to
+paste is offered as a copy even in a program set to type, and the other
+way round.</li>
+<li>Otherwise the program’s choice, from
+<code>paste_processes</code>.</li>
+<li>Otherwise <strong>Offer a copy to paste instead of typing</strong>
+in Preferences.</li>
+</ol>
 <h2 id="13-import-and-export">13. Import and export</h2>
 <p>The manager’s <strong>Export…</strong> button writes the shared
 library as a file. It is the honest backup of everything, including
@@ -1279,6 +1324,19 @@ Applications (Ctrl+Shift+E).</td>
 </tr>
 <tr>
 <td>Expansion</td>
+<td>Learn mode: describe triggers instead of expanding</td>
+<td>Off</td>
+<td>Also Abbreviations &gt; Learn Mode (Ctrl+Shift+R). See “Learning a
+library” below.</td>
+</tr>
+<tr>
+<td>Expansion</td>
+<td>Correct common typos in every program</td>
+<td>Off</td>
+<td>AutoCorrect everywhere. See “Typos and spelling” below.</td>
+</tr>
+<tr>
+<td>Expansion</td>
 <td>Plain time code types</td>
 <td>As before</td>
 <td>What a time code with no style of its own types: as before
@@ -1302,6 +1360,31 @@ Windows time format.</td>
 <td>Play a sound when text expands</td>
 <td>On</td>
 <td>A short, soft sound after each expansion.</td>
+</tr>
+<tr>
+<td>Sound and Speech</td>
+<td>When an action works</td>
+<td>Play a sound and speak</td>
+<td>Sound only, speech only, both, or nothing, for an outcome that
+worked. A failure is always spoken.</td>
+</tr>
+<tr>
+<td>Sound and Speech</td>
+<td>Play a tone for a near miss</td>
+<td>Off</td>
+<td>A word one letter away from an abbreviation plays a tone.</td>
+</tr>
+<tr>
+<td>Sound and Speech</td>
+<td>Also say Did you mean for a near miss</td>
+<td>Off</td>
+<td>Says “Did you mean sig?” as well as the tone.</td>
+</tr>
+<tr>
+<td>Sound and Speech</td>
+<td>Play a tone for a misspelled word</td>
+<td>Off</td>
+<td>The live spelling alert.</td>
 </tr>
 <tr>
 <td>Sound and Speech</td>
@@ -1412,6 +1495,37 @@ still hear “Expanded to” when announcing is on, or keep the sound and
 leave announcing off, which is how Inkwell starts. An abbreviation whose
 own Sound is set to always or never play keeps its choice (section
 5).</p>
+<p><strong>Learning a library.</strong> In learn mode, typing an
+abbreviation says what it would do instead of doing it: “sig types
+Regards, Jeff. 2 lines.” Nothing is typed or erased, and the space or
+punctuation you typed stays. It is a safe way to explore a big library,
+or one somebody shared with you. Turn it off the same way, with
+Ctrl+Shift+R.</p>
+<p><strong>Near misses.</strong> With <strong>Play a tone for a near
+miss</strong> on, a word one letter away from one of your abbreviations
+– one letter wrong, missing, extra, or two swapped, such as
+<code>sgi</code> for <code>sig</code> – plays a short tone. Press your
+Expand Word key (Keys page) straight away and Inkwell types
+<code>sig</code>’s expansion in place of the word. Typing anything else
+forgets it.</p>
+<p><strong>Typos and spelling.</strong> With <strong>Correct common
+typos in every program</strong> on, Inkwell fixes common typos in any
+program as you finish the word: <code>teh </code> becomes
+<code>the </code>, and <code>Teh </code> becomes <code>The </code>. It
+uses the same Common typos list as QUILL and QUILL Lite, with any
+corrections of your own. Web addresses, email addresses, file paths and
+words in capitals are left alone. If a correction is wrong, press
+Backspace straight away: the word you typed comes back, and Inkwell will
+not correct that word again until it restarts. With <strong>Play a tone
+for a misspelled word</strong> on, finishing a word QUILL’s spelling
+dictionary does not know plays a tone, once per word.</p>
+<p><strong>A sound for each outcome.</strong> Inkwell has a different
+sound for each outcome: expanded, taken back, refused, waiting for you
+to fill in a form or choose an entry, the library changed in another
+app, a clip pasted, a typo corrected, and a near miss. <strong>When an
+action works</strong> chooses whether a success is a sound, spoken,
+both, or nothing. A failure, such as “Not expanded, because the focus
+moved”, is always spoken whatever you choose.</p>
 <p>OK keeps your changes and Cancel leaves them as they were, except a
 key chosen on the Keys page, which changes at once. Inkwell’s
 preferences are kept in <code>inkwell.json</code> beside the
@@ -1770,6 +1884,18 @@ first)</td>
 <tr>
 <td>Turn expansion in other applications on or off</td>
 <td>Ctrl+Shift+E</td>
+</tr>
+<tr>
+<td>Learn mode on or off</td>
+<td>Ctrl+Shift+R</td>
+</tr>
+<tr>
+<td>How it arrives, in the edit window</td>
+<td>Alt+H</td>
+</tr>
+<tr>
+<td>How It Arrives, in Groups</td>
+<td>Alt+A</td>
 </tr>
 <tr>
 <td>Preferences</td>

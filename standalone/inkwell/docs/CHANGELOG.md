@@ -27,6 +27,32 @@
 - **Copy where you are.** Copy Path and Copy Web Address keys, chosen on the
   Keys page: the focused File Explorer item's full path, or the browser's
   address, to the clipboard.
+- **Choices for one abbreviation.** Entries that share an abbreviation open a short
+  list titled, for example, "sig: 2 choices". Enter types the one you pick, and
+  Escape types nothing.
+- **Whole word, anywhere in a word, or the moment it is typed.** Each
+  abbreviation can expand at the end of a longer word (Expand anywhere in a
+  word), or as soon as its last letter is typed with no space (Expand the
+  moment its last letter is typed). Both are off at first.
+- **Never in these programs.** The Programs window can list the programs an
+  abbreviation, or a whole group, never expands in, as well as the only
+  programs it expands in.
+- **Typing or pasting per group and per abbreviation.** How It Arrives in
+  Groups, and How it arrives in the edit window. The abbreviation's choice wins,
+  then its group's, then the program's.
+- **Learn mode** (Abbreviations > Learn Mode, Ctrl+Shift+R). Typing an
+  abbreviation says what it would type, and types nothing.
+- **Near misses**, opt-in. A word one letter from an abbreviation plays a tone,
+  and can say "Did you mean sig?". The Expand Word key then expands it.
+- **AutoCorrect everywhere**, opt-in. Common typos are fixed in every program,
+  in the right case. Backspace takes a fix back for good, and links, email
+  addresses and paths are left alone.
+- **Live spelling alert**, opt-in. A tone when you finish a misspelled word.
+- **A sound for each outcome**: expanded, taken back, refused, waiting, library
+  updated, clip pasted, corrected and near miss. When an action works chooses
+  sound, speech, both or nothing. A failure is always spoken.
+- **Pause Clipman** now also covers a formatted abbreviation, which goes
+  through the clipboard.
 
 - **Both clocks.** `${time:12-hour}` types 2:30 PM and `${time:24-hour}` types 14:30, both in Insert Variable with an example. A time style (setting `plain_time_style`: as before, 12-hour, 24-hour or the Windows short time) sets what a bare `${time}` and `${datetime}` type in abbreviations and snippets; as before, the default, changes nothing anyone wrote.
 - **Templates in the edit window.** Insert Variable... (Alt+V) in the

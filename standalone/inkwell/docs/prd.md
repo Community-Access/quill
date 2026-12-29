@@ -777,7 +777,7 @@ Status: Built.
 
 #### IW-TPL-17 One trigger, several entries
 
-Status: To build.
+Status: Built.
 
 - When a trigger belongs to several entries, Inkwell says "sig: 3 choices" and
   shows a small list.
@@ -785,7 +785,7 @@ Status: To build.
 
 #### IW-TPL-18 Whole word or anywhere in a word
 
-Status: To build.
+Status: Built.
 
 - Each entry can fire on a whole word only (the default) or anywhere in a word.
 - **Acceptance:** an "anywhere" entry expands at the end of a longer word; a
@@ -793,7 +793,7 @@ Status: To build.
 
 #### IW-TPL-19 Immediate expansion
 
-Status: To build.
+Status: Built.
 
 - An entry can expand the moment its last letter is typed, with no space. Off by
   default.
@@ -840,8 +840,8 @@ Status: Built.
 
 ### IW-ORG-2 Program rules, per entry or per group
 
-Status: In progress. Built: only-in-these-programs rules, per entry and per
-group, chosen from the running windows. Still to build: the never-in rule.
+Status: Built. Only in these programs and never in these programs, per entry
+and per group, chosen from the running windows.
 
 - "Only in Outlook and Thunderbird", or "never in Terminal": the opposite of
   Excluded Applications. The screen is a list you add programs to from the
@@ -851,7 +851,8 @@ group, chosen from the running windows. Still to build: the never-in rule.
 
 ### IW-ORG-3 Typing or pasting per group
 
-Status: To build.
+Status: Built. Precedence: the entry's own choice, then its group's, then
+the program's (Use Paste In These Programs), then the preference.
 
 - The typing-or-pasting choice can be set per group as well as per program.
 - **Acceptance:** a group set to paste is pasted in a program set to type.
@@ -946,8 +947,9 @@ Status: Built.
 #### IW-CLIP-5 Detect Clipman and offer its commands
 
 Status: In progress. Built: Clipman is detected, and Open Clipman History, Send
-to Clipman, Pause Clipman and the one-time question are in place. Still to
-build: the remaining acceptance checks.
+to Clipman, Pause Clipman and the one-time question are in place, and Pause
+Clipman also covers an abbreviation that goes through the clipboard (a
+formatted expansion). Still to build: the remaining acceptance checks.
 
 - Inkwell detects a running Clipman. The Clipboard menu then offers Open
   Clipman History; Send to Clipman (the selected text or the current clipboard,
@@ -1465,7 +1467,8 @@ Status: To build.
 
 #### IW-SPELL-2 AutoCorrect everywhere, opt-in
 
-Status: To build.
+Status: Built. The Common typos list is the one QUILL and QUILL Lite use, with
+your own corrections.
 
 - A built-in, switchable "Common typos" group of about 250 entries (teh to the,
   alot to a lot), off until you turn it on (decided 2026-12-28).
@@ -1478,7 +1481,7 @@ Status: To build.
 
 #### IW-SPELL-3 Live spelling alert
 
-Status: To build. Needs IW-PRE-3. Opt-in.
+Status: Built. Opt-in.
 
 - A tone when you finish a misspelled word, in any program.
 - **Acceptance:** off by default; when on, a misspelled word plays the tone once.
@@ -1699,7 +1702,7 @@ Status: Built. The key is Hear (Alt+H) in Quick Insert.
 
 ### IW-SR-5 Learn mode
 
-Status: To build.
+Status: Built.
 
 - Typing a trigger says what it would do, without expanding, like the screen
   readers' own key describer. Safe for learning a big or subscribed library.
@@ -1708,7 +1711,7 @@ Status: To build.
 
 ### IW-SR-6 Near misses
 
-Status: To build. Opt-in.
+Status: Built. Opt-in.
 
 - A tone, and optionally a word, when you type something one letter away from a
   real trigger ("sgi"), with "Did you mean sig?" on a key.
@@ -1717,7 +1720,7 @@ Status: To build. Opt-in.
 
 ### IW-SR-7 A distinct sound for each outcome
 
-Status: To build.
+Status: Built.
 
 - Expanded, taken back, refused (password field), waiting on a form, a library
   updated, a clip pasted. Failures are always spoken. Follows the family's
