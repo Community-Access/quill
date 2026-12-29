@@ -34,6 +34,7 @@ from quill.apps.inkwell_clipboard_menu import InkwellClipboardMenuMixin
 from quill.apps.inkwell_family import InkwellFamilyMixin
 from quill.apps.inkwell_import import InkwellImportMixin
 from quill.apps.inkwell_keys import InkwellKeysMixin
+from quill.apps.inkwell_libraries import InkwellLibrariesMixin
 from quill.apps.inkwell_list import InkwellListMixin
 from quill.apps.inkwell_menu_rows import InkwellMenuRowsMixin
 from quill.apps.inkwell_preference_save import InkwellPreferenceSaver
@@ -77,6 +78,7 @@ class QuillInkwellFrame(
     InkwellClipboardMixin,
     InkwellClipboardMenuMixin,
     InkwellImportMixin,
+    InkwellLibrariesMixin,
     InkwellStartupMixin,
     InkwellAiMixin,
     InkwellFamilyMixin,
@@ -183,6 +185,7 @@ class QuillInkwellFrame(
         abbr_menu.Append(self._expand_now_id, "Expand the &Word I Just Typed\tCtrl+Alt+E")
         self._append_listening_rows(abbr_menu)  # Test Expansion Here, Statistics
         abbr_menu.AppendSeparator()
+        self._install_libraries(abbr_menu)  # Libraries rows, and watching (inkwell_libraries)
         self._pause_item_id = wx.NewIdRef()
         abbr_menu.AppendCheckItem(
             self._pause_item_id, "Expand in &Other Applications\tCtrl+Shift+E"

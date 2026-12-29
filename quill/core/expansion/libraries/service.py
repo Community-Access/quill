@@ -130,6 +130,11 @@ class LibraryService:
         #: Raised on every change, so a cached joined library knows to rebuild.
         self.revision = 0
 
+    @property
+    def getter(self) -> Getter:
+        """The fetch every web read goes through (the reviewed egress site, or a test's)."""
+        return self._get
+
     # -- state -------------------------------------------------------------------
 
     def load(self) -> None:

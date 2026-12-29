@@ -14,6 +14,8 @@
   "quill.ui.abbreviation_edit_more": "reachable",
   "quill.ui.abbreviation_groups_dialog": "reachable",
   "quill.ui.abbreviation_import_dialog": "reachable",
+  "quill.ui.abbreviation_libraries_dialog": "reachable",
+  "quill.ui.abbreviation_library_entries_dialog": "reachable",
   "quill.ui.abbreviation_manager_dialog": "reachable",
   "quill.ui.abbreviation_manager_order": "reachable",
   "quill.ui.abbreviation_programs_dialog": "reachable",

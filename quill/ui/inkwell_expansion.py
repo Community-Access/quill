@@ -280,7 +280,8 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
                 getattr(self, "_features", None), safe_mode=self._safe_mode
             )
             self._contributed_library = cached
-        return merge_libraries(user, cached)
+        joined = getattr(self, "_with_subscriptions", None)  # subscribed libraries (IW-LIB-6)
+        return merge_libraries(joined(user) if joined else user, cached)
 
     def refresh_contributed_abbreviations(self) -> None:
         """Forget the cached Quillin abbreviations, so the next match rebuilds.

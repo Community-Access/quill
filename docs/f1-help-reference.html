@@ -5995,7 +5995,7 @@ stop. Speakers would echo.</li>
 and hear the count.</li>
 </ul>
 <h2 id="quill-inkwell">Quill Inkwell</h2>
-<p>Control coverage: 49 audited sites (49 helped).</p>
+<p>Control coverage: 57 audited sites (57 helped).</p>
 <h3 id="every-window-and-what-it-is-for-4">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6006,11 +6006,19 @@ Category you give an abbreviation, with whether it is on and where it
 works. Space turns a whole group off or on without deleting anything;
 Programs sets where every entry in it works. Conflicts lists every
 trigger two abbreviations share, or that starts another.</p>
+<p><strong>Abbreviation Libraries.</strong> The libraries you subscribe
+to, in the order they are used after your own abbreviations: a file you
+were sent, a folder on a share, a web address checked once a day, or one
+of Inkwell’s own. Subscribed entries are read-only; your own always win,
+and a library higher in the list wins over one below it.</p>
 <p><strong>Add Something That Changes.</strong> Choose the kind of piece
 to add: a question, the date or time, a section, a calculation, repeated
 rows, another entry, keys, formatting, or something from elsewhere. Each
 says what it does, with an example below. Enter goes on to that kind’s
 questions.</p>
+<p><strong>Allow Keys.</strong> Some entries in this library press keys
+or wait. They stay off until you allow them for this library, because a
+key such as Enter can send a form.</p>
 <p><strong>Another Abbreviation or Snippet.</strong> Puts another
 abbreviation’s or snippet’s text here, with its questions, so something
 like a signature is kept in one place and used in many.</p>
@@ -6025,9 +6033,15 @@ few more.</p>
 zip file with the settings of every QUILL app on this computer, Quill
 Inkwell’s and your abbreviations among them. Caches, logs and recordings
 are left out, and so are passwords and keys.</p>
+<p><strong>Built-in Libraries.</strong> Choose one of Inkwell’s own
+libraries to add: Markdown, HTML, or Folders, which types the real paths
+of your Downloads, Documents and other folders.</p>
 <p><strong>Calculation.</strong> A number worked out from answers in the
 fill-in form: one answer times, plus, minus or divided by another, the
 total of an answer over every row, or a formula you write.</p>
+<p><strong>Check This Address?.</strong> Inkwell asks before its first
+request to a library’s web address: Yes subscribes and checks it once a
+day; No fetches nothing.</p>
 <p><strong>Choose Your AI.</strong> Choose where Quill Inkwell’s AI
 comes from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or
 your own key. Quill Inkwell signs in on its own, as QUILL Inkwell. The
@@ -6062,6 +6076,9 @@ uses it once and does not keep it.</p>
 <p><strong>Combine Marked Entries.</strong> Choose what goes between the
 marked entries when they are joined into one. The joined text is copied
 to the clipboard.</p>
+<p><strong>Community Libraries.</strong> The reviewed libraries on the
+QUILL site. Inkwell asks before fetching the list; the one you pick is
+checked once a day and must be signed by QUILL.</p>
 <p><strong>Date or Time.</strong> Today’s date, the time, or both,
 worked out when the entry is used: today, a day some days, weeks or
 workdays away, or a weekday such as next Monday. Write it as shows each
@@ -6075,11 +6092,18 @@ what is spoken, whether a sound plays, which programs it works in.
 Insert Variable, Alt V, adds any piece of template syntax. OK says any
 problem or conflict first, then saves the change into the shared
 library.</p>
+<p><strong>Edit Shared Entry.</strong> Change what this entry types in
+the shared team library, for everybody subscribed. If somebody changed
+it since you opened the list, nothing is overwritten and you are told
+what it says now.</p>
 <p><strong>Expand Word Key.</strong> Choose one key that expands the
 word you just typed, in any program, without waiting for a space or
 punctuation. There is none until you choose one. Type it, or leave the
 box empty for no key; a key another QuillVille app already uses is
 refused, and you are told whose it is.</p>
+<p><strong>Export Group as Library.</strong> Choose the group to share
+as a library. Next you name it, choose a folder and give it a version;
+raising the version later updates everybody subscribed.</p>
 <p><strong>Find a Setting or Command.</strong> Every menu command in
 this app, searchable by name. Type part of a name; Down moves into the
 matches; Enter does the highlighted one, exactly as choosing it from its
@@ -6089,6 +6113,9 @@ and says the new state.</p>
 a one-line summary, what it types with sample answers, the template read
 in words, any problems, and its code. Use This Template returns it; Back
 goes back to the builder.</p>
+<p><strong>Folder to Export the Library Into.</strong> Choose where the
+library is written, such as a shared folder; Inkwell makes a folder
+named after the library inside it.</p>
 <p><strong>Formatting.</strong> Bold, italic, underline, a link or a
 list, pasted where a program can take formatting, such as mail and Word;
 elsewhere the words are typed plainly.</p>
@@ -6116,6 +6143,16 @@ expansion at the caret.</p>
 Shift+Tab or Enter, or a moment to wait, so one entry can fill several
 boxes of a form. An entry that presses keys is used from Quick Insert
 only, and Backspace does not take it back.</p>
+<p><strong>Library Entries.</strong> Every entry in one subscribed
+library, read-only. Copy to My Abbreviations makes an editable copy that
+is yours and wins from then on; in a team library on a folder you can
+write to, Edit Shared Entry changes it for everybody without ever
+overwriting somebody else’s change.</p>
+<p><strong>Library Name.</strong> The name people see for this library
+when they subscribe to it.</p>
+<p><strong>Library Version.</strong> The library’s version, numbers and
+dots such as 1.4.0. Raise it each time you export, so everybody
+subscribed is told what changed.</p>
 <p><strong>Manage Abbreviations.</strong> Your whole abbreviation
 library in one place: create, edit, delete, and switch entries on or
 off, with search and a category filter to find the one you mean. The
@@ -6206,6 +6243,15 @@ closes itself once you are signed in.</p>
 <p><strong>Something From Elsewhere.</strong> Where the cursor is left
 after typing, the text on the clipboard, or your Windows user name, put
 in when the entry is used.</p>
+<p><strong>Subscribe to File.</strong> Choose the library file to
+subscribe to, such as one in a shared OneDrive or Dropbox folder.
+Inkwell watches it and says what changed when it does.</p>
+<p><strong>Subscribe to Folder.</strong> Choose the library folder to
+subscribe to: the one holding inkwell-library.txt and
+abbreviations.json, such as a folder on the office network share.</p>
+<p><strong>Subscribe to Web Address.</strong> Type the https address of
+the library. Inkwell asks before it fetches anything, then checks it
+once a day and whenever you press Check Now.</p>
 <p><strong>Suggest Abbreviations.</strong> The abbreviations the AI
 suggested from your document, one check box each, all starting cleared.
 Check the ones you want and press OK to add them to the library QUILL
@@ -6389,6 +6435,40 @@ said in words.</li>
 to one and press Enter, or choose Next, to answer its questions.</li>
 <li><code>self._example</code>: An example of the kind of piece chosen
 in the list.</li>
+</ul>
+<h4
+id="librariesdialog-quilluiabbreviation_libraries_dialogpy">LibrariesDialog
+(<code>quill/ui/abbreviation_libraries_dialog.py</code>)</h4>
+<ul>
+<li><code>self.list</code>: Every library you subscribe to, in the order
+Inkwell uses them after your own abbreviations: where a trigger is in
+two, the one higher up wins, and yours always wins. Each row says its
+version, where it comes from, whether it is pinned and whether its keys
+are allowed. Subscribed entries cannot be edited; Entries copies one to
+your own abbreviations. The Applications key or Shift+F10 opens a menu
+with every command.</li>
+<li><code>self.details</code>: For the selected library: its
+description, the last update’s What changed list, one entry per line,
+and every trigger it shares with your own abbreviations or a library
+above it, in words.</li>
+<li><code>close</code>: Close this window. Every change is already
+saved.</li>
+</ul>
+<h4
+id="libraryentriesdialog-quilluiabbreviation_library_entries_dialogpy">LibraryEntriesDialog
+(<code>quill/ui/abbreviation_library_entries_dialog.py</code>)</h4>
+<ul>
+<li><code>self.list</code>: Every entry in this library: its trigger,
+then what it types. They are read-only. An entry that presses keys says
+it is off until keys are allowed for the library.</li>
+<li><code>self.copy</code>: Make an editable copy of the selected entry
+in your own abbreviations. Your copy comes first, so it is the one that
+expands from now on; the library’s own entry is left as it is.</li>
+<li><code>self.edit</code>: Change what the selected entry types in the
+shared library itself, for everybody subscribed. If somebody changed it
+since this list was read, nothing is overwritten: you are told what it
+says now.</li>
+<li><code>close</code>: Close this list.</li>
 </ul>
 <h2 id="quill-transcribe">QUILL Transcribe</h2>
 <p>Control coverage: 49 audited sites (49 helped).</p>

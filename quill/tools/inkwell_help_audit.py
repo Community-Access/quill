@@ -52,7 +52,12 @@ _SCAN_DIRS: tuple[str, ...] = ()
 #: The Template Builder lives in ``quill/ui`` so QUILL can open it too, but it
 #: is reached from Inkwell's abbreviation manager first, so it is audited here
 #: (2026-12-28).
-_SCAN_GLOBS: tuple[str, ...] = ("quill/apps/inkwell*.py", "quill/ui/template_builder_*.py")
+_SCAN_GLOBS: tuple[str, ...] = (
+    "quill/apps/inkwell*.py",
+    "quill/ui/template_builder_*.py",
+    # The Libraries windows (IW-LIB) are Inkwell's, kept in quill/ui so QUILL can open them.
+    "quill/ui/abbreviation_librar*_dialog.py",
+)
 
 #: Surface constructions whose titles the scan cannot resolve, with the
 #: reason they are fine. Keyed ``<module>::<qualname>``.

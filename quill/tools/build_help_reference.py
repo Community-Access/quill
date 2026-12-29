@@ -106,7 +106,11 @@ APPS: tuple[AppConfig, ...] = (
         (),
         # The Template Builder is shared code QUILL can open too, but Inkwell's
         # abbreviation manager is its home; keep in step with inkwell_help_audit.
-        ("quill/apps/inkwell*.py", "quill/ui/template_builder_*.py"),
+        (
+            "quill/apps/inkwell*.py",
+            "quill/ui/template_builder_*.py",
+            "quill/ui/abbreviation_librar*_dialog.py",
+        ),
         "inkwell_help_inventory.json",
     ),
     AppConfig(

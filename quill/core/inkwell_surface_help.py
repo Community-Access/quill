@@ -133,6 +133,65 @@ PURPOSES: dict[str, str] = {
         "in: type a name or pick one that is running, then Add. An empty list means "
         "every program."
     ),
+    # -- subscribed libraries (IW-LIB, quill/ui/abbreviation_librar*_dialog.py)
+    "Abbreviation Libraries": (
+        "The libraries you subscribe to, in the order they are used after your own "
+        "abbreviations: a file you were sent, a folder on a share, a web address checked "
+        "once a day, or one of Inkwell's own. Subscribed entries are read-only; your own "
+        "always win, and a library higher in the list wins over one below it."
+    ),
+    "Library Entries": (
+        "Every entry in one subscribed library, read-only. Copy to My Abbreviations makes "
+        "an editable copy that is yours and wins from then on; in a team library on a "
+        "folder you can write to, Edit Shared Entry changes it for everybody without "
+        "ever overwriting somebody else's change."
+    ),
+    "Subscribe to File": (
+        "Choose the library file to subscribe to, such as one in a shared OneDrive or "
+        "Dropbox folder. Inkwell watches it and says what changed when it does."
+    ),
+    "Subscribe to Folder": (
+        "Choose the library folder to subscribe to: the one holding inkwell-library.txt "
+        "and abbreviations.json, such as a folder on the office network share."
+    ),
+    "Subscribe to Web Address": (
+        "Type the https address of the library. Inkwell asks before it fetches anything, "
+        "then checks it once a day and whenever you press Check Now."
+    ),
+    "Check This Address?": (
+        "Inkwell asks before its first request to a library's web address: Yes subscribes "
+        "and checks it once a day; No fetches nothing."
+    ),
+    "Allow Keys": (
+        "Some entries in this library press keys or wait. They stay off until you allow "
+        "them for this library, because a key such as Enter can send a form."
+    ),
+    "Built-in Libraries": (
+        "Choose one of Inkwell's own libraries to add: Markdown, HTML, or Folders, which "
+        "types the real paths of your Downloads, Documents and other folders."
+    ),
+    "Community Libraries": (
+        "The reviewed libraries on the QUILL site. Inkwell asks before fetching the list; "
+        "the one you pick is checked once a day and must be signed by QUILL."
+    ),
+    "Edit Shared Entry": (
+        "Change what this entry types in the shared team library, for everybody "
+        "subscribed. If somebody changed it since you opened the list, nothing is "
+        "overwritten and you are told what it says now."
+    ),
+    "Export Group as Library": (
+        "Choose the group to share as a library. Next you name it, choose a folder and "
+        "give it a version; raising the version later updates everybody subscribed."
+    ),
+    "Library Name": "The name people see for this library when they subscribe to it.",
+    "Folder to Export the Library Into": (
+        "Choose where the library is written, such as a shared folder; Inkwell makes a "
+        "folder named after the library inside it."
+    ),
+    "Library Version": (
+        "The library's version, numbers and dots such as 1.4.0. Raise it each time you "
+        "export, so everybody subscribed is told what changed."
+    ),
     "Abbreviation Groups": (
         "Every group, which is the Category you give an abbreviation, with whether it "
         "is on and where it works. Space turns a whole group off or on without "
