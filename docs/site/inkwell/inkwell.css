@@ -58,6 +58,13 @@ main:not(:has(#get-released:not([hidden]))) .released { display: none; }
   to { opacity: 1; transform: none; }
 }
 
+/* style.css shortens every animation under reduced motion; these lines go
+   further and do not animate at all, so not even their stagger delay leaves
+   them blank for a moment. */
+@media (prefers-reduced-motion: reduce) {
+  .magic-lines li { animation: none; }
+}
+
 /* A notice that says Inkwell is not out yet. A real border, so forced colours
    keeps it, and a heading, so it is found by heading navigation. */
 .notice {

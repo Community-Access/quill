@@ -5,7 +5,15 @@
 
    Rules this keeps, for the accessibility review:
    - Nothing moves focus. Results are said through a polite status region,
-     after a pause in typing, never on every key.
+     after a pause in typing (PAUSE, long enough for someone typing a letter
+     at a time and listening to each one), never on every key.
+   - Each result is said once. While typing, words the region already holds
+     are not written again, so they are not said again. Enter always answers,
+     and says the result again if it has not changed.
+   - Try it stays quiet while what you have typed could still become an
+     abbreviation on this page (";e" on the way to ";eacute", "caf" on the way
+     to "caf;eacute"). It says "not one of the abbreviations" only when it can
+     no longer become one, or when you press Enter.
    - Nothing is fetched. The Try it data is the JSON block at the end of the
      page, which scripts/build_inkwell_packs_page.py writes from the same pack
      data as the tables.
@@ -13,12 +21,38 @@
 (function () {
   "use strict";
 
+  var PAUSE = 700;
+
   function debounce(fn, ms) {
     var timer;
     return function () {
       clearTimeout(timer);
       timer = setTimeout(fn, ms);
     };
+  }
+
+  // Put what fill(box) builds into a status region. The same words as the
+  // region already holds are not written, and so not announced, unless
+  // `again` is true: then the region is emptied and refilled a moment later,
+  // which a screen reader hears as a new message. The token stops a late
+  // refill from overwriting a newer result.
+  function say(region, fill, again) {
+    var next = document.createElement("div");
+    fill(next);
+    var token = (region.sayToken || 0) + 1;
+    region.sayToken = token;
+    function move() {
+      region.textContent = "";
+      while (next.firstChild) { region.appendChild(next.firstChild); }
+    }
+    if (next.textContent === region.textContent) {
+      if (again && next.textContent) {
+        region.textContent = "";
+        setTimeout(function () { if (region.sayToken === token) { move(); } }, 100);
+      }
+      return;
+    }
+    move();
   }
 
   // -- Find a library ---------------------------------------------------------
@@ -33,7 +67,7 @@
     return n === 1 ? "1 library matches" : n + " libraries match";
   }
 
-  function filter() {
+  function filter(again) {
     var words = findInput.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     var shown = 0;
     var visible = {};
@@ -60,13 +94,13 @@
     } else {
       message = libraries(shown) + ".";
     }
-    if (findStatus.textContent !== message) { findStatus.textContent = message; }
+    say(findStatus, function (box) { box.textContent = message; }, again);
   }
 
   if (findBox && findInput && findStatus && packs.length) {
     findBox.hidden = false;
-    findBox.addEventListener("submit", function (e) { e.preventDefault(); filter(); });
-    findInput.addEventListener("input", debounce(filter, 450));
+    findBox.addEventListener("submit", function (e) { e.preventDefault(); filter(true); });
+    findInput.addEventListener("input", debounce(function () { filter(false); }, PAUSE));
   }
 
   // -- Try it -----------------------------------------------------------------
@@ -104,33 +138,46 @@
     return best;
   }
 
-  function show(value) {
-    tryResult.textContent = "";
+  // Whether what is typed could still grow into an abbreviation on this page.
+  function couldBecome(value) {
+    var lower = value.replace(/\s+$/, "").toLowerCase();
+    var at = lower.lastIndexOf(";");
+    if (at === -1) { return true; } // No semicolon yet: "caf" may become caf;eacute.
+    var tail = lower.slice(at);
+    return entries.some(function (entry) {
+      var t = entry.t.toLowerCase();
+      return t.length > tail.length && t.indexOf(tail) === 0;
+    });
+  }
+
+  function show(value, again) {
     var text = value.trim();
-    if (!text) { return; }
-    var hit = lookUp(value);
-    if (!hit) {
-      tryResult.textContent = text.charAt(0) === ";" || text.indexOf(";") !== -1
-        ? "That is not one of the abbreviations on this page. The community libraries reference lists every one."
-        : "Community abbreviations start with a semicolon. Try ;eur.";
-      return;
-    }
-    var typed = document.createElement("span");
-    typed.className = "typed";
-    if (hit.entry.l) { typed.lang = hit.entry.l; }
-    typed.textContent = hit.prefix + applyCase(hit.trigger, hit.entry);
-    var from = document.createElement("span");
-    from.className = "from";
-    from.textContent = hit.entry.n + " From " + hit.entry.p + ".";
-    var lead = document.createTextNode("Inkwell types: ");
-    tryResult.appendChild(lead);
-    tryResult.appendChild(typed);
-    tryResult.appendChild(from);
+    var hit = text ? lookUp(value) : null;
+    if (!hit && text && !again && couldBecome(value)) { text = ""; }
+    say(tryResult, function (box) {
+      if (!text) { return; }
+      if (!hit) {
+        box.textContent = text.indexOf(";") !== -1
+          ? "That is not one of the abbreviations on this page. The community libraries reference lists every one."
+          : "Community abbreviations start with a semicolon. Try ;eur.";
+        return;
+      }
+      var typed = document.createElement("span");
+      typed.className = "typed";
+      if (hit.entry.l) { typed.lang = hit.entry.l; }
+      typed.textContent = hit.prefix + applyCase(hit.trigger, hit.entry);
+      var from = document.createElement("span");
+      from.className = "from";
+      from.textContent = hit.entry.n + " From " + hit.entry.p + ".";
+      box.appendChild(document.createTextNode("Inkwell types: "));
+      box.appendChild(typed);
+      box.appendChild(from);
+    }, again);
   }
 
   if (tryBox && tryInput && tryResult && entries.length) {
     tryBox.hidden = false;
-    tryBox.addEventListener("submit", function (e) { e.preventDefault(); show(tryInput.value); });
-    tryInput.addEventListener("input", debounce(function () { show(tryInput.value); }, 500));
+    tryBox.addEventListener("submit", function (e) { e.preventDefault(); show(tryInput.value, true); });
+    tryInput.addEventListener("input", debounce(function () { show(tryInput.value, false); }, PAUSE));
   }
 })();

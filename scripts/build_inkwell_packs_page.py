@@ -46,9 +46,10 @@ for _p in (str(_REPO), str(_PACKS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import build as _build  # noqa: E402  (scripts/community_libraries/build.py)
 from framework import Pack  # noqa: E402
 from userdoc import anchor as _reference_anchor  # noqa: E402
+
+import build as _build  # noqa: E402  (scripts/community_libraries/build.py)
 
 PAGE = _REPO / "docs" / "site" / "inkwell" / "packs" / "index.html"
 REFERENCE = "/docs/inkwell-community-libraries.html"
@@ -259,7 +260,11 @@ def _emoji(ch: str) -> bool:
 def types_html(pack: Pack, trigger: str, expansion: str, note: str) -> str:
     """The "Types" cell: the text, a question as a dashed box, a date or time underlined."""
     if pack.key == "emoji" or (_emoji(expansion) and len(expansion) <= 3):
-        name = note.rstrip(".")
+        # The label is the glyph's own name; the "What it is" cell beside it
+        # carries the full note, so the row does not say the whole note twice
+        # (for ;tada the label is "Party popper", not "Party popper:
+        # congratulations").
+        name = note.split(":")[0].rstrip(".").strip()
         return (
             f'<span class="glyph-big" role="img" aria-label="{html.escape(name)}">'
             f"{html.escape(expansion)}</span>"
@@ -269,8 +274,13 @@ def types_html(pack: Pack, trigger: str, expansion: str, note: str) -> str:
         if kind == "ask":
             css = "fill" if prefix == "types" else "ask"
             spoken = "fills in" if prefix == "types" else prefix
+            # The visually-hidden span is absolutely positioned, so a space at
+            # the end of it is trailing whitespace of its own box and is
+            # dropped, which can give a screen reader or braille display
+            # "(asks forYour name)". Outside the span the space still separates
+            # the words for a reader and collapses away visually.
             out.append(
-                f'<span class="{css}"><span class="visually-hidden">({spoken} </span>'
+                f'<span class="{css}"><span class="visually-hidden">({spoken}</span> '
                 f'{html.escape(text)}<span class="visually-hidden">)</span></span>'
             )
         else:
@@ -422,8 +432,7 @@ def _pack_html(pack: Pack, anchor: str) -> list[str]:
         "          </dl>",
         '          <div class="cmp-scroll">',
         '            <table class="cmp pack-samples">',
-        f"              <caption>Try it: {_n(len(samples(pack)), 'abbreviation', 'abbreviations')}"
-        f" from {html.escape(pack.name)}</caption>",
+        f"              <caption>Abbreviations to try from {html.escape(pack.name)}</caption>",
         '              <thead><tr><th scope="col">You type</th><th scope="col">Inkwell types</th>'
         '<th scope="col">What it is</th></tr></thead>',
         "              <tbody>",
@@ -450,9 +459,12 @@ def catalogue_html() -> str:
     lines: list[str] = []
     for g, packs in groups():
         total = sum(len(p.entries()) for p in packs)
+        # The seven groups sit inside the "The 36 libraries" band; naming each
+        # made seven nested region landmarks whose names repeat the h3 directly
+        # after them, so they are plain sections and the h3 (plus the contents
+        # nav) is how a listener moves between groups.
         lines += [
-            f'      <section class="pack-group" id="group-{g.key}"'
-            f' aria-labelledby="group-{g.key}-h">',
+            f'      <section class="pack-group" id="group-{g.key}">',
             f'        <h3 id="group-{g.key}-h">{html.escape(g.title)}</h3>',
             f'        <p class="intro">{html.escape(g.blurb)} '
             f"{_n(len(packs), 'library', 'libraries')}, "
