@@ -60,6 +60,8 @@ APP_MENU_FILES = (
     "studio.py",
     "studio_capture.py",
     "inkwell.py",
+    # Inkwell's Clipboard menu, with its Clip Slots and Clipman submenus (2026-12-28).
+    "inkwell_clipboard_menu.py",
     # Inkwell's Dictation menu, Dictate Anywhere (2026-10-05).
     # QUILL Transcribe builds its bar and tray menu in one module (2026-10-11).
     "transcribe_menus.py",

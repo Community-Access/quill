@@ -217,6 +217,7 @@ class ClipboardPage:
     def _read(self) -> dict[str, object]:
         """What the controls say now (only while the page exists)."""
         from quill.core.clip_library import COMBINE_SEPARATORS
+        from quill.ui.spin_value import spin_value
 
         values = list(COMBINE_SEPARATORS.values())
 
@@ -226,8 +227,8 @@ class ClipboardPage:
 
         return {
             "enabled": bool(self.enabled.GetValue()),
-            "max_entries": int(self.size.GetValue()),
-            "keep_days": int(self.days.GetValue()),
+            "max_entries": int(spin_value(self.size)),
+            "keep_days": int(spin_value(self.days)),
             "exclude_programs": tuple(self.excluded.names),
             "sensitive_patterns": tuple(p for p, box in self.patterns.items() if box.GetValue()),
             "append_separator": separator(self.append_choice, self._config.append_separator),
