@@ -142,7 +142,7 @@ class AgentViewsHost:
         *,
         capture: Callable[[], ViewPosition],
         restore: Callable[[ViewPosition], None],
-        initial: ViewPosition = ViewPosition(),
+        initial: ViewPosition | None = None,
     ) -> None:
         """Switch additional views without reconstructing the conversation.
 
@@ -153,7 +153,8 @@ class AgentViewsHost:
         dispatch = self._dispatch
         if not dispatch.active:
             return
-        position = self._capture() if self._capture is not None else initial
+        fallback = initial if initial is not None else ViewPosition()
+        position = self._capture() if self._capture is not None else fallback
         if not dispatch.active:
             return
         detach = self.attach(show)
