@@ -556,6 +556,54 @@ to, Entries also has **Edit Shared Entry**. If somebody else changed the same
 entry since you opened it, Inkwell tells you and saves nothing, so no edit is
 ever lost; open Entries again to see theirs.
 
+### Community libraries
+
+QUILL keeps 36 community libraries, 1689 abbreviations in all, for subscribing from **Community Libraries...** (Alt+M) in the Libraries window. Each is separate, so subscribe only to the ones you want. Every abbreviation starts with a semicolon, so none can fire in the middle of an ordinary word.
+
+- The symbol and letter libraries use the character's name: `;mdash` gives —, `;eacute` gives é, `;eur` gives €. They expand the moment the last letter is typed, and work inside a word: `caf;eacute` gives café.
+- The other libraries start with a two-letter code, then a short word: `;hdthanks` in Help desk replies, `;emregards` in Email, `;wc1403` for WCAG 1.4.3. Type the code in Quick Insert to see that library.
+
+[Inkwell community libraries](inkwell-community-libraries.html) lists every library and every abbreviation in it, with what it types.
+
+| Library | For | Abbreviations |
+| --- | --- | --- |
+| Typography and punctuation | Anyone who writes for print or the web, editors, and people writing in other languages. | 28 |
+| Accented letters | Anyone who writes names or words from other languages on a US keyboard. | 35 |
+| Math and logic symbols | Students, teachers, scientists, and anyone writing math in plain text. | 76 |
+| Greek letters | Students, teachers, scientists and engineers. | 24 |
+| Arrows, checks and shapes | Anyone making lists, instructions, status reports or plain-text layouts. | 38 |
+| Currency symbols | Anyone writing prices, invoices or travel notes, and business writers. | 24 |
+| Units and measurements | Students, scientists, engineers, weather writers, cooks and anyone writing measurements. | 25 |
+| Emoji by name | Anyone who writes messages, social posts or chat, and finds the emoji panel slow. | 212 |
+| Help desk and support replies | Help desks, customer support staff, assistive technology trainers and anyone answering questions by email or chat. | 34 |
+| Email openings, closings and signatures | Everyone who writes a lot of email, at work or at home. | 32 |
+| Keyboard instructions for Windows | Assistive technology trainers, help desks, teachers and anyone writing keyboard instructions. | 38 |
+| Accessibility and assistive technology terms | Accessibility professionals, assistive technology users and trainers, teachers, and anyone writing about disability. | 61 |
+| WCAG 2.2 success criteria | Accessibility auditors, developers, testers, product owners and anyone writing accessibility reports. | 91 |
+| Accessibility test findings | Accessibility auditors, testers and consultants writing reports, tickets or bug entries. | 37 |
+| Alt text and image descriptions | Content writers, social media managers, teachers, and anyone describing images for blind and low-vision readers. | 26 |
+| Braille terms | Braille readers, teachers of students with visual impairments, transcribers, and parents. | 31 |
+| Vision rehabilitation and orientation and mobility | Orientation and mobility specialists, vision rehabilitation therapists, teachers, students, and families. | 26 |
+| Markdown extras | People writing on GitHub, in documentation, or in any Markdown editor. | 22 |
+| Accessible HTML snippets | Web developers, content authors and accessibility trainers. | 32 |
+| Code review and GitHub comments | Developers, reviewers, maintainers and accessibility testers who file issues. | 33 |
+| Dates and times | Everyone: email, logs, forms, journals and file names. | 26 |
+| Meeting notes and agendas | Anyone who chairs, minutes or organizes meetings, in person or online. | 19 |
+| Job search and cover letters | Job seekers, students, career and employment counselors, and vocational rehabilitation staff. | 17 |
+| Teacher comments | Teachers, teachers of students with visual impairments, tutors and teaching assistants. | 40 |
+| Medical terms and abbreviations, written out | Patients and caregivers reading or writing about care, medical transcriptionists, and anyone keeping health notes. | 89 |
+| Legal and formal phrases | Legal writers, paralegals, advocates, HR staff, students, and business writers. | 38 |
+| Latin and borrowed words, correctly accented | Everyone who writes in English, and especially anyone whose keyboard or spelling checker drops the accents. | 81 |
+| Spanish phrases and words | Spanish speakers on an English keyboard, learners, teachers, and anyone writing to Spanish-speaking contacts. | 57 |
+| French phrases and words | French speakers on an English keyboard, learners, teachers, and anyone writing to French-speaking contacts. | 48 |
+| German phrases and words | German speakers on an English keyboard, learners, teachers, and anyone writing to German-speaking contacts. | 53 |
+| Portuguese phrases and words | Portuguese speakers on an English keyboard, learners, teachers, and anyone writing to Portuguese-speaking contacts. | 50 |
+| Italian phrases and words | Italian speakers on an English keyboard, learners, teachers, and anyone writing to Italian-speaking contacts. | 48 |
+| Podcast and internet radio | Podcast hosts and producers, internet radio presenters, and people who write transcripts. | 29 |
+| Ham radio | Amateur radio operators, newcomers studying for a license, club newsletter writers and Elmers. | 50 |
+| Weather terms | Weather writers and hobbyists, storm spotters, emergency communicators, teachers and listeners. | 61 |
+| Music terms | Musicians, music students and teachers, braille music readers, and anyone writing program notes. | 58 |
+
 ## 9. Quick Insert, and expanding on demand
 
 **Ctrl+K** in the window, or from anywhere the Quick Insert key you chose in

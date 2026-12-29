@@ -136,6 +136,8 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         "prd": "prd.html",
         # The 1.0.0 notes, written for its first public release (2026-10-23).
         "release-notes": "release-notes-1.0.html",
+        # Every community library and every abbreviation in it (user guide 8a).
+        "community-libraries": "inkwell-community-libraries.html",
     },
     "converter": {
         "userguide": "userguide.html",
