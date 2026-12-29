@@ -67,3 +67,22 @@ def test_mute_has_short_current_label_in_both_hosts():
     button.events.clear()
     update_mute(button, cast, "Silences or restores audio.")
     assert button.events == []
+
+
+def test_favorite_button_refuses_guarded_rows_but_preserves_ordinary_stations():
+    from quill.core.radio.models import RadioStation
+    from quill.core.radio.public_audio_session import SOURCE
+    from quill.ui.radio.player_panel_controls import can_favorite
+
+    ordinary = RadioStation("Local choice", "https://radio.example.org/live")
+    followed = RadioStation(
+        "Public collection row",
+        "https://radio.example.org/live",
+        source="Followed playlist",
+        playlist_source_url="https://collection.example.org/list.m3u",
+    )
+    capability = RadioStation("Temporary local session", "http://127.0.0.1/stream", source=SOURCE)
+    assert can_favorite(ordinary)
+    assert not can_favorite(None)
+    assert not can_favorite(followed)
+    assert not can_favorite(capability)

@@ -191,13 +191,16 @@ def test_a_folder_playlist_export_names_its_folder_and_is_kept(
             return str(target)
 
     monkeypatch.setattr(wx, "FileDialog", _Chooser)
-    station = FavoriteStation(station=RadioStation(name="News", stream_url="https://x/n"))
+    # Public-only playlist export deliberately excludes single-label LAN hosts.
+    address = "https://radio.example/n?station=news"
+    station = FavoriteStation(station=RadioStation(name="News", stream_url=address))
     monkeypatch.setattr(
         favorite_folder_actions.folder_actions, "stations_in_folder", lambda _s, _f: [station]
     )
     host = _Host()
     assert favorite_folder_actions.export_folder(host, "News", store=object())
     assert host.said == ["Exported 1 station to news.m3u in Lists."]
+    assert address in target.read_text(encoding="utf-8")
     assert _latest().has("open_folder")
 
 
