@@ -326,6 +326,9 @@ class EditDialogMoreMixin:
         problems.extend(template_problems(draft.expansion, lookup=lookup))
         if self._library is not None:
             problems.extend(entry_conflicts(draft, self._library.abbreviations))
+        from quill.core.expansion.libraries.service import subscribed_problems
+
+        problems.extend(subscribed_problems(draft))  # a subscribed library's trigger (IW-ORG-4)
         return [p[:1].upper() + p[1:] for p in problems]
 
     def keep_despite(self, problems: list[str]) -> bool:

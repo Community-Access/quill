@@ -105,6 +105,8 @@ def test_inkwell_has_no_key_by_default_and_chooses_keys_in_preferences(
             "expand_now_hotkey",
             "test_expansion_hotkey",
             "state_hotkey",
+            "copy_path_hotkey",
+            "copy_address_hotkey",
         ]
         assert later == []  # somebody new is told nothing
     finally:

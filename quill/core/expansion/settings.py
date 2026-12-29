@@ -72,6 +72,10 @@ class InkwellSettings:
     test_expansion_hotkey: str = ""
     #: "Is Inkwell running?" from anywhere (IW-TXT-3). None until chosen.
     state_hotkey: str = ""
+    #: Copy the path of the item focused in File Explorer, and copy the web
+    #: address of the browser in front (IW-SEL-4). None until chosen.
+    copy_path_hotkey: str = ""
+    copy_address_hotkey: str = ""
     #: What a bare ${time} (and the time in a bare ${datetime}) types, in
     #: abbreviations and snippets alike: "as_before" (an abbreviation's
     #: 09:05 AM, a snippet's 14:30, so nothing anyone wrote changes),
@@ -253,6 +257,8 @@ def _read_fields(raw: dict) -> InkwellSettings:
     settings.test_expansion_hotkey = str(raw.get("test_expansion_hotkey", "") or "")
     settings.state_hotkey = str(raw.get("state_hotkey", "") or "")
     settings.play_expansion_sound = bool(raw.get("play_expansion_sound", True))
+    settings.copy_path_hotkey = str(raw.get("copy_path_hotkey", "") or "")
+    settings.copy_address_hotkey = str(raw.get("copy_address_hotkey", "") or "")
     settings.preferences_category = str(raw.get("preferences_category", "") or "")
     style = str(raw.get("plain_time_style", "as_before") or "as_before")
     settings.plain_time_style = style if style in PLAIN_TIME_STYLES else "as_before"
@@ -304,6 +310,8 @@ def _document(settings: InkwellSettings) -> dict[str, object]:
         "expand_now_hotkey": settings.expand_now_hotkey,
         "test_expansion_hotkey": settings.test_expansion_hotkey,
         "state_hotkey": settings.state_hotkey,
+        "copy_path_hotkey": settings.copy_path_hotkey,
+        "copy_address_hotkey": settings.copy_address_hotkey,
         "preferences_category": settings.preferences_category,
         "plain_time_style": settings.plain_time_style,
     }

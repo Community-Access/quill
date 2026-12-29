@@ -495,6 +495,10 @@
             "tray_hotkey": "str",
             "quick_insert_hotkey": "str",
             "expand_now_hotkey": "str",
+            "test_expansion_hotkey": "str",
+            "state_hotkey": "str",
+            "copy_path_hotkey": "str",
+            "copy_address_hotkey": "str",
             "plain_time_style": "str",
             "preferences_category": "str",
             "read_only": "bool"
@@ -504,7 +508,7 @@
         "constant:quill.core.expansion.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": "2026-12-28: added plain_time_style (str, default \"as_before\"; \"12-hour\", \"24-hour\" or \"windows\" choose what a bare ${time} types in abbreviations and snippets; an unknown value reads as \"as_before\"). Older builds ignore the unknown key, so no bump."
+      "note": "2026-12-28: Test Expansion and Running keys (IW-SR-1, IW-TXT-3), Copy Path and Copy Web Address keys (IW-SEL-4); four optional strings an older build ignores, so no bump"
     },
     "lite.keymap": {
       "current": 1,

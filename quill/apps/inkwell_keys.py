@@ -1,8 +1,9 @@
-"""Quill Inkwell's system-wide keys: show/hide, Quick Insert, Expand Word and two more.
+"""Quill Inkwell's system-wide keys: show/hide, Quick Insert, Expand Word and four more.
 
 Test Expansion Here (IW-SR-1) types a test sentence where you are and says
 whether it arrived intact; the Running key (IW-TXT-3) says whether Inkwell is
-running and expanding.
+running and expanding; Copy Path and Copy Web Address (IW-SEL-4) copy the File
+Explorer item or the browser address in front.
 
 None is registered until the listener chooses it (questions.md 37b, option 3,
 widened 2026-10-05): each old default was a menu key somewhere else in the
@@ -24,6 +25,8 @@ from typing import Any
 
 import wx
 
+from quill.apps.inkwell_location import InkwellLocationMixin
+
 __all__ = ["KEY_ROWS", "SHOW_HIDE", "InkwellKeysMixin"]
 
 #: Hotkey ids for the two system-wide keys this app registers of its own
@@ -32,6 +35,8 @@ _QUICK_INSERT_HOTKEY_ID = 0x51A1
 _EXPAND_NOW_HOTKEY_ID = 0x51A2
 _TEST_EXPANSION_HOTKEY_ID = 0x51A3
 _STATE_HOTKEY_ID = 0x51A4
+_COPY_PATH_HOTKEY_ID = 0x51A5
+_COPY_ADDRESS_HOTKEY_ID = 0x51A6
 
 #: field -> (hotkey id, caption, what it does, its name, handler method).
 _KEYS: dict[str, tuple[int, str, str, str, str]] = {
@@ -62,6 +67,21 @@ _KEYS: dict[str, tuple[int, str, str, str, str]] = {
         "says whether Quill Inkwell is running and expanding",
         "Is Inkwell Running",
         "say_inkwell_state",
+    ),
+    # IW-SEL-4: where you are, copied (quill.apps.inkwell_location).
+    "copy_path_hotkey": (
+        _COPY_PATH_HOTKEY_ID,
+        "Copy Path Key",
+        "copies the full path of the item focused in File Explorer",
+        "Copy Path",
+        "copy_focused_path",
+    ),
+    "copy_address_hotkey": (
+        _COPY_ADDRESS_HOTKEY_ID,
+        "Copy Web Address Key",
+        "copies the web address of the browser in front",
+        "Copy Web Address",
+        "copy_web_address",
     ),
 }
 
@@ -106,10 +126,23 @@ KEY_ROWS: tuple[tuple[str, str, str, str], ...] = (
         "Says and brailles whether Quill Inkwell is running, and whether expansion "
         "is on, paused or off, from any program.",
     ),
+    (
+        "copy_path_hotkey",
+        "Copy &path key:",
+        "Copy Path Key",
+        "In File Explorer, copies the full path of the focused file or folder, ready "
+        "to paste into a message or an Open box.",
+    ),
+    (
+        "copy_address_hotkey",
+        "Copy web a&ddress key:",
+        "Copy Web Address Key",
+        "In a web browser, copies the address of the page you are on.",
+    ),
 )
 
 
-class InkwellKeysMixin:
+class InkwellKeysMixin(InkwellLocationMixin):
     """On ``QuillInkwellFrame``: register, choose, clear and keep the keys."""
 
     _settings: Any

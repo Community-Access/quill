@@ -31,7 +31,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from quill.core.abbreviations import AbbreviationLibrary
-from quill.core.expansion.conflicts import incoming_conflicts
+from quill.core.expansion.conflicts import incoming_conflicts, subscribed_conflicts
 from quill.core.expansion.keys import has_keys
 from quill.core.expansion.libraries import store
 from quill.core.expansion.libraries.builtin import builtin_library
@@ -53,7 +53,34 @@ from quill.core.expansion.libraries.web import (
     validate_address,
 )
 
-__all__ = ["LibraryService", "Outcome", "describe_subscription", "source_stamp"]
+__all__ = [
+    "LibraryService",
+    "Outcome",
+    "describe_subscription",
+    "set_active",
+    "source_stamp",
+    "subscribed_problems",
+]
+
+#: The running app's service, so the shared edit window can name a clash with a
+#: subscribed library on save (IW-ORG-4). Only Quill Inkwell sets it.
+_ACTIVE: list[LibraryService] = []
+
+
+def set_active(service: LibraryService | None) -> None:
+    """Make *service* the one :func:`subscribed_problems` consults (``None`` clears)."""
+    _ACTIVE[:] = [service] if service is not None else []
+
+
+def subscribed_problems(entry: object) -> list[str]:
+    """Every clash between *entry* and a subscribed library, or none."""
+    if not _ACTIVE:
+        return []
+    try:
+        return subscribed_conflicts(entry, _ACTIVE[0].named_entries())
+    except Exception:  # noqa: BLE001 - a damaged library never stops a save
+        return []
+
 
 YOURS = "your own abbreviations"
 

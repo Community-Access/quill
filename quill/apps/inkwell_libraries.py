@@ -92,18 +92,32 @@ class InkwellLibrariesMixin:
             except Exception:  # noqa: BLE001 - a bad subscription file never stops typing
                 pass
             self._library_service = service
+            from quill.core.expansion.libraries.service import set_active
+
+            set_active(service)  # the edit window names a clash with a subscription
         return service
 
     def _start_libraries(self) -> None:
-        """Load the subscriptions and look at them once a minute (and once now)."""
+        """Load the subscriptions and, when there are any, start watching them."""
         self.libraries()
-        timer = wx.Timer(self.frame)
-        self.frame.Bind(wx.EVT_TIMER, lambda _e: self._poll_libraries(), timer)
-        timer.Start(LIBRARY_POLL_MS)
-        self._library_timer = timer
         # A timer outliving its window would fire into nothing: stop it with the window.
         self.frame.Bind(wx.EVT_WINDOW_DESTROY, self._stop_library_timer)
-        wx.CallAfter(self._poll_libraries)
+        self._watch_libraries()
+
+    def _watch_libraries(self) -> None:
+        """Look once a minute (and once now) -- only while something is subscribed."""
+        service = getattr(self, "_library_service", None)
+        wanted = bool(service is not None and service.subscriptions)
+        timer = getattr(self, "_library_timer", None)
+        if wanted and timer is None:
+            timer = wx.Timer(self.frame)
+            self.frame.Bind(wx.EVT_TIMER, lambda _e: self._poll_libraries(), timer)
+            timer.Start(LIBRARY_POLL_MS)
+            self._library_timer = timer
+            wx.CallAfter(self._poll_libraries)
+        elif not wanted and timer is not None:
+            timer.Stop()
+            self._library_timer = None
 
     def _stop_library_timer(self, event: Any) -> None:
         if event.GetEventObject() is self.frame:
@@ -129,6 +143,7 @@ class InkwellLibrariesMixin:
     def libraries_changed(self) -> None:
         """Forget the joined library, so the next match sees what changed."""
         self._library_join = None
+        self._watch_libraries()
 
     # -- commands ----------------------------------------------------------------
 

@@ -393,6 +393,23 @@ def test_saving_your_entry_says_a_clash_with_a_subscribed_library() -> None:
     ]
 
 
+def test_the_edit_window_asks_the_running_apps_subscriptions(tmp_path: Path) -> None:
+    from quill.core.expansion.libraries.service import set_active, subscribed_problems
+
+    service = LibraryService(tmp_path / "data")
+    service.subscribe("file", str(_library_file(tmp_path / "a.json")), _user())
+    assert subscribed_problems(_mine("sig")) == []  # nothing registered: QUILL's case
+    set_active(service)
+    try:
+        assert subscribed_problems(_mine("sig")) == [
+            "sig is also the trigger of another abbreviation in the Help desk replies "
+            "library, and yours is the one that expands"
+        ]
+    finally:
+        set_active(None)
+    assert subscribed_problems(_mine("sig")) == []
+
+
 # -- IW-LIB-7: pinned, automatic, removal ---------------------------------------------
 
 
