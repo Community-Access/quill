@@ -82,6 +82,7 @@ from quill.core.locations import LocationRing
 from quill.core.numbered_bookmarks import BookmarkSet
 from quill.core.sound_events import SoundEvent
 from quill.core.speakable import speakable_controls
+from quill.ui.close_under_modal import bind_close
 from quill.ui.dialog_contract import show_message_box
 from quill.ui.extend_selection_mode import ExtendSelectionMixin
 from quill.ui.highlight_commands import HighlightCommandsMixin
@@ -323,7 +324,7 @@ class DocumentFrame(
             self._cue(
                 SoundEvent.DOCUMENT_OPENED if path is not None else SoundEvent.DOCUMENT_CREATED
             )
-        self.Bind(wx.EVT_CLOSE, self._on_close)
+        bind_close(self, self._on_close)  # behind an open modal
         self.Bind(wx.EVT_ACTIVATE, self._on_activate)
         self.Bind(wx.EVT_MENU_OPEN, self._on_menu_open)
         # F1 on the frame itself: no show path wraps a main window, so the

@@ -41,6 +41,7 @@ from quill.ui.app_availability import CommandAvailabilityMixin
 from quill.ui.app_shell_components import ComponentDownloadsMixin
 from quill.ui.app_shell_startup import AppShellStartupMixin
 from quill.ui.app_shell_startup import init_app_sound as init_app_sound
+from quill.ui.close_under_modal import bind_close, defer_close_for_modal
 from quill.ui.dialog_contract import (
     focus_primary_control,
     show_modal_dialog,
@@ -423,6 +424,11 @@ class AppShellFrame(
         while a station plays" bug). When a confirm is needed we veto and run it
         deferred via CallAfter, then act on the result in ``_run_close_confirm``.
         """
+        if event.CanVeto() and getattr(self, "_closing_in_progress", False):
+            event.Veto()  # the close question is up: leave it be
+            return
+        if defer_close_for_modal(self.frame, event):  # end an open modal; close after
+            return
         if not event.CanVeto():
             # An OS log-off / shutdown (or a forced close) cannot be vetoed.
             # Honour it directly: run teardown -- recorder cleanup, resume-marker
@@ -432,9 +438,6 @@ class AppShellFrame(
             shutdown()
             self._release_app_hotkeys()
             event.Skip()
-            return
-        if getattr(self, "_closing_in_progress", False):
-            event.Veto()
             return
         if getattr(self, "_exit_requested", False):
             self._exit_requested = False  # a deliberate Exit bypasses minimize + confirm
@@ -1073,7 +1076,9 @@ class AppShellFrame(
 
     # -- lifecycle ------------------------------------------------------------
     #
-    # No default EVT_CLOSE binding here: each app's own close handler already
-    # needs to shut down its feature-specific controllers (player, recorder,
-    # scheduler, ...) before exit, and calls self._remove_tray_icon() itself
-    # as part of that -- see e.g. quill/apps/radio.py's _on_radio_app_close.
+    # No default EVT_CLOSE binding: each app's handler shuts its own controllers
+    # (player, recorder, scheduler, tray icon) down -- see radio.py's
+    # _on_radio_app_close -- and binds here, behind any open modal.
+
+    def bind_app_close(self, handler: Callable[..., object] | None = None) -> None:
+        bind_close(self.frame, handler)  # see quill.ui.close_under_modal

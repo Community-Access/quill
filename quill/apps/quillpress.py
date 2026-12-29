@@ -199,6 +199,7 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         # (pulled out of QUILL on 2026-12-25) must not apply here, nor a
         # profile that turned one off. Safety locks still apply.
         self.features.grant_product_features(PRODUCT_FEATURES)
+        self.bind_app_close()  # no teardown of its own; an open modal still ends first
         self.path: Path | None = None
         # F1: QuillPress's authored purposes lead every answer
         # (GATE-QUILLPRESS-HELP); the shell activated the generic resolver.

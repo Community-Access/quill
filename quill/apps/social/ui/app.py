@@ -60,6 +60,7 @@ from quill.apps.social.ui.reader_dialogs import NewFolderDialog as NewFolderDial
 from quill.apps.social.ui.reader_dialogs import TextReportDialog as TextReportDialog
 from quill.apps.social.ui.reader_dialogs import _folder_choice_entries as _folder_choice_entries
 from quill.apps.social.ui.scribe import SocialScribeMixin
+from quill.ui.close_under_modal import bind_close
 from quill.ui.dpi import dip_size
 from quill.ui.updates.host import ProductUpdateHost
 
@@ -125,7 +126,7 @@ class SocialFrame(
         self.Bind(wx.EVT_TIMER, self._on_sched_tick, self._sched_timer)
 
         self.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
-        self.Bind(wx.EVT_CLOSE, self._on_close)
+        bind_close(self, self._on_close)  # behind an open modal
         self.Centre()
 
     def _resolve_adapter(self, account_id: str):

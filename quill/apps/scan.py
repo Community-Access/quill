@@ -64,6 +64,7 @@ from quill.io.scanning.recognition import Preferences
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help
+from quill.ui.close_under_modal import bind_close
 from quill.ui.companion_cues import init_app_sound, post_cue
 from quill.ui.dialog_contract import show_modal_dialog
 from quill.ui.spoken_name import set_spoken_name
@@ -197,7 +198,7 @@ class ScanWindow(
         self.start_arrivals()
         self.start_system()
         self.start_background()
-        self.Bind(wx.EVT_CLOSE, self.close)
+        bind_close(self, self.close)  # behind an open modal
         self.Bind(wx.EVT_WINDOW_DESTROY, self.window_destroyed)
         self.update()
         self.start_recovery()

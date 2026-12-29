@@ -133,7 +133,7 @@ class QuillVilleFrame(
         if self._tray_available:
             self._ensure_tray_icon(self._build_tray_menu, tooltip=f"{_TITLE} - Ready")
             self._update_tray_name()
-        self.frame.Bind(wx.EVT_CLOSE, self._on_close)
+        self.bind_app_close(self._on_close)
         self.frame.Bind(wx.EVT_ACTIVATE, self._on_activate)
         # A third handler on the same event (each Skips): focus on the first
         # control whenever the window is activated with focus nowhere inside.

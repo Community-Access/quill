@@ -3333,6 +3333,14 @@ class MainFrame(
     def _on_close(self, event: object) -> None:
         import logging
 
+        from quill.ui.close_under_modal import defer_close_for_modal
+
+        # A question open when the close arrives (the taskbar's Close window, an
+        # updater, Windows ending the session) is ended as Cancel and the close
+        # asked for again once it has unwound: closing underneath it left a
+        # process with no window that only Task Manager could end.
+        if defer_close_for_modal(getattr(self, "frame", None), event):
+            return
         log = logging.getLogger(__name__)
         # Remember the active document's cursor position before we exit, so it is
         # restored next time that file is opened (last-position memory).

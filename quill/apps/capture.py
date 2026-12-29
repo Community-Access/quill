@@ -116,7 +116,7 @@ class CaptureFrame(
             "Open QUILL Capture User Guide",
             lambda: self._open_document("userguide"),
         )
-        self.frame.Bind(wx.EVT_CLOSE, self._close)
+        self.bind_app_close(self._close)
         self._load_preset()
         self._enable_controls()
         self._refresh_sources()

@@ -58,6 +58,7 @@ import wx
 
 from quill.apps.lite_shell_menu import ShellMenuMixin
 from quill.core.lite import APP_NAME
+from quill.ui.close_under_modal import bind_close
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +96,7 @@ class QuillLiteShell(ShellMenuMixin, wx.MDIParentFrame):
         from quill.ui import app_context_help
 
         app_context_help.install(self, wx=wx)
-        self.Bind(wx.EVT_CLOSE, self._on_close)
+        bind_close(self, self._on_close)  # behind an open modal
         # The child's bar is *this* window's bar: wxMSW merges an MDI child's
         # menus into the parent, so EVT_MENU_OPEN is delivered here and never
         # to the document that built the rows. The child binds it too, and

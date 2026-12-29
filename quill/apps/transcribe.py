@@ -111,7 +111,7 @@ class QuillTranscribeFrame(
         if not safe_mode:
             self._own_dictate_anywhere()  # the one owner of Dictate Anywhere
 
-        self.frame.Bind(wx.EVT_CLOSE, self._on_close)
+        self.bind_app_close(self._on_close)
         self._start_ipc_poll()
         self._refresh_view()
         notices = [sentence for sentence in (brought, key_notice) if sentence]

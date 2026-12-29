@@ -68,6 +68,7 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
         # (pulled out of QUILL on 2026-12-25) must not apply here, nor a
         # profile that turned remote files off. Safety locks still apply.
         self.features.grant_product_features(PRODUCT_FEATURES)
+        self.bind_app_close()  # no teardown of its own; an open modal still ends first
         panel = wx.Panel(self.frame)
         panel.SetName("Quill GitHub content")
         # The label is built immediately before the control: on wxMSW that is

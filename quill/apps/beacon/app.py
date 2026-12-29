@@ -65,6 +65,7 @@ from quill.apps.beacon.undo import UndoManager, restore_beacons, snapshot_beacon
 from quill.core.sound_events import SoundEvent
 from quill.core.support_message import SUPPORT_EMAIL
 from quill.ui import app_sounds
+from quill.ui.close_under_modal import bind_close
 from quill.ui.dialog_contract import show_message_box
 from quill.ui.dpi import dip, dip_size
 from quill.ui.spoken_name import set_spoken_name
@@ -148,7 +149,7 @@ class BeaconFrame(
         self._refresh_sidebar()
         self._refresh_results()
         self.announcer.say("QuillBeacon ready", "normal")
-        self.Bind(wx.EVT_CLOSE, self._on_close)
+        bind_close(self, self._on_close)  # behind an open modal
         self.Bind(wx.EVT_ICONIZE, self._on_iconize)
         self.Centre()
 

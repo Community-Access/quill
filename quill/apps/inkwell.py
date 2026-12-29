@@ -130,7 +130,7 @@ class QuillInkwellFrame(
         self._start_inkwell_prefix()  # the Inkwell key: none until chosen (inkwell_prefix)
         self._start_clipboard_history()  # off until turned on (inkwell_clipboard)
         self._start_suggestions()  # from your typing: opt-in only (inkwell_suggestions)
-        self.frame.Bind(wx.EVT_CLOSE, self._on_close)
+        self.bind_app_close(self._on_close)
         # Safe Mode means "do the minimum and touch nothing": a global keyboard
         # hook is exactly the kind of thing it exists to keep switched off.
         if safe_mode:
