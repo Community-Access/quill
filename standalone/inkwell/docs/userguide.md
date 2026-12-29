@@ -26,6 +26,7 @@ abbreviations QUILL's editor expands. There is one library, shared.
 9. [Quick Insert, and expanding on demand](#9-quick-insert-and-expanding-on-demand)
 9a. [Taking an expansion back with Backspace](#9a-taking-an-expansion-back-with-backspace)
 9b. [Is it working? Test Expansion Here, and Statistics](#9b-is-it-working-test-expansion-here-and-statistics)
+9c. [Suggestions from your typing](#9c-suggestions-from-your-typing)
 10. [Sharing one library with QUILL](#10-sharing-one-library-with-quill)
 10a. [Where it works](#10a-where-it-works)
 10b. [Inside QUILL itself](#10b-inside-quill-itself)
@@ -707,6 +708,60 @@ since Inkwell began counting, your ten most used abbreviations, and those not
 used in 90 days, to help tidy a long library. Inkwell counts only how many
 expansions and how many characters each day; it never keeps what was typed.
 
+## 9c. Suggestions from your typing
+
+Inkwell can notice phrases you type often, such as a sign-off you type every
+day, and suggest making each one an abbreviation. This is off until you turn it
+on, and Inkwell asks you first.
+
+**Turning it on.** Choose **Abbreviations > Suggestions from Your Typing >
+Learn from My Typing** (Ctrl+Alt+L), the same row in the tray menu, or check
+**Suggest abbreviations from my typing** on the Suggestions page of Preferences
+and press OK. Inkwell explains what it keeps and asks "Turn on suggestions from
+your typing?". No is the default, so pressing Enter leaves it off. Choose Yes to
+turn it on.
+
+**When it has a suggestion.** Once you have typed the same phrase of 3 to 12
+words 5 times in 14 days, Inkwell plays one short sound. Nothing opens and your
+focus stays where it is. About once an hour, if the number has changed, Inkwell
+also says how many suggestions are waiting, for example "Inkwell has 3
+suggestions from your typing."
+
+**Looking at the suggestions.** Choose **Abbreviations > Suggestions from Your
+Typing > Suggestions from Your Typing...** (Ctrl+Shift+G), or the same row in
+the tray. The list has the phrases, the one you type most often first, with how
+many times and the program you last typed each one in. Below it, the
+**Abbreviation** box has a short form for the selected phrase, the first letter
+of each word, which you can change. Then press one of:
+
+- **Make Abbreviation** (Alt+M, or Enter in the Abbreviation box): adds the
+  abbreviation to your library, the one QUILL shares. If you already have that
+  abbreviation, Inkwell says so and you can choose another.
+- **Not This One** (Alt+N): the phrase is never suggested again.
+- **Not in This Program** (Alt+P): Inkwell stops learning from your typing in
+  the program the phrase was typed in, and forgets the phrase.
+
+Close (or Escape) leaves anything you did not answer for next time.
+
+**Choosing where it learns.** On the Suggestions page of Preferences, **Learn
+in** is either **Every program except those listed** or **Only the programs
+listed**, for example only Outlook and Word. Add a program by its file name,
+such as `outlook.exe`, or pick one that is running, then press Add.
+
+**Pausing, looking, forgetting.** The same submenu has:
+
+- **Pause Learning for an Hour** (Ctrl+Alt+P), also in the tray. Nothing you
+  type is learned for an hour. Choose it again to start learning sooner.
+- **Show What Inkwell Has Learned...** (Ctrl+Alt+W): a plain-text window with
+  every phrase Inkwell keeps in words, how often and where you typed it, how many
+  phrases it is only counting as scrambled numbers, and where its file is.
+- **Forget Everything Learned...** (Ctrl+Alt+Shift+F): after a question whose
+  default is No, Inkwell forgets every phrase and every answer you gave, and
+  starts again from nothing.
+
+Turning **Learn from My Typing** off deletes everything Inkwell learned, at
+once. The privacy section (section 18) says exactly what it keeps.
+
 ## 10. Sharing one library with QUILL
 
 Inkwell and QUILL use the same `abbreviations.json` in the same data folder. Add
@@ -877,7 +932,7 @@ as ...".
 
 ## 14. Preferences
 
-**Tools > Preferences** (Ctrl+,) holds every Inkwell setting, in six pages.
+**Tools > Preferences** (Ctrl+,) holds every Inkwell setting, in seven pages.
 It opens in **Find a setting**, where you can type part of a setting's name to
 search every page at once. Tab moves to the list of pages: arrow up and down to
 choose one, and Tab again to move into it. Ctrl+Tab and Ctrl+Shift+Tab move
@@ -913,6 +968,9 @@ used last. F1 on any setting says what it does.
 | Clipboard | Combine joins entries with | New line | What Combine puts between marked entries. |
 | Clipboard | Clear the clipboard after Inkwell pastes | Off | So what you pasted does not stay on the clipboard. |
 | Clipboard | Clipman program | Empty | Only if Inkwell cannot find Clipman by itself. |
+| Suggestions | Suggest abbreviations from my typing | Off | Suggestions from your typing (section 9c). Asks first; turning it off deletes everything it learned. |
+| Suggestions | Learn in | Every program except those listed | Or only the programs listed. |
+| Suggestions | Programs for that choice | Empty | The programs Learn in names, by file name. |
 | Keys | Show and hide key | None | Shows or hides the window from anywhere (section 3). |
 | Keys | Quick Insert key | None | Opens Quick Insert from anywhere. |
 | Keys | Expand Word key | None | Expands the word just typed, from anywhere. |
@@ -1147,6 +1205,12 @@ nothing about the window changes.
 | Expand the word I just typed, in Inkwell's menu | Ctrl+Alt+E |
 | Turn expansion in other applications on or off | Ctrl+Shift+E |
 | Learn mode on or off | Ctrl+Shift+R |
+| Suggestions from Your Typing | Ctrl+Shift+G |
+| Learn from My Typing, on or off | Ctrl+Alt+L |
+| Pause Learning for an Hour, or start learning again | Ctrl+Alt+P |
+| Show What Inkwell Has Learned | Ctrl+Alt+W |
+| Forget Everything Learned | Ctrl+Alt+Shift+F |
+| Make Abbreviation, Not This One and Not in This Program, in Suggestions from Your Typing | Alt+M, Alt+N, Alt+P |
 | How it arrives, in the edit window | Alt+H |
 | How It Arrives, in Groups | Alt+A |
 | Preferences | Ctrl+, |
@@ -1229,7 +1293,8 @@ that means:
 
 - **Bounded.** At most 64 characters are held at once, in memory only.
 - **Never stored.** Nothing is written to disk, added to a log, or sent
-  anywhere. There is no network code in the expansion path.
+  anywhere. There is no network code in the expansion path. The one exception
+  is Suggestions from your typing, below, which is off until you turn it on.
 - **Cleared constantly.** The buffer empties after every expansion, on Escape,
   on any arrow key, Home, End, Page Up or Down, Delete, or function key, on any
   Ctrl or Alt combination, whenever focus moves to another window, and whenever
@@ -1251,6 +1316,27 @@ that means:
   in other programs, and it has no part in expansion. Ask sends your
   abbreviation list; Suggest Abbreviations and Add Abbreviations from a
   Document send the text of a document you pick, and only after you say yes.
+- **Suggestions from your typing are off until you say Yes.** When they are
+  on, this is exactly what happens:
+  - Inkwell never learns from a password box (it checks on every word), a
+    password manager, a Windows sign-in window, a program you excluded,
+    QUILL's own editor, or text QUILL Transcribe types while you dictate.
+  - It counts only phrases of 3 to 12 words, never single words.
+  - Until a phrase has been typed 5 times in 14 days it is kept only as a
+    scrambled number that cannot be turned back into words. Only then are the
+    words kept, so it can suggest them.
+  - A phrase you do not type again within 14 days is forgotten.
+  - Everything is in one file in Inkwell's data folder, encrypted for your
+    Windows account, so nobody else signed in to the computer can read it.
+  - Nothing is sent anywhere. No AI is used, and there is no network code.
+  - It is never put in a family backup. On a new computer it starts off, and
+    knows nothing, until you turn it on there.
+  - It learns only in the programs you choose (section 9c), and Pause Learning
+    for an Hour stops it for an hour.
+  - Show What Inkwell Has Learned lists everything it keeps. Forget Everything
+    Learned empties it, and turning it off deletes it.
+  - The learning happens separately from the keyboard watching, so it cannot
+    slow your typing down.
 - **The clipboard history is separate, and off until you turn it on.** It
   keeps what you copy, not what you type, encrypted for your Windows account,
   and never copies from password managers, sign-in windows or password fields.

@@ -1930,7 +1930,11 @@ PhraseExpress keeps the feature off by default “for privacy reasons” and
 stores it encrypted. Inkwell is stricter than both.</p>
 <p>All of section 19 depends on IW-PRE-3.</p>
 <h3 id="iw-sug-1-opt-in-only">IW-SUG-1 Opt-in only</h3>
-<p>Status: To build.</p>
+<p>Status: Built. Abbreviations &gt; Suggestions from Your Typing &gt;
+Learn from My Typing (Ctrl+Alt+L), the tray and Preferences &gt;
+Suggestions; the question’s default is No. A switch found on with no
+learned file on this computer (a restored backup, a copied settings
+file) is turned off, so only a Yes here turns it on.</p>
 <ul>
 <li>Suggestions are off until you say Yes after a plain explanation, in
 a dialog that defaults to No (decided 2026-12-28: opt-in only).</li>
@@ -1942,7 +1946,11 @@ Enter in the dialog answers No; switching off leaves no learned data on
 disk.</li>
 </ul>
 <h3 id="iw-sug-2-what-it-never-sees">IW-SUG-2 What it never sees</h3>
-<p>Status: To build.</p>
+<p>Status: Built. The hook’s own refusals come first (the password probe
+on every word, the denied targets, the excluded programs, QUILL’s
+editor, and keys that carry Inkwell’s injection signature, which is how
+QUILL Transcribe types); a test types a repeated phrase in each and
+finds nothing learned.</p>
 <ul>
 <li>Password fields, checked on every word.</li>
 <li>The password managers, sign-in windows and excluded programs Inkwell
@@ -1955,7 +1963,11 @@ dictating.</li>
 repeated phrase and finds nothing learned.</li>
 </ul>
 <h3 id="iw-sug-3-what-it-keeps">IW-SUG-3 What it keeps</h3>
-<p>Status: To build.</p>
+<p>Status: Built. Counts are keyed HMAC-SHA256 numbers whose key lives
+only inside the DPAPI-encrypted <code>inkwell_suggestions.json</code>.
+The family backup leaves the file out always, as it does the clipboard
+history: a DPAPI file cannot be opened on another computer, so a box to
+include it would carry nothing usable, and no such box was built.</p>
 <ul>
 <li>Only phrases of 3 to 12 words, at word boundaries, never single
 words.</li>
@@ -1973,7 +1985,8 @@ the backup leaves it out by default.</li>
 </ul>
 <h3 id="iw-sug-4-learning-only-in-chosen-programs">IW-SUG-4 Learning
 only in chosen programs</h3>
-<p>Status: To build.</p>
+<p>Status: Built. Preferences &gt; Suggestions: Learn in “Every program
+except those listed” or “Only the programs listed”, and the list.</p>
 <ul>
 <li>A per-program list: “learn only in Outlook and Word”, or “everywhere
 except these”.</li>
@@ -1981,7 +1994,11 @@ except these”.</li>
 program is never learned.</li>
 </ul>
 <h3 id="iw-sug-5-how-it-suggests">IW-SUG-5 How it suggests</h3>
-<p>Status: To build.</p>
+<p>Status: Built. A new suggestion plays the Ink pack’s
+<code>inkwell_suggestion</code> sound (nothing under When an action
+works set to nothing); the hourly summary speaks only when the number
+changed. Ctrl+Shift+G opens the list. Not in This Program stops learning
+in the program the phrase was last typed in.</p>
 <ul>
 <li>Quietly: one sound and an entry in a Suggestions list. It never
 takes focus.</li>
@@ -1993,7 +2010,10 @@ this program.</li>
 the three actions works.</li>
 </ul>
 <h3 id="iw-sug-6-control-and-honesty">IW-SUG-6 Control and honesty</h3>
-<p>Status: To build.</p>
+<p>Status: Built. Pause Learning for an Hour (Ctrl+Alt+P, and the tray),
+Show What Inkwell Has Learned (Ctrl+Alt+W), Forget Everything Learned
+(Ctrl+Alt+Shift+F, No the default); the user guide’s privacy section
+says what this section says.</p>
 <ul>
 <li>Pause learning for 1 hour, from the tray or a key.</li>
 <li>Forget everything learned.</li>
@@ -2004,7 +2024,11 @@ says.</li>
 hour; Forget empties the store.</li>
 </ul>
 <h3 id="iw-sug-7-where-the-code-runs">IW-SUG-7 Where the code runs</h3>
-<p>Status: To build.</p>
+<p>Status: Built. The hook only queues the finished word; the learner
+(<code>quill/core/expansion/suggestions/</code>) runs on its own thread.
+The suggestions list is a second window in the Suggest Abbreviations
+dialog’s module (<code>inkwell_suggest_dialog.py</code>), because its
+three actions per phrase do not fit a check box per proposal.</p>
 <ul>
 <li>Learning runs on a background worker, never inside the keyboard
 hook, because Windows unhooks slow hooks.</li>
@@ -2574,8 +2598,8 @@ IW-SEL-4).</li>
 conditional sections, keys inside expansions and several triggers
 (IW-TPL-14 to IW-TPL-16) are built; one trigger with a chooser, whole
 word or anywhere, and immediate expansion (IW-TPL-17 to IW-TPL-19) are
-still to build; then opt-in suggestions (IW-SUG), statistics, learn mode
-and near misses (IW-SR-5 to IW-SR-8).</li>
+still to build; opt-in suggestions from your typing (IW-SUG) are built;
+then statistics, learn mode and near misses (IW-SR-5 to IW-SR-8).</li>
 <li><strong>Later, still part of 1.0.0:</strong> formatted expansions
 (IW-TPL-21, in progress); two-point selection and Table Capture
 (IW-SEL-1, IW-SEL-2); the community library page (IW-LIB-5); the

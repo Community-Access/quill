@@ -1276,7 +1276,11 @@ All of section 19 depends on IW-PRE-3.
 
 ### IW-SUG-1 Opt-in only
 
-Status: To build.
+Status: Built. Abbreviations > Suggestions from Your Typing > Learn from My
+Typing (Ctrl+Alt+L), the tray and Preferences > Suggestions; the question's
+default is No. A switch found on with no learned file on this computer (a
+restored backup, a copied settings file) is turned off, so only a Yes here
+turns it on.
 
 - Suggestions are off until you say Yes after a plain explanation, in a dialog
   that defaults to No (decided 2026-12-28: opt-in only).
@@ -1287,7 +1291,10 @@ Status: To build.
 
 ### IW-SUG-2 What it never sees
 
-Status: To build.
+Status: Built. The hook's own refusals come first (the password probe on every
+word, the denied targets, the excluded programs, QUILL's editor, and keys that
+carry Inkwell's injection signature, which is how QUILL Transcribe types); a
+test types a repeated phrase in each and finds nothing learned.
 
 - Password fields, checked on every word.
 - The password managers, sign-in windows and excluded programs Inkwell already
@@ -1299,7 +1306,11 @@ Status: To build.
 
 ### IW-SUG-3 What it keeps
 
-Status: To build.
+Status: Built. Counts are keyed HMAC-SHA256 numbers whose key lives only
+inside the DPAPI-encrypted `inkwell_suggestions.json`. The family backup leaves
+the file out always, as it does the clipboard history: a DPAPI file cannot be
+opened on another computer, so a box to include it would carry nothing usable,
+and no such box was built.
 
 - Only phrases of 3 to 12 words, at word boundaries, never single words.
 - Counts are stored scrambled. The real words are kept only once a phrase has
@@ -1315,7 +1326,8 @@ Status: To build.
 
 ### IW-SUG-4 Learning only in chosen programs
 
-Status: To build.
+Status: Built. Preferences > Suggestions: Learn in "Every program except those
+listed" or "Only the programs listed", and the list.
 
 - A per-program list: "learn only in Outlook and Word", or "everywhere except
   these".
@@ -1323,7 +1335,10 @@ Status: To build.
 
 ### IW-SUG-5 How it suggests
 
-Status: To build.
+Status: Built. A new suggestion plays the Ink pack's `inkwell_suggestion`
+sound (nothing under When an action works set to nothing); the hourly summary
+speaks only when the number changed. Ctrl+Shift+G opens the list. Not in This
+Program stops learning in the program the phrase was last typed in.
 
 - Quietly: one sound and an entry in a Suggestions list. It never takes focus.
 - A periodic summary: "Inkwell has 3 suggestions".
@@ -1334,7 +1349,10 @@ Status: To build.
 
 ### IW-SUG-6 Control and honesty
 
-Status: To build.
+Status: Built. Pause Learning for an Hour (Ctrl+Alt+P, and the tray), Show
+What Inkwell Has Learned (Ctrl+Alt+W), Forget Everything Learned
+(Ctrl+Alt+Shift+F, No the default); the user guide's privacy section says what
+this section says.
 
 - Pause learning for 1 hour, from the tray or a key.
 - Forget everything learned.
@@ -1345,7 +1363,11 @@ Status: To build.
 
 ### IW-SUG-7 Where the code runs
 
-Status: To build.
+Status: Built. The hook only queues the finished word; the learner
+(`quill/core/expansion/suggestions/`) runs on its own thread. The suggestions
+list is a second window in the Suggest Abbreviations dialog's module
+(`inkwell_suggest_dialog.py`), because its three actions per phrase do not fit
+a check box per proposal.
 
 - Learning runs on a background worker, never inside the keyboard hook, because
   Windows unhooks slow hooks.
@@ -1865,9 +1887,9 @@ Each step says where it stands as of 2026-12-28.
 9. **Advanced templates and listening tools:** nesting, conditional sections,
    keys inside expansions and several triggers (IW-TPL-14 to IW-TPL-16) are
    built; one trigger with a chooser, whole word or anywhere, and immediate
-   expansion (IW-TPL-17 to IW-TPL-19) are still to build; then opt-in
-   suggestions (IW-SUG), statistics, learn mode and near misses (IW-SR-5 to
-   IW-SR-8).
+   expansion (IW-TPL-17 to IW-TPL-19) are still to build; opt-in suggestions
+   from your typing (IW-SUG) are built; then statistics, learn mode and near
+   misses (IW-SR-5 to IW-SR-8).
 10. **Later, still part of 1.0.0:** formatted expansions (IW-TPL-21, in
     progress); two-point selection and Table Capture (IW-SEL-1, IW-SEL-2);
     the community library page (IW-LIB-5); the optional Inkwell key (IW-CMD-1);

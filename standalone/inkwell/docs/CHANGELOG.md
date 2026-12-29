@@ -56,6 +56,17 @@
   sound, speech, both or nothing. A failure is always spoken.
 - **Pause Clipman** now also covers a formatted abbreviation, which goes
   through the clipboard.
+- **Suggestions from your typing**, off until you say Yes. Inkwell notices a
+  phrase of 3 to 12 words you type 5 times in 14 days, plays one sound, and
+  offers it in Abbreviations > Suggestions from Your Typing (Ctrl+Shift+G):
+  Make Abbreviation with a short form you can change, Not This One, or Not in
+  This Program. Until then a phrase is only a scrambled number; everything is
+  encrypted for your Windows account, forgotten after 14 days unseen, never sent
+  anywhere and never in a family backup. Learn only in the programs you choose,
+  Pause Learning for an Hour (Ctrl+Alt+P), Show What Inkwell Has Learned
+  (Ctrl+Alt+W) and Forget Everything Learned (Ctrl+Alt+Shift+F). Turning it off
+  deletes everything it learned. Never in password boxes, password managers,
+  sign-in windows, excluded programs, QUILL's editor or dictation.
 
 - **Both clocks.** `${time:12-hour}` types 2:30 PM and `${time:24-hour}` types 14:30, both in Insert Variable with an example. A time style (setting `plain_time_style`: as before, 12-hour, 24-hour or the Windows short time) sets what a bare `${time}` and `${datetime}` type in abbreviations and snippets; as before, the default, changes nothing anyone wrote.
 - **Templates in the edit window.** Insert Variable... (Alt+V) in the
