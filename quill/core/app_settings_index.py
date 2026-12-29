@@ -501,6 +501,20 @@ INKWELL_SETTINGS: tuple[SettingEntry, ...] = (
         aliases=("hotkey", "shortcut", "global key", "expand now", "manual"),
     ),
     SettingEntry(
+        "inkwell.test_expansion_hotkey",
+        "Test Expansion key",
+        description="Types a test sentence where you are and says whether it arrived "
+        "intact. On the Keys page.",
+        aliases=("hotkey", "shortcut", "global key", "test", "check", "arrived"),
+    ),
+    SettingEntry(
+        "inkwell.state_hotkey",
+        "Inkwell Running key",
+        description="Says whether Quill Inkwell is running and expanding, from any "
+        "program. On the Keys page.",
+        aliases=("hotkey", "shortcut", "global key", "running", "state", "status"),
+    ),
+    SettingEntry(
         "inkwell.clipboard_history",
         "Keep a history of what I copy",
         description="The clipboard history, off until you turn it on. On the Clipboard page.",

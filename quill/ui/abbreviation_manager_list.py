@@ -194,12 +194,13 @@ class ManagerListCommandsMixin:
         abbr = self._selected_abbreviation()
         chosen = abbr is not None
         toggle = "&Disable" if abbr is not None and abbr.enabled else "E&nable"
-        return [
+        return [  # order_rows: abbreviation_manager_order (IW-TXT-1)
             ContextRow("&Edit...", "Enter", lambda: self._on_edit(None), chosen),
             ContextRow("&Copy Expansion", "Ctrl+C", self._copy_expansion, chosen),
             ContextRow("D&uplicate", "Ctrl+D", self._duplicate, chosen),
             ContextRow(toggle, "Alt+B", lambda: self._on_toggle(None), chosen),
             ContextRow("De&lete", "Delete", lambda: self._on_delete(None), chosen),
+            *self.order_rows(chosen),  # Move Up, Move Down, Move to Category, Sort A to Z
             ContextRow("&New...", "Alt+N", lambda: self._on_new(None), separator_before=True),
         ]
 
@@ -243,9 +244,10 @@ class ManagerListCommandsMixin:
         try:
             result = edit_dlg.show()
             if result == wx.ID_OK and edit_dlg.trigger_text and edit_dlg.expansion_text:
+                from quill.core.expansion.library_order import insert_in_order
+
                 edit_dlg.apply_to(twin)
-                self._library.abbreviations.append(twin)
-                self._library.abbreviations.sort(key=lambda a: a.abbreviation.lower())
+                insert_in_order(self._library.abbreviations, twin)
                 self._save_library()
                 self._refresh_categories()
                 self._rebuild_list()
@@ -272,5 +274,7 @@ class ManagerListCommandsMixin:
             return
         if modifiers == wx.MOD_CONTROL and key == ord("D"):
             self._duplicate()
+            return
+        if self.order_key(key, modifiers):  # type: ignore[attr-defined]
             return
         event.Skip()

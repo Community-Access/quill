@@ -1,9 +1,13 @@
-"""Quill Inkwell's system-wide keys: show/hide, Quick Insert and Expand Word.
+"""Quill Inkwell's system-wide keys: show/hide, Quick Insert, Expand Word and two more.
+
+Test Expansion Here (IW-SR-1) types a test sentence where you are and says
+whether it arrived intact; the Running key (IW-TXT-3) says whether Inkwell is
+running and expanding.
 
 None is registered until the listener chooses it (questions.md 37b, option 3,
 widened 2026-10-05): each old default was a menu key somewhere else in the
 family, and a key registered system-wide silently wins over every one of them.
-All three are chosen on the **Keys** page of Preferences (Ctrl+, since
+Every one is chosen on the **Keys** page of Preferences (Ctrl+, since
 2026-12-28; they were File-menu rows before) through the one shared picker
 (``quill/ui/show_hide_key_picker.py``) and refused by the same rules, and each
 has a Clear button beside it. Somebody still on the old defaults is moved to
@@ -26,6 +30,8 @@ __all__ = ["KEY_ROWS", "SHOW_HIDE", "InkwellKeysMixin"]
 #: (the tray toggle's id belongs to AppShellFrame).
 _QUICK_INSERT_HOTKEY_ID = 0x51A1
 _EXPAND_NOW_HOTKEY_ID = 0x51A2
+_TEST_EXPANSION_HOTKEY_ID = 0x51A3
+_STATE_HOTKEY_ID = 0x51A4
 
 #: field -> (hotkey id, caption, what it does, its name, handler method).
 _KEYS: dict[str, tuple[int, str, str, str, str]] = {
@@ -42,6 +48,20 @@ _KEYS: dict[str, tuple[int, str, str, str, str]] = {
         "expands the word you just typed",
         "Expand Word",
         "expand_now",
+    ),
+    "test_expansion_hotkey": (
+        _TEST_EXPANSION_HOTKEY_ID,
+        "Test Expansion Key",
+        "types a test sentence where you are and says whether it arrived intact",
+        "Test Expansion Here",
+        "test_expansion_here",
+    ),
+    "state_hotkey": (
+        _STATE_HOTKEY_ID,
+        "Running Key",
+        "says whether Quill Inkwell is running and expanding",
+        "Is Inkwell Running",
+        "say_inkwell_state",
     ),
 }
 
@@ -71,11 +91,26 @@ KEY_ROWS: tuple[tuple[str, str, str, str], ...] = (
         "Expands the word you just typed in any program, without waiting for a "
         "space or punctuation.",
     ),
+    (
+        "test_expansion_hotkey",
+        "&Test Expansion key:",
+        "Test Expansion Key",
+        "Types a test sentence into the field you are in, reads it back and says "
+        "whether it arrived intact, then takes it out again: how to find out a "
+        "program needs pasting.",
+    ),
+    (
+        "state_hotkey",
+        "Inkwell &Running key:",
+        "Running Key",
+        "Says and brailles whether Quill Inkwell is running, and whether expansion "
+        "is on, paused or off, from any program.",
+    ),
 )
 
 
 class InkwellKeysMixin:
-    """On ``QuillInkwellFrame``: register, choose, clear and keep the three keys."""
+    """On ``QuillInkwellFrame``: register, choose, clear and keep the keys."""
 
     _settings: Any
     _data_dir: Any
@@ -98,6 +133,21 @@ class InkwellKeysMixin:
             self.frame.Bind(wx.EVT_HOTKEY, lambda _e, h=handler: getattr(self, h)(), id=hotkey_id)
             if getattr(self._settings, field):
                 self._replace_global_hotkey(hotkey_id, getattr(self._settings, field))
+
+    def say_inkwell_state(self) -> None:
+        """The Running key (IW-TXT-3): "Quill Inkwell is running, expansion on"."""
+        from quill.core.expansion.running_state import running_sentence
+
+        self._announce(running_sentence(**self._running_facts()))  # type: ignore[attr-defined]
+
+    def _running_facts(self) -> dict[str, bool]:
+        """What the status line and the Running key both say, as facts."""
+        hook = getattr(self, "_hook", None)
+        return {
+            "safe_mode": bool(getattr(self, "_safe_mode", False)),
+            "enabled": bool(self._settings.expansion_enabled),
+            "hook_installed": hook is not None and bool(getattr(hook, "installed", False)),
+        }
 
     def _replace_global_hotkey(self, hotkey_id: int, chord: str) -> bool:
         """Swap the key registered under *hotkey_id* for *chord* ("" for none).
@@ -151,7 +201,7 @@ class InkwellKeysMixin:
         return str(getattr(self._settings, field, "") or "")
 
     def choose_inkwell_key(self, field: str) -> None:
-        """Choose one of the three keys with the shared picker (Preferences, Keys)."""
+        """Choose one of the keys with the shared picker (Preferences, Keys)."""
         from quill.core.expansion.settings import save_settings
         from quill.ui.show_hide_key_picker import run_show_hide_key_command, run_system_key_command
 

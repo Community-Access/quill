@@ -357,7 +357,7 @@ def test_quick_insert_lists_the_summary_filters_by_group_and_reviews(
         dlg.review_selected()
         assert shown and shown[0].startswith("letter: ") and dlg.chosen is None
         labels = [row.label for row in dlg._context_rows()]
-        assert labels == ["&Insert", "&Review...", "&Copy Expansion"]
+        assert labels == ["&Insert", "&Review...", "&Hear", "Vie&w", "&Copy Expansion"]
     finally:
         dlg.close()
 

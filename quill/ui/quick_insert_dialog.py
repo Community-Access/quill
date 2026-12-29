@@ -10,7 +10,11 @@ is :func:`quill.core.expansion.review.summary` -- "3 lines, 2 fields: Name,
 Date" -- which the screen reader reads with the row, so nothing has to be
 announced on top of it (GATE-13). Review (Alt+R) shows the finished text
 exactly as it will be typed, dates worked out and keys said in words, before
-anything is typed; Group narrows the list to one group (IW-ORG-1).
+anything is typed; Group narrows the list to one group (IW-ORG-1). Hear (Alt+H)
+reads the whole entry aloud and in braille with every variable named in words
+-- "(cursor goes here)", "(today's date)" -- before it is chosen (IW-SR-4).
+View (Alt+W) closes Quick Insert and opens the entry in a window that stays open
+while you work (IW-TXT-2, :mod:`quill.ui.inkwell_text_viewer`).
 
 Hardened dialog (A11Y-4): exposes show() and close(); callers never touch the
 inner wx.Dialog.
@@ -93,6 +97,8 @@ class QuickInsertDialog:
         self._entries = quick_insert_order(library)
         self._visible: list[Abbreviation] = list(self._entries)
         self._chosen: Abbreviation | None = None
+        #: "insert", or "view" when View closed the picker to open the viewer.
+        self.action = "insert"
         self._had_matches = True
 
         self.dialog = wx.Dialog(
@@ -135,8 +141,10 @@ class QuickInsertDialog:
         self._list.SetHelpText(
             "The abbreviations that match Find, most used first, each with how many "
             "lines it types and what it will ask. Enter inserts the selected one; "
-            "Alt+R reviews exactly what will be typed first; Ctrl+C copies what it "
-            "expands to; the Applications key or Shift+F10 opens a menu with all three."
+            "Alt+R reviews exactly what will be typed first; Alt+H reads the whole "
+            "text with its variables in words; Alt+W views it in a window that stays "
+            "open; Ctrl+C copies what it expands to; the Applications key or Shift+F10 "
+            "opens a menu with all of them."
         )
         self._list.InsertColumn(0, "Abbreviation", width=dip(self._list, 130))
         self._list.InsertColumn(1, "About", width=dip(self._list, 170))
@@ -158,7 +166,22 @@ class QuickInsertDialog:
             "before anything is typed. Insert from there types it; Back returns here."
         )
         self._review_btn.Bind(wx.EVT_BUTTON, lambda _e: self.review_selected())
-        root.Add(self._review_btn, 0, wx.LEFT | wx.RIGHT, 8)
+        self._hear_btn = wx.Button(self.dialog, label="&Hear")
+        self._hear_btn.SetHelpText(
+            "Read the selected abbreviation aloud and in braille, the whole text, with "
+            "every question, date, key and the cursor named in words. Nothing is typed."
+        )
+        self._hear_btn.Bind(wx.EVT_BUTTON, lambda _e: self.hear_selected())
+        self._view_btn = wx.Button(self.dialog, label="Vie&w")
+        self._view_btn.SetHelpText(
+            "Close Quick Insert and open the selected abbreviation in a read-only window "
+            "that stays open while you work, at the line you left it last time."
+        )
+        self._view_btn.Bind(wx.EVT_BUTTON, lambda _e: self.view_selected())
+        actions = wx.BoxSizer(wx.HORIZONTAL)
+        for button in (self._review_btn, self._hear_btn, self._view_btn):
+            actions.Add(button, 0, wx.RIGHT, 6)
+        root.Add(actions, 0, wx.LEFT | wx.RIGHT, 8)
 
         buttons = self.dialog.CreateButtonSizer(wx.OK | wx.CANCEL)
         if buttons is not None:
@@ -292,6 +315,8 @@ class QuickInsertDialog:
         return [
             ContextRow("&Insert", "Enter", lambda: self._on_accept(None), chosen),
             ContextRow("&Review...", "Alt+R", self.review_selected, chosen),
+            ContextRow("&Hear", "Alt+H", self.hear_selected, chosen),
+            ContextRow("Vie&w", "Alt+W", self.view_selected, chosen),
             ContextRow("&Copy Expansion", "Ctrl+C", self.copy_selected, chosen),
         ]
 
@@ -326,6 +351,34 @@ class QuickInsertDialog:
             self._on_accept(None)
         else:
             self._list.SetFocus()
+
+    def spoken_text_of(self, entry: Abbreviation) -> str:
+        """*entry*'s whole text with its variables named in words (IW-SR-4)."""
+        from quill.core.expansion.compose import entry_template
+        from quill.core.expansion.review import spoken_template
+
+        template, problem = entry_template(entry, self._library)
+        if problem:
+            return problem
+        return f"{entry.abbreviation}: {spoken_template(template)}"
+
+    def hear_selected(self) -> None:
+        """Hear (Alt+H): the whole entry, said and brailled; nothing is typed."""
+        entry = self._selected_entry()
+        if entry is None:
+            self._announce("No abbreviation selected.")
+            return
+        self._announce(self.spoken_text_of(entry))
+
+    def view_selected(self) -> None:
+        """View (Alt+W): close the picker; the caller opens the entry's viewer."""
+        entry = self._selected_entry()
+        if entry is None:
+            self._announce("No abbreviation selected.")
+            return
+        self._chosen = entry
+        self.action = "view"
+        self.dialog.EndModal(wx.ID_OK)
 
     def copy_selected(self) -> None:
         """Ctrl+C on the list: what the selected abbreviation expands to."""

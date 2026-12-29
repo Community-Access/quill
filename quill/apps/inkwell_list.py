@@ -42,6 +42,7 @@ class InkwellListMixin:
     #: attribute name of a menu id -> the test that says whether it can act.
     _STATEFUL: tuple[tuple[str, str], ...] = (
         ("_copy_expansion_id", "_can_copy_expansion"),
+        ("_copy_unconfirmed_id", "_has_unconfirmed_text"),
         ("_edit_selected_id", "_can_edit_selected"),
         ("_new_from_clipboard_id", "_clipboard_has_text"),
         ("_expand_now_id", "_expansion_running"),

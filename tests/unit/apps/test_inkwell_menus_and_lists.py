@@ -66,9 +66,56 @@ def test_file_keeps_moving_computers_and_exit_and_view_has_the_tray(inkwell) -> 
     assert not any("Key..." in label for label in file_labels)
     assert any(label.startswith("Back &Up Family Settings") for label in file_labels)
     assert _labels(inkwell, "View") == ["Minimize to &Tray\tCtrl+W"]
-    assert _labels(inkwell, "Edit") == ["&Copy Expansion\tCtrl+C"]
+    assert _labels(inkwell, "Edit") == [
+        "&Copy Expansion\tCtrl+C",
+        "Copy &Unconfirmed Text\tCtrl+Shift+C",
+    ]
     tools = _labels(inkwell, "Tools")
     assert tools[0] == "&Preferences...\tCtrl+,"
+
+
+def test_file_has_exactly_back_up_restore_and_exit(inkwell) -> None:
+    """IW-BAK-2's acceptance: those three, and nothing else."""
+    assert [label.split("\t")[0] for label in _labels(inkwell, "File")] == [
+        "Back &Up Family Settings...",
+        "&Restore Family Settings...",
+        "E&xit",
+    ]
+
+
+def test_import_and_undo_last_import_moved_to_abbreviations(inkwell) -> None:
+    labels = _labels(inkwell, "Abbreviations")
+    assert "&Import Abbreviations...\tCtrl+O" in labels
+    assert "U&ndo Last Import\tCtrl+Shift+Z" in labels
+    assert labels.index("&Import Abbreviations...\tCtrl+O") == (
+        labels.index("New from &Clipboard...\tCtrl+Shift+N") + 1
+    )
+
+
+def test_test_expansion_here_is_in_abbreviations(inkwell) -> None:
+    assert "&Test Expansion Here\tCtrl+T" in _labels(inkwell, "Abbreviations")
+
+
+def test_copy_unconfirmed_text_dims_until_something_is_kept(inkwell, monkeypatch) -> None:
+    monkeypatch.setattr(inkwell, "_clipboard_has_text", lambda: False)
+    assert inkwell._sync_command_states()["_copy_unconfirmed_id"] is False
+    inkwell._keep_unconfirmed("by the way")
+    assert inkwell._sync_command_states()["_copy_unconfirmed_id"] is True
+
+
+def test_the_running_key_says_and_brailles_the_state(inkwell) -> None:
+    """IW-TXT-3: Safe Mode here, so expansion is off; _announce speaks and brailles."""
+    inkwell.say_inkwell_state()
+    assert inkwell.said[-1] == "Quill Inkwell is running in Safe Mode, expansion off."
+
+
+def test_the_two_new_keys_are_on_the_keys_page_and_start_as_none(inkwell) -> None:
+    from quill.apps.inkwell_keys import KEY_ROWS
+
+    fields = [row[0] for row in KEY_ROWS]
+    assert "test_expansion_hotkey" in fields and "state_hotkey" in fields
+    assert inkwell.inkwell_key("test_expansion_hotkey") == ""
+    assert inkwell.inkwell_key("state_hotkey") == ""
 
 
 def test_expand_in_other_applications_is_a_check_item(inkwell) -> None:

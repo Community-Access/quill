@@ -277,6 +277,7 @@
   "quill/ui/abbreviation_manager_dialog.py::AbbreviationManagerDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/abbreviation_manager_dialog.py::AbbreviationManagerDialog._on_delete::wx.MessageDialog": "native",
   "quill/ui/abbreviation_manager_dialog.py::_AbbreviationEditDialog.__init__::wx.Dialog": "hardened_custom",
+  "quill/ui/abbreviation_manager_order.py::ManagerOrderMixin._ask_category::wx.SingleChoiceDialog": "native",
   "quill/ui/abbreviation_programs_dialog.py::ProgramsDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/abbreviation_transfer.py::_choose::wx.FileDialog": "native",
   "quill/ui/about_notices.py::show_about_dialog::wx.Dialog": "hardened_custom",

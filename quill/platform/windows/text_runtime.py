@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import replace
+from typing import TYPE_CHECKING
 
 from quill.core.external_text import (
     ExternalTextReason,
@@ -41,6 +42,9 @@ from quill.platform.windows.text_transaction import (
     TextTransaction,
 )
 from quill.platform.windows.typed_readback import ReadAround
+
+if TYPE_CHECKING:
+    from quill.core.expansion.arrival_check import ArrivalVerdict
 
 __all__ = ["InkwellTextRuntime"]
 
@@ -149,6 +153,47 @@ class InkwellTextRuntime:
             caret_from_end=caret_from_end,
             html=html,
         )
+
+    def test_arrival(
+        self, sentence: str, *, expected_target: TargetSnapshot | None = None
+    ) -> tuple[ArrivalVerdict, OperationResult]:
+        """Test Expansion Here (IW-SR-1): type *sentence*, read it back, tidy up.
+
+        Readability is asked before anything is typed, because a read that
+        works only afterwards proves nothing. On a pass the sentence is erased
+        again, and only after a second read finds it still at the caret; on
+        anything else what arrived is left for the person to look at.
+        """
+        from quill.core.expansion.arrival_check import ArrivalVerdict
+        from quill.platform.windows.typed_readback import Arrival, check_arrival
+
+        moved = self._moved_from(expected_target)
+        if moved is not None:
+            return ArrivalVerdict.NOT_TYPED, moved
+        read = self._read_around
+        readable = False
+        if read is not None:
+            try:
+                target = self._target_probe()
+            except Exception:  # noqa: BLE001 - the transaction says why below
+                target = None
+            readable = (
+                target is not None and check_arrival(target, sentence, 0, read) is Arrival.MISSING
+            )
+        result = self._transaction(0, expected_target).insert_text(sentence)
+        if result.reason is ExternalTextReason.TYPED_UNCONFIRMED:
+            return ArrivalVerdict.FAILED, result
+        if result.status is not OperationStatus.APPLIED:
+            return ArrivalVerdict.NOT_TYPED, result
+        if not readable or read is None:
+            return ArrivalVerdict.UNREADABLE, result
+        try:
+            still = check_arrival(self._target_probe(), sentence, 0, read)
+        except Exception:  # noqa: BLE001 - cannot tell, so nothing is erased
+            still = Arrival.UNKNOWN
+        if still is Arrival.ARRIVED:
+            self._send_backspaces(len(sentence))
+        return ArrivalVerdict.PASSED, result
 
     def _moved_from(self, expected: TargetSnapshot | None) -> OperationResult | None:
         """A refusal when the control in front is not *expected*, else None.

@@ -151,6 +151,13 @@ PURPOSES: dict[str, str] = {
         "they go into and what to do about a trigger you already use, then Import. "
         "Undo Last Import in Manage Abbreviations takes it all back in one step."
     ),
+    "Inkwell Statistics": (
+        "How much Quill Inkwell has typed for you, as plain text to read line by line: "
+        "this week's expansions and the minutes of typing they saved at 50 words a "
+        "minute, your most-used abbreviations, and those not used in 90 days, to tidy "
+        "a long library. It stays open while you work; it keeps counts only, never "
+        "what was typed."
+    ),
     "Review Before Typing": (
         "The abbreviation you chose, exactly as it will be typed: dates worked out, "
         "and keys, waits and the cursor said in brackets. Insert types it, asking any "
@@ -334,6 +341,12 @@ PURPOSES: dict[str, str] = {
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    (
+        "Viewing ",
+        "One abbreviation's text, read-only, in a window that stays open while you "
+        "work in other programs. Read it line by line, copy all or part of it, and "
+        "close it: viewing it again from Quick Insert opens it at the line you left.",
+    ),
     (
         "Help:",
         "This is the help window itself: the control you were on first, then "

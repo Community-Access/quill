@@ -16,6 +16,7 @@ from quill.core.abbreviations import (
 )
 from quill.ui.abbreviation_edit_more import EditDialogMoreMixin
 from quill.ui.abbreviation_manager_list import _ALL_CATEGORIES, ManagerListCommandsMixin
+from quill.ui.abbreviation_manager_order import ManagerOrderMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 from quill.ui.virtual_report_list import VirtualReportList
@@ -228,7 +229,7 @@ class _AbbreviationEditDialog(EditDialogMoreMixin):
             self._apply_more(abbreviation)
 
 
-class AbbreviationManagerDialog(ManagerListCommandsMixin):
+class AbbreviationManagerDialog(ManagerListCommandsMixin, ManagerOrderMixin):
     """Browse, create, edit, and delete abbreviations."""
 
     def __init__(self, parent: object, library: AbbreviationLibrary, host: object = None) -> None:
@@ -274,7 +275,9 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
         self._list.SetHelpText(
             "Matches, any word order. Enter edits; type a name to reach it. Delete "
             "deletes, Ctrl+D duplicates and Ctrl+C copies what the selected one "
-            "expands to; the Applications key or Shift+F10 opens a menu with all of them."
+            "expands to; Alt+Up and Alt+Down move it, saying its new neighbour, and "
+            "Ctrl+Shift+M moves it to another category. The Applications key or "
+            "Shift+F10 opens a menu with all of them, and Sort A to Z."
         )
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
@@ -367,6 +370,8 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
     def _on_new(self, _event: object) -> None:
         import uuid
 
+        from quill.core.expansion.library_order import insert_in_order
+
         edit_dlg = _AbbreviationEditDialog(
             self.dialog, categories=self._categories(), library=self._library
         )
@@ -374,8 +379,8 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
         if result == wx.ID_OK and edit_dlg.trigger_text and edit_dlg.expansion_text:
             new_abbr = Abbreviation(id=str(uuid.uuid4()), abbreviation="", expansion="")
             edit_dlg.apply_to(new_abbr)
-            self._library.abbreviations.append(new_abbr)
-            self._library.abbreviations.sort(key=lambda a: a.abbreviation.lower())
+            # At its A-to-Z place, keeping any order you made (IW-TXT-1).
+            insert_in_order(self._library.abbreviations, new_abbr)
             self._save_library()
             self._refresh_categories()
             self._rebuild_list()

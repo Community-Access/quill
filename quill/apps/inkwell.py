@@ -35,6 +35,7 @@ from quill.apps.inkwell_family import InkwellFamilyMixin
 from quill.apps.inkwell_import import InkwellImportMixin
 from quill.apps.inkwell_keys import InkwellKeysMixin
 from quill.apps.inkwell_list import InkwellListMixin
+from quill.apps.inkwell_menu_rows import InkwellMenuRowsMixin
 from quill.apps.inkwell_preference_save import InkwellPreferenceSaver
 from quill.apps.inkwell_preferences import InkwellStartupMixin, open_preferences
 from quill.core.abbreviations import (
@@ -72,6 +73,7 @@ class QuillInkwellFrame(
     InkwellDestinationMixin,
     InkwellKeysMixin,
     InkwellListMixin,
+    InkwellMenuRowsMixin,
     InkwellClipboardMixin,
     InkwellClipboardMenuMixin,
     InkwellImportMixin,
@@ -151,18 +153,14 @@ class QuillInkwellFrame(
 
         file_menu = wx.Menu()
         exit_id = wx.NewIdRef()
-        self._append_import_rows(file_menu)  # inkwell_import
+        # File holds Back Up, Restore and Exit, and nothing else (IW-BAK-2).
         self._append_family_backup_rows(file_menu)  # moving computers (inkwell_family)
         file_menu.Append(exit_id, "E&xit\tCtrl+Q")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._exit_application(), id=exit_id)
         menu_bar.Append(file_menu, "&File")
 
         edit_menu = wx.Menu()
-        self._copy_expansion_id = wx.NewIdRef()
-        edit_menu.Append(self._copy_expansion_id, "&Copy Expansion\tCtrl+C")
-        self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self.copy_selected_expansion(), id=self._copy_expansion_id
-        )
+        self._append_edit_rows(edit_menu)  # Copy Expansion, Copy Unconfirmed Text
         menu_bar.Append(edit_menu, "&Edit")
 
         view_menu = wx.Menu()
@@ -179,9 +177,11 @@ class QuillInkwellFrame(
         abbr_menu.Append(manage_id, "&Manage Abbreviations...\tCtrl+M")
         abbr_menu.Append(self._edit_selected_id, "E&dit Abbreviation...\tCtrl+E")
         abbr_menu.Append(self._new_from_clipboard_id, "New from &Clipboard...\tCtrl+Shift+N")
+        self._append_import_rows(abbr_menu)  # Import, Undo Last Import (inkwell_import)
         abbr_menu.AppendSeparator()
         abbr_menu.Append(quick_id, "&Quick Insert...\tCtrl+K")
         abbr_menu.Append(self._expand_now_id, "Expand the &Word I Just Typed\tCtrl+Alt+E")
+        self._append_listening_rows(abbr_menu)  # Test Expansion Here, Statistics
         abbr_menu.AppendSeparator()
         self._pause_item_id = wx.NewIdRef()
         abbr_menu.AppendCheckItem(
@@ -248,7 +248,6 @@ class QuillInkwellFrame(
         self._bind_command_states()  # dimmed while a menu is open (inkwell_list)
         self._keep_menu_ids(
             exit_id,
-            self._copy_expansion_id,
             tray_id,
             manage_id,
             self._edit_selected_id,
@@ -353,15 +352,10 @@ class QuillInkwellFrame(
         inkwell_first_task.reload(self)  # rows and their F1 (FUX-10), then the line (FUX-09)
 
     def _refresh_status(self) -> None:
+        from quill.core.expansion.running_state import expansion_state
+
         count = len(self._library.abbreviations)
-        if self._safe_mode:
-            state = "off (Safe Mode)"
-        elif not self._settings.expansion_enabled:
-            state = "paused"
-        elif self._hook is not None and getattr(self._hook, "installed", False):
-            state = "on"
-        else:
-            state = "starting"
+        state = expansion_state(**self._running_facts())
         text = f"{count} abbreviations. Expansion in other applications: {state}."
         self._status_text.SetLabel(text)
         self._set_status(text)

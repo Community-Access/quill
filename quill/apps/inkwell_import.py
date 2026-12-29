@@ -1,11 +1,16 @@
-"""File > Import Abbreviations... and File > Undo Last Import, in Quill Inkwell.
+"""Abbreviations > Import Abbreviations... and Undo Last Import, in Quill Inkwell.
 
 The same importers as Manage Abbreviations' Import button
 (:mod:`quill.ui.abbreviation_import_dialog`): choose a source, preview, apply;
 and the most recent import taken back in one step, even after a restart.
-Undo Last Import is dimmed while the File menu is open when there is no import
+Undo Last Import is dimmed while the menu is open when there is no import
 to take back, and its key still says so when pressed anyway
 (:mod:`quill.apps.inkwell_list`).
+
+They were File-menu rows until IW-BAK-2 (2026-12-28) left File holding only
+Back Up, Restore and Exit. Importing abbreviations is an abbreviation command,
+so the two rows sit in the Abbreviations menu, after New from Clipboard, on
+the same keys (Ctrl+O and Ctrl+Shift+Z).
 """
 
 from __future__ import annotations
@@ -21,16 +26,17 @@ IMPORT_STATEFUL: tuple[tuple[str, str], ...] = (("_undo_import_id", "_has_last_i
 
 
 class InkwellImportMixin:
-    """On ``QuillInkwellFrame``: the File menu's import rows."""
+    """On ``QuillInkwellFrame``: the Abbreviations menu's import rows."""
 
     frame: Any
 
-    def _append_import_rows(self, file_menu: Any) -> None:
+    def _append_import_rows(self, menu: Any) -> None:
+        """A separator, then the two rows, at the end of *menu* (Abbreviations)."""
         import_id, undo_id = wx.NewIdRef(), wx.NewIdRef()
         self._import_id, self._undo_import_id = import_id, undo_id
-        file_menu.Append(import_id, "&Import Abbreviations...\tCtrl+O")
-        file_menu.Append(undo_id, "U&ndo Last Import\tCtrl+Shift+Z")
-        file_menu.AppendSeparator()
+        menu.AppendSeparator()
+        menu.Append(import_id, "&Import Abbreviations...\tCtrl+O")
+        menu.Append(undo_id, "U&ndo Last Import\tCtrl+Shift+Z")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.import_abbreviations(), id=import_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.undo_last_import(), id=undo_id)
         self._keep_menu_ids(import_id, undo_id)  # type: ignore[attr-defined]
@@ -55,7 +61,7 @@ class InkwellImportMixin:
         self._reload_list()  # type: ignore[attr-defined]
 
     def import_abbreviations(self) -> None:
-        """File > Import Abbreviations...: every importer, previewed before it applies."""
+        """Abbreviations > Import Abbreviations...: every importer, previewed before it applies."""
         from quill.ui.abbreviation_import_dialog import run_import
 
         run_import(
@@ -67,7 +73,7 @@ class InkwellImportMixin:
         )
 
     def undo_last_import(self) -> None:
-        """File > Undo Last Import: the most recent import, taken back after a question."""
+        """Abbreviations > Undo Last Import: the most recent import, taken back after a question."""
         from quill.ui.abbreviation_import_dialog import undo_last_import
 
         undo_last_import(

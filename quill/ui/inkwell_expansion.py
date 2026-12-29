@@ -456,7 +456,7 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
     def _inject(self, match: GlobalMatch) -> None:
         """Erase the abbreviation and type the expansion in the focused window."""
         from quill.core.expansion.destination import refusal_sentence
-        from quill.core.external_text import OperationStatus
+        from quill.core.external_text import ExternalTextReason, OperationStatus
 
         # Windows queuing Ctrl+V does not confirm the receiving app read the
         # clipboard. Copy is explicit; no backspaces or borrowed paste here.
@@ -477,6 +477,14 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
             caret_from_end=_caret_from_end(match),
             **extra,
         )
+        if result.reason is ExternalTextReason.TYPED_UNCONFIRMED:
+            # Typed, and the read-back did not find it: keep it to copy (IW-SR-1).
+            from quill.core.expansion.arrival_check import unconfirmed_sentence
+
+            self._keep_unconfirmed(match.text + _tail(match))
+            key = str(getattr(self, "_show_hide_key", "") or "")
+            wx.CallAfter(self._announce, unconfirmed_sentence(key))
+            return
         if result.status is not OperationStatus.APPLIED:
             # Nothing was erased: the abbreviation stays as typed.
             wx.CallAfter(self._announce, refusal_sentence(result, action="expanded"))
@@ -528,6 +536,7 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
 
     def _after_expansion(self, match: GlobalMatch) -> None:
         """UI-thread follow-up: usage counters, speech, and sound."""
+        self._count_expansion(self._match_label(match), match.text)  # IW-SR-8, counts only
         entry = match.abbreviation
         if entry is not None:
             if getattr(self, "_usage_library", None) is not self._library:

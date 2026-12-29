@@ -2469,6 +2469,8 @@ Control coverage: 49 audited sites (49 helped).
 
 **Import Preview.** What the import will do before it does it: the summary first, then every entry left out and why, and every trigger you already have. Choose the group they go into and what to do about a trigger you already use, then Import. Undo Last Import in Manage Abbreviations takes it all back in one step.
 
+**Inkwell Statistics.** How much Quill Inkwell has typed for you, as plain text to read line by line: this week's expansions and the minutes of typing they saved at 50 words a minute, your most-used abbreviations, and those not used in 90 days, to tidy a long library. It stays open while you work; it keeps counts only, never what was typed.
+
 **Insert Variable.** Name the part of the expansion you are inserting, such as what a box is called or how far from today a date starts. Each box starts with a suggestion; Insert puts it in the expansion at the caret.
 
 **Keys to Press.** A key to press, such as Tab, Shift+Tab or Enter, or a moment to wait, so one entry can fill several boxes of a form. An entry that presses keys is used from Quick Insert only, and Backspace does not take it back.
@@ -2526,6 +2528,8 @@ Control coverage: 49 audited sites (49 helped).
 **Update downloaded.** A new Quill Inkwell is on disk and ready. Install and restart now applies it and relaunches -- your abbreviations and settings are kept -- or Open folder shows you the installer to run later.
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
+
+**Windows titled "Viewing ...".** One abbreviation's text, read-only, in a window that stays open while you work in other programs. Read it line by line, copy all or part of it, and close it: viewing it again from Quick Insert opens it at the line you left.
 
 ### Every authored control help sentence
 

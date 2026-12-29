@@ -67,6 +67,11 @@ class InkwellSettings:
     #: mid-word and at the end of a line. None until chosen (File > Expand Word
     #: Key): Ctrl+Alt+Shift+X until 2026-10-05, Quill Radio's Export My Setup.
     expand_now_hotkey: str = ""
+    #: Test Expansion Here from anywhere (IW-SR-1): types a test sentence into
+    #: the focused field and says whether it arrived intact. None until chosen.
+    test_expansion_hotkey: str = ""
+    #: "Is Inkwell running?" from anywhere (IW-TXT-3). None until chosen.
+    state_hotkey: str = ""
     #: What a bare ${time} (and the time in a bare ${datetime}) types, in
     #: abbreviations and snippets alike: "as_before" (an abbreviation's
     #: 09:05 AM, a snippet's 14:30, so nothing anyone wrote changes),
@@ -245,6 +250,8 @@ def _read_fields(raw: dict) -> InkwellSettings:
     # defaults, so that is what it had; take_system_keys moves them to none.
     for name, old in RETIRED_HOTKEY_DEFAULTS.items():
         setattr(settings, name, str(raw.get(name, old)))
+    settings.test_expansion_hotkey = str(raw.get("test_expansion_hotkey", "") or "")
+    settings.state_hotkey = str(raw.get("state_hotkey", "") or "")
     settings.play_expansion_sound = bool(raw.get("play_expansion_sound", True))
     settings.preferences_category = str(raw.get("preferences_category", "") or "")
     style = str(raw.get("plain_time_style", "as_before") or "as_before")
@@ -295,6 +302,8 @@ def _document(settings: InkwellSettings) -> dict[str, object]:
         "tray_hotkey": settings.tray_hotkey,
         "quick_insert_hotkey": settings.quick_insert_hotkey,
         "expand_now_hotkey": settings.expand_now_hotkey,
+        "test_expansion_hotkey": settings.test_expansion_hotkey,
+        "state_hotkey": settings.state_hotkey,
         "preferences_category": settings.preferences_category,
         "plain_time_style": settings.plain_time_style,
     }
