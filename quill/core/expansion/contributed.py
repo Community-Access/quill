@@ -102,6 +102,8 @@ def merge_libraries(
     return AbbreviationLibrary(
         version=user.version,
         abbreviations=[*user.abbreviations, *extra],
+        disabled_groups=list(user.disabled_groups),
+        group_delivery=dict(user.group_delivery),
     )
 
 

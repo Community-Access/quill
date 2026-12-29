@@ -100,6 +100,9 @@ class HeldText:
     caret_from_end: int = 0
     backspace_count: int = 0
     trailing_text: str = ""
+    #: "type" or "paste" when the entry, or its group, chose how it arrives
+    #: (IW-ORG-3); ``""`` leaves it to the program and the preference.
+    delivery: str = ""
 
     def __repr__(self) -> str:  # the words are the person's: never in a log line
         return f"HeldText(<{len(self.text)} characters>, window={self.window})"

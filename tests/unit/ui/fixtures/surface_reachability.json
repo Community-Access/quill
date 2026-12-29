@@ -241,6 +241,7 @@
   "quill.ui.inkwell_destination": "reachable",
   "quill.ui.inkwell_expansion": "reachable",
   "quill.ui.inkwell_text_viewer": "reachable",
+  "quill.ui.inkwell_trigger_choice": "reachable",
   "quill.ui.inline_note_dialog": "reachable",
   "quill.ui.inline_notes_list_dialog": "reachable",
   "quill.ui.insert_image_dialog": "reachable",

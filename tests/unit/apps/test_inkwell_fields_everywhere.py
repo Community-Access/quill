@@ -88,7 +88,7 @@ class _Host(InkwellExpansionMixin, InkwellDestinationMixin):
     def _ask_held(self, offer: Any) -> str | None:
         return None
 
-    def _injection_mode_now(self) -> str:
+    def _injection_mode_now(self, match: Any = None) -> str:
         return "keys"
 
     def _announce(self, message: str, *, force: bool = False, sound: str = "") -> None:

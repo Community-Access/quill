@@ -93,5 +93,5 @@ def test_the_undo_is_said_in_one_word() -> None:
     source = ink.__file__
     with open(source, encoding="utf-8") as handle:
         text = handle.read()
-    assert 'self._announce, "Undone."' in text
+    assert 'self._say_outcome, "Undone."' in text  # its own sound too (IW-SR-7)
     assert "is back." not in text

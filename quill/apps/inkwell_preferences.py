@@ -133,7 +133,7 @@ def open_preferences(host: Any, category: str = "") -> None:
         categories=pages.categories(builders),
         initial_category=category or str(getattr(settings, "preferences_category", "") or ""),
         checkboxes=pages.place(_checkboxes(settings, startup, minimized_available, minimized)),
-        choices=pages.place([_time_style_choice(settings)]),
+        choices=pages.place([_time_style_choice(settings), _feedback_choice(settings)]),
         actions=pages.place([
             app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),
             ai_task_notify.preference_action(host),
@@ -148,7 +148,10 @@ def open_preferences(host: Any, category: str = "") -> None:
     if result is None:
         return
     values, choices, _texts = result
-    start_windows, start_minimized, start_tray, close_tray, expand, paste, announce, sound = values
+    (start_windows, start_minimized, start_tray, close_tray, expand, paste, announce, sound) = (
+        values[:8]
+    )
+    learn, autocorrect, near_miss, near_miss_speak, spelling = values[8:13]
     # Each setter that changes something says so; the quiet ones are gathered
     # into one sentence, so a save is never silent and never says a thing twice.
     quiet_changes = 0
@@ -165,10 +168,21 @@ def open_preferences(host: Any, category: str = "") -> None:
         ("close_to_tray", close_tray),
         ("announce_expansions", announce),
         ("play_expansion_sound", sound),
+        ("autocorrect_everywhere", autocorrect),
+        ("near_miss_alert", near_miss),
+        ("near_miss_speak", near_miss_speak),
+        ("spelling_alert", spelling),
     ):
         if value != bool(getattr(settings, name)):
             host._set_pref(name, value)
             quiet_changes += 1
+    if learn != bool(getattr(settings, "learn_mode", False)):
+        host.set_learn_mode(learn)  # says so, and keeps the menu's check mark true
+    feedback = _feedback_from(choices)
+    if feedback and feedback != getattr(settings, "action_feedback", "both"):
+        settings.action_feedback = feedback
+        host._preference_saver.queue(settings)
+        quiet_changes += 1
     style = _time_style_from(choices)
     if style and style != settings.plain_time_style:
         settings.plain_time_style = style
@@ -252,6 +266,47 @@ def _checkboxes(settings: Any, startup: bool, minimized_available: bool, minimiz
             bool(getattr(settings, "play_expansion_sound", True)),
             key="inkwell.play_expansion_sound",
         ),
+        PreferenceCheckbox(
+            "&Learn mode: describe triggers instead of expanding",
+            "Learn mode: a trigger you type is said in words -- what it would type -- "
+            "and nothing is typed or erased. Safe for learning a big library. Also "
+            "Abbreviations, Learn Mode, Ctrl+Shift+R. Off by default.",
+            bool(getattr(settings, "learn_mode", False)),
+            key="inkwell.learn_mode",
+        ),
+        PreferenceCheckbox(
+            "Correct common t&ypos in every program",
+            "Correct common typos in every program: teh becomes the and alot becomes a "
+            "lot, from the same list QUILL uses, with your own corrections. The case "
+            "you typed is kept, Backspace straight after takes a correction back and "
+            "that word is never corrected again, and web addresses, email addresses "
+            "and paths are left alone. Off until you turn it on.",
+            bool(getattr(settings, "autocorrect_everywhere", False)),
+            key="inkwell.autocorrect_everywhere",
+        ),
+        PreferenceCheckbox(
+            "Play a tone for a &near miss",
+            "Play a tone for a near miss: when a word you type is one letter away from "
+            "an abbreviation, such as sgi for sig, Inkwell plays a tone, and the Expand "
+            "Word key expands the abbreviation you meant. Off by default.",
+            bool(getattr(settings, "near_miss_alert", False)),
+            key="inkwell.near_miss_alert",
+        ),
+        PreferenceCheckbox(
+            "Also &say Did you mean for a near miss",
+            "Also say Did you mean for a near miss: with the near miss tone, say Did "
+            "you mean and the abbreviation. Off by default.",
+            bool(getattr(settings, "near_miss_speak", False)),
+            key="inkwell.near_miss_speak",
+        ),
+        PreferenceCheckbox(
+            "Play a tone for a misspelled wor&d",
+            "Play a tone for a misspelled word: the live spelling alert, once, when you "
+            "finish a word the spelling dictionary does not know, in any program. Off "
+            "by default.",
+            bool(getattr(settings, "spelling_alert", False)),
+            key="inkwell.spelling_alert",
+        ),
     ]
 
 
@@ -280,6 +335,35 @@ def _time_style_choice(settings: Any) -> Any:
         styles.index(current) if current in styles else 0,
         key="inkwell.plain_time_style",
     )
+
+
+def _feedback_choice(settings: Any) -> Any:
+    """The Sound and Speech page's When an action works (IW-SR-7)."""
+    from quill.core.action_feedback import ACTION_FEEDBACK_LABELS
+    from quill.ui.app_preferences_dialog import PreferenceChoice
+
+    modes = [mode.value for mode, _label in ACTION_FEEDBACK_LABELS]
+    current = str(getattr(settings, "action_feedback", "both") or "both")
+    return PreferenceChoice(
+        "When an action wor&ks",
+        "When an action works: a sound, words, both or neither when an expansion is "
+        "taken back, a correction is made, a clip is pasted, a form is waiting or the "
+        "library changes. Each has its own sound. A failure is always said.",
+        [label for _mode, label in ACTION_FEEDBACK_LABELS],
+        modes.index(current) if current in modes else 2,
+        key="inkwell.action_feedback",
+    )
+
+
+def _feedback_from(choices: Any) -> str:
+    """The When an action works choice it ended on, or "" with no answer."""
+    from quill.core.action_feedback import ACTION_FEEDBACK_LABELS
+
+    try:
+        index = int(list(choices)[1])
+    except (IndexError, TypeError, ValueError):
+        return ""
+    return ACTION_FEEDBACK_LABELS[index][0].value if 0 <= index < 4 else ""
 
 
 def _time_style_from(choices: Any) -> str:

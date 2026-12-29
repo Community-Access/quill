@@ -186,11 +186,10 @@ class QuillInkwellFrame(
         self._append_listening_rows(abbr_menu)  # Test Expansion Here, Statistics
         abbr_menu.AppendSeparator()
         self._install_libraries(abbr_menu)  # Libraries rows, and watching (inkwell_libraries)
-        self._pause_item_id = wx.NewIdRef()
-        abbr_menu.AppendCheckItem(
-            self._pause_item_id, "Expand in &Other Applications\tCtrl+Shift+E"
-        )
+        self._pause_item_id = pause = wx.NewIdRef()
+        abbr_menu.AppendCheckItem(pause, "Expand in &Other Applications\tCtrl+Shift+E")
         abbr_menu.Check(self._pause_item_id, self._settings.expansion_enabled)
+        self._append_learn_mode_row(abbr_menu)  # IW-SR-5; keeps its own id (inkwell_outcomes)
         bind = self.frame.Bind
         bind(wx.EVT_MENU, lambda _e: self.open_manager(), id=manage_id)
         bind(wx.EVT_MENU, lambda _e: self.edit_selected_abbreviation(), id=self._edit_selected_id)

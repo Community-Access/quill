@@ -16789,11 +16789,24 @@ step, without typing any template code, and see what it will type.</li>
 text, separated by commas, for example myaddr, homeaddr. Leave it empty
 for just the abbreviation above.</li>
 <li><code>self._apps_ctrl</code>: The programs this abbreviation expands
-in, or Every program. Quill Inkwell honours this when it types into
-other programs; Programs changes it.</li>
+in, the programs it never expands in, or Every program. Quill Inkwell
+honours this when it types into other programs; Programs changes
+it.</li>
 <li><code>self._apps_btn</code>: Choose the programs this abbreviation
 expands in, from the programs running now or by name. An empty list
 means every program.</li>
+<li><code>self._delivery_ctrl</code>: How Quill Inkwell puts this
+abbreviation into another program: follow its group’s choice and then
+the program’s, always type it, or always offer a copy to paste. This
+abbreviation’s own choice comes first, then its group’s, then the
+program’s.</li>
+<li><code>self._anywhere_ctrl</code>: Off, the abbreviation expands only
+as a whole word. On, it also expands at the end of a longer word, so ing
+could expand inside typing.</li>
+<li><code>self._immediate_ctrl</code>: Quill Inkwell expands this
+abbreviation as soon as its last letter is typed, with no space or
+punctuation. Off by default; choose a trigger that does not begin a real
+word, such as ;sig.</li>
 <li><code>self._pattern_ctrl</code>: For advanced use: read the
 abbreviation as a pattern rather than a word, for example ;(\d+)tsp, and
 use Insert Variable, Part of a pattern trigger, to type what each
@@ -16815,6 +16828,10 @@ setting.</li>
 <li><code>self.programs</code>: Choose the programs every abbreviation
 in the selected group expands in. What you choose replaces each one’s
 own list.</li>
+<li><code>self.delivery</code>: Choose how Quill Inkwell puts the
+selected group’s abbreviations into other programs: follow each
+program’s choice, always type them, or always offer a copy to paste. An
+abbreviation’s own choice still comes first.</li>
 <li><code>self.conflicts</code>: Every trigger two abbreviations share,
 and every trigger that is the start of another, one per line, with the
 group each is in. Edit either one in Manage Abbreviations to fix

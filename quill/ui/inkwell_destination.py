@@ -79,7 +79,7 @@ class InkwellDestinationMixin:
     def _clipboard_text(self) -> str:
         raise NotImplementedError
 
-    def _injection_mode_now(self) -> str:
+    def _injection_mode_now(self, match: Any = None) -> str:
         raise NotImplementedError
 
     # -- seams (the tests replace these) ----------------------------------- #
@@ -342,7 +342,7 @@ class InkwellDestinationMixin:
 
     def _type_held(self, held: HeldText, after: Callable[[], None] | None = None) -> None:
         """Type *held* if its place is in front; otherwise keep it and offer."""
-        if self._injection_mode_now() == "paste":
+        if (held.delivery or self._injection_mode_now()) == "paste":
             self._offer_copy_replacement(held)
             return
         try:

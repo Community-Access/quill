@@ -17,7 +17,10 @@ out of it under GATE-11.
 * **Other triggers** are the entry's aliases ("addr" and "myaddr"), separated
   by commas; **Pattern trigger** reads the abbreviation as a pattern with
   ``${capture:1}`` for its bracketed parts.
-* **Programs** opens :mod:`quill.ui.abbreviation_programs_dialog`.
+* **Programs** opens :mod:`quill.ui.abbreviation_programs_dialog`: only in
+  some programs, or never in some (IW-ORG-2).
+* **How it arrives** (IW-ORG-3), **anywhere in a word** (IW-TPL-18) and
+  **expand the moment its last letter is typed** (IW-TPL-19).
 * **On OK** every problem is said in words -- an unclosed section, an unknown
   keyword, a bad calculation or date, a nested entry that is missing or loops,
   an invalid pattern, and every trigger conflict -- and the writer chooses to
@@ -33,7 +36,14 @@ import wx
 from quill.core.menu_text import unique_access_keys
 from quill.ui.template_builder_dialog import run_template_builder
 
-__all__ = ["EditDialogMoreMixin", "split_triggers"]
+__all__ = ["DELIVERY_LABELS", "EditDialogMoreMixin", "split_triggers"]
+
+#: An entry's delivery -> its words in the edit window, in the choice's order.
+DELIVERY_LABELS: dict[str, str] = {
+    "inherit": "Follow its group and the program",
+    "type": "Always type it",
+    "paste": "Always offer a copy to paste",
+}
 
 #: Popup ids start here: a transient menu needs no ids from the frame's pool.
 _FIRST_ID = 0x7C00
@@ -114,6 +124,7 @@ class EditDialogMoreMixin:
     _library: Any = None
     _snippets: Any = None
     _apps: tuple[str, ...] = ()
+    _deny_apps: tuple[str, ...] = ()
     _editing: Any = None
 
     # -- building ----------------------------------------------------------------
@@ -155,8 +166,9 @@ class EditDialogMoreMixin:
         self._apps_ctrl = wx.TextCtrl(self.dialog, style=wx.TE_READONLY)
         self._apps_ctrl.SetName("Works in")
         self._apps_ctrl.SetHelpText(
-            "The programs this abbreviation expands in, or Every program. Quill "
-            "Inkwell honours this when it types into other programs; Programs changes it."
+            "The programs this abbreviation expands in, the programs it never "
+            "expands in, or Every program. Quill Inkwell honours this when it types "
+            "into other programs; Programs changes it."
         )
         row.Add(self._apps_ctrl, 1, wx.EXPAND | wx.RIGHT, 4)
         self._apps_btn = wx.Button(self.dialog, label="Pro&grams...")
@@ -168,6 +180,36 @@ class EditDialogMoreMixin:
         row.Add(self._apps_btn, 0)
         grid.Add(row, 1, wx.EXPAND)
         self._show_apps()
+
+    def _add_delivery_row(self, grid: Any) -> None:
+        grid.Add(wx.StaticText(self.dialog, label="&How it arrives:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self._delivery_ctrl = wx.Choice(self.dialog, choices=list(DELIVERY_LABELS.values()))
+        self._delivery_ctrl.SetName("How it arrives")
+        self._delivery_ctrl.SetHelpText(
+            "How Quill Inkwell puts this abbreviation into another program: follow "
+            "its group's choice and then the program's, always type it, or always "
+            "offer a copy to paste. This abbreviation's own choice comes first, then "
+            "its group's, then the program's."
+        )
+        self._delivery_ctrl.SetSelection(0)
+        grid.Add(self._delivery_ctrl, 1, wx.EXPAND)
+
+    def _add_word_boxes(self, root: Any) -> None:
+        self._anywhere_ctrl = wx.CheckBox(self.dialog, label="Expand anywhere &in a word")
+        self._anywhere_ctrl.SetHelpText(
+            "Off, the abbreviation expands only as a whole word. On, it also expands "
+            "at the end of a longer word, so ing could expand inside typing."
+        )
+        root.Add(self._anywhere_ctrl, 0, wx.LEFT | wx.BOTTOM, 10)
+        self._immediate_ctrl = wx.CheckBox(
+            self.dialog, label="Expand the &moment its last letter is typed"
+        )
+        self._immediate_ctrl.SetHelpText(
+            "Quill Inkwell expands this abbreviation as soon as its last letter is "
+            "typed, with no space or punctuation. Off by default; choose a trigger "
+            "that does not begin a real word, such as ;sig."
+        )
+        root.Add(self._immediate_ctrl, 0, wx.LEFT | wx.BOTTOM, 10)
 
     def _add_pattern_box(self, root: Any) -> None:
         self._pattern_ctrl = wx.CheckBox(self.dialog, label="The abbreviation is a patte&rn")
@@ -186,12 +228,24 @@ class EditDialogMoreMixin:
         self._aliases_ctrl.SetValue(", ".join(getattr(abbreviation, "aliases", ()) or ()))
         self._pattern_ctrl.SetValue(bool(getattr(abbreviation, "pattern", False)))
         self._apps = tuple(getattr(abbreviation, "apps", ()) or ())
+        self._deny_apps = tuple(getattr(abbreviation, "deny_apps", ()) or ())
         self._show_apps()
+        self._anywhere_ctrl.SetValue(bool(getattr(abbreviation, "anywhere", False)))
+        self._immediate_ctrl.SetValue(bool(getattr(abbreviation, "immediate", False)))
+        modes = list(DELIVERY_LABELS)
+        delivery = str(getattr(abbreviation, "delivery", "inherit"))
+        self._delivery_ctrl.SetSelection(modes.index(delivery) if delivery in modes else 0)
 
     def _apply_more(self, abbreviation: Any) -> None:
         abbreviation.aliases = self.aliases
         abbreviation.pattern = bool(self._pattern_ctrl.GetValue())
         abbreviation.apps = tuple(self._apps)
+        abbreviation.deny_apps = tuple(self._deny_apps)
+        abbreviation.anywhere = bool(self._anywhere_ctrl.GetValue())
+        abbreviation.immediate = bool(self._immediate_ctrl.GetValue())
+        modes = list(DELIVERY_LABELS)
+        index = int(self._delivery_ctrl.GetSelection())
+        abbreviation.delivery = modes[index] if 0 <= index < len(modes) else "inherit"
 
     @property
     def aliases(self) -> tuple[str, ...]:
@@ -203,16 +257,16 @@ class EditDialogMoreMixin:
     def _show_apps(self) -> None:
         from quill.ui.abbreviation_programs_dialog import describe_programs
 
-        self._apps_ctrl.SetValue(describe_programs(self._apps))
+        self._apps_ctrl.SetValue(describe_programs(self._apps, self._deny_apps))
 
     # -- Programs ----------------------------------------------------------------
 
     def choose_programs(self) -> None:
-        from quill.ui.abbreviation_programs_dialog import choose_programs
+        from quill.ui.abbreviation_programs_dialog import choose_program_rule
 
-        chosen = choose_programs(self.dialog, self._apps)
+        chosen = choose_program_rule(self.dialog, self._apps, self._deny_apps)
         if chosen is not None:
-            self._apps = chosen
+            self._apps, self._deny_apps = chosen
             self._show_apps()
 
     # -- Insert Variable ---------------------------------------------------------

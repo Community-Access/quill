@@ -117,22 +117,35 @@ class Abbreviation:
     #: :attr:`abbreviation` is a pattern matched against the end of what was
     #: typed, with ``${capture:N}`` for its parts (``quill.core.expansion.triggers``).
     pattern: bool = False
+    #: Fire at the end of a longer word too, not only on a whole word (the
+    #: default): "anywhere in a word" (IW-TPL-18).
+    anywhere: bool = False
+    #: Expand the moment the trigger's last letter is typed, with no ending
+    #: key (IW-TPL-19). Off by default; only Quill Inkwell watches for it.
+    immediate: bool = False
+    #: Programs this entry never fires in ("never in Terminal"), the opposite
+    #: of :attr:`apps` (IW-ORG-2). The Programs window sets one or the other.
+    deny_apps: tuple[str, ...] = ()
+    #: "inherit" | "type" | "paste": how Quill Inkwell delivers this entry; it
+    #: comes before the group's choice and the program's (IW-ORG-3).
+    delivery: str = "inherit"
 
     def matches_app(self, process_name: str) -> bool:
         """Whether this entry may fire in the application currently in front.
 
         An entry with no apps fires anywhere -- that is the default and the
         overwhelming majority. When the caller cannot tell what is in front
-        (no process name), a *scoped* entry does not fire: the safe direction
-        for "I do not know where this would land" is not to type into it.
+        (no process name), a *scoped* entry -- either form -- does not fire:
+        the safe direction for "I do not know where this would land" is not to
+        type into it.
         """
-        if not self.apps:
+        if not self.apps and not self.deny_apps:
             return True
         name = str(process_name or "").strip().lower()
         if not name:
             return False
         stem = name.rsplit(".", 1)[0] if name.endswith(".exe") else name
-        return stem in self.apps
+        return stem not in self.deny_apps and (not self.apps or stem in self.apps)
 
     def accepts_trigger(self, char: str) -> bool:
         """Whether this entry may be fired by trigger character *char*."""
@@ -153,6 +166,9 @@ class AbbreviationLibrary:
     #: their entries expands or appears in Quick Insert, and switching the
     #: group back on restores each entry's own on/off state (IW-ORG-1).
     disabled_groups: list[str] = field(default_factory=list)
+    #: Group -> "type" or "paste": how Quill Inkwell delivers the group's
+    #: entries, after an entry's own choice and before the program's (IW-ORG-3).
+    group_delivery: dict[str, str] = field(default_factory=dict)
     # Recovery state belongs to this read only. Never serialize it with entries.
     _recovery: tuple[Path, Path | None] | None = field(
         default=None, init=False, repr=False, compare=False
@@ -202,6 +218,20 @@ class AbbreviationLibrary:
         folded = group.strip().casefold()
         kept = [g for g in self.disabled_groups if g.casefold() != folded]
         self.disabled_groups = kept if on or not folded else [*kept, group.strip()]
+
+    def delivery_of(self, group: str) -> str:
+        """*group*'s "type" or "paste", or "inherit" when it has no choice."""
+        folded = group.strip().casefold()
+        found = (m for g, m in self.group_delivery.items() if g.casefold() == folded)
+        return next(found, "inherit") if folded else "inherit"
+
+    def set_delivery(self, group: str, mode: str) -> None:
+        """Give *group* its own delivery; "inherit" takes it away again."""
+        folded = group.strip().casefold()
+        kept = {g: m for g, m in self.group_delivery.items() if g.casefold() != folded}
+        if mode in ("type", "paste") and folded:
+            kept[group.strip()] = mode
+        self.group_delivery = kept
 
     def is_active(self, a: Abbreviation) -> bool:
         """Enabled, in a group that is on, and not an AutoCorrect correction."""
@@ -263,40 +293,6 @@ class AbbreviationMatch:
     #: Why a nested entry could not be brought in ("sig includes itself"), to
     #: be said; ``""`` when nothing went wrong.
     problem: str = ""
-
-
-_BUILTINS: list[tuple[str, str, str]] = [
-    ("afaik", "as far as I know", ""),
-    ("afaict", "as far as I can tell", ""),
-    ("asap", "as soon as possible", ""),
-    ("atm", "at the moment", ""),
-    ("btw", "by the way", "Common shorthand"),
-    ("fwiw", "for what it's worth", ""),
-    ("imo", "in my opinion", ""),
-    ("imho", "in my humble opinion", ""),
-    ("irl", "in real life", ""),
-    ("omw", "on my way", ""),
-    ("tbh", "to be honest", ""),
-    ("tbc", "to be confirmed", ""),
-    ("tbd", "to be determined", ""),
-    ("ttyl", "talk to you later", ""),
-    ("wrt", "with regard to", ""),
-]
-
-
-def _make_default_library() -> AbbreviationLibrary:
-    return AbbreviationLibrary(
-        version=1,
-        abbreviations=[
-            Abbreviation(
-                id=str(uuid.uuid4()),
-                abbreviation=abbr,
-                expansion=exp,
-                description=desc,
-            )
-            for abbr, exp, desc in _BUILTINS
-        ],
-    )
 
 
 def resolve_expansion(
@@ -419,6 +415,10 @@ def try_expand(
         problem=problem,
     )
 
+
+# The starting entries moved to their own module under GATE-11 (extract, never
+# rebaseline); re-exported so every existing import still works.
+from quill.core.abbreviations_builtins import _make_default_library as _make_default_library  # noqa: E402
 
 # Quillin-contributed abbreviations moved to their own module under GATE-11
 # (extract, never rebaseline); re-exported so every existing import still works.

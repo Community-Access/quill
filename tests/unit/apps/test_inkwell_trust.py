@@ -68,7 +68,7 @@ class _Host(InkwellExpansionMixin, InkwellDestinationMixin):
     def _after_focus_settles(self, action: Any) -> None:
         action()
 
-    def _injection_mode_now(self) -> str:
+    def _injection_mode_now(self, match: Any = None) -> str:
         return self.mode
 
     def _match_html(self, _match: Any) -> str:

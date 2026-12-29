@@ -8058,14 +8058,18 @@ Control coverage: 519 audited sites (519 helped).
 - `self._variable_btn`: Alt+V. A menu of everything an expansion can ask for or bring in: text boxes, lists, dates, sections, calculations, other entries and keys. Choose one and it is put in the expansion at the caret, asking first for any name it needs, so you never have to type the dollar sign and brace.
 - `self._wizard_btn`: Alt+W. Build this expansion step by step, without typing any template code, and see what it will type.
 - `self._aliases_ctrl`: More words that expand to the same text, separated by commas, for example myaddr, homeaddr. Leave it empty for just the abbreviation above.
-- `self._apps_ctrl`: The programs this abbreviation expands in, or Every program. Quill Inkwell honours this when it types into other programs; Programs changes it.
+- `self._apps_ctrl`: The programs this abbreviation expands in, the programs it never expands in, or Every program. Quill Inkwell honours this when it types into other programs; Programs changes it.
 - `self._apps_btn`: Choose the programs this abbreviation expands in, from the programs running now or by name. An empty list means every program.
+- `self._delivery_ctrl`: How Quill Inkwell puts this abbreviation into another program: follow its group's choice and then the program's, always type it, or always offer a copy to paste. This abbreviation's own choice comes first, then its group's, then the program's.
+- `self._anywhere_ctrl`: Off, the abbreviation expands only as a whole word. On, it also expands at the end of a longer word, so ing could expand inside typing.
+- `self._immediate_ctrl`: Quill Inkwell expands this abbreviation as soon as its last letter is typed, with no space or punctuation. Off by default; choose a trigger that does not begin a real word, such as ;sig.
 - `self._pattern_ctrl`: For advanced use: read the abbreviation as a pattern rather than a word, for example ;(\d+)tsp, and use Insert Variable, Part of a pattern trigger, to type what each bracketed part matched. An invalid pattern is said when you press OK.
 #### GroupsDialog (`quill/ui/abbreviation_groups_dialog.py`)
 
 - `self.list`: Each group with whether it is on, how many abbreviations it has and the programs they work in. A group is the Category you give an abbreviation. Space turns the selected group off or on; the Applications key or Shift+F10 opens a menu with Turn Off and Programs.
 - `self.toggle`: Turn the selected group off, so none of its abbreviations expands or appears in Quick Insert, or back on. Nothing is deleted, and each abbreviation keeps its own Enabled setting.
 - `self.programs`: Choose the programs every abbreviation in the selected group expands in. What you choose replaces each one's own list.
+- `self.delivery`: Choose how Quill Inkwell puts the selected group's abbreviations into other programs: follow each program's choice, always type them, or always offer a copy to paste. An abbreviation's own choice still comes first.
 - `self.conflicts`: Every trigger two abbreviations share, and every trigger that is the start of another, one per line, with the group each is in. Edit either one in Manage Abbreviations to fix it.
 - `close`: Close this window. Every change is already saved.
 #### ImportSourceDialog (`quill/ui/abbreviation_import_dialog.py`)

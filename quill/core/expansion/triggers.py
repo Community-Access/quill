@@ -16,7 +16,10 @@ One matching rule for QUILL's editor, QUILL Lite and Quill Inkwell (parity
   ";3tsp" into "3 teaspoons" with ``${capture:1} teaspoons``. Advanced, so it
   is checked last, after every plain trigger.
 
-The longest plain trigger wins, so "addr" is never shadowed by "ad".
+The longest plain trigger wins, so "addr" is never shadowed by "ad". A
+trigger starts at a word boundary unless its entry fires **anywhere in a word**
+(``Abbreviation.anywhere``, IW-TPL-18), and :func:`sharing_trigger` lists every
+entry one typed trigger names, for the chooser (IW-TPL-17).
 
 Pure and wx-free.
 """
@@ -120,6 +123,11 @@ def _starts_cleanly(
     return not before.isalnum()
 
 
+def _anywhere(entry: TriggerEntry) -> bool:
+    """Whether *entry* may fire at the end of a longer word (IW-TPL-18)."""
+    return bool(getattr(entry, "anywhere", False))
+
+
 def _same(typed: str, trigger: str, case_sensitive: bool) -> bool:
     return typed == trigger if case_sensitive else typed.casefold() == trigger.casefold()
 
@@ -155,7 +163,7 @@ def find_trigger(
         start = len(typed) - len(trigger)
         if not _same(typed[start:], trigger, entry.case_sensitive):
             continue
-        if not _starts_cleanly(typed, start, trigger, is_boundary):
+        if not _anywhere(entry) and not _starts_cleanly(typed, start, trigger, is_boundary):
             continue
         return TriggerHit(entry, start, typed[start:])
     for entry in patterns:
@@ -165,11 +173,37 @@ def find_trigger(
         match = compiled.search(typed)
         if match is None or match.start() == match.end():
             continue
-        if not _starts_cleanly(typed, match.start(), match.group(0), is_boundary):
+        if not _anywhere(entry) and not _starts_cleanly(
+            typed, match.start(), match.group(0), is_boundary
+        ):
             continue
         captures = tuple(group or "" for group in match.groups())
         return TriggerHit(entry, match.start(), match.group(0), captures)
     return None
+
+
+def sharing_trigger(
+    hit: TriggerHit,
+    entries: Iterable[TriggerEntry],
+    *,
+    accepts: Callable[[TriggerEntry], bool] | None = None,
+) -> list[TriggerEntry]:
+    """Every entry whose plain trigger is what *hit* typed, *hit*'s own first.
+
+    One trigger may belong to several entries ("sig" for work and for home);
+    the chooser lists them all (IW-TPL-17). A pattern hit names one entry only.
+    """
+    found: list[TriggerEntry] = [hit.entry]  # type: ignore[list-item]
+    if getattr(hit.entry, "pattern", False):
+        return found
+    for entry in entries:
+        if entry is hit.entry or entry in found:
+            continue
+        if accepts is not None and not accepts(entry):
+            continue
+        if any(_same(hit.typed, t, entry.case_sensitive) for t in literal_triggers(entry)):
+            found.append(entry)
+    return found
 
 
 def apply_captures(text: str, captures: Sequence[str]) -> str:

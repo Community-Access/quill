@@ -104,3 +104,26 @@ def injection_mode_for(
         if process in listed or process in DEFAULT_PASTE_PROCESSES:
             return "paste"
     return default_mode if default_mode in ("type", "paste") else "type"
+
+
+def delivery_for(
+    process_name: str,
+    *,
+    entry_mode: str = "inherit",
+    group_mode: str = "inherit",
+    default_mode: str = "type",
+    paste_processes: frozenset[str] | set[str] | None = None,
+) -> str:
+    """How to deliver one entry: ``"type"`` or ``"paste"`` (IW-ORG-3).
+
+    The most particular choice wins: **the entry's own**, then **its group's**,
+    then **the program's** (the paste list, then the preference). So a group
+    set to paste is pasted even in a program set to type, and one entry set to
+    type is typed even in a group set to paste.
+    """
+    for mode in (entry_mode, group_mode):
+        if mode in ("type", "paste"):
+            return mode
+    return injection_mode_for(
+        process_name, default_mode=default_mode, paste_processes=paste_processes
+    )

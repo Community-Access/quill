@@ -60,7 +60,7 @@ class _Host(InkwellExpansionMixin):
     def _text_runtime(self) -> Any:
         return self.runtime
 
-    def _injection_mode_now(self) -> str:
+    def _injection_mode_now(self, match: Any = None) -> str:
         return "keys"
 
     def _clipboard_text(self) -> str:

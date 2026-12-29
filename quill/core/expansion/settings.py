@@ -27,6 +27,18 @@ PLAIN_TIME_STYLES: tuple[str, ...] = ("as_before", "12-hour", "24-hour", "window
 #: How the expansion reaches the focused application.
 INJECTION_MODES: tuple[str, ...] = ("type", "paste")
 
+#: The family's four ways an outcome is reported (quill.core.action_feedback).
+FEEDBACK_MODES: tuple[str, ...] = ("sound", "speech", "both", "silent")
+
+#: The opt-in switches, every one off until somebody turns it on.
+_OFF_SWITCHES: tuple[str, ...] = (
+    "learn_mode",
+    "near_miss_alert",
+    "near_miss_speak",
+    "autocorrect_everywhere",
+    "spelling_alert",
+)
+
 
 @dataclass(slots=True)
 class InkwellSettings:
@@ -52,6 +64,25 @@ class InkwellSettings:
     #: ``announce_expansions`` (2026-12-28), so the spoken confirmation and the
     #: sound are chosen apart; an entry whose sound is "inherit" follows this.
     play_expansion_sound: bool = True
+    #: Learn mode (IW-SR-5): a typed trigger says what it would do and expands
+    #: nothing, so a big or subscribed library can be learned safely.
+    learn_mode: bool = False
+    #: Near misses (IW-SR-6): a tone when a word is one letter away from a
+    #: trigger ("sgi" for "sig"); the Expand Word key then expands the entry.
+    near_miss_alert: bool = False
+    #: With :attr:`near_miss_alert`, also say "Did you mean sig?".
+    near_miss_speak: bool = False
+    #: AutoCorrect everywhere (IW-SPELL-2): the shared Common typos list, and
+    #: your own corrections, fixed in every program. Off on a new install.
+    autocorrect_everywhere: bool = False
+    #: Live spelling alert (IW-SPELL-3): a tone when a finished word is
+    #: misspelled, in any program. Off by default.
+    spelling_alert: bool = False
+    #: How an outcome that worked is reported: "sound", "speech", "both" or
+    #: "silent" (the family's :mod:`quill.core.action_feedback`, IW-SR-7).
+    #: "both" by default, so nothing anybody hears today is taken away. A
+    #: failure is spoken whatever this says.
+    action_feedback: str = "both"
     start_in_tray: bool = False
     close_to_tray: bool = True
     #: Show/hide the Inkwell window from anywhere. None until the listener
@@ -259,6 +290,10 @@ def _read_fields(raw: dict) -> InkwellSettings:
     settings.play_expansion_sound = bool(raw.get("play_expansion_sound", True))
     settings.copy_path_hotkey = str(raw.get("copy_path_hotkey", "") or "")
     settings.copy_address_hotkey = str(raw.get("copy_address_hotkey", "") or "")
+    for name in _OFF_SWITCHES:
+        setattr(settings, name, bool(raw.get(name, False)))
+    feedback = str(raw.get("action_feedback", "both") or "both")
+    settings.action_feedback = feedback if feedback in FEEDBACK_MODES else "both"
     settings.preferences_category = str(raw.get("preferences_category", "") or "")
     style = str(raw.get("plain_time_style", "as_before") or "as_before")
     settings.plain_time_style = style if style in PLAIN_TIME_STYLES else "as_before"
@@ -303,6 +338,8 @@ def _document(settings: InkwellSettings) -> dict[str, object]:
         "paste_processes": settings.paste_processes,
         "announce_expansions": settings.announce_expansions,
         "play_expansion_sound": settings.play_expansion_sound,
+        **{name: bool(getattr(settings, name)) for name in _OFF_SWITCHES},
+        "action_feedback": settings.action_feedback,
         "start_in_tray": settings.start_in_tray,
         "close_to_tray": settings.close_to_tray,
         "tray_hotkey": settings.tray_hotkey,

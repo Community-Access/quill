@@ -8,8 +8,11 @@ field every entry already has ("Work", "Spanish", "Medical terms"):
   as a set without deleting any (:meth:`AbbreviationLibrary.set_group_on`);
   each entry keeps its own on/off switch, so turning the group back on puts
   back exactly what was there.
-* **Programs** (Alt+P) sets the programs every entry in the group expands in
-  (:mod:`quill.ui.abbreviation_programs_dialog`).
+* **Programs** (Alt+P) sets the programs every entry in the group expands in,
+  or never expands in (:mod:`quill.ui.abbreviation_programs_dialog`).
+* **How It Arrives** (Alt+A) gives the group its own typing or pasting choice
+  (IW-ORG-3): an entry's own choice comes first, then the group's, then the
+  program's (:func:`quill.core.expansion.targets.delivery_for`).
 * **Conflicts** lists every trigger two entries share and every trigger that
   is the start of another, in words (:mod:`quill.core.expansion.conflicts`).
 
@@ -48,10 +51,22 @@ def _members(library: Any, group: str) -> list[Any]:
     return [a for a in library.abbreviations if a.category == group]
 
 
-def _programs_of(members: list[Any]) -> tuple[str, ...] | None:
-    """The programs every member shares, or None when they differ."""
-    found = {tuple(getattr(a, "apps", ()) or ()) for a in members}
+def _programs_of(members: list[Any]) -> tuple[tuple[str, ...], tuple[str, ...]] | None:
+    """``(only in, never in)`` every member shares, or None when they differ."""
+    found = {
+        (tuple(getattr(a, "apps", ()) or ()), tuple(getattr(a, "deny_apps", ()) or ()))
+        for a in members
+    }
     return next(iter(found)) if len(found) == 1 else None
+
+
+#: A group's delivery -> how its row and the menu say it (IW-ORG-3).
+DELIVERY_WORDS: dict[str, str] = {"type": "always typed", "paste": "always offered to paste"}
+_DELIVERY_ROWS: tuple[tuple[str, str], ...] = (
+    ("inherit", "&Follow each program"),
+    ("type", "Always &type"),
+    ("paste", "Always offer a copy to &paste"),
+)
 
 
 def group_row(library: Any, group: str) -> str:
@@ -62,8 +77,10 @@ def group_row(library: Any, group: str) -> str:
     state = "on" if library.group_is_on(group) else "off"
     noun = "abbreviation" if len(members) == 1 else "abbreviations"
     programs = _programs_of(members)
-    where = "different programs" if programs is None else describe_programs(programs).lower()
-    return f"{group}, {state}, {len(members)} {noun}, {where}"
+    where = "different programs" if programs is None else describe_programs(*programs).lower()
+    row = f"{group}, {state}, {len(members)} {noun}, {where}"
+    delivery = DELIVERY_WORDS.get(library.delivery_of(group), "")
+    return f"{row}, {delivery}" if delivery else row
 
 
 class GroupsDialog:
@@ -107,8 +124,16 @@ class GroupsDialog:
             "Choose the programs every abbreviation in the selected group expands in. "
             "What you choose replaces each one's own list."
         )
+        self.delivery = wx.Button(self.dialog, label="How It &Arrives...")
+        self.delivery.SetHelpText(
+            "Choose how Quill Inkwell puts the selected group's abbreviations into "
+            "other programs: follow each program's choice, always type them, or "
+            "always offer a copy to paste. An abbreviation's own choice still comes "
+            "first."
+        )
         row.Add(self.toggle, 0, wx.RIGHT, 6)
-        row.Add(self.programs, 0)
+        row.Add(self.programs, 0, wx.RIGHT, 6)
+        row.Add(self.delivery, 0)
         root.Add(row, 0, wx.ALL, 8)
         root.Add(wx.StaticText(self.dialog, label="&Conflicts:"), 0, wx.LEFT | wx.RIGHT, 8)
         self.conflicts = wx.TextCtrl(
@@ -133,6 +158,7 @@ class GroupsDialog:
 
         self.toggle.Bind(wx.EVT_BUTTON, lambda _e: self.toggle_selected())
         self.programs.Bind(wx.EVT_BUTTON, lambda _e: self.choose_programs())
+        self.delivery.Bind(wx.EVT_BUTTON, lambda _e: self.choose_delivery())
         self.list.Bind(wx.EVT_LISTBOX, lambda _e: self.sync())
         self.list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
         from quill.ui.list_context_menu import bind_list_context_menu
@@ -173,6 +199,7 @@ class GroupsDialog:
         self.toggle.SetLabel("Turn &Off" if on or not group else "Turn &On")
         self.toggle.Enable(bool(group))
         self.programs.Enable(bool(group))
+        self.delivery.Enable(bool(group))
 
     def context_rows(self) -> list[Any]:
         from quill.ui.list_context_menu import ContextRow
@@ -187,6 +214,7 @@ class GroupsDialog:
                 bool(group),
             ),
             ContextRow("&Programs...", "Alt+P", self.choose_programs, bool(group)),
+            ContextRow("How It &Arrives...", "Alt+A", self.choose_delivery, bool(group)),
         ]
 
     # -- commands ----------------------------------------------------------------
@@ -211,27 +239,70 @@ class GroupsDialog:
         self.refresh()
 
     def choose_programs(self) -> None:
-        from quill.ui.abbreviation_programs_dialog import choose_programs
+        from quill.ui.abbreviation_programs_dialog import choose_program_rule
 
         group = self.selected()
         if not group:
             self._announce("No group selected.")
             return
         members = _members(self._library, group)
-        chosen = choose_programs(
+        apps, deny = _programs_of(members) or ((), ())
+        chosen = choose_program_rule(
             self.dialog,
-            _programs_of(members) or (),
+            apps,
+            deny,
             what=f"every abbreviation in {group}",
             announce=self._announce,
         )
         if chosen is None:
             return
-        before = [(a, a.apps) for a in members]
+        before = [(a, a.apps, a.deny_apps) for a in members]
         for entry in members:
-            entry.apps = chosen
+            entry.apps, entry.deny_apps = chosen
         if not self._save():
-            for entry, apps in before:
-                entry.apps = apps
+            for entry, old_apps, old_deny in before:
+                entry.apps, entry.deny_apps = old_apps, old_deny
+        self.refresh()
+        self.list.SetFocus()
+
+    def delivery_menu(self) -> tuple[Any, dict[int, str]]:
+        """How It Arrives as a menu, the group's own choice checked; ``{id: mode}``."""
+        menu = wx.Menu()
+        rows: dict[int, str] = {}
+        current = self._library.delivery_of(self.selected())
+        for offset, (mode, label) in enumerate(_DELIVERY_ROWS):
+            item_id = 0x7D00 + offset
+            menu.AppendRadioItem(item_id, label)
+            menu.Check(item_id, mode == current)
+            rows[item_id] = mode
+        return menu, rows
+
+    def choose_delivery(self) -> None:
+        """How It Arrives: the group's typing or pasting choice (IW-ORG-3)."""
+        group = self.selected()
+        if not group:
+            self._announce("No group selected.")
+            return
+        menu, rows = self.delivery_menu()
+        try:
+            chosen = self.dialog.GetPopupMenuSelectionFromUser(menu, self.delivery.GetPosition())
+        finally:
+            menu.Destroy()
+        if chosen in rows:
+            self.set_delivery(group, rows[chosen])
+
+    def set_delivery(self, group: str, mode: str) -> None:
+        """Give *group* *mode* ("inherit", "type" or "paste"), save, and say so."""
+        previous = self._library.delivery_of(group)
+        self._library.set_delivery(group, mode)
+        if not self._save():
+            self._library.set_delivery(group, previous)
+            self.refresh()
+            return
+        if mode == "inherit":
+            self._announce(f"{group} follows each program's choice.")
+        else:
+            self._announce(f"{group} is {DELIVERY_WORDS[mode]}.")
         self.refresh()
         self.list.SetFocus()
 

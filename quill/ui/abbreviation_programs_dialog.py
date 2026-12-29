@@ -1,11 +1,13 @@
 """Programs: where an abbreviation, or a whole group, may expand (IW-ORG-2).
 
-The opposite of Excluded Applications: "only in Outlook and Thunderbird". The
-list is :attr:`quill.core.abbreviations.Abbreviation.apps`, which the matcher
-already honours -- an empty list means every program, and that is what every
-entry starts as. The screen is the family list pattern: a box to type a
-program's name or pick one that is running now, Add, and a list with Remove
-(Delete, or the Applications key for a menu). No check boxes inside the list.
+Two forms, chosen by **Use the list as**: "only in Outlook and Thunderbird"
+(:attr:`quill.core.abbreviations.Abbreviation.apps`) or "never in Terminal"
+(:attr:`~quill.core.abbreviations.Abbreviation.deny_apps`), the per-entry
+opposite of Excluded Applications. The matcher honours both; an empty list
+means every program, and that is what every entry starts as. The screen is
+the family list pattern: a box to type a program's name or pick one that is
+running now, Add, and a list with Remove (Delete, or the Applications key for
+a menu). No check boxes inside the list.
 
 Only Quill Inkwell types into other programs, so this only bites there; in
 QUILL's own editor and QUILL Lite an entry expands wherever the editor is.
@@ -25,6 +27,7 @@ from quill.ui.dpi import dip_size
 
 __all__ = [
     "ProgramsDialog",
+    "choose_program_rule",
     "choose_programs",
     "describe_programs",
     "program_stem",
@@ -38,10 +41,17 @@ def program_stem(text: str) -> str:
     return name[:-4] if name.endswith(".exe") else name
 
 
-def describe_programs(apps: Iterable[str]) -> str:
-    """ "Every program", or the programs by name, for the edit window's summary."""
+#: "Use the list as": index 0 is only-in (``apps``), 1 is never-in (``deny_apps``).
+RULES: tuple[str, ...] = ("Only in these programs", "Never in these programs")
+
+
+def describe_programs(apps: Iterable[str], deny_apps: Iterable[str] = ()) -> str:
+    """ "Every program", the programs by name, or "Never in terminal"."""
     names = [a for a in apps if a]
-    return ", ".join(names) if names else "Every program"
+    if names:
+        return ", ".join(names)
+    denied = [a for a in deny_apps if a]
+    return "Never in " + ", ".join(denied) if denied else "Every program"
 
 
 def running_program_stems(exclude: Iterable[str] = ()) -> list[str]:
@@ -74,24 +84,38 @@ class ProgramsDialog:
         parent: object,
         apps: Iterable[str] = (),
         *,
+        deny_apps: Iterable[str] = (),
         what: str = "this abbreviation",
         announce: Callable[[str], None] | None = None,
     ) -> None:
         self._announce = announce or (lambda _message: None)
-        self.names: list[str] = sorted({program_stem(a) for a in apps if program_stem(a)})
+        allowed = sorted({program_stem(a) for a in apps if program_stem(a)})
+        denied = sorted({program_stem(a) for a in deny_apps if program_stem(a)})
+        self.names: list[str] = allowed or denied
         self.dialog = wx.Dialog(parent, title="Programs", style=wx.DEFAULT_DIALOG_STYLE)
         self.dialog.SetMinSize(dip_size(self.dialog, 380, 320))
         self.dialog.SetHelpText(
             f"The programs {what} expands in. Leave the list empty for every program."
         )
         root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(wx.StaticText(self.dialog, label="&Use the list as:"), 0, wx.ALL, 8)
+        self.rule = wx.Choice(self.dialog, choices=list(RULES))
+        self.rule.SetName("Use the list as")
+        self.rule.SetHelpText(
+            f"Only in these programs: {what} expands in the programs in the list and "
+            "nowhere else. Never in these programs: it expands everywhere except "
+            "them. An empty list means every program either way."
+        )
+        self.rule.SetSelection(1 if denied and not allowed else 0)
+        root.Add(self.rule, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         root.Add(wx.StaticText(self.dialog, label=f"Programs {what} &works in:"), 0, wx.ALL, 8)
         self.list = wx.ListBox(self.dialog, choices=self.names)
-        self.list.SetName(f"Programs {what} works in")
+        self.list.SetName("Programs")
         self.list.SetHelpText(
-            f"The programs {what} expands in, by name. An empty list means every "
-            "program. Delete removes the selected program; the Applications key or "
-            "Shift+F10 opens a menu with Remove. Kept when you press OK."
+            f"The programs {what} expands in, or never expands in, by name. An empty "
+            "list means every program. Delete removes the selected program; the "
+            "Applications key or Shift+F10 opens a menu with Remove. Kept when you "
+            "press OK."
         )
         root.Add(self.list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         root.Add(wx.StaticText(self.dialog, label="Add a &program:"), 0, wx.ALL, 8)
@@ -140,8 +164,19 @@ class ProgramsDialog:
         self.dialog.Destroy()
 
     @property
+    def never(self) -> bool:
+        """Whether the list is the programs this never expands in."""
+        return int(self.rule.GetSelection()) == 1
+
+    @property
     def apps(self) -> tuple[str, ...]:
-        return tuple(self.names)
+        """The only programs it expands in; empty for the never form."""
+        return () if self.never else tuple(self.names)
+
+    @property
+    def deny_apps(self) -> tuple[str, ...]:
+        """The programs it never expands in; empty for the only-in form."""
+        return tuple(self.names) if self.never else ()
 
     def selected(self) -> str:
         index = self.list.GetSelection()
@@ -189,6 +224,22 @@ class ProgramsDialog:
         event.Skip()
 
 
+def choose_program_rule(
+    parent: object,
+    apps: Iterable[str],
+    deny_apps: Iterable[str] = (),
+    *,
+    what: str = "this abbreviation",
+    announce: Callable[[str], None] | None = None,
+) -> tuple[tuple[str, ...], tuple[str, ...]] | None:
+    """``(only in, never in)`` as chosen -- one of them empty -- or ``None`` for Cancel."""
+    dialog = ProgramsDialog(parent, apps, deny_apps=deny_apps, what=what, announce=announce)
+    try:
+        return (dialog.apps, dialog.deny_apps) if dialog.show() == wx.ID_OK else None
+    finally:
+        dialog.close()
+
+
 def choose_programs(
     parent: object,
     apps: Iterable[str],
@@ -196,9 +247,6 @@ def choose_programs(
     what: str = "this abbreviation",
     announce: Callable[[str], None] | None = None,
 ) -> tuple[str, ...] | None:
-    """The programs chosen, or ``None`` when Cancel was pressed."""
-    dialog = ProgramsDialog(parent, apps, what=what, announce=announce)
-    try:
-        return dialog.apps if dialog.show() == wx.ID_OK else None
-    finally:
-        dialog.close()
+    """The only-in programs chosen, or ``None`` when Cancel was pressed."""
+    chosen = choose_program_rule(parent, apps, what=what, announce=announce)
+    return None if chosen is None else chosen[0]

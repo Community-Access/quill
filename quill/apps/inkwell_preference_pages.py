@@ -66,8 +66,14 @@ PAGE_OF: dict[str, str] = {
     "inkwell.expansion_enabled": EXPANSION,
     "inkwell.paste": EXPANSION,
     "inkwell.plain_time_style": EXPANSION,
+    "inkwell.learn_mode": EXPANSION,
+    "inkwell.autocorrect_everywhere": EXPANSION,
     "inkwell.announce_expansions": SOUND,
     "inkwell.play_expansion_sound": SOUND,
+    "inkwell.action_feedback": SOUND,
+    "inkwell.near_miss_alert": SOUND,
+    "inkwell.near_miss_speak": SOUND,
+    "inkwell.spelling_alert": SOUND,
     "app.sounds": SOUND,
 }
 
@@ -81,8 +87,8 @@ _PAGES: tuple[tuple[str, str], ...] = (
     (
         EXPANSION,
         "Expansion: whether Quill Inkwell expands abbreviations in other programs, "
-        "whether it offers a copy to paste instead of typing, and what a plain time "
-        "code types.",
+        "whether it offers a copy to paste instead of typing, what a plain time "
+        "code types, learn mode, and correcting common typos in every program.",
     ),
     (
         EXCLUDED,
@@ -92,7 +98,8 @@ _PAGES: tuple[tuple[str, str], ...] = (
     (
         SOUND,
         "Sound and Speech: whether each expansion is spoken, whether it plays a "
-        "sound, and where Quill Inkwell's sounds play.",
+        "sound, how other outcomes are reported, the near miss and spelling tones, "
+        "and where Quill Inkwell's sounds play.",
     ),
     (
         CLIPBOARD,

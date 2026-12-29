@@ -307,11 +307,15 @@ def test_groups_switch_off_and_on_and_set_programs(frame: Any, monkeypatch) -> N
         assert said[-1] == "Work is off: its 2 abbreviations will not expand."
         assert dlg.list.GetString(1).startswith("Work, off")
         assert dlg.toggle.GetLabel() == "Turn &On"
-        monkeypatch.setattr(programs, "choose_programs", lambda *_a, **_k: ("outlook",))
+        monkeypatch.setattr(programs, "choose_program_rule", lambda *_a, **_k: (("outlook",), ()))
         dlg.choose_programs()
         assert [a.apps for a in library.abbreviations] == [("outlook",), ("outlook",), ()]
         assert dlg.list.GetString(1).endswith("outlook")
-        assert [r.label for r in dlg.context_rows()] == ["Turn &On", "&Programs..."]
+        assert [r.label for r in dlg.context_rows()] == [
+            "Turn &On",
+            "&Programs...",
+            "How It &Arrives...",
+        ]
         dlg.toggle_selected()
         assert library.group_is_on("Work") is True and len(saves) == 3
     finally:

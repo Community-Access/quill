@@ -723,6 +723,7 @@
   "quill/ui/info_pages.py::show_about_quill_native::wx.Dialog": "hardened_custom",
   "quill/ui/info_pages.py::show_bw_capability_matrix_native::wx.Dialog": "hardened_custom",
   "quill/ui/info_pages.py::show_whisperer_about_native::wx.Dialog": "hardened_custom",
+  "quill/ui/inkwell_trigger_choice.py::TriggerChoiceDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/inline_note_dialog.py::show_inline_note_dialog::wx.Dialog": "hardened_custom",
   "quill/ui/inline_notes_commands.py::InlineNotesCommandsMixin._export_notes::wx.FileDialog": "native",
   "quill/ui/inline_notes_list_dialog.py::show_inline_notes_list::wx.Dialog": "hardened_custom",

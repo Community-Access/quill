@@ -188,6 +188,14 @@ class SoundEvent(StrEnum):
     WEATHER_ALERT = "weather_alert"
     BEACON_CAPTURED = "beacon_captured"
     BEACON_SYNC_COMPLETE = "beacon_sync_complete"
+    #: Quill Inkwell's outcomes beyond expanded and taken back (IW-SR-7), each
+    #: its own sound: an expansion refused (a password field, a moved focus),
+    #: one waiting on a form or a choice, the library changed on disk, and a
+    #: word one letter away from a trigger (IW-SR-6).
+    INKWELL_REFUSED = "inkwell_refused"
+    INKWELL_WAITING = "inkwell_waiting"
+    INKWELL_LIBRARY_UPDATED = "inkwell_library_updated"
+    INKWELL_NEAR_MISS = "inkwell_near_miss"
     #: QUILL Scan's camera took a picture: a shutter, not a tone.
     SCAN_CAMERA_SHUTTER = "scan_camera_shutter"
     #: QUILL Scan's position tone, a ladder: 0 is nothing in view, 9 is fully

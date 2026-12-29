@@ -354,6 +354,9 @@ class InkwellClipboardMixin(InkwellClipboardKeysMixin, InkwellClipmanMixin):
                 service.note_own_writes(before, _clipboard_sequence())
         if result.status is not OperationStatus.APPLIED:
             return refusal_sentence(result, action="pasted")
+        say = getattr(self, "_say_outcome", None)  # a clip pasted: its own sound (IW-SR-7)
+        if callable(say):
+            wx.CallAfter(say, "", "text_pasted")
         return service.after_paste() if service is not None else ""
 
     def _run_clip_task(self, name: str, work: Any, sentence: str) -> None:

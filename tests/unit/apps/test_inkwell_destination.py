@@ -91,7 +91,7 @@ class _Host(InkwellExpansionMixin, InkwellDestinationMixin):
         self.offers.append(offer)
         return self.answers.pop(0) if self.answers else None
 
-    def _injection_mode_now(self) -> str:
+    def _injection_mode_now(self, match: Any = None) -> str:
         return self.mode
 
     # the shell, faked

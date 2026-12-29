@@ -23,7 +23,7 @@ from quill.core.abbreviations import (
 from quill.core.expansion.compose import entry_template
 from quill.core.expansion.keys import fires_on_its_own
 from quill.core.expansion.ring_buffer import RingBuffer
-from quill.core.expansion.triggers import find_trigger
+from quill.core.expansion.triggers import TriggerHit, find_trigger, sharing_trigger
 from quill.core.snippets import Snippet, SnippetLibrary
 
 #: The characters that end a word and so can fire an expansion. An entry's own
@@ -103,6 +103,12 @@ class GlobalMatch:
     #: Why a nested entry could not be brought in ("sig includes itself"), to
     #: be said; ``""`` when nothing went wrong.
     problem: str = ""
+    #: Every entry the typed trigger names, :attr:`abbreviation` first, when
+    #: there is more than one: the chooser lists them (IW-TPL-17).
+    choices: tuple[Abbreviation, ...] = ()
+    #: ``"correction"`` for an AutoCorrect fix typed system-wide (IW-SPELL-2);
+    #: ``""`` for an abbreviation or a snippet.
+    kind: str = ""
 
 
 def apply_typed_case(typed: str, expansion: str) -> str:
@@ -208,37 +214,83 @@ def match_abbreviation(
     process_name: str = "",
     trigger_char: str | None = None,
     snippet_library: SnippetLibrary | None = None,
+    immediate: bool = False,
 ) -> GlobalMatch | None:
     """The abbreviation *token* names, resolved the way a typed trigger is.
 
-    One rule for both ways an abbreviation fires: a trigger character
-    (:func:`match_buffer`) and the Expand Word key, which passes
+    One rule for the ways an abbreviation fires: a trigger character
+    (:func:`match_buffer`), the Expand Word key, which passes
     ``trigger_char=None`` because it fires on purpose, mid-word or for an entry
-    set never to expand on its own. Either way the entry must be enabled and
-    allowed in *process_name* (``Abbreviation.apps``), the typed case carries
-    over, and :attr:`GlobalMatch.template` is the expansion as the form should
-    ask it -- captures filled and nested entries brought in -- so an entry with
+    set never to expand on its own, and *immediate*, the last letter of an
+    entry set to expand with no ending key (IW-TPL-19). Either way the entry
+    must be enabled and allowed in *process_name* (``Abbreviation.apps`` and
+    ``deny_apps``), the typed case carries over, and
+    :attr:`GlobalMatch.template` is the expansion as the form should ask it --
+    captures filled and nested entries brought in -- so an entry with
     ``${field:...}`` or ``${choice:...}`` asks before it types. The fields are
     read from that template only, never from what ``${clipboard}`` brought in.
 
-    *token* is the text before the trigger character: the end of it is matched
+    *token* is the text before the trigger character (with *immediate*, the
+    text including the letter just typed): the end of it is matched
     (:func:`quill.core.expansion.triggers.find_trigger`), so several triggers
     per entry, triggers containing punctuation and pattern triggers all work.
     An entry that presses keys never matches here; it is Quick Insert only.
+    When the trigger belongs to several entries, :attr:`GlobalMatch.choices`
+    lists them all.
     """
+
+    def accepts(a: Abbreviation) -> bool:
+        if immediate and (not a.immediate or a.triggers == "manual"):
+            return False
+        return (
+            (trigger_char is None or a.accepts_trigger(trigger_char))
+            and a.matches_app(process_name)
+            and fires_on_its_own(a.expansion)
+        )
+
+    entries = library.enabled_only()
     hit = find_trigger(
         token,
-        library.enabled_only(),
+        entries,
         is_boundary=_word_boundary,
-        accepts=lambda a: (
-            (trigger_char is None or a.accepts_trigger(trigger_char))  # type: ignore[attr-defined]
-            and a.matches_app(process_name)  # type: ignore[attr-defined]
-            and fires_on_its_own(a.expansion)  # type: ignore[attr-defined]
-        ),
+        accepts=accepts,  # type: ignore[arg-type]
     )
     if hit is None:
         return None
-    entry: Abbreviation = hit.entry  # type: ignore[assignment]
+    match = match_entry(
+        hit.entry,  # type: ignore[arg-type]
+        hit,
+        library,
+        clipboard_text,
+        trigger_char=trigger_char,
+        snippet_library=snippet_library,
+    )
+    if match is None:
+        return None
+    if immediate:
+        # The last letter never reached the program: the hook swallowed it.
+        match.backspace_count = max(0, match.backspace_count - 1)
+    clean = not hit.entry.anywhere or hit.start == 0 or _word_boundary(token[hit.start - 1])  # type: ignore[attr-defined]
+    shared = sharing_trigger(
+        hit,
+        entries,
+        accepts=lambda a: accepts(a) and (clean or a.anywhere),  # type: ignore[arg-type, attr-defined]
+    )
+    if len(shared) > 1:
+        match.choices = tuple(shared)  # type: ignore[arg-type]
+    return match
+
+
+def match_entry(
+    entry: Abbreviation,
+    hit: TriggerHit,
+    library: AbbreviationLibrary,
+    clipboard_text: str | Callable[[], str] = "",
+    *,
+    trigger_char: str | None = None,
+    snippet_library: SnippetLibrary | None = None,
+) -> GlobalMatch | None:
+    """*entry*, expanded for what *hit* typed: the chooser's choice, or the hit's own."""
     template, problem = entry_template(
         entry, library, snippet_library=snippet_library, captures=hit.captures
     )

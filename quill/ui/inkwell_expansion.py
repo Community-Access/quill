@@ -11,6 +11,7 @@ The host must supply ``self.frame``, ``self._safe_mode``, ``self._data_dir``,
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from collections.abc import Callable
 from dataclasses import replace
@@ -28,6 +29,9 @@ from quill.core.expansion.destination import HeldText
 from quill.core.expansion.matcher import GlobalMatch
 from quill.core.snippets import SnippetLibrary, load_snippet_library, snippet_library_path
 from quill.ui.inkwell_key_typing import InkwellKeyTypingMixin
+from quill.ui.inkwell_outcomes import InkwellOutcomesMixin
+from quill.ui.inkwell_trigger_choice import InkwellTriggerChoiceMixin
+from quill.ui.inkwell_uia_warm_up import warm_up_ui_automation
 
 logger = logging.getLogger(__name__)
 
@@ -38,46 +42,6 @@ USAGE_SAVE_EVERY = 10
 #: How long after the hook starts UI Automation is warmed up: late enough to
 #: stay clear of the window opening, early enough to beat the first expansion.
 UIA_WARM_UP_DELAY_MS = 1500
-
-
-def warm_up_ui_automation() -> None:
-    """Make the first expansion as quick as the rest. Any thread but the UI's.
-
-    The first expansion after start used to pay about two seconds while
-    comtypes generated its UI Automation wrappers on the expansion worker
-    ("Generating comtypes.gen.UIAutomationClient"). Doing it once in the
-    background, the same way :func:`quill.platform.windows.text_target.
-    uia_focus_is_editable` creates its client, leaves the wrappers generated
-    and imported for every later caller. Never raises: a machine without UI
-    Automation simply expands without it, as before.
-    """
-    try:
-        import comtypes
-        import comtypes.client
-    except Exception:  # noqa: BLE001 - optional Windows dependency
-        logger.info("UI Automation warm-up skipped: comtypes is not available")
-        return
-    initialized = False
-    try:
-        comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
-        initialized = True
-    except Exception:  # noqa: BLE001 - already initialised differently is fine
-        pass
-    try:
-        uia = comtypes.client.GetModule("UIAutomationCore.dll")
-        comtypes.client.CreateObject(
-            "{ff48dba4-60ef-4201-aa87-54103eef594e}",  # CUIAutomation
-            interface=uia.IUIAutomation,
-        )
-        logger.info("UI Automation warmed up for expansion")
-    except Exception:  # noqa: BLE001 - warm-up is an optimisation, never a failure
-        logger.info("UI Automation warm-up failed", exc_info=True)
-    finally:
-        if initialized:
-            try:
-                comtypes.CoUninitialize()
-            except Exception:  # noqa: BLE001
-                pass
 
 
 def _fields_template(match: GlobalMatch) -> str:
@@ -98,6 +62,15 @@ def _has_fields(match: GlobalMatch) -> bool:
     return has_fields(_fields_template(match))
 
 
+def _library_shape(library: AbbreviationLibrary) -> tuple[object, ...]:
+    """What a person changes in a library, without the use counts Inkwell and
+    QUILL write after every expansion -- so "updated" is said for an edit only."""
+    return (
+        tuple((a.abbreviation, a.expansion, a.enabled, a.category) for a in library.abbreviations),
+        tuple(library.disabled_groups),
+    )
+
+
 def _caret_from_end(match: GlobalMatch) -> int:
     """How far back from the end of the expansion the caret should finish."""
     return len(match.text) - match.cursor_offset if match.has_cursor else 0
@@ -115,7 +88,7 @@ def _undo_allowed(match: GlobalMatch) -> bool:
     return backspace_undo_allowed(match.template or match.text)
 
 
-class InkwellExpansionMixin(InkwellKeyTypingMixin):
+class InkwellExpansionMixin(InkwellKeyTypingMixin, InkwellOutcomesMixin, InkwellTriggerChoiceMixin):
     """Installs the keyboard hook and performs expansions."""
 
     # From InkwellDestinationMixin (inkwell_destination.py), on the same frame.
@@ -146,6 +119,10 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
             excluded_processes=lambda: set(self._settings.excluded_processes),
             on_undo=self._on_global_undo,
             on_unreachable_window=self._on_unreachable_window,
+            # Learn mode, near misses, AutoCorrect and the spelling alert read
+            # their switches from here on every word (inkwell_outcomes).
+            get_options=lambda: self._settings,
+            on_notice=self._on_hook_notice,
         )
         self._hook.start()
         wx.CallLater(500, self._confirm_hook_installed)
@@ -231,9 +208,14 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
         except OSError:
             return self._merged_library(self._library)
         if stamp != getattr(self, "_library_stamp", None):
+            before = _library_shape(self._library)
+            outside = getattr(self, "_library_stamp", None) is not None
             self._library = load_abbreviation_library(self._data_dir)
             self._library_stamp = stamp
             wx.CallAfter(self._reload_list)
+            if outside and _library_shape(self._library) != before:
+                # Changed in QUILL, QUILL Lite or by hand, not by a use count.
+                wx.CallAfter(self._library_updated)
         return self._merged_library(self._library)
 
     def _current_snippet_library(self) -> SnippetLibrary:
@@ -335,9 +317,14 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
             expected_window=int(getattr(plan, "window_handle", 0) or 0),
         )
         if result.status is OperationStatus.APPLIED:
-            wx.CallAfter(self._announce, "Undone.")
+            from quill.core.sound_events import SoundEvent
+
+            word = getattr(self, "_last_correction", "")
+            if word and hasattr(self._hook, "decline_correction"):
+                self._hook.decline_correction(word)  # never corrected again (IW-SPELL-2)
+            wx.CallAfter(self._say_outcome, "Undone.", SoundEvent.ABBREVIATION_DELETED.value)
             return True
-        wx.CallAfter(self._announce, refusal_sentence(result, action="undone"))
+        wx.CallAfter(self._say_failure, refusal_sentence(result, action="undone"))
         return False
 
     def _on_unreachable_window(self) -> None:
@@ -368,17 +355,25 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
             # A nested entry that could not come in ("sig includes itself"):
             # the rest still expands, and the reason is said.
             wx.CallAfter(self._announce, match.problem)
+        if getattr(match, "choices", ()):
+            # One trigger, several entries: ask which first (IW-TPL-17).
+            wx.CallAfter(self._choose_and_expand, match)
+            return
         if _has_fields(match):
             # A form has to be filled on the UI thread, and it takes focus away
             # from wherever the user is typing -- so ask first, then give focus
             # back and type. Nothing has been erased yet, so cancelling leaves
             # their text exactly as they left it.
+            wx.CallAfter(self._play_waiting)
             wx.CallAfter(self._expand_with_fields, match)
             return
         self._inject(match)
 
-    def _expand_with_fields(self, match: GlobalMatch) -> None:
-        """Ask for the fields, restore focus, then expand. UI thread."""
+    def _expand_with_fields(self, match: GlobalMatch, start: Any = None) -> None:
+        """Ask for the fields, restore focus, then expand. UI thread.
+
+        *start* is the field already found by a chooser that asked first.
+        """
         from quill.core.abbreviations import resolve_expansion
         from quill.core.expansion.destination import MOVED_REASON, UNREADABLE_REASON
         from quill.core.expansion.matcher import typed_case_keeping_length
@@ -388,12 +383,12 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
         # The field the abbreviation was typed in, before the form takes the
         # focus (FUX-07). Already somewhere else: nothing was erased, so the
         # abbreviation simply stays as typed.
-        start = self._destination_now()
+        start = start or self._destination_now()
         if start is None:
-            self._announce(f"Not expanded, because {UNREADABLE_REASON}.")
+            self._say_failure(f"Not expanded, because {UNREADABLE_REASON}.")
             return
         if match.target_window and start.window_handle != match.target_window:
-            self._announce(f"Not expanded, because {MOVED_REASON}.")
+            self._say_failure(f"Not expanded, because {MOVED_REASON}.")
             return
         title = (
             match.abbreviation.abbreviation
@@ -429,6 +424,7 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
             caret_from_end=_caret_from_end(resolved),
             backspace_count=resolved.backspace_count,
             trailing_text=_tail(resolved),
+            delivery=self._injection_mode_now(resolved),
         )
         hook = self._hook
         if hook is not None and hasattr(hook, "expect_expansion"):
@@ -461,8 +457,9 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
 
         # Windows queuing Ctrl+V does not confirm the receiving app read the
         # clipboard. Copy is explicit; no backspaces or borrowed paste here.
-        if self._injection_mode_now() == "paste":
-            self._queue_copy_replacement(match)
+        if self._injection_mode_now(match) == "paste":
+            if getattr(match, "kind", "") != "correction":  # a typo fix is never offered as a copy
+                self._queue_copy_replacement(match)
             return
         extra: dict[str, str] = {}
         html = self._match_html(match)
@@ -470,14 +467,15 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
             # Pasted as HTML where the target takes formatting; elsewhere the
             # transaction types the plain text exactly as it would have.
             extra["html"] = html
-        result = self._text_runtime().replace_typed_text(
-            match.text,
-            backspace_count=match.backspace_count,
-            expected_window=match.target_window,
-            trailing_text=_tail(match),
-            caret_from_end=_caret_from_end(match),
-            **extra,
-        )
+        with self._clipboard_borrowed(bool(html)):
+            result = self._text_runtime().replace_typed_text(
+                match.text,
+                backspace_count=match.backspace_count,
+                expected_window=match.target_window,
+                trailing_text=_tail(match),
+                caret_from_end=_caret_from_end(match),
+                **extra,
+            )
         pasted = result.reason is ExternalTextReason.PASTE_UNCONFIRMED
         if pasted or result.reason is ExternalTextReason.TYPED_UNCONFIRMED:
             # Typed or pasted (formatted too, IW-TPL-21), and the read-back did
@@ -490,12 +488,19 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
             return
         if result.status is not OperationStatus.APPLIED:
             # Nothing was erased: the abbreviation stays as typed.
-            wx.CallAfter(self._announce, refusal_sentence(result, action="expanded"))
+            wx.CallAfter(self._say_failure, refusal_sentence(result, action="expanded"))
             return
         self._expanded(match)
 
+    def _clipboard_borrowed(self, borrowed: bool) -> Any:
+        """Around an expansion that goes through the clipboard (formatted text):
+        Clipman paused when chosen (IW-CLIP-5), as for a pasted clip."""
+        paused = getattr(self, "_clipman_paused", None)
+        return paused() if borrowed and callable(paused) else contextlib.nullcontext()
+
     def _expanded(self, match: GlobalMatch) -> None:
         """After an expansion landed: arm the undo, then count, speak and sound."""
+        self._last_correction = match.typed if getattr(match, "kind", "") == "correction" else ""
         # Arm the undo: a Backspace now puts the abbreviation back.
         hook = self._hook
         if hook is not None and _undo_allowed(match):
@@ -511,34 +516,21 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
 
     @staticmethod
     def _match_label(match: GlobalMatch) -> str:
+        if getattr(match, "kind", "") == "correction":
+            return match.typed
         if match.abbreviation is not None:
             return match.abbreviation.abbreviation
         if match.snippet is not None:
             return match.snippet.trigger
         return ""
 
-    def _injection_mode_now(self) -> str:
-        """How to deliver into the window that has focus right now.
-
-        The per-application list wins over the global preference, so one
-        stubborn program can offer a manual copy without affecting other apps.
-        """
-        from quill.core.expansion.targets import injection_mode_for
-
-        try:
-            from quill.platform.windows.foreground import foreground_window_info
-
-            process = foreground_window_info().process_name
-        except Exception:  # noqa: BLE001
-            process = ""
-        return injection_mode_for(
-            process,
-            default_mode=self._settings.injection_mode,
-            paste_processes=set(self._settings.paste_processes),
-        )
-
     def _after_expansion(self, match: GlobalMatch) -> None:
         """UI-thread follow-up: usage counters, speech, and sound."""
+        if getattr(match, "kind", "") == "correction":
+            from quill.core.sound_events import SoundEvent
+
+            self._say_outcome("Corrected", SoundEvent.WORD_CORRECTED.value)
+            return
         count = getattr(self, "_count_expansion", None)  # the destination mixin's (IW-SR-8)
         if callable(count):
             count(self._match_label(match), match.text)  # counts only, never the words

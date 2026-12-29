@@ -1042,6 +1042,7 @@ def generate_all() -> None:
     # their own flags, so a plain regeneration silently skipped them (#4704 Row 37).
     generate_inline_note_line()
     generate_diff_lines()
+    generate_inkwell_outcomes()
 
 
 def generate_expand() -> None:
@@ -1176,6 +1177,38 @@ def generate_scribe_outcomes() -> None:
     write_wav("scribe_failed.wav", failed, vol=0.46)
 
 
+def generate_inkwell_outcomes() -> None:
+    """Quill Inkwell's outcomes beyond expanded and taken back (IW-SR-7).
+
+    Each answers something typed in another program, so each is short and
+    sits under the screen reader's speech; shapes before pitch:
+
+    * **refused** -- two dull square-edged triangle notes, the second a step
+      lower and cut short: "no", without the error buzz.
+    * **waiting** -- one soft sine that rises and holds, a question left open:
+      a form or a list of choices is waiting for you.
+    * **library updated** -- a quick three-note bell turn, down then up: the
+      library changed, nothing to act on.
+    * **near miss** -- two short high blips a semitone apart: "almost".
+    """
+    refused = _concat(
+        _tone(294, 90, tri_at, _swell_env(4, 20, 0.6, 30)),
+        _silence(26),
+        _tone(262, 120, tri_at, _swell_env(4, 30, 0.5, 60)),
+    )
+    write_wav("inkwell_refused.wav", refused, vol=0.42)
+    waiting = _sweep(440, 587, 230, sine_at, _swell_env(30, 40, 0.75, 70))
+    write_wav("inkwell_waiting.wav", waiting, vol=0.32)
+    updated = _concat(_bell(880, 60), _silence(10), _bell(740, 60), _silence(10), _bell(988, 150))
+    write_wav("inkwell_library_updated.wav", updated, vol=0.36)
+    near = _concat(
+        _tone(1397, 45, sine_at, _swell_env(3, 10, 0.7, 20)),
+        _silence(40),
+        _tone(1480, 45, sine_at, _swell_env(3, 10, 0.7, 20)),
+    )
+    write_wav("inkwell_near_miss.wav", near, vol=0.30)
+
+
 def generate_inline_note_line() -> None:
     """The caret has entered a line that carries an inline note (2026-10-17).
 
@@ -1256,6 +1289,8 @@ if __name__ == "__main__":
         generate_diff_lines()
     elif "--inline-note-line" in sys.argv:
         generate_inline_note_line()
+    elif "--inkwell-outcomes" in sys.argv:
+        generate_inkwell_outcomes()
     elif "--cast-outcomes" in sys.argv:
         generate_cast_outcomes()
     elif "--radio-resumed" in sys.argv:

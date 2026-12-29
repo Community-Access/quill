@@ -128,6 +128,7 @@ class _AbbreviationEditDialog(EditDialogMoreMixin):
         self._sound_ctrl.SetSelection(0)
         grid.Add(self._sound_ctrl, 1, wx.EXPAND)
         self._add_programs_row(grid)
+        self._add_delivery_row(grid)
 
         root.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
 
@@ -137,6 +138,7 @@ class _AbbreviationEditDialog(EditDialogMoreMixin):
         self._enabled_ctrl.SetValue(True)
         root.Add(self._case_ctrl, 0, wx.LEFT | wx.BOTTOM, 10)
         self._add_pattern_box(root)
+        self._add_word_boxes(root)
         root.Add(self._space_ctrl, 0, wx.LEFT | wx.BOTTOM, 10)
         root.Add(self._enabled_ctrl, 0, wx.LEFT | wx.BOTTOM, 10)
 
@@ -348,6 +350,7 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin, ManagerOrderMixin):
             self._library.version = reloaded.version
             self._library.abbreviations = reloaded.abbreviations
             self._library.disabled_groups = reloaded.disabled_groups
+            self._library.group_delivery = reloaded.group_delivery
             message = f"Abbreviations could not be saved: {exc}"
             if self._host is not None:
                 announce = getattr(self._host, "_announce", None)

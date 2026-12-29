@@ -75,6 +75,21 @@ def _aliases(value: object) -> tuple[str, ...]:
     return tuple(found)
 
 
+#: An entry's own delivery (IW-ORG-3); a group's is "type" or "paste" alone.
+DELIVERY_MODES: tuple[str, ...] = ("inherit", "type", "paste")
+
+
+def _group_delivery(value: object) -> dict[str, str]:
+    """A stored ``group_delivery`` map, keeping only real groups and modes."""
+    if not isinstance(value, dict):
+        return {}
+    return {
+        str(group).strip(): str(mode)
+        for group, mode in value.items()
+        if str(group).strip() and mode in ("type", "paste")
+    }
+
+
 def _as_int(value: object) -> int:
     return int(value) if isinstance(value, int) and not isinstance(value, bool) else 0
 
@@ -106,6 +121,10 @@ def entry_from_dict(raw: dict[str, object]) -> Abbreviation:
         apps=_app_names(raw.get("apps")),
         aliases=_aliases(raw.get("aliases")),
         pattern=bool(raw.get("pattern", False)),
+        anywhere=bool(raw.get("anywhere", False)),
+        immediate=bool(raw.get("immediate", False)),
+        deny_apps=_app_names(raw.get("deny_apps")),
+        delivery=_one_of(raw.get("delivery"), DELIVERY_MODES, "inherit"),
     )
 
 
@@ -130,6 +149,10 @@ def entry_to_dict(a: Abbreviation) -> dict[str, object]:
         **({"apps": list(a.apps)} if a.apps else {}),
         **({"aliases": list(a.aliases)} if a.aliases else {}),
         **({"pattern": True} if a.pattern else {}),
+        **({"anywhere": True} if a.anywhere else {}),
+        **({"immediate": True} if a.immediate else {}),
+        **({"deny_apps": list(a.deny_apps)} if a.deny_apps else {}),
+        **({"delivery": a.delivery} if a.delivery != "inherit" else {}),
     }
 
 
@@ -177,6 +200,7 @@ def load_abbreviation_library(data_dir: Path | None = None) -> AbbreviationLibra
     groups = data.get("disabled_groups")
     if isinstance(groups, list):
         library.disabled_groups = [g.strip() for g in groups if isinstance(g, str) and g.strip()]
+    library.group_delivery = _group_delivery(data.get("group_delivery"))
     return _recover(path, library, defaults=False) if damaged else library
 
 
@@ -224,6 +248,9 @@ def save_abbreviation_library(library: AbbreviationLibrary, data_dir: Path | Non
         # Only when a group is off, so a file nobody switched a group in reads
         # exactly as it did; an older build ignores the key and expands all.
         payload["disabled_groups"] = sorted(library.disabled_groups, key=str.casefold)
+    if library.group_delivery:
+        # Only when a group has its own delivery, for the same reason.
+        payload["group_delivery"] = dict(sorted(library.group_delivery.items()))
     write_json_atomic(path, payload)
     if recovery is not None and recovery[0] == path.resolve():
         library._recovery = None
@@ -241,5 +268,6 @@ def save_abbreviation_library_or_reload(
         library.version = reloaded.version
         library.abbreviations = reloaded.abbreviations
         library.disabled_groups = reloaded.disabled_groups
+        library.group_delivery = reloaded.group_delivery
         return False
     return True

@@ -37,12 +37,12 @@ from quill.core.expansion.keystrokes import (
 )
 from quill.core.expansion.matcher import (
     GlobalMatch,
-    match_abbreviation,
     match_buffer,
 )
 from quill.core.expansion.ring_buffer import RingBuffer
 from quill.core.expansion.targets import is_denied_target
 from quill.core.expansion.undo import UndoPlan, UndoTracker, still_in_place
+from quill.platform.windows.expansion_hook_words import HookWordsMixin, Notice
 from quill.platform.windows.expansion_keys import (
     _async_key_down,
     _focused_control,
@@ -131,7 +131,7 @@ _user32.CallNextHookEx.argtypes = [
 ]
 
 
-class ExpansionHook:
+class ExpansionHook(HookWordsMixin):
     """Watches typing system-wide and reports abbreviation matches.
 
     ``get_library`` is called for each candidate word, so edits in the manager
@@ -151,8 +151,14 @@ class ExpansionHook:
         on_unreachable_window: Callable[[], None] | None = None,
         get_snippet_library: Callable[[], object] | None = None,
         get_snippet_context: Callable[[], Mapping[str, str]] | None = None,
+        get_options: Callable[[], object] | None = None,
+        on_notice: Callable[[Notice], None] | None = None,
     ) -> None:
         self._on_match = on_match
+        # Learn mode, near misses, AutoCorrect and the spelling alert, each off
+        # until chosen (expansion_hook_words); read again on every word.
+        self._get_options, self._on_notice = get_options, on_notice
+        self._declined: set[str] = set()
         self._get_library = get_library
         self._get_clipboard_text = get_clipboard_text or (lambda: "")
         # Snippets are a second source of triggers, and both seams are optional
@@ -186,7 +192,7 @@ class ExpansionHook:
         # low-level mouse hook costs nothing the rest of the time.
         self._mouse_handle: int | None = None
         self._mouse_callback: object = None
-        self._work: queue.Queue[GlobalMatch | UndoPlan | None] = queue.Queue()
+        self._work: queue.Queue[GlobalMatch | UndoPlan | Notice | None] = queue.Queue()
         self._worker: threading.Thread | None = None
         self._watchdog: threading.Thread | None = None
         self._stopping = threading.Event()
@@ -350,6 +356,7 @@ class ExpansionHook:
         # half-typed is not under it, and Backspace is no longer an undo.
         self._buffer.clear()
         self._undo.interrupt()
+        self._near = None
         self._post(_WM_UNWATCH_MOUSE)
 
     def _run_watchdog(self) -> None:
@@ -426,6 +433,7 @@ class ExpansionHook:
         if kind is KeyKind.CARET_MOVE:
             self._buffer.clear()
             self._undo.interrupt()
+            self._near = None
             return False
         if vk == _VK_BACK:
             return self._backspace()
@@ -437,6 +445,7 @@ class ExpansionHook:
         # Treating that as a command wiped the buffer mid-word and made
         # expansion look broken for everyone outside a US layout.
         if (_key_down(_VK_CONTROL) or _key_down(_VK_MENU)) and not _is_altgr_char(vk):
+            self._chord_text = self._buffer.text()  # for the Expand Word chord
             self._buffer.clear()
             self._undo.interrupt()
             return False
@@ -468,6 +477,7 @@ class ExpansionHook:
         # Any real key the user types means an earlier expansion is no longer
         # the thing a Backspace would take back.
         self._undo.interrupt()
+        self._near, self._chord_text = None, ""
         char = packet_char(self._packet_scan) if vk == 0xE7 else _key_to_char(vk)  # VK_PACKET
         if char is None:
             self._buffer.clear()
@@ -498,11 +508,18 @@ class ExpansionHook:
             snippet_context_provider=self._get_snippet_context,
         )
         if match is None:
+            # An entry set to expand on its last letter, or a correction.
+            match = self._immediate_match(char, library, window.process_name)
+        if match is None:
+            match = self._after_word(char, library, window.process_name, window.hwnd)
+        if match is None:
             return False
         self._buffer.clear()
         # The window the abbreviation was typed in: the expansion is typed
         # there or nowhere (FUX-07; InkwellTextRuntime's expected_window).
         match.target_window = window.hwnd
+        if self._learn_instead(match):
+            return False  # learn mode: said, not typed, and the key goes through
         return self._queue_match(match)
 
     def _queue_match(self, match: GlobalMatch) -> bool:
@@ -544,6 +561,7 @@ class ExpansionHook:
         pressed while the undo is typed is held and pressed after it.
         """
         self._buffer.backspace()
+        self._near = None
         if self._undo.hold_backspace():
             return True
         plan = self._undo.take_undo(
@@ -598,49 +616,6 @@ class ExpansionHook:
         self._reported_windows.add(hwnd)
         self._on_unreachable()
 
-    # -- manual expansion --------------------------------------------------------
-
-    def expand_now(self) -> bool:
-        """Expand the word just typed, without waiting for a trigger character.
-
-        The global counterpart of QUILL's "Expand Abbreviation" command: it
-        works mid-word, at the end of a line, and for entries whose trigger mode
-        is ``manual``. Returns False when the buffer's last word matches nothing.
-        """
-        # The whole buffer, not the word cut at punctuation: the matcher finds
-        # the trigger at its end, so ":sig" and "e.g" expand here as typed.
-        text = self._buffer.text()
-        if not text.strip() or text[-1].isspace():
-            return False
-        try:
-            library = self._get_library()
-        except Exception:  # noqa: BLE001
-            return False
-        snippets = None
-        if self._get_snippet_library is not None:
-            try:
-                snippets = self._get_snippet_library()
-            except Exception:  # noqa: BLE001 - a snippet source must not break typing
-                snippets = None
-        # A typed trigger's matching (apps, typed case, fields), minus only the
-        # trigger-character test, so entries set to "manual" still expand here.
-        window = foreground_window_info()
-        match = match_abbreviation(
-            text,
-            library,
-            self._get_clipboard_text,
-            process_name=window.process_name,
-            trigger_char=None,
-            snippet_library=snippets,  # type: ignore[arg-type]
-        )
-        if match is None:
-            return False
-        self._buffer.clear()
-        match.target_window = int(window.hwnd or _user32.GetForegroundWindow() or 0)
-        self._undo.expecting()
-        self._work.put(match)
-        return True
-
     def expect_expansion(self) -> None:
         """An expansion is about to be typed outside the hook's own queue (after
         a fill-in form): let :meth:`note_expansion` arm its undo."""
@@ -672,7 +647,9 @@ class ExpansionHook:
             if item is None:
                 return
             try:
-                if isinstance(item, UndoPlan):
+                if isinstance(item, Notice):
+                    self._dispatch_notice(item)
+                elif isinstance(item, UndoPlan):
                     applied = True
                     try:
                         if self._on_undo is not None:
