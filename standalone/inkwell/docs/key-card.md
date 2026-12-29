@@ -6,7 +6,7 @@
 
 Quill Inkwell expands abbreviations as you type, in any program.
 
-These are the 10 keys you will use most, grouped by task. Every key here
+These are the 13 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.
 Press F1 on any control to hear what it does, and Alt to reach the menus.
 
@@ -27,6 +27,14 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Ctrl+Shift+E** | Expand in Other Applications |
 | **Ctrl+C** | Copy Expansion |
 | **Ctrl+W** | Minimize to Tray |
+
+## Clipboard
+
+| Key | Action |
+| --- | --- |
+| **Ctrl+H** | Clipboard History |
+| **Ctrl+Shift+J** | Append Mode |
+| **Ctrl+Shift+S** | Speak Clipboard |
 
 ## Help and settings
 

@@ -10,9 +10,8 @@ there is exactly **one** library. Inkwell and QUILL read and write the same
 either and it works in both immediately, with no import, export, or sync.
 
 The window is small on purpose: expansion is a background service, so Inkwell
-lives in the system tray and its window is only where you manage the list.
-Clipboard handling stays deliberately minimal -- a snapshot for ``${clipboard}``
-and nothing more.
+lives in the system tray and its window is only where you manage the list. Its
+clipboard history is off until turned on (:mod:`quill.apps.inkwell_clipboard`).
 
 Bootstrap mirrors the other family apps: single-instance via ``core.ipc``, an
 :class:`~quill.ui.app_shell.AppShellFrame` host for announcements, tray, and
@@ -30,6 +29,8 @@ import wx
 
 from quill.apps import inkwell_first_task, release_channel_menu
 from quill.apps.inkwell_ai import InkwellAiMixin
+from quill.apps.inkwell_clipboard import InkwellClipboardMixin
+from quill.apps.inkwell_clipboard_menu import InkwellClipboardMenuMixin
 from quill.apps.inkwell_family import InkwellFamilyMixin
 from quill.apps.inkwell_keys import InkwellKeysMixin
 from quill.apps.inkwell_list import InkwellListMixin
@@ -38,7 +39,6 @@ from quill.apps.inkwell_preferences import InkwellStartupMixin, open_preferences
 from quill.core.abbreviations import (
     AbbreviationLibrary,
     load_abbreviation_library,
-    save_abbreviation_library,
 )
 from quill.core.app_version import describe_version, installed_version
 from quill.core.expansion.settings import (
@@ -71,6 +71,8 @@ class QuillInkwellFrame(
     InkwellDestinationMixin,
     InkwellKeysMixin,
     InkwellListMixin,
+    InkwellClipboardMixin,
+    InkwellClipboardMenuMixin,
     InkwellStartupMixin,
     InkwellAiMixin,
     InkwellFamilyMixin,
@@ -111,6 +113,7 @@ class QuillInkwellFrame(
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
         # Show/hide, Quick Insert and Expand Word: none until chosen.
         self._start_inkwell_keys()
+        self._start_clipboard_history()  # off until turned on (inkwell_clipboard)
         self.frame.Bind(wx.EVT_CLOSE, self._on_close)
         # Safe Mode means "do the minimum and touch nothing": a global keyboard
         # hook is exactly the kind of thing it exists to keep switched off.
@@ -133,11 +136,11 @@ class QuillInkwellFrame(
     # -- menus -------------------------------------------------------------------
 
     def _build_menu_bar(self) -> None:
-        """File, Edit, View, Abbreviations, Tools, AI, Help (2026-12-28).
+        """File, Edit, View, Abbreviations, Clipboard, Tools, AI, Help (2026-12-28).
 
         Microsoft's order for the menus Word and Notepad share (rule 1), with
-        Abbreviations between View and Tools as QUILL Cast has its own menus,
-        and AI just before Help as in every small app. Menus
+        Abbreviations and Clipboard between View and Tools as QUILL Cast has
+        its own menus, and AI just before Help as in every small app. Menus
         hold commands; settings live in Preferences (Tools, Ctrl+,). The one
         setting that is also a command, pausing expansion, is a check item in
         Abbreviations, where people reach for it.
@@ -190,6 +193,7 @@ class QuillInkwellFrame(
         bind(wx.EVT_MENU, lambda _e: self.expand_now(), id=self._expand_now_id)
         bind(wx.EVT_MENU, self._on_pause_item, id=self._pause_item_id)
         menu_bar.Append(abbr_menu, "&Abbreviations")
+        self._append_clipboard_menu(menu_bar)  # inkwell_clipboard_menu
 
         tools_menu = wx.Menu()
         prefs_id = wx.NewIdRef()  # Ctrl+, in every app (qc.md X-01); P is pasting
@@ -384,34 +388,6 @@ class QuillInkwellFrame(
         self._reload_list()
         self._refresh_status()
 
-    def new_from_clipboard(self) -> None:
-        """Turn whatever is on the clipboard into a new abbreviation."""
-        import uuid
-
-        from quill.core.abbreviations import Abbreviation
-        from quill.ui.abbreviation_manager_dialog import _AbbreviationEditDialog
-
-        text = self._clipboard_text()
-        if not text.strip():
-            self._announce("The clipboard has no text to save.")
-            return
-        entry = Abbreviation(id=str(uuid.uuid4()), abbreviation="", expansion=text)
-        dlg = _AbbreviationEditDialog(
-            self.frame,
-            entry,
-            categories=sorted({a.category for a in self._library.abbreviations if a.category}),
-        )
-        result = self._show_modal_dialog(dlg.dialog, "New Abbreviation")
-        if result == wx.ID_OK and dlg.trigger_text:
-            dlg.apply_to(entry)
-            self._library.abbreviations.append(entry)
-            self._library.abbreviations.sort(key=lambda a: a.abbreviation.lower())
-            save_abbreviation_library(self._library, self._data_dir)
-            self._library_stamp = None
-            self._reload_list()
-            self._announce(f"Saved {entry.abbreviation}.")
-        dlg.close()
-
     # -- lifecycle ---------------------------------------------------------------
 
     def _show_about(self) -> None:
@@ -448,11 +424,13 @@ class QuillInkwellFrame(
             self._announce("Quill Inkwell is still expanding, in the tray.")
             return
         self._stop_expansion()
+        self._stop_clipboard_history()
         self._remove_tray_icon()  # a live tray icon kept the process running
         event.Skip()
 
     def _exit_application(self) -> None:
         self._stop_expansion()
+        self._stop_clipboard_history()
         super()._exit_application()
 
 

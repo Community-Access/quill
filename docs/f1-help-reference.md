@@ -2415,7 +2415,7 @@ Control coverage: 417 audited sites (417 helped).
 
 ## Quill Inkwell
 
-Control coverage: 35 audited sites (35 helped).
+Control coverage: 49 audited sites (49 helped).
 
 ### Every window, and what it is for
 
@@ -2435,7 +2435,21 @@ Control coverage: 35 audited sites (35 helped).
 
 **Choose Your AI.** Choose where Quill Inkwell's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Inkwell signs in on its own, as QUILL Inkwell. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
+**Choose a Clip Slot.** The twelve clip slots, the same ones as QUILL's Copy Tray, each with its name and first words or empty. Choose one and press Enter.
+
 **Choose a Document.** Pick the document Suggest Abbreviations reads: plain text, Markdown, Word or rich text. Nothing is sent yet; you are asked first, and Cancel sends nothing.
+
+**Clear the Clipboard History.** Confirms deleting every entry in the clipboard history. Pinned entries are kept. No is the default.
+
+**Clipboard History.** What you copied in any program, newest first, kept while the clipboard history is on. Type in Search to narrow the list. On an entry, Enter pastes it where you were working, Space marks it, full stop unmarks it and slash clears every mark; Paste in Order then pastes the marked entries one per Ctrl+V, and Combine joins them. The Applications key lists everything else.
+
+**Clipman Entries.** Entries you copied inside Clipman are on the clipboard. Make Abbreviations turns the named ones into Quick Insert abbreviations; Add to History adds them all to Inkwell's clipboard history.
+
+**Clipman Is Running.** Clipman already keeps a clipboard history on this computer. Keep Using Clipman leaves the history to Clipman, so you are not keeping two; Let Inkwell Keep It Too turns on Inkwell's history as well.
+
+**Clipman Password.** Clipman keeps its history behind a password. Type it to import Clipman's history into Inkwell's. Inkwell uses it once and does not keep it.
+
+**Combine Marked Entries.** Choose what goes between the marked entries when they are joined into one. The joined text is copied to the clipboard.
 
 **Date or Time.** Today's date, the time, or both, worked out when the entry is used: today, a day some days, weeks or workdays away, or a weekday such as next Monday. Write it as shows each way of writing it, including 12-hour and 24-hour time.
 
@@ -2461,6 +2475,8 @@ Control coverage: 35 audited sites (35 helped).
 
 **Manage Abbreviations.** Your whole abbreviation library in one place: create, edit, delete, and switch entries on or off, with search and a category filter to find the one you mean. The Applications key on an entry opens a menu to edit, copy, duplicate, switch off or delete it. Import brings a library in from another program or from Word's AutoCorrect, with a preview first, and Undo Last Import takes it back; Export saves yours as a file. Groups switches whole groups on or off. Every change saves immediately and reaches QUILL's editor too, because both apps read the same library.
 
+**Name Entry.** A name for a clipboard history entry. The name is said instead of the entry's first words. Leave it empty to remove the name.
+
 **New Abbreviation.** Create one abbreviation: the trigger word you will type, and the expansion that replaces it. Insert Variable, Alt V, puts in questions, dates, sections, other entries and keys without typing any syntax. Expand after chooses which keys fire it, including never, for Quick Insert only, and Programs where it works. OK says any problem or conflict first, then saves it into the shared library.
 
 **Optional Section.** A section typed only when its check box is checked in the fill-in form. Name the check box and say whether it starts checked; the text you type inside the section afterwards is what it includes.
@@ -2475,7 +2491,7 @@ Control coverage: 35 audited sites (35 helped).
 
 **Quill Inkwell.** The manager window for a service that lives in the system tray: type an abbreviation in any application -- a browser, a mail client, a form -- and Inkwell replaces it with the text you saved. The list shows your library, which is the same library QUILL's editor expands from, so an abbreviation added in either works in both immediately. Enter on an entry edits it, and the Applications key opens a menu of what you can do with it. Closing this window keeps expansion running in the tray unless you turn that off in Preferences. Right after an expansion, in any program, Backspace puts back what you typed.
 
-**Quill Inkwell Preferences.** Every Quill Inkwell setting, in five pages: General, Expansion, Excluded Applications, Sound and Speech, and Keys. Arrow through the list of pages, Tab into one, or type in Find a setting. OK keeps your changes; a key chosen on the Keys page takes effect at once.
+**Quill Inkwell Preferences.** Every Quill Inkwell setting, in six pages: General, Expansion, Excluded Applications, Sound and Speech, Clipboard, and Keys. Arrow through the list of pages, Tab into one, or type in Find a setting. OK keeps your changes; a key chosen on the Keys page takes effect at once.
 
 **Repeated Rows.** A block the fill-in form can add again and again with Add another, such as invoice lines or attendees. Questions put inside it are asked for each row.
 
@@ -2505,6 +2521,8 @@ Control coverage: 35 audited sites (35 helped).
 
 **Try With My Own Answers.** The fill-in form the template asks, to answer as you would when using it. Insert shows what your answers would type; nothing is typed anywhere, and no answer is remembered.
 
+**Turn Off Clipboard History.** Confirms turning off the clipboard history, which deletes everything it kept, pinned entries too. No is the default.
+
 **Update downloaded.** A new Quill Inkwell is on disk and ready. Install and restart now applies it and relaunches -- your abbreviations and settings are kept -- or Open folder shows you the installer to run later.
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
@@ -2516,9 +2534,25 @@ Control coverage: 35 audited sites (35 helped).
 - `self._list`: Your abbreviation library: each row is a trigger word, the start of what it expands to, and its category, with disabled entries marked. Enter edits the selected one; the Applications key or Shift+F10 opens a menu with Edit Abbreviation, Copy Expansion, New from Clipboard and Manage Abbreviations (Ctrl+M), where you add, delete and import. This list follows the same library QUILL's editor expands from.
 - `manage_btn`: Open the Manage Abbreviations dialog: create, edit, delete, enable or disable entries, and import or export the whole library. Changes save immediately and work in QUILL too.
 - `quick_btn`: Pick an abbreviation and have its expansion typed into the window you were just working in -- the way to use entries set to expand only manually. Also on Ctrl+K here, and from any program on the key you choose with File, Quick Insert Key.
+#### (module level) (`quill/apps/inkwell_clipboard_prefs.py`)
+
+- `listing`: Every clipboard command that works from any program, with its key or None. They work while the clipboard history is on. Paste the 1st to 10th most recent entry start on Alt+Shift+1 to Alt+Shift+0; the clip slots have no keys until you choose them. A key QUILL or another program already uses is not set, and the row says so. Change and Clear act on the selected row.
+- `change`: Choose the selected command's key: type it, or press Record Key and press it. A key another program or app in the family uses is refused with whose it is.
+- `clear`: Take the selected command's key away, so nothing is registered for it.
+#### ClipboardPage (`quill/apps/inkwell_clipboard_prefs.py`)
+
+- `self.enabled`: Keep a history of what you copy in any program, encrypted for your Windows account, so Alt+Shift+1 to Alt+Shift+0 paste the ten most recent and Clipboard History lists them all. Off until you turn it on; turning it off deletes everything it kept. Copies from password managers, sign-in windows and password fields are never kept.
+- `self.size`: How many entries the history keeps. When it is full, the oldest entry that is not pinned makes room for the newest.
+- `self.days`: Entries older than this many days are deleted, except pinned ones. 0 keeps every entry until the history is full.
+- `self.clear_after`: Clear the clipboard after Inkwell pastes an entry, and, in append mode, after each Ctrl+V, so what you pasted does not stay on the clipboard.
+- `self.clipman_path`: The full path of clipman.exe, for a copy of Clipman Inkwell does not find on its own. Usually empty: Inkwell finds a running Clipman, or one that starts with Windows.
+#### ClipboardHistoryWindow (`quill/apps/inkwell_clipboard_window.py`)
+
+- `self._search`: Type words to show only the entries that hold them, in any order: their text, their name or the program they came from. Empty shows every entry.
+- `self._list`: What you copied, newest first: where the entry is in the marked order, what it is and its first words, the program it came from, and whether it is pinned. Enter pastes it where you were working; Space marks it, full stop unmarks it and slash clears every mark; Delete deletes it; F2 names it; Ctrl+C copies it back. The Applications key or Shift+F10 opens a menu of everything you can do with it.
+- `close`: Close the clipboard history. Marks are kept until Inkwell closes.
 #### ExcludedEditor (`quill/apps/inkwell_preference_pages.py`)
 
-- `self.list`: The programs Quill Inkwell never types into, by file name, on top of the password managers and Windows sign-in prompts that are always left alone. Delete removes the selected program; the Applications key or Shift+F10 opens a menu with Remove. Saved when you press OK.
 - `self.entry`: Type a program's file name, such as notepad.exe, or pick one that is running now from the list, then press Add.
 - `self.add`: Add the program in the box to the list.
 - `self.remove`: Remove the selected program from the list.

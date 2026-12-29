@@ -201,6 +201,11 @@ _REGISTER_HOTKEY_SITES: dict[str, str] = {
     "ui/main_frame_hotkeys.py": "Settings.global_hotkeys",
     # Inkwell's Quick Insert and Expand Word keys: InkwellSettings defaults.
     "apps/inkwell_keys.py": "InkwellSettings quick_insert_hotkey, expand_now_hotkey",
+    # Inkwell's clipboard history keys: nothing by default, because the history
+    # is off until the listener turns it on (IW-CLIP-3). Then the paste recent
+    # keys (Alt+Shift+1 to Alt+Shift+0), less any QUILL or QUILL Lite binds, and
+    # Ctrl+V only for the length of a Paste in Order run.
+    "apps/inkwell_clipboard_keys.py": "clipboard history keys, none while the history is off",
     # QUILL Transcribe's start and stop key: Alt+Shift+\ until the listener
     # chooses another (DEFAULT_DICTATION_HOTKEY, in default_system_wide_keys).
     "apps/transcribe_keys.py": "TranscribeSettings.dictation_hotkey, Alt+Shift+\\ by default",

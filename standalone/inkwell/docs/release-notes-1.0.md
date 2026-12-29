@@ -126,11 +126,25 @@ hide Inkwell's window, one for Quick Insert, and one to expand the word you
 just typed. None of them exists until you choose it, because a key like that is
 taken away from every other program. You will find them on the **Keys** page of
 **Tools > Preferences...** (**Ctrl+,**), each with a **Change** button and a
-**Clear** button.
+**Clear** button. The clipboard history's keys are listed on the same page.
 
 Type the key you want and press Enter, and Inkwell says the key back. If
 another QuillVille app or another program already uses it, Inkwell tells you,
 and your old choice stays.
+
+### A clipboard history, if you want one
+
+Inkwell can keep a history of what you copy in any program. It is off until
+you turn on **Keep a history of what I copy** on the **Clipboard** page of
+Preferences. While it is on, **Alt+Shift+1** to **Alt+Shift+8** paste your
+recent copies in any program, and **Clipboard > Clipboard History...**
+(**Ctrl+H**) lists them all: search, pin, name, mark entries with Space and
+paste them in order with Ctrl+V, or combine them into one. Copies from password
+managers, sign-in windows and password fields are never kept, the history is
+encrypted for your Windows account, and turning it off deletes it. If you use
+Clipman, Inkwell asks before keeping a second history, and the
+**Clipboard > Clipman** submenu works with it without ever changing Clipman's
+own history.
 
 ### A little help from AI, if you want it
 
@@ -154,8 +168,9 @@ or folder, and only after you say yes.
 
 ### Everything else
 
-- **Tools > Preferences...** (**Ctrl+,**) has every setting, in five pages:
-  General, Expansion, Excluded Applications, Sound and Speech, and Keys. Sound
+- **Tools > Preferences...** (**Ctrl+,**) has every setting, in six pages:
+  General, Expansion, Excluded Applications, Sound and Speech, Clipboard, and
+  Keys. Sound
   and Speech has **Play a sound when text expands**, on at first, and **App
   Sounds Play On...**, to choose where Inkwell's own sounds play.
   **Alt+Shift+M** turns those sounds off and on.
@@ -234,7 +249,9 @@ exactly what that means.
   can add programs of your own on the Excluded Applications page of
   Preferences.
 - An ordinary expansion never touches your clipboard. The clipboard is read
-  only for an expansion that asks for it, and is never stored.
+  only for an expansion that asks for it, and is never stored by expansion.
+  The clipboard history is separate, off until you turn it on, and deletes
+  everything it kept when you turn it off.
 - **Ctrl+Shift+E** stops it. Safe Mode never starts it.
 
 The AI features send only what you choose to send: your question and your
@@ -252,8 +269,9 @@ document commands.
   Expansion page of Preferences. Inkwell then offers Copy Replacement or Cancel without
   changing the text you typed. The user guide explains how to do this for one
   program only.
-- **Plain text only.** An expansion is typed as plain text. Formatted text is
-  not supported yet.
+- **Formatting only where it is accepted.** A formatted abbreviation keeps its
+  bold, italic, links and lists in Word, Outlook and web editors that accept
+  formatting. Everywhere else it is typed as plain text.
 - **One list for every program.** You cannot yet make an abbreviation that
   works only in one program.
 - **Windows only.** There is no Mac version.
@@ -272,11 +290,7 @@ We would rather tell you what is unfinished than have you find out.
   1.0.
 - **Abbreviations from Quillins.** QUILL's editor expands abbreviations that
   Quillins add. Inkwell does not yet.
-- **An optional companion for the Clipman clipboard manager** is planned. It
-  will never be required.
-
-Inkwell keeps no clipboard history and has no macros or scripting. That is on
-purpose, not unfinished.
+Inkwell has no macros or scripting. That is on purpose, not unfinished.
 
 ## Your version, and updates
 

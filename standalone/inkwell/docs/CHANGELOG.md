@@ -61,6 +61,38 @@
   answers and today's date, problems are said in words with the piece they
   belong to, and Try with my own answers shows the real result before you use it.
 
+- **A clipboard history, off until you turn it on.** On the new Clipboard page
+  of Preferences, Keep a history of what I copy keeps what you copy in any
+  program, encrypted for your Windows account; copies from password managers,
+  sign-in windows and password fields are never kept, and turning it off asks
+  first and deletes everything it kept. While it is on, Alt+Shift+1 to
+  Alt+Shift+8 paste the eight most recent copies in any program (QUILL uses
+  Alt+Shift+9 and Alt+Shift+0, so Inkwell does not take them, and says so once).
+  The new Clipboard menu has Clipboard History (Ctrl+H) -- search, pin, name,
+  delete, copy back, mark with Space, unmark with full stop, clear marks with
+  slash, Paste in Order one entry per Ctrl+V, and Combine -- Append Mode
+  (Ctrl+Shift+J), Speak Clipboard (Ctrl+Shift+S), Clear Clipboard
+  (Ctrl+Shift+Delete), Stop Paste in Order (Ctrl+Shift+O), and twelve clip
+  slots shared with QUILL's Copy Tray. Every clipboard key can be changed on the
+  Keys page. A command that cannot act is dimmed and its key says why.
+
+- **Expansion in other programs.** A mouse click now ends the Backspace undo,
+  and a Backspace that cannot undo is no longer lost. Expand Word works for
+  abbreviations that start with punctuation, such as :sig. Formatted
+  abbreviations keep their formatting in Word, Outlook and web editors that
+  accept it, and are typed as plain text everywhere else. Entries that press
+  keys stop safely if the window changes. When Inkwell borrows the clipboard
+  and puts it back, the restored text is no longer recorded again by Windows
+  clipboard history, Clipman or Inkwell's own history.
+
+- **Works with Clipman.** If Clipman is running when you turn the history on,
+  Inkwell asks whether to keep using Clipman (the default) or keep a history
+  too. Clipboard > Clipman opens Clipman's history, sends the clipboard or
+  marked entries to it, imports its history (asking for its password once, and
+  not keeping it), turns entries you copied inside Clipman into abbreviations,
+  and can pause Clipman while Inkwell pastes. Inkwell never changes Clipman's
+  own history.
+
 - **Back Up and Restore Family Settings in the File menu.** File > Back Up
   Family Settings... (Ctrl+Shift+F10) saves one zip with the settings of every
   QUILL app on this computer, Quill Inkwell's settings and your abbreviations

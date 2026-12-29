@@ -16,11 +16,15 @@ Build with Wizard... in the edit window makes a template with no template code: 
 
 ## Backspace takes it back
 
-If an abbreviation expands when you did not want it, press Backspace before you type anything else, in any program, and Inkwell puts back what you typed and says "Undone." There is no time limit, and screen-reader reading keys such as Insert+Up Arrow do not count as typing, so you can check the line first. With JAWS, one Backspace is always one Backspace.
+If an abbreviation expands when you did not want it, press Backspace before you type anything else, in any program, and Inkwell puts back what you typed and says "Undone." A mouse click ends the chance to undo, and a Backspace that cannot undo still deletes as usual. There is no time limit, and screen-reader reading keys such as Insert+Up Arrow do not count as typing, so you can check the line first. With JAWS, one Backspace is always one Backspace.
 
-## Preferences in five pages
+## A clipboard history, off until you want it
 
-Tools > Preferences (Ctrl+,) has General, Expansion, Excluded Applications, Sound and Speech, and Keys, and opens on the page you used last. The Keys page is where you choose the keys that work from any program, each with Change and Clear. Play a sound when text expands is on at first, and the sound is now short and soft. View > Minimize to Tray is Ctrl+W.
+Turn on Keep a history of what I copy, on the Clipboard page of Preferences, and Alt+Shift+1 to Alt+Shift+8 paste your recent copies in any program. Clipboard > Clipboard History (Ctrl+H) lists them all: search, pin, name, mark entries with Space and paste them in order with Ctrl+V, or combine them into one. Copies from password managers, sign-in windows and password fields are never kept, the history is encrypted for your Windows account, and turning it off deletes it. If you use Clipman, Inkwell asks before keeping a second history, and the Clipman submenu opens, sends to and imports from it.
+
+## Preferences in six pages
+
+Tools > Preferences (Ctrl+,) has General, Expansion, Excluded Applications, Sound and Speech, Clipboard, and Keys, and opens on the page you used last. The Keys page is where you choose the keys that work from any program, each with Change and Clear. Play a sound when text expands is on at first, and the sound is now short and soft. View > Minimize to Tray is Ctrl+W.
 
 ## Menus that say what you can do
 

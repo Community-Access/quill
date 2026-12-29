@@ -31,6 +31,7 @@ abbreviations QUILL's editor expands. There is one library, shared.
 12. [Typing versus pasting](#12-typing-versus-pasting)
 13. [Import and export](#13-import-and-export)
 14. [Preferences](#14-preferences)
+14b. [Clipboard history](#14b-clipboard-history)
 15. [Keyboard reference](#15-keyboard-reference)
 16. [Portable mode](#16-portable-mode)
 17. [Safe Mode](#17-safe-mode)
@@ -474,6 +475,16 @@ signature into the program you were in.
 Preferences (section 3) from anywhere, or **Ctrl+Alt+E** in the Abbreviations menu -- expands the word before the cursor without waiting for a
 space or punctuation. Use it mid-word, at the end of a line where you do not want
 a trailing space, or for an abbreviation you have set never to expand on its own.
+It also works for an abbreviation that starts with punctuation, such as `:sig`.
+
+**Entries that press keys.** An entry that presses keys, such as Tab between
+two parts of a form, is typed only from Quick Insert. If another window comes
+to the front, or the cursor moves somewhere the entry did not send it, typing
+stops and Inkwell says why. Backspace does not undo these entries.
+
+**Formatted entries.** Bold, italic, underline, links and lists are pasted with
+their formatting in Word, Outlook and web editors that accept formatting.
+Everywhere else the plain text is typed.
 
 In Quick Insert, the Applications key (or Shift+F10) on an abbreviation opens a
 small menu: **Insert** (Enter), **Review...** (Alt+R) and **Copy Expansion** (Ctrl+C).
@@ -499,9 +510,10 @@ keys, such as Insert+Up Arrow to read the current line in JAWS or NVDA, or
 CapsLock with an arrow if you use CapsLock as your screen-reader key, do not
 count as typing, so Backspace still undoes afterwards. The undo is offered only
 until you do something else: type any other key, move the caret with an arrow,
-Home, End or Page key, switch to another field or program, or expand another
-abbreviation. After that, Backspace is just
-Backspace again.
+Home, End or Page key, click with the mouse, switch to another field or
+program, or expand another abbreviation. After that, Backspace is just
+Backspace again. If the undo cannot be done, your Backspace still goes through
+as an ordinary Backspace.
 
 For example, in an email you type `addr` and a space, and your whole address
 appears. You only wanted the word "addr", so you press Insert+Up Arrow to hear
@@ -681,7 +693,7 @@ as ...".
 
 ## 14. Preferences
 
-**Tools > Preferences** (Ctrl+,) holds every Inkwell setting, in five pages.
+**Tools > Preferences** (Ctrl+,) holds every Inkwell setting, in six pages.
 It opens in **Find a setting**, where you can type part of a setting's name to
 search every page at once. Tab moves to the list of pages: arrow up and down to
 choose one, and Tab again to move into it. Ctrl+Tab and Ctrl+Shift+Tab move
@@ -701,9 +713,19 @@ used last. F1 on any setting says what it does.
 | Sound and Speech | Announce every expansion | Off | A short spoken confirmation, on top of what each entry says. |
 | Sound and Speech | Play a sound when text expands | On | A short, soft sound after each expansion. |
 | Sound and Speech | App Sounds Play On... | System default | Where Inkwell's sounds play (section 14a). |
+| Clipboard | Keep a history of what I copy | Off | The clipboard history (section 14b). Turning it off deletes everything it kept. |
+| Clipboard | Entries to keep | 1000 | When the history is full, the oldest entry that is not pinned makes room. |
+| Clipboard | Delete unpinned entries after this many days | 0 | 0 keeps entries until the history is full. |
+| Clipboard | Never keep copies from these programs | Empty | Programs whose copies are never kept, on top of password managers and sign-in windows. |
+| Clipboard | Skip card numbers, one-time codes, long keys and tokens | Off | A copy that looks like one is not kept. |
+| Clipboard | Append mode joins copies with | New line | What goes between copies in append mode. |
+| Clipboard | Combine joins entries with | New line | What Combine puts between marked entries. |
+| Clipboard | Clear the clipboard after Inkwell pastes | Off | So what you pasted does not stay on the clipboard. |
+| Clipboard | Clipman program | Empty | Only if Inkwell cannot find Clipman by itself. |
 | Keys | Show and hide key | None | Shows or hides the window from anywhere (section 3). |
 | Keys | Quick Insert key | None | Opens Quick Insert from anywhere. |
 | Keys | Expand Word key | None | Expands the word just typed, from anywhere. |
+| Keys | Clipboard keys | Alt+Shift+1 to Alt+Shift+0 | Paste a recent entry, and the other clipboard keys (section 14b). Only while the history is on. |
 
 **Announcing and the sound are separate.** Turn off **Play a sound when text
 expands** to keep a quiet desk and still hear "Expanded to" when announcing is
@@ -736,6 +758,102 @@ This changes Quill Inkwell only. Your other QUILL apps keep their own choice, un
 
 Which sounds you hear comes from the family's sound scheme, and two come with it: Ink, QUILL's own and the one every app starts with, and VS Code Signals, the accessibility signal sounds from Visual Studio Code, used under the MIT licence. Choose one in the Sound Scheme window of QUILL or QUILL Lite, and Quill Inkwell plays it too, from the next time it starts. Anything VS Code Signals has no sound for stays quiet, or is spoken instead.
 
+## 14b. Clipboard history
+
+Quill Inkwell can keep a history of what you copy in any program, so you can
+paste something you copied an hour ago, not only the last thing. It is **off
+until you turn it on**: nothing is kept, and no key is taken, until you do.
+
+**Turning it on.** Open **Tools > Preferences** (Ctrl+,), go to the
+**Clipboard** page and check **Keep a history of what I copy**, then press OK.
+If Clipman is running on your computer, Inkwell first asks whether to keep
+using Clipman or let Inkwell keep a history too. **Keep Using Clipman** is the
+default, so you never end up with two histories by accident.
+
+**Turning it off** deletes everything the history kept, pinned entries too.
+Inkwell asks first, and No is the default.
+
+**What is never kept.** Copies from password managers, sign-in windows and
+password fields are never kept. You can add programs of your own on the
+Clipboard page, and choose to skip anything that looks like a card number, a
+one-time code or a long key. The history is kept on your computer only,
+encrypted so that only your Windows account can read it.
+
+### Pasting a recent copy from anywhere
+
+While the history is on, these keys work in every program:
+
+- **Alt+Shift+1** pastes the most recent entry, **Alt+Shift+2** the one before,
+  and so on up to **Alt+Shift+0** for the tenth.
+- QUILL uses Alt+Shift+9 and Alt+Shift+0 for its own commands, so Inkwell does
+  not take them. When a key cannot be set, Inkwell says so once, for example
+  "2 keys were not set, because another program is already using that key".
+  Choose other keys on the **Keys** page of Preferences, where each clipboard
+  command is listed with its key, or None, and why a key was not set.
+
+The entry is pasted where you were working, and Inkwell says what it pasted.
+
+### The Clipboard menu
+
+| Command | Key | What it does |
+| --- | --- | --- |
+| Clipboard History... | Ctrl+H | The list of everything you copied (below). |
+| Append Mode | Ctrl+Shift+J | Each copy is added to the end of the clipboard instead of replacing it. Press again to stop. |
+| Speak Clipboard | Ctrl+Shift+S | Says what is on the clipboard now. |
+| Clear Clipboard | Ctrl+Shift+Delete | Empties the clipboard. |
+| Stop Paste in Order | Ctrl+Shift+O | Ends a Paste in Order run early. |
+| Clip Slots, Store the Clipboard in a Slot... | Ctrl+Shift+F5 | Keeps the clipboard in one of twelve slots, the same slots as QUILL's Copy Tray. |
+| Clip Slots, Paste from a Slot... | Ctrl+Shift+F6 | Pastes a slot. |
+| Clip Slots, Speak a Slot... | Ctrl+Shift+F7 | Says what a slot holds. |
+
+A command that cannot act right now is dimmed when you open the menu, and if
+you press its key anyway Inkwell says why, such as "Clipboard history is off."
+
+### The Clipboard History window
+
+The window lists what you copied, newest first. Each row says where it is in
+the marked order, what it is and its first words, the program it came from,
+and whether it is pinned. Type in **Search** to show only the entries with
+those words.
+
+On an entry:
+
+- **Enter** pastes it where you were working when you opened the window.
+- **Space** marks it, **full stop** unmarks it, and **slash** clears every
+  mark. The marks are numbered in the order you make them.
+- **Delete** deletes it, **F2** names it, and **Ctrl+C** copies it back to the
+  clipboard.
+- **Ctrl+P** pins it, so it is never removed to make room, and **Ctrl+N** makes
+  it an abbreviation.
+- The Applications key, or Shift+F10, opens a menu of everything you can do,
+  with each key shown.
+
+**Paste in Order** pastes the marked entries one at a time. Close the
+window or go back to your program, and each **Ctrl+V** pastes the next marked
+entry, in order. Inkwell says which one it pasted, and Ctrl+V goes back to
+normal after the last one, or when you choose **Stop Paste in Order**.
+
+**Combine** joins the marked entries into one, with the separator you
+choose, and copies it.
+
+**Clear All** deletes every entry except pinned ones, after asking.
+
+### Clipman
+
+If you use Clipman, the **Clipman** submenu works with it. Inkwell never
+changes Clipman's own history.
+
+| Command | Key | What it does |
+| --- | --- | --- |
+| Open Clipman History | Ctrl+Shift+H | Opens Clipman's own window. Clipman must be running. |
+| Send the Clipboard to Clipman | Ctrl+Shift+F12 | Adds what is on the clipboard to Clipman. |
+| Import from Clipman... | Ctrl+Shift+I | Copies Clipman's history into Inkwell's. If Clipman has a password, Inkwell asks for it and does not keep it. |
+| Use Copied Clipman Entries... | Ctrl+Shift+U | After you copy entries inside Clipman, makes them abbreviations or adds them to Inkwell's history. Names and groups are kept. |
+| Pause Clipman While Inkwell Expands or Pastes | Ctrl+Shift+F9 | Clipman does not record what Inkwell pastes. |
+
+In the Clipboard History window, the **Send to Clipman** button sends the
+selected entry, or the marked ones.
+
 ## 15. Keyboard reference
 
 | Action | Keys |
@@ -761,6 +879,18 @@ Which sounds you hear comes from the family's sound scheme, and two come with it
 | Turn expansion in other applications on or off | Ctrl+Shift+E |
 | Preferences | Ctrl+, |
 | App Sounds on or off | Alt+Shift+M |
+| Paste the 1st to 10th most recent clipboard entry, from anywhere | Alt+Shift+1 to Alt+Shift+0, while the history is on |
+| Clipboard History | Ctrl+H |
+| Append Mode on or off | Ctrl+Shift+J |
+| Speak Clipboard | Ctrl+Shift+S |
+| Clear Clipboard | Ctrl+Shift+Delete |
+| Stop Paste in Order | Ctrl+Shift+O |
+| Store, paste or speak a clip slot | Ctrl+Shift+F5, Ctrl+Shift+F6, Ctrl+Shift+F7 |
+| Open Clipman History | Ctrl+Shift+H |
+| Send the Clipboard to Clipman | Ctrl+Shift+F12 |
+| Import from Clipman | Ctrl+Shift+I |
+| Use Copied Clipman Entries | Ctrl+Shift+U |
+| Pause Clipman While Inkwell Expands or Pastes | Ctrl+Shift+F9 |
 | The context menu of a list | Applications key, or Shift+F10 |
 | Ask about your abbreviations | Ctrl+Shift+8 |
 | Which AI Am I Using | Ctrl+F8 |
@@ -807,7 +937,9 @@ left behind on the machine.
 
 With `QUILL_SAFE_MODE=1` set, Inkwell starts without installing the keyboard
 hook at all and says so. The manager still works, so you can edit abbreviations;
-nothing is watched and nothing is typed.
+nothing is watched and nothing is typed. The clipboard history is not read,
+nothing on the clipboard is kept, and the Clipboard menu says "Safe Mode is on,
+so the clipboard tools are off."
 Every command on the AI menu says "AI is off in Safe Mode." and sends nothing.
 
 ## 18. Privacy
@@ -839,6 +971,10 @@ that means:
   in other programs, and it has no part in expansion. Ask sends your
   abbreviation list; Suggest Abbreviations and Add Abbreviations from a
   Document send the text of a document you pick, and only after you say yes.
+- **The clipboard history is separate, and off until you turn it on.** It
+  keeps what you copy, not what you type, encrypted for your Windows account,
+  and never copies from password managers, sign-in windows or password fields.
+  Turning it off deletes it (section 14b).
 - **Self-repairing, not self-extending.** Windows silently removes a keyboard
   hook that responds too slowly, so Inkwell quietly re-installs its own every few
   minutes. That refresh changes nothing about what is watched or kept.

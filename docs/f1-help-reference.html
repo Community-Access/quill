@@ -5995,7 +5995,7 @@ stop. Speakers would echo.</li>
 and hear the count.</li>
 </ul>
 <h2 id="quill-inkwell">Quill Inkwell</h2>
-<p>Control coverage: 35 audited sites (35 helped).</p>
+<p>Control coverage: 49 audited sites (49 helped).</p>
 <h3 id="every-window-and-what-it-is-for-4">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6033,9 +6033,35 @@ comes from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or
 your own key. Quill Inkwell signs in on its own, as QUILL Inkwell. The
 list says which is in use; Enter uses the selected one or signs in to
 it, and Delete signs a signed-in one out.</p>
+<p><strong>Choose a Clip Slot.</strong> The twelve clip slots, the same
+ones as QUILL’s Copy Tray, each with its name and first words or empty.
+Choose one and press Enter.</p>
 <p><strong>Choose a Document.</strong> Pick the document Suggest
 Abbreviations reads: plain text, Markdown, Word or rich text. Nothing is
 sent yet; you are asked first, and Cancel sends nothing.</p>
+<p><strong>Clear the Clipboard History.</strong> Confirms deleting every
+entry in the clipboard history. Pinned entries are kept. No is the
+default.</p>
+<p><strong>Clipboard History.</strong> What you copied in any program,
+newest first, kept while the clipboard history is on. Type in Search to
+narrow the list. On an entry, Enter pastes it where you were working,
+Space marks it, full stop unmarks it and slash clears every mark; Paste
+in Order then pastes the marked entries one per Ctrl+V, and Combine
+joins them. The Applications key lists everything else.</p>
+<p><strong>Clipman Entries.</strong> Entries you copied inside Clipman
+are on the clipboard. Make Abbreviations turns the named ones into Quick
+Insert abbreviations; Add to History adds them all to Inkwell’s
+clipboard history.</p>
+<p><strong>Clipman Is Running.</strong> Clipman already keeps a
+clipboard history on this computer. Keep Using Clipman leaves the
+history to Clipman, so you are not keeping two; Let Inkwell Keep It Too
+turns on Inkwell’s history as well.</p>
+<p><strong>Clipman Password.</strong> Clipman keeps its history behind a
+password. Type it to import Clipman’s history into Inkwell’s. Inkwell
+uses it once and does not keep it.</p>
+<p><strong>Combine Marked Entries.</strong> Choose what goes between the
+marked entries when they are joined into one. The joined text is copied
+to the clipboard.</p>
 <p><strong>Date or Time.</strong> Today’s date, the time, or both,
 worked out when the entry is used: today, a day some days, weeks or
 workdays away, or a weekday such as next Monday. Write it as shows each
@@ -6093,6 +6119,9 @@ or from Word’s AutoCorrect, with a preview first, and Undo Last Import
 takes it back; Export saves yours as a file. Groups switches whole
 groups on or off. Every change saves immediately and reaches QUILL’s
 editor too, because both apps read the same library.</p>
+<p><strong>Name Entry.</strong> A name for a clipboard history entry.
+The name is said instead of the entry’s first words. Leave it empty to
+remove the name.</p>
 <p><strong>New Abbreviation.</strong> Create one abbreviation: the
 trigger word you will type, and the expansion that replaces it. Insert
 Variable, Alt V, puts in questions, dates, sections, other entries and
@@ -6135,10 +6164,10 @@ expansion running in the tray unless you turn that off in Preferences.
 Right after an expansion, in any program, Backspace puts back what you
 typed.</p>
 <p><strong>Quill Inkwell Preferences.</strong> Every Quill Inkwell
-setting, in five pages: General, Expansion, Excluded Applications, Sound
-and Speech, and Keys. Arrow through the list of pages, Tab into one, or
-type in Find a setting. OK keeps your changes; a key chosen on the Keys
-page takes effect at once.</p>
+setting, in six pages: General, Expansion, Excluded Applications, Sound
+and Speech, Clipboard, and Keys. Arrow through the list of pages, Tab
+into one, or type in Find a setting. OK keeps your changes; a key chosen
+on the Keys page takes effect at once.</p>
 <p><strong>Repeated Rows.</strong> A block the fill-in form can add
 again and again with Add another, such as invoice lines or attendees.
 Questions put inside it are asked for each row.</p>
@@ -6194,6 +6223,9 @@ it on the clipboard; Escape lets it go.</p>
 template asks, to answer as you would when using it. Insert shows what
 your answers would type; nothing is typed anywhere, and no answer is
 remembered.</p>
+<p><strong>Turn Off Clipboard History.</strong> Confirms turning off the
+clipboard history, which deletes everything it kept, pinned entries too.
+No is the default.</p>
 <p><strong>Update downloaded.</strong> A new Quill Inkwell is on disk
 and ready. Install and restart now applies it and relaunches – your
 abbreviations and settings are kept – or Open folder shows you the
@@ -6221,15 +6253,64 @@ typed into the window you were just working in – the way to use entries
 set to expand only manually. Also on Ctrl+K here, and from any program
 on the key you choose with File, Quick Insert Key.</li>
 </ul>
+<h4 id="module-level-quillappsinkwell_clipboard_prefspy">(module level)
+(<code>quill/apps/inkwell_clipboard_prefs.py</code>)</h4>
+<ul>
+<li><code>listing</code>: Every clipboard command that works from any
+program, with its key or None. They work while the clipboard history is
+on. Paste the 1st to 10th most recent entry start on Alt+Shift+1 to
+Alt+Shift+0; the clip slots have no keys until you choose them. A key
+QUILL or another program already uses is not set, and the row says so.
+Change and Clear act on the selected row.</li>
+<li><code>change</code>: Choose the selected command’s key: type it, or
+press Record Key and press it. A key another program or app in the
+family uses is refused with whose it is.</li>
+<li><code>clear</code>: Take the selected command’s key away, so nothing
+is registered for it.</li>
+</ul>
+<h4 id="clipboardpage-quillappsinkwell_clipboard_prefspy">ClipboardPage
+(<code>quill/apps/inkwell_clipboard_prefs.py</code>)</h4>
+<ul>
+<li><code>self.enabled</code>: Keep a history of what you copy in any
+program, encrypted for your Windows account, so Alt+Shift+1 to
+Alt+Shift+0 paste the ten most recent and Clipboard History lists them
+all. Off until you turn it on; turning it off deletes everything it
+kept. Copies from password managers, sign-in windows and password fields
+are never kept.</li>
+<li><code>self.size</code>: How many entries the history keeps. When it
+is full, the oldest entry that is not pinned makes room for the
+newest.</li>
+<li><code>self.days</code>: Entries older than this many days are
+deleted, except pinned ones. 0 keeps every entry until the history is
+full.</li>
+<li><code>self.clear_after</code>: Clear the clipboard after Inkwell
+pastes an entry, and, in append mode, after each Ctrl+V, so what you
+pasted does not stay on the clipboard.</li>
+<li><code>self.clipman_path</code>: The full path of clipman.exe, for a
+copy of Clipman Inkwell does not find on its own. Usually empty: Inkwell
+finds a running Clipman, or one that starts with Windows.</li>
+</ul>
+<h4
+id="clipboardhistorywindow-quillappsinkwell_clipboard_windowpy">ClipboardHistoryWindow
+(<code>quill/apps/inkwell_clipboard_window.py</code>)</h4>
+<ul>
+<li><code>self._search</code>: Type words to show only the entries that
+hold them, in any order: their text, their name or the program they came
+from. Empty shows every entry.</li>
+<li><code>self._list</code>: What you copied, newest first: where the
+entry is in the marked order, what it is and its first words, the
+program it came from, and whether it is pinned. Enter pastes it where
+you were working; Space marks it, full stop unmarks it and slash clears
+every mark; Delete deletes it; F2 names it; Ctrl+C copies it back. The
+Applications key or Shift+F10 opens a menu of everything you can do with
+it.</li>
+<li><code>close</code>: Close the clipboard history. Marks are kept
+until Inkwell closes.</li>
+</ul>
 <h4
 id="excludededitor-quillappsinkwell_preference_pagespy">ExcludedEditor
 (<code>quill/apps/inkwell_preference_pages.py</code>)</h4>
 <ul>
-<li><code>self.list</code>: The programs Quill Inkwell never types into,
-by file name, on top of the password managers and Windows sign-in
-prompts that are always left alone. Delete removes the selected program;
-the Applications key or Shift+F10 opens a menu with Remove. Saved when
-you press OK.</li>
 <li><code>self.entry</code>: Type a program’s file name, such as
 notepad.exe, or pick one that is running now from the list, then press
 Add.</li>

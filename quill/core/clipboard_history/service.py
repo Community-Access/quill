@@ -223,6 +223,26 @@ class ClipboardHistoryService:
             self._own_writes.append(sequence)
             del self._own_writes[:-_OWN_WRITES_KEPT]
 
+    def note_own_writes(self, before: int, after: int) -> None:
+        """Every clipboard change from just after *before* up to *after* was Inkwell's.
+
+        A paste through :mod:`quill.platform.windows.text_transaction` borrows
+        the clipboard and puts the old content back: two changes the history
+        must not record. The caller reads the sequence number before and after.
+        """
+        if before <= 0 or after <= before:
+            return
+        for sequence in range(max(before + 1, after - _OWN_WRITES_KEPT + 1), after + 1):
+            self.note_own_write(sequence)
+
+    def copy_text(self, text: str, what: str = "") -> str:
+        """Put *text* on the clipboard as Inkwell's own write; the sentence says so."""
+        if not text:
+            return "There is nothing to copy."
+        if not self._write(text):
+            return "Could not copy. Another program is using the clipboard; try again."
+        return f"Copied {what}." if what else "Copied."
+
     def is_own_write(self, sequence: int) -> bool:
         with self._lock:
             return sequence > 0 and sequence in self._own_writes

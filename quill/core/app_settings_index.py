@@ -493,6 +493,60 @@ INKWELL_SETTINGS: tuple[SettingEntry, ...] = (
         description="Expands the word just typed, from any program. On the Keys page.",
         aliases=("hotkey", "shortcut", "global key", "expand now", "manual"),
     ),
+    SettingEntry(
+        "inkwell.clipboard_history",
+        "Keep a history of what I copy",
+        description="The clipboard history, off until you turn it on. On the Clipboard page.",
+        aliases=("clipboard", "history", "copy", "clips", "paste recent"),
+    ),
+    SettingEntry(
+        "inkwell.clipboard_size",
+        "Entries to keep",
+        description="How many entries the clipboard history keeps. On the Clipboard page.",
+        aliases=("clipboard", "history size", "limit", "how many"),
+    ),
+    SettingEntry(
+        "inkwell.clipboard_keep_days",
+        "Delete unpinned entries after this many days",
+        description="How long clipboard entries are kept. On the Clipboard page.",
+        aliases=("clipboard", "days", "age", "expire", "retention"),
+    ),
+    SettingEntry(
+        "inkwell.clipboard_excluded",
+        "Never keep copies from these programs",
+        description="Programs whose copies the history never keeps. On the Clipboard page.",
+        aliases=("clipboard", "exclude", "privacy", "programs", "password"),
+    ),
+    SettingEntry(
+        "inkwell.clipboard_patterns",
+        "Skip card numbers, one-time codes, long keys",
+        description="Optional patterns the history skips. On the Clipboard page.",
+        aliases=("clipboard", "credit card", "code", "token", "sensitive", "privacy"),
+    ),
+    SettingEntry(
+        "inkwell.clipboard_separators",
+        "Append mode and Combine separators",
+        description="What joins copies in append mode and Combine. On the Clipboard page.",
+        aliases=("clipboard", "append", "combine", "separator", "join"),
+    ),
+    SettingEntry(
+        "inkwell.clipboard_clear_after_paste",
+        "Clear the clipboard after Inkwell pastes",
+        description="Clears the clipboard after a paste. On the Clipboard page.",
+        aliases=("clipboard", "clear", "after paste", "privacy"),
+    ),
+    SettingEntry(
+        "inkwell.clipman_path",
+        "Clipman program",
+        description="Where clipman.exe is, if Inkwell cannot find it. On the Clipboard page.",
+        aliases=("clipman", "path", "location"),
+    ),
+    SettingEntry(
+        "inkwell.clipboard_keys",
+        "Clipboard keys",
+        description="Paste recent, clip slot and other clipboard keys. On the Keys page.",
+        aliases=("clipboard", "hotkey", "shortcut", "global key", "slot", "paste recent"),
+    ),
 )
 
 _BY_APP = {

@@ -69,8 +69,8 @@ PURPOSES: dict[str, str] = {
         "puts back what you typed."
     ),
     "Quill Inkwell Preferences": (
-        "Every Quill Inkwell setting, in five pages: General, Expansion, "
-        "Excluded Applications, Sound and Speech, and Keys. Arrow through the "
+        "Every Quill Inkwell setting, in six pages: General, Expansion, "
+        "Excluded Applications, Sound and Speech, Clipboard, and Keys. Arrow through the "
         "list of pages, Tab into one, or type in Find a setting. OK keeps your "
         "changes; a key chosen on the Keys page takes effect at once."
     ),
@@ -278,6 +278,48 @@ PURPOSES: dict[str, str] = {
     "Sign In to Your AI": (
         "Sign in to the AI you chose. Open the Page takes you to its sign-in page; "
         "approve there, and this closes itself once you are signed in."
+    ),
+    # -- the clipboard -----------------------------------------------------------
+    "Clipboard History": (
+        "What you copied in any program, newest first, kept while the clipboard "
+        "history is on. Type in Search to narrow the list. On an entry, Enter pastes "
+        "it where you were working, Space marks it, full stop unmarks it and slash "
+        "clears every mark; Paste in Order then pastes the marked entries one per "
+        "Ctrl+V, and Combine joins them. The Applications key lists everything else."
+    ),
+    "Name Entry": (
+        "A name for a clipboard history entry. The name is said instead of the "
+        "entry's first words. Leave it empty to remove the name."
+    ),
+    "Combine Marked Entries": (
+        "Choose what goes between the marked entries when they are joined into one. "
+        "The joined text is copied to the clipboard."
+    ),
+    "Clear the Clipboard History": (
+        "Confirms deleting every entry in the clipboard history. Pinned entries are "
+        "kept. No is the default."
+    ),
+    "Turn Off Clipboard History": (
+        "Confirms turning off the clipboard history, which deletes everything it "
+        "kept, pinned entries too. No is the default."
+    ),
+    "Clipman Is Running": (
+        "Clipman already keeps a clipboard history on this computer. Keep Using "
+        "Clipman leaves the history to Clipman, so you are not keeping two; Let "
+        "Inkwell Keep It Too turns on Inkwell's history as well."
+    ),
+    "Clipman Password": (
+        "Clipman keeps its history behind a password. Type it to import Clipman's "
+        "history into Inkwell's. Inkwell uses it once and does not keep it."
+    ),
+    "Clipman Entries": (
+        "Entries you copied inside Clipman are on the clipboard. Make Abbreviations "
+        "turns the named ones into Quick Insert abbreviations; Add to History adds "
+        "them all to Inkwell's clipboard history."
+    ),
+    "Choose a Clip Slot": (
+        "The twelve clip slots, the same ones as QUILL's Copy Tray, each with its "
+        "name and first words or empty. Choose one and press Enter."
     ),
     "AI Usage": (
         "How much each AI you have set up has been used, one sentence each, and whose "

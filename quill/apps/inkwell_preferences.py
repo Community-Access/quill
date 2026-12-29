@@ -4,7 +4,8 @@ Inkwell's settings were all real and all saved, but they lived as check marks
 in the Options menu, where nothing could search them and a screen-reader user
 had to walk the menu to learn what was there (qc.md X-01). Since 2026-12-28
 they live only here, in categories -- General, Expansion, Excluded
-Applications, Sound and Speech, Keys (:mod:`quill.apps.inkwell_preference_pages`)
+Applications, Sound and Speech, Clipboard, Keys
+(:mod:`quill.apps.inkwell_preference_pages`, :mod:`quill.apps.inkwell_clipboard_prefs`)
 -- and the menus keep commands. The one exception is **Expand in Other
 Applications** (Abbreviations, Ctrl+Shift+E): pausing is something people do,
 so it is a command as well as a setting, and its check mark is kept true here.
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.apps.inkwell_clipboard_prefs import apply_clipboard_page, build_clipboard_page
 from quill.core.app_settings_index import INKWELL_SETTINGS
 
 __all__ = ["InkwellStartupMixin", "open_preferences"]
@@ -117,11 +119,13 @@ def open_preferences(host: Any, category: str = "") -> None:
     minimized_available, minimized = _start_minimized_row()
     editors: list[Any] = []
     key_boxes: dict[str, Any] = {}
+    clipboard: list[Any] = []
     builders = {
         pages.EXCLUDED: pages.build_excluded(
             list(settings.excluded_processes), host._announce, editors.append
         ),
         pages.KEYS: pages.build_keys(host, key_boxes.__setitem__),
+        pages.CLIPBOARD: build_clipboard_page(host, clipboard.append),
     }
     dialog = PreferencesDialog(
         host.frame,
@@ -137,6 +141,7 @@ def open_preferences(host: Any, category: str = "") -> None:
         declared=list(INKWELL_SETTINGS),
     )
     _declare_page_controls(dialog, editors, key_boxes)
+    dialog.controls_by_key.update(clipboard[0].controls() if clipboard else {})
     result = dialog.show()
     _remember_category(host, str(getattr(dialog, "category", "") or ""))
     if result is None:
@@ -167,6 +172,7 @@ def open_preferences(host: Any, category: str = "") -> None:
         settings.excluded_processes = list(editors[0].names)
         host._preference_saver.queue(settings)
         quiet_changes += 1
+    quiet_changes += apply_clipboard_page(host, clipboard[0] if clipboard else None)
     _sync_menu(host)
     if quiet_changes:
         host._announce("Preferences saved.")

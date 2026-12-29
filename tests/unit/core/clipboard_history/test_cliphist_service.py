@@ -102,7 +102,11 @@ def test_paste_recent_with_history_off_explains(tmp_path: Path) -> None:
     assert offer.text == "" and "history is off" in offer.sentence
     # Its keys are not taken while the history is off.
     assert commands.recent_command(1) not in service.key_bindings()
-    assert "clipboard.slot_paste_1" in service.key_bindings()
+    # The slots have no keys until chosen; a chosen one works with the history off.
+    assert "clipboard.slot_paste_1" not in service.key_bindings()
+    keys = ("Alt+Shift+F4",) + ("",) * 11
+    service.update_config(service.config.with_changes(slot_paste_keys=keys))
+    assert service.key_bindings()["clipboard.slot_paste_1"] == "Alt+Shift+F4"
 
 
 def test_pin_name_delete_clear_and_search(tmp_path: Path) -> None:
@@ -209,7 +213,10 @@ def test_clip_slots_from_the_clipboard(tmp_path: Path) -> None:
 
 def test_key_clashes_cover_the_whole_key_set(tmp_path: Path) -> None:
     service = _service(tmp_path, on=False)
-    chosen = service.config.with_changes(speak_clipboard_key="Alt+Shift+1")
+    chosen = service.config.with_changes(
+        speak_clipboard_key="Alt+Shift+1",
+        slot_paste_keys=tuple(f"Alt+Shift+F{n}" for n in range(1, 13)),
+    )
     clashes = service.key_clashes(
         chosen,
         taken_elsewhere=lambda chord: chord == "Alt+Shift+F3",

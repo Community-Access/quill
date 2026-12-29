@@ -58,12 +58,16 @@ DEFAULT_RECENT_KEYS: tuple[str, ...] = tuple(f"Alt+Shift+{digit}" for digit in "
 #: Copy Tray"), so there are exactly as many as the tray has.
 SLOT_COUNT = CopyTray.SLOT_COUNT
 
-DEFAULT_SLOT_PASTE_KEYS: tuple[str, ...] = tuple(
-    f"Alt+Shift+F{n}" for n in range(1, SLOT_COUNT + 1)
-)
-DEFAULT_SLOT_STORE_KEYS: tuple[str, ...] = tuple(
-    f"Ctrl+Alt+Shift+F{n}" for n in range(1, SLOT_COUNT + 1)
-)
+#: The keys people choose for the slots. **None until chosen** (2026-12-28):
+#: twenty-two of the twenty-four Alt+Shift and Ctrl+Alt+Shift function keys are
+#: QUILL's or QUILL Lite's own keys (Alt+Shift+F1 is Describe This Document,
+#: Ctrl+Alt+Shift+F1 What Can I Do Here), and Inkwell's own AI menu has
+#: Alt+Shift+F2 and Ctrl+Alt+Shift+F2. A system-wide key on any of them would
+#: take it from the editor, so the clash check would refuse almost all of them
+#: the moment the history was turned on. The same rule the family's other
+#: system-wide keys have followed since 2026-10-05.
+DEFAULT_SLOT_PASTE_KEYS: tuple[str, ...] = ("",) * SLOT_COUNT
+DEFAULT_SLOT_STORE_KEYS: tuple[str, ...] = ("",) * SLOT_COUNT
 DEFAULT_SLOT_SPEAK_KEYS: tuple[str, ...] = ("",) * SLOT_COUNT
 
 #: The answer to "Clipman is keeping your clipboard history. Keep using
@@ -136,6 +140,9 @@ class ClipboardHistoryConfig:
     slot_speak_keys: tuple[str, ...] = DEFAULT_SLOT_SPEAK_KEYS
     clipman_choice: str = ""
     clipman_path: str = ""
+    #: Ask Clipman to pause while Inkwell pastes into another program, so
+    #: nothing Inkwell borrows the clipboard for is recorded there (IW-CLIP-5).
+    pause_clipman: bool = False
 
     def with_changes(self, **changes: object) -> ClipboardHistoryConfig:
         """A copy with *changes*, coerced the same way a saved file is."""
@@ -165,6 +172,7 @@ class ClipboardHistoryConfig:
             "slot_speak_keys": list(self.slot_speak_keys),
             "clipman_choice": self.clipman_choice,
             "clipman_path": self.clipman_path,
+            "pause_clipman": self.pause_clipman,
         }
 
     @classmethod
@@ -206,6 +214,7 @@ class ClipboardHistoryConfig:
             slot_speak_keys=_keys(data.get("slot_speak_keys"), DEFAULT_SLOT_SPEAK_KEYS),
             clipman_choice=choice if choice in CLIPMAN_CHOICES else "",
             clipman_path=str(data.get("clipman_path", "") or "")[:1024],
+            pause_clipman=data.get("pause_clipman") is True,
         )
 
 

@@ -52,6 +52,7 @@ __all__ = [
     "DpapiProtector",
     "WindowsHistoryClipboard",
     "build_service",
+    "current_sequence",
     "key_taken_elsewhere",
     "read_clipman_entries",
 ]
@@ -88,6 +89,11 @@ def _sequence() -> int:
         return int(user32.GetClipboardSequenceNumber())
     except Exception:  # noqa: BLE001
         return 0
+
+
+def current_sequence() -> int:
+    """Windows' clipboard sequence number now, or 0 when it cannot be read."""
+    return _sequence()
 
 
 class WindowsHistoryClipboard:

@@ -386,6 +386,14 @@
         ]
       },
       {
+        "title": "Clipboard",
+        "rows": [
+          "Clipboard History",
+          "Append Mode",
+          "Speak Clipboard"
+        ]
+      },
+      {
         "title": "Help and settings",
         "rows": [
           "Preferences",

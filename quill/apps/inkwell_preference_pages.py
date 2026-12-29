@@ -34,6 +34,7 @@ from collections.abc import Callable
 from typing import Any
 
 __all__ = [
+    "CLIPBOARD",
     "EXCLUDED",
     "EXPANSION",
     "GENERAL",
@@ -52,6 +53,7 @@ EXPANSION = "Expansion"
 EXCLUDED = "Excluded Applications"
 SOUND = "Sound and Speech"
 KEYS = "Keys"
+CLIPBOARD = "Clipboard"
 
 #: Each spec row's page, by its settings-index key. A key listed nowhere goes
 #: on General, so a new row is never lost.
@@ -91,9 +93,16 @@ _PAGES: tuple[tuple[str, str], ...] = (
         "sound, and where Quill Inkwell's sounds play.",
     ),
     (
+        CLIPBOARD,
+        "Clipboard: whether Quill Inkwell keeps a history of what you copy, how much "
+        "and for how long, the programs it never keeps copies from, how append mode "
+        "and Combine join text, and where Clipman is.",
+    ),
+    (
         KEYS,
         "Keys: the keys that work from any program -- show and hide Quill Inkwell, "
-        "Quick Insert, and Expand Word. None is set until you choose one.",
+        "Quick Insert, Expand Word, and the clipboard keys. Only the clipboard's "
+        "paste recent keys start set, and only while the history is on.",
     ),
 )
 
@@ -149,7 +158,20 @@ class ExcludedEditor:
     The list is kept here and handed back on OK; nothing is saved until then.
     """
 
-    def __init__(self, page: Any, sizer: Any, names: list[str], announce: Any) -> None:
+    def __init__(
+        self,
+        page: Any,
+        sizer: Any,
+        names: list[str],
+        announce: Any,
+        *,
+        list_label: str = "&Never expand in these programs:",
+        entry_label: str = "Add a &program:",
+        add_label: str = "&Add",
+        remove_label: str = "&Remove",
+        what: str = "The programs Quill Inkwell never types into, by file name, on top of "
+        "the password managers and Windows sign-in prompts that are always left alone.",
+    ) -> None:
         import wx
 
         from quill.ui.list_context_menu import ContextRow, bind_list_context_menu
@@ -157,28 +179,26 @@ class ExcludedEditor:
         self._wx = wx
         self._announce = announce
         self.names: list[str] = sorted({n for n in names if n})
-        sizer.Add(wx.StaticText(page, label="&Never expand in these programs:"), 0, wx.ALL, 8)
+        sizer.Add(wx.StaticText(page, label=list_label), 0, wx.ALL, 8)
         self.list = wx.ListBox(page, choices=self.names)
-        self.list.SetName("Never expand in these programs")
+        self.list.SetName(list_label.replace("&", "").rstrip(":"))
         self.list.SetHelpText(
-            "The programs Quill Inkwell never types into, by file name, on top of the "
-            "password managers and Windows sign-in prompts that are always left alone. "
-            "Delete removes the selected program; the Applications key or Shift+F10 "
-            "opens a menu with Remove. Saved when you press OK."
+            f"{what} Delete removes the selected program; the Applications key or "
+            "Shift+F10 opens a menu with Remove. Saved when you press OK."
         )
         sizer.Add(self.list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        sizer.Add(wx.StaticText(page, label="Add a &program:"), 0, wx.ALL, 8)
+        sizer.Add(wx.StaticText(page, label=entry_label), 0, wx.ALL, 8)
         self.entry = wx.ComboBox(page, choices=running_programs(set(self.names)))
-        self.entry.SetName("Add a program")
+        self.entry.SetName(entry_label.replace("&", "").rstrip(":"))
         self.entry.SetHelpText(
             "Type a program's file name, such as notepad.exe, or pick one that is "
             "running now from the list, then press Add."
         )
         sizer.Add(self.entry, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        self.add = wx.Button(page, label="&Add")
+        self.add = wx.Button(page, label=add_label)
         self.add.SetHelpText("Add the program in the box to the list.")
-        self.remove = wx.Button(page, label="&Remove")
+        self.remove = wx.Button(page, label=remove_label)
         self.remove.SetHelpText("Remove the selected program from the list.")
         row.Add(self.add, 0, wx.RIGHT, 6)
         row.Add(self.remove, 0)
@@ -306,6 +326,9 @@ def build_keys(host: Any, keep: Callable[[str, Any], None]) -> Callable[[Any, An
             )
             refresh()
             keep(field, box)
+        from quill.apps.inkwell_clipboard_prefs import build_clipboard_keys
+
+        build_clipboard_keys(host, page, sizer, keep)
 
     return build
 
