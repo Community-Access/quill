@@ -10,15 +10,112 @@ from unittest.mock import Mock
 
 import pytest
 
-pytestmark = [
-    pytest.mark.machine_global,
-    pytest.mark.skipif(
-        sys.platform != "win32" and not os.environ.get("DISPLAY"),
-        reason="Native wx display is required",
-    ),
-]
+native_display = pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="Native wx display is required",
+)
 
 
+def _capture_engine(calls):
+    class Engine:
+        def __init__(self, on_loaded):
+            self.on_loaded = on_loaded
+            self.playing = False
+
+        def load(self, source):
+            calls.append(("load", source))
+            self.on_loaded(10000)
+            return True
+
+        def play(self):
+            calls.append(("play", None))
+            self.playing = True
+
+        def pause(self):
+            self.playing = False
+
+        def close(self):
+            calls.append(("close", None))
+            self.playing = False
+
+        def terminate(self):
+            self.playing = False
+
+        def position_ms(self):
+            return 1234
+
+        def length_ms(self):
+            return 10000
+
+        def is_playing(self):
+            return self.playing
+
+        def set_volume(self, value):
+            calls.append(("volume", value))
+
+        def set_rate(self, _value):
+            pass
+
+        def seek(self, _ms, *, resume=None):
+            if resume:
+                self.play()
+
+    def engine(
+        _parent, *, on_loaded, on_finished, on_error, audio_device="", adaptive_stream_refill=False
+    ):
+        assert callable(on_finished) and callable(on_error)
+        assert adaptive_stream_refill
+        calls.append(("device", audio_device))
+        return Engine(on_loaded)
+
+    return engine
+
+
+def test_guarded_player_factory_contract_without_display(monkeypatch, tmp_path):
+    """Run the real controller constructor and transport against the native fixture's fake."""
+    import wx
+
+    from quill.core.podcasts.public_collection_feed import verified_audio
+    from quill.ui import surface_lifetime
+    from quill.ui.podcasts import player_controller
+    from quill.ui.podcasts.collection_episodes_dialog import CollectionEpisodesDialog
+
+    calls = []
+    monkeypatch.setattr(player_controller, "create_engine", _capture_engine(calls))
+    monkeypatch.setattr(wx, "Timer", Mock())
+    monkeypatch.setattr(surface_lifetime, "stop_timer_on_destroy", Mock())
+    wrapper = CollectionEpisodesDialog.__new__(CollectionEpisodesDialog)
+    wrapper.dialog = Mock()
+    wrapper.host = SimpleNamespace(
+        _podcast_controller=SimpleNamespace(
+            stop=Mock(), output_device=lambda: "synthetic-device", muted=True, _pre_mute_volume=31
+        )
+    )
+    wrapper.session = SimpleNamespace(
+        active=True, play_token=object(), say=Mock(), checkpoint=Mock()
+    )
+    wrapper._level = None
+    wrapper._muted = False
+    player = wrapper._create_player(wrapper.session.play_token)
+    path = tmp_path / "verified.mp3"
+    try:
+        path.write_bytes((b"\xff\xfb\x90\x00" + b"\0" * 413) * 4)
+        assert verified_audio(path)
+        player.play_episode(
+            show_id="show", episode_guid="episode", title="Episode", source=str(path)
+        )
+        assert ("load", str(path)) in calls
+        assert ("device", "synthetic-device") in calls
+        assert ("volume", 0) in calls[: calls.index(("play", None))]
+        assert player.state.state is player_controller.PodcastPlayerState.PLAYING
+    finally:
+        player.shutdown()
+    assert ("close", None) in calls
+    wrapper.session.checkpoint.assert_called_with("show", "episode", 1234)
+
+
+@pytest.mark.machine_global
+@native_display
 def test_native_collections_action_and_keyboard_local_play_stop(
     quill_data_dir,
     wx_app,
@@ -108,54 +205,7 @@ def test_native_collections_action_and_keyboard_local_play_stop(
         # No audio device is used, and no network download is made.
         calls, pending = [], []
 
-        class Engine:
-            def __init__(self, on_loaded):
-                self.on_loaded = on_loaded
-                self.playing = False
-
-            def load(self, source):
-                calls.append(("load", source))
-                self.on_loaded(10000)
-                return True
-
-            def play(self):
-                calls.append(("play", None))
-                self.playing = True
-
-            def pause(self):
-                self.playing = False
-
-            def close(self):
-                calls.append(("close", None))
-                self.playing = False
-
-            def terminate(self):
-                self.playing = False
-
-            def position_ms(self):
-                return 1234
-
-            def length_ms(self):
-                return 10000
-
-            def is_playing(self):
-                return self.playing
-
-            def set_volume(self, value):
-                calls.append(("volume", value))
-
-            def set_rate(self, _value):
-                pass
-
-            def seek(self, _ms, *, resume=None):
-                if resume:
-                    self.play()
-
-        def engine(_parent, *, on_loaded, output_device, **_kwargs):
-            calls.append(("device", output_device))
-            return Engine(on_loaded)
-
-        monkeypatch.setattr(player_controller, "create_engine", engine)
+        monkeypatch.setattr(player_controller, "create_engine", _capture_engine(calls))
         frame._podcast_controller._output_device = "synthetic-device"
         frame._podcast_controller._volume_percent = 0
         frame._podcast_controller._pre_mute_volume = 31
@@ -215,7 +265,8 @@ def test_native_collections_action_and_keyboard_local_play_stop(
                     assert len(pending) == 1 and not calls
                     work, opts = pending.pop()
                     opts["on_success"]("op", work())
-                    assert ("load", str(path)) in calls and ("device", "synthetic-device") in calls
+                    assert ("load", str(path)) in calls, wrapper.status.GetLabel()
+                    assert ("device", "synthetic-device") in calls
                     assert ("volume", 0) in calls[: calls.index(("play", None))]
                     stop = next(button for button in buttons if button.GetLabel() == "&Stop")
                     event = wx.CommandEvent(wx.EVT_BUTTON.typeId, stop.GetId())
@@ -250,6 +301,8 @@ def test_native_collections_action_and_keyboard_local_play_stop(
             wx.EventLoop.SetActive(previous_loop)
 
 
+@pytest.mark.machine_global
+@native_display
 def test_native_local_collection_queue_keyboard_selection(quill_data_dir, wx_app, monkeypatch):
     from types import SimpleNamespace
 
