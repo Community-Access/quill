@@ -18,6 +18,6 @@ What's New always opens. Help, What's New now always finds this list of changes,
 
 Moving to a new computer has its own section in the user guide.
 
-The installer says why the runtime is always checked, from build 3. On the Select Components page, the Shared QuillVille runtime row could not be unchecked and a screen reader did not say so, which made it sound broken. It now says it is always installed, or already installed and up to date when another QUILL app put it there, and a components page with nothing on it you can change is skipped. Every QUILL app's installer does the same, whether you run it yourself or QuillVille runs it for you.
+No more Select Components page, from build 3. That page's boxes were read as "not checked" whatever they were, and its Shared QuillVille runtime row could not be unchecked at all, which made it sound broken. The runtime and the app are simply always installed now, and the one real choice, whether to install the documentation, is an ordinary checkbox on the Additional Tasks page that your screen reader reads correctly. It starts checked, or as you left it when you update. Every QUILL app's installer does the same, whether you run it yourself or QuillVille runs it for you.
 
 To learn the app, open Help, QuillVille User Guide (Ctrl+F1), or read the QuillVille user guide at https://www.quillforall.org/docs/quillville-userguide.html. If you get stuck, Help, Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.
