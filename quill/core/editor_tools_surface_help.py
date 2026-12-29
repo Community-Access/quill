@@ -48,6 +48,41 @@ EDITOR_TOOL_PURPOSES: dict[str, str] = {
         "This text asks for something before it goes in. Fill in each box or "
         "choose from each list, then press Enter; Escape puts nothing in."
     ),
+    # The abbreviation windows QUILL, QUILL Lite and Quill Inkwell share
+    # (quill/ui/abbreviation_*.py, quill/ui/quick_insert_dialog.py).
+    "Insert Variable": (
+        "Name the part of the expansion you are inserting, such as what a box is "
+        "called or how far from today a date starts. Each box starts with a "
+        "suggestion; Insert puts it in the expansion at the caret."
+    ),
+    "Programs": (
+        "The programs this abbreviation, or every abbreviation in a group, expands "
+        "in: type a name or pick one that is running, then Add. An empty list means "
+        "every program. Quill Inkwell honours it when it types into other programs."
+    ),
+    "Abbreviation Groups": (
+        "Every group, which is the Category you give an abbreviation, with whether it "
+        "is on and where it works. Space turns a whole group off or on without "
+        "deleting anything; Programs sets where every entry in it works. Conflicts "
+        "lists every trigger two abbreviations share, or that starts another."
+    ),
+    "Import Abbreviations": (
+        "Choose where to import from: any supported file, a Quill Inkwell or QUILL "
+        "backup, one of the listed programs, or Microsoft Word's AutoCorrect list. "
+        "A program marked needs a sample file cannot be imported yet, and says why. "
+        "Nothing changes until you press Import on the preview."
+    ),
+    "Import Preview": (
+        "What the import will do before it does it: the summary first, then every "
+        "entry left out and why, and every trigger you already have. Choose the group "
+        "they go into and what to do about a trigger you already use, then Import. "
+        "Undo Last Import in Manage Abbreviations takes it all back in one step."
+    ),
+    "Review Before Typing": (
+        "The abbreviation you chose, exactly as it will be typed: dates worked out, "
+        "and keys, waits and the cursor said in brackets. Insert types it, asking any "
+        "questions first; Back returns to the list with nothing typed."
+    ),
     # WriteFreely publishing, Tools > Share in both editors (quill/ui/writefreely_*).
     "Sign In to WriteFreely": (
         "Sign in to Write.as or your own WriteFreely instance, once. QUILL keeps "

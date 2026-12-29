@@ -166,3 +166,30 @@ def test_extra_triggers_and_patterns_reach_the_library() -> None:
     by_trigger = {a.abbreviation: a for a in result.entries}
     assert by_trigger["addr"].aliases == ("myaddr",)
     assert by_trigger[r";(\d+)tsp"].pattern is True
+
+
+def test_conflicts_count_aliases_on_both_sides() -> None:
+    """An imported trigger that is a library entry's alias, or an imported alias
+    that is a library trigger, is a conflict -- not a silent second entry."""
+    library = [
+        Abbreviation(id="mine-addr", abbreviation="myaddr", expansion="Mine", aliases=("addr",)),
+        Abbreviation(id="mine-sig", abbreviation="sig", expansion="Mine"),
+    ]
+    report = ImportReport(format_name="Espanso", source_name="base.yml")
+    report.add(ImportedEntry("addr", "Theirs", "match 1"))
+    report.add(ImportedEntry("signature", "Theirs", "match 2", aliases=("SIG",)))
+    report.add(ImportedEntry("fresh", "New", "match 3"))
+    plan = plan_import(report, library)
+    assert [(c.entry.trigger, c.existing_id) for c in plan.conflicts] == [
+        ("addr", "mine-addr"),
+        ("signature", "mine-sig"),
+    ]
+
+
+def test_a_pattern_trigger_is_not_compared_as_text_with_a_plain_one() -> None:
+    library = [Abbreviation(id="p", abbreviation=r";(\d+)tsp", expansion="x", pattern=True)]
+    report = ImportReport(format_name="Espanso", source_name="base.yml")
+    report.add(ImportedEntry(r";(\d+)tsp", "y", "match 1", pattern=True))
+    report.add(ImportedEntry("tsp", "z", "match 2"))
+    plan = plan_import(report, library)
+    assert [c.entry.source_ref for c in plan.conflicts] == ["match 1"]

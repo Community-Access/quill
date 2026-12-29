@@ -21,6 +21,10 @@ FAMILY_ENTRIES: dict[str, str] = {
     # Remembered fill-in answers (expansion_field_memory.json): version 1, and
     # a damaged file reads as no memory.
     "core/expansion/field_memory.py::save_memory": "versioned",
+    # The last abbreviation import (abbreviation_last_import.json), kept only so
+    # Undo Last Import works after a restart: version 1, an unreadable file reads
+    # as nothing to undo, and losing it loses only that one undo.
+    "core/expansion/importers/last_import.py::save_last_import": "cache",
     # Capture profiles: the device list and preset carry user choices;
     # optional tray and audio cues are local boolean preferences.
     "apps/capture_sources.py::_configure_capture_devices": "needs-versioning",

@@ -2,6 +2,13 @@
 
 ## 1.0.0
 
+### Abbreviation templates, groups and importing (2026-12-28)
+
+- **Insert Variable in the abbreviation edit window.** Insert Variable... (Alt+V) puts any piece of template syntax in the expansion at the caret -- questions, optional and conditional sections, dates such as two working days ahead, calculations, other abbreviations, keys and formatting -- asking for its parts in plain words. The window also has Other triggers, Works in with Programs..., and a pattern trigger check box. OK says each problem in words first, such as a section with no end or a trigger another abbreviation already uses, with Go Back and Fix the default; deleting an abbreviation other entries bring in says how many use it.
+- **Groups.** Groups... in Manage Abbreviations turns a whole category off or on without deleting anything, sets the programs every abbreviation in it works in, and lists every trigger conflict in words. Quick Insert says what each entry types and asks, can show one group, and Review... shows exactly what will be typed first.
+- **Import from other expanders.** Import... reads Espanso, AutoHotkey, Beeftext, Raycast and Clipman exports, a backup, and Microsoft Word's AutoCorrect list, with a preview first, into a group you name; Undo Last Import takes it back in one step. Extra triggers now count as conflicts.
+- **The same in QUILL Lite and Quill Inkwell**, which open the same windows. A snippet's date variable now types the long date, as an abbreviation's always has. `${time:12-hour}` (2:30 PM) and `${time:24-hour}` (14:30) name the two clocks, in abbreviations and snippets alike.
+
 ### Moving to a new computer brings everything along (2026-12-27)
 
 - **Back Up Family Settings carries everything you set up, in every app.** File > Back Up Family Settings... (Ctrl+Alt+;) now carries QUILL's macros, snippets, abbreviations and personal dictionary, headers and footers, menu changes, profiles and personas, bookmarks, recent files and favorite folders, sticky notes and saved clips, each Quillin's settings, your AI choices, prompts and agents, sound schemes, voices and pronunciations, and your blogs, Mastodon, WordPress, Micro.blog, WriteFreely and GitHub accounts without their passwords; QUILL Lite's and QUILL Scan's own folders; and every other app's settings. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores.

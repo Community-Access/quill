@@ -211,10 +211,32 @@ CATALOGUE: tuple[Variable, ...] = (
     ),
     Variable(
         "Time",
-        "The time now, as 09:05 AM, or in a pattern such as HH:mm.",
+        "The time now in the plain time style (09:05 AM unless you chose another), "
+        "or in a pattern such as HH:mm.",
         "Dates and times",
         "${{time{format}}}",
-        (Part("format", "Which pattern? Leave empty for 09:05 AM.", "", True),),
+        (Part("format", "Which pattern? Leave empty for the plain time style.", "", True),),
+        keyword="time",
+    ),
+    Variable(
+        "Time, 12-hour",
+        "The time on the 12-hour clock, such as 2:30 PM.",
+        "Dates and times",
+        "${{time:12-hour}}",
+        keyword="time",
+    ),
+    Variable(
+        "Time, 24-hour",
+        "The time on the 24-hour clock, such as 14:30.",
+        "Dates and times",
+        "${{time:24-hour}}",
+        keyword="time",
+    ),
+    Variable(
+        "Time, Windows short time",
+        "The time as the Windows region settings write it, such as 2:30 PM.",
+        "Dates and times",
+        "${{time:short}}",
         keyword="time",
     ),
     Variable(

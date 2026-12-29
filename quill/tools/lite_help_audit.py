@@ -129,6 +129,12 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/paste_file.py",
     "quill/ui/replace_jobs*.py",
     "quill/ui/fill_in_dialog.py",
+    # The abbreviation windows' template tools, groups, programs and importing,
+    # shared by QUILL, QUILL Lite and Quill Inkwell (2026-12-28, IW-TPL / IW-ORG).
+    "quill/ui/abbreviation_edit_more.py",
+    "quill/ui/abbreviation_groups_dialog.py",
+    "quill/ui/abbreviation_import_dialog.py",
+    "quill/ui/abbreviation_programs_dialog.py",
     # WriteFreely publishing, Tools > Share in both editors (2026-12-27).
     "quill/ui/writefreely_*.py",
     # Micropub publishing and the windows every blog provider shares (2026-12-27).

@@ -2,6 +2,51 @@
 
 ## 1.0.0
 
+- **Both clocks.** `${time:12-hour}` types 2:30 PM and `${time:24-hour}` types 14:30, both in Insert Variable with an example. A time style (setting `plain_time_style`: as before, 12-hour, 24-hour or the Windows short time) sets what a bare `${time}` and `${datetime}` type in abbreviations and snippets; as before, the default, changes nothing anyone wrote.
+- **Templates in the edit window.** Insert Variable... (Alt+V) in the
+  abbreviation edit window opens a menu of every piece of template syntax,
+  grouped as questions, sections, dates and times, calculations, other entries,
+  keys, formatting and text from elsewhere; a row that needs a name asks for it
+  in plain words, and the result goes in at the caret, a section with its end
+  already after it. The edit window also has Other triggers (Alt+O), Works in
+  with Programs... (Alt+G), and The abbreviation is a pattern (Alt+R). OK checks
+  the entry first and says each problem in words -- an unclosed section, an
+  unknown keyword, a bad calculation or date, a missing or looping nested
+  abbreviation, an invalid pattern, and every trigger conflict -- with Go Back
+  and Fix the default and Save Anyway beside it. Deleting an abbreviation other
+  entries bring in says how many use it first. The same window in QUILL and
+  QUILL Lite.
+
+- **Groups and program rules.** Groups... (Alt+G) in Manage Abbreviations
+  lists every category as a group, such as "Work, on, 12 abbreviations, every
+  program". Space turns a whole group off or on without deleting anything, and
+  each abbreviation keeps its own Enabled setting; Programs... sets the programs
+  every abbreviation in the group expands in. Conflicts below the list says
+  every shared trigger and every trigger that starts another, with its group.
+  An abbreviation's own Programs window lists the programs it works in, added by
+  name or from the programs running now.
+
+- **Quick Insert says what an entry is.** Each row has an About column, read
+  with the row: "3 lines, 2 fields: Name, Date". Review... (Alt+R) shows the
+  finished text exactly as it will be typed, and the questions it will ask,
+  before anything is typed; Group narrows the list to one group.
+
+- **Import from other expanders.** Import... in Manage Abbreviations now
+  reads Espanso, AutoHotkey, Beeftext, Raycast and Clipman exports, a Quill
+  Inkwell or QUILL backup, and Microsoft Word's AutoCorrect list, which it asks
+  Word for. A preview says how many entries come in, how many triggers you
+  already have and what was left out and why, before anything changes; the
+  entries go into a group you name, and a trigger you already have keeps yours
+  unless you choose to replace it or keep both. Extra triggers now count as
+  conflicts on both sides. Programs whose export format is not documented are
+  listed as needing a sample file, with the reason. Undo Last Import (Alt+M)
+  takes the most recent import back in one step, even after a restart, and
+  names any imported entry you changed since.
+
+- **A snippet's date is the long date.** The date variable in a snippet now
+  types the long date, as it always has in an abbreviation, so the same text
+  gives the same date wherever it is used.
+
 - **Back Up and Restore Family Settings in the File menu.** File > Back Up
   Family Settings... (Ctrl+Shift+F10) saves one zip with the settings of every
   QUILL app on this computer, Quill Inkwell's settings and your abbreviations

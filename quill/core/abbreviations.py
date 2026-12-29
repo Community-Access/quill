@@ -149,6 +149,10 @@ class Abbreviation:
 class AbbreviationLibrary:
     version: int
     abbreviations: list[Abbreviation]
+    #: Groups (:attr:`Abbreviation.category`) switched off as a set: none of
+    #: their entries expands or appears in Quick Insert, and switching the
+    #: group back on restores each entry's own on/off state (IW-ORG-1).
+    disabled_groups: list[str] = field(default_factory=list)
     # Recovery state belongs to this read only. Never serialize it with entries.
     _recovery: tuple[Path, Path | None] | None = field(
         default=None, init=False, repr=False, compare=False
@@ -188,13 +192,28 @@ class AbbreviationLibrary:
     def all(self) -> list[Abbreviation]:
         return list(self.abbreviations)
 
+    def group_is_on(self, group: str) -> bool:
+        """Whether *group* is switched on; Uncategorised ("") always is."""
+        folded = group.strip().casefold()
+        return not folded or all(g.casefold() != folded for g in self.disabled_groups)
+
+    def set_group_on(self, group: str, on: bool) -> None:
+        """Switch *group* on or off as a set, leaving each entry's own switch alone."""
+        folded = group.strip().casefold()
+        kept = [g for g in self.disabled_groups if g.casefold() != folded]
+        self.disabled_groups = kept if on or not folded else [*kept, group.strip()]
+
+    def is_active(self, a: Abbreviation) -> bool:
+        """Enabled, in a group that is on, and not an AutoCorrect correction."""
+        return a.enabled and a.category != AUTOCORRECT_CATEGORY and self.group_is_on(a.category)
+
     def enabled_only(self) -> list[Abbreviation]:
-        """Enabled abbreviations -- AutoCorrect corrections are not among them."""
-        return [a for a in self.abbreviations if a.enabled and a.category != AUTOCORRECT_CATEGORY]
+        """Enabled abbreviations in groups that are on; AutoCorrect corrections are not."""
+        return [a for a in self.abbreviations if self.is_active(a)]
 
     def find_by_trigger(self, text: str, case_sensitive: bool = False) -> Abbreviation | None:
         for a in sorted(self.abbreviations, key=lambda x: len(x.abbreviation), reverse=True):
-            if not a.enabled or a.category == AUTOCORRECT_CATEGORY:
+            if not self.is_active(a):
                 continue
             if a.case_sensitive or case_sensitive:
                 if a.abbreviation == text:
@@ -352,7 +371,7 @@ def try_expand(
     token_end = caret - 1
     hit = find_trigger(
         text[:token_end],
-        [a for a in library.abbreviations if a.enabled and a.category != AUTOCORRECT_CATEGORY],
+        library.enabled_only(),
         is_boundary=str.isspace,
         accepts=lambda a: a.accepts_trigger(trigger_char) and fires_on_its_own(a.expansion),  # type: ignore[attr-defined]
     )

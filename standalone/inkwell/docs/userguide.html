@@ -261,10 +261,14 @@ why the window closes to it</a></li>
 settings</a></li>
 <li><a href="#6-variables">Variables</a> 6a. <a
 href="#6a-fields-expansions-that-ask-you-something">Fields: expansions
-that ask you something</a></li>
+that ask you something</a> 6b. <a
+href="#6b-templates-and-insert-variable">Templates, and Insert
+Variable</a> 6c. <a
+href="#6c-checking-an-entry-when-you-save-it">Checking an entry when you
+save it</a></li>
 <li><a href="#7-case-follows-your-typing">Case follows your
 typing</a></li>
-<li><a href="#8-categories">Categories</a></li>
+<li><a href="#8-categories-and-groups">Categories and groups</a></li>
 <li><a href="#9-quick-insert-and-expanding-on-demand">Quick Insert, and
 expanding on demand</a> 9a. <a
 href="#9a-taking-an-expansion-back-with-backspace">Taking an expansion
@@ -439,6 +443,22 @@ Preferences, always play, or never play.</td>
 <td>Add a trailing space after punctuation</td>
 <td>Adds one space after the punctuation that fired it.</td>
 </tr>
+<tr>
+<td>Other triggers</td>
+<td>More words that expand to the same text, separated by commas:
+<code>addr</code> with other triggers
+<code>myaddr, homeaddr</code>.</td>
+</tr>
+<tr>
+<td>Works in, and Programs (Alt+G)</td>
+<td>The programs the entry expands in. Every program at first; see
+section 10a.</td>
+</tr>
+<tr>
+<td>The abbreviation is a pattern (Alt+R)</td>
+<td>For advanced use: the abbreviation is read as a pattern. See section
+6b.</td>
+</tr>
 </tbody>
 </table>
 <p>Two of these are worth explaining properly.</p>
@@ -462,11 +482,21 @@ and doubling it reads badly. With it on, <code>co.</code> becomes
 <tbody>
 <tr>
 <td><code>${date}</code></td>
-<td>The date, long form (June 15, 2026)</td>
+<td>The date, long form (June 15, 2026), in abbreviations and in
+snippets alike</td>
 </tr>
 <tr>
 <td><code>${time}</code></td>
-<td>The time (2:45 PM)</td>
+<td>The time (02:45 PM in an abbreviation, 14:45 in a snippet, unless
+you choose a time style)</td>
+</tr>
+<tr>
+<td><code>${time:12-hour}</code></td>
+<td>The time on the 12-hour clock (2:45 PM)</td>
+</tr>
+<tr>
+<td><code>${time:24-hour}</code></td>
+<td>The time on the 24-hour clock (14:45)</td>
 </tr>
 <tr>
 <td><code>${datetime}</code></td>
@@ -528,6 +558,110 @@ the abbreviation in, your answers are kept, not typed elsewhere (see
 “Text goes only where you started” in section 9).</p>
 <p><code>${cursor}</code> still works alongside fields: the caret lands
 where the template put it, after the answers are in.</p>
+<h2 id="6b-templates-and-insert-variable">6b. Templates, and Insert
+Variable</h2>
+<p>An expansion can do much more than type the same words every time. It
+can ask questions, leave a paragraph out, work out a date, bring in
+another abbreviation, and press keys. Everything is written in words, so
+it reads sensibly aloud:
+<code>${optional:Include refund paragraph}</code> says what it does.</p>
+<p><strong>You never have to type any of it.</strong> In the edit
+window, Insert Variable… (Alt+V) opens a menu of everything an expansion
+can hold, in groups: Questions, Sections, Dates and times, Calculations,
+Other entries, Keys, Formatting, and Text from elsewhere. Arrow to one
+and press Enter. If it needs a name – what a box is called, how far from
+today a date starts – a small Insert Variable window asks in plain
+words, with a suggestion already in each box. Insert puts it in the
+expansion where the caret was. A section goes in with its
+<code>${end}</code> already after it and the caret between, ready for
+its text.</p>
+<p><strong>Questions.</strong> <code>${field:Name}</code> asks for a
+line of text, and <code>${field:Name=Ana}</code> starts it with Ana.
+<code>${field:Name; remember}</code> starts with whatever you typed
+there last time. <code>${area:Notes}</code> is a box for several lines:
+Enter makes a new line and Tab moves on.
+<code>${number:Quantity=1}</code> asks for a number,
+<code>${datefield:Due=+7d}</code> asks for a date with a date picker
+starting a week from today, <code>${choice:Tone|Formal|Friendly}</code>
+offers a list to choose one from, and
+<code>${choices:Toppings|Cheese|Ham|Olives; join=, }</code> a list to
+pick several from, typed as “Cheese, Olives”.</p>
+<p><strong>Sections.</strong> A section is typed only sometimes, and
+ends with <code>${end}</code>:</p>
+<pre><code>${optional:Include refund paragraph}
+We have refunded ${field:Amount} to your card.
+${end}
+${if:Tone=Formal}Dear ${field:Name},${else}Hi ${field:Name},${end}</code></pre>
+<p>The first adds a check box to the form, and the paragraph is typed
+only when it is checked. The second uses the answer to a choice called
+Tone: Formal types “Dear Ana,” and anything else types “Hi Ana,”.
+Sections can sit inside each other, and a question inside an unchecked
+section is skipped.</p>
+<p><strong>Dates and times.</strong> <code>${date}</code> is the long
+date and <code>${time}</code> the time. <code>${date:yyyy-MM-dd}</code>
+and <code>${date:dddd d MMMM}</code> use the same letters as Windows’
+own date formats; <code>${date:short}</code> and
+<code>${date:long}</code> follow your Windows region.
+<code>${date+7d}</code> is a week from today, <code>${date-1m}</code> a
+month ago, <code>${date+2 workdays}</code> two working days ahead, and
+<code>${date:next monday}</code> next Monday.</p>
+<p>Both clocks have a name, so you never need the pattern letters for
+them: <code>${time:12-hour}</code> types 2:30 PM and
+<code>${time:24-hour}</code> types 14:30, whatever else is set.
+<code>${time:short}</code> follows the short time in your Windows
+region, and <code>${datetime:12-hour}</code> or
+<code>${datetime:24-hour}</code> puts the long date first. Insert
+Variable lists all three, each with an example.</p>
+<p>A bare <code>${time}</code> types what it always has: 02:30 PM in an
+abbreviation, and 14:30 in a snippet. To have every bare
+<code>${time}</code> and <code>${datetime}</code> use one clock, in
+abbreviations and snippets alike, choose a time style in Preferences:
+12-hour, 24-hour, or the Windows short time. An entry that names its
+clock keeps it.</p>
+<p><strong>Calculations.</strong> <code>${calc:Quantity*Price}</code>
+works out a sum from number questions: Quantity 3 and Price 2.50 type
+7.50.</p>
+<p><strong>Other entries.</strong> <code>${abbr:sig}</code> puts your
+sig abbreviation’s text here, with its own questions; a question used in
+both is asked once. Entries can include each other five deep, and one
+that would include itself is refused with the reason said.</p>
+<p><strong>Keys.</strong> <code>${key:Tab}</code>,
+<code>${key:Enter}</code> and <code>${key:Shift+Tab}</code> press a key,
+and <code>${wait:500}</code> waits half a second, so one entry can fill
+several boxes of a form. An entry with keys never fires from its
+trigger, because Enter can send a form: reach it from Quick Insert.
+Backspace does not take one back.</p>
+<p><strong>Formatting.</strong> <code>${bold}</code>,
+<code>${italic}</code>, <code>${underline}</code> and
+<code>${link:https://example.org}</code> each end with
+<code>${end}</code>. Where formatting can be pasted the text arrives
+formatted; where it is typed it arrives as plain text, and a link’s
+address follows its words.</p>
+<p><strong>Pattern triggers.</strong> For advanced use, check The
+abbreviation is a pattern (Alt+R) and the abbreviation becomes a
+pattern: <code>;(\d+)tsp</code> matches “;3tsp”, and
+<code>${capture:1} teaspoons</code> in the expansion types “3
+teaspoons”. Insert Variable has Part of a pattern trigger under Text
+from elsewhere.</p>
+<p><strong>Other triggers.</strong> The Other triggers box (Alt+O) gives
+one entry more words that expand it, separated by commas, so
+<code>addr</code> and <code>myaddr</code> can both type your
+address.</p>
+<h2 id="6c-checking-an-entry-when-you-save-it">6c. Checking an entry
+when you save it</h2>
+<p>OK in the edit window checks the entry before it is saved, and says
+in words anything that will not work as you expect: a section with no
+<code>${end}</code>, a word after <code>${</code> that Inkwell does not
+know, a calculation or date it cannot work out, an abbreviation brought
+in with <code>${abbr:...}</code> that does not exist or that leads back
+to itself, an invalid pattern, and every trigger conflict – “sig is also
+the start of sig2 in the Work group”, or “addr is also the trigger of
+another abbreviation”. Go Back and Fix is the default and returns you to
+the expansion with everything you typed still there; Save Anyway keeps
+it as it is.</p>
+<p>Deleting an abbreviation that other entries bring in says so first:
+“sig is used by 4 other abbreviations. Delete abbreviation ‘sig’?” No is
+the default.</p>
 <h2 id="7-case-follows-your-typing">7. Case follows your typing</h2>
 <p>For an entry that is not case sensitive, the case you type carries
 over:</p>
@@ -536,12 +670,31 @@ over:</p>
 <li><code>Btw</code> capitalises each word.</li>
 <li><code>BTW</code> shouts the whole thing.</li>
 </ul>
-<h2 id="8-categories">8. Categories</h2>
-<p>A category is free text – Work, Personal, Email, Forms, whatever
-suits. The manager’s category filter narrows the list to one at a time,
-and entries with no category are listed under Uncategorised. Nothing
-about a category changes how an entry expands; it exists to keep a long
-list navigable.</p>
+<h2 id="8-categories-and-groups">8. Categories and groups</h2>
+<p>A category is free text – Work, Personal, Spanish, Medical terms,
+whatever suits. The manager’s category filter narrows the list to one at
+a time, and entries with no category are listed under Uncategorised.
+Each category is also a <strong>group</strong> you can switch on and off
+as a whole.</p>
+<p><strong>Groups…</strong> (Alt+G) in Manage Abbreviations lists every
+group as one line: “Work, on, 12 abbreviations, every program”. In the
+list:</p>
+<ul>
+<li><strong>Space</strong>, or Turn Off (Alt+O), switches the whole
+group off: none of its abbreviations expands or appears in Quick Insert,
+and nothing is deleted. Space again, or Turn On, puts back exactly what
+was there, because each abbreviation keeps its own Enabled setting.</li>
+<li><strong>Programs…</strong> (Alt+P) chooses the programs every
+abbreviation in the group expands in, the same window as an entry’s own
+Programs (section 10a). What you choose replaces each one’s own
+list.</li>
+<li>The Applications key, or Shift+F10, opens a menu with both.</li>
+</ul>
+<p>Below the list, <strong>Conflicts</strong> says in words every
+trigger two abbreviations share and every trigger that is the start of
+another, with the group each is in. Edit either one in Manage
+Abbreviations to fix it. Every change in Groups is saved at once, and
+QUILL’s editor follows it too.</p>
 <h2 id="9-quick-insert-and-expanding-on-demand">9. Quick Insert, and
 expanding on demand</h2>
 <p><strong>Ctrl+K</strong> in the window, or from anywhere the Quick
@@ -568,8 +721,16 @@ before the cursor without waiting for a space or punctuation. Use it
 mid-word, at the end of a line where you do not want a trailing space,
 or for an abbreviation you have set never to expand on its own.</p>
 <p>In Quick Insert, the Applications key (or Shift+F10) on an
-abbreviation opens a small menu: <strong>Insert</strong> (Enter) and
-<strong>Copy Expansion</strong> (Ctrl+C).</p>
+abbreviation opens a small menu: <strong>Insert</strong> (Enter),
+<strong>Review…</strong> (Alt+R) and <strong>Copy Expansion</strong>
+(Ctrl+C).</p>
+<p><strong>Hear it before it is typed.</strong> Each row in Quick Insert
+says what the entry is, read with the row: “letter, 3 lines, 2 fields:
+Name, Date”, or “presses keys, Quick Insert only”. Review… (Alt+R) shows
+the finished text exactly as it will be typed, with dates worked out and
+keys, waits and the cursor said in brackets, and which questions it will
+ask first. Insert there types it; Back returns to the list with nothing
+typed. Group (Alt+G) narrows the list to one group.</p>
 <h2 id="9a-taking-an-expansion-back-with-backspace">9a. Taking an
 expansion back with Backspace</h2>
 <p>If an abbreviation expands when you did not want it, press
@@ -650,6 +811,15 @@ does not let a normal program see keys typed into an elevated one, so
 nothing expands there. Inkwell says so the first time focus lands in
 such a window. If you need expansion in it, start Inkwell as
 administrator too.</p>
+<p><strong>Only in some programs.</strong> An abbreviation can be kept
+to the programs you choose: “only in Outlook and Thunderbird”. In the
+edit window, Works in says where it expands – Every program, at first –
+and Programs… (Alt+G) changes it. Type a program’s name, such as
+outlook, or pick one that is running now from the list, and press Add;
+Delete, or Remove, takes one off. An empty list means every program. To
+do the same for a whole group at once, use Groups (section 8). It is the
+opposite of Excluded Applications, which lists the programs Inkwell
+never types into at all.</p>
 <h2 id="10b-inside-quill-itself">10b. Inside QUILL itself</h2>
 <p>QUILL expands your abbreviations in its own editor, from the
 document, without synthesising a single keystroke – which is faster and
@@ -696,10 +866,47 @@ program’s file name under <code>paste_processes</code> in
 <code>inkwell.json</code> beside the abbreviation library; only that
 program offers to copy the expansion.</p>
 <h2 id="13-import-and-export">13. Import and export</h2>
-<p>The manager’s <strong>Import…</strong> and <strong>Export…</strong>
-buttons read and write the shared library as JSON. Export is the honest
-backup of everything, including every per-entry setting; import merges
-entries in.</p>
+<p>The manager’s <strong>Export…</strong> button writes the shared
+library as a file. It is the honest backup of everything, including
+every per-entry setting.</p>
+<p><strong>Import…</strong> (Alt+I) brings abbreviations in. The Import
+Abbreviations window lists where they can come from:</p>
+<ul>
+<li><strong>Any supported file</strong> – choose a file, and Inkwell
+works out which program made it.</li>
+<li><strong>A Quill Inkwell or QUILL backup (.json)</strong>, made with
+Export.</li>
+<li><strong>Espanso</strong> match files (.yml),
+<strong>AutoHotkey</strong> scripts with hotstrings (.ahk),
+<strong>Beeftext</strong> backups (.json), <strong>Raycast</strong>
+snippet exports (.json) and <strong>Clipman</strong> exports.</li>
+<li><strong>Microsoft Word AutoCorrect</strong> – Inkwell asks Word
+itself for its AutoCorrect list, so Word must be installed. A formatted
+entry is left out and named.</li>
+<li>Programs marked <strong>needs a sample file</strong>, such as
+PhraseExpress and aText, whose export format is not publicly documented.
+Inkwell does not guess at it: the window says so, and a sample export
+with a few entries of each kind would let it learn the format.</li>
+</ul>
+<p>Arrow to one and its description is below. Next (Enter) goes on to
+choose the file. Nothing has changed yet: the <strong>Import
+Preview</strong> window says first what will happen – “142 entries, 3
+conflicts, 5 skipped because they run code” – then lists every entry
+left out with its reason and where it is in the file, every trigger you
+already have, and anything that will behave a little differently. Choose
+the group they go into (Imported from Espanso, at first), and what to do
+when an imported trigger is one you already use: keep yours, the
+default, so an import never quietly changes something you wrote; replace
+yours; or keep both. Extra triggers count, so an imported
+<code>addr</code> is a conflict with an entry of yours whose other
+trigger is addr. Import does it.</p>
+<p>Inkwell never runs anything from the file: an entry that would run a
+script or a command is left out, and the preview says so.</p>
+<p><strong>Undo Last Import</strong> (Alt+M) takes the most recent
+import back in one step: what it added is removed and what it replaced
+is put back, even after Inkwell has been closed. If you have changed
+some of the imported entries since, it names them first, because their
+changes would go too. No is the default.</p>
 <p>Each says what it did, and where, instead of showing a box: “Exported
 42 abbreviations to abbreviations.json in Documents.” An import says how
 many it added from which file, how many were already in your list, and
@@ -926,6 +1133,22 @@ first)</td>
 <tr>
 <td>Edit the selected abbreviation</td>
 <td>Ctrl+E, or Enter in the list</td>
+</tr>
+<tr>
+<td>Insert Variable, in the edit window</td>
+<td>Alt+V</td>
+</tr>
+<tr>
+<td>Groups, in Manage Abbreviations</td>
+<td>Alt+G</td>
+</tr>
+<tr>
+<td>Import, and Undo Last Import, in Manage Abbreviations</td>
+<td>Alt+I, and Alt+M</td>
+</tr>
+<tr>
+<td>Review before typing, in Quick Insert</td>
+<td>Alt+R</td>
 </tr>
 <tr>
 <td>New abbreviation from the clipboard</td>

@@ -17,6 +17,12 @@ Inkwell alike:
 ``${date:short}``, ``${date:long}``, ``${time:short}``, ``${time:long}``
     The formats chosen in the Windows region settings. ``${date:iso}`` is
     ``yyyy-MM-dd`` everywhere.
+``${time:12-hour}``, ``${time:24-hour}``
+    The two clocks by name: "2:30 PM" (``h:mm tt``) and "14:30" (``HH:mm``).
+    ``${datetime:12-hour}`` and ``${datetime:24-hour}`` put the long date first.
+    The bare ``${time}`` and ``${datetime}`` follow the plain time style
+    (:func:`set_plain_time_style`), which is "as before" until somebody
+    chooses: nothing anyone already wrote types differently.
 ``${date+7d}``, ``${date-1m}``, ``${date+2 workdays}``, ``${time+30 minutes}``
     Date maths. Units are words or their first letter: ``d``/``days``,
     ``w``/``weeks``, ``m``/``months``, ``y``/``years``, ``workdays``,
@@ -49,6 +55,45 @@ LEGACY_DATE_PATTERN = "MMMM dd, yyyy"
 LEGACY_TIME_PATTERN = "hh:mm tt"
 #: ``${datetime}`` (``%B %d, %Y %I:%M %p``).
 LEGACY_DATETIME_PATTERN = LEGACY_DATE_PATTERN + " " + LEGACY_TIME_PATTERN
+
+#: What the bare ``${time}`` (and the time in a bare ``${datetime}``) types:
+#: ``as_before`` keeps each product's old meaning (an abbreviation's 09:05 AM,
+#: a snippet's 14:30), ``12-hour`` is 2:30 PM, ``24-hour`` is 14:30 and
+#: ``windows`` is the short time chosen in the Windows region settings.
+PLAIN_TIME_STYLES: tuple[str, ...] = ("as_before", "12-hour", "24-hour", "windows")
+
+#: The two clocks by name, for ``${time:12-hour}`` and the plain time style.
+TWELVE_HOUR_PATTERN = "h:mm tt"
+TWENTY_FOUR_HOUR_PATTERN = "HH:mm"
+
+_plain_time_style = "as_before"
+
+
+def set_plain_time_style(style: str) -> str:
+    """Choose what the bare ``${time}`` types, for this process; returns the
+    style kept (an unknown one is ``as_before``)."""
+    global _plain_time_style
+    _plain_time_style = style if style in PLAIN_TIME_STYLES else "as_before"
+    return _plain_time_style
+
+
+def plain_time_style() -> str:
+    """The plain time style in effect (:data:`PLAIN_TIME_STYLES`)."""
+    return _plain_time_style
+
+
+def plain_time_pattern(as_before: str = "hh:mm tt") -> str | None:
+    """The pattern a bare ``${time}`` takes under the plain time style, or
+    None for *as before*, when the caller's own meaning (*as_before*) stands."""
+    style = _plain_time_style
+    if style == "12-hour":
+        return TWELVE_HOUR_PATTERN
+    if style == "24-hour":
+        return TWENTY_FOUR_HOUR_PATTERN
+    if style == "windows":
+        return region_pattern("short time")
+    return None
+
 
 #: Every pattern letter, with what it types, for the Insert Variable help and
 #: the user guide. Runs of one letter choose the width.
@@ -340,6 +385,13 @@ _NAMED: dict[tuple[str, str], str] = {
     ("datetime", "long"): "long date+long time",
 }
 
+_CLOCKS: dict[str, str] = {
+    "12-hour": TWELVE_HOUR_PATTERN,
+    "12 hour": TWELVE_HOUR_PATTERN,
+    "24-hour": TWENTY_FOUR_HOUR_PATTERN,
+    "24 hour": TWENTY_FOUR_HOUR_PATTERN,
+}
+
 _DEFAULT_PATTERNS = {
     "date": LEGACY_DATE_PATTERN,
     "time": LEGACY_TIME_PATTERN,
@@ -352,6 +404,9 @@ def named_pattern(kind: str, name: str) -> str | None:
     lowered = name.strip().lower()
     if lowered == "iso":
         return {"date": "yyyy-MM-dd", "time": "HH:mm", "datetime": "yyyy-MM-dd HH:mm"}[kind]
+    clock = _CLOCKS.get(lowered)
+    if clock is not None and kind != "date":
+        return clock if kind == "time" else LEGACY_DATE_PATTERN + " " + clock
     key = _NAMED.get((kind, lowered))
     if key is None:
         return None
@@ -399,11 +454,20 @@ def parse_date_token(kind: str, rest: str) -> DateToken:
         kind=kind,
         offsets=offsets.strip(),
         phrase=phrase,
-        pattern=pattern or _DEFAULT_PATTERNS[kind],
+        pattern=pattern or _bare_pattern(kind),
     )
     # Read the steps now, so a mistake is found before anything is typed.
     apply_offsets(datetime.datetime(2000, 1, 3), token.offsets)
     return token
+
+
+def _bare_pattern(kind: str) -> str:
+    """The pattern a token with no format takes: the old one, unless the plain
+    time style says otherwise for a time or a date and time."""
+    clock = plain_time_pattern() if kind != "date" else None
+    if clock is None:
+        return _DEFAULT_PATTERNS[kind]
+    return clock if kind == "time" else LEGACY_DATE_PATTERN + " " + clock
 
 
 def render_token(kind: str, rest: str, now: datetime.datetime | None = None) -> str:

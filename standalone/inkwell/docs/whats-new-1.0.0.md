@@ -6,6 +6,10 @@ Quill Inkwell 1.0.0 is the first release of the QUILL family's abbreviation expa
 
 Manage Abbreviations (Ctrl+M) makes, edits, imports and exports your library, and says where a file went and how many entries came in. New from Clipboard (Ctrl+Shift+N) saves the copied text as an abbreviation. A library that cannot be read is copied aside and kept, never replaced, and F1 on a disabled entry says how to turn it back on.
 
+## Templates, groups and importing
+
+In the edit window, Insert Variable (Alt+V) adds questions, optional paragraphs, dates such as two working days ahead, other abbreviations and keys at the caret, so you never type the syntax, and OK says any problem in words before saving. Groups (Alt+G) in Manage Abbreviations turns a whole category off or on, sets the programs it works in, and says every trigger conflict. Quick Insert says what each entry types and asks, and Review (Alt+R) shows it first. Import brings in Espanso, AutoHotkey, Beeftext, Raycast, Clipman and Word AutoCorrect with a preview, into a group you name, and Undo Last Import (Alt+M) takes it back. In a snippet the date variable now types the long date, as in an abbreviation. Time has both clocks by name, 12-hour (2:30 PM) and 24-hour (14:30), and a time style in Preferences sets what a plain time types everywhere; until you choose one, nothing changes.
+
 ## Backspace takes it back
 
 If an abbreviation expands when you did not want it, press Backspace before you type anything else, in any program, and Inkwell puts back what you typed and says "Undone." There is no time limit, and screen-reader reading keys such as Insert+Up Arrow do not count as typing, so you can check the line first. With JAWS, one Backspace is always one Backspace.

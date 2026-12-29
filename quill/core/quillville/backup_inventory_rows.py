@@ -124,6 +124,7 @@ _QUILL: tuple[tuple[str, str, str, str, str], ...] = (
     (S, "snippets.json", "quill", B, "your snippets"),
     (S, "abbreviations.json", "quill", B, "your abbreviations"),
     (S, "expansion_field_memory.json", "quill", B, "the answers your abbreviations remember"),
+    (S, "abbreviation_last_import.json", "quill", "cache", "the last import, kept to undo it"),
     (S, "dictionaries/", "quill", "mixed", "your personal dictionary"),
     (S, "dictionaries/personal.json", "quill", B, "your personal dictionary"),
     (S, "menu_customization.json", "quill", B, "how you rearranged the menus"),

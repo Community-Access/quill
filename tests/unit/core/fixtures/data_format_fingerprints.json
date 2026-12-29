@@ -495,15 +495,16 @@
             "tray_hotkey": "str",
             "quick_insert_hotkey": "str",
             "expand_now_hotkey": "str",
+            "plain_time_style": "str",
             "preferences_category": "str",
             "read_only": "bool"
           }
         },
-        "function:quill.core.expansion.settings:save_settings": "sha256:019577dabda3836a",
+        "function:quill.core.expansion.settings:save_settings": "sha256:127164d10b36ef22",
         "constant:quill.core.expansion.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": "2026-12-28: added play_expansion_sound (bool, default True) and preferences_category (str, default \"\", the Preferences page last shown); removed dictate_anywhere_hotkey and dictation from the dataclass when dictation moved wholly to QUILL Transcribe. save_settings still writes both raw keys back when an older build left them, so QUILL Transcribe can take them over (legacy_dictation). Older builds read the file safely: missing keys take their defaults and unknown keys are ignored, so no bump."
+      "note": "2026-12-28: added plain_time_style (str, default \"as_before\"; \"12-hour\", \"24-hour\" or \"windows\" choose what a bare ${time} types in abbreviations and snippets; an unknown value reads as \"as_before\"). Older builds ignore the unknown key, so no bump."
     },
     "lite.keymap": {
       "current": 1,

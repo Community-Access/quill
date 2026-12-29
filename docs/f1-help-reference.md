@@ -2421,6 +2421,8 @@ Control coverage: 13 audited sites (13 helped).
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
+**Abbreviation Groups.** Every group, which is the Category you give an abbreviation, with whether it is on and where it works. Space turns a whole group off or on without deleting anything; Programs sets where every entry in it works. Conflicts lists every trigger two abbreviations share, or that starts another.
+
 **Ask.** A conversation about your abbreviations, on whichever AI is in use: each abbreviation by name and expansion, most used first, goes with every message, and nothing you type in other programs ever does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds What do I type most? and a few more.
 
 **Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, Quill Inkwell's and your abbreviations among them. Caches, logs and recordings are left out, and so are passwords and keys.
@@ -2431,17 +2433,25 @@ Control coverage: 13 audited sites (13 helped).
 
 **Duplicate Abbreviation.** A copy of the abbreviation you chose, to change before it is saved: give it its own trigger word. OK adds it to the shared library; Cancel adds nothing.
 
-**Edit Abbreviation.** Change one abbreviation: its trigger word, its expansion, or how it behaves -- which keys fire it, what is spoken, whether a sound plays. The expansion may carry ${cursor}, ${date}, ${time}, and ${clipboard}. OK saves the change into the shared library at once.
+**Edit Abbreviation.** Change one abbreviation: its trigger words, its expansion, or how it behaves -- which keys fire it, what is spoken, whether a sound plays, which programs it works in. Insert Variable, Alt V, adds any piece of template syntax. OK says any problem or conflict first, then saves the change into the shared library.
 
 **Expand Word Key.** Choose one key that expands the word you just typed, in any program, without waiting for a space or punctuation. There is none until you choose one. Type it, or leave the box empty for no key; a key another QuillVille app already uses is refused, and you are told whose it is.
 
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
-**Manage Abbreviations.** Your whole abbreviation library in one place: create, edit, delete, and switch entries on or off, with search and a category filter to find the one you mean. The Applications key on an entry opens a menu to edit, copy, duplicate, switch off or delete it. Import and Export move the library as a file and say which file and folder; F9 says it again. Every change saves immediately and reaches QUILL's editor too, because both apps read the same library.
+**Import Abbreviations.** Choose where to import from: any supported file, a Quill Inkwell or QUILL backup, one of the listed programs, or Microsoft Word's AutoCorrect list. A program marked needs a sample file cannot be imported yet, and says why. Nothing changes until you press Import on the preview.
 
-**New Abbreviation.** Create one abbreviation: the trigger word you will type, and the expansion that replaces it. The expansion may carry placeholders -- ${cursor} for where the caret lands, ${date}, ${time}, and ${clipboard} -- and Expand after chooses which keys fire it, including never, for Quick Insert only. OK saves it into the shared library at once.
+**Import Preview.** What the import will do before it does it: the summary first, then every entry left out and why, and every trigger you already have. Choose the group they go into and what to do about a trigger you already use, then Import. Undo Last Import in Manage Abbreviations takes it all back in one step.
 
-**Quick Insert.** Pick an abbreviation and Inkwell types its expansion into the window you were just working in -- the way to use an entry set to expand only manually, or one whose trigger you cannot recall. Filter, choose, press Enter; focus returns to where you were and the text is typed there, and only there. If there is nowhere to type, the expansion is copied to the clipboard instead.
+**Insert Variable.** Name the part of the expansion you are inserting, such as what a box is called or how far from today a date starts. Each box starts with a suggestion; Insert puts it in the expansion at the caret.
+
+**Manage Abbreviations.** Your whole abbreviation library in one place: create, edit, delete, and switch entries on or off, with search and a category filter to find the one you mean. The Applications key on an entry opens a menu to edit, copy, duplicate, switch off or delete it. Import brings a library in from another program or from Word's AutoCorrect, with a preview first, and Undo Last Import takes it back; Export saves yours as a file. Groups switches whole groups on or off. Every change saves immediately and reaches QUILL's editor too, because both apps read the same library.
+
+**New Abbreviation.** Create one abbreviation: the trigger word you will type, and the expansion that replaces it. Insert Variable, Alt V, puts in questions, dates, sections, other entries and keys without typing any syntax. Expand after chooses which keys fire it, including never, for Quick Insert only, and Programs where it works. OK says any problem or conflict first, then saves it into the shared library.
+
+**Programs.** The programs this abbreviation, or every abbreviation in a group, expands in: type a name or pick one that is running, then Add. An empty list means every program.
+
+**Quick Insert.** Pick an abbreviation and Inkwell types its expansion into the window you were just working in -- the way to use an entry set to expand only manually, or one whose trigger you cannot recall. Each row says how many lines it types and what it asks; Review shows exactly what will be typed first. Filter, choose, press Enter; focus returns to where you were and the text is typed there, and only there. If there is nowhere to type, the expansion is copied to the clipboard instead.
 
 **Quick Insert Key.** Choose one key that opens Quick Insert from any program, so an entry you only insert by hand is always a keystroke away. There is none until you choose one. Type it, or leave the box empty for no key; a key another QuillVille app already uses is refused, and you are told whose it is.
 
@@ -2450,6 +2460,8 @@ Control coverage: 13 audited sites (13 helped).
 **Quill Inkwell Preferences.** Every Quill Inkwell setting, in five pages: General, Expansion, Excluded Applications, Sound and Speech, and Keys. Arrow through the list of pages, Tab into one, or type in Find a setting. OK keeps your changes; a key chosen on the Keys page takes effect at once.
 
 **Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
+
+**Review Before Typing.** The abbreviation you chose, exactly as it will be typed: dates worked out, and keys, waits and the cursor said in brackets. Insert types it, asking any questions first; Back returns to the list with nothing typed.
 
 **Send the Document?.** Whether the text of the document you picked goes to the AI in use, and how much of it. The file's name and folder stay on this computer. No is the default and sends nothing.
 
@@ -6999,7 +7011,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 496 audited sites (496 helped).
+Control coverage: 518 audited sites (518 helped).
 
 ### Every window, and what it is for
 
@@ -7010,6 +7022,8 @@ Control coverage: 496 audited sites (496 helped).
 **AI Result.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
+
+**Abbreviation Groups.** Every group, which is the Category you give an abbreviation, with whether it is on and where it works. Space turns a whole group off or on without deleting anything; Programs sets where every entry in it works. Conflicts lists every trigger two abbreviations share, or that starts another.
 
 **About QUILL Lite.** What this copy is, and where it keeps your settings and your recovered work. QUILL Lite is a small companion to QUILL for All, not a replacement for it: conversion, comparison, publishing and the rest of QUILL's AI live in QUILL.
 
@@ -7105,6 +7119,10 @@ Control coverage: 496 audited sites (496 helped).
 
 **Image Description.** What the model saw in the picture, read-only. Insert Below puts it under the paragraph you are in, Copy puts it on the clipboard, and Control Z takes an insert back.
 
+**Import Abbreviations.** Choose where to import from: any supported file, a Quill Inkwell or QUILL backup, one of the listed programs, or Microsoft Word's AutoCorrect list. A program marked needs a sample file cannot be imported yet, and says why. Nothing changes until you press Import on the preview.
+
+**Import Preview.** What the import will do before it does it: the summary first, then every entry left out and why, and every trigger you already have. Choose the group they go into and what to do about a trigger you already use, then Import. Undo Last Import in Manage Abbreviations takes it all back in one step.
+
 **Import Words.** What the file would add to your word list, with the counts as the list's name. Add Them adds them and keeps a copy of your list as it was; nothing you already have is replaced. Cancel changes nothing.
 
 **Inline Notes.** Every note in this document: what it says, the line it is on, the text it is about, and whether it is private or written into the file. A note whose text was deleted is listed last, so you can still read or remove it. Enter goes to a note, Delete deletes one, F2 edits one; Remove All, Copy All and Export are buttons.
@@ -7118,6 +7136,8 @@ Control coverage: 496 audited sites (496 helped).
 **Insert Markdown Tag.** Every piece of Markdown QUILL Lite can write, in one searchable list: bold, italic, code, the six heading levels, bullet, numbered and task lists, blockquote, link, image, table and footnote. Type to narrow it. Anything selected in your document is wrapped; with nothing selected the markup goes in empty and the cursor lands in the middle of it.
 
 **Insert Special Character.** Put in a character the keyboard has no key for. Search by name -- dash, quote, euro, acute, arrow -- or by Unicode code point, or clear the search box and browse one of the fifteen groups: whitespace, dashes, quotes, invisibles, typography, marks, currency, maths, fractions, superscripts, arrows, accented letters, Greek and punctuation from other languages. Arrow through the characters to hear each one described and press Enter to insert the one you are on. QUILL Lite reads back what it put in, because most of this list is invisible on the page. QUILL has the same picker on the same key, Ctrl+Shift+F2.
+
+**Insert Variable.** Name the part of the expansion you are inserting, such as what a box is called or how far from today a date starts. Each box starts with a suggestion; Insert puts it in the expansion at the caret.
 
 **Keyboard Manager.** Every command QUILL Lite has, with the key it answers to. Type part of a command's name to find it, or press Record a Key and press a combination to be told what that key already does. Assigning a key somebody else has names them and asks before moving it. Insert is never bindable: it is the key NVDA and JAWS use as their own modifier.
 
@@ -7165,6 +7185,8 @@ Control coverage: 496 audited sites (496 helped).
 
 **Preferences.** Every setting QUILL Lite has, in one window. Two of them live only here: what Control N creates, and how often unsaved work is copied aside. The rest -- theme, word wrap, and the editor font -- are also on the View menu, where you will reach them faster.
 
+**Programs.** The programs this abbreviation, or every abbreviation in a group, expands in: type a name or pick one that is running, then Add. An empty list means every program. Quill Inkwell honours it when it types into other programs.
+
 **Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Pause at the next safe break and resume without starting over. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
 **Progress Settings.** Choose this app's settings or set up your own cloud transcription account.
@@ -7198,6 +7220,8 @@ Control coverage: 496 audited sites (496 helped).
 **Replace Step.** One find-and-replace step: what to find, what it becomes, and whether to read it as a regular expression or match capital letters.
 
 **Review AI Changes.** The AI's answer compared with the text it would replace, one change per line, with the words that differ and the sentence they are in. Uncheck a change to keep the original there. When one change holds several word edits, Alt+W goes to their list, where Space keeps or drops each one on its own. Then apply; it goes in as one edit Control Z takes back. Nothing changes until you apply.
+
+**Review Before Typing.** The abbreviation you chose, exactly as it will be typed: dates worked out, and keys, waits and the cursor said in brackets. Insert types it, asking any questions first; Back returns to the list with nothing typed.
 
 **Review Changes.** Every file this turn would change, then each change in it, with line numbers. Accept or reject each one; Apply Accepted Changes writes them all at once, after QUILL has kept a copy for Undo Last Turn.
 
@@ -7896,6 +7920,38 @@ Control coverage: 496 audited sites (496 helped).
 #### FillInDialog (`quill/ui/fill_in_dialog.py`)
 
 - `review_button`: Reads the finished text, keys and all, before anything is typed. Close it to come back to the form.
+#### _PartsDialog (`quill/ui/abbreviation_edit_more.py`)
+
+- `about`: What the variable you chose does when the entry expands.
+#### EditDialogMoreMixin (`quill/ui/abbreviation_edit_more.py`)
+
+- `self._variable_btn`: Alt+V. A menu of everything an expansion can ask for or bring in: text boxes, lists, dates, sections, calculations, other entries and keys. Choose one and it is put in the expansion at the caret, asking first for any name it needs, so you never have to type the dollar sign and brace.
+- `self._aliases_ctrl`: More words that expand to the same text, separated by commas, for example myaddr, homeaddr. Leave it empty for just the abbreviation above.
+- `self._apps_ctrl`: The programs this abbreviation expands in, or Every program. Quill Inkwell honours this when it types into other programs; Programs changes it.
+- `self._apps_btn`: Choose the programs this abbreviation expands in, from the programs running now or by name. An empty list means every program.
+- `self._pattern_ctrl`: For advanced use: read the abbreviation as a pattern rather than a word, for example ;(\d+)tsp, and use Insert Variable, Part of a pattern trigger, to type what each bracketed part matched. An invalid pattern is said when you press OK.
+#### GroupsDialog (`quill/ui/abbreviation_groups_dialog.py`)
+
+- `self.list`: Each group with whether it is on, how many abbreviations it has and the programs they work in. A group is the Category you give an abbreviation. Space turns the selected group off or on; the Applications key or Shift+F10 opens a menu with Turn Off and Programs.
+- `self.toggle`: Turn the selected group off, so none of its abbreviations expands or appears in Quick Insert, or back on. Nothing is deleted, and each abbreviation keeps its own Enabled setting.
+- `self.programs`: Choose the programs every abbreviation in the selected group expands in. What you choose replaces each one's own list.
+- `self.conflicts`: Every trigger two abbreviations share, and every trigger that is the start of another, one per line, with the group each is in. Edit either one in Manage Abbreviations to fix it.
+- `close`: Close this window. Every change is already saved.
+#### ImportSourceDialog (`quill/ui/abbreviation_import_dialog.py`)
+
+- `self.list`: Where the abbreviations come from. Arrow to a program and its description is below; Enter goes on to choose the file, or to ask Word. A program marked needs a sample file cannot be imported yet, and the description says why.
+- `self.about`: What the highlighted choice imports, or why it cannot yet.
+#### ImportPreviewDialog (`quill/ui/abbreviation_import_dialog.py`)
+
+- `self.summary`: How many entries will come in, how many triggers you already have, and how many were left out and why. Nothing has changed yet.
+- `self.details`: Every entry left out with its reason and where it is in the file, every trigger you already have, and anything that will behave a little differently, one per line.
+- `self.group`: The group the imported abbreviations go into, so they can be found, switched off together or given their programs together. Type a new name or pick one.
+- `self.policy`: What to do when an imported trigger is one you already use. Keeping yours is the default, so an import never quietly changes something you wrote. Undo Last Import takes back a replacement too.
+#### ProgramsDialog (`quill/ui/abbreviation_programs_dialog.py`)
+
+- `self.entry`: Type a program's name, such as outlook, or pick one that is running now from the list, then press Add.
+- `self.add`: Add the program in the box to the list.
+- `self.remove`: Remove the selected program from the list.
 #### WriteFreelySignInDialog (`quill/ui/writefreely_dialogs.py`)
 
 - `self.instance`: The address of your WriteFreely instance: write.as for Write.as itself, or your own instance's address. https is added for you.

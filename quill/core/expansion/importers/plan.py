@@ -122,12 +122,31 @@ class ImportPlan:
         return lines
 
 
+def _plain_triggers(trigger: str, aliases: Sequence[str], pattern: bool) -> list[str]:
+    """Every literal trigger: the main one unless it is a pattern, and each alias."""
+    found = [] if pattern else [trigger]
+    found.extend(alias for alias in aliases if alias)
+    return [t for t in found if t]
+
+
 def _collides(entry: ImportedEntry, existing: Abbreviation) -> bool:
+    """Whether any trigger of *entry* is any trigger of *existing*.
+
+    Aliases count on both sides: an imported ``addr`` collides with a library
+    entry whose main trigger is ``myaddr`` but which also answers to ``addr``,
+    and an imported entry whose alias is ``sig`` collides with ``sig``. Two
+    pattern triggers collide only when the patterns are the same text.
+    """
     if existing.category == AUTOCORRECT_CATEGORY:
         return False
+    if entry.pattern and existing.pattern and entry.trigger == existing.abbreviation:
+        return True
+    incoming = _plain_triggers(entry.trigger, entry.aliases, entry.pattern)
+    present = _plain_triggers(existing.abbreviation, existing.aliases, existing.pattern)
     if entry.case_sensitive and existing.case_sensitive:
-        return entry.trigger == existing.abbreviation
-    return entry.trigger.casefold() == existing.abbreviation.casefold()
+        return any(t in present for t in incoming)
+    folded = {t.casefold() for t in present}
+    return any(t.casefold() in folded for t in incoming)
 
 
 def _autocorrect_collides(entry: ImportedEntry, existing: Abbreviation) -> bool:

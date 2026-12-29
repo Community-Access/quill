@@ -14,8 +14,8 @@ from quill.core.abbreviations import (
     load_abbreviation_library,
     save_abbreviation_library,
 )
-from quill.core.list_search import SearchTerms
-from quill.ui.abbreviation_manager_list import ManagerListCommandsMixin
+from quill.ui.abbreviation_edit_more import EditDialogMoreMixin
+from quill.ui.abbreviation_manager_list import _ALL_CATEGORIES, ManagerListCommandsMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 from quill.ui.virtual_report_list import VirtualReportList
@@ -41,10 +41,6 @@ _SOUND_LABELS: dict[str, str] = {
 
 _COLUMNS = (("Abbreviation", 120), ("Expansion", 260), ("On", 40), ("Category", 110))
 
-#: The two pseudo-entries at the top of the category filter.
-_ALL_CATEGORIES = "All categories"
-_UNCATEGORISED = "Uncategorised"
-
 
 def _select(control: object, labels: dict[str, str], value: str) -> None:
     keys = list(labels)
@@ -57,8 +53,12 @@ def _selected(control: object, labels: dict[str, str]) -> str:
     return keys[index] if 0 <= index < len(keys) else keys[0]
 
 
-class _AbbreviationEditDialog:
-    """Inner dialog for creating or editing a single abbreviation."""
+class _AbbreviationEditDialog(EditDialogMoreMixin):
+    """Inner dialog for creating or editing a single abbreviation.
+
+    Given the *library* (and *snippets*), OK also checks nested entries and
+    trigger conflicts against it (:mod:`quill.ui.abbreviation_edit_more`).
+    """
 
     def __init__(
         self,
@@ -66,8 +66,11 @@ class _AbbreviationEditDialog:
         abbreviation: Abbreviation | None = None,
         categories: list[str] | None = None,
         title: str = "",
+        library: AbbreviationLibrary | None = None,
+        snippets: object = None,
     ) -> None:
         categories = categories or []
+        self._library, self._snippets = library, snippets
         title = title or ("Edit Abbreviation" if abbreviation else "New Abbreviation")
         self.dialog = wx.Dialog(
             parent,
@@ -84,6 +87,7 @@ class _AbbreviationEditDialog:
         self._abbr_ctrl = wx.TextCtrl(self.dialog)
         self._abbr_ctrl.SetName("Abbreviation trigger word")
         grid.Add(self._abbr_ctrl, 1, wx.EXPAND)
+        self._add_trigger_rows(grid)
 
         grid.Add(wx.StaticText(self.dialog, label="&Expansion:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._exp_ctrl = wx.TextCtrl(
@@ -93,6 +97,7 @@ class _AbbreviationEditDialog:
         )
         self._exp_ctrl.SetName("Expansion text — use ${cursor}, ${date}, ${time}, ${clipboard}")
         grid.Add(self._exp_ctrl, 1, wx.EXPAND)
+        self._add_variable_button(grid)
 
         grid.Add(wx.StaticText(self.dialog, label="&Description:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._desc_ctrl = wx.TextCtrl(self.dialog)
@@ -121,6 +126,7 @@ class _AbbreviationEditDialog:
         self._sound_ctrl.SetName("Play a sound when this abbreviation expands")
         self._sound_ctrl.SetSelection(0)
         grid.Add(self._sound_ctrl, 1, wx.EXPAND)
+        self._add_programs_row(grid)
 
         root.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
 
@@ -129,6 +135,7 @@ class _AbbreviationEditDialog:
         self._enabled_ctrl = wx.CheckBox(self.dialog, label="E&nabled")
         self._enabled_ctrl.SetValue(True)
         root.Add(self._case_ctrl, 0, wx.LEFT | wx.BOTTOM, 10)
+        self._add_pattern_box(root)
         root.Add(self._space_ctrl, 0, wx.LEFT | wx.BOTTOM, 10)
         root.Add(self._enabled_ctrl, 0, wx.LEFT | wx.BOTTOM, 10)
 
@@ -158,6 +165,7 @@ class _AbbreviationEditDialog:
             _select(self._triggers_ctrl, _TRIGGER_LABELS, abbreviation.triggers)
             _select(self._speak_ctrl, _SPEAK_LABELS, abbreviation.speak_mode)
             _select(self._sound_ctrl, _SOUND_LABELS, abbreviation.sound)
+        self._load_more(abbreviation)
 
         self._abbr_ctrl.SetFocus()
 
@@ -181,6 +189,11 @@ class _AbbreviationEditDialog:
         """
         problem = self.missing_field()
         if not problem:
+            # Problems in the text or the triggers are said; going back is the default.
+            checks = self.save_problems() if getattr(self, "_aliases_ctrl", None) else []
+            if checks and not self.keep_despite(checks):
+                self._exp_ctrl.SetFocus()
+                return
             event.Skip()  # the default handler ends the dialog with ID_OK
             return
         show_message_box(problem, self.dialog.GetTitle(), wx.OK | wx.ICON_WARNING, self.dialog)
@@ -211,6 +224,8 @@ class _AbbreviationEditDialog:
         abbreviation.triggers = _selected(self._triggers_ctrl, _TRIGGER_LABELS)
         abbreviation.speak_mode = _selected(self._speak_ctrl, _SPEAK_LABELS)
         abbreviation.sound = _selected(self._sound_ctrl, _SOUND_LABELS)
+        if getattr(self, "_aliases_ctrl", None) is not None:
+            self._apply_more(abbreviation)
 
 
 class AbbreviationManagerDialog(ManagerListCommandsMixin):
@@ -270,6 +285,8 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
         self._btn_toggle = wx.Button(self.dialog, label="Enable/Disa&ble")
         self._btn_import = wx.Button(self.dialog, label="&Import...")
         self._btn_export = wx.Button(self.dialog, label="E&xport...")
+        self._btn_groups = wx.Button(self.dialog, label="&Groups...")
+        self._btn_undo_import = wx.Button(self.dialog, label="Undo Last I&mport")
         btn_close = wx.Button(self.dialog, wx.ID_CANCEL, label="C&lose")
         for btn in (
             self._btn_new,
@@ -278,6 +295,8 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
             self._btn_toggle,
             self._btn_import,
             self._btn_export,
+            self._btn_groups,
+            self._btn_undo_import,
         ):
             btn_row.Add(btn, 0, wx.RIGHT, 4)
         btn_row.AddStretchSpacer(1)
@@ -297,6 +316,7 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
         self._btn_toggle.Bind(wx.EVT_BUTTON, self._on_toggle)
         self._btn_import.Bind(wx.EVT_BUTTON, self._on_import)
         self._btn_export.Bind(wx.EVT_BUTTON, self._on_export)
+        self._describe_more_buttons()
         self._list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_edit)
         self._list.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda e: (self._sync_buttons(), e.Skip()))
         self._list.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda e: (self._sync_buttons(), e.Skip()))
@@ -315,68 +335,6 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
     def close(self) -> None:
         self.dialog.Destroy()
 
-    # -- list helpers --
-
-    def _categories(self) -> list[str]:
-        return sorted({a.category for a in self._library.abbreviations if a.category})
-
-    def _refresh_categories(self) -> None:
-        """Rebuild the filter's choices, keeping the current selection when it
-        still exists (adding a category must not silently change the filter)."""
-        current = self._selected_category()
-        choices = [_ALL_CATEGORIES, _UNCATEGORISED, *self._categories()]
-        self._category_filter.Set(choices)
-        self._category_filter.SetSelection(choices.index(current) if current in choices else 0)
-
-    def _selected_category(self) -> str:
-        index = self._category_filter.GetSelection()
-        if index < 0:
-            return _ALL_CATEGORIES
-        return str(self._category_filter.GetString(index))
-
-    def _visible_abbreviations(self) -> list[Abbreviation]:
-        entries = list(self._library.abbreviations)
-        category = self._selected_category()
-        if category == _UNCATEGORISED:
-            entries = [a for a in entries if not a.category]
-        elif category != _ALL_CATEGORIES:
-            entries = [a for a in entries if a.category == category]
-        # Every word, in any order, as the snippet picker and palette match.
-        match = SearchTerms(self._search_query).found_in_fields
-        return [a for a in entries if match((a.abbreviation, a.expansion, a.description))]
-
-    def _cell(self, row: int, column: int) -> str:
-        abbr = self._visible[row]
-        if column == 0:
-            return abbr.abbreviation if abbr.enabled else f"{abbr.abbreviation} (disabled)"
-        if column == 1:
-            return abbr.expansion.replace("\n", " ")[:60]
-        return ("Y" if abbr.enabled else "N") if column == 2 else (abbr.category or _UNCATEGORISED)
-
-    def _rebuild_list(self) -> None:
-        """Refill, keeping the selection on the same abbreviation while it is shown.
-
-        By identity, not row number: a search that removed the rows above it
-        used to leave the selection on whatever slid into its place.
-        """
-        sel = self._list.GetFirstSelected()
-        previous = getattr(self, "_visible", [])
-        kept = previous[sel].id if 0 <= sel < len(previous) else None
-        self._visible = self._visible_abbreviations()
-        ids = [abbr.id for abbr in self._visible]
-        target = ids.index(kept) if kept in ids else min(max(sel, 0), len(ids) - 1)
-        self._list.show_rows(len(ids), select=target)
-        self._sync_buttons()
-
-    def _selected_index(self) -> int:
-        return self._list.GetFirstSelected()
-
-    def _selected_abbreviation(self) -> Abbreviation | None:
-        idx = self._selected_index()
-        if idx < 0 or idx >= len(self._visible):
-            return None
-        return self._visible[idx]
-
     # -- event handlers --
 
     def _save_library(self) -> bool:
@@ -386,6 +344,7 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
             reloaded = load_abbreviation_library()
             self._library.version = reloaded.version
             self._library.abbreviations = reloaded.abbreviations
+            self._library.disabled_groups = reloaded.disabled_groups
             message = f"Abbreviations could not be saved: {exc}"
             if self._host is not None:
                 announce = getattr(self._host, "_announce", None)
@@ -408,7 +367,9 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
     def _on_new(self, _event: object) -> None:
         import uuid
 
-        edit_dlg = _AbbreviationEditDialog(self.dialog, categories=self._categories())
+        edit_dlg = _AbbreviationEditDialog(
+            self.dialog, categories=self._categories(), library=self._library
+        )
         result = edit_dlg.show()
         if result == wx.ID_OK and edit_dlg.trigger_text and edit_dlg.expansion_text:
             new_abbr = Abbreviation(id=str(uuid.uuid4()), abbreviation="", expansion="")
@@ -424,7 +385,9 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
         abbr = self._selected_abbreviation()
         if abbr is None:
             return
-        edit_dlg = _AbbreviationEditDialog(self.dialog, abbr, categories=self._categories())
+        edit_dlg = _AbbreviationEditDialog(
+            self.dialog, abbr, categories=self._categories(), library=self._library
+        )
         result = edit_dlg.show()
         if result == wx.ID_OK and edit_dlg.trigger_text and edit_dlg.expansion_text:
             edit_dlg.apply_to(abbr)
@@ -437,9 +400,11 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
         abbr = self._selected_abbreviation()
         if abbr is None:
             return
+        # "sig is used by 4 other abbreviations": said before it is gone (IW-TPL-14).
+        warning = self.delete_warning(abbr)
         confirm = wx.MessageDialog(
             self.dialog,
-            f"Delete abbreviation '{abbr.abbreviation}'?",
+            f"{warning}. " * bool(warning) + f"Delete abbreviation '{abbr.abbreviation}'?",
             "Delete Abbreviation",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
         )
@@ -452,19 +417,17 @@ class AbbreviationManagerDialog(ManagerListCommandsMixin):
             self._save_library()
             self._rebuild_list()
 
-    def _on_toggle(self, _event: object) -> None:
-        abbr = self._selected_abbreviation()
-        if abbr is None:
-            return
-        abbr.enabled = not abbr.enabled
-        self._save_library()
-        self._rebuild_list()
-
     def _on_import(self, _event: object) -> None:
-        from quill.ui.abbreviation_transfer import import_abbreviations
+        """Every importer (:mod:`quill.ui.abbreviation_import_dialog`), backups included."""
+        from quill.ui.abbreviation_import_dialog import run_import
 
-        import_abbreviations(self.dialog, self._library, self._host)
-        self._rebuild_list()
+        run_import(
+            self.dialog,
+            self._library,
+            self._host,
+            save=self._save_library,
+            on_changed=self._changed,
+        )
 
     def _on_export(self, _event: object) -> None:
         from quill.ui.abbreviation_transfer import export_abbreviations

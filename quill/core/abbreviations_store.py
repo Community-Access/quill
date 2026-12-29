@@ -174,6 +174,9 @@ def load_abbreviation_library(data_dir: Path | None = None) -> AbbreviationLibra
     library = AbbreviationLibrary(
         version=version if type(version) is int else 1, abbreviations=abbreviations
     )
+    groups = data.get("disabled_groups")
+    if isinstance(groups, list):
+        library.disabled_groups = [g.strip() for g in groups if isinstance(g, str) and g.strip()]
     return _recover(path, library, defaults=False) if damaged else library
 
 
@@ -213,13 +216,15 @@ def save_abbreviation_library(library: AbbreviationLibrary, data_dir: Path | Non
             raise OSError(
                 "Cannot safely replace the abbreviation library. Reopen it before saving."
             )
-    write_json_atomic(
-        path,
-        {
-            "version": SCHEMA_VERSION,
-            "abbreviations": [entry_to_dict(a) for a in library.abbreviations],
-        },
-    )
+    payload: dict[str, object] = {
+        "version": SCHEMA_VERSION,
+        "abbreviations": [entry_to_dict(a) for a in library.abbreviations],
+    }
+    if library.disabled_groups:
+        # Only when a group is off, so a file nobody switched a group in reads
+        # exactly as it did; an older build ignores the key and expands all.
+        payload["disabled_groups"] = sorted(library.disabled_groups, key=str.casefold)
+    write_json_atomic(path, payload)
     if recovery is not None and recovery[0] == path.resolve():
         library._recovery = None
 
@@ -235,5 +240,6 @@ def save_abbreviation_library_or_reload(
         reloaded = load_abbreviation_library(data_dir)
         library.version = reloaded.version
         library.abbreviations = reloaded.abbreviations
+        library.disabled_groups = reloaded.disabled_groups
         return False
     return True

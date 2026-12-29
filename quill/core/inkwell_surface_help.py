@@ -79,30 +79,34 @@ PURPOSES: dict[str, str] = {
         "Your whole abbreviation library in one place: create, edit, delete, "
         "and switch entries on or off, with search and a category filter to "
         "find the one you mean. The Applications key on an entry opens a menu "
-        "to edit, copy, duplicate, switch off or delete it. Import and Export "
-        "move the library as a file and say which file and folder; F9 says it "
-        "again. Every change "
+        "to edit, copy, duplicate, switch off or delete it. Import brings a "
+        "library in from another program or from Word's AutoCorrect, with a "
+        "preview first, and Undo Last Import takes it back; Export saves yours "
+        "as a file. Groups switches whole groups on or off. Every change "
         "saves immediately and reaches QUILL's editor "
         "too, because both apps read the same library."
     ),
     "New Abbreviation": (
         "Create one abbreviation: the trigger word you will type, and the "
-        "expansion that replaces it. The expansion may carry placeholders -- "
-        "${cursor} for where the caret lands, ${date}, ${time}, and "
-        "${clipboard} -- and Expand after chooses which keys fire it, "
-        "including never, for Quick Insert only. OK saves it into the "
-        "shared library at once."
+        "expansion that replaces it. Insert Variable, Alt V, puts in questions, "
+        "dates, sections, other entries and keys without typing any syntax. "
+        "Expand after chooses which keys fire it, including never, for Quick "
+        "Insert only, and Programs where it works. OK says any problem or "
+        "conflict first, then saves it into the shared library."
     ),
     "Edit Abbreviation": (
-        "Change one abbreviation: its trigger word, its expansion, or how it "
+        "Change one abbreviation: its trigger words, its expansion, or how it "
         "behaves -- which keys fire it, what is spoken, whether a sound "
-        "plays. The expansion may carry ${cursor}, ${date}, ${time}, and "
-        "${clipboard}. OK saves the change into the shared library at once."
+        "plays, which programs it works in. Insert Variable, Alt V, adds any "
+        "piece of template syntax. OK says any problem or conflict first, then "
+        "saves the change into the shared library."
     ),
     "Quick Insert": (
         "Pick an abbreviation and Inkwell types its expansion into the "
         "window you were just working in -- the way to use an entry set to "
         "expand only manually, or one whose trigger you cannot recall. "
+        "Each row says how many lines it types and what it asks; Review shows "
+        "exactly what will be typed first. "
         "Filter, choose, press Enter; focus returns to where you were and "
         "the text is typed there, and only there. If there is nowhere to type, the "
         "expansion is copied to the clipboard instead."
@@ -117,6 +121,40 @@ PURPOSES: dict[str, str] = {
         "A copy of the abbreviation you chose, to change before it is saved: "
         "give it its own trigger word. OK adds it to the shared library; "
         "Cancel adds nothing."
+    ),
+    # -- the abbreviation windows QUILL and QUILL Lite share (quill/ui/abbreviation_*)
+    "Insert Variable": (
+        "Name the part of the expansion you are inserting, such as what a box is "
+        "called or how far from today a date starts. Each box starts with a "
+        "suggestion; Insert puts it in the expansion at the caret."
+    ),
+    "Programs": (
+        "The programs this abbreviation, or every abbreviation in a group, expands "
+        "in: type a name or pick one that is running, then Add. An empty list means "
+        "every program."
+    ),
+    "Abbreviation Groups": (
+        "Every group, which is the Category you give an abbreviation, with whether it "
+        "is on and where it works. Space turns a whole group off or on without "
+        "deleting anything; Programs sets where every entry in it works. Conflicts "
+        "lists every trigger two abbreviations share, or that starts another."
+    ),
+    "Import Abbreviations": (
+        "Choose where to import from: any supported file, a Quill Inkwell or QUILL "
+        "backup, one of the listed programs, or Microsoft Word's AutoCorrect list. "
+        "A program marked needs a sample file cannot be imported yet, and says why. "
+        "Nothing changes until you press Import on the preview."
+    ),
+    "Import Preview": (
+        "What the import will do before it does it: the summary first, then every "
+        "entry left out and why, and every trigger you already have. Choose the group "
+        "they go into and what to do about a trigger you already use, then Import. "
+        "Undo Last Import in Manage Abbreviations takes it all back in one step."
+    ),
+    "Review Before Typing": (
+        "The abbreviation you chose, exactly as it will be typed: dates worked out, "
+        "and keys, waits and the cursor said in brackets. Insert types it, asking any "
+        "questions first; Back returns to the list with nothing typed."
     ),
     # -- moving computers (quill/apps/inkwell_family.py) -------------------------
     "Back Up Family Settings": (

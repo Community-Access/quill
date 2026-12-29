@@ -427,6 +427,8 @@ def find_snippet_by_trigger(snippets: list[Snippet], trigger: str) -> Snippet | 
 
 #: A snippet's ``${time}`` has always been the 24-hour clock; only ``${date}``
 #: moved, to the long date abbreviations type (one meaning for ``${date}``).
+#: A plain time style other than "as before" overrides it, in snippets as in
+#: abbreviations (:func:`quill.core.expansion.dates.set_plain_time_style`).
 _SNIPPET_BARE_TIME = ":HH:mm"
 
 
@@ -443,13 +445,14 @@ def render_snippet_date(token: str, now: datetime | None = None) -> str:
 
     ``${date}`` is the long date ("December 08, 2026"), the same as in an
     abbreviation; ``${date:yyyy-MM-dd}``, ``${date+7d}`` and the rest of the
-    date language work here too. ``${time}`` keeps the snippet meaning, 14:30.
+    date language work here too. ``${time}`` keeps the snippet meaning, 14:30,
+    unless the plain time style chooses another clock.
     """
-    from quill.core.expansion.dates import render_token
+    from quill.core.expansion.dates import plain_time_pattern, render_token
 
     kind = _date_kind(token)
     rest = token[len(kind) :]
-    if kind == "time" and not rest.strip():
+    if kind == "time" and not rest.strip() and plain_time_pattern() is None:
         rest = _SNIPPET_BARE_TIME
     return render_token(kind, rest, now)
 

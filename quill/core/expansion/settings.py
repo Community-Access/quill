@@ -21,6 +21,9 @@ from quill.core.settings_portable import (
 
 _SETTINGS_FILE = "inkwell.json"
 
+#: What a bare ${time} types (see InkwellSettings.plain_time_style).
+PLAIN_TIME_STYLES: tuple[str, ...] = ("as_before", "12-hour", "24-hour", "windows")
+
 #: How the expansion reaches the focused application.
 INJECTION_MODES: tuple[str, ...] = ("type", "paste")
 
@@ -64,6 +67,12 @@ class InkwellSettings:
     #: mid-word and at the end of a line. None until chosen (File > Expand Word
     #: Key): Ctrl+Alt+Shift+X until 2026-10-05, Quill Radio's Export My Setup.
     expand_now_hotkey: str = ""
+    #: What a bare ${time} (and the time in a bare ${datetime}) types, in
+    #: abbreviations and snippets alike: "as_before" (an abbreviation's
+    #: 09:05 AM, a snippet's 14:30, so nothing anyone wrote changes),
+    #: "12-hour" (2:30 PM), "24-hour" (14:30) or "windows" (the Windows short
+    #: time). ${time:12-hour} and ${time:24-hour} choose one clock per entry.
+    plain_time_style: str = "as_before"
     #: The Preferences page open when it last closed, so it opens there again.
     #: A convenience, not a setting: nothing else reads it.
     preferences_category: str = ""
@@ -165,13 +174,16 @@ def load_settings(data_dir: Path) -> InkwellSettings:
     path = settings_path(data_dir)
     raw = read_json_keeping(path, app="Quill Inkwell")
     if not isinstance(raw, dict):
+        apply_time_style(InkwellSettings())
         return InkwellSettings()
     version = _schema_version(raw)
     try:
         settings = _read_fields(raw)
     except (TypeError, ValueError, OverflowError):
         keep_damaged(path, app="Quill Inkwell")
+        apply_time_style(InkwellSettings())
         return InkwellSettings()
+    apply_time_style(settings)
     if version is None:
         # Unreadable rather than newer (plan.md, settings review): this used to
         # raise while the window was being built. The fields are read, the file
@@ -183,6 +195,13 @@ def load_settings(data_dir: Path) -> InkwellSettings:
         # every field it had never heard of, silently.
         settings.read_only = True
     return settings
+
+
+def apply_time_style(settings: InkwellSettings) -> None:
+    """Make *settings*' plain time style the one this process's expansions use."""
+    from quill.core.expansion.dates import set_plain_time_style
+
+    set_plain_time_style(settings.plain_time_style)
 
 
 def _schema_version(raw: dict) -> int | None:
@@ -228,6 +247,8 @@ def _read_fields(raw: dict) -> InkwellSettings:
         setattr(settings, name, str(raw.get(name, old)))
     settings.play_expansion_sound = bool(raw.get("play_expansion_sound", True))
     settings.preferences_category = str(raw.get("preferences_category", "") or "")
+    style = str(raw.get("plain_time_style", "as_before") or "as_before")
+    settings.plain_time_style = style if style in PLAIN_TIME_STYLES else "as_before"
     return settings
 
 
@@ -243,6 +264,7 @@ def save_settings(data_dir: Path, settings: InkwellSettings, *, ticket: int | No
     from quill.core import storage
     from quill.core.ordered_save import ordered_write
 
+    apply_time_style(settings)
     if settings.read_only:
         return
     path = settings_path(data_dir)
@@ -274,6 +296,7 @@ def _document(settings: InkwellSettings) -> dict[str, object]:
         "quick_insert_hotkey": settings.quick_insert_hotkey,
         "expand_now_hotkey": settings.expand_now_hotkey,
         "preferences_category": settings.preferences_category,
+        "plain_time_style": settings.plain_time_style,
     }
 
 
