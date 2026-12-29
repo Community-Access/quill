@@ -859,9 +859,7 @@ Status: To build.
 
 ### IW-ORG-4 Conflicts said in words when you save
 
-Status: In progress. Built: the same trigger and the start of another, in any
-group, are said on save. Still to build: conflicts with a subscribed library
-(IW-LIB).
+Status: Built (the subscribed-library case since 2026-12-28).
 
 - Saving an entry says any conflict: "sig is also the start of sig2 in the Work
   group".
@@ -1151,7 +1149,7 @@ trust boundary.
 
 ### IW-LIB-1 A library is a folder or file with a manifest
 
-Status: To build.
+Status: Built.
 
 ```
 name: Accessibility Support Replies
@@ -1170,7 +1168,7 @@ uses: fields, keys
 
 ### IW-LIB-2 Subscribe to a file
 
-Status: To build.
+Status: Built.
 
 - "Subscribe to file" keeps watching a file you were sent, for example in a
   shared OneDrive or Dropbox folder. No network code: Windows syncs it.
@@ -1179,14 +1177,14 @@ Status: To build.
 
 ### IW-LIB-3 Subscribe to a folder on a network share
 
-Status: To build.
+Status: Built.
 
 - The same as a file, for the office or classroom.
 - **Acceptance:** as IW-LIB-2, for a folder.
 
 ### IW-LIB-4 Subscribe to a web address, checked once a day
 
-Status: To build.
+Status: Built.
 
 - An https address is checked at most once a day, and on demand.
 - Consent is asked at subscribe time: "Inkwell will check this address once a
@@ -1198,7 +1196,7 @@ Status: To build.
 
 ### IW-LIB-5 A QUILL community library page
 
-Status: Later.
+Status: Built in Inkwell (Libraries, Community Libraries); the reviewed list and its signature still have to be published on the site.
 
 - A list of reviewed libraries on quillforall.org, for example: help-desk
   replies; accessibility terms; Markdown and HTML snippets; medical and legal
@@ -1208,7 +1206,7 @@ Status: Later.
 
 ### IW-LIB-6 Subscribed libraries are read-only, with clear precedence
 
-Status: To build.
+Status: Built.
 
 - A subscribed entry cannot be edited. "Copy to My Abbreviations" makes an
   editable copy, which then wins.
@@ -1220,7 +1218,7 @@ Status: To build.
 
 ### IW-LIB-7 Updates are announced, pinned or automatic
 
-Status: To build.
+Status: Built.
 
 - "Help desk replies updated to 1.4: 4 new, 1 changed, 1 removed", with a What
   changed list.
@@ -1231,7 +1229,7 @@ Status: To build.
 
 ### IW-LIB-8 Libraries are data only
 
-Status: To build.
+Status: Built.
 
 - A library can never run anything. Entries with keys or waits are off until
   you allow them for that library.
@@ -1241,7 +1239,7 @@ Status: To build.
 
 ### IW-LIB-9 Publish your own
 
-Status: To build.
+Status: Built.
 
 - "Export group as library" writes the folder and manifest. Raising the version
   updates everyone subscribed. That is the whole team workflow, with no
@@ -1250,7 +1248,7 @@ Status: To build.
 
 ### IW-LIB-10 An editable shared team library
 
-Status: Later, only if wanted.
+Status: Built for a shared folder, with a merge check; it cannot yet say who made the other edit.
 
 - It needs one publisher, or a merge step that warns when an edit would be lost.
   Never last-writer-wins.
@@ -1444,7 +1442,7 @@ Still to build: Copy Last Announcement and the guide's pointers.
 
 #### IW-SEL-4 Folder paths and the current address
 
-Status: To build.
+Status: Built; Copy Web Address still to check by hand in each browser.
 
 - A built-in "Folders" group with `${folder:Downloads}`, `${folder:Documents}`
   and similar, so `;dl` types your Downloads path into a Save As box.
@@ -1539,7 +1537,7 @@ Status: Built: user guide section 18a.
 
 #### IW-WRITE-1 Built-in Markdown and HTML libraries
 
-Status: To build.
+Status: Built.
 
 - A "Markdown" group and an "HTML" group of field-based entries that wrap the
   selection or insert at the cursor, in any program: `;link` asks for text and

@@ -22,6 +22,7 @@ abbreviations QUILL's editor expands. There is one library, shared.
 6d. [Building a template step by step](#6d-building-a-template-step-by-step)
 7. [Case follows your typing](#7-case-follows-your-typing)
 8. [Categories and groups](#8-categories-and-groups)
+8a. [Libraries: abbreviations you subscribe to](#8a-libraries-abbreviations-you-subscribe-to)
 9. [Quick Insert, and expanding on demand](#9-quick-insert-and-expanding-on-demand)
 9a. [Taking an expansion back with Backspace](#9a-taking-an-expansion-back-with-backspace)
 9b. [Is it working? Test Expansion Here, and Statistics](#9b-is-it-working-test-expansion-here-and-statistics)
@@ -201,6 +202,7 @@ Anywhere in an expansion:
 | `${username}` | Your Windows user name |
 | `${clipboard}` | Whatever text is on the clipboard right now |
 | `${cursor}` | Nothing -- but the caret lands here afterwards |
+| `${folder:Downloads}` | The full path of a folder: Downloads, Documents, Desktop, Pictures, Music, Videos, Home, AppData, LocalAppData or Temp |
 
 `${clipboard}` is read at the moment the expansion fires and is never stored.
 
@@ -454,6 +456,88 @@ share and every trigger that is the start of another, with the group each is
 in. Edit either one in Manage Abbreviations to fix it. Every change in Groups
 is saved at once, and QUILL's editor follows it too.
 
+## 8a. Libraries: abbreviations you subscribe to
+
+A **library** is a set of abbreviations somebody else keeps: a colleague's help
+desk replies, a classroom's comments, the Markdown snippets Inkwell comes with.
+You subscribe to it and its abbreviations expand like your own, but you do not
+edit them, so the next version reaches you without undoing anything of yours.
+
+**Abbreviations > Libraries...** (Ctrl+L) lists your subscriptions, one line
+each: "1. Help desk replies 1.4.0, a folder, updates automatically". The number
+is its place in the order (see "Which one expands", below). The buttons:
+
+- **Subscribe to File...** (Alt+F) -- a library file somebody sent you, for
+  example in a shared OneDrive or Dropbox folder. Windows keeps the file up to
+  date; Inkwell notices when it changes.
+- **Subscribe to Folder...** (Alt+O) -- a library folder, for example on the
+  office network.
+- **Subscribe to Web Address...** (Alt+W) -- a library published on a web page
+  starting with https. Inkwell first asks whether it may check that address
+  once a day. Say No and nothing is fetched.
+- **Built-in Libraries...** (Alt+B) -- the three that come with Inkwell (below).
+- **Community Libraries...** (Alt+M) -- reviewed libraries from the Quill
+  community page. Inkwell asks before it fetches the list.
+- **Check Now** (Alt+N) -- look for a new version of the selected library now.
+- **Move Up** (Alt+U) and **Move Down** (Alt+D) -- change the order.
+- **Pin Version** (Alt+P), or **Update Automatically** (Alt+A) when it is
+  pinned. A pinned library keeps its version; when a new one is waiting,
+  **Update Now** (Alt+T) takes it.
+- **Allow Keys** (Alt+K), or **Turn Off Keys** -- see "Keys and waits", below.
+- **Entries...** (Alt+E) -- the library's abbreviations, read only, with **Copy
+  to My Abbreviations**.
+- **Remove** (Alt+R) -- removes the library and its entries. Your own
+  abbreviations are never touched.
+
+**What changed, and conflicts** below the list says what the last update brought
+and any trigger that clashes.
+
+**Updates.** Inkwell looks at your libraries about once a minute: a file or
+folder that changed is read again, and a web address is checked at most once a
+day. A new version is said with its counts: "Help desk replies updated to 1.4: 4
+new, 1 changed, 1 removed." If a library cannot be reached, Inkwell keeps the
+copy it has and tries again later.
+
+**Which one expands.** Your own abbreviations always come first, then your
+libraries in the order of the list. When two share a trigger, the first one
+expands and the other waits behind it. Inkwell says so when you subscribe, when
+a library updates, and when you save one of your own with the same trigger: "sig
+is also the trigger of another abbreviation in the Help desk replies library,
+and yours is the one that expands."
+
+**Changing a library entry.** Select it in Entries and choose **Copy to My
+Abbreviations**. The copy is yours, you can edit it, and it wins over the
+original.
+
+**Keys and waits.** A library can never run anything: it is text, fields and
+dates. An entry that presses keys or waits is off until you allow it for that
+library. Inkwell asks straight after you subscribe to such a library, and you
+can change your mind with Allow Keys. A library that needs a newer Inkwell, or a
+feature Inkwell does not have, is refused, and Inkwell says why.
+
+**The built-in libraries.** Off until you add them from Built-in Libraries:
+
+- **Markdown** -- `;link` asks for the link text and the address and types
+  `[text](address)`. Also `;img`, `;h1` to `;h4`, `;bold`, `;ital`, `;code`,
+  `;block`, `;quote`, `;ul`, `;ol`, `;table` (asks for three column names) and
+  `;hr`.
+- **HTML** -- the same ideas as HTML tags: `;alink`, `;aimg`, `;ah1` to `;ah3`,
+  `;ap`, `;astrong`, `;aem`, `;aul`, `;aol`, `;atable` and `;abr`.
+- **Folders** -- `;dl` types the full path of your Downloads folder, ready for a
+  Save As box. Also `;docs`, `;desk`, `;pics`, `;music`, `;vids`, `;home` and
+  `;temp`.
+
+**Sharing your own.** **Abbreviations > Export Group as Library...**
+(Ctrl+Shift+L) asks for a group, a library name, a folder and a version, and
+writes a library folder there. Put it somewhere your colleagues can reach, and
+they subscribe to it with Subscribe to Folder. When you change the group, export
+it again with a higher version, and everybody subscribed gets the update.
+
+**A team library everybody edits.** When a library folder is one you can write
+to, Entries also has **Edit Shared Entry**. If somebody else changed the same
+entry since you opened it, Inkwell tells you and saves nothing, so no edit is
+ever lost; open Entries again to see theirs.
+
 ## 9. Quick Insert, and expanding on demand
 
 **Ctrl+K** in the window, or from anywhere the Quick Insert key you chose in
@@ -507,6 +591,12 @@ it will be typed, with dates worked out and keys, waits and the cursor said in
 brackets, and which questions it will ask first. Insert there types it; Back
 returns to the list with nothing typed. Group (Alt+G) narrows the list to one
 group.
+
+**Copy where you are.** Two more keys, chosen on the Keys page of Preferences
+(none at first). **Copy Path**, in File Explorer, copies the full path of the
+focused file or folder, or of the folder itself when nothing is focused.
+**Copy Web Address**, in a web browser, copies the address of the page. Each
+says what it copied; in any other window it says where it works instead.
 
 ## 9a. Taking an expansion back with Backspace
 
@@ -794,6 +884,8 @@ used last. F1 on any setting says what it does.
 | Keys | Show and hide key | None | Shows or hides the window from anywhere (section 3). |
 | Keys | Quick Insert key | None | Opens Quick Insert from anywhere. |
 | Keys | Expand Word key | None | Expands the word just typed, from anywhere. |
+| Keys | Copy path key | None | In File Explorer, copies the full path of the focused file or folder. |
+| Keys | Copy web address key | None | In a web browser, copies the address of the page you are on. |
 | Keys | Clipboard keys | Alt+Shift+1 to Alt+Shift+0 | Paste a recent entry, and the other clipboard keys (section 14b). Only while the history is on. |
 
 **Announcing and the sound are separate.** Turn off **Play a sound when text
@@ -930,6 +1022,8 @@ selected entry, or the marked ones.
 | Show or hide Inkwell, from anywhere | The key you chose on the Keys page of Preferences (none at first) |
 | Quick Insert from anywhere | The key you chose (none at first) |
 | Expand the word I just typed, from anywhere | The key you chose (none at first) |
+| Copy the path of the file or folder focused in File Explorer | The Copy Path key you chose (none at first) |
+| Copy the web address of the browser in front | The Copy Web Address key you chose (none at first) |
 | Take back the expansion that just fired | Backspace, before you type anything else |
 | Back Up Family Settings | Ctrl+Shift+F10 |
 | Restore Family Settings | Ctrl+Shift+F11 |
@@ -937,6 +1031,8 @@ selected entry, or the marked ones.
 | Copy the selected abbreviation's expansion | Ctrl+C |
 | Minimize to the tray | Ctrl+W |
 | Manage abbreviations | Ctrl+M |
+| Libraries | Ctrl+L |
+| Export Group as Library | Ctrl+Shift+L |
 | Edit the selected abbreviation | Ctrl+E, or Enter in the list |
 | Insert Variable, in the edit window | Alt+V |
 | Groups, in Manage Abbreviations | Alt+G |
@@ -1064,6 +1160,9 @@ that means:
   keeps what you copy, not what you type, encrypted for your Windows account,
   and never copies from password managers, sign-in windows or password fields.
   Turning it off deletes it (section 14b).
+- **Libraries are checked only where you said.** A library at a web address
+  is checked at most once a day, and only after you said yes to it; nothing is
+  sent but the request for the library. Safe Mode checks no web address.
 - **Self-repairing, not self-extending.** Windows silently removes a keyboard
   hook that responds too slowly, so Inkwell quietly re-installs its own every few
   minutes. That refresh changes nothing about what is watched or kept.

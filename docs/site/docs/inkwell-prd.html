@@ -965,7 +965,8 @@ backup.</li>
 </ul>
 <h3 id="iw-bak-2-file-keeps-only-back-up-restore-and-exit">IW-BAK-2 File
 keeps only Back Up, Restore and Exit</h3>
-<p>Status: In progress.</p>
+<p>Status: Built. Import Abbreviations and Undo Last Import moved to the
+Abbreviations menu on the same keys.</p>
 <ul>
 <li>The File menu holds Back Up Family Settings, Restore Family Settings
 and Exit, and nothing else. Tray and window commands move to the View
@@ -1009,7 +1010,7 @@ with a field asks for it.</li>
 <h3
 id="iw-exp-3-backspace-undoes-an-expansion-with-no-time-limit">IW-EXP-3
 Backspace undoes an expansion with no time limit</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Backspace right after an expansion restores the abbreviation,
 however long you wait, as long as Backspace is the next real key in that
@@ -1027,7 +1028,7 @@ before deciding. A time limit punished exactly that.</li>
 </ul>
 <h3 id="iw-exp-4-a-screen-readers-re-sent-key-is-counted-once">IW-EXP-4
 A screen reader’s re-sent key is counted once</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>When a screen reader passes a key on by sending it again, Inkwell
 counts that key once in its buffer and its undo tracking.</li>
@@ -1037,7 +1038,7 @@ consumed twice.</li>
 </ul>
 <h3 id="iw-exp-5-the-first-expansion-is-not-slow">IW-EXP-5 The first
 expansion is not slow</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>UI Automation is warmed up when Inkwell starts, on a background
 thread, so the first expansion of a session is as quick as the later
@@ -1050,7 +1051,7 @@ second.</li>
 <h3
 id="iw-snd-1-a-separate-play-a-sound-when-text-expands-setting">IW-SND-1
 A separate “Play a sound when text expands” setting</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Preferences &gt; Sound and Speech has its own check box, “Play a
 sound when text expands”, independent of the other feedback settings. An
@@ -1061,7 +1062,7 @@ sound and leaves other sounds and spoken failures unchanged.</li>
 </ul>
 <h3 id="iw-snd-2-a-soft-expansion-sound">IW-SND-2 A soft expansion
 sound</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>The expansion sound is soft and short, because it plays on every
 expansion, many times an hour.</li>
@@ -1073,7 +1074,7 @@ volume.</li>
 (IW-DICT)</h2>
 <h3 id="iw-dict-1-inkwell-has-no-dictation">IW-DICT-1 Inkwell has no
 dictation</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>All dictation is removed from Inkwell: commands, keys, settings,
 menu items, help and documentation.</li>
@@ -1090,7 +1091,7 @@ QUILL Transcribe.</li>
 menus and context menus (IW-UI)</h2>
 <h3 id="iw-ui-1-preferences-in-categories">IW-UI-1 Preferences in
 categories</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Preferences is one window with categories: General; Expansion, which
 also manages Excluded Applications; Sound and Speech; and Keys.</li>
@@ -1103,7 +1104,7 @@ Expansion.</li>
 <h3
 id="iw-ui-2-every-system-wide-key-lives-in-preferences--keys">IW-UI-2
 Every system-wide key lives in Preferences &gt; Keys</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Every key Inkwell registers system-wide (show or hide, Quick Insert,
 Expand Word, suspend, and every later key in this document, including
@@ -1114,7 +1115,7 @@ key chooser.</li>
 </ul>
 <h3 id="iw-ui-3-a-view-menu-for-tray-and-window-things">IW-UI-3 A View
 menu for tray and window things</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Showing and hiding the window, the tray icon and similar window
 commands are in a View menu.</li>
@@ -1123,7 +1124,7 @@ File.</li>
 </ul>
 <h3 id="iw-ui-4-menu-items-dimmed-exactly-when-they-cannot-act">IW-UI-4
 Menu items dimmed exactly when they cannot act</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>A menu item is dimmed exactly when it cannot act, and enabled
 otherwise.</li>
@@ -1135,7 +1136,7 @@ the reason.</li>
 </ul>
 <h3 id="iw-ui-5-context-menus-on-every-list">IW-UI-5 Context menus on
 every list</h3>
-<p>Status: In progress.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Every list has a context menu, opened by the Applications key and by
 Shift+F10, holding the actions for the focused item.</li>
@@ -1152,7 +1153,7 @@ are fixed as IW-EXP-1 and IW-EXP-2. Three more are tracked here because
 later features depend on them.</p>
 <h3 id="iw-pre-1-per-program-rules-get-a-screen">IW-PRE-1 Per-program
 rules get a screen</h3>
-<p>Status: To build. Delivered by IW-ORG-2.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Each abbreviation can already store the programs it works in, and
 the matcher honours it, but no window sets it.</li>
@@ -1160,7 +1161,7 @@ the matcher honours it, but no window sets it.</li>
 </ul>
 <h3 id="iw-pre-2-one-meaning-for-date">IW-PRE-2 One meaning for
 <code>${date}</code></h3>
-<p>Status: To build. Delivered by IW-TPL-11.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Today <code>${date}</code> is “December 28, 2026” in an abbreviation
 and “2026-12-28” in a snippet.</li>
@@ -1168,8 +1169,7 @@ and “2026-12-28” in a snippet.</li>
 </ul>
 <h3 id="iw-pre-3-the-typing-buffer-clears-itself-after-a-pause">IW-PRE-3
 The typing buffer clears itself after a pause</h3>
-<p>Status: To build. Must land before section 19 (suggestions) and
-IW-SPELL-3.</p>
+<p>Status: Built.</p>
 <ul>
 <li>The 64-character buffer is cleared after a few seconds with no
 typing.</li>
@@ -1196,7 +1196,7 @@ is written to be spoken: words, not punctuation runs.</p>
 default).</p>
 <h4 id="iw-tpl-1-multi-select-choices">IW-TPL-1 Multi-select
 choices</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${choices:Toppings|Cheese|Ham|Olives; join=, }</code> shows a
 list where you pick several; the picked items are joined with the given
@@ -1206,7 +1206,7 @@ separator.</li>
 multi-select a screen reader announces with its checked state.</li>
 </ul>
 <h4 id="iw-tpl-2-multi-line-fields">IW-TPL-2 Multi-line fields</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${area:Notes}</code> shows a multi-line box. Enter makes a new
 line; Ctrl+Enter or Tab moves on, and the field’s help says so.</li>
@@ -1214,7 +1214,7 @@ line; Ctrl+Enter or Tab moves on, and the field’s help says so.</li>
 two lines.</li>
 </ul>
 <h4 id="iw-tpl-3-date-fields">IW-TPL-3 Date fields</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${datefield:Due=+7d}</code> shows an accessible date picker
 starting a week from today.</li>
@@ -1225,7 +1225,7 @@ keyboard-operable.</li>
 accessibly.</li>
 </ul>
 <h4 id="iw-tpl-4-number-fields">IW-TPL-4 Number fields</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${number:Quantity=1}</code> shows a spin control, for
 calculations (IW-TPL-13).</li>
@@ -1234,7 +1234,7 @@ starts at the default.</li>
 </ul>
 <h4 id="iw-tpl-5-remembered-field-values">IW-TPL-5 Remembered field
 values</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${field:Name; remember}</code> starts with what you typed last
 time.</li>
@@ -1244,7 +1244,7 @@ and the box starts with “Ana”.</li>
 </ul>
 <h4 id="iw-tpl-6-an-insert-variable-menu">IW-TPL-6 An Insert Variable
 menu</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>The abbreviation manager has an Insert Variable menu that inserts
 every piece of syntax in this section, asking for its parts in plain
@@ -1260,7 +1260,7 @@ ${end}
 
 ${if:Tone=Formal}Dear ${field:Name},${else}Hi ${field:Name},${end}</code></pre>
 <h4 id="iw-tpl-7-optional-sections">IW-TPL-7 Optional sections</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${optional:Label}...${end}</code> adds a check box to the
 form; the section is typed only when it is checked.</li>
@@ -1269,7 +1269,7 @@ its fields are left out.</li>
 </ul>
 <h4 id="iw-tpl-8-conditional-sections">IW-TPL-8 Conditional
 sections</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${if:Field=Value}...${else}...${end}</code> uses a choice
 field’s answer and can be nested.</li>
@@ -1280,7 +1280,7 @@ Friendly types “Hi Ana,”; a nested <code>if</code> inside an
 <h4
 id="iw-tpl-9-a-real-parser-and-a-form-that-reads-like-the-document">IW-TPL-9
 A real parser, and a form that reads like the document</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Templates are parsed by a real parser, not a regular expression,
 because sections contain fields and nest.</li>
@@ -1295,7 +1295,7 @@ skips its fields on Tab.</li>
 <h3 id="153-dates-and-times">15.3 Dates and times</h3>
 <h4 id="iw-tpl-10-date-formats-and-date-maths">IW-TPL-10 Date formats
 and date maths</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><strong>Format:</strong> <code>${date:yyyy-MM-dd}</code>,
 <code>${date:dddd d MMMM}</code>, <code>${time:HH:mm}</code>, in one
@@ -1312,7 +1312,7 @@ workdays.</li>
 </ul>
 <h4 id="iw-tpl-11-one-meaning-for-date">IW-TPL-11 One meaning for
 <code>${date}</code></h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${date}</code> means the long date everywhere, the meaning
 abbreviations already have. Snippets move to it, and What’s New says
@@ -1323,14 +1323,14 @@ text in an abbreviation and a snippet.</li>
 <h3 id="154-calculations-and-repetition">15.4 Calculations and
 repetition</h3>
 <h4 id="iw-tpl-12-calculations">IW-TPL-12 Calculations</h4>
-<p>Status: Later.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${calc:Quantity*Price}</code> works over number fields.</li>
 <li><strong>Acceptance:</strong> Quantity 3 and Price 2.50 type “7.50”;
 an invalid formula is reported when the entry is saved.</li>
 </ul>
 <h4 id="iw-tpl-13-repeating-rows">IW-TPL-13 Repeating rows</h4>
-<p>Status: Later.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${repeat:Line items}...${end}</code> gives an “Add another”
 button in the form, for invoices or meeting attendees.</li>
@@ -1340,7 +1340,7 @@ three times, each with its own answers.</li>
 </ul>
 <h3 id="155-nesting">15.5 Nesting</h3>
 <h4 id="iw-tpl-14-nested-entries">IW-TPL-14 Nested entries</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${abbr:sig}</code> puts another entry’s text, with its fields,
 inside this one. A field used in both is asked once.</li>
@@ -1353,7 +1353,7 @@ abbreviations”.</li>
 </ul>
 <h3 id="156-keys-inside-an-expansion">15.6 Keys inside an expansion</h3>
 <h4 id="iw-tpl-15-keys-and-waits">IW-TPL-15 Keys and waits</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>${key:Tab}</code>, <code>${key:Enter}</code>,
 <code>${key:Shift+Tab}</code> and <code>${wait:500}</code> fill a whole
@@ -1374,7 +1374,7 @@ focus still in the same field?) fails by design.</li>
 <h3 id="157-triggers">15.7 Triggers</h3>
 <h4 id="iw-tpl-16-several-triggers-for-one-entry">IW-TPL-16 Several
 triggers for one entry</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>One entry can have several triggers, for example <code>addr</code>
 and <code>myaddr</code>.</li>
@@ -1409,7 +1409,7 @@ space. Off by default.</li>
 trigger character.</li>
 </ul>
 <h4 id="iw-tpl-20-pattern-triggers">IW-TPL-20 Pattern triggers</h4>
-<p>Status: Later.</p>
+<p>Status: Built.</p>
 <ul>
 <li>An advanced trigger can be a pattern, for example
 <code>;(\d+)tsp</code> turning “;3tsp” into “3 teaspoons”, with the
@@ -1420,7 +1420,9 @@ is reported on save.</li>
 <h3 id="158-formatted-expansions">15.8 Formatted expansions</h3>
 <h4 id="iw-tpl-21-formatted-expansions">IW-TPL-21 Formatted
 expansions</h4>
-<p>Status: Later.</p>
+<p>Status: In progress. Built: formatted text is pasted as HTML beside
+the plain text, and plain text everywhere else. Still to build: the UI
+Automation read- back after a formatted paste.</p>
 <ul>
 <li>Bold, links and lists for mail and Word, delivered by pasting,
 because formatted text cannot be typed.</li>
@@ -1435,7 +1437,7 @@ in Word and Outlook, and arrival is confirmed or reported.</li>
 program rules and organising (IW-ORG)</h2>
 <h3 id="iw-org-1-groups-you-can-switch-on-and-off">IW-ORG-1 Groups you
 can switch on and off</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Groups such as “Work”, “Spanish” or “Medical terms”, built on
 today’s category field. Turning a group off turns off all its entries
@@ -1446,7 +1448,9 @@ group.</li>
 </ul>
 <h3 id="iw-org-2-program-rules-per-entry-or-per-group">IW-ORG-2 Program
 rules, per entry or per group</h3>
-<p>Status: To build.</p>
+<p>Status: In progress. Built: only-in-these-programs rules, per entry
+and per group, chosen from the running windows. Still to build: the
+never-in rule.</p>
 <ul>
 <li>“Only in Outlook and Thunderbird”, or “never in Terminal”: the
 opposite of Excluded Applications. The screen is a list you add programs
@@ -1467,7 +1471,13 @@ and tested.</li>
 </ul>
 <h3 id="iw-org-4-conflicts-said-in-words-when-you-save">IW-ORG-4
 Conflicts said in words when you save</h3>
-<p>Status: To build.</p>
+<<<<<<< HEAD
+<p>Status: In progress. Built: the same trigger and the start of
+another, in any group, are said on save. Still to build: conflicts with
+a subscribed library (IW-LIB).</p>
+=======
+<p>Status: Built (the subscribed-library case since 2026-12-28).</p>
+>>>>>>> 953a01e88 (Inkwell docs: libraries, the built-in libraries and copying where you are)
 <ul>
 <li>Saving an entry says any conflict: “sig is also the start of sig2 in
 the Work group”.</li>
@@ -1538,7 +1548,7 @@ anything another program writes in between is lost.</li>
 </ul>
 <h4 id="iw-clip-3-clipboard-history-is-off-by-default">IW-CLIP-3
 Clipboard history is off by default</h4>
-<p>Status: Decided; to build with Part 2.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Inkwell’s clipboard history is off until you turn it on. Nothing is
 recorded before that.</li>
@@ -1549,7 +1559,7 @@ it on starts recording from that moment.</li>
 neighbour</h3>
 <h4 id="iw-clip-4-restoring-the-clipboard-is-not-recorded">IW-CLIP-4
 Restoring the clipboard is not recorded</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>When QUILL puts your old clipboard back after borrowing it, the
 restore is marked “don’t record”.</li>
@@ -1563,7 +1573,9 @@ it to the top.</li>
 with Clipman when it is there</h3>
 <h4 id="iw-clip-5-detect-clipman-and-offer-its-commands">IW-CLIP-5
 Detect Clipman and offer its commands</h4>
-<p>Status: To build.</p>
+<p>Status: In progress. Built: Clipman is detected, and Open Clipman
+History, Send to Clipman, Pause Clipman and the one-time question are in
+place. Still to build: the remaining acceptance checks.</p>
 <ul>
 <li>Inkwell detects a running Clipman. The Clipboard menu then offers
 Open Clipman History; Send to Clipman (the selected text or the current
@@ -1581,7 +1593,7 @@ question appears once and defaults to Clipman.</li>
 Inkwell’s own system-wide history</h3>
 <h4 id="iw-clip-6-paste-one-of-the-ten-most-recent-copies">IW-CLIP-6
 Paste one of the ten most recent copies</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Alt+Shift+1 to Alt+Shift+0 paste the 1st to 10th most recent entry.
 Each paste says the first few words and what kind of item it is.</li>
@@ -1601,19 +1613,27 @@ know from their productivity suites, so muscle memory carries over
 </ul>
 <h4 id="iw-clip-7-how-history-is-watched-and-stored">IW-CLIP-7 How
 history is watched and stored</h4>
-<p>Status: To build.</p>
+<p>Status: Built. Changed on 2026-12-28: history keeps its own
+store.</p>
 <ul>
 <li><strong>Watching:</strong> Windows’ clipboard-change notification,
 not polling.</li>
-<li><strong>Storage:</strong> QUILL’s existing Clip Library, so QUILL
-and QUILL Lite see the same history at once. No third store.</li>
+<li><strong>Storage:</strong> history stays in its own store, encrypted
+for your Windows account, and is not written into QUILL’s Clip Library.
+Why: the Clip Library is plain text that QUILL and QUILL Lite share and
+sync, and history holds whatever was copied, which can be an address, a
+code or a password the private markers missed. A clip you want in QUILL
+is put there on purpose, through the clip slots (IW-CLIP-13). This was
+the smaller safe fix: writing history into the Clip Library would have
+needed the Clip Library encrypted first, in both editors.</li>
 <li><strong>Acceptance:</strong> a copy made in Notepad appears in
-QUILL’s Clip Library without a restart; no timer polls the
-clipboard.</li>
+Inkwell’s Clipboard History without a restart; no timer polls the
+clipboard; nothing from history is written to the Clip Library unless a
+slot is stored on purpose.</li>
 </ul>
 <h4 id="iw-clip-8-what-history-never-records">IW-CLIP-8 What history
 never records</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Anything marked private (the same markers Clipman honours).</li>
 <li>Copies made in the password managers and sign-in windows Inkwell
@@ -1625,7 +1645,9 @@ keys, borrowed from Clipman’s list.</li>
 finds nothing recorded.</li>
 </ul>
 <h4 id="iw-clip-9-a-history-list">IW-CLIP-9 A history list</h4>
-<p>Status: To build.</p>
+<p>Status: In progress. Built: search, pin, name, copy back, delete,
+turn into an abbreviation or a Copy Tray slot. Still to build: Open
+Link, Open Folder and the image description.</p>
 <ul>
 <li>Search; pin; name; copy back; delete; turn into an abbreviation;
 turn into a Copy Tray slot.</li>
@@ -1637,7 +1659,7 @@ from its context menu (IW-UI-5) and its key.</li>
 </ul>
 <h4 id="iw-clip-10-mark-and-paste-in-order">IW-CLIP-10 Mark and paste in
 order</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>In the list, Space marks entries, full stop unmarks, slash clears
 all marks.</li>
@@ -1650,7 +1672,7 @@ arrive in order with “1 of 3” to “3 of 3”; Combine with a comma joins
 them.</li>
 </ul>
 <h4 id="iw-clip-11-append-mode">IW-CLIP-11 Append mode</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Each copy is added to the clipboard instead of replacing it, with a
 separator you choose. Optionally the clipboard is cleared after you
@@ -1661,7 +1683,7 @@ pastes nothing.</li>
 </ul>
 <h4 id="iw-clip-12-speak-and-clear-the-clipboard">IW-CLIP-12 Speak and
 clear the clipboard</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>One key speaks the clipboard (and brailles it); another clears
 it.</li>
@@ -1669,7 +1691,7 @@ it.</li>
 </ul>
 <h4 id="iw-clip-13-clip-slot-keys-from-anywhere">IW-CLIP-13 Clip slot
 keys from anywhere</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>QUILL’s Copy Tray already has 12 slots. Inkwell gets keys to store
 into, paste from, and speak a slot from any program.</li>
@@ -1677,7 +1699,7 @@ into, paste from, and speak a slot from any program.</li>
 slot 3 in a browser.</li>
 </ul>
 <h4 id="iw-clip-14-limits">IW-CLIP-14 Limits</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>1,000 entries; a size limit per item; an optional “keep for 30
 days”; pinned entries never expire.</li>
@@ -1691,7 +1713,7 @@ sharing with Clipman</h3>
 <code>Program.cs</code>).</p>
 <h4 id="iw-clip-15-through-the-clipboard">IW-CLIP-15 Through the
 clipboard</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>“Send to Clipman” puts the text on the clipboard as an ordinary
 copy, which Clipman records like any copy. No window, no command, and it
@@ -1704,7 +1726,7 @@ newest Clipman entry and appears once.</li>
 </ul>
 <h4 id="iw-clip-16-as-a-file-many-at-once-or-by---add">IW-CLIP-16 As a
 file, many at once, or by <code>--add</code></h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><strong>A file:</strong> a file path given to
 <code>clipman.exe</code> is imported as an entry, for a named or a long
@@ -1723,7 +1745,9 @@ no temporary file is left behind.</li>
 </ul>
 <h4 id="iw-clip-17-clipman-to-inkwell">IW-CLIP-17 Clipman to
 Inkwell</h4>
-<p>Status: To build.</p>
+<p>Status: In progress. Built: the export reader and Clipman’s entries
+clipboard format. Still to build: Clipman’s entries beside Inkwell’s in
+the history window.</p>
 <ul>
 <li><strong>A snapshot, not the live file:</strong>
 <code>clipman.exe --export &lt;file&gt;</code> makes Clipman write a
@@ -1746,7 +1770,7 @@ abbreviations with their names.</li>
 </ul>
 <h4 id="iw-clip-18-keeping-the-two-in-step">IW-CLIP-18 Keeping the two
 in step</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>A copy Inkwell makes and Clipman records is never recorded twice by
 Inkwell.</li>
@@ -1773,7 +1797,7 @@ mis-expanding; never resolve conflicts silently; treat anything that can
 run code or press keys as a trust boundary.</p>
 <h3 id="iw-lib-1-a-library-is-a-folder-or-file-with-a-manifest">IW-LIB-1
 A library is a folder or file with a manifest</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <pre><code>name: Accessibility Support Replies
 version: 1.4.0
 author: Community Access
@@ -1790,7 +1814,7 @@ are asked before they are switched on.</li>
 keys asks first.</li>
 </ul>
 <h3 id="iw-lib-2-subscribe-to-a-file">IW-LIB-2 Subscribe to a file</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>“Subscribe to file” keeps watching a file you were sent, for example
 in a shared OneDrive or Dropbox folder. No network code: Windows syncs
@@ -1800,14 +1824,14 @@ subscription and announces it (IW-LIB-7).</li>
 </ul>
 <h3 id="iw-lib-3-subscribe-to-a-folder-on-a-network-share">IW-LIB-3
 Subscribe to a folder on a network share</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>The same as a file, for the office or classroom.</li>
 <li><strong>Acceptance:</strong> as IW-LIB-2, for a folder.</li>
 </ul>
 <h3 id="iw-lib-4-subscribe-to-a-web-address-checked-once-a-day">IW-LIB-4
 Subscribe to a web address, checked once a day</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>An https address is checked at most once a day, and on demand.</li>
 <li>Consent is asked at subscribe time: “Inkwell will check this address
@@ -1820,7 +1844,9 @@ most one scheduled request a day; the egress audit lists the call.</li>
 </ul>
 <h3 id="iw-lib-5-a-quill-community-library-page">IW-LIB-5 A QUILL
 community library page</h3>
-<p>Status: Later.</p>
+<p>Status: Built in Inkwell (Libraries, Community Libraries); the
+reviewed list and its signature still have to be published on the
+site.</p>
 <ul>
 <li>A list of reviewed libraries on quillforall.org, for example:
 help-desk replies; accessibility terms; Markdown and HTML snippets;
@@ -1832,7 +1858,7 @@ IW-LIB-4.</li>
 <h3
 id="iw-lib-6-subscribed-libraries-are-read-only-with-clear-precedence">IW-LIB-6
 Subscribed libraries are read-only, with clear precedence</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>A subscribed entry cannot be edited. “Copy to My Abbreviations”
 makes an editable copy, which then wins.</li>
@@ -1846,7 +1872,7 @@ subscribe and on update.</li>
 </ul>
 <h3 id="iw-lib-7-updates-are-announced-pinned-or-automatic">IW-LIB-7
 Updates are announced, pinned or automatic</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>“Help desk replies updated to 1.4: 4 new, 1 changed, 1 removed”,
 with a What changed list.</li>
@@ -1858,7 +1884,7 @@ untouched.</li>
 </ul>
 <h3 id="iw-lib-8-libraries-are-data-only">IW-LIB-8 Libraries are data
 only</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>A library can never run anything. Entries with keys or waits are off
 until you allow them for that library.</li>
@@ -1867,7 +1893,7 @@ until you allow them for that library.</li>
 <code>${key:Enter}</code> does not fire until allowed.</li>
 </ul>
 <h3 id="iw-lib-9-publish-your-own">IW-LIB-9 Publish your own</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>“Export group as library” writes the folder and manifest. Raising
 the version updates everyone subscribed. That is the whole team
@@ -1877,7 +1903,8 @@ another computer.</li>
 </ul>
 <h3 id="iw-lib-10-an-editable-shared-team-library">IW-LIB-10 An editable
 shared team library</h3>
-<p>Status: Later, only if wanted.</p>
+<p>Status: Built for a shared folder, with a merge check; it cannot yet
+say who made the other edit.</p>
 <ul>
 <li>It needs one publisher, or a merge step that warns when an edit
 would be lost. Never last-writer-wins.</li>
@@ -1993,7 +2020,9 @@ folder you can point at Dropbox (QUILL’s Data folder).</p>
 <h4
 id="iw-txt-1-reorder-with-a-spoken-confirmation-and-move-to-category">IW-TXT-1
 Reorder with a spoken confirmation, and Move to Category</h4>
-<p>Status: To build.</p>
+<p>Status: Built. Alt+Up and Alt+Down move among the entries shown,
+Ctrl+Shift+M is Move to Category and Ctrl+Shift+S sorts A to Z, all on
+the list’s context menu; a new entry goes in at its A-to-Z place.</p>
 <ul>
 <li>The manager can move an entry up or down and says “moved X below Y”;
 Move to Category moves the focused entry; the list can be sorted A to
@@ -2003,7 +2032,7 @@ neighbour.</li>
 </ul>
 <h4 id="iw-txt-2-view-an-entry-in-a-window-that-stays-open">IW-TXT-2
 View an entry in a window that stays open</h4>
-<p>Status: To build.</p>
+<p>Status: Built. View is Alt+W in Quick Insert.</p>
 <ul>
 <li>“View” in Quick Insert opens a read-only, copyable viewer that stays
 open while you work, and reopens the last one at the same line.</li>
@@ -2011,7 +2040,8 @@ open while you work, and reopens the last one at the same line.</li>
 to another program and reopens at the line you left.</li>
 </ul>
 <h4 id="iw-txt-3-is-inkwell-running">IW-TXT-3 “Is Inkwell running?”</h4>
-<p>Status: To build.</p>
+<p>Status: Built, as the Running key on the Keys page (none at first).
+Safe Mode says “running in Safe Mode, expansion off”.</p>
 <ul>
 <li>A key answers “Inkwell is running, expansion on” (or off, or
 paused).</li>
@@ -2064,7 +2094,9 @@ table patterns.</li>
 </ul>
 <h4 id="iw-sel-3-copy-the-last-announcement">IW-SEL-3 Copy the last
 announcement</h4>
-<p>Status: To build.</p>
+<p>Status: In progress. Built: Repeat Last Result (F9) keeps what
+Inkwell said. Still to build: Copy Last Announcement and the guide’s
+pointers.</p>
 <ul>
 <li>“Copy last announcement” from Repeat Last Result (F9) copies what
 Inkwell last said. Inkwell cannot read another program’s speech, so the
@@ -2075,7 +2107,8 @@ command copies that text.</li>
 </ul>
 <h4 id="iw-sel-4-folder-paths-and-the-current-address">IW-SEL-4 Folder
 paths and the current address</h4>
-<p>Status: To build.</p>
+<p>Status: Built; Copy Web Address still to check by hand in each
+browser.</p>
 <ul>
 <li>A built-in “Folders” group with <code>${folder:Downloads}</code>,
 <code>${folder:Documents}</code> and similar, so <code>;dl</code> types
@@ -2177,7 +2210,7 @@ text.</li>
 <h4
 id="iw-spell-9-typing-echo-and-punctuation-stay-with-the-screen-reader">IW-SPELL-9
 Typing echo and punctuation stay with the screen reader</h4>
-<p>Status: To build (documentation).</p>
+<p>Status: Built: user guide section 18a.</p>
 <ul>
 <li>Inkwell does not change typing echo or punctuation level. The user
 guide says where NVDA and JAWS keep these settings.</li>
@@ -2187,7 +2220,7 @@ no such setting.</li>
 <h3 id="204-writing-help-iw-write">20.4 Writing help (IW-WRITE)</h3>
 <h4 id="iw-write-1-built-in-markdown-and-html-libraries">IW-WRITE-1
 Built-in Markdown and HTML libraries</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>A “Markdown” group and an “HTML” group of field-based entries that
 wrap the selection or insert at the cursor, in any program:
@@ -2290,16 +2323,20 @@ an open bug where expansions arrive garbled; AutoHotkey is reported to
 accessibility statement.</p>
 <h3 id="iw-sr-1-proof-that-the-text-went-in">IW-SR-1 Proof that the text
 went in</h3>
-<p>Status: To build.</p>
+<p>Status: Built. Test Expansion Here is Ctrl+T in the Abbreviations
+menu and a system-wide key of your choice. Changed on 2026-12-28: F9
+only repeats a result and cannot copy, so the kept text is copied with
+Edit &gt; Copy Unconfirmed Text (Ctrl+Shift+C), and the message names
+the show and hide key (or the tray) and that command.</p>
 <ul>
 <li>After typing, Inkwell reads the field back. If it does not match, it
-says “The text may not have arrived; press F9 to copy it”, and keeps it
-ready to paste.</li>
+says “The text may not have arrived as typed; check it”, names the keys
+that copy it, and keeps it ready to paste.</li>
 <li>A “Test expansion here” command types a test sentence into the
 focused field and reports whether it arrived intact.</li>
 <li><strong>Acceptance:</strong> in a field that drops characters, the
-mismatch is spoken and F9 copies the text; Test expansion here reports
-pass and fail correctly.</li>
+mismatch is spoken and Copy Unconfirmed Text copies the text; Test
+expansion here reports pass and fail correctly.</li>
 <li><strong>Why:</strong> this is how a user finds out a program needs
 paste mode, and it is what makes Inkwell the one blind users trust.</li>
 </ul>
@@ -2321,7 +2358,8 @@ keys are injected.</li>
 </ul>
 <h3 id="iw-sr-3-expansion-from-any-input">IW-SR-3 Expansion from any
 input</h3>
-<p>Status: To build.</p>
+<p>Status: In progress. Still to build: the matrix rows and the guide
+section.</p>
 <ul>
 <li>Test and document braille-keyboard input (through NVDA and JAWS),
 dictation software and on-screen keyboards. Fix whatever does not
@@ -2333,7 +2371,7 @@ on-screen keyboards, Grid 3 and AAC devices never trigger them.</li>
 </ul>
 <h3 id="iw-sr-4-hear-before-you-insert">IW-SR-4 Hear before you
 insert</h3>
-<p>Status: To build.</p>
+<p>Status: Built. The key is Hear (Alt+H) in Quick Insert.</p>
 <ul>
 <li>Quick Insert says the name, the trigger and a summary: “3 lines, 2
 fields: Name, Date”.</li>
@@ -2374,7 +2412,8 @@ failure is spoken under every feedback setting.</li>
 </ul>
 <h3 id="iw-sr-8-statistics-you-can-listen-to">IW-SR-8 Statistics you can
 listen to</h3>
-<p>Status: To build.</p>
+<p>Status: Built, as Abbreviations &gt; Statistics (Ctrl+Shift+T). It
+keeps a count and a character total a day, never the words.</p>
 <ul>
 <li>“This week you expanded 412 times, about 38 minutes of typing saved
 at 50 words a minute” (characters saved, five to a word, at 50 words a
@@ -2387,7 +2426,9 @@ library.</li>
 </ul>
 <h3 id="iw-sr-9-speech-and-braille-say-the-same">IW-SR-9 Speech and
 braille say the same</h3>
-<p>Status: Built for speech; to check for braille.</p>
+<p>Status: Built. Checked 2026-12-28: every Inkwell sentence goes
+through the shell’s announcement service, which writes braille, and the
+braille parity audit has no Inkwell call to classify.</p>
 <ul>
 <li>Confirmations of what was inserted (label only, first words, or full
 text, per entry) reach braille exactly as they reach speech
@@ -2398,7 +2439,7 @@ unclassified Inkwell speech call.</li>
 <h3
 id="iw-sr-10-plain-language-syntax-and-the-insert-variable-menu">IW-SR-10
 Plain-language syntax and the Insert Variable menu</h3>
-<p>Status: To build, with IW-TPL-6.</p>
+<p>Status: Built.</p>
 <ul>
 <li>No syntax that a screen reader reads as a run of symbols. Every new
 form is a word.</li>
@@ -2410,7 +2451,7 @@ with <code>${</code> and a word.</li>
 importer is small; together they are medium.</p>
 <h3 id="iw-imp-1-every-import-previews-groups-and-undoes">IW-IMP-1 Every
 import previews, groups and undoes</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Shows a preview: “142 entries, 3 conflicts, 5 skipped because they
 run code”.</li>
@@ -2420,7 +2461,7 @@ run code”.</li>
 checks.</li>
 </ul>
 <h3 id="iw-imp-2-espanso">IW-IMP-2 Espanso</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>YAML match files. Maps <code>{{var}}</code> types, forms, the
 <code>$|$</code> cursor, <code>word</code> and
@@ -2430,7 +2471,7 @@ so.</li>
 cursor intact; a shell entry is listed as skipped.</li>
 </ul>
 <h3 id="iw-imp-3-autohotkey">IW-IMP-3 AutoHotkey</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li><code>::abbr::text</code> hotstrings from <code>.ahk</code> files,
 text only. Skips ones that run code, with a report.</li>
@@ -2438,21 +2479,21 @@ text only. Skips ones that run code, with a report.</li>
 are reported.</li>
 </ul>
 <h3 id="iw-imp-4-beeftext">IW-IMP-4 Beeftext</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>The JSON backup. Maps <code>#{clipboard}</code>,
 <code>#{input:}</code>, <code>#{combo:}</code> and the rest.</li>
 <li><strong>Acceptance:</strong> each mapped variable has a test.</li>
 </ul>
 <h3 id="iw-imp-5-raycast">IW-IMP-5 Raycast</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>JSON. Its placeholders map almost one to one.</li>
 <li><strong>Acceptance:</strong> a sample export imports with
 placeholders mapped.</li>
 </ul>
 <h3 id="iw-imp-6-clipman">IW-IMP-6 Clipman</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>An <code>--export</code> file, with names and text. Maps
 <code>{{year_full}}</code> and the others to <code>${...}</code>.</li>
@@ -2460,7 +2501,7 @@ placeholders mapped.</li>
 IW-CLIP-18.</li>
 </ul>
 <h3 id="iw-imp-7-word-autocorrect">IW-IMP-7 Word AutoCorrect</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>Through Word itself, by automation, because the <code>.acl</code>
 file is undocumented. Needs Word installed; without Word the command is
@@ -2470,7 +2511,9 @@ import.</li>
 </ul>
 <h3 id="iw-imp-8-undocumented-formats-wait-for-sample-files">IW-IMP-8
 Undocumented formats wait for sample files</h3>
-<p>Status: Waiting for sample files.</p>
+<p>Status: Built as a refusal. No importer is written for these formats,
+and Import Abbreviations refuses a file in one of them, saying it waits
+for sample files.</p>
 <ul>
 <li>PhraseExpress, aText, Typinator, Breevy and Alfred importers are
 written only once real sample files arrive from users (the owner is
@@ -2479,25 +2522,31 @@ collecting them).</li>
 guessed format.</li>
 </ul>
 <h2 id="23-build-order">23. Build order</h2>
+<p>Each step says where it stands as of 2026-12-28.</p>
 <ol type="1">
 <li><strong>Built:</strong> the fixes IW-EXP-1 and IW-EXP-2, and Back Up
 and Restore (IW-BAK-1).</li>
-<li><strong>The 2026-12-28 decisions:</strong> IW-BAK-2, IW-EXP-3 to
-IW-EXP-5, IW-SND, IW-DICT and IW-UI.</li>
-<li><strong>First template batch:</strong> multi-line fields, optional
-sections, date formats and maths, remembered values, multi-select
-choices, the Insert Variable menu, Review before typing, and one meaning
-for <code>${date}</code> (IW-TPL-1 to IW-TPL-11, IW-SR-4).</li>
-<li><strong>The typing-buffer fix, then clipboard history Parts 0 to
-2:</strong> IW-PRE-3, then IW-CLIP-1 to IW-CLIP-14, including the
-recent-clip keys, mark and paste in order, append mode, speak and clear,
-and clip slot keys. This is the largest gap for screen-reader
-users.</li>
-<li><strong>Importers and organising:</strong> IW-IMP-1 to IW-IMP-7,
-groups with switches, program rules with a screen and conflicts said in
-words (IW-ORG, IW-PRE-1).</li>
-<li><strong>Trust:</strong> proof of arrival, the per-screen-reader
-typing method and the test matrix (IW-SR-1 to IW-SR-3).</li>
+<li><strong>The 2026-12-28 decisions (built):</strong> IW-EXP-3 to
+IW-EXP-5, IW-SND, IW-DICT, IW-UI and IW-BAK-2.</li>
+<li><strong>First template batch (built):</strong> multi-line fields,
+optional sections, date formats and maths, remembered values,
+multi-select choices, the Insert Variable menu, Review before typing,
+and one meaning for <code>${date}</code> (IW-TPL-1 to IW-TPL-11,
+IW-PRE-2), and IW-SR-4, including Hear.</li>
+<li><strong>The typing-buffer fix, then clipboard history Parts 0 to 2
+(built except IW-CLIP-5 and IW-CLIP-9, in progress):</strong> IW-PRE-3,
+then IW-CLIP-1 to IW-CLIP-14, including the recent-clip keys, mark and
+paste in order, append mode, speak and clear, and clip slot keys. Part 3
+(IW-CLIP-15, IW-CLIP-16, IW-CLIP-18) is built as well; IW-CLIP-17 is in
+progress.</li>
+<li><strong>Importers and organising (built except IW-ORG-2 to
+IW-ORG-4):</strong> IW-IMP-1 to IW-IMP-7 and the IW-IMP-8 refusal,
+groups with switches (IW-ORG-1) and the program-rules screen (IW-PRE-1)
+are built; IW-ORG-2 and IW-ORG-4 are in progress and IW-ORG-3 is still
+to build.</li>
+<li><strong>Trust (in progress):</strong> proof of arrival and Test
+Expansion Here (IW-SR-1) are built; the per-screen-reader typing method
+and the test matrix (IW-SR-2, IW-SR-3) are in progress.</li>
 <li><strong>Words and characters:</strong> AutoCorrect, spell the
 selection, define, symbols and emoji, Alt codes, change case
 (IW-SPELL).</li>
@@ -2506,19 +2555,22 @@ addresses with consent, plus the built-in Markdown, HTML and folder
 libraries (IW-LIB-1 to IW-LIB-4, IW-LIB-6 to IW-LIB-9, IW-WRITE-1,
 IW-SEL-4).</li>
 <li><strong>Advanced templates and listening tools:</strong> nesting,
-conditional sections, keys inside expansions, several triggers or a
-chooser (IW-TPL-14 to IW-TPL-19); then opt-in suggestions (IW-SUG),
-statistics, learn mode and near misses (IW-SR-5 to IW-SR-8).</li>
+conditional sections, keys inside expansions and several triggers
+(IW-TPL-14 to IW-TPL-16) are built; one trigger with a chooser, whole
+word or anywhere, and immediate expansion (IW-TPL-17 to IW-TPL-19) are
+still to build; then opt-in suggestions (IW-SUG), statistics, learn mode
+and near misses (IW-SR-5 to IW-SR-8).</li>
 <li><strong>Later, still part of 1.0.0:</strong> formatted expansions
-(IW-TPL-21); two-point selection and Table Capture (IW-SEL-1, IW-SEL-2);
-calculations and repeating rows (IW-TPL-12, IW-TPL-13); the community
-library page (IW-LIB-5); pattern triggers (IW-TPL-20); the optional
-Inkwell key (IW-CMD-1); an editable team library if wanted (IW-LIB-10);
-notes for this program (IW-WRITE-5).</li>
+(IW-TPL-21, in progress); two-point selection and Table Capture
+(IW-SEL-1, IW-SEL-2); the community library page (IW-LIB-5); the
+optional Inkwell key (IW-CMD-1); an editable team library if wanted
+(IW-LIB-10); notes for this program (IW-WRITE-5). Calculations,
+repeating rows and pattern triggers (IW-TPL-12, IW-TPL-13, IW-TPL-20)
+were built early.</li>
 </ol>
 <p>The remaining requirements (IW-TXT, IW-SEL-3, IW-WRITE-2 to
-IW-WRITE-4, IW-CMD-2, IW-CMD-4, IW-SR-9, IW-SR-10) are built alongside
-the step they belong to.</p>
+IW-WRITE-4, IW-CMD-2, IW-CMD-4, IW-SR-9) are built alongside the step
+they belong to; IW-SR-10 is built.</p>
 <h2 id="24-what-we-will-not-build-iw-not">24. What we will not build
 (IW-NOT)</h2>
 <h3 id="iw-not-1-no-accounts-and-no-cloud-sync">IW-NOT-1 No accounts and

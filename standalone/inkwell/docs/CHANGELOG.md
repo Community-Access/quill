@@ -13,6 +13,21 @@
 - **Typing chosen per screen reader.** Inkwell finds out whether NVDA, JAWS or Narrator is running and types with the method set for that reader and program; at first every reader uses real keys, the method with a field result.
 - **Formatted expansions are checked too.** After a formatted paste Inkwell reads the field back; if it cannot see the text, it says so and keeps it for Copy Unconfirmed Text.
 - **Typing echo and punctuation.** The guide says where NVDA, JAWS and Narrator keep these; Inkwell leaves them to your screen reader.
+- **Libraries.** Abbreviations > Libraries... (Ctrl+L) subscribes to a library
+  file, a folder on a share, or an https web address (asked first, then checked
+  at most once a day), and to the community page's reviewed libraries. Your own
+  abbreviations come first, then libraries in the order you set; a clash is
+  said when you subscribe, when a library updates and when you save. Updates
+  are said with their counts, or wait while a library is pinned. Library
+  entries are read only (Copy to My Abbreviations makes yours), and one that
+  presses keys or waits is off until you allow it. Export Group as Library...
+  (Ctrl+Shift+L) publishes a group; a folder everybody can write to is a team
+  library that warns rather than lose an edit. Built-in Markdown, HTML and
+  Folders libraries, and `${folder:Downloads}` for a folder's path.
+- **Copy where you are.** Copy Path and Copy Web Address keys, chosen on the
+  Keys page: the focused File Explorer item's full path, or the browser's
+  address, to the clipboard.
+
 - **Both clocks.** `${time:12-hour}` types 2:30 PM and `${time:24-hour}` types 14:30, both in Insert Variable with an example. A time style (setting `plain_time_style`: as before, 12-hour, 24-hour or the Windows short time) sets what a bare `${time}` and `${datetime}` type in abbreviations and snippets; as before, the default, changes nothing anyone wrote.
 - **Templates in the edit window.** Insert Variable... (Alt+V) in the
   abbreviation edit window opens a menu of every piece of template syntax,

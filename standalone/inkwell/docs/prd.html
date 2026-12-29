@@ -1474,9 +1474,13 @@ and tested.</li>
 </ul>
 <h3 id="iw-org-4-conflicts-said-in-words-when-you-save">IW-ORG-4
 Conflicts said in words when you save</h3>
+<<<<<<< HEAD
 <p>Status: In progress. Built: the same trigger and the start of
 another, in any group, are said on save. Still to build: conflicts with
 a subscribed library (IW-LIB).</p>
+=======
+<p>Status: Built (the subscribed-library case since 2026-12-28).</p>
+>>>>>>> 953a01e88 (Inkwell docs: libraries, the built-in libraries and copying where you are)
 <ul>
 <li>Saving an entry says any conflict: “sig is also the start of sig2 in
 the Work group”.</li>
@@ -1796,7 +1800,7 @@ mis-expanding; never resolve conflicts silently; treat anything that can
 run code or press keys as a trust boundary.</p>
 <h3 id="iw-lib-1-a-library-is-a-folder-or-file-with-a-manifest">IW-LIB-1
 A library is a folder or file with a manifest</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <pre><code>name: Accessibility Support Replies
 version: 1.4.0
 author: Community Access
@@ -1813,7 +1817,7 @@ are asked before they are switched on.</li>
 keys asks first.</li>
 </ul>
 <h3 id="iw-lib-2-subscribe-to-a-file">IW-LIB-2 Subscribe to a file</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>“Subscribe to file” keeps watching a file you were sent, for example
 in a shared OneDrive or Dropbox folder. No network code: Windows syncs
@@ -1823,14 +1827,14 @@ subscription and announces it (IW-LIB-7).</li>
 </ul>
 <h3 id="iw-lib-3-subscribe-to-a-folder-on-a-network-share">IW-LIB-3
 Subscribe to a folder on a network share</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>The same as a file, for the office or classroom.</li>
 <li><strong>Acceptance:</strong> as IW-LIB-2, for a folder.</li>
 </ul>
 <h3 id="iw-lib-4-subscribe-to-a-web-address-checked-once-a-day">IW-LIB-4
 Subscribe to a web address, checked once a day</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>An https address is checked at most once a day, and on demand.</li>
 <li>Consent is asked at subscribe time: “Inkwell will check this address
@@ -1843,7 +1847,9 @@ most one scheduled request a day; the egress audit lists the call.</li>
 </ul>
 <h3 id="iw-lib-5-a-quill-community-library-page">IW-LIB-5 A QUILL
 community library page</h3>
-<p>Status: Later.</p>
+<p>Status: Built in Inkwell (Libraries, Community Libraries); the
+reviewed list and its signature still have to be published on the
+site.</p>
 <ul>
 <li>A list of reviewed libraries on quillforall.org, for example:
 help-desk replies; accessibility terms; Markdown and HTML snippets;
@@ -1855,7 +1861,7 @@ IW-LIB-4.</li>
 <h3
 id="iw-lib-6-subscribed-libraries-are-read-only-with-clear-precedence">IW-LIB-6
 Subscribed libraries are read-only, with clear precedence</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>A subscribed entry cannot be edited. “Copy to My Abbreviations”
 makes an editable copy, which then wins.</li>
@@ -1869,7 +1875,7 @@ subscribe and on update.</li>
 </ul>
 <h3 id="iw-lib-7-updates-are-announced-pinned-or-automatic">IW-LIB-7
 Updates are announced, pinned or automatic</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>“Help desk replies updated to 1.4: 4 new, 1 changed, 1 removed”,
 with a What changed list.</li>
@@ -1881,7 +1887,7 @@ untouched.</li>
 </ul>
 <h3 id="iw-lib-8-libraries-are-data-only">IW-LIB-8 Libraries are data
 only</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>A library can never run anything. Entries with keys or waits are off
 until you allow them for that library.</li>
@@ -1890,7 +1896,7 @@ until you allow them for that library.</li>
 <code>${key:Enter}</code> does not fire until allowed.</li>
 </ul>
 <h3 id="iw-lib-9-publish-your-own">IW-LIB-9 Publish your own</h3>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>“Export group as library” writes the folder and manifest. Raising
 the version updates everyone subscribed. That is the whole team
@@ -1900,7 +1906,8 @@ another computer.</li>
 </ul>
 <h3 id="iw-lib-10-an-editable-shared-team-library">IW-LIB-10 An editable
 shared team library</h3>
-<p>Status: Later, only if wanted.</p>
+<p>Status: Built for a shared folder, with a merge check; it cannot yet
+say who made the other edit.</p>
 <ul>
 <li>It needs one publisher, or a merge step that warns when an edit
 would be lost. Never last-writer-wins.</li>
@@ -2104,7 +2111,8 @@ command copies that text.</li>
 </ul>
 <h4 id="iw-sel-4-folder-paths-and-the-current-address">IW-SEL-4 Folder
 paths and the current address</h4>
-<p>Status: To build.</p>
+<p>Status: Built; Copy Web Address still to check by hand in each
+browser.</p>
 <ul>
 <li>A built-in “Folders” group with <code>${folder:Downloads}</code>,
 <code>${folder:Documents}</code> and similar, so <code>;dl</code> types
@@ -2216,7 +2224,7 @@ no such setting.</li>
 <h3 id="204-writing-help-iw-write">20.4 Writing help (IW-WRITE)</h3>
 <h4 id="iw-write-1-built-in-markdown-and-html-libraries">IW-WRITE-1
 Built-in Markdown and HTML libraries</h4>
-<p>Status: To build.</p>
+<p>Status: Built.</p>
 <ul>
 <li>A “Markdown” group and an “HTML” group of field-based entries that
 wrap the selection or insert at the cursor, in any program:
