@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T03:24:25Z",
+  "generated_at": "2026-12-29T03:28:56Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -664,7 +664,8 @@
           "version": "1.3.3",
           "published_at": "2026-12-29T03:24:18Z",
           "channels": [
-            "beta"
+            "beta",
+            "stable"
           ],
           "notes": "What's new since 1.3.2\n\n- Help > What's New opens this version's notes; Help > Changelog has every version's. What's New (Ctrl+Shift+F1) opens the What's New page for the version you have instead of the full changelog. If your copy has no page for its version, it asks whether to open the full changelog instead; Yes is the default, and No closes the question. The full changelog has its own row beside it, Help > Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has none.\n\n- Your scanner profiles and book presets come along. Back Up Family Settings now also carries QUILL Scan's scanner profiles, book presets and the Scan key you chose, and every other app's settings and content too. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores.\n\n- Scan's own settings follow the Data Folder. While the family keeps its data in a folder you chose, such as one OneDrive keeps in step, QUILL Scan's own settings live in a QUILL Scan folder inside it and move with it. The scanner, camera and paired phone, and Scan's logs, stay on each computer.\n\n- Moving to a new computer. File > Back up family settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: Scan's options, reading, description, folder, page-label and tray settings, and the other apps' settings too. On the new computer, File > Restore family settings... (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Scan, and the settings are put back when it next starts. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Your scanned documents, caches and logs stay behind, and so do saved keys, scanner choices and the phone pairing, which belong to one computer. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html\n\n- Data folder. Scan > Scanning options > Data folder... opens the family's Data Folder window, to keep the folder QUILL Scan shares with the other QUILL apps (sounds and AI choices) somewhere else, such as a folder your cloud service keeps in step between computers. The move happens the next time QUILL Scan starts.\n\n- Backups keep each file in its own place (build 2). A family backup could store two files with the same name from different QUILL folders under one name, and restoring it could put one where the other belongs. Back Up now records which folder each file came from, Restore puts every file back where it came from, and a backup that is ambiguous is refused with nothing changed."
         },
@@ -1045,5 +1046,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "BMrPabznnl9ZZ8PmvS/6QLJ3+TmjlRJrC4kHZ9KagFJmCFzofizB41uxIQScj8wwg+lLKXFl6es8vdVoWvKsDQ=="
+  "signature_ed25519": "TQjeTULoK9QcmnTHa1t08A5ilgxMRLc3P5Xa1uaGMpA/zTd9Bq3PD56Beqg94GcNVRNFxSpfRcu6AV6Cfbk+AQ=="
 }
