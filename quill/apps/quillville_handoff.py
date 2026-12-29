@@ -51,17 +51,17 @@ class QuillVilleHandoffMixin:
         known = {release.asset_name: (app, release) for app, release in releases}
         run = base.run_installer
 
-        def recorded(path: Path) -> int | None:
+        def recorded(path: Path, how: Any) -> int | None:
             hit = known.get(path.name)
             if hit is None:
-                return run(path)
+                return run(path, how)
             app, release = hit
             record = InstallRecord(
                 app.key, app.name, release.version, action, path.name, time.time()
             )
             write_record(base.download_dir, record)
             try:
-                return run(path)
+                return run(path, how)
             finally:
                 clear_record(base.download_dir, app.key)
 
@@ -81,7 +81,8 @@ class QuillVilleHandoffMixin:
             if outcome.code is None and outcome.record.action == "install"
         ]
         if finished:
-            sentence = " ".join([_REOPENED, *(outcome_sentence(o) for o in finished)])
+            folder = self._services.action_env.download_dir  # type: ignore[attr-defined]
+            sentence = " ".join([_REOPENED, *(outcome_sentence(o, folder) for o in finished)])
             wx.CallLater(1500, self._say_once, sentence)  # type: ignore[attr-defined]
         if waiting:
             pending = self._pending_installs  # type: ignore[attr-defined]

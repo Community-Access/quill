@@ -751,6 +751,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+G | User Guide for This App | `quillville.app_user_guide` |
 | Ctrl+Shift+H | Check the Family... | `quillville.check_family` |
 | Ctrl+Shift+I | Install Updates Automatically | `quillville.install_automatically` |
+| Ctrl+Shift+J | Show Each Installer's Full Setup Window | `quillville.show_setup_window` |
 | Ctrl+Shift+K | Install New Apps as Portable | `quillville.default_portable` |
 | Ctrl+Shift+L | Copy Its Download Link | `quillville.app_copy_link` |
 | Ctrl+Shift+N | Update Notes for This App... | `quillville.app_whats_new` |
