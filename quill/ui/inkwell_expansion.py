@@ -539,7 +539,9 @@ class InkwellExpansionMixin(InkwellKeyTypingMixin):
 
     def _after_expansion(self, match: GlobalMatch) -> None:
         """UI-thread follow-up: usage counters, speech, and sound."""
-        self._count_expansion(self._match_label(match), match.text)  # IW-SR-8, counts only
+        count = getattr(self, "_count_expansion", None)  # the destination mixin's (IW-SR-8)
+        if callable(count):
+            count(self._match_label(match), match.text)  # counts only, never the words
         entry = match.abbreviation
         if entry is not None:
             if getattr(self, "_usage_library", None) is not self._library:
