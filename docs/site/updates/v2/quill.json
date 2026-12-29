@@ -2,15 +2,11 @@
   "format": "quillville-release-feed/2",
   "app": "quill",
   "app_name": "QUILL",
-  "sequence": 2,
-  "generated_at": "2026-12-27T00:31:45Z",
-  "expires_at": "2027-03-27T00:31:45Z",
+  "sequence": 3,
+  "generated_at": "2026-12-29T16:31:17Z",
+  "expires_at": "2027-03-29T16:31:17Z",
   "security_floor": "",
-  "channels": {
-    "beta": {
-      "current": "0.9.0-beta.2"
-    }
-  },
+  "channels": {},
   "releases": [
     {
       "version": "0.9.0-beta.2",
@@ -52,8 +48,8 @@
       "can_roll_back_to": [],
       "min_safe_downgrade": "",
       "min_upgrade_from": "",
-      "revoked": false,
-      "revoked_reason": "",
+      "revoked": true,
+      "revoked_reason": "Update offers paused by the repository owner pending a replacement build.",
       "replacement": "",
       "advisories": []
     }
