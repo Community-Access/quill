@@ -471,6 +471,59 @@ python scripts/promote_release.py --app quillscan --version 1.3.3+1 --to stable 
     --notes-file docs/release/whats-new/whats-new-quillscan-1.3.3.md
 ```
 
+## Quiet installs: QuillVille 1.2.0, Weather 3.2.5, Scan 1.3.4, Cast 2.0.2, Radio 4.0.2, Player 1.0.1
+
+Every setup now runs quietly and says what it is doing (owner, 2026-12-29):
+QuillVille runs each installer quietly and follows it in its download window,
+every family installer reports its stage and percentage
+(`installer/progress-report.isi`), and each app's Install and restart now
+opens a small window that follows the update. The versions are approved; the
+version constants, builds and sign-off sheets are still to do. Each is build 1.
+
+```powershell
+python scripts/publish_release.py --app quillville --version 1.2.0 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.2.0.md --dry-run
+python scripts/publish_release.py --app quillville --version 1.2.0 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.2.0.md
+python scripts/promote_release.py --app quillville --version 1.2.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillville-1.2.0.md
+
+python scripts/publish_release.py --app weather --version 3.2.5 --build 1 --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md --dry-run
+python scripts/publish_release.py --app weather --version 3.2.5 --build 1 --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md
+python scripts/promote_release.py --app weather --version 3.2.5+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md
+
+python scripts/publish_release.py --app quillscan --version 1.3.4 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.4.md --dry-run
+python scripts/publish_release.py --app quillscan --version 1.3.4 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.4.md
+python scripts/promote_release.py --app quillscan --version 1.3.4+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillscan-1.3.4.md
+
+python scripts/publish_release.py --app cast --version 2.0.2 --build 1 --channel beta `
+    --dist standalone/cast/dist --notes-file docs/release/whats-new/whats-new-cast-2.0.2.md --dry-run
+python scripts/publish_release.py --app cast --version 2.0.2 --build 1 --channel beta `
+    --dist standalone/cast/dist --notes-file docs/release/whats-new/whats-new-cast-2.0.2.md
+python scripts/promote_release.py --app cast --version 2.0.2+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-cast-2.0.2.md
+
+python scripts/publish_release.py --app radio --version 4.0.2 --build 1 --channel beta `
+    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md --dry-run
+python scripts/publish_release.py --app radio --version 4.0.2 --build 1 --channel beta `
+    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md
+python scripts/promote_release.py --app radio --version 4.0.2+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md
+
+python scripts/publish_release.py --app player --version 1.0.1 --build 1 --channel beta `
+    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-1.0.1.md --dry-run
+python scripts/publish_release.py --app player --version 1.0.1 --build 1 --channel beta `
+    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-1.0.1.md
+python scripts/promote_release.py --app player --version 1.0.1+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-player-1.0.1.md
+```
+
 ## The apps whose first What's New is written ahead of their release
 
 Every app's Help > What's New opens the page for its running version (RELEASE.md,

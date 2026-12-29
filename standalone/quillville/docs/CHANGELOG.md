@@ -4,6 +4,34 @@ All notable changes to QuillVille are recorded here, newest first. The release
 notes (`release-notes-1.1.md` and `release-notes-1.0.md`) tell the same story as
 a narrative; this file is the itemized list.
 
+## 1.2.0
+
+- **Installers run quietly, and QuillVille says what each one is doing.**
+  Install, Update and Repair run the app's installer with no setup pages to
+  answer. The download window's line carries on after the download:
+  "Preparing to install", "Closing programs that use the files being
+  replaced", "Installing the shared runtime", "Installing QUILL Scan: 60
+  percent", "Finishing", then the result. Each new step is spoken at most
+  every thirty seconds while QuillVille's main window is in front.
+- **A first install gives you a desktop icon and leaves out the
+  documentation.** An update keeps the choices you made before.
+- **A failure says why, and where the log is.** For example "QUILL Cast 2.0.2
+  could not be updated: a file it needed to replace was in use. Close QUILL
+  Cast and try again. The setup's log is ...". A setup that stops at an error
+  puts back what it had changed, and is no longer described as cancelled.
+- **Cancel only while it is safe.** Cancel stops downloads. Once every
+  download is in, the button says Close: it closes the window and leaves the
+  installer running.
+- **Options, Show Each Installer's Full Setup Window (Ctrl+Shift+J)**, off to
+  begin with, shows each installer's own pages instead, brought to the front.
+  The other QUILL apps follow it when they update themselves.
+- **Install and restart now has a window of its own.** When QuillVille, or any
+  QUILL app on the shared runtime, updates itself, a small window titled
+  "Updating" follows the update after the app closes, offers Cancel while
+  nothing has been changed yet, and closes with Close or Escape without
+  stopping the update. The app opens again and says "Updated to" its new
+  version.
+
 ## 1.1.1
 
 ### Build 2 (2026-12-28)

@@ -6262,6 +6262,31 @@ unless it finds one. To check now:
 
 **Help > About QUILL Cast** shows the version you have.
 
+When you choose **Install and restart now**, QUILL Cast closes and a small window
+opens in its place, titled "Updating QUILL Cast". It says what the update is doing,
+for example "Waiting for QUILL Cast to close", "Installing the shared runtime: 40
+percent" or "Finishing", with a progress bar beside it, and you hear each new
+step, at most every thirty seconds. The installer runs quietly, with no pages
+to answer.
+
+- **Cancel** stops the update before anything is changed, and Cast opens
+  again as it was. It is there only while stopping is safe. Once the update is
+  replacing files it is turned off, and you hear why: stopping part-way could
+  leave Cast broken.
+- **Close**, or Escape, closes only that window. The update keeps going.
+
+When it is done, Cast opens again by itself and says, for example,
+"Updated to 2.0.2." If the new version cannot be installed or does not start,
+Cast goes back to the version you had and tells you what happened; nothing
+of yours is changed. An update that brings a new QuillVille Runtime makes
+Windows close the small window part-way. The update carries on, and Cast
+still opens again when it is done.
+
+If you would rather answer the installer's own pages, turn on **Show Each
+Installer's Full Setup Window** in QuillVille's Options menu. A portable copy
+updates without this window: Cast closes, its folder is swapped for the new
+one, and it opens again.
+
 The daily check never interrupts an episode. When it finds a new version,
 the offer waits until nothing is playing, the first minute after Cast opens
 has passed, you have stopped typing and Cast is the window you are using.

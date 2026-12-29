@@ -4,6 +4,22 @@
 Notes** (Ctrl+Alt+R) introduces QUILL Cast 2.0. Check **Help > About QUILL
 Cast** for the build you are running.
 
+## 2.0.2
+
+- **Install and restart now says what it is doing.** QUILL Cast closes and a small
+  window titled "Updating QUILL Cast" follows the update in words and with a
+  progress bar: waiting for QUILL Cast to close, preparing, closing programs,
+  installing the shared runtime or QUILL Cast with its percentage, finishing.
+  Each new step is spoken at most every thirty seconds. Cancel stops the
+  update before anything is changed and is offered only while that is safe;
+  when it goes, one sentence says why. Close, or Escape, closes only the
+  window and never stops the update. When it is done, Cast opens again and
+  says "Updated to 2.0.2."; a failed update goes back to the version you
+  had, as before, and says so. The installer runs quietly unless
+  QuillVille's Options, Show Each Installer's Full Setup Window, is on.
+- **The installer reports its progress, and a quiet first install from
+  QuillVille gives you a desktop icon and leaves out the documentation.**
+
 ## 2.0.1
 
 - **Installs and updates are much faster.** QUILL Cast now lays down about 2,400

@@ -13,9 +13,11 @@ runtime) therefore skips the page in every installer. The fixed rows -- the
 runtime and the app -- stay always installed, and the one optional row, the
 documentation, becomes a native checkbox on the Additional Tasks page, starting
 from the selection Inno already made (the default type on a first install, the
-previous install's choice on an upgrade). QuillVille starts an app's setup with
-no arguments (``install_handoff.py``) and so meets the same pages; the silent
-updater never builds the box and keeps the same selection.
+previous install's choice on an upgrade). QuillVille runs an app's setup quietly
+since 2026-12-29 (``install_handoff.py``), passing ``/TYPE=compact`` on a first
+install so the documentation stays out, and the same pages only when Options,
+Show Each Installer's Full Setup Window, is on; the silent updater never builds
+the box and keeps the same selection.
 
 The text checks run everywhere. The compiled probe, like
 ``test_shared_runtime_channel_compiled.py``, runs the real Pascal under Inno

@@ -253,6 +253,25 @@ href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <code>quill</code> package, so a fix lands in both at once;
 <code>standalone/player</code> carries only the wrapper, launcher and
 docs.</p>
+<h2 id="101">1.0.1</h2>
+<ul>
+<li><strong>Install and restart now says what it is doing.</strong>
+QUILL Player closes and a small window titled “Updating QUILL Player”
+follows the update in words and with a progress bar: waiting for QUILL
+Player to close, preparing, closing programs, installing the shared
+runtime or QUILL Player with its percentage, finishing. Each new step is
+spoken at most every thirty seconds. Cancel stops the update before
+anything is changed and is offered only while that is safe; when it
+goes, one sentence says why. Close, or Escape, closes only the window
+and never stops the update. When it is done, the Player opens again and
+says “Updated to 1.0.1.”; a failed update goes back to the version you
+had, as before, and says so. The installer runs quietly unless
+QuillVille’s Options, Show Each Installer’s Full Setup Window, is
+on.</li>
+<li><strong>The installer reports its progress, and a quiet first
+install from QuillVille gives you a desktop icon and leaves out the
+documentation.</strong></li>
+</ul>
 <h2 id="100">1.0.0</h2>
 <ul>
 <li><p><strong>Installs and updates are much faster.</strong> QUILL
