@@ -42,6 +42,8 @@ abbreviations QUILL's editor expands. There is one library, shared.
 18a. [Typing echo and punctuation](#18a-typing-echo-and-punctuation)
 19. [Troubleshooting](#19-troubleshooting)
 20. [AI: Ask, and suggested abbreviations](#20-ai-ask-and-suggested-abbreviations)
+21. [Tools for the text in any program](#21-tools-for-the-text-in-any-program)
+22. [The Inkwell key](#22-the-inkwell-key)
 
 ## 1. How expansion works
 
@@ -1239,6 +1241,21 @@ nothing about the window changes.
 | AI Privacy Agreement | Alt+Shift+F2 |
 | Repeat Last Result: hear the last result again | F9 |
 | Activity: this session's results, with Open Folder | Shift+F9 |
+| Copy Last Announcement: what Inkwell said last, to the clipboard | Ctrl+F9 |
+| Ask Inkwell How To | Ctrl+F1 |
+| Spell Check the Selection | F7 |
+| Spell and Define the Word before the cursor | Shift+F7 |
+| Change Case of the Selection | Shift+F3 |
+| Count the Selection | Ctrl+Shift+G |
+| Copy a Table | Ctrl+Alt+T |
+| Symbols and Emoji | Ctrl+Shift+F2 |
+| Insert by Alt Code | Ctrl+Shift+F3 |
+| Quick Note | Ctrl+Alt+N |
+| Notes for Programs | Ctrl+Alt+Shift+N |
+| Rewrite the Selection with AI | Ctrl+Shift+W |
+| Run a Saved Prompt | Ctrl+Shift+Y |
+| Manage Saved Prompts | Ctrl+Alt+Shift+Y |
+| The Inkwell key, then a letter, from anywhere | The key you chose on the Keys page (none at first); the letters are in section 22 |
 
 Every dialog follows QUILL's dialog conventions: Escape cancels, Enter activates
 the default button, every control has a name your screen reader announces, and
@@ -1316,6 +1333,8 @@ that means:
   in other programs, and it has no part in expansion. Ask sends your
   abbreviation list; Suggest Abbreviations and Add Abbreviations from a
   Document send the text of a document you pick, and only after you say yes.
+  Rewrite the Selection (section 21) sends the text you selected and your
+  instruction, and only when you press its key; Define with AI sends one word.
 - **Suggestions from your typing are off until you say Yes.** When they are
   on, this is exactly what happens:
   - Inkwell never learns from a password box (it checks on every word), a
@@ -1337,6 +1356,9 @@ that means:
     Learned empties it, and turning it off deletes it.
   - The learning happens separately from the keyboard watching, so it cannot
     slow your typing down.
+- **The tools read only when you ask.** Spell check, change case, count and
+  the other tools in section 21 read the selection or the word before the
+  cursor at the moment you press their key, and never a password field.
 - **The clipboard history is separate, and off until you turn it on.** It
   keeps what you copy, not what you type, encrypted for your Windows account,
   and never copies from password managers, sign-in windows or password fields.
@@ -1502,6 +1524,181 @@ switch instead of sending anything.
 The AI never types for you. Expansion in other programs works exactly as it
 did, and the AI has no part in it.
 
+## 21. Tools for the text in any program
+
+These work on the text in whatever program you are using: Notepad, Word,
+Outlook, a web page's edit box. Each has a key in Inkwell's **Tools** menu,
+and a letter after the Inkwell key (section 22), which is quicker because you
+never leave your program. From the Tools menu, Inkwell steps aside first and
+works on the program behind it.
+
+Anything Inkwell puts back goes only where the text came from, and only if
+the same text is still selected, as with every expansion (section 9a). If
+the focus has moved, nothing is written; Inkwell says so and offers to copy
+the new text instead. A password field is never read.
+
+### Spell check the selection
+
+Select some text and press **F7** (Tools, Spell Check the Selection). QUILL's
+spelling review opens on it: each misspelled word, its first suggestion and
+how many there are. When you finish, the corrected text replaces your
+selection. Words in your QUILL personal dictionary count as spelled right.
+
+### Spell and define the word before the cursor
+
+Press **Shift+F7** just after typing a word, even after its space or full
+stop. A small window lists its letters, the phonetic alphabet (Charlie Alfa
+Tango), its syllables, whether it is spelled right with suggestions if not,
+and its meanings from the thesaurus on this computer. The second list holds
+its synonyms, then its opposites: press **Enter** on one and it replaces your
+word, keeping the space or full stop after it. **Escape** changes nothing.
+**Define with AI** asks the AI you chose for a short definition; only the word
+is sent, and only when you press it.
+
+### Change case and count
+
+**Shift+F3** offers UPPERCASE, lowercase, Title Case and Sentence case for the
+selection, and changes it in place. **Ctrl+Shift+G** says how many words,
+characters, lines and paragraphs the selection has, counted as QUILL counts.
+
+### Symbols, emoji and Alt codes
+
+**Ctrl+Shift+F2** opens Symbols and Emoji. Type part of a name, such as check,
+arrow, euro or e acute; the list narrows as you type and Down moves into it.
+Each row is the symbol and its name. Some emoji are made of several
+characters, and the row says so, because your screen reader may read those in
+pieces. Enter inserts the symbol where you were typing. With the search box
+empty, the list shows your favourites, then the symbols you used last; **Add
+or Remove Favourite** keeps one at the top.
+
+**Ctrl+Shift+F3** opens Insert by Alt Code, for a laptop without a number pad.
+Type the code and press Enter: 0233 gives é, as holding Alt and typing 0233
+would. A leading zero is the Windows code page, no zero the older one (130 is
+also é), and a number above 255 is the character's Unicode number (8364 is the
+euro sign). **Save as My Own Code** gives any character a code of your own,
+and **Add to Favourites** keeps a code first in the list.
+
+### Copy a table
+
+In a table on a web page, in Word or in a program's grid, press **Ctrl+Alt+T**
+and choose what to copy: the whole table, the row or column you are in, your
+cell, or the column headers. It is copied as plain text with a tab between
+values, so it pastes into a spreadsheet as cells.
+
+### Select between two places
+
+Some text is hard to select with the keyboard, such as a long run of a web
+page. Put the cursor at the start and press the Inkwell key, then **B**. Move
+to the end, by any means, and press the Inkwell key, then **N**: Inkwell says
+how many words lie between the marks and selects them where it can. Then the
+Inkwell key and **Y** copies them, **P** adds them to the end of what is
+already on the clipboard, and **Delete** deletes them.
+
+### Quick Note and notes for programs
+
+**Quick Note** (Ctrl+Alt+N, or the tray menu) opens a small window titled
+with the date and time. Type your note and choose Save: it is kept as a text
+file in **Quill Notes** in your Documents folder, which QUILL opens like any
+other file.
+
+**Notes for Programs** (Ctrl+Alt+Shift+N) keeps a note of your own for each
+program: its keys, how you set it up, what a trainee should know. Pick the
+program, write the note, choose OK. In that program, the Inkwell key and **F**
+shows its note in a window you can read line by line.
+
+### AI on the selection, and saved prompts
+
+Select text and press **Ctrl+Shift+W** (AI, Rewrite the Selection), or the
+Inkwell key and **I**. Choose what the AI should do: fix the grammar, make it
+formal, friendly, simpler, shorter, longer, clearer, more polite or more
+confident, summarise it, list its key points, turn it into a list, draft a
+reply, explain it, suggest a title, translate it, continue it, run one of your
+saved prompts, or type your own instruction. The answer opens in a window,
+and nothing in your program changes until you choose:
+
+- **Replace the Selection** puts the answer in place of your text.
+- **Review Each Change** lists every change word by word, each marked Accepted
+  or Rejected. Space switches the highlighted one; **Apply** puts back your text
+  with only the accepted changes.
+- **Copy** copies the answer.
+
+**Manage Saved Prompts** (Ctrl+Alt+Shift+Y) keeps your own instructions by
+name; **Run a Saved Prompt** (Ctrl+Shift+Y, or the Inkwell key and **R**) runs
+one on the selection. The AI is the one you chose in Choose Your AI, and none
+of this runs in Safe Mode.
+
+### Ask Inkwell how to
+
+**Help, Ask Inkwell How To** (Ctrl+F1, or the Inkwell key and **A**) answers a
+question in your own words, such as "how do I turn off a group", from this
+user guide on your computer: the answer is the guide's own words, under the
+name of its section. **Ask the AI from the Guide** sends your question and the
+guide's best sections to the AI you chose, which answers from those only.
+
+### Copy what Inkwell said
+
+**Help, Copy Last Announcement** (Ctrl+F9, or the Inkwell key and **V**) copies
+the last thing Inkwell said, such as an expansion or a count, to the
+clipboard. Inkwell cannot hear what your screen reader says for other
+programs; for that, NVDA's Speech History add-on and the speech history in
+JAWS keep the reader's own recent speech.
+
+## 22. The Inkwell key
+
+The Inkwell key is one key of your choosing, after which a single letter runs
+an Inkwell command in whatever program you are in. It saves you remembering a
+chord for each command, and it never takes a chord from another program.
+
+There is none until you choose one. Open **Preferences** (Ctrl+,), go to the
+**Keys** page, and choose **Change Inkwell Key**. Type the key, or press
+Record Key and press it. It can be any key or combination except a plain
+letter, digit or typing key: F12, the grave accent (the key left of 1), or
+Ctrl+Alt+Shift+K. If you choose the grave accent while a screen reader is
+running that an add-on suite using that same key may be part of, Inkwell
+warns you first, because whichever program takes the key first wins it.
+
+Press the Inkwell key and Inkwell says "Inkwell". Then press a letter within
+three seconds. If you press nothing, a short falling tone says it gave up (or
+Inkwell says "Inkwell key cancelled" when its sounds are off). **Escape**
+cancels. **F1** or **H** lists the letters. Pressing the Inkwell key twice
+types the key itself, so the grave accent still types a grave accent.
+
+The letters, until you change them:
+
+| After the Inkwell key | Does |
+| --- | --- |
+| H or F1 | Say these letters |
+| L | Clipboard History |
+| T | Make the clipboard plain text |
+| X | Speak the clipboard |
+| Z | Clear the clipboard |
+| S | Spell check the selection |
+| D | Spell and define the word |
+| E | Symbols and emoji |
+| C | Insert by Alt code |
+| U | Change case of the selection |
+| W | Count the selection |
+| B | Mark the start of a selection |
+| N | Mark the end of a selection |
+| Y | Copy the marked text |
+| P | Append the marked text to the clipboard |
+| Delete | Delete the marked text |
+| G | Copy a table |
+| I | AI on the selection |
+| R | Run a saved prompt |
+| Q | Quick Note |
+| F | The note for this program |
+| A | Ask Inkwell how to |
+| V | Copy the last announcement |
+| 1 | Paste clip slot 1 |
+| F2 to F12 | Paste clip slots 2 to 12 |
+
+To give a command another key, choose **Change the Letters After the Inkwell
+Key** on the Keys page, pick the command, and type a letter, a digit, F2 to
+F12 or Delete. A key another command already has is refused with whose it is.
+The letters are held only for the moment after you press the Inkwell key, so
+they never stop you typing those letters anywhere.
+
 ## Finding a setting or a command
 
 Quill Inkwell's settings are in Preferences (Ctrl+,), which has its own **Find a
@@ -1513,6 +1710,8 @@ setting** box. To find a command, **Help > Find a Setting or Command**
    below narrows as you type, and each row says which menu the command is in.
    An option also says whether it is on or off.
 3. Press **Down** to move into the list, and **Enter** on the one you want.
+   Each row says its key after its name, such as "Count the Selection,
+   Ctrl+Shift+G", so finding a command once teaches you its key.
 
 Enter does exactly what choosing that row from its menu would do. For an
 option, it switches it and tells you whether it is now on or off. Escape

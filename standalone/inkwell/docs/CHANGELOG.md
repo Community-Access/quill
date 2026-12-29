@@ -2,6 +2,24 @@
 
 ## 1.0.0
 
+- **The Inkwell key**, optional and none until you choose it on the Keys page:
+  any key or combination, such as F12 or the grave accent. Press it, then a
+  letter, to run a command in any program; F1 lists the letters, pressing it
+  twice types the key, and the letters can be changed.
+- **Tools for the text in any program.** Spell Check the Selection (F7),
+  Spell and Define the Word (Shift+F7) with synonyms to put in its place,
+  Change Case (Shift+F3), Count (Ctrl+Shift+G), Copy a Table (Ctrl+Alt+T), and
+  selecting between two marks with the Inkwell key, B and N. What changes is
+  put back only where it came from; a password field is never read.
+- **Symbols and Emoji** (Ctrl+Shift+F2), every emoji and symbol found by name,
+  and **Insert by Alt Code** (Ctrl+Shift+F3), with favourites and your own codes.
+- **AI on the selection** (Ctrl+Shift+W): twenty presets, saved prompts or your
+  own words; Replace, Review Each Change word by word, or Copy.
+- **Quick Note** (Ctrl+Alt+N and the tray) saves to Quill Notes in Documents,
+  and **Notes for Programs** keeps a note of your own for each program.
+- **Ask Inkwell How To** (Ctrl+F1) answers from this guide, on your computer.
+  **Copy Last Announcement** (Ctrl+F9) copies what Inkwell said last.
+- **Find a Setting or Command** says each command's key after its name.
 - **Open Link and Open Folder in Clipboard History.** Ctrl+K opens an entry that is a web address in your browser, and Ctrl+E shows an entry that is a file or folder in File Explorer. Each is available only on the right kind of entry.
 - **Pictures in the clipboard history.** A copied picture is kept, encrypted, and described by its size and shape, such as "Image, 1024 by 768, 3.1 MB, from Edge". Pasting one pastes the picture. The 50 most recent are kept, and one over 40 MB is skipped.
 - **Clipman's entries beside Inkwell's.** When Clipman is on your computer, Clipboard History lists Clipman's entries after Inkwell's, read fresh from Clipman as the window opens and again on F5. Inkwell only reads them; a password Clipman asks for is forgotten when the window closes.

@@ -1440,7 +1440,9 @@ are written and not yet recorded.
 
 #### IW-SEL-1 Two-point selection anywhere
 
-Status: Later.
+Status: Built: the Inkwell key, then B to mark the start and N the end; Y
+copies, P appends to the clipboard, Delete deletes. Still to check by hand in
+each program named below.
 
 - Mark a start, move, mark an end, then copy, append or delete, in Word,
   Outlook, browsers, PDF readers and Notepad, through UI Automation text ranges.
@@ -1452,7 +1454,8 @@ Status: Later.
 
 #### IW-SEL-2 Table Capture
 
-Status: Later.
+Status: Built: Tools > Copy a Table (Ctrl+Alt+T), or the Inkwell key and G;
+values are separated by a tab. Still to check by hand in a browser and Word.
 
 - Copy a cell, row, column, headers or a whole table from a browser or Word, as
   plain text with a chosen separator, through UI Automation's table patterns.
@@ -1460,8 +1463,8 @@ Status: Later.
 
 #### IW-SEL-3 Copy the last announcement
 
-Status: In progress. Built: Repeat Last Result (F9) keeps what Inkwell said.
-Still to build: Copy Last Announcement and the guide's pointers.
+Status: Built: Help > Copy Last Announcement (Ctrl+F9), or the Inkwell key and
+V; the guide points to the screen readers' own speech history.
 
 - "Copy last announcement" from Repeat Last Result (F9) copies what Inkwell
   last said. Inkwell cannot read another program's speech, so the user guide
@@ -1483,7 +1486,7 @@ Status: Built; Copy Web Address still to check by hand in each browser.
 
 #### IW-SPELL-1 Spell check the selection anywhere
 
-Status: To build.
+Status: Built: Tools > Spell Check the Selection (F7), or the Inkwell key and S.
 
 - Select text in any program, press the key, and a QUILL-style spelling dialog
   opens. It spells each misspelled word, then the first suggestion, then the
@@ -1515,7 +1518,9 @@ Status: Built. Opt-in.
 
 #### IW-SPELL-4 Spell, define and find synonyms for the word before the cursor
 
-Status: To build.
+Status: Built: Tools > Spell and Define the Word (Shift+F7), or the Inkwell key
+and D. Meanings and synonyms come from the thesaurus on this computer; Define
+with AI asks the AI in use, only when pressed.
 
 - One key gives a small window with spelling (letters and phonetic),
   definition, syllables, synonyms and antonyms, from QUILL's dictionary and AI.
@@ -1524,7 +1529,8 @@ Status: To build.
 
 #### IW-SPELL-5 Insert a character by Alt code, with your own favourites
 
-Status: To build.
+Status: Built: Tools > Insert by Alt Code (Ctrl+Shift+F3), or the Inkwell key
+and C.
 
 - Type 0233 and press Enter to get é, for laptops without a number pad. Users
   can save their own codes and favourites.
@@ -1532,7 +1538,8 @@ Status: To build.
 
 #### IW-SPELL-6 Emoji and symbol picker
 
-Status: To build.
+Status: Built: Tools > Symbols and Emoji (Ctrl+Shift+F2), or the Inkwell key
+and E.
 
 - Searches every Unicode emoji, symbol and accented letter by its spoken name,
   with recent and favourite lists. Each item says its name, and Inkwell names
@@ -1542,7 +1549,8 @@ Status: To build.
 
 #### IW-SPELL-7 Change case of the selection anywhere
 
-Status: To build.
+Status: Built: Tools > Change Case of the Selection (Shift+F3), or the Inkwell
+key and U.
 
 - UPPER, lower, Title and Sentence case, through the same put-it-back path as
   spell check.
@@ -1550,7 +1558,8 @@ Status: To build.
 
 #### IW-SPELL-8 Count the selection anywhere
 
-Status: To build.
+Status: Built: Tools > Count the Selection (Ctrl+Shift+G), or the Inkwell key
+and W, with QUILL's own counting.
 
 - Words, characters, lines and paragraphs of the selection, spoken.
 - **Acceptance:** the counts match QUILL's for the same text.
@@ -1577,7 +1586,9 @@ Status: Built.
 
 #### IW-WRITE-2 AI tools on the selection anywhere
 
-Status: To build.
+Status: Built: AI > Rewrite the Selection (Ctrl+Shift+W), or the Inkwell key
+and I: 20 presets, saved prompts or your own words; Replace, Review Each
+Change or Copy. Off in Safe Mode.
 
 - About 20 presets (rewrite formally, simplify, summarise, translate, fix
   grammar and so on), routed through QUILL's Choose Your AI.
@@ -1588,7 +1599,10 @@ Status: To build.
 
 #### IW-WRITE-3 Saved prompts
 
-Status: To build.
+Status: Built as a list of named prompts (AI > Manage Saved Prompts,
+Ctrl+Alt+Shift+Y), run with AI > Run a Saved Prompt (Ctrl+Shift+Y) or the
+Inkwell key and R, rather than as a new kind of abbreviation: a prompt is
+never typed, so it has no trigger to share.
 
 - A prompt library: abbreviations of a new "prompt" kind that send their text to
   the AI instead of typing it.
@@ -1596,7 +1610,8 @@ Status: To build.
 
 #### IW-WRITE-4 Quick Note
 
-Status: To build.
+Status: Built: in the tray, Tools > Quick Note (Ctrl+Alt+N) and the Inkwell
+key and Q; notes are text files in Documents\Quill Notes.
 
 - "Quick Note" in Inkwell's tray opens a minimal note window titled with the
   date and time, saving to a Notes folder QUILL can open.
@@ -1604,7 +1619,8 @@ Status: To build.
 
 #### IW-WRITE-5 Notes for this program
 
-Status: Later, optional.
+Status: Built: Tools > Notes for Programs (Ctrl+Alt+Shift+N) to write them;
+the Inkwell key and F shows the note for the program in front.
 
 - Text you write for each program, shown from a key. Useful for trainers.
 - **Acceptance:** the note for Outlook is shown only when Outlook is focused.
@@ -1613,7 +1629,9 @@ Status: Later, optional.
 
 #### IW-CMD-1 An optional, configurable Inkwell key
 
-Status: Later.
+Status: Built. Clip slot 1 is on 1 after the Inkwell key, and slots 2 to 12
+on F2 to F12, because F1 lists the letters. The grave-accent warning is given
+when a screen reader such a suite runs inside is running.
 
 - An optional prefix key, off until you choose one in Preferences > Keys, the
   same place as every other system-wide key (IW-UI-2). (The first decision named
@@ -1634,7 +1652,8 @@ Status: Later.
 
 #### IW-CMD-2 A command list that speaks each key
 
-Status: To build.
+Status: Built: Find a Setting or Command (Ctrl+Shift+P) says each row's key
+after its name.
 
 - The Command Palette speaks each command with its key.
 - **Acceptance:** every command in the palette reads its current key.
@@ -1645,7 +1664,9 @@ Status: Built (F1 everywhere).
 
 #### IW-CMD-4 "Ask Inkwell how to"
 
-Status: To build.
+Status: Built: Help > Ask Inkwell How To (Ctrl+F1), or the Inkwell key and A,
+answered on this computer from the user guide; Ask the AI from the Guide
+sends the question and the guide's best sections.
 
 - Questions answered from Inkwell's own documentation, using the family's
   docs-grounded help idea.
