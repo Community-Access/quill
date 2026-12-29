@@ -65,7 +65,7 @@
       "app": "radio",
       "app_name": "Quill Radio",
       "path": "radio.json",
-      "sequence": 7
+      "sequence": 8
     },
     {
       "app": "social",
