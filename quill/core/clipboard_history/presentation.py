@@ -18,6 +18,14 @@ The rules the wx side follows, kept here so they are tested without a window:
   a key another program holds.
 * **Why a command cannot act** (:func:`reason_unavailable`), in a few words,
   for a key pressed while its menu row would be dimmed (IW-UI-4).
+* **What a history row can do** (:func:`entry_can`): Open Link only on a web
+  address, Open Folder only on a file or a path, the text commands not on a
+  picture, and nothing that changes an entry on one of Clipman's (IW-CLIP-9,
+  IW-CLIP-17). The window enables each button and menu row from it, and a key
+  pressed anyway says :func:`entry_refusal`.
+* **Clipman's rows beside Inkwell's** (:func:`clipman_rows`): a fresh
+  snapshot's entries, less those Inkwell already lists, narrowed by the same
+  search.
 
 Pure and wx-free.
 """
@@ -28,8 +36,17 @@ from collections.abc import Iterable, Sequence
 from functools import lru_cache
 
 from quill.core.clipboard_history.keys import ANOTHER_PROGRAM, ClashKind, KeyClash
-from quill.core.clipboard_history.model import HistoryEntry, describe, preview_words
+from quill.core.clipboard_history.model import (
+    EntryKind,
+    HistoryEntry,
+    describe,
+    folder_target,
+    link_target,
+    preview_words,
+    program_label,
+)
 from quill.core.clipboard_history.privacy import SkipReason
+from quill.core.list_search import SearchTerms
 
 __all__ = [
     "CLIPMAN_MISSING",
@@ -40,7 +57,11 @@ __all__ = [
     "ROW_COLUMNS",
     "SAFE_MODE_OFF",
     "clash_summary",
+    "clipman_rows",
     "ctrl_v_wanted",
+    "entry_can",
+    "entry_refusal",
+    "is_clipman_row",
     "family_editor_chords",
     "list_key_action",
     "reason_unavailable",
@@ -74,7 +95,9 @@ def row_columns(entry: HistoryEntry, marked_position: int) -> tuple[str, str, st
     kind = describe(entry)
     if entry.name:
         words = f"{entry.name}, {kind}"
-    elif kind.startswith(("Link:", "Path:", "File:")) or kind.endswith(" files"):
+    elif entry.kind is EntryKind.IMAGE or kind.startswith(("Link:", "Path:", "File:")):
+        words = kind
+    elif kind.endswith(" files"):
         words = kind
     else:
         words = f"{kind}: {preview_words(entry.text, 12)}"
@@ -88,8 +111,66 @@ def row_columns(entry: HistoryEntry, marked_position: int) -> tuple[str, str, st
 
 
 def _program(image: str) -> str:
-    name = image.rsplit("\\", 1)[-1]
-    return name[:-4] if name.lower().endswith(".exe") else name
+    return program_label(image)
+
+
+#: The id prefix of a row from Clipman's snapshot, which is shown and never stored.
+CLIPMAN_ROW_PREFIX = "clipman:"
+
+CLIPMAN_ROW_ONLY = (
+    "That is one of Clipman's entries. Change it in Clipman; Inkwell only reads them."
+)
+NOT_A_LINK = "That entry is not a web address."
+NOT_A_PATH = "That entry is not a file or folder."
+PICTURE_NO_TEXT = "That entry is a picture, and this works on text."
+
+#: Commands that change an entry or the marks, which Clipman's rows refuse.
+_CHANGES_ENTRY = frozenset({"pin", "name", "delete", "mark", "unmark"})
+#: Commands that need the entry's text, which a picture does not have.
+_NEEDS_TEXT = frozenset({"mark", "unmark", "abbreviation", "slot", "clipman"})
+
+
+def is_clipman_row(entry: HistoryEntry) -> bool:
+    """Whether *entry* is a row from Clipman's snapshot rather than Inkwell's own."""
+    return entry.entry_id.startswith(CLIPMAN_ROW_PREFIX)
+
+
+def entry_refusal(command: str, entry: HistoryEntry) -> str:
+    """Why *command* cannot act on *entry*, or ``""`` when it can."""
+    if command in _CHANGES_ENTRY and is_clipman_row(entry):
+        return CLIPMAN_ROW_ONLY
+    if command == "clipman" and is_clipman_row(entry):
+        return "That entry is already in Clipman."
+    if command in _NEEDS_TEXT and entry.kind is EntryKind.IMAGE:
+        return PICTURE_NO_TEXT
+    if command == "open_link" and not link_target(entry):
+        return NOT_A_LINK
+    if command == "open_folder" and not folder_target(entry):
+        return NOT_A_PATH
+    return ""
+
+
+def entry_can(command: str, entry: HistoryEntry | None) -> bool:
+    """Whether *command* can act on *entry* (None: nothing is selected)."""
+    return entry is not None and not entry_refusal(command, entry)
+
+
+def clipman_rows(
+    rows: Sequence[HistoryEntry], own: Sequence[HistoryEntry], query: str = ""
+) -> list[HistoryEntry]:
+    """Clipman's rows to show after Inkwell's: not ones Inkwell lists, and matching *query*.
+
+    A copy both apps recorded is the same copy, so it is listed once, as
+    Inkwell's (IW-CLIP-18).
+    """
+    seen = {entry.content_key() for entry in own}
+    terms = SearchTerms(query)
+    return [
+        entry
+        for entry in rows
+        if entry.content_key() not in seen
+        and (not query.strip() or terms.found_in_fields((entry.name, entry.text, "Clipman")))
+    ]
 
 
 def watcher_wanted(history_on: bool, append_on: bool) -> bool:

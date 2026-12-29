@@ -65,7 +65,7 @@ class LibrariesHostAdapter:
     def background(self, name: str, work: Any, done: Any) -> None:
         self._frame._task_manager.submit(
             name,
-            work,
+            lambda **_kw: work(),  # the manager passes keyword arguments the work does not take
             on_success=lambda _op, result: done(result),
             on_failure=lambda _op, error: done(error),
         )

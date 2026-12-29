@@ -20,8 +20,10 @@ stored. In order:
    (UI Automation's ``IsPassword``); an unknown answer is not a password field,
    and nothing here claims to detect one otherwise.
 6. **The person's own exclude list** of program file names.
-7. **Size**: an empty copy, text over the size limit, or more files than one
-   entry records. Too large is skipped, never cut.
+7. **Size**: an empty copy, text over the size limit, a picture over
+   :data:`~quill.core.clipboard_history.images.MAX_IMAGE_BYTES`, or more files
+   than one entry records. Too large is skipped, never cut. Pictures can be
+   left out altogether (``record_images``).
 8. **Optional patterns** (card numbers, one-time codes, long keys), off unless
    chosen -- borrowed from the kinds Clipman offers.
 
@@ -36,6 +38,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from quill.core.clipboard_history.config import MAX_FILES_PER_ENTRY, ClipboardHistoryConfig
+from quill.core.clipboard_history.images import MAX_IMAGE_BYTES, dib_dimensions
 from quill.core.expansion.targets import is_denied_target
 from quill.core.windows_dictation.never_type import is_listed, normalise_image_name
 
@@ -63,28 +66,33 @@ class SkipReason(StrEnum):
     TOO_LARGE = "too_large"
     TOO_MANY_FILES = "too_many_files"
     FILES_OFF = "files_off"
+    IMAGES_OFF = "images_off"
     SENSITIVE = "sensitive"
 
 
 @dataclass(frozen=True, slots=True)
 class ClipboardCapture:
-    """What was on the clipboard after one change: text, or a list of files.
+    """What was on the clipboard after one change: text, a list of files, or a picture.
 
     *sequence* is Windows' clipboard sequence number for the change, which is
     how Inkwell recognises its own writes. *text_chars* is the length of the
     text as found, kept even when the text itself was not read because it was
-    too large, so the size rule can still be said.
+    too large, so the size rule can still be said. *image* is a picture as a
+    device-independent bitmap, and *image_bytes* its size as found, kept the
+    same way when it was too large to read.
     """
 
     text: str = ""
     files: tuple[str, ...] = ()
     sequence: int = 0
     text_chars: int = 0
+    image: bytes = b""
+    image_bytes: int = 0
 
     def __repr__(self) -> str:  # never the content
         return (
             f"ClipboardCapture(<{len(self.text)} characters>, files={len(self.files)}, "
-            f"sequence={self.sequence})"
+            f"image=<{max(self.image_bytes, len(self.image))} bytes>, sequence={self.sequence})"
         )
 
 
@@ -211,6 +219,14 @@ def screen(
             return SkipReason.FILES_OFF
         if len(capture.files) > MAX_FILES_PER_ENTRY:
             return SkipReason.TOO_MANY_FILES
+        return None
+    if capture.image or capture.image_bytes:
+        if not config.record_images:
+            return SkipReason.IMAGES_OFF
+        if max(capture.image_bytes, len(capture.image)) > MAX_IMAGE_BYTES:
+            return SkipReason.TOO_LARGE
+        if dib_dimensions(capture.image) is None:
+            return SkipReason.EMPTY
         return None
     if max(capture.text_chars, len(capture.text)) > config.max_item_chars:
         return SkipReason.TOO_LARGE

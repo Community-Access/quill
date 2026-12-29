@@ -4,10 +4,10 @@
   :mod:`quill.platform.windows.dpapi` with its own entropy, scoped to the
   signed-in Windows account.
 * :class:`WindowsHistoryClipboard` -- the :class:`ClipboardPort` the service
-  reads, writes and clears through. A write is an ordinary copy (paste
-  recent, append mode and "Send to Clipman through the clipboard" all want
-  other programs to see it); the service remembers its sequence number so the
-  history never records it.
+  reads, writes and clears through, and puts a kept picture back with. A
+  write is an ordinary copy (paste recent, append mode and "Send to Clipman
+  through the clipboard" all want other programs to see it); the service
+  remembers its sequence number so the history never records it.
 * :func:`key_taken_elsewhere` -- the clash probe for
   :meth:`ClipboardHistoryService.key_clashes`, built on
   :func:`quill.platform.windows.hotkey_owner.chord_owner`.
@@ -39,6 +39,7 @@ from quill.core.clipboard_history.keys import chord_to_win32
 from quill.core.clipboard_history.service import CaptureOutcome, ClipboardHistoryService
 from quill.core.clipboard_history.slots import TrayLike
 from quill.platform.windows.clipboard_listener import (
+    CF_DIB,
     CF_UNICODETEXT,
     ClipboardListener,
     read_capture,
@@ -126,6 +127,13 @@ class WindowsHistoryClipboard:
                 pass
 
     def write_text(self, text: str) -> int:
+        return self._write(CF_UNICODETEXT, text)
+
+    def write_image(self, dib: bytes) -> int:
+        """Put a kept picture (a device-independent bitmap) back on the clipboard."""
+        return self._write(CF_DIB, dib)
+
+    def _write(self, fmt: int, value: Any) -> int:
         try:
             api = self._clipboard()
             api.OpenClipboard()
@@ -133,7 +141,7 @@ class WindowsHistoryClipboard:
             return 0
         try:
             api.EmptyClipboard()
-            api.SetClipboardData(CF_UNICODETEXT, text)
+            api.SetClipboardData(fmt, value)
         except Exception:  # noqa: BLE001
             return 0
         finally:

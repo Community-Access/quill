@@ -351,7 +351,11 @@ PURPOSES: dict[str, str] = {
         "history is on. Type in Search to narrow the list. On an entry, Enter pastes "
         "it where you were working, Space marks it, full stop unmarks it and slash "
         "clears every mark; Paste in Order then pastes the marked entries one per "
-        "Ctrl+V, and Combine joins them. The Applications key lists everything else."
+        "Ctrl+V, and Combine joins them. Ctrl+K opens a web address in your browser "
+        "and Ctrl+E shows a file or folder in File Explorer. Pictures are listed by "
+        "their size and shape. When Clipman is on this computer, its entries follow "
+        "Inkwell's, read from Clipman as the window opens; F5 reads them again, and "
+        "nothing is written back. The Applications key lists everything else."
     ),
     "Name Entry": (
         "A name for a clipboard history entry. The name is said instead of the "
@@ -376,7 +380,9 @@ PURPOSES: dict[str, str] = {
     ),
     "Clipman Password": (
         "Clipman keeps its history behind a password. Type it to import Clipman's "
-        "history into Inkwell's. Inkwell uses it once and does not keep it."
+        "history into Inkwell's, or to see Clipman's entries in Clipboard History. "
+        "Inkwell does not keep it: an import uses it once, and the history window "
+        "holds it only until it closes."
     ),
     "Clipman Entries": (
         "Entries you copied inside Clipman are on the clipboard. Make Abbreviations "

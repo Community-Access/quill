@@ -36,6 +36,7 @@ class FakeClipboard:
         self.sequence = 100
         self.busy = False
         self.writes: list[str] = []
+        self.image = b""
 
     def read_text(self) -> str | None:
         return None if self.busy else self.text
@@ -46,6 +47,15 @@ class FakeClipboard:
         self.text = text
         self.sequence += 1
         self.writes.append(text)
+        return self.sequence
+
+    def write_image(self, dib: bytes) -> int:
+        """A picture put back, as Windows' port does with ``CF_DIB``."""
+        if self.busy:
+            return 0
+        self.text = ""
+        self.image = dib
+        self.sequence += 1
         return self.sequence
 
     def clear(self) -> bool:

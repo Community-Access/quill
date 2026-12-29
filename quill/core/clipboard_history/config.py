@@ -122,6 +122,9 @@ class ClipboardHistoryConfig:
     #: optional "keep for 30 days". Pinned entries never expire.
     keep_days: int = 0
     record_files: bool = True
+    #: Keep pictures copied in any program (IW-CLIP-9), within the image limits
+    #: in :mod:`.images`.
+    record_images: bool = True
     #: Programs whose copies are never kept, on top of the password managers
     #: and sign-in windows that are always refused.
     exclude_programs: tuple[str, ...] = ()
@@ -157,6 +160,7 @@ class ClipboardHistoryConfig:
             "max_item_chars": self.max_item_chars,
             "keep_days": self.keep_days,
             "record_files": self.record_files,
+            "record_images": self.record_images,
             "exclude_programs": list(self.exclude_programs),
             "sensitive_patterns": list(self.sensitive_patterns),
             "recent_keys": list(self.recent_keys),
@@ -195,6 +199,7 @@ class ClipboardHistoryConfig:
             ),
             keep_days=_int_in(data.get("keep_days"), 0, 0, 3650),
             record_files=data.get("record_files", True) is not False,
+            record_images=data.get("record_images", True) is not False,
             exclude_programs=_programs(data.get("exclude_programs", [])),
             sensitive_patterns=tuple(
                 item

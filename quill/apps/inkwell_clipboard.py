@@ -34,10 +34,37 @@ import wx
 from quill.apps.inkwell_clipboard_keys import InkwellClipboardKeysMixin
 from quill.apps.inkwell_clipman import InkwellClipmanMixin
 from quill.core.clipboard_history import presentation
+from quill.core.clipboard_history.model import spoken_summary
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["InkwellClipboardMixin"]
+
+
+def _open_in_browser(address: str) -> None:
+    import webbrowser
+
+    webbrowser.open(address)
+
+
+def _show_in_explorer(path: str) -> str:
+    """Worker thread: a folder opens; a file is shown selected in its folder."""
+    from pathlib import Path
+
+    from quill.core.file_manager import reveal_in_file_manager
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    target = Path(path)
+    if target.is_dir():
+        try:
+            run_subprocess_safely(["explorer", str(target)], timeout_seconds=10)
+        except Exception:  # noqa: BLE001 - Explorer that stays open has not failed
+            pass
+        return f"Opening the folder {target.name or target}."
+    if target.exists():
+        reveal_in_file_manager(target)
+        return f"Showing {target.name} in File Explorer."
+    return "That file or folder is not there any more."
 
 
 def _clipboard_sequence() -> int:
@@ -256,6 +283,9 @@ class InkwellClipboardMixin(InkwellClipboardKeysMixin, InkwellClipmanMixin):
         service = self._clipboard_or_say("history")
         if service is not None:
             offer = service.paste_recent(position)
+            if offer.image:
+                self._paste_picture(self._destination_now(), offer.sentence)  # type: ignore[attr-defined]
+                return
             self._paste_from_clipboard_tools(offer.text, offer.sentence)
 
     # -- paste in order ------------------------------------------------------- #
@@ -320,6 +350,45 @@ class InkwellClipboardMixin(InkwellClipboardKeysMixin, InkwellClipmanMixin):
             "inkwell-clipboard-paste", lambda: self._paste_now(text, start), sentence
         )
 
+    def _paste_picture(self, start: Any, sentence: str, *, bring_back: bool = False) -> None:
+        """A picture is on the clipboard: press Ctrl+V where *start* is, or say where it is.
+
+        Ctrl+V is pressed only when *start*'s window is in front again; anywhere
+        else the picture stays on the clipboard and the sentence says so.
+        """
+        on_clipboard = f"{sentence}. It is on the clipboard; press Ctrl+V to paste it."
+        if start is None:
+            self._announce(on_clipboard)  # type: ignore[attr-defined]
+            return
+
+        def paste_if_there() -> None:
+            now = self._destination_now()  # type: ignore[attr-defined]
+            if now is None or now.window_handle != start.window_handle:
+                self._announce(on_clipboard)  # type: ignore[attr-defined]
+                return
+            self._release_ctrl_v()
+            self._run_clip_task("inkwell-clipboard-paste-picture", self._press_paste, sentence)
+
+        if not bring_back:
+            paste_if_there()
+            return
+        try:
+            self._bring_back(start.window_handle)  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001 - the check before pasting says if it did not
+            pass
+        self._after_focus_settles(paste_if_there)  # type: ignore[attr-defined]
+
+    def _press_paste(self) -> str:
+        """Worker thread: Ctrl+V into the program in front, then clear if chosen."""
+        import time
+
+        from quill.platform.windows.text_injector import send_paste_checked
+
+        send_paste_checked()
+        time.sleep(0.3)  # let the program read the clipboard before it may be cleared
+        service = self._clip_service
+        return service.after_paste() if service is not None else ""
+
     def _pass_paste_through(self) -> None:
         """Ctrl+V in append mode with clear-after-paste: paste, then clear."""
         from quill.platform.windows.text_injector import send_paste_checked
@@ -372,13 +441,25 @@ class InkwellClipboardMixin(InkwellClipboardKeysMixin, InkwellClipmanMixin):
             self._sync_ctrl_v()
             self._announce("Could not paste. Nothing was changed.")  # type: ignore[attr-defined]
 
-        self._task_manager.submit(name, work, on_success=done, on_failure=failed)  # type: ignore[attr-defined]
+        # The manager passes its own keyword arguments; the work takes none.
+        self._task_manager.submit(name, lambda **_kw: work(), on_success=done, on_failure=failed)  # type: ignore[attr-defined]
 
     # -- the window ----------------------------------------------------------- #
 
+    def _clip_history_window(self) -> bool:
+        """Whether Clipboard History can open: the history is on, or Clipman is here."""
+        service = self._clip_service
+        return service is not None and (bool(service.config.enabled) or self._clipman_view_wanted())
+
     def open_clipboard_history(self) -> None:
-        """Clipboard > Clipboard History: the list, its search and its commands."""
-        service = self._clipboard_or_say("history")
+        """Clipboard > Clipboard History: the list, its search and its commands.
+
+        With Inkwell's own history off it still opens when Clipman is on this
+        computer, to show Clipman's entries (IW-CLIP-17).
+        """
+        service = self._clip_service
+        if service is None or not self._clip_history_window():
+            service = self._clipboard_or_say("history")
         if service is None:
             return
         from quill.apps.inkwell_clipboard_window import ClipboardHistoryWindow
@@ -391,9 +472,18 @@ class InkwellClipboardMixin(InkwellClipboardKeysMixin, InkwellClipmanMixin):
         finally:
             self._clip_window = None
             chosen = window.paste_text
+            picture = window.paste_image_id
             window.Destroy()  # the run's sentence was said as it started
         self._sync_clipboard_checks()
-        if chosen:
+        if picture:
+            copied, sentence = service.copy_image(picture)
+            if copied:
+                entry = service.store.get(picture)
+                said = spoken_summary(entry) if entry is not None else sentence
+                self._paste_picture(start, said, bring_back=True)
+            else:
+                self._announce(sentence)  # type: ignore[attr-defined]
+        elif chosen:
             from quill.core.expansion.destination import HeldText
 
             self._insert_held(HeldText(chosen, start))  # type: ignore[attr-defined]
@@ -403,6 +493,39 @@ class InkwellClipboardMixin(InkwellClipboardKeysMixin, InkwellClipmanMixin):
                 self._bring_back(start.window_handle)  # type: ignore[attr-defined]
             except Exception:  # noqa: BLE001 - staying in Inkwell is harmless
                 pass
+
+    # -- Open Link and Open Folder (IW-CLIP-9) -------------------------------- #
+
+    def open_history_link(self, url: str) -> None:
+        """Open a history entry's web address in the default browser."""
+        from quill.core.url_guard import web_url
+
+        address = web_url(url)
+        if not address:
+            self._announce(presentation.NOT_A_LINK)  # type: ignore[attr-defined]
+            return
+        try:
+            _open_in_browser(address)
+        except Exception:  # noqa: BLE001 - a browser that will not start is said
+            self._announce("Could not open your browser.")  # type: ignore[attr-defined]
+            return
+        self._announce("Opening the link in your browser.")  # type: ignore[attr-defined]
+
+    def open_history_folder(self, path: str) -> None:
+        """Show a history entry's file or folder in File Explorer, off the UI thread."""
+        if not path:
+            self._announce(presentation.NOT_A_PATH)  # type: ignore[attr-defined]
+            return
+
+        def work(**_kw: Any) -> str:
+            return _show_in_explorer(path)
+
+        self._task_manager.submit(  # type: ignore[attr-defined]
+            "inkwell-clipboard-open-folder",
+            work,
+            on_success=lambda _o, said: self._announce(str(said)),  # type: ignore[attr-defined]
+            on_failure=lambda _o, _e: self._announce("Could not open File Explorer."),  # type: ignore[attr-defined]
+        )
 
     def new_from_clipboard(self, text: str | None = None) -> None:
         """Turn the clipboard's text (or *text*) into a new abbreviation."""

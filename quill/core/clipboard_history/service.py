@@ -38,6 +38,7 @@ from quill.core.clipboard_history.config import (
     load_config,
     save_config,
 )
+from quill.core.clipboard_history.images import dib_dimensions
 from quill.core.clipboard_history.keys import KeyClash, find_key_clashes
 from quill.core.clipboard_history.model import EntryKind, HistoryEntry, spoken_summary
 from quill.core.clipboard_history.privacy import (
@@ -87,6 +88,17 @@ class ClipboardPort(Protocol):
     def clear(self) -> bool: ...
 
 
+class ImageClipboardPort(Protocol):
+    """A clipboard that can also take a picture back (Windows' does; a test's may not)."""
+
+    def write_image(self, dib: bytes) -> int:
+        """Put a device-independent bitmap on the clipboard; the sequence after, or 0."""
+        ...
+
+
+_NOT_COPIED = "Could not copy. Another program is using the clipboard; try again."
+
+
 @dataclass(frozen=True, slots=True)
 class CaptureOutcome:
     """What one clipboard change did."""
@@ -105,6 +117,9 @@ class PasteOffer:
     text: str
     sentence: str
     entry_id: str = ""
+    #: True when the entry is a picture, already put on the clipboard, so the
+    #: UI pastes it with Ctrl+V rather than as text.
+    image: bool = False
 
     def __repr__(self) -> str:
         return f"PasteOffer(<{len(self.text)} characters>, entry={self.entry_id!r})"
@@ -288,6 +303,14 @@ class ClipboardHistoryService:
             if reason is not None:
                 return CaptureOutcome(recorded=False, reason=reason, appended=appended)
             source = context.owner_process or context.foreground_process
+            if capture.image:
+                width, height = dib_dimensions(capture.image) or (0, 0)
+                added = self._store.add_image(
+                    capture.image, width=width, height=height, source_program=source
+                )
+                if added is None:
+                    return CaptureOutcome(recorded=False, appended=appended)
+                return CaptureOutcome(recorded=True, entry=added.entry, appended=appended)
             if capture.files:
                 result = self._store.add(
                     "\n".join(capture.files),
@@ -309,6 +332,10 @@ class ClipboardHistoryService:
         if entry is None:
             return PasteOffer("", empty_recent_sentence(position, len(self._store), enabled=True))
         self._store.touch(entry.entry_id)
+        if entry.kind is EntryKind.IMAGE:
+            copied, sentence = self.copy_image(entry.entry_id)
+            said = recent_sentence(position, entry) if copied else sentence
+            return PasteOffer("", said, entry.entry_id, image=copied)
         return PasteOffer(entry.text, recent_sentence(position, entry), entry.entry_id)
 
     def entry_text(self, entry_id: str) -> PasteOffer:
@@ -319,8 +346,27 @@ class ClipboardHistoryService:
         self._store.touch(entry_id)
         return PasteOffer(entry.text, spoken_summary(entry), entry_id)
 
+    def copy_image(self, entry_id: str) -> tuple[bool, str]:
+        """Put a picture entry back on the clipboard; whether it went, and what to say."""
+        entry = self._store.get(entry_id)
+        data = self._store.image_data(entry_id)
+        if entry is None or data is None:
+            return False, "That picture is no longer in the history."
+        write = getattr(self._clipboard, "write_image", None)
+        if write is None:
+            return False, "Pictures cannot be put on the clipboard here."
+        sequence = int(write(data))
+        self.note_own_write(sequence)
+        if sequence <= 0:
+            return False, _NOT_COPIED
+        self._store.touch(entry_id)
+        return True, f"Copied: {spoken_summary(entry)}"
+
     def copy_back(self, entry_id: str) -> str:
         """Put an entry back on the clipboard (as Inkwell's own write)."""
+        entry = self._store.get(entry_id)
+        if entry is not None and entry.kind is EntryKind.IMAGE:
+            return self.copy_image(entry_id)[1]
         offer = self.entry_text(entry_id)
         if not offer.text:
             return offer.sentence
@@ -365,8 +411,11 @@ class ClipboardHistoryService:
     # -- marks and paste in order --
 
     def mark(self, entry_id: str) -> str:
-        if self._store.get(entry_id) is None:
+        entry = self._store.get(entry_id)
+        if entry is None:
             return "That entry is no longer in the history."
+        if entry.kind is EntryKind.IMAGE:
+            return "A picture cannot be marked: Paste in Order and Combine work on text."
         return self._marks.mark(entry_id)
 
     def unmark(self, entry_id: str) -> str:

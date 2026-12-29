@@ -23,7 +23,7 @@ __all__ = ["CLIP_STATEFUL", "InkwellClipboardMenuMixin", "slot_choices"]
 
 #: attribute name of a menu id -> the test that says whether it can act.
 CLIP_STATEFUL: tuple[tuple[str, str], ...] = (
-    ("_clip_history_id", "_clip_history_on"),
+    ("_clip_history_id", "_clip_history_window"),
     ("_clip_append_id", "_clip_available"),
     ("_clip_speak_id", "_clip_available"),
     ("_clip_clear_id", "_clip_available"),
@@ -139,9 +139,6 @@ class InkwellClipboardMenuMixin:
 
     def _clip_available(self) -> bool:
         return self._clip_service is not None
-
-    def _clip_history_on(self) -> bool:
-        return self._clip_service is not None and bool(self._clip_service.config.enabled)
 
     def _clip_run_active(self) -> bool:
         return self._clip_service is not None and bool(self._clip_service.paste_in_order_active)

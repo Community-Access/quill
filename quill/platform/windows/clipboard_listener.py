@@ -15,6 +15,11 @@ these promises:
 * a file list (``CF_HDROP``) or Unicode text, with the text's size checked
   from the memory block **before** it is copied out, so an enormous copy is
   measured, not loaded;
+* failing those, a picture (``CF_DIB``, which Windows makes from any bitmap a
+  program copies), measured the same way against
+  :data:`~quill.core.clipboard_history.images.MAX_IMAGE_BYTES`. Text wins when
+  a program offers both, because a copied spreadsheet range is text with a
+  picture of itself attached;
 * the clipboard **owner's** program name, and the clipboard sequence number
   that identifies Inkwell's own writes.
 
@@ -38,6 +43,7 @@ from collections.abc import Callable
 from ctypes import wintypes
 from typing import Any
 
+from quill.core.clipboard_history.images import MAX_IMAGE_BYTES
 from quill.core.clipboard_history.privacy import CaptureContext, ClipboardCapture
 
 logger = logging.getLogger(__name__)
@@ -50,6 +56,7 @@ WM_TIMER = 0x0113
 WM_CLIPBOARDUPDATE = 0x031D
 HWND_MESSAGE = -3
 
+CF_DIB = 8
 CF_UNICODETEXT = 13
 CF_HDROP = 15
 
@@ -288,6 +295,20 @@ def _text_chars(api: Any) -> int:
     return max(0, int(kernel32.GlobalSize(handle)) // 2 - 1)
 
 
+def _image_bytes(api: Any) -> int:
+    """How many bytes the clipboard's picture (``CF_DIB``) takes, from its block size."""
+    try:
+        handle = int(api.GetClipboardDataHandle(CF_DIB))
+    except Exception:  # noqa: BLE001
+        return -1
+    if not handle:
+        return -1
+    kernel32 = ctypes.WinDLL("kernel32")
+    kernel32.GlobalSize.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalSize.restype = ctypes.c_size_t
+    return max(0, int(kernel32.GlobalSize(handle)))
+
+
 def read_capture(
     max_chars: int,
     *,
@@ -296,6 +317,7 @@ def read_capture(
     sequence: Callable[[], int] | None = None,
     owner_process: Callable[[], str] | None = None,
     measure: Callable[[Any], int] | None = None,
+    measure_image: Callable[[Any], int] | None = None,
 ) -> tuple[ClipboardCapture, str, bool] | None:
     """``(capture, owner program, marked private)`` for the clipboard now, or None.
 
@@ -322,6 +344,8 @@ def read_capture(
             paths = tuple(str(path) for path in files) if isinstance(files, (tuple, list)) else ()
             return ClipboardCapture(files=paths, sequence=seq), owner, False
         if not clipboard.IsClipboardFormatAvailable(CF_UNICODETEXT):
+            if clipboard.IsClipboardFormatAvailable(CF_DIB):
+                return _read_image(clipboard, measure_image or _image_bytes, seq), owner, False
             return ClipboardCapture(sequence=seq), owner, False
         size = (measure or _text_chars)(clipboard)
         if size > max_chars:
@@ -337,6 +361,16 @@ def read_capture(
             clipboard.CloseClipboard()
         except Exception:  # noqa: BLE001
             pass
+
+
+def _read_image(clipboard: Any, measure: Callable[[Any], int], seq: int) -> ClipboardCapture:
+    """The open clipboard's picture; measured first, and never loaded when too large."""
+    size = measure(clipboard)
+    if size > MAX_IMAGE_BYTES:
+        return ClipboardCapture(sequence=seq, image_bytes=size)
+    value = clipboard.GetClipboardData(CF_DIB)
+    data = bytes(value) if isinstance(value, (bytes, bytearray, memoryview)) else b""
+    return ClipboardCapture(sequence=seq, image=data, image_bytes=len(data))
 
 
 def _sequence() -> int:

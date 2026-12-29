@@ -11,6 +11,10 @@ Clipman's history file (IW-CLIP-2):
   marked ones at once (``--import``).
 * **Import from Clipman** -- a fresh ``--export`` snapshot, read and deleted.
   A history protected by Clipman's password asks for it once and forgets it.
+* **Clipman's entries in the history window** (IW-CLIP-17) -- the same
+  snapshot, made off the UI thread when the window opens and on F5, shown
+  beside Inkwell's entries and stored nowhere. Only when Clipman is on this
+  computer (:meth:`InkwellClipmanMixin._clipman_view_wanted`).
 * **Use Copied Clipman Entries** -- entries copied inside Clipman arrive on
   the clipboard in Clipman's own format; Inkwell offers to make them
   abbreviations or add them to its history, names and groups kept.
@@ -35,6 +39,14 @@ import wx
 logger = logging.getLogger(__name__)
 
 __all__ = ["InkwellClipmanMixin", "clipman_document"]
+
+
+def _window_alive(window: Any) -> bool:
+    """Whether *window* is still open: a snapshot may come back after it closed."""
+    try:
+        return bool(window) and not window.IsBeingDeleted()
+    except RuntimeError:  # the wx object is already gone
+        return False
 
 
 def clipman_document(entries: list[Any]) -> bytes:
@@ -96,7 +108,8 @@ class InkwellClipmanMixin:
             said = message() if callable(message) else "Clipman did not answer."
             self._announce(f"{said} Nothing was changed.")  # type: ignore[attr-defined]
 
-        self._task_manager.submit(name, work, on_success=done, on_failure=failed)  # type: ignore[attr-defined]
+        # The manager passes its own keyword arguments; the work takes none.
+        self._task_manager.submit(name, lambda **_kw: work(), on_success=done, on_failure=failed)  # type: ignore[attr-defined]
 
     # -- the commands -------------------------------------------------------- #
 
@@ -160,10 +173,45 @@ class InkwellClipmanMixin:
 
         self._run_clipman("inkwell-clipman-import", work, after)
 
-    def _ask_clipman_password(self) -> str:
+    # -- Clipman's entries beside Inkwell's (IW-CLIP-17) -------------------- #
+
+    def _clipman_view_wanted(self) -> bool:
+        """Whether the history window shows Clipman's entries: only when Clipman is here."""
+        return self._clip_service is not None and bool(self._clipman_status().installed)
+
+    def fetch_clipman_view(
+        self, window: Any, *, password: str | None = None, announce: bool = False
+    ) -> None:
+        """A fresh snapshot for *window*, off the UI thread; it shows what comes back."""
+        bridge = self._clipman_bridge()
+
+        def work(**_kw: Any) -> object:
+            from quill.core.clipboard_history.clipman import ClipmanPasswordRequiredError
+
+            try:
+                return bridge.export_snapshot(password=password)
+            except ClipmanPasswordRequiredError as problem:
+                return problem
+
+        def done(_operation: str, result: object) -> None:
+            if _window_alive(window):
+                window.show_clipman(result, announce=announce)
+
+        def failed(_operation: str, error: BaseException) -> None:
+            message = getattr(error, "user_message", None)
+            said = message() if callable(message) else "Clipman did not answer."
+            if _window_alive(window):
+                window.clipman_failed(f"{said} Clipman's entries are not shown.", announce=announce)
+
+        self._task_manager.submit(  # type: ignore[attr-defined]
+            "inkwell-clipman-view", work, on_success=done, on_failure=failed
+        )
+
+    def _ask_clipman_password(self, message: str = "") -> str:
         dialog = wx.PasswordEntryDialog(
             self.frame,
-            "Clipman keeps its history behind a password. Type it to import the "
+            message
+            or "Clipman keeps its history behind a password. Type it to import the "
             "history; Inkwell uses it once and does not keep it.",
             "Clipman Password",
         )

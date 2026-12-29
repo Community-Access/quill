@@ -12,6 +12,11 @@ only the protected token reaches the disk. With no protector -- not Windows,
 or DPAPI unavailable -- the history lives in memory only and says so
 (:attr:`HistoryStore.persistent`), rather than falling back to a readable file.
 
+Pictures are kept beside it, one protected file each
+(:class:`quill.core.clipboard_history.images.ImageStore`), and go when their
+entry goes; at most :data:`~quill.core.clipboard_history.images.MAX_IMAGES_KEPT`
+are kept, the oldest unpinned first.
+
 A file that cannot be read back (another account's, damaged) is moved aside
 with :func:`quill.core.storage.quarantine_damaged`, never overwritten, and the
 history starts empty with :attr:`HistoryStore.load_problem` saying why.
@@ -29,6 +34,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from quill.core.clipboard_history.images import (
+    IMAGES_FOLDER,
+    MAX_IMAGES_KEPT,
+    ImageStore,
+    image_digest,
+)
 from quill.core.clipboard_history.model import EntryKind, HistoryEntry, new_entry_id
 from quill.core.error_codes import CodedError
 from quill.core.list_search import SearchTerms
@@ -95,6 +106,7 @@ class HistoryStore:
         self._clock = clock or _now_ms
         self._entries: list[HistoryEntry] = []
         self._lock = threading.RLock()
+        self._images = ImageStore(path.parent / IMAGES_FOLDER, protector)
         self.load_problem = ""
         self._load()
 
@@ -128,6 +140,13 @@ class HistoryStore:
     def get(self, entry_id: str) -> HistoryEntry | None:
         with self._lock:
             return next((e for e in self._entries if e.entry_id == entry_id), None)
+
+    def image_data(self, entry_id: str) -> bytes | None:
+        """The picture of image entry *entry_id*, or None when it is not kept."""
+        entry = self.get(entry_id)
+        if entry is None or entry.kind is not EntryKind.IMAGE:
+            return None
+        return self._images.get(entry_id)
 
     def search(self, query: str) -> list[HistoryEntry]:
         """Entries whose name, text or source holds *query*'s words, in any order."""
@@ -194,6 +213,45 @@ class HistoryStore:
             self._save()
             return AddResult(entry=entry, added=True, moved_to_top=False)
 
+    def add_image(
+        self, data: bytes, *, width: int, height: int, source_program: str = ""
+    ) -> AddResult | None:
+        """Keep a picture at the top; None when it could not be saved.
+
+        The same picture copied again moves its entry to the top, as a repeated
+        text does.
+        """
+        digest = image_digest(data)
+        now = self._clock()
+        with self._lock:
+            for index, entry in enumerate(self._entries):
+                if entry.kind is EntryKind.IMAGE and entry.image_digest == digest:
+                    entry.last_used_ms = now
+                    entry.copy_count += 1
+                    if index:
+                        del self._entries[index]
+                        self._entries.insert(0, entry)
+                    self._save()
+                    return AddResult(entry=entry, added=False, moved_to_top=index != 0)
+            entry = HistoryEntry(
+                entry_id=new_entry_id(),
+                kind=EntryKind.IMAGE,
+                text="",
+                created_ms=now,
+                last_used_ms=now,
+                source_program=source_program,
+                image_width=width,
+                image_height=height,
+                image_bytes=len(data),
+                image_digest=digest,
+            )
+            if not self._images.put(entry.entry_id, data):
+                return None
+            self._entries.insert(0, entry)
+            self._trim()
+            self._save()
+            return AddResult(entry=entry, added=True, moved_to_top=False)
+
     def set_pinned(self, entry_id: str, pinned: bool) -> bool:
         return self._change(entry_id, lambda entry: setattr(entry, "pinned", pinned))
 
@@ -228,6 +286,7 @@ class HistoryStore:
         with self._lock:
             self._entries = []
             self._path.unlink(missing_ok=True)
+            self._images.wipe()
 
     def _change(self, entry_id: str, change: Callable[[HistoryEntry], None]) -> bool:
         with self._lock:
@@ -246,6 +305,13 @@ class HistoryStore:
             kept = [e for e in self._entries if e.pinned or e.last_used_ms >= cutoff]
             removed = len(kept) != len(self._entries)
             self._entries = kept
+        images = [i for i, e in enumerate(self._entries) if e.kind is EntryKind.IMAGE]
+        excess = len(images) - MAX_IMAGES_KEPT
+        if excess > 0:
+            unpinned = [i for i in images if not self._entries[i].pinned]
+            doomed = set((unpinned or images)[-excess:])
+            self._entries = [e for i, e in enumerate(self._entries) if i not in doomed]
+            removed = True
         while len(self._entries) > self._max_entries:
             index = next(
                 (i for i in range(len(self._entries) - 1, -1, -1) if not self._entries[i].pinned),
@@ -261,6 +327,9 @@ class HistoryStore:
     # -- the file --
 
     def _save(self) -> None:
+        self._images.keep_only({
+            entry.entry_id for entry in self._entries if entry.kind is EntryKind.IMAGE
+        })
         if self._protector is None:
             return
         payload = json.dumps(
@@ -272,7 +341,10 @@ class HistoryStore:
         write_json_atomic(self._path, {"format": _FORMAT, "version": _VERSION, "protected": token})
 
     def _load(self) -> None:
-        if self._protector is None or not self._path.exists():
+        if self._protector is None:
+            return
+        if not self._path.exists():
+            self._images.adopt(set())  # pictures left by a history that is gone
             return
         raw = read_json_or_default(self._path, None)
         try:
@@ -296,11 +368,19 @@ class HistoryStore:
             self.load_problem = problem.user_message()
             quarantine_damaged(self._path)
             return
-        entries = [entry for entry in map(HistoryEntry.from_mapping, rows) if entry is not None]
+        entries = [
+            entry
+            for entry in map(HistoryEntry.from_mapping, rows)
+            if entry is not None
+            and (entry.kind is not EntryKind.IMAGE or self._images.has(entry.entry_id))
+        ]
         seen: set[tuple[str, str]] = set()
         self._entries = []
         for entry in entries:
             if entry.content_key() not in seen:
                 seen.add(entry.content_key())
                 self._entries.append(entry)
+        self._images.adopt({
+            entry.entry_id for entry in self._entries if entry.kind is EntryKind.IMAGE
+        })
         self._trim()

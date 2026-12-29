@@ -13,10 +13,12 @@ from typing import Any
 
 import pytest
 
+from quill.core.clipboard_history.images import MAX_IMAGE_BYTES
 from quill.core.clipboard_history.privacy import CaptureContext, ClipboardCapture, SkipReason
 from quill.core.clipboard_history.service import ClipboardHistoryService
 from quill.platform.windows import clipboard_history_windows as chw
 from quill.platform.windows.clipboard_listener import (
+    CF_DIB,
     CF_HDROP,
     CF_UNICODETEXT,
     read_capture,
@@ -168,6 +170,51 @@ def test_the_clash_probe(monkeypatch: pytest.MonkeyPatch) -> None:
     assert chw.key_taken_elsewhere("Alt+Shift+3") is None
     assert chw.key_taken_elsewhere("Q") is None
     assert seen[0] == (0x0005, ord("1"))
+
+
+# -- pictures (IW-CLIP-9) --
+
+
+def _read_picture(api: FakeWin32Clipboard, *, size: int | None = None):
+    return read_capture(
+        1000,
+        api=api,
+        is_private=lambda: False,
+        sequence=lambda: 78,
+        owner_process=lambda: "msedge.exe",
+        measure=lambda _api: len(api.formats.get(CF_UNICODETEXT, "")),
+        measure_image=lambda _api: len(api.formats.get(CF_DIB, b"")) if size is None else size,
+    )
+
+
+def test_a_picture_is_read_when_there_is_no_text() -> None:
+    picture = b"(\x00\x00\x00" + b"\x00" * 60
+    capture, owner, _private = _read_picture(FakeWin32Clipboard({CF_DIB: picture}))  # type: ignore[misc]
+    assert capture.image == picture and capture.image_bytes == len(picture)
+    assert owner == "msedge.exe" and capture.text == ""
+
+
+def test_text_wins_when_a_program_offers_text_and_a_picture() -> None:
+    api = FakeWin32Clipboard({CF_UNICODETEXT: "cells", CF_DIB: b"picture of the cells"})
+    capture, _owner, _private = _read_picture(api)  # type: ignore[misc]
+    assert capture.text == "cells" and capture.image == b""
+
+
+def test_an_oversized_picture_is_measured_not_loaded() -> None:
+    api = FakeWin32Clipboard({CF_DIB: b"small stand-in"})
+    loaded: list[int] = []
+    original = api.GetClipboardData
+    api.GetClipboardData = lambda fmt: loaded.append(fmt) or original(fmt)  # type: ignore[method-assign]
+    capture, _owner, _private = _read_picture(api, size=MAX_IMAGE_BYTES + 1)  # type: ignore[misc]
+    assert capture.image == b"" and capture.image_bytes == MAX_IMAGE_BYTES + 1 and loaded == []
+
+
+def test_the_port_puts_a_picture_back() -> None:
+    api = FakeWin32Clipboard({CF_UNICODETEXT: "before"})
+    port = chw.WindowsHistoryClipboard(api, sequence=lambda: 901)
+    assert port.write_image(b"dib bytes") == 901
+    assert api.formats == {CF_DIB: b"dib bytes"}
+    assert chw.WindowsHistoryClipboard(FakeWin32Clipboard(busy=99)).write_image(b"x") == 0
 
 
 # -- the watcher --
