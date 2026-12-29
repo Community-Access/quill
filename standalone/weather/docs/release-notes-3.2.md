@@ -16,8 +16,11 @@ measurement.
 
 **Recent Rain** no longer calls everything rain. NOAA's estimate and a
 volunteer gauge's total are the liquid equivalent of rain and melted snow, so
-you hear "About 0.42 inches of liquid-equivalent precipitation in the 24 hours
-ending 7:00 AM Eastern time on December 27, 2026." Each nearby CoCoRaHS gauge
+you hear "Gauge-informed NOAA MRMS estimate: about 0.42 inches of
+liquid-equivalent precipitation in the 24 hours ending 7:00 AM Eastern time on
+December 27, 2026." Every line starts with the NOAA estimate it comes from,
+gauge-informed or radar-only, so one line heard on its own still says which it
+is. Each nearby CoCoRaHS gauge
 gives its new snowfall separately, for example "New snowfall depth: 3.5
 inches.", and says "not reported" when the observer did not measure snow,
 which never means no snow fell.

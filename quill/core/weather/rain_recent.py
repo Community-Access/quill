@@ -370,18 +370,30 @@ def precipitation_phrase(amount: float, *, inches: bool) -> str:
     return f"{format_rain_amount(amount, inches=inches)} of liquid-equivalent precipitation"
 
 
-def _window_sentence(amount_mm: float, end: str, *, inches: bool) -> str:
-    """The headline: a positive estimate, trace, or covered zero."""
+#: Every estimate line starts with the product it came from, so a listener who
+#: hears one line on its own still knows which of NOAA's two estimates it is.
+GAUGE_PRODUCT = "Gauge-informed NOAA MRMS estimate"
+RADAR_PRODUCT = "Radar-only NOAA MRMS estimate"
+
+
+def _window_sentence(
+    product: str, amount_mm: float, ending: datetime, time_zone: str, inches: bool
+) -> str:
+    """The headline: a positive estimate, trace, or covered zero, product first."""
+    end = local_end_phrase(ending, time_zone)
     amount = amount_mm / 25.4 if inches else amount_mm
     if amount == 0:
-        return f"No measurable precipitation estimated in the 24 hours ending {end}."
+        return f"{product}: no measurable precipitation in the 24 hours ending {end}."
     formatted = format_rain_amount(amount, inches=inches)
     if formatted.startswith("a trace"):
         return (
-            f"Only a trace of liquid-equivalent precipitation estimated, "
+            f"{product}: only a trace of liquid-equivalent precipitation, "
             f"{formatted[len('a trace, ') :]}, in the 24 hours ending {end}."
         )
-    return f"About {formatted} of liquid-equivalent precipitation in the 24 hours ending {end}."
+    return (
+        f"{product}: about {formatted} of liquid-equivalent precipitation "
+        f"in the 24 hours ending {end}."
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -413,28 +425,24 @@ def describe_rain(
     pass2_fits = pass2 is not None and (not requested_end or pass2.ending == requested_end)
     headline_from_radar = False
     if pass2 is not None and pass2_fits:
-        lines.append(
-            _window_sentence(pass2.raw_mm, local_end_phrase(pass2.ending, time_zone), inches=inches)
-        )
+        lines.append(_window_sentence(GAUGE_PRODUCT, pass2.raw_mm, pass2.ending, time_zone, inches))
     elif pass2 is not None:
         amount = pass2.inches if inches else pass2.raw_mm
         lines.append(
-            f"Nearby 24-hour NOAA MRMS gauge-informed Pass 2 estimate: "
+            f"{GAUGE_PRODUCT}, nearest 24-hour window: "
             f"{precipitation_phrase(amount, inches=inches)}, ending "
             f"{local_end_phrase(pass2.ending, time_zone)}, not the requested ending."
         )
     elif radar_24 is not None and radar_24_mm is not None and requested_end is None:
         headline_from_radar = True
-        sentence = _window_sentence(
-            radar_24_mm, local_end_phrase(radar_24[0].ending, time_zone), inches=inches
-        )
-        lines.append(f"{sentence[:-1]}, by radar estimate.")
+        ending = radar_24[0].ending
+        lines.append(_window_sentence(RADAR_PRODUCT, radar_24_mm, ending, time_zone, inches))
     elif not any(value is not None for _raster, value in rows.values()):
         # Nothing at all: one line, not three that each say "unavailable".
         lines.append(f"Recent rain is unavailable. {plain_reason(pass2_status, radar_status)}")
         return "\n".join(lines)
     else:
-        lines.append("The 24-hour gauge-informed estimate is unavailable.")
+        lines.append(f"{GAUGE_PRODUCT}, 24 hours: unavailable.")
     radar_shown = False
     for hours in (1, 24):
         if hours == 24 and headline_from_radar:
@@ -444,13 +452,13 @@ def describe_rain(
         row = rows.get(hours)
         value = row[1] if row is not None else None
         if row is None or value is None:
-            lines.append(f"Radar estimate, {window}: unavailable.")
+            lines.append(f"{RADAR_PRODUCT}, {window}: unavailable.")
             continue
         raster = row[0]
         radar_shown = True
         amount = value / 25.4 if inches else value
         lines.append(
-            f"Radar estimate, {window} ending {local_end_phrase(raster.ending, time_zone)}: "
+            f"{RADAR_PRODUCT}, {window} ending {local_end_phrase(raster.ending, time_zone)}: "
             f"{precipitation_phrase(amount, inches=inches)}."
         )
     if pass2 is not None and radar_24 is not None and radar_24_mm is not None:

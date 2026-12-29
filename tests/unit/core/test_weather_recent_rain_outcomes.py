@@ -44,8 +44,8 @@ def _say(evidence: rain.RainEvidence, *, inches: bool = True) -> str:
 def test_fetched_with_precipitation_says_the_amount() -> None:
     text = _say(rain.RainEvidence(_radar(0.1, 6.8), _pass2(6.6), "", ""))
     assert (
-        "About 0.26 inches of liquid-equivalent precipitation in the 24 hours ending "
-        "9:00 AM Eastern time on December 26, 2026." in text
+        "Gauge-informed NOAA MRMS estimate: about 0.26 inches of liquid-equivalent "
+        "precipitation in the 24 hours ending 9:00 AM Eastern time on December 26, 2026." in text
     )
     assert "unavailable" not in text
     assert "Precipitation type is not available from these estimates" in text
@@ -55,11 +55,11 @@ def test_fetched_with_precipitation_says_the_amount() -> None:
 def test_fetched_with_no_rain_says_no_rain() -> None:
     text = _say(rain.RainEvidence(_radar(0.0, 0.0), _pass2(0.0), "", ""))
     assert (
-        "No measurable precipitation estimated in the 24 hours ending "
-        "9:00 AM Eastern time on December 26, 2026." in text
+        "Gauge-informed NOAA MRMS estimate: no measurable precipitation in the 24 hours "
+        "ending 9:00 AM Eastern time on December 26, 2026." in text
     )
     assert (
-        "Radar estimate, hour ending 2:00 PM Eastern time on December 26, 2026: "
+        "Radar-only NOAA MRMS estimate, hour ending 2:00 PM Eastern time on December 26, 2026: "
         "no measurable precipitation estimated." in text
     )
     assert "unavailable" not in text
@@ -69,16 +69,16 @@ def test_fetched_with_no_rain_says_no_rain() -> None:
 def test_no_rain_in_millimeters_too() -> None:
     text = _say(rain.RainEvidence(_radar(0.0, 0.0), _pass2(0.0), "", ""), inches=False)
     assert (
-        "No measurable precipitation estimated in the 24 hours ending "
-        "9:00 AM Eastern time on December 26, 2026." in text
+        "Gauge-informed NOAA MRMS estimate: no measurable precipitation in the 24 hours "
+        "ending 9:00 AM Eastern time on December 26, 2026." in text
     )
 
 
 def test_a_trace_is_neither_no_rain_nor_an_amount() -> None:
     text = _say(rain.RainEvidence({}, _pass2(0.1), "", ""))
     assert (
-        "Only a trace of liquid-equivalent precipitation estimated, less than 0.01 inches, "
-        "in the 24 hours ending" in text
+        "Gauge-informed NOAA MRMS estimate: only a trace of liquid-equivalent precipitation, "
+        "less than 0.01 inches, in the 24 hours ending" in text
     )
 
 
@@ -106,6 +106,36 @@ def test_network_down_end_to_end_is_unavailable_not_no_rain(monkeypatch) -> None
     assert "could not be reached" in text
 
 
+_ESTIMATE_LINE_STARTS = (rain.GAUGE_PRODUCT, rain.RADAR_PRODUCT)
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        rain.RainEvidence(_radar(0.1, 6.8), _pass2(6.6), "", ""),
+        rain.RainEvidence(_radar(0.0, 0.0), _pass2(0.0), "", ""),
+        rain.RainEvidence(_radar(None, None), _pass2(0.1), "", ""),
+        rain.RainEvidence(_radar(0.0, 3.0), None, rain.NO_COVERAGE_STATUS, ""),
+        rain.RainEvidence(_radar(0.2, None), None, rain.NO_COVERAGE_STATUS, ""),
+    ],
+)
+def test_every_estimate_line_names_its_product_first(evidence: rain.RainEvidence) -> None:
+    """A tester could not tell which figure was the gauge-informed one (Weather 3.2.4).
+
+    Any line carrying an amount or an "unavailable" for one estimate starts with
+    the product's name, so one line heard on its own still says which it is."""
+    lines = _say(evidence).splitlines()[1:]
+    estimate_lines = [
+        line
+        for line in lines
+        if any(word in line for word in ("inches", "precipitation in", "unavailable"))
+        or line.endswith("precipitation estimated.")
+    ]
+    assert estimate_lines
+    for line in estimate_lines:
+        assert line.startswith(_ESTIMATE_LINE_STARTS), line
+
+
 # -- nulls and no coverage ---------------------------------------------------------
 
 
@@ -113,10 +143,10 @@ def test_a_null_radar_field_does_not_hide_a_fetched_zero() -> None:
     """Null radar pixels (no coverage) beside a fetched zero still read "no rain"."""
     text = _say(rain.RainEvidence(_radar(None, None), _pass2(0.0), "", ""))
     assert (
-        "No measurable precipitation estimated in the 24 hours ending "
-        "9:00 AM Eastern time on December 26, 2026." in text
+        "Gauge-informed NOAA MRMS estimate: no measurable precipitation in the 24 hours "
+        "ending 9:00 AM Eastern time on December 26, 2026." in text
     )
-    assert "Radar estimate, hour: unavailable." in text
+    assert "Radar-only NOAA MRMS estimate, hour: unavailable." in text
 
 
 def test_a_null_pass2_value_is_no_coverage_not_no_rain(monkeypatch) -> None:
@@ -136,10 +166,10 @@ def test_a_null_pass2_value_is_no_coverage_not_no_rain(monkeypatch) -> None:
 def test_without_pass2_the_radar_day_answers(monkeypatch) -> None:
     text = _say(rain.RainEvidence(_radar(0.0, 0.0), None, rain.NO_COVERAGE_STATUS, ""))
     assert (
-        "No measurable precipitation estimated in the 24 hours ending "
-        "2:00 PM Eastern time on December 26, 2026, by radar estimate." in text
+        "Radar-only NOAA MRMS estimate: no measurable precipitation in the 24 hours ending "
+        "2:00 PM Eastern time on December 26, 2026." in text
     )
-    assert "Radar estimate, 24 hours" not in text  # it is the headline
+    assert "Radar-only NOAA MRMS estimate, 24 hours" not in text  # it is the headline
 
 
 @pytest.mark.parametrize("value", ["NoData", "-3", None])
@@ -163,8 +193,8 @@ def test_radar_pixels_are_millimeters() -> None:
     """Seattle, 2026-12-26: a 6.8 pixel beside Pass 2's 6.6 mm is 0.27 inches."""
     text = _say(rain.RainEvidence(_radar(0.1, 6.8), _pass2(6.6), "", ""))
     assert (
-        "Radar estimate, 24 hours ending 2:00 PM Eastern time on December 26, 2026: "
-        "0.27 inches of liquid-equivalent precipitation." in text
+        "Radar-only NOAA MRMS estimate, 24 hours ending 2:00 PM Eastern time on "
+        "December 26, 2026: 0.27 inches of liquid-equivalent precipitation." in text
     )
     assert "6.80 inches" not in text
 
@@ -190,7 +220,7 @@ def test_one_fetch_serves_summary_and_details(monkeypatch) -> None:
     monkeypatch.setattr(rain, "gather_evidence", gather)
     summary, details = rain.recent_rain(_ASHEVILLE, safe_mode=False, time_zone=_TZ)
     assert len(calls) == 1
-    assert "No measurable precipitation estimated" in summary
+    assert "Gauge-informed NOAA MRMS estimate: no measurable precipitation" in summary
     assert "snowfall depth is unknown" in summary
     assert "These rasters do not supply precipitation type or snowfall depth" in details
     assert "raw and source unit: 0.000000 millimeters" in details

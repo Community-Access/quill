@@ -72,9 +72,9 @@ class TestRecentRain(unittest.TestCase):
         for value in ("NoData", -3, None, "NaN", "Infinity"):
             self.assertIsNone(rain.parse_pixel(response(value), raster))
         report = rain.describe_rain("Tucson", {1: (raster, 0)}, inches=True)
-        self.assertIn("Radar estimate, hour ending", report)
+        self.assertIn("Radar-only NOAA MRMS estimate, hour ending", report)
         self.assertIn(": no measurable precipitation estimated.", report)
-        self.assertIn("Radar estimate, 24 hours: unavailable", report)
+        self.assertIn("Radar-only NOAA MRMS estimate, 24 hours: unavailable", report)
         mm_report = rain.describe_rain("Tucson", {1: (raster, 0.3)}, inches=False)
         self.assertIn("0.3 millimeters", mm_report)
 

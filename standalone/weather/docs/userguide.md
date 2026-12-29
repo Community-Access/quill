@@ -252,13 +252,17 @@ If you hear **Listen on GWES**, press it to open the listed GWES community strea
   rain gauge may differ. NOAA's figure is the liquid equivalent: rain plus
   melted snow and ice, so it does not say whether it rained or snowed. It
   gives one of three answers. If anything fell, you hear how much, for example
-  "About 0.26 inches of liquid-equivalent precipitation in the 24 hours ending
-  6:00 AM Pacific time on December 27, 2026". If nothing fell, you hear "No
-  measurable precipitation estimated in the 24 hours ending 9:00 AM Eastern
-  time on December 27, 2026". If NOAA could not be reached, or it has no
+  "Gauge-informed NOAA MRMS estimate: about 0.26 inches of liquid-equivalent
+  precipitation in the 24 hours ending 6:00 AM Pacific time on December 27,
+  2026". If nothing fell, you hear "Gauge-informed NOAA MRMS estimate: no
+  measurable precipitation in the 24 hours ending 9:00 AM Eastern time on
+  December 27, 2026". If NOAA could not be reached, or it has no
   estimate for your spot, you hear "Recent rain is unavailable" and the reason.
-  "Unavailable" never means it stayed dry. The last line names the NOAA
-  estimates it used. While Recent Rain is
+  "Unavailable" never means it stayed dry. NOAA makes two estimates, and every
+  line starts with the one it comes from: "Gauge-informed NOAA MRMS estimate"
+  is the radar figure checked against rain gauges, usually the closer of the
+  two, and "Radar-only NOAA MRMS estimate" is radar alone, for the past hour
+  and 24 hours. The last line names the NOAA estimates it used. While Recent Rain is
   showing, **Rain Details** below the report names the source, the exact
   times and the place it measured, and lets you choose a 24-hour window that
   ends at 7 a.m. to match a morning gauge reading. For a place in the United

@@ -35,10 +35,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Precipitation is no longer called rain when it may be snow.** NOAA's
   estimate in Recent Rain, and a volunteer gauge's daily total, are the liquid
   equivalent: rain plus melted snow and ice. Recent Rain now says, for example,
-  "About 0.42 inches of liquid-equivalent precipitation in the 24 hours ending
-  7:00 AM Eastern time on December 27, 2026." A dry day is "No measurable
-  precipitation estimated", and Rain Details adds "Precipitation type is not
-  available from these estimates; snowfall depth is unknown."
+  "Gauge-informed NOAA MRMS estimate: about 0.42 inches of liquid-equivalent
+  precipitation in the 24 hours ending 7:00 AM Eastern time on December 27,
+  2026." A dry day is "no measurable precipitation", and Rain Details adds
+  "Precipitation type is not available from these estimates; snowfall depth is
+  unknown."
+
+- **Every Recent Rain line says which NOAA estimate it is (build 3).** A
+  tester could no longer tell which figure was the gauge-informed one. Each
+  line now starts with its estimate, "Gauge-informed NOAA MRMS estimate" or
+  "Radar-only NOAA MRMS estimate", so one line heard on its own still says
+  which it is. Rain Details labels the gauge-informed values the same way.
+  The numbers have not changed.
 
 - **Volunteer gauges give snowfall separately.** Each nearby CoCoRaHS gauge
   in Recent Rain gives its total and its new snowfall, for example

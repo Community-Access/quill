@@ -255,4 +255,4 @@ def test_real_recent_rain_entry_fetches_one_daily_export_and_reports_snow(monkey
         assert "New snowfall depth: 2 inches." in text
         assert "New snow water equivalent: 0.20 inches." in text
         assert "Observed December 25, 2026 at 7:00 AM station local time." in text
-    assert "Raw value: 6.350000 millimeters" in details
+    assert "Gauge-informed raw value: 6.350000 millimeters" in details
