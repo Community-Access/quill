@@ -90,6 +90,7 @@ class Command(StrEnum):
     SWITCH_ENGLISH = "switch_english"
     # Commands that take words after them (PrefixHelp).
     PASTE_SLOT = "paste_slot"
+    INSERT_CLIP = "insert_clip"
     INSERT_SNIPPET = "insert_snippet"
     EXPAND = "expand"
     SELECT_WORDS = "select_words"

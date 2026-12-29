@@ -283,6 +283,7 @@ Everything QUILL Lite and QUILL's Live Dictation understand, generated from the 
 | Say, at the start of a phrase | What happens |
 |---|---|
 | "paste clip ..." or "paste slot ..." (a number from one to twelve) | Pastes that slot of the Copy Tray. |
+| "insert clip ..." or "insert slot ..." (a clip's number or name) | Puts in that clip slot, found by its number from one to twelve or by the name you gave the slot. |
 | "insert snippet ..." (a snippet's name) | Puts in the snippet with that name. If more than one matches, you hear how many and the snippet list opens. |
 | "insert abbreviation ..." or "expand abbreviation ..." (an abbreviation) | Writes what that abbreviation expands to, as if you had typed it. |
 
@@ -315,6 +316,7 @@ Each of these works the same in QUILL and QUILL Lite. What you get is what the a
 | Any document | "copy all" | The whole document is on the clipboard. Nothing is selected and the cursor does not move, so the next word you say cannot replace everything. |
 | Kept. (typed by you) | "first phrase period", "second phrase period", then "scratch that" twice | Kept. Each scratch that takes out one dictated phrase, newest first. Your own typing is never taken; a phrase you have typed into since is left alone. |
 | Copy Tray slots 1 to 12 filled | "paste clip one" up to "paste clip twelve", or "paste slot 12" | That slot's text goes in as one phrase, so scratch that takes all of it back. An empty slot is said ("Slot 4 is empty."); "paste clip thirteen" asks for a slot number. |
+| Slot 3 named Address in the Copy Tray | "insert clip three" or "insert clip address" | That slot's text, found by its number or by the name you gave the slot. When two slots have the same name you hear how many ("2 clips are called phone. Say its number.") and nothing is typed. |
 | A snippet named sign off | "insert snippet sign off" | The snippet's text. A name said as separate words finds a joined name too ("sig off" finds sigoff). When two names match, you hear how many and nothing is typed. |
 | An abbreviation named home address | "insert abbreviation home address" | What the abbreviation expands to. |
 | Anywhere | "caps on", "the old man and the sea", "caps off" | The Old Man And The Sea. All caps on and all caps off work the same way for capitals throughout. Every mode ends when dictation stops. |
@@ -326,10 +328,10 @@ Each of these works the same in QUILL and QUILL Lite. What you get is what the a
 ## Limits
 
 - How accurately and how quickly each engine hears you has not been measured yet. Those numbers wait on the dictation benchmarks; nothing in this guide is a claim about them.
-- Commands that take words after them (select, go to, go after, correct, paste clip, insert snippet) work only at the start of a phrase.
+- Commands that take words after them (select, go to, go after, correct, paste clip, insert clip, insert snippet) work only at the start of a phrase.
 - Words you ask for are looked for in the document's text. When they are not there, what you said is written as words and you hear "Not found, written as text." Scratch that takes it out.
 - An asterisk and an underscore join the words either side of them (`two*three`, `snake_case`). For Markdown bold, use "bold that" with the Markdown profile.
-- In another program (QUILL Transcribe) dictation can only type: dictating, punctuation, scratch that, the modes, spelling, paste clip, insert snippet and insert abbreviation work. Anything that has to read or select that program's text is refused with the same sentence: select, go to, go after, select again, select sentence, line or paragraph, copy all, copy that, show clips, show snippets, spell that, and read last sentence or read selection.
+- In another program (QUILL Transcribe) dictation can only type: dictating, punctuation, scratch that, the modes, spelling, paste clip, insert clip, insert snippet and insert abbreviation work. Anything that has to read or select that program's text is refused with the same sentence: select, go to, go after, select again, select sentence, line or paragraph, copy all, copy that, show clips, show snippets, spell that, and read last sentence or read selection.
 - In another program, a snippet or abbreviation that puts the cursor in the middle leaves it at the end instead, because moving it back would mean reading that program's text.
 
 ## Starting and stopping by voice

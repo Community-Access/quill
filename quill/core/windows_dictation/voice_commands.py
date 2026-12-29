@@ -22,7 +22,10 @@ can be written to (a mode or the language changes nothing in the document), and
   abbreviations, through the editor's own features: the feedback port's
   optional ``library()`` answers (``quill/ui/windows_dictation_library.py``).
   A snippet goes in as one phrase -- one undo step, and "scratch that" takes it
-  back out.
+  back out. A library that answers ``insert_abbreviation`` / ``insert_clip``
+  (QUILL Transcribe's, insert by voice, IW-TXT-4) decides the entry itself and
+  hands back a :class:`~quill.core.windows_dictation.insert_by_voice.VoiceInsert`;
+  one with an ``off_sentence`` has insert by voice switched off.
 * **The language** -- "switch to Spanish", "cambiar a inglés": the setting
   changes and the engine is reopened in the new language; models already
   loaded stay loaded, so switching back is quick.
@@ -44,17 +47,18 @@ from typing import TYPE_CHECKING, Any
 from quill.core.action_feedback import resolve
 from quill.core.windows_dictation.anywhere import EXTERNAL_COMMANDS, external_refusal
 from quill.core.windows_dictation.history import DictatedPhrase, PhraseHistory
+from quill.core.windows_dictation.insert_by_voice import VoiceInsert, clip_insert
 from quill.core.windows_dictation.parser import ParsedPhrase, Piece
 from quill.core.windows_dictation.targets import (
     Target,
     find_target,
     line_number,
     match_names,
-    number_from,
     paragraph_bounds,
     unit_bounds,
 )
 from quill.core.windows_dictation.vocabulary import Command
+from quill.core.windows_dictation.voice_library import ClipSlot
 from quill.core.windows_dictation.voice_window import (
     VOICE_WINDOW_CAP_CHARS,
     VOICE_WINDOW_CHARS,
@@ -94,9 +98,17 @@ _LIBRARY = (
     Command.SHOW_CLIPS,
     Command.SHOW_SNIPPETS,
     Command.PASTE_SLOT,
+    Command.INSERT_CLIP,
     Command.INSERT_SNIPPET,
     Command.EXPAND,
 )
+#: The library commands that put something in, which insert by voice's switch covers.
+_INSERTS = frozenset({
+    Command.PASTE_SLOT,
+    Command.INSERT_CLIP,
+    Command.INSERT_SNIPPET,
+    Command.EXPAND,
+})
 #: D-18: what the editors' own text can be read back by.
 _READS = {
     Command.READ_SENTENCE: "sentence",
@@ -458,6 +470,10 @@ class VoiceCommandsMixin(VoiceWindowMixin):
             self._say("That is not available here.")
             return
         command = parsed.command
+        off = str(getattr(library, "off_sentence", "") or "")
+        if off and command in _INSERTS:
+            self._say(off)  # switched off: nothing typed, the words not written either
+            return
         if command is Command.COPY_ALL:
             library.copy_all()  # the editor says what it copied, as its own key does
         elif command is Command.COPY_THAT:
@@ -469,19 +485,37 @@ class VoiceCommandsMixin(VoiceWindowMixin):
             library.show_clips()
         elif command is Command.SHOW_SNIPPETS:
             library.show_snippets()
-        elif command is Command.PASTE_SLOT:
-            number = number_from(parsed.argument)
-            text = library.slot_text(number) if number is not None else None
-            if number is None or text is None:
-                self._say("Say a slot number, like paste clip three.")
-            elif not text:
-                self._say(f"Slot {number} is empty.")
-            else:
-                self._insert_text(text, 0, f"Pasted slot {number}", preferences)
+        elif command in (Command.PASTE_SLOT, Command.INSERT_CLIP):
+            self._insert_clip(library, parsed, preferences)
         elif command is Command.INSERT_SNIPPET:
             self._insert_named(library, parsed, preferences, snippet=True)
         else:
             self._insert_named(library, parsed, preferences, snippet=False)
+
+    def _insert_clip(
+        self, library: Any, parsed: ParsedPhrase, preferences: DictationPreferences
+    ) -> None:
+        """A clip slot by its number or its name: "paste clip three", "insert
+        clip address". A library without ``insert_clip`` (the editors') is
+        asked for its slots one by one."""
+        pasting = parsed.command is Command.PASTE_SLOT
+        insert = getattr(library, "insert_clip", None)
+        if callable(insert):
+            result = insert(parsed.argument, pasting=pasting)
+        else:
+            result = clip_insert(_slots_of(library), parsed.argument, pasting=pasting)
+        if pasting and result.slot and not result.refusal:
+            self._insert_text(result.text, 0, f"Pasted slot {result.slot}", preferences)
+            return
+        self._voice_insert(result, preferences)
+
+    def _voice_insert(self, result: VoiceInsert, preferences: DictationPreferences) -> None:
+        """Type what an insert by voice decided, or say why nothing was typed.
+        A refusal is always spoken; the words said are never typed instead."""
+        if result.refusal or not result.text:
+            self._say(result.refusal or "Nothing was typed.")
+            return
+        self._insert_text(result.text, 0, f"Inserted {result.what}", preferences)
 
     def _insert_named(
         self,
@@ -539,3 +573,17 @@ class VoiceCommandsMixin(VoiceWindowMixin):
         if speak:
             self._feedback.read_back(spoken)
         self._feedback.show(f"Dictated: {spoken}")
+
+
+def _slots_of(library: Any) -> list[ClipSlot]:
+    """An editor's clip slots, asked one by one (``slot_text`` and, when it has
+    one, ``slot_label``), until there is no next slot."""
+    label_of = getattr(library, "slot_label", None)
+    slots: list[ClipSlot] = []
+    for number in range(1, 100):
+        text = library.slot_text(number)
+        if text is None:
+            break
+        label = str(label_of(number) or "") if callable(label_of) else ""
+        slots.append(ClipSlot(number, str(text), label))
+    return slots

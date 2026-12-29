@@ -247,6 +247,15 @@ class WindowsDictationCommandsMixin(WindowsDictationMixin):
             return None
         return str(tray.slot(number).text or "")
 
+    def _dictation_slot_label(self, number: int) -> str:
+        """The name given to slot *number*, for "insert clip" and a name."""
+        tray = self._tray()
+        return (
+            str(getattr(tray.slot(number), "label", "") or "")
+            if 1 <= number <= tray.SLOT_COUNT
+            else ""
+        )
+
     def _dictation_snippet_names(self) -> list[str]:
         library = getattr(self, "_snippet_library", None)
         snippets = getattr(library, "snippets", []) or []

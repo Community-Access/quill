@@ -434,6 +434,14 @@ PREFIX_HELP: tuple[PrefixHelp, ...] = (
         "Clips, snippets and copying",
     ),
     PrefixHelp(
+        Command.INSERT_CLIP,
+        ("insert clip", "insert slot"),
+        "a clip's number or name",
+        "Puts in that clip slot, found by its number from one to twelve or by "
+        "the name you gave the slot.",
+        "Clips, snippets and copying",
+    ),
+    PrefixHelp(
         Command.INSERT_SNIPPET,
         ("insert snippet",),
         "a snippet's name",

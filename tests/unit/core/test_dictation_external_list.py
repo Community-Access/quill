@@ -238,23 +238,29 @@ def test_reading_commands_are_still_refused_there(notepad: Any) -> None:
 
 
 def test_the_family_library_drops_the_cursor_and_keeps_blanks(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
 ) -> None:
+    import json
     from types import SimpleNamespace
 
-    import quill.core.abbreviations as store
     import quill.core.snippets as snippets
+    from quill.core import paths
     from quill.ui.windows_dictation_anywhere_library import AnywhereLibrary
 
     snippet = SimpleNamespace(name="greet", enabled=True, body="Dear ${input:name},${cursor} bye")
     monkeypatch.setattr(
         snippets, "load_snippet_library", lambda: SimpleNamespace(snippets=[snippet])
     )
-    entry = SimpleNamespace(abbreviation="sig", expansion="Best,${cursor} Sam")
-    monkeypatch.setattr(
-        store,
-        "load_abbreviation_library",
-        lambda: SimpleNamespace(enabled_only=lambda: [entry]),
+    # The abbreviations are the shared file, read as Inkwell reads it (IW-TXT-4).
+    monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path)
+    (tmp_path / "abbreviations.json").write_text(
+        json.dumps({
+            "version": 1,
+            "abbreviations": [
+                {"id": "1", "abbreviation": "sig", "expansion": "Best,${cursor} Sam"}
+            ],
+        }),
+        encoding="utf-8",
     )
     library = AnywhereLibrary()
     assert library.snippet_names() == ["greet"]
@@ -262,3 +268,4 @@ def test_the_family_library_drops_the_cursor_and_keeps_blanks(
     assert back == 0 and "[name]" in text and "${cursor}" not in text
     text, back = library.abbreviation_text("sig")  # type: ignore[misc]
     assert back == 0 and text == "Best, Sam"
+    assert library.insert_abbreviation(["sig"]).text == "Best, Sam"

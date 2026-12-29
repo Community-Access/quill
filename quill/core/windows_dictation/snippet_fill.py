@@ -22,7 +22,11 @@ whenever the host's library can give the snippet's own text
   cursor is left at the end, because moving it means reading that program's text.
 
 Nothing is typed while the blanks are asked for, and the answers are never typed
-on their own. A host whose library has no ``snippet_body`` (QUILL Lite's
+on their own. An abbreviation's fields said by voice (insert by voice, IW-TXT-4)
+are asked by the same loop: the host's library hands back an
+:class:`~quill.core.windows_dictation.insert_by_voice.AbbreviationFill`, and
+:class:`~quill.core.windows_dictation.insert_by_voice.VoiceFill` is what both
+kinds of question are. A host whose library has no ``snippet_body`` (QUILL Lite's
 snippets are its abbreviations, which have no blanks) keeps the old behaviour.
 
 wx-free.
@@ -36,6 +40,7 @@ from typing import TYPE_CHECKING, Any
 from quill.core.snippets import Placeholder, extract_placeholders, render_snippet
 from quill.core.windows_dictation.command_mode import split_phrase
 from quill.core.windows_dictation.composer import compose
+from quill.core.windows_dictation.insert_by_voice import NOTHING_TYPED, VoiceFill, VoiceInsert
 from quill.core.windows_dictation.parser import ParsedPhrase, Piece, RecognizedPhrase, parse
 from quill.core.windows_dictation.targets import match_names, number_from
 from quill.core.windows_dictation.voice_commands import VoiceCommandsMixin
@@ -46,7 +51,7 @@ if TYPE_CHECKING:
 
 __all__ = ["CANCELLED", "SnippetFill", "SnippetFillMixin"]
 
-CANCELLED = "Snippet cancelled. Nothing was typed."
+CANCELLED = f"Snippet cancelled. {NOTHING_TYPED}"
 
 _CANCEL = {("cancel",), ("cancel", "snippet"), ("cancel", "that")}
 _BACK = {("scratch", "that"), ("go", "back"), ("back",)}
@@ -143,11 +148,20 @@ class SnippetFill:
         back = 0 if self.external else len(result.text) - result.cursor
         return result.text, back
 
+    def cancelled(self) -> str:
+        return CANCELLED
+
+    def failed(self) -> str:
+        return f"The snippet {self.name} could not be put in."
+
+    def inserted(self) -> str:
+        return f"Snippet {self.name}"
+
 
 class SnippetFillMixin(VoiceCommandsMixin):
     """The controller's spoken prompts for snippet blanks."""
 
-    _fill: SnippetFill | None = None
+    _fill: VoiceFill | None = None
 
     def _writing_reason(self) -> str:  # live.py
         raise NotImplementedError
@@ -178,7 +192,19 @@ class SnippetFillMixin(VoiceCommandsMixin):
     ) -> None:
         if snippet and self._fill_begin(library, parsed):
             return
+        insert = None if snippet else getattr(library, "insert_abbreviation", None)
+        if callable(insert):  # insert by voice: the shared library, as Inkwell reads it
+            self._voice_insert(insert(parsed.argument), preferences)
+            return
         super()._insert_named(library, parsed, preferences, snippet=snippet)
+
+    def _voice_insert(self, result: VoiceInsert, preferences: DictationPreferences) -> None:
+        """An insert by voice: its questions asked first, when it has any."""
+        if result.fill is not None and not result.refusal:
+            self._fill = result.fill
+            self._say(result.fill.opening())
+            return
+        super()._voice_insert(result, preferences)
 
     def _fill_begin(self, library: Any, parsed: ParsedPhrase) -> bool:
         body_of = getattr(library, "snippet_body", None)
@@ -214,13 +240,13 @@ class SnippetFillMixin(VoiceCommandsMixin):
             self._say(fill.prompt())
         elif key in _CANCEL:
             self._fill = None
-            self._say(CANCELLED)
+            self._say(fill.cancelled())
         elif key in _BACK:
             if fill.back():
                 self._say(fill.prompt())
             else:
                 self._fill = None
-                self._say(CANCELLED)
+                self._say(fill.cancelled())
         elif key in _SKIP:
             fill.skip()
             self._fill_next(fill, preferences)
@@ -240,7 +266,7 @@ class SnippetFillMixin(VoiceCommandsMixin):
         text = compose(parsed.pieces, before="", after="")
         return text.strip()
 
-    def _fill_next(self, fill: SnippetFill, preferences: DictationPreferences) -> None:
+    def _fill_next(self, fill: VoiceFill, preferences: DictationPreferences) -> None:
         if not fill.done:
             self._say(fill.prompt())
             return
@@ -248,7 +274,7 @@ class SnippetFillMixin(VoiceCommandsMixin):
         try:
             text, back = fill.render()
         except ValueError:
-            self._say(f"The snippet {fill.name} could not be put in.")
+            self._say(fill.failed())
             return
         reason = self._writing_reason()
         if reason:
@@ -256,4 +282,4 @@ class SnippetFillMixin(VoiceCommandsMixin):
             if not self._hold(held, reason):  # paused for its field: kept, typed on Resume
                 self._abandon(reason)
             return
-        self._insert_text(text, back, f"Snippet {fill.name}", preferences)
+        self._insert_text(text, back, fill.inserted(), preferences)

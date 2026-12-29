@@ -68,6 +68,13 @@ _EXAMPLES: tuple[tuple[str, str, str], ...] = (
         "a slot number.",
     ),
     (
+        "Slot 3 named Address in the Copy Tray",
+        '"insert clip three" or "insert clip address"',
+        "That slot's text, found by its number or by the name you gave the slot. "
+        'When two slots have the same name you hear how many ("2 clips are called '
+        'phone. Say its number.") and nothing is typed.',
+    ),
+    (
         "A snippet named sign off",
         '"insert snippet sign off"',
         "The snippet's text. A name said as separate words finds a joined name too "
@@ -118,7 +125,7 @@ _LIMITS: tuple[str, ...] = (
     "yet. Those numbers wait on the dictation benchmarks; nothing in this guide is "
     "a claim about them.",
     "Commands that take words after them (select, go to, go after, correct, paste "
-    "clip, insert snippet) work only at the start of a phrase.",
+    "clip, insert clip, insert snippet) work only at the start of a phrase.",
     "Words you ask for are looked for in the document's text. When they are not "
     'there, what you said is written as words and you hear "Not found, written as '
     'text." Scratch that takes it out.',
@@ -126,7 +133,7 @@ _LIMITS: tuple[str, ...] = (
     '`snake_case`). For Markdown bold, use "bold that" with the Markdown profile.',
     "In another program (QUILL Transcribe) "
     "dictation can only type: dictating, punctuation, scratch that, the modes, "
-    "spelling, paste clip, insert snippet and insert abbreviation work. Anything "
+    "spelling, paste clip, insert clip, insert snippet and insert abbreviation work. Anything "
     "that has to read or select that program's text is refused with the same "
     "sentence: select, go to, go after, select again, select sentence, line or "
     "paragraph, copy all, copy that, show clips, show snippets, spell that, and "

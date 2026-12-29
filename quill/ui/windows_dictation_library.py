@@ -65,6 +65,12 @@ class DictationLibrary:
         no such slot."""
         return self._host._dictation_slot_text(number)
 
+    def slot_label(self, number: int) -> str:
+        """The name given to slot *number* (``""`` for none), so "insert clip"
+        finds a slot by its name."""
+        label = getattr(self._host, "_dictation_slot_label", None)
+        return str(label(number) or "") if callable(label) else ""
+
     def snippet_names(self) -> list[str]:
         return list(self._host._dictation_snippet_names())
 
@@ -113,6 +119,14 @@ class DictationLibraryMixin:
         if not 1 <= number <= tray.SLOT_COUNT:
             return None
         return str(tray.slot(number).text or "")
+
+    def _dictation_slot_label(self, number: int) -> str:
+        tray = self.app.copy_tray  # type: ignore[attr-defined]
+        return (
+            str(getattr(tray.slot(number), "label", "") or "")
+            if 1 <= number <= tray.SLOT_COUNT
+            else ""
+        )
 
     def _dictation_clipboard_text(self) -> str:
         """For an abbreviation that writes the clipboard (its ``${clipboard}``)."""

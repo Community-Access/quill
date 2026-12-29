@@ -82,6 +82,8 @@ EXTERNAL_COMMANDS = frozenset({
     Command.INSERT_SNIPPET,
     Command.EXPAND,
     Command.PASTE_SLOT,
+    # Insert by voice (IW-TXT-4, 2026-12-29): a clip slot by number or name.
+    Command.INSERT_CLIP,
     # D-23 (2026-10-16): a profile changes nothing in the other program, and
     # bold and italic either retype the session's own last phrase with Markdown
     # marks or say why they cannot (profile_mixin.py).
