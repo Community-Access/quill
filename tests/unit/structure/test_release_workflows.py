@@ -272,6 +272,28 @@ def test_feed_bootstrap_is_main_only_and_verifies_before_opening_a_pr() -> None:
     assert "git status --porcelain -- docs/site/updates/v2" in pr_step["run"]
 
 
+def test_feed_signing_signs_and_verifies_the_community_libraries() -> None:
+    # Inkwell refuses a community library its .sig does not verify, so the
+    # libraries are signed before the verify step, verified there, and carried
+    # into the signed pull request (scripts/sign_community_libraries.py).
+    workflow = _load("release-feeds.yml")
+    assert workflow[True]["workflow_dispatch"]["inputs"]["sign_libraries"]["type"] == "boolean"
+    steps = workflow["jobs"]["sign"]["steps"]
+    names = [step.get("name", "") for step in steps]
+    sign_at = next(i for i, n in enumerate(names) if n.startswith("Sign Inkwell's community"))
+    verify_at = names.index("Verify every feed and the signed index")
+    pr_at = names.index("Open the signed feed pull request")
+    assert sign_at < verify_at < pr_at
+    sign_step = steps[sign_at]
+    assert sign_step["env"]["QUILL_FEED_SIGNING_KEY"] == "${{ secrets.QUILL_FEED_SIGNING_KEY }}"
+    assert sign_step["env"]["SIGN_LIBRARIES"] == "${{ inputs.sign_libraries }}"
+    assert "python scripts/sign_community_libraries.py" in sign_step["run"]
+    assert "sign_community_libraries.py --verify --require" in steps[verify_at]["run"]
+    assert "QUILL_FEED_SIGNING_KEY" not in str(steps[verify_at])
+    assert "docs/site/libraries" in steps[pr_at]["run"]
+    assert "git add docs/site/libraries" in steps[pr_at]["run"]
+
+
 def test_batch_promotion_has_one_unprotected_preflight_and_one_signed_pr() -> None:
     workflow = _load("release-feed-batch.yml")
     preflight = workflow["jobs"]["preflight"]

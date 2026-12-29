@@ -154,7 +154,7 @@ jobs:
           else
             python scripts/sign_community_libraries.py
           fi
-      - name: Verify every feed, the signed index and the community libraries
+      - name: Verify every feed and the signed index
         run: |
           python scripts/feed_tool.py verify
           python scripts/sign_community_libraries.py --verify --require
