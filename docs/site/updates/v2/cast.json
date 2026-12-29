@@ -2,19 +2,77 @@
   "format": "quillville-release-feed/2",
   "app": "cast",
   "app_name": "QUILL Cast",
-  "sequence": 6,
-  "generated_at": "2026-12-28T08:43:19Z",
-  "expires_at": "2027-03-28T08:43:19Z",
+  "sequence": 7,
+  "generated_at": "2026-12-29T06:42:01Z",
+  "expires_at": "2027-03-29T06:42:01Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "2.0.1+1"
     },
     "beta": {
-      "current": "2.0.1+1"
+      "current": "2.0.1+2"
     }
   },
   "releases": [
+    {
+      "version": "2.0.1+2",
+      "tag": "quill-cast-v2.0.1-build.2",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-29T06:42:01Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-29T06:42:01Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-cast-v2.0.1-build.2",
+      "notes_summary": "What's new since 2.0.0\n\n- The family backup now carries everything you set up. Back Up Family Settings now also carries QUILL Cast's queue and played episodes, episode notes and clips, Audiobookshelf servers and listening-sync places, and every other app's settings and content too: QUILL's macros, snippets, abbreviations and personal dictionary, QUILL Lite's and QUILL Scan's own folders, sound schemes and voices. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores. Your downloaded episodes are named with their folder, so you can copy them yourself. The Data Folder now carries QUILL Lite's and QUILL Scan's own settings as well. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html\n\n- Help > What's New opens this version's notes; Help > Changelog has every version's. What's New (Ctrl+Shift+F1) opens the What's New page for the version you have instead of the full changelog. If your copy has no page for its version, it asks whether to open the full changelog instead; Yes is the default, and No closes the question. The full changelog has its own row beside it, Help > Changelog (Alt+Shift+F12), which opens the one on quillforall.org when your copy has none. The installer now puts both in the part of the install that is always installed, so a Compact or Custom install has them too.\n\n- Moving to a new computer. Podcasts > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: the podcasts you follow, their folders and history, your quick actions, and the other apps' settings too. On the new computer, Podcasts > Restore Family Settings... (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Cast, and the settings are put back when it next starts. Both rows are shown in Simple mode too. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Downloaded episodes, caches and logs stay behind, and so do passwords and sign-ins, which Windows keeps for one computer only. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html\n\n- Installs and updates are much faster (build 2). QUILL Cast now lays down far fewer files: about 2,700 in the portable copy instead of about 9,000. Installing it, or unzipping a new portable copy, over an older one also removes the files the older version left behind. Your podcasts, downloads and settings are not touched.\n\n- Backups keep each file in its own place (build 2). A family backup could store two files with the same name from different QUILL folders under one name, and restoring it could put one where the other belongs. Back Up now records which folder each file came from, Restore puts every file back where it came from, and a backup that is ambiguous is refused with nothing changed.\n\n- No installer page of choices you cannot change (build 2). The installer no longer shows a Select Components page. Installing the documentation is an ordinary checkbox on the next page, beside the desktop shortcut.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "QUILL-Cast-Portable-2.0.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-cast-v2.0.1-build.2/QUILL-Cast-Portable-2.0.1.zip",
+          "size": 636409682,
+          "sha256": "b91c68837c328b6aa449a2d002b750324e82fcca96efa4678597b4da472e76c9"
+        },
+        {
+          "kind": "installer",
+          "name": "QUILL-Cast-Setup-Shared-2.0.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-cast-v2.0.1-build.2/QUILL-Cast-Setup-Shared-2.0.1.exe",
+          "size": 514315248,
+          "sha256": "90aeede84fdb215d1bc9f05458b577243b9f26277a79f211bbbf6592a2c6c8e7"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "cast.library": 3,
+        "cast.history": 1,
+        "shared.media_bookmarks": 1,
+        "shared.listens": 1
+      },
+      "reads_formats": {
+        "cast.library": 3,
+        "cast.history": 1,
+        "shared.media_bookmarks": 1,
+        "shared.listens": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "2.0.1+1",
+        "2.0.0+1"
+      ],
+      "min_safe_downgrade": "2.0.0+1",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "2.0.1+1",
       "tag": "quill-cast-v2.0.1-build.1",
