@@ -55,7 +55,6 @@ _WATCHED = (
     "abbreviations.json",
     "inkwell_libraries.json",
     "copy_tray.json",
-    "snippets/snippets.json",  # quill.core.snippets._SNIPPETS_RELATIVE_PATH
 )
 
 Stamp = tuple[tuple[str, int, int], ...]
@@ -99,8 +98,9 @@ def _stat(path: Path) -> tuple[str, int, int]:
 def library_stamp(data_dir: Path) -> Stamp:
     """Sizes and times of every file a snapshot is read from: cheap to take."""
     from quill.core.expansion.libraries.store import CACHE_DIR
+    from quill.core.snippets import _SNIPPETS_RELATIVE_PATH
 
-    found = [_stat(data_dir / name) for name in _WATCHED]
+    found = [_stat(data_dir / name) for name in (*_WATCHED, _SNIPPETS_RELATIVE_PATH)]
     cache = data_dir / CACHE_DIR
     try:
         kept = sorted(cache.glob("*.json"))
@@ -173,9 +173,9 @@ def _layers(data_dir: Path) -> tuple[list[tuple[Subscription, LibraryContent]], 
 
 
 def _snippets(data_dir: Path) -> SnippetLibrary | None:
-    from quill.core.snippets import snippet_library_from_dict
+    from quill.core.snippets import _SNIPPETS_RELATIVE_PATH, snippet_library_from_dict
 
-    payload = read_json(data_dir / "snippets" / "snippets.json", default=None)
+    payload = read_json(data_dir / _SNIPPETS_RELATIVE_PATH, default=None)
     if not isinstance(payload, dict):
         return None
     try:
