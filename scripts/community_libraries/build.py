@@ -9,6 +9,10 @@ Writes, from the ``PACKS`` lists in the ``p_*.py`` modules (in ``ORDER``):
   reference (render its HTML and EPUB with
   ``standalone/inkwell/scripts/render_docs.ps1`` afterwards).
 
+The site's community libraries page (``docs/site/inkwell/packs/``) is made
+from the same packs: run ``python scripts/build_inkwell_packs_page.py`` after
+this, or ``tests/unit/docs/test_inkwell_packs_page.py`` fails.
+
 It never signs. A file it rewrites loses its ``.sig`` (which would no longer
 verify), and the release-feeds workflow signs it again with the feed key
 (``scripts/sign_community_libraries.py``; it signs any unsigned file, or every

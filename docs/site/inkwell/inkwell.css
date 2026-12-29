@@ -1,0 +1,202 @@
+/* Quill Inkwell's pages: /inkwell/ and /inkwell/packs/. Everything else comes
+   from /assets/style.css; this file adds the release switch, the hero's
+   "this becomes that" lines, the community library cards, and the two small
+   forms on the packs page. No new colours: every colour here is a token from
+   style.css, so it follows light, dark, prefers-contrast and forced colours
+   with the rest of the site. Nothing here moves for more than half a second,
+   nothing loops, and style.css turns what little motion there is off under
+   prefers-reduced-motion. */
+
+/* The release switch, the same one the QUILL Player page uses. Until Quill
+   Inkwell is published there is no #get-released on either page, so every
+   element with the class `soon` shows and every element with the class
+   `released` stays hidden. At release, add the download block with
+   id="get-released" (see the comment at #get on /inkwell/), and every `soon`
+   sentence hides and every `released` one shows, at once. */
+main:has(#get-released:not([hidden])) .soon { display: none; }
+main:not(:has(#get-released:not([hidden]))) .released { display: none; }
+/* A browser without :has() never shows the after-release text early. */
+@supports not selector(:has(*)) { .released { display: none; } }
+
+.inkwell-hero .kicker {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 0.6rem;
+}
+
+/* "caf;eacute becomes café": real content, a list a screen reader reads as
+   one. The arrow is decoration and is hidden; the word "becomes" is in the
+   markup for everyone who cannot see it. */
+.magic-lines {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  max-width: var(--measure);
+}
+.magic-lines li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  animation: ink-in 0.45s ease-out both;
+}
+.magic-lines li:nth-child(2) { animation-delay: 0.08s; }
+.magic-lines li:nth-child(3) { animation-delay: 0.16s; }
+.magic-lines li:nth-child(4) { animation-delay: 0.24s; }
+.magic-lines .becomes { color: var(--muted); font-weight: 700; }
+.magic-lines .result { font-weight: 700; color: var(--text); }
+@keyframes ink-in {
+  from { opacity: 0; transform: translateY(0.3rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A notice that says Inkwell is not out yet. A real border, so forced colours
+   keeps it, and a heading, so it is found by heading navigation. */
+.notice {
+  border: 2px solid var(--border-strong);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+  max-width: var(--measure);
+  margin: 1.25rem 0 0;
+}
+.notice h2, .notice h3 { margin: 0 0 0.4rem; font-size: 1.25rem; }
+.notice p { margin: 0 0 0.6rem; }
+.notice p:last-child { margin-bottom: 0; }
+
+.inkwell-steps { max-width: var(--measure); padding-left: 1.4rem; }
+.inkwell-steps li { margin: 0.45rem 0; }
+
+/* The opening counts. */
+.pack-stats { font-size: 1.1rem; margin: 1rem 0 0; }
+
+/* A question a template asks: a dashed box round its label. The words "asks
+   for" are in the markup for a screen reader; the box is what a sighted
+   reader sees, and the dashed border is a shape, not a colour, so it
+   survives forced colours and greyscale. */
+.ask {
+  display: inline-block;
+  padding: 0 0.35rem;
+  margin: 0.05rem 0.1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 4px;
+  font-style: italic;
+}
+
+/* A date or time Inkwell fills in by itself: italic with a dotted underline,
+   so it is told from a question by shape as well as by the hidden words. */
+.fill {
+  font-style: italic;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.glyph-big { font-size: 1.4em; line-height: 1.2; }
+
+/* The contents: groups, each with its libraries. Columns only while there is
+   room; one column at high zoom. */
+.pack-contents { padding-left: 1.2rem; columns: 2 22rem; column-gap: 2.5rem; }
+.pack-contents > li { break-inside: avoid; margin: 0 0 0.9rem; font-weight: 600; }
+.pack-contents ul { font-weight: 400; margin: 0.25rem 0 0; padding-left: 1.2rem; }
+.pack-contents ul li { margin: 0.15rem 0; }
+
+.pack-group { margin-top: 2.25rem; }
+.pack-group > h3 { font-size: 1.45rem; margin: 0 0 0.35rem; }
+.pack-group > p.intro { color: var(--muted); max-width: var(--measure); margin-top: 0; }
+
+.pack {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1.1rem 1.25rem 0.4rem;
+  margin: 1.1rem 0 0;
+}
+.pack[hidden], .pack-group[hidden] { display: none; }
+.pack h4 { font-size: 1.2rem; margin: 0 0 0.35rem; }
+.pack-desc { margin: 0 0 0.75rem; max-width: var(--measure); }
+.pack-facts { margin: 0 0 0.75rem; display: grid; gap: 0.35rem; }
+.pack-facts > div { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: 0 1rem; }
+.pack-facts dt { font-weight: 700; }
+.pack-facts dd { margin: 0; max-width: var(--measure); }
+@media (max-width: 40rem) {
+  .pack-facts > div { grid-template-columns: 1fr; }
+}
+.pack .cmp-scroll { margin: 0.5rem 0 0.75rem; background: var(--bg); }
+.pack-more { font-weight: 600; margin: 0 0 0.75rem; }
+.pack-samples tbody th[scope="row"] { width: 28%; }
+.pack-samples kbd, .pack-try kbd { white-space: normal; overflow-wrap: anywhere; }
+
+/* The two forms: Find a library, and Try it. Shown only when the script runs
+   (they carry the hidden attribute in the markup), so the page without
+   JavaScript has no control that does nothing. */
+.tool-box {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+  max-width: var(--measure);
+  margin: 1rem 0 0;
+}
+.tool-box[hidden] { display: none; }
+.tool-box label { display: block; font-weight: 700; margin: 0 0 0.35rem; }
+.tool-box .hint { margin: 0 0 0.5rem; }
+.tool-box input[type="search"],
+.tool-box input[type="text"] {
+  font: inherit;
+  color: var(--text);
+  background: var(--field-bg);
+  border: 2px solid var(--field-border);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  width: 100%;
+  max-width: 30rem;
+}
+.tool-box output, .tool-box .status {
+  display: block;
+  margin: 0.75rem 0 0;
+  min-height: 1.6em;
+}
+.try-result {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 2.6em;
+}
+.try-result .typed { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.try-result .from { display: block; color: var(--muted); font-size: 0.95rem; margin-top: 0.2rem; }
+
+@media (forced-colors: active) {
+  .magic-lines li, .notice, .pack, .tool-box, .try-result { border-color: CanvasText; }
+  .ask { border-color: CanvasText; }
+}
+
+/* The product page's hero: the app icon beside the words, as on QUILL Player's
+   page. The icon is decoration (alt=""); the heading names the app. */
+.inkwell-hero.with-icon .wrap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 1.75rem;
+  align-items: start;
+}
+.inkwell-hero .app-icon { width: 8rem; height: 8rem; margin-top: 0.4rem; }
+.inkwell-hero .hero-text { min-width: 0; }
+@media (max-width: 40rem) {
+  .inkwell-hero.with-icon .wrap { grid-template-columns: 1fr; }
+  .inkwell-hero .app-icon { width: 5rem; height: 5rem; margin: 0 0 1rem; }
+}
+
+.inkwell-keys tbody td { white-space: normal; }
