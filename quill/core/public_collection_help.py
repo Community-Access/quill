@@ -53,6 +53,12 @@ CAST_COLLECTION_PURPOSES = {
         "and closing this window stops its player. Your collection positions stay separate "
         "from the ordinary Cast library and Play Queue."
     ),
+    "Local Collection Play Queue": (
+        "Review downloaded collection episodes separately from the ordinary Play Queue. "
+        "Play Selected or Play Next opens only verified local audio; a completed episode "
+        "leaves this queue, but stopping or a failed playback keeps it. Move or remove rows "
+        "yourself, and nothing downloads or advances automatically."
+    ),
     "Unfollow Collection Podcast": (
         "Confirm removing just this collection podcast from My Collection Podcasts. "
         "Your ordinary subscriptions and previously saved local audio stay unchanged."

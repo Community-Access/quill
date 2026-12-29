@@ -2662,7 +2662,11 @@ available in this candidate. The planned feature will keep personal podcast
 subscriptions and the ordinary Play Queue separate, with explicit Download or
 Download and Play, Stop/cancel, local listening position, and no automatic
 media downloads or true direct streaming. Compatibility with older Radio and
-Cast copies and native keyboard playback must pass before these controls appear.
+Cast copies and native keyboard playback must pass before these controls appear. The experimental
+local Collection Play Queue is also held: only already verified local MP3 files
+can be added; Play Next or Play Selected is deliberate, a finished episode is
+removed, and Stop or failure keeps it. It stays on this Cast device and does
+not use the ordinary Play Queue, sync, or automatic downloads.
 
 Stopping following a collection removes only the collection bookmark, not
 any podcast subscription. Safe Mode prevents network refresh and feed
@@ -5856,6 +5860,8 @@ Once podcasts are shared, you decide how much another device may change here.
 #### Sharing followed public collections
 
 In Tools > Carry My Place Between Machines, choose the shared folder you already use and check Share public Collections. Choose Sync Now whenever you want to carry the public OPML collection sources, publisher and default labels, personal aliases, folders and pin order to another updated computer. This is separate from sharing individual podcast subscriptions or listening places; following a collection does not automatically subscribe to any of its feeds. Last-good collection snapshots, media, private addresses and listening history are not part of this option.
+
+When guarded individual collection subscriptions are available, a separate Share guarded podcast memberships option carries only the public publisher-list address, feed address and title. Sync Now adds unfetched membership rows, not episodes. Open a pending membership and choose Refresh Feed to explicitly check its publisher and feed. No enrollment, streaming or download occurs automatically. Removing membership on another device keeps local episodes and listening positions for recovery.
 
 If two devices edited the same collection, the sync leaves both libraries unchanged and reports the conflict. Review both devices. To deliberately prefer this computer's edits, choose Keep local collection edits if devices disagree for the next Sync Now; the choice resets after the pass. This option runs only when you ask for Sync Now, not when playback stops. Anyone with access to the shared folder can read the public collection metadata.
 

@@ -27,6 +27,7 @@ from quill.core.radio.favorites import (
 from quill.core.radio.models import RadioStation, is_retired_somafm_station
 from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
 from quill.core.radio.receiver_presets import StoredReceiverPreset
+from quill.core.sync import guarded_membership_records
 
 _CATEGORIES = frozenset({
     "stations",
@@ -35,6 +36,7 @@ _CATEGORIES = frozenset({
     "receivers",
     "receiver_entries",
     "cast_collections",
+    guarded_membership_records.CATEGORY,
 })
 _PRIVATE_SUFFIXES = (
     ".local",
@@ -137,13 +139,15 @@ class LibraryRow:
         identity = "folder\0" + self.name if self.folder_marker else self.address
         if self.category == "stations" and not self.folder_marker:
             identity = self.portable_id
-        if self.category == "guarded_stations":
+        if self.category in {"guarded_stations", guarded_membership_records.CATEGORY}:
             identity = self.source_url + "\0" + self.address
         if self.category == "receivers":
             identity += "\0" + self.name
         return _key(self.category, identity)
 
     def to_dict(self) -> dict[str, object]:
+        if self.category == guarded_membership_records.CATEGORY:
+            return guarded_membership_records.pack(self)
         if self.folder_marker:
             return {"category": "stations", "name": self.name, "folder_marker": True}
         if self.category == "receiver_entries":
@@ -183,6 +187,8 @@ class LibraryRow:
         if not isinstance(raw, dict) or raw.get("category") not in _CATEGORIES:
             return None
         category = str(raw["category"])
+        if category == guarded_membership_records.CATEGORY:
+            return guarded_membership_records.parse(raw)
         if raw.get("folder_marker") is True:
             name = _text(raw.get("name"))
             if category != "stations" or not name or name != name.strip("/"):

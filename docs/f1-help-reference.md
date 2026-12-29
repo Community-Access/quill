@@ -805,7 +805,7 @@ Control coverage: 418 audited sites (418 helped).
 
 ## QUILL Cast
 
-Control coverage: 449 audited sites (449 helped).
+Control coverage: 451 audited sites (451 helped).
 
 ### Every window, and what it is for
 
@@ -924,6 +924,8 @@ Control coverage: 449 audited sites (449 helped).
 **Lineups.** QUILL Lineups: lists of anything to play, built by rules you write and arranged by hand. Your lineups are on the left and the selected one's items on the right. Rules add items, and each rule says when its items go: when they stop matching, once finished, after some days, or never. Moving an item changes the order but not how long it stays; Keep (Ctrl+K) holds it whatever the rules say; Delete puts it in Removed Items, and no rule brings it back. Enter plays; Alt+Enter says why an item is here, or edits a lineup's rules.
 
 **Listening Statistics.** A report of your listening: which shows, how many episodes, how long, and when. It reads your own local history and nothing leaves this computer.
+
+**Local Collection Play Queue.** Review downloaded collection episodes separately from the ordinary Play Queue. Play Selected or Play Next opens only verified local audio; a completed episode leaves this queue, but stopping or a failed playback keeps it. Move or remove rows yourself, and nothing downloads or advances automatically.
 
 **Mark All as Played.** Confirm marking every episode listed as played. It says how many rows this touches before it does anything, and it changes only the played mark -- no file is deleted.
 
@@ -1222,6 +1224,10 @@ Control coverage: 449 audited sites (449 helped).
 - `self.episodes`: Choose an episode. Enter downloads the selected public MP3 if needed, then plays its verified local file.
 - `self.notes`: Publisher's text and local listening position. Nothing is fetched by selecting a row.
 - `close`: Close this episode list and stop local playback or pending downloads.
+#### CollectionQueueDialog (`quill/ui/podcasts/collection_queue_dialog.py`)
+
+- `self.episodes`: Review the local-only queue in order. Enter plays the selected verified local episode. A finished episode is removed; stopping leaves it in the queue. No downloading.
+- `close`: Close this queue without starting an episode.
 #### ContentPane (`quill/ui/podcasts/content_pane.py`)
 
 - `self.book`: Shows the place you have chosen. Most places are a list of episodes, podcasts or playlists; the Podcasts place is a tree of your folders. The heading above says the place and how many items it holds.

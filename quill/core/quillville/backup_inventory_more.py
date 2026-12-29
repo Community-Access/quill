@@ -90,6 +90,13 @@ _CAST: tuple[Row, ...] = (
         "your guarded audio files; these private local downloads are not included in backups, "
         "download them again explicitly in QUILL Cast",
     ),
+    (
+        S,
+        "cast-guarded-queue.json",
+        "cast",
+        "app_backup",
+        "your device-only local collection queue; it is not shared or backed up",
+    ),
     (S, "cast-collection-reviews/", "cast", B, "your last reviewed publisher list"),
     (S, "cast-collection-cache/", "cast", "cache", _CACHE),
     (S, "cast-collection-status/", "cast", "state", _STATE),

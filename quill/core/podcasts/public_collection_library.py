@@ -1,7 +1,7 @@
 """Isolated Cast-only subscriptions from reviewed public collections.
 
 Unreleased foundation. Never project these records into PodcastLibrary,
-its browse records, queue, ordinary exports or shared sync. The old Cast/Radio
+its browse records, queue, ordinary exports or ordinary subscription sync. The old Cast/Radio
 writers know only their existing filenames; they must never receive these
 addresses or IDs. All mutations compare the exact reviewed sidecar snapshot.
 """
@@ -30,7 +30,8 @@ if TYPE_CHECKING:
 
 FILENAME = "cast-guarded-subscriptions.json"
 DOWNLOAD_DIR = "cast-guarded-downloads"
-FORMAT = "quill-cast-guarded-subscriptions/1"
+FORMAT = "quill-cast-guarded-subscriptions/2"
+_LEGACY_FORMAT = "quill-cast-guarded-subscriptions/1"
 MAX_BYTES = 8 * 1024 * 1024
 MAX_SHOWS = 256
 MAX_EPISODES = 500
@@ -62,6 +63,7 @@ class GuardedShow:
     feed_url: str
     public_collection_source_url: str
     episodes: tuple[GuardedEpisode, ...]
+    pending: bool = False  # synced membership with no feed fetched on this device
 
     @property
     def public_collection_only(self) -> bool:
@@ -76,6 +78,7 @@ class Snapshot:
     revision: int = 0
     shows: tuple[GuardedShow, ...] = ()
     digest: str = ""
+    retired: tuple[GuardedShow, ...] = ()  # local-only episode/position recovery
 
     def find_show(self, show_id: str) -> GuardedShow | None:
         return next((row for row in self.shows if row.id == show_id), None)
@@ -169,35 +172,57 @@ def _episode(raw: object) -> GuardedEpisode:
     )
 
 
-def _show(raw: object) -> GuardedShow:
-    if not isinstance(raw, dict) or set(raw) != {
+def _show(raw: object, *, legacy: bool = False) -> GuardedShow:
+    fields = {
         "id",
         "title",
         "feed_url",
         "public_collection_source_url",
         "episodes",
-    }:
+    }
+    if not legacy:
+        fields.add("pending")
+    if not isinstance(raw, dict) or set(raw) != fields:
         raise GuardedLibraryError("A guarded show is incomplete or from a newer format.")
     source = _require_url(raw["public_collection_source_url"])
     feed = _require_url(raw["feed_url"])
     if raw["id"] != show_id(source, feed):
         raise GuardedLibraryError("A guarded show identity is invalid.")
     episodes = raw["episodes"]
-    if not isinstance(episodes, (list, tuple)) or not 1 <= len(episodes) <= MAX_EPISODES:
-        raise GuardedLibraryError("A guarded show has no usable or too many episodes.")
+    pending = raw.get("pending", False)
+    if (
+        type(pending) is not bool
+        or not isinstance(episodes, (list, tuple))
+        or len(episodes) > MAX_EPISODES
+        or bool(episodes) == pending
+    ):
+        raise GuardedLibraryError("A guarded show has an invalid pending state or episode count.")
     parsed = tuple(_episode(row) for row in episodes)
     if len({row.guid for row in parsed}) != len(parsed):
         raise GuardedLibraryError("A guarded show has duplicate episode identities.")
     return GuardedShow(
-        show_id(source, feed), _text(raw["title"], 500, required=True), feed, source, parsed
+        show_id(source, feed),
+        _text(raw["title"], 500, required=True),
+        feed,
+        source,
+        parsed,
+        pending,
     )
 
 
-def _payload(revision: int, shows: tuple[GuardedShow, ...]) -> dict[str, object]:
+def pending_show(source: str, feed: str, title: str) -> GuardedShow:
+    """Metadata-only membership from an explicitly selected sync category."""
+    return _show(asdict(GuardedShow(show_id(source, feed), title, feed, source, (), True)))
+
+
+def _payload(
+    revision: int, shows: tuple[GuardedShow, ...], retired: tuple[GuardedShow, ...] = ()
+) -> dict[str, object]:
     return {
         "format": FORMAT,
         "revision": revision,
         "guarded_subscriptions": [asdict(row) for row in shows],
+        "local_retired": [asdict(row) for row in retired],
     }
 
 
@@ -215,25 +240,38 @@ def _parse(data: bytes) -> Snapshot:
         raise GuardedLibraryError("The guarded library exceeds its size budget.")
     try:
         raw = json.loads(data, object_pairs_hook=_unique_object)
+        if not isinstance(raw, dict):
+            raise GuardedLibraryError("The guarded library is incomplete or from a newer format.")
+        legacy = raw.get("format") == _LEGACY_FORMAT
+        fields = {"format", "revision", "guarded_subscriptions"}
+        if not legacy:
+            fields.add("local_retired")
         if (
-            not isinstance(raw, dict)
-            or set(raw) != {"format", "revision", "guarded_subscriptions"}
-            or raw["format"] != FORMAT
+            set(raw) != fields
+            or raw["format"] not in (FORMAT, _LEGACY_FORMAT)
             or not isinstance(raw["guarded_subscriptions"], list)
             or len(raw["guarded_subscriptions"]) > MAX_SHOWS
         ):
             raise GuardedLibraryError("The guarded library is incomplete or from a newer format.")
         revision = _bounded_int(raw["revision"], 2**53 - 1)
-        rows = tuple(_show(row) for row in raw["guarded_subscriptions"])
-        if revision == 0 and rows:
+        rows = tuple(_show(row, legacy=legacy) for row in raw["guarded_subscriptions"])
+        archived = raw.get("local_retired", [])
+        if not isinstance(archived, list) or len(archived) > MAX_SHOWS:
+            raise GuardedLibraryError("The guarded recovery archive is invalid or too large.")
+        retired = tuple(_show(row) for row in archived)
+        if revision == 0 and (rows or retired):
             raise GuardedLibraryError("The guarded library revision is invalid.")
-        if len({row.id for row in rows}) != len(rows) or len({row.feed_url for row in rows}) != len(
-            rows
+        if (
+            len({row.id for row in rows}) != len(rows)
+            or len({row.id for row in retired}) != len(retired)
+            or len({row.feed_url for row in rows}) != len(rows)
+            or any(row.pending for row in retired)
+            or {row.id for row in rows if not row.pending} & {row.id for row in retired}
         ):
-            raise GuardedLibraryError("The guarded library has duplicate show identities.")
+            raise GuardedLibraryError("The guarded library has duplicate or invalid identities.")
     except (UnicodeError, ValueError, RecursionError) as error:
         raise GuardedLibraryError("The guarded library could not be read safely.") from error
-    return Snapshot(revision, rows, hashlib.sha256(data).hexdigest())
+    return Snapshot(revision, rows, hashlib.sha256(data).hexdigest(), retired)
 
 
 def _ordinary(info: os.stat_result) -> bool:
@@ -293,6 +331,8 @@ def prepare(address: str, title: str, info: FeedInfo, *, collection_url: str) ->
         rows.append(candidate)
         if len(rows) > MAX_EPISODES:
             raise GuardedLibraryError("This public feed exceeds the guarded episode limit.")
+    if not rows:
+        raise GuardedLibraryError("The public feed has no eligible episodes.")
     return _show(
         asdict(
             GuardedShow(
@@ -302,7 +342,14 @@ def prepare(address: str, title: str, info: FeedInfo, *, collection_url: str) ->
     )
 
 
-def _commit(data_dir: Path, expected: Snapshot, shows: tuple[GuardedShow, ...]) -> Snapshot:
+def _commit(
+    data_dir: Path,
+    expected: Snapshot,
+    shows: tuple[GuardedShow, ...],
+    *,
+    retired: tuple[GuardedShow, ...] | None = None,
+) -> Snapshot:
+    archived = expected.retired if retired is None else retired
     # Resolve the parent once, then write only this lexical filename. A
     # symlink to another file *inside* data_dir is just as unsafe as one
     # outside: it could turn a sidecar write into a shared-library write.
@@ -312,11 +359,11 @@ def _commit(data_dir: Path, expected: Snapshot, shows: tuple[GuardedShow, ...]) 
     with serialized_write(path, timeout_s=0.2):
         if load(data_dir) != expected:
             raise GuardedLibraryError("The guarded library changed. Review it again before saving.")
-        if shows == expected.shows:
+        if shows == expected.shows and archived == expected.retired:
             return expected
         if expected.revision >= 2**53 - 1:
             raise GuardedLibraryError("The guarded library revision limit has been reached.")
-        payload = _payload(expected.revision + 1, shows)
+        payload = _payload(expected.revision + 1, shows, archived)
         # Validate everything before writing; unknown/future fields and
         # oversized proposals must never replace the current file.
         try:
@@ -342,23 +389,35 @@ def follow_many(data_dir: Path, expected: Snapshot, prepared: tuple[GuardedShow,
     if len(prepared) > MAX_BATCH:
         raise GuardedLibraryError(f"Review at most {MAX_BATCH} podcasts at a time.")
     rows = list(expected.shows)
+    retired = list(expected.retired)
     known = {row.feed_url for row in rows}
     for proposed in prepared:
         row = _show(asdict(proposed))
         if row.feed_url in known:
             continue
-        if any(episode.played or episode.position_ms for episode in row.episodes):
-            raise GuardedLibraryError("A new guarded subscription cannot import listening state.")
+        if row.pending or any(episode.played or episode.position_ms for episode in row.episodes):
+            raise GuardedLibraryError("A new guarded subscription requires a reviewed feed.")
         known.add(row.feed_url)
+        previous = next((item for item in retired if item.id == row.id), None)
+        if previous is not None:
+            row = _merge_show(previous, row)
+            retired.remove(previous)
         rows.append(row)
-    return _commit(data_dir, expected, tuple(rows))
+    return _commit(data_dir, expected, tuple(rows), retired=tuple(retired))
 
 
 def unfollow(data_dir: Path, expected: Snapshot, identifier: str) -> Snapshot:
     """Remove exactly one reviewed subscription, without touching another store."""
-    if expected.find_show(identifier) is None:
+    old = expected.find_show(identifier)
+    if old is None:
         raise GuardedLibraryError("The guarded subscription is no longer present.")
-    return _commit(data_dir, expected, tuple(row for row in expected.shows if row.id != identifier))
+    retired = expected.retired if old.pending else (*expected.retired, old)
+    return _commit(
+        data_dir,
+        expected,
+        tuple(row for row in expected.shows if row.id != identifier),
+        retired=retired,
+    )
 
 
 def refresh(data_dir: Path, expected: Snapshot, replacement: GuardedShow) -> Snapshot:
@@ -367,6 +426,19 @@ def refresh(data_dir: Path, expected: Snapshot, replacement: GuardedShow) -> Sna
     old = expected.find_show(row.id)
     if old is None:
         raise GuardedLibraryError("The guarded subscription is no longer present.")
+    archived = next((item for item in expected.retired if item.id == row.id), None)
+    updated = _merge_show(archived or old, row)
+    return _commit(
+        data_dir,
+        expected,
+        tuple(updated if previous.id == row.id else previous for previous in expected.shows),
+        retired=tuple(item for item in expected.retired if item.id != row.id),
+    )
+
+
+def _merge_show(old: GuardedShow, row: GuardedShow) -> GuardedShow:
+    if row.pending:
+        raise GuardedLibraryError("A feed refresh must provide reviewed episodes.")
     refreshed = []
     incoming = {episode.guid for episode in row.episodes}
     for episode in row.episodes:
@@ -383,12 +455,7 @@ def refresh(data_dir: Path, expected: Snapshot, replacement: GuardedShow) -> Sna
             )
         )
     refreshed.extend(episode for episode in old.episodes if episode.guid not in incoming)
-    updated = replace(row, episodes=tuple(refreshed))
-    return _commit(
-        data_dir,
-        expected,
-        tuple(updated if previous.id == row.id else previous for previous in expected.shows),
-    )
+    return replace(row, episodes=tuple(refreshed))
 
 
 def set_position(
@@ -419,9 +486,9 @@ def set_position(
 
 def backup_bytes(snapshot: Snapshot) -> bytes:
     """Private Cast-only backup payload; never use ordinary OPML/export/sync."""
-    data = json.dumps(_payload(snapshot.revision, snapshot.shows), ensure_ascii=False).encode(
-        "utf-8"
-    )
+    data = json.dumps(
+        _payload(snapshot.revision, snapshot.shows, snapshot.retired), ensure_ascii=False
+    ).encode("utf-8")
     _parse(data)
     return data
 
@@ -429,7 +496,7 @@ def backup_bytes(snapshot: Snapshot) -> bytes:
 def restore_bytes(data_dir: Path, expected: Snapshot, payload: bytes) -> Snapshot:
     """Restore only this exact versioned sidecar after explicit review."""
     candidate = _parse(payload)
-    return _commit(data_dir, expected, candidate.shows)
+    return _commit(data_dir, expected, candidate.shows, retired=candidate.retired)
 
 
 def download_path(data_dir: Path, show: GuardedShow, episode: GuardedEpisode) -> Path:
@@ -484,7 +551,7 @@ def staged_restore_bytes(expected: Snapshot, payload: bytes) -> bytes:
     candidate = validate_backup(payload)
     if expected.revision >= 2**53 - 1:
         raise GuardedLibraryError("The guarded library revision limit has been reached.")
-    data = _payload(expected.revision + 1, candidate.shows)
+    data = _payload(expected.revision + 1, candidate.shows, candidate.retired)
     try:
         bounded_payload(data, max_bytes=MAX_BYTES)
         result = (json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()

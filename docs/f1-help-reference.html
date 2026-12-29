@@ -2095,7 +2095,7 @@ server changes.</li>
 <li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 449 audited sites (449 helped).</p>
+<p>Control coverage: 451 audited sites (451 helped).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2314,6 +2314,12 @@ rules.</p>
 <p><strong>Listening Statistics.</strong> A report of your listening:
 which shows, how many episodes, how long, and when. It reads your own
 local history and nothing leaves this computer.</p>
+<p><strong>Local Collection Play Queue.</strong> Review downloaded
+collection episodes separately from the ordinary Play Queue. Play
+Selected or Play Next opens only verified local audio; a completed
+episode leaves this queue, but stopping or a failed playback keeps it.
+Move or remove rows yourself, and nothing downloads or advances
+automatically.</p>
 <p><strong>Mark All as Played.</strong> Confirm marking every episode
 listed as played. It says how many rows this touches before it does
 anything, and it changes only the played mark – no file is deleted.</p>
@@ -2918,6 +2924,16 @@ selected public MP3 if needed, then plays its verified local file.</li>
 position. Nothing is fetched by selecting a row.</li>
 <li><code>close</code>: Close this episode list and stop local playback
 or pending downloads.</li>
+</ul>
+<h4
+id="collectionqueuedialog-quilluipodcastscollection_queue_dialogpy">CollectionQueueDialog
+(<code>quill/ui/podcasts/collection_queue_dialog.py</code>)</h4>
+<ul>
+<li><code>self.episodes</code>: Review the local-only queue in order.
+Enter plays the selected verified local episode. A finished episode is
+removed; stopping leaves it in the queue. No downloading.</li>
+<li><code>close</code>: Close this queue without starting an
+episode.</li>
 </ul>
 <h4 id="contentpane-quilluipodcastscontent_panepy">ContentPane
 (<code>quill/ui/podcasts/content_pane.py</code>)</h4>

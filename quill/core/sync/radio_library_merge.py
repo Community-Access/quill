@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.storage import write_json_atomic
+from quill.core.sync import guarded_membership_records as membership_wire
 from quill.core.sync.radio_library_records import LibraryRow
 
 FORMAT = "quill-radio-library/3"
@@ -25,7 +26,7 @@ _MAX_TOTAL_BYTES = 32 * 1024 * 1024
 _MAX_TOTAL_ROWS = 40000
 _DEVICE = re.compile(r"^[a-f0-9]{16}$")
 _KEY = re.compile(
-    r"^(stations|playlists|guarded_stations|receivers|receiver_entries|cast_collections):[a-f0-9]{64}$"
+    r"^(stations|playlists|guarded_stations|receivers|receiver_entries|cast_collections|cast_guarded_memberships):[a-f0-9]{64}$"
 )
 
 
@@ -154,6 +155,14 @@ def read_devices(
         records: dict[str, Record] = {}
         for value in rows:
             record = Record.from_dict(value)
+            isolated = (directory_name, format_id) == (
+                membership_wire.DIRECTORY,
+                membership_wire.FORMAT,
+            )
+            if record.key.startswith(membership_wire.CATEGORY + ":") != isolated:
+                raise ValueError(
+                    "Guarded membership records belong only in their dedicated namespace."
+                )
             if record.key in records:
                 raise ValueError("Duplicate shared records; nothing was replaced.")
             records[record.key] = record
@@ -201,6 +210,7 @@ def preview(
         "receivers",
         "receiver_entries",
         "cast_collections",
+        "cast_guarded_memberships",
     }:
         raise ValueError("Choose what to share first.")
     own = devices.get(device, {})

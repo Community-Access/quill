@@ -248,3 +248,63 @@ def test_native_collections_action_and_keyboard_local_play_stop(
             assert close_cast(frame, loop=loop)
         finally:
             wx.EventLoop.SetActive(previous_loop)
+
+
+def test_native_local_collection_queue_keyboard_selection(quill_data_dir, wx_app, monkeypatch):
+    from types import SimpleNamespace
+
+    import wx
+
+    from quill.core.podcasts import public_collection_library as store
+    from quill.core.podcasts import public_collection_queue as queue
+    from quill.core.podcasts.feed_reader import parse_feed
+    from quill.ui import dialog_contract
+    from quill.ui.podcasts import collection_membership as membership
+    from quill.ui.podcasts.collection_queue_dialog import CollectionQueueDialog
+
+    monkeypatch.setattr(membership, "SIDECAR_MEMBERSHIP_ENABLED", True)
+    info = parse_feed(b"""<rss version='2.0'><channel><title>Guarded Queue</title>
+    <item><title>Local Episode</title><guid>one</guid>
+    <enclosure url='https://example.org/queue.mp3' type='audio/mpeg'/></item></channel></rss>""")
+    show = store.prepare(
+        "https://example.org/queue.xml",
+        "Local",
+        info,
+        collection_url="https://example.org/list.opml",
+    )
+    store.follow_many(quill_data_dir, store.load(quill_data_dir), (show,))
+    episode = show.episodes[0]
+    path = store.download_path(quill_data_dir, show, episode)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes((b"\xff\xfb\x90\x00" + b"\0" * 413) * 4)
+    saved = queue.add_local(quill_data_dir, queue.load(quill_data_dir), show.id, episode.guid)
+    frame = wx.Frame(None)
+    host = SimpleNamespace(frame=frame, _announce=lambda _msg: None, _safe_mode=False)
+    wrapper = CollectionQueueDialog(host)
+    original = dialog_contract.show_modal_dialog
+    errors = []
+
+    def modal(dialog, title, **kwargs):
+        def exercise():
+            try:
+                assert wrapper.episodes.GetName() == "Local collection queue episodes"
+                assert wrapper.episodes.GetHelpText() and dialog.GetEscapeId() == wx.ID_CANCEL
+                wrapper.episodes.SetSelection(0)
+                event = wx.KeyEvent(wx.EVT_KEY_DOWN.typeId)
+                event.SetKeyCode(wx.WXK_RETURN)
+                event.SetEventObject(wrapper.episodes)
+                wrapper.episodes.GetEventHandler().ProcessEvent(event)
+            except BaseException as error:
+                errors.append(error)
+                dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(exercise)
+        return original(dialog, title, **kwargs)
+
+    monkeypatch.setattr(dialog_contract, "show_modal_dialog", modal)
+    try:
+        assert wrapper.show() == saved.entries[0]
+        assert not errors, errors
+        assert queue.load(quill_data_dir) == saved  # selection alone never consumes the row
+    finally:
+        frame.Destroy()

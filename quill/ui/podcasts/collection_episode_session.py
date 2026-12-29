@@ -39,6 +39,8 @@ class CollectionEpisodeSession:
         self._position_warning = False
         self._last_progress_notice = 0.0
         self.play_token: object | None = None
+        self.queued_entry: Any = None
+        self.queue_snapshot: Any = None
 
     def alive(self) -> bool:
         return self.active and enabled() and life.alive(self.host)
@@ -79,6 +81,7 @@ class CollectionEpisodeSession:
         finally:
             self.player = self.play_token = None
             self.playing = self.position_snapshot = None
+            self.queued_entry = self.queue_snapshot = None
 
     def close(self) -> None:
         if not self.active:
@@ -136,27 +139,61 @@ class CollectionEpisodeSession:
         if show is None:
             self.say("This collection podcast is no longer followed.")
             return
+        if getattr(show, "pending", False):
+            from quill.ui.podcasts.collection_tree_actions import _confirm
+
+            if not _confirm(
+                self.host,
+                "Refresh Synced Collection Podcast",
+                f"This membership came from a shared folder. Check the public publisher list "
+                f"at {show.public_collection_source_url} and then {show.title}'s public feed "
+                f"at {show.feed_url} if still listed? No episodes are downloaded.",
+            ) or not self._current(generation):
+                return
         cancelled = self.cancel_event = threading.Event()
         self.say(f"Checking {show.title} for new episodes.")
 
         def work(cancellation_token: Any = None, **_kwargs: Any) -> Any:
             stop = StopToken(cancelled, cancellation_token)
             if stop.is_set() or self.host._safe_mode:
-                return None, stop
+                return None, stop, ""
             if store.load(app_data_dir()).find_show(show.id) != show:
-                return None, stop
+                return None, stop, ""
+            if getattr(show, "pending", False):
+                from quill.core.podcasts import followed_collections
+
+                source = followed_collections.refresh(
+                    app_data_dir(),
+                    show.public_collection_source_url,
+                    safe_mode=self.host._safe_mode,
+                )
+                if not source.fresh or not any(feed.url == show.feed_url for feed in source.feeds):
+                    return (
+                        None,
+                        stop,
+                        "Publisher list could not verify this feed; membership remains pending.",
+                    )
+                if stop.is_set() or store.load(app_data_dir()).find_show(show.id) != show:
+                    return None, stop, ""
             info = read_public_collection_feed(show.feed_url, safe_mode=self.host._safe_mode)
             if StopToken(cancelled, cancellation_token).is_set():
-                return None, stop
-            return store.prepare(
-                show.feed_url, show.title, info, collection_url=show.public_collection_source_url
-            ), stop
+                return None, stop, ""
+            return (
+                store.prepare(
+                    show.feed_url,
+                    show.title,
+                    info,
+                    collection_url=show.public_collection_source_url,
+                ),
+                stop,
+                "",
+            )
 
         def done(result: Any) -> None:
-            replacement, stop = result
+            replacement, stop, reason = result
             self.cancel_event = None
             if replacement is None or stop.is_set() or self.host._safe_mode:
-                self.say("Feed check cancelled.")
+                self.say(reason or "Feed check cancelled.")
                 return
             try:
                 updated = store.refresh(app_data_dir(), expected, replacement)
@@ -282,6 +319,32 @@ class CollectionEpisodeSession:
 
         self._submit("guarded-collection-download", generation, work, done)
 
+    def play_queue_entry(self, entry: Any, create_player: Any) -> None:
+        """Manual queue action, local media only. Never invoke download_or_play."""
+        if not self.alive() or entry.show_id != self.show_id:
+            return
+        if self.host._safe_mode:
+            self.say("Local collection playback is off in Safe Mode.")
+            return
+        from quill.core.podcasts import public_collection_queue as queue
+        from quill.core.podcasts.public_collection_library import GuardedLibraryError
+
+        self._new()
+        try:
+            current = queue.load(app_data_dir())
+            if not any(row.key == entry.key for row in current.entries):
+                self.say("That collection queue row was removed. Nothing played.")
+                return
+            resolved = queue.resolve(app_data_dir(), entry)
+        except (OSError, ValueError, queue.GuardedQueueError, GuardedLibraryError):
+            resolved = None
+        if resolved is None:
+            self.say("The local queue episode is unavailable. Nothing downloaded or played.")
+            return
+        _show, episode, _path = resolved
+        self.queued_entry, self.queue_snapshot = entry, current
+        self._play_local(episode.guid, episode.audio_url, create_player)
+
     def _play_local(self, guid: str, address: str, create_player: Any) -> None:
         from quill.core.podcasts import public_collection_library as store
 
@@ -345,6 +408,12 @@ class CollectionEpisodeSession:
                     "Could not save the collection playback position; another edit may have won."
                 )
 
+    def player_failed(self, token: object) -> None:
+        """An error can never consume the queue, even if a late EOF follows it."""
+        if self.play_token is token:
+            self.queued_entry = self.queue_snapshot = None
+            self.playing = self.position_snapshot = None
+
     def finished(self, show_id: str, guid: str) -> None:
         from quill.core.podcasts.public_collection_library import GuardedLibraryError
 
@@ -352,10 +421,33 @@ class CollectionEpisodeSession:
             return
         self.checkpoint(show_id, guid, 0, finished=True)
         self.playing = self.position_snapshot = None
+        entry, expected = self.queued_entry, self.queue_snapshot
+        self.queued_entry = self.queue_snapshot = None
+        removed = False
+        if (
+            entry is not None
+            and expected is not None
+            and entry.show_id == show_id
+            and entry.guid == guid
+        ):
+            from quill.core.podcasts import public_collection_queue as queue
+
+            try:
+                queue.remove(app_data_dir(), expected, entry.key)
+                removed = True
+            except (OSError, ValueError, queue.GuardedQueueError):
+                self.say("The local queue changed; the finished entry stays in the queue.")
         if self.alive():
             try:
                 _snapshot, show = self.fetch_show()
                 self.changed(show)
             except (OSError, GuardedLibraryError):
                 pass
-            self.say("Collection episode finished. No next episode started automatically.")
+            self.say(
+                (
+                    "Collection episode finished and removed from the local queue. "
+                    "Nothing starts automatically."
+                )
+                if removed
+                else "Collection episode finished. No next episode started automatically."
+            )

@@ -13,10 +13,11 @@ from quill.ui.podcasts.say_status import say_status
 
 
 class CollectionEpisodesDialog:
-    def __init__(self, host: Any, show_id: str) -> None:
+    def __init__(self, host: Any, show_id: str, *, queued_entry: Any = None) -> None:
         import wx
 
         self.host, self.wx = host, wx
+        self.queued_entry = queued_entry
         self.dialog = wx.Dialog(
             host.frame,
             title="Collection Podcast Episodes",
@@ -74,7 +75,14 @@ class CollectionEpisodesDialog:
             "Stop playback or cancel the pending download or feed refresh.",
             self._stop,
         )
-        describe_group(rows, play_btn, download_btn, pause_btn, stop_btn)
+        queue_btn = self._button(
+            rows,
+            "Add to Collection &Queue",
+            "Add this episode only if its local MP3 is already downloaded and verified. "
+            "Nothing downloads automatically.",
+            self._add_queue,
+        )
+        describe_group(rows, play_btn, download_btn, pause_btn, stop_btn, queue_btn)
         root.Add(rows, 0, wx.ALL | wx.EXPAND, 8)
         rows = wx.StaticBoxSizer(wx.HORIZONTAL, self.dialog, "Seek and collection actions")
         back_btn = self._button(
@@ -153,11 +161,16 @@ class CollectionEpisodesDialog:
     def _update_show(self, show: Any) -> None:
         selected = self._selection()
         self.rows = tuple(show.episodes) if show is not None else ()
-        self.heading.SetLabel(
-            f"{show.title}: {len(self.rows)} episodes in My Collection Podcasts"
-            if show is not None
-            else "Collection podcast no longer followed."
-        )
+        if show is not None and getattr(show, "pending", False):
+            self.heading.SetLabel(
+                f"{show.title}: synced membership only. Choose Refresh Feed to check its publisher."
+            )
+        else:
+            self.heading.SetLabel(
+                f"{show.title}: {len(self.rows)} episodes in My Collection Podcasts"
+                if show is not None
+                else "Collection podcast no longer followed."
+            )
         labels = [
             f"{episode.title}, {episode.published or 'Date unavailable'}"
             + (", played" if episode.played else "")
@@ -238,6 +251,8 @@ class CollectionEpisodesDialog:
 
         def on_state(state: Any) -> None:
             if current():
+                if state.state is PodcastPlayerState.ERROR:
+                    self.session.player_failed(token)
                 self.session.say(state.status_text)
 
         def checkpoint(show_id: str, guid: str, position: int) -> None:
@@ -283,6 +298,30 @@ class CollectionEpisodesDialog:
             return
         self.session.download_or_play(selected.guid, play=play, create_player=self._create_player)
 
+    def _add_queue(self) -> None:
+        selected = self._selection()
+        if selected is None:
+            self.session.say("Choose an episode first.")
+            return
+        from quill.core.paths import app_data_dir
+        from quill.core.podcasts import public_collection_queue as queue
+        from quill.core.podcasts.public_collection_library import GuardedLibraryError
+
+        try:
+            current = queue.load(app_data_dir())
+            saved = queue.add_local(app_data_dir(), current, self.session.show_id, selected.guid)
+        except (OSError, ValueError, queue.GuardedQueueError, GuardedLibraryError):
+            self.session.say(
+                "This episode could not be queued. Download it first, or reopen the local "
+                "collection queue to review unavailable rows."
+            )
+            return
+        self.session.say(
+            f"Added {selected.title} to the local collection queue."
+            if saved != current
+            else "This local episode is already in the collection queue."
+        )
+
     def _pause(self) -> None:
         if self.session.player is None:
             self.session.say("No local episode is playing yet.")
@@ -320,6 +359,22 @@ class CollectionEpisodesDialog:
                 self.session.say("This collection podcast is no longer followed.")
                 return
             self._update_show(show)
+            if self.queued_entry is not None:
+                index = next(
+                    (i for i, row in enumerate(self.rows) if row.guid == self.queued_entry.guid), -1
+                )
+                if index >= 0:
+                    self.episodes.SetSelection(index)
+                    self._description()
+                    self.wx.CallAfter(
+                        lambda: self.session.play_queue_entry(
+                            self.queued_entry, self._create_player
+                        )
+                    )
+                else:
+                    self.session.say(
+                        "The queued local episode is no longer available. Nothing played."
+                    )
             apply_modal_ids(self.dialog, cancel_id=self.wx.ID_CANCEL, cancel_label="&Close")
             self.episodes.SetFocus()
             show_modal_dialog(
@@ -332,7 +387,7 @@ class CollectionEpisodesDialog:
             self.dialog.Destroy()
 
 
-def show_episodes(host: Any, show_id: str) -> None:
+def show_episodes(host: Any, show_id: str, *, queued_entry: Any = None) -> None:
     from quill.ui.podcasts.collection_membership import enabled
 
     if not enabled() or not life.alive(host):
@@ -340,7 +395,7 @@ def show_episodes(host: Any, show_id: str) -> None:
     if getattr(host, "_guarded_collection_dialog", None) is not None:
         host._announce("A collection episode window is already open.")
         return
-    dialog = CollectionEpisodesDialog(host, show_id)
+    dialog = CollectionEpisodesDialog(host, show_id, queued_entry=queued_entry)
     host._guarded_collection_dialog = dialog
     try:
         dialog.show()

@@ -179,6 +179,9 @@ def plan(host: Any) -> Node:
     if enabled():
         count = f" ({len(guarded)})" if hasattr(host, "_cast_guarded_membership_urls") else ""
         rows.append(action(None, (), "my:collections", f"My Collection Podcasts{count}...", "my"))
+        rows.append(
+            action(None, (), "queue:collections", "Local Collection Play Queue...", "queue")
+        )
     host._cast_collection_targets = targets
     return Node(ROOT, ROOT_KEY[1], root_label, rows)
 
@@ -345,6 +348,10 @@ def activate(host: Any, selected: tuple[str, str]) -> bool:
         row = target.collection
         if target.action == "registry":
             reload_registry(host)
+        elif target.action == "queue":
+            from quill.ui.podcasts.collection_queue_dialog import open_queue
+
+            open_queue(host)
         elif target.action == "my":
             from quill.ui.podcasts.collection_membership import open_my
 

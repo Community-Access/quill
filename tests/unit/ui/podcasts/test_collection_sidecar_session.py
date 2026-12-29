@@ -269,3 +269,160 @@ def test_task_manager_cancel_after_download_finishes_prevents_play(setup, monkey
     token.cancel()
     opts["on_success"]("op", result)
     make.assert_not_called()
+
+
+def test_manual_queue_plays_local_only_and_consumes_only_on_finish(setup):
+    from quill.core.podcasts import public_collection_queue as queue
+
+    root, host, show, callbacks, shared = setup
+    store.follow_many(root, store.load(root), (show,))
+    episode = show.episodes[0]
+    path = store.download_path(root, show, episode)
+    write_mp3(path)
+    saved = queue.add_local(root, queue.load(root), show.id, episode.guid)
+    entry = saved.entries[0]
+    working = session.CollectionEpisodeSession(host, show.id, Mock(), Mock())
+    player = Mock()
+    make = Mock(return_value=player)
+    working.play_queue_entry(entry, make)
+    assert player.play_episode.call_args.kwargs["source"] == str(path)
+    assert not callbacks
+    working.stop()
+    assert queue.load(root) == saved  # stop keeps this row for next time
+    working.play_queue_entry(entry, make)
+    working.finished(show.id, episode.guid)
+    assert not queue.load(root).entries
+    assert not callbacks and make.call_count == 2  # no automatic next or download
+    assert (root / "podcasts_library.json").read_bytes() == shared
+    working.close()
+
+
+def test_manual_queue_missing_file_and_removed_row_never_start_download(setup):
+    from quill.core.podcasts import public_collection_queue as queue
+
+    root, host, show, callbacks, _shared = setup
+    store.follow_many(root, store.load(root), (show,))
+    episode = show.episodes[0]
+    path = store.download_path(root, show, episode)
+    write_mp3(path)
+    saved = queue.add_local(root, queue.load(root), show.id, episode.guid)
+    entry = saved.entries[0]
+    working = session.CollectionEpisodeSession(host, show.id, Mock(), Mock())
+    make = Mock()
+    path.unlink()
+    working.play_queue_entry(entry, make)
+    write_mp3(path)
+    queue.remove(root, saved, entry.key)
+    working.play_queue_entry(entry, make)
+    make.assert_not_called()
+    assert not callbacks
+
+
+def test_queue_child_opens_only_manual_local_collection_window(setup, monkeypatch):
+    _root, host, _show, _callbacks, _shared = setup
+    from quill.ui.podcasts import collection_queue_dialog
+
+    host._cast_collection_registry = ()
+    planned = collection_tree.plan(host)
+    child = next(row for row in planned.children if row.id == "queue:collections")
+    seen = Mock()
+    monkeypatch.setattr(collection_queue_dialog, "open_queue", seen)
+    assert collection_tree.activate(host, (child.kind, child.id))
+    seen.assert_called_once_with(host)
+
+
+def test_queue_cas_conflict_after_playback_preserves_new_order(setup):
+    from quill.core.podcasts import public_collection_queue as queue
+
+    root, host, show, _callbacks, _shared = setup
+    store.follow_many(root, store.load(root), (show,))
+    episode = show.episodes[0]
+    write_mp3(store.download_path(root, show, episode))
+    saved = queue.add_local(root, queue.load(root), show.id, episode.guid)
+    working = session.CollectionEpisodeSession(host, show.id, Mock(), Mock())
+    working.play_queue_entry(saved.entries[0], Mock(return_value=Mock()))
+    queue.remove(root, saved, saved.entries[0].key)
+    changed = queue.add_local(root, queue.load(root), show.id, episode.guid)
+    working.finished(show.id, episode.guid)
+    assert queue.load(root) == changed
+    working.close()
+
+
+def test_queue_player_error_followed_by_late_finish_never_consumes_row(setup):
+    from quill.core.podcasts import public_collection_queue as queue
+
+    root, host, show, _callbacks, _shared = setup
+    store.follow_many(root, store.load(root), (show,))
+    episode = show.episodes[0]
+    write_mp3(store.download_path(root, show, episode))
+    saved = queue.add_local(root, queue.load(root), show.id, episode.guid)
+    working = session.CollectionEpisodeSession(host, show.id, Mock(), Mock())
+    working.play_queue_entry(saved.entries[0], Mock(return_value=Mock()))
+    working.player_failed(working.play_token)
+    working.finished(show.id, episode.guid)
+    assert queue.load(root) == saved
+    assert not store.load(root).find_show(show.id).episodes[0].played
+    working.close()
+
+
+def test_pending_sync_requires_explicit_publisher_verification_before_feed(setup, monkeypatch):
+    root, host, show, callbacks, shared = setup
+    from quill.core.podcasts import followed_collections, public_collection_feed
+    from quill.ui.podcasts import collection_tree_actions
+
+    pending = store.pending_show(SOURCE, FEED, show.title)
+    store._commit(root, store.load(root), (pending,))
+    consent = Mock(return_value=False)
+    publisher = Mock(
+        return_value=followed_collections.Snapshot(
+            (followed_collections.Feed("Public", FEED),),
+            "now",
+            "Cached",
+            fresh=False,
+        )
+    )
+    feed = Mock(return_value=feed_info())
+    monkeypatch.setattr(collection_tree_actions, "_confirm", consent)
+    monkeypatch.setattr(followed_collections, "refresh", publisher)
+    monkeypatch.setattr(public_collection_feed, "read_public_collection_feed", feed)
+    active = session.CollectionEpisodeSession(host, pending.id, Mock(), Mock())
+    assert not callbacks
+    active.refresh()
+    consent.assert_called_once()
+    assert not callbacks
+    publisher.assert_not_called()
+    feed.assert_not_called()
+
+    consent.return_value = True
+    active.refresh()
+    work, opts = callbacks.pop()
+    opts["on_success"]("op", work())
+    publisher.assert_called_once()
+    feed.assert_not_called()  # cached fallback is not proof for an incoming membership
+    assert store.load(root).find_show(pending.id).pending
+
+    publisher.return_value = followed_collections.Snapshot(
+        (followed_collections.Feed("Other", "https://example.org/other.xml"),),
+        "now",
+        "Fresh",
+        fresh=True,
+    )
+    active.refresh()
+    work, opts = callbacks.pop()
+    opts["on_success"]("op", work())
+    feed.assert_not_called()
+    assert store.load(root).find_show(pending.id).pending
+
+    publisher.return_value = followed_collections.Snapshot(
+        (followed_collections.Feed("Public", FEED),),
+        "now",
+        "Fresh",
+        fresh=True,
+    )
+    active.refresh()
+    work, opts = callbacks.pop()
+    opts["on_success"]("op", work())
+    feed.assert_called_once()
+    result = store.load(root).find_show(pending.id)
+    assert not result.pending and len(result.episodes) == 1
+    assert (root / "podcasts_library.json").read_bytes() == shared
