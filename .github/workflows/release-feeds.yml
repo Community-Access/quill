@@ -23,6 +23,10 @@ on:
         description: "Optional: withdraw every update offer for this app while a replacement is prepared"
         type: string
         default: ""
+      sign_libraries:
+        description: "Also sign Inkwell's community libraries (docs/site/libraries); done anyway when one is not signed"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -136,8 +140,24 @@ jobs:
           rf.write_feed(feed, seed=rf.read_seed(None))
           print(f"Paused update offers for {feed.app}; sequence {feed.sequence}.")
           PY
-      - name: Verify every feed and the signed index
-        run: python scripts/feed_tool.py verify
+      - name: Sign Inkwell's community libraries when asked or when one is not signed
+        # Inkwell's Community Libraries fetches docs/site/libraries/index.json and
+        # each library with its .sig, and refuses one the feed key did not sign
+        # (quill/core/expansion/libraries/web.py fetch_signed). The signatures are
+        # deterministic, so re-signing an unchanged file changes nothing.
+        env:
+          QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
+          SIGN_LIBRARIES: ${{ inputs.sign_libraries }}
+        run: |
+          if [ "$SIGN_LIBRARIES" != "true" ] && python scripts/sign_community_libraries.py --verify --require; then
+            echo "The community libraries are already signed."
+          else
+            python scripts/sign_community_libraries.py
+          fi
+      - name: Verify every feed, the signed index and the community libraries
+        run: |
+          python scripts/feed_tool.py verify
+          python scripts/sign_community_libraries.py --verify --require
       - name: Relight QuillVille from the signed feeds and sign its catalogue
         env:
           QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
@@ -163,7 +183,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          if [ -z "$(git status --porcelain -- docs/site/updates/v2 quill/data/player_plugins quill/core/media/plugin_host/directory.py)" ]; then
+          if [ -z "$(git status --porcelain -- docs/site/updates/v2 docs/site/libraries quill/data/player_plugins quill/core/media/plugin_host/directory.py)" ]; then
             echo "No feed files changed."
             exit 0
           fi
@@ -173,9 +193,10 @@ jobs:
           git switch -c "$BRANCH"
           git add docs/site/updates/v2 docs/site/updates/quillville-catalog-v1.json quill/core/quillville/signs.json
           git add quill/data/player_plugins/directory.json quill/core/media/plugin_host/directory.py
+          git add docs/site/libraries
           git commit -m "release: create signed v2 feeds"
           git push origin "$BRANCH"
           gh pr create \
             --head "$BRANCH" \
             --title "Create signed v2 release feeds" \
-            --body "Created by the owner-approved release-feed-signing workflow. Every feed and the index were verified against the bundled public key before this branch was opened."
+            --body "Created by the owner-approved release-feed-signing workflow. Every feed, the index and every community library were verified against the bundled public key before this branch was opened."
