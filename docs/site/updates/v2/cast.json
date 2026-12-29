@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "cast",
   "app_name": "QUILL Cast",
-  "sequence": 7,
-  "generated_at": "2026-12-29T06:42:01Z",
-  "expires_at": "2027-03-29T06:42:01Z",
+  "sequence": 8,
+  "generated_at": "2026-12-29T06:45:22Z",
+  "expires_at": "2027-03-29T06:45:22Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "2.0.1+1"
+      "current": "2.0.1+2"
     },
     "beta": {
       "current": "2.0.1+2"
@@ -19,6 +19,7 @@
       "version": "2.0.1+2",
       "tag": "quill-cast-v2.0.1-build.2",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-29T06:42:01Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-29T06:45:22Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval 2026-12-28 (yes, you can publish all of them); Beta bypassed, sign-off docs/qa/signoffs/cast-2.0.1.md"
         }
       ],
       "published_at": "2026-12-29T06:42:01Z",
