@@ -557,7 +557,7 @@ remembered for next time.
 
 Some abbreviations cannot be put in by voice, and you hear why:
 
-- one that asks for a date, a choice of several items, a box to tick, or a
+- one that asks for a date, a choice of several items, a check box, or a
   section that repeats. Insert it from Quill Inkwell's Quick Insert instead;
 - one that presses keys, like Tab or Enter, or waits. Dictation can only type,
   so insert it from Quill Inkwell's Quick Insert. One from a library where keys
