@@ -440,3 +440,20 @@ def test_feeds_and_episodes_say_http_1_1_in_the_handshake(monkeypatch: Any) -> N
     assert seen == [["http/1.1"]]
     # A pinned connection never leaves its checked addresses.
     assert handler._context.address_fallback is False
+
+
+def test_guarded_stream_and_bounded_fetch_refuse_proxy_before_connection(monkeypatch):
+    import urllib.request
+
+    monkeypatch.setattr(net_public, "_proxy_for", lambda *_args: "http://proxy.example.org:3128")
+
+    def no_dns(*_args):
+        pytest.fail("a proxy must be refused before DNS lookup or connection")
+
+    monkeypatch.setattr(net_public, "_public_addresses", no_dns)
+    monkeypatch.setattr(net_public, "_refuse_private_answer", no_dns)
+    url = "https://radio.example.org/live"
+    with pytest.raises(net_public.RefusedAddress, match="proxy cannot pin"):
+        net_public.open_public_once(urllib.request.Request(url), timeout=1, require_pinned=True)
+    with pytest.raises(net_public.RefusedAddress, match="proxy cannot pin"):
+        net_public.fetch(url, max_bytes=128, timeout=1, require_pinned=True)

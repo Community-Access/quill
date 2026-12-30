@@ -72,6 +72,9 @@ class PodcastsMixin(
             return
         from quill.ui.sync_places_command import playback_in_progress, sync_at_close_blocking
 
+        guarded = getattr(self, "_guarded_collection_dialog", None)
+        if guarded is not None:
+            guarded.session.close()
         was_playing = playback_in_progress(self)
         monitor = getattr(self, "_podcast_check_monitor", None)
         controller = getattr(self, "_podcast_controller", None)
@@ -96,6 +99,10 @@ class PodcastsMixin(
         """Never double-play: starting an episode silences a playing radio
         stream first. Works in MainFrame (both players live) and is a no-op
         in standalone QUILL Cast, which has no radio controller."""
+        if getattr(self, "_guarded_collection_dialog", None) is not None:
+            from quill.ui.podcasts.collection_episodes_dialog import stop_for_competing_playback
+
+            stop_for_competing_playback(self)
         radio = getattr(self, "_radio_controller", None)
         if radio is not None:
             radio.stop()
@@ -391,7 +398,9 @@ class PodcastsMixin(
         queue = getattr(self, "_podcast_download_queue", None)
         if controller is None:
             return ""
-        text = controller.state.status_text
+        from quill.ui.podcasts.public_collection_play import pending_status
+
+        text = pending_status(controller) or controller.state.status_text
         if queue is not None:
             active = queue.active_count()
             if active:
@@ -710,6 +719,8 @@ class PodcastsMixin(
         """Auto-trim / loudness-normalize a finished download when the show's
         settings ask for it (Phase 4; reuses the audiobook builder's ffmpeg
         passes). Best-effort, off-thread; failure leaves the file as-is."""
+        if getattr(show, "public_collection_only", False):
+            return  # preserve the verified local MPEG audio, no background transforms
         settings = self._podcast_library.effective_settings(show)
         wants_trim = bool(getattr(settings, "auto_trim_silence", False))
         wants_normalize = bool(getattr(settings, "normalize_loudness", False))

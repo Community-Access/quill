@@ -10,6 +10,8 @@ from typing import Any
 from quill.core.podcasts.arrangements import tree_episodes
 from quill.core.podcasts.library_view import NO_FOLDER, library_nodes, set_setting
 from quill.core.podcasts.sorting import sort_shows
+from quill.ui.podcasts.collection_tree import KINDS as COLLECTION_KINDS
+from quill.ui.podcasts.collection_tree import plan as collection_plan
 from quill.ui.podcasts.library_snapshot import TURN_BUDGET_SECONDS
 
 logger = logging.getLogger(__name__)
@@ -20,7 +22,7 @@ def _key(node: Any) -> tuple[str, str]:
     # Review Feed Repairs, never the show's play or the folder's toggle.
     return (
         (node.kind, node.id)
-        if node.kind in ("show", "review", "review_show")
+        if node.kind in ("show", "review", "review_show") or node.kind in COLLECTION_KINDS
         else ("group", node.id)
         if node.id == NO_FOLDER
         else ("folder", node.id)
@@ -120,6 +122,10 @@ def reload_tree(host: Any, *, keep_key: tuple[Any, ...] | None = None) -> None:
             library.extra_settings = dict(library.extra_settings)
             set_setting(library, "library_counts", "none")
     nodes = library_nodes(library, shows, unheard=unheard)
+    from quill.core.podcasts.interface_profiles import area_visible
+
+    if area_visible(library, "collections"):
+        nodes.append(collection_plan(host))
     shape = _shape(nodes)
     items = getattr(host, "_cast_tree_items", {})
     labels = getattr(host, "_cast_tree_labels", {})

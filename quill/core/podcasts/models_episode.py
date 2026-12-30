@@ -125,6 +125,8 @@ class PodcastEpisode:
     #: publisher marked, alternate audio, where it is about. Serialised only
     #: when non-empty, so feeds that publish none of it cost nothing.
     tags: NamespaceTags = field(default_factory=NamespaceTags)
+    artwork_url: str = ""
+    artwork_alt: str = ""
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -135,6 +137,8 @@ class PodcastEpisode:
             "published": self.published,
             "duration_seconds": self.duration_seconds,
             "description": self.description,
+            **({"artwork_url": self.artwork_url} if self.artwork_url else {}),
+            **({"artwork_alt": self.artwork_alt} if self.artwork_alt else {}),
             "chapters_url": self.chapters_url,
             "transcript_url": self.transcript_url,
             "transcript_type": self.transcript_type,
@@ -204,6 +208,8 @@ class PodcastEpisode:
             episode_number=max(0, _coerce_int(data.get("episode_number"), 0)),
             episode_type=str(data.get("episode_type", "")).strip().lower(),
             tags=NamespaceTags.from_dict(data.get("tags")),
+            artwork_url=str(data.get("artwork_url") or ""),
+            artwork_alt=str(data.get("artwork_alt") or ""),
         )
 
     # -- what counts as waiting for you ---------------------------------------

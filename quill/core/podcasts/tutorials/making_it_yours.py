@@ -221,9 +221,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Turn on the Advanced rows",
                 body=(
                     "Cast starts in Simple mode, with the menus you use week to week. "
-                    "Advanced Features adds the rows you go looking for once you know "
-                    "they exist, such as Choose Columns and Quick Actions. Press it "
-                    "again to switch back."
+                    "Choose Advanced in Interface Profiles to see the rows you look for once "
+                    "you know they exist, such as Choose Columns and Quick Actions. Open "
+                    "the chooser again to switch back."
                 ),
                 keys=("Ctrl+Alt+Shift+G",),
                 hear="Which mode you are now in.",
@@ -310,7 +310,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "podcasts you follow, folders, playlists, your place in each "
                     "episode, notes, statistics and bookmarks. It asks whether to "
                     "include downloads, and the answer starts on No. You will find it "
-                    "once Advanced Features is on."
+                    "once you choose Advanced in Interface Profiles."
                 ),
                 keys=("Ctrl+Alt+Shift+B",),
                 hear="Cast telling you the backup is written.",

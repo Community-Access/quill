@@ -14,16 +14,16 @@
 ; It was an unguarded #define pinned at 1.0.5, so a 1.0.7 build shipped a
 ; portable zip named 1.0.7 next to a Setup.exe that called itself 1.0.5.
 #ifndef AppVersion
-  #define AppVersion "2.0.1"
+  #define AppVersion "2.1.0"
 #endif
 ; The build of this version and the Windows file version (X.Y.Z.B)
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
 ; /dAppBuild= and /dAppFileVersion=; these literals are only the fallback.
 #ifndef AppBuild
-  #define AppBuild "2"
+  #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "2.0.1.2"
+  #define AppFileVersion "2.1.0.1"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill-cast"

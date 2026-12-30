@@ -71,6 +71,9 @@ def launch_first_task(host: Any) -> None:
     from quill.ui.podcasts.first_run_dialog import maybe_run_first_run
 
     try:
+        from quill.ui.podcasts.interface_profiles import offer_once
+
+        offer_once(host)
         maybe_run_first_run(host)
         say_landing_place(host)
     except Exception:  # noqa: BLE001 - nothing here is worth failing a launch over

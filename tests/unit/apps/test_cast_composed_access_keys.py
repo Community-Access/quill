@@ -209,7 +209,12 @@ def test_the_transcript_menu_and_palette_open_the_same_episode(
     if opener in {"make_transcript", "choose_chapter"}:
         from quill.ui.podcasts import recording
 
-        monkeypatch.setattr(recording, opener, calls)
+        if opener == "make_transcript":
+            from quill.ui.podcasts import episode_transcribe
+
+            monkeypatch.setattr(episode_transcribe, "run", calls)
+        else:
+            monkeypatch.setattr(recording, opener, calls)
         selected.transcript_url = ""
         events[item_id](None)
         calls.assert_called_once_with(host, show, selected)
@@ -354,7 +359,7 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
     assert not (duplicates := {k: v for k, v in shortcuts.items() if len(v) > 1}), duplicates
     bindings = {pair for menu in _ALL_MENUS for pair in menu.bindings}
     assert ("App Sounds", "Alt+Shift+M") in bindings
-    assert ("Make a Transcript of This Episode...", "Alt+Shift+T") in bindings
+    assert ("Transcribe Episode...", "Alt+Shift+T") in bindings
     assert {
         "alt+shift+m",
         "alt+shift+t",

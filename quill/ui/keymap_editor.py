@@ -37,6 +37,7 @@ from quill.core.keymap_query import (
 )
 from quill.core.platform_nouns import primary_command_chord_label
 from quill.core.reserved_keys import reservation_for
+from quill.ui import keymap_profile_support as profile_support
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.hotkey_conflict import claim_sentence
@@ -78,14 +79,7 @@ class KeymapEditorMixin:
         A command this build holds back is not listed: a key given to one
         would never fire (main_frame_withheld.py).
         """
-        withheld = getattr(self, "_command_withheld", lambda _command_id: False)
-        entries: list[tuple[str, str]] = [
-            (command.title, command.id)
-            for command in self.commands.list()
-            if not command.id.startswith("tools.keymap_editor") and not withheld(command.id)
-        ]
-        entries.extend(_QUICK_NAV_ACTIONS)
-        return entries
+        return profile_support.entries(self, _QUICK_NAV_ACTIONS)
 
     def _keymap_command_titles(self) -> dict[str, str]:
         """command_id -> friendly title, for naming conflicts in messages."""
@@ -116,7 +110,7 @@ class KeymapEditorMixin:
 
     def open_keymap_editor(self) -> None:
         wx = self._wx
-        entries = getattr(self, "_keymap_listed_entries", self._keymap_editor_entries)()
+        entries, scoped = profile_support.listed(self)
         if not entries:
             self._set_status("No commands available for keymap editing")
             return
@@ -163,6 +157,7 @@ class KeymapEditorMixin:
         controls.Add(edit_button, 0, wx.RIGHT, 8)
         controls.Add(diagnostics_button, 0, wx.RIGHT, 8)
         controls.Add(quill_key_button, 0, wx.RIGHT, 8)
+        profile_support.hide_shared_controls(scoped, quill_key_button, diagnostics_button)
         root.Add(controls, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         buttons = dialog.CreateButtonSizer(wx.OK)
@@ -401,6 +396,8 @@ class KeymapEditorMixin:
         conflicts = find_keymap_conflicts(
             self.keymap, command_id, canonical, quill_key_prefix=prefix
         )
+        if not profile_support.allowed(self, command_id, canonical, conflicts):
+            return False
         if conflicts:
             titles = self._keymap_command_titles()
             owners = ", ".join(titles.get(other, other) for other in conflicts)
@@ -419,8 +416,7 @@ class KeymapEditorMixin:
             for other in conflicts:
                 self.keymap[other] = ""
         self.keymap[command_id] = canonical
-        save_keymap(self.keymap, app_id=getattr(self, "_app_keymap_id", None))  # #4362
-        self._mark_keyboard_pack_custom()
+        profile_support.persist(self, save_keymap)
         self._reload_shortcuts_from_keymap()
         self._set_status(f"Updated keybinding for {command_id}")
         return True

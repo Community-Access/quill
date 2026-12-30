@@ -99,7 +99,12 @@ def check_episodes(host: Any, show: Any) -> bool:
     check started."""
     if getattr(host, "_safe_mode", False):
         return False
-    if show.is_local or not show.feed_url or show.feed_username:
+    if (
+        getattr(show, "public_collection_only", False)
+        or show.is_local
+        or not show.feed_url
+        or show.feed_username
+    ):
         return False
     library = host._podcast_library
     show_id = str(show.id)
@@ -164,6 +169,11 @@ def find_new_address(host: Any, show: Any) -> bool:
     """
     if getattr(host, "_safe_mode", False):
         host._announce("Finding podcasts is disabled in Safe Mode.")
+        return False
+    if getattr(show, "public_collection_only", False):
+        host._announce(
+            "Find New Address is off for collection podcasts. Follow a replacement instead."
+        )
         return False
     if show.is_local or not show.feed_url:
         host._announce(f"{show.title} has no feed address, so there is nothing to look for.")
@@ -259,7 +269,7 @@ def start_search(
     ran. *deliberate*: the listener asked, so a show they kept is listed again.
     *silent*: say nothing at all, because the caller says one sentence for many.
     """
-    if getattr(host, "_safe_mode", False):
+    if getattr(host, "_safe_mode", False) or getattr(show, "public_collection_only", False):
         return False
     show_id = str(show.id)
     if show_id in _RUNNING:

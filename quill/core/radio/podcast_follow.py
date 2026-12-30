@@ -53,7 +53,13 @@ class FollowResult:
 
 
 def follow_feed(
-    data_dir: Path, *, feed_url: str, title: str, homepage: str = "", artwork_url: str = ""
+    data_dir: Path,
+    *,
+    feed_url: str,
+    title: str,
+    homepage: str = "",
+    artwork_url: str = "",
+    artwork_alt: str = "",
 ) -> FollowResult:
     """Add *feed_url* to the shared podcast library (idempotent).
 
@@ -79,6 +85,7 @@ def follow_feed(
         feed_url=url,
         homepage=(homepage or "").strip(),
         artwork_url=(artwork_url or "").strip(),
+        artwork_alt=artwork_alt.strip(),
     )
     if not library.add_show(show):
         return FollowResult(added=False, title=name, already=True)

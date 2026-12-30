@@ -53,6 +53,7 @@ class DownloadItem:
     #: Session-only by construction (DownloadItem is never persisted), and
     #: repr=False so a logged/debugged item can never print the credential.
     auth_header: str = field(default="", repr=False)
+    public_collection_only: bool = False
     _pause_event: threading.Event = field(default_factory=threading.Event, repr=False)
     _cancel_event: threading.Event = field(default_factory=threading.Event, repr=False)
 

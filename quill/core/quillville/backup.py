@@ -354,9 +354,8 @@ def _message(names: Sequence[str], accounts: Sequence[str], large: Sequence[str]
     parts = [head]
     if large:
         parts.append(
-            "Left out because they are large, so copy them by hand if you want them: "
-            + "; ".join(large)
-            + "."
+            "Left out: copy large folders by hand where appropriate, "
+            "or follow the app-specific backup instructions: " + "; ".join(large) + "."
         )
     parts.append(sign_in_sentence(accounts))
     return " ".join(parts)
@@ -369,7 +368,9 @@ def _summary(names: Sequence[str], accounts: Sequence[str], large: Sequence[str]
     lines.append("Sign in again on the new computer to:")
     lines += [f"  {name}" for name in accounts] or ["  nothing: no saved sign-ins were found"]
     lines.append("")
-    lines.append("Left out because they are large (copy these folders by hand):")
+    lines.append(
+        "Left out (copy large folders by hand, or follow the app-specific backup instructions):"
+    )
     lines += [f"  {item}" for item in large] or ["  nothing"]
     lines.append("")
     lines.append(SECRETS_NOTE)
@@ -543,6 +544,12 @@ def restore_family_settings(
                 target = folder / Path(*relative.split("/"))
                 try:
                     if kind == "json":
+                        if target.name == "podcasts_library.json":
+                            from quill.core.podcasts.public_collection_release import (
+                                require_shared_payload,
+                            )
+
+                            require_shared_payload(data)
                         write_json_atomic(target, data, base=folder, sort_keys=False)
                     elif kind == "text":
                         write_text_atomic(target, text, base=folder)

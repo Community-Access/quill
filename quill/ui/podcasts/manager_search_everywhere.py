@@ -27,14 +27,19 @@ class SearchEverywhereMixin:
     """Podcasts > Search Everywhere, for the Podcast Manager."""
 
     def _on_search_everywhere(self) -> None:
+        from quill.ui.podcasts.episode_transcribe import owner, run
         from quill.ui.podcasts.search_everywhere_dialog import SearchEverywhereDialog
 
+        host = owner(self)
         dialog = SearchEverywhereDialog(
             self.dialog,
             on_search=lambda query, notes, hits: search_everywhere(
                 self._library, query, episode_notes=notes, transcript_hits=hits
             ),
             announce_cb=self._announce,
+            on_transcribe=(lambda result: run(host, result.show, result.episode))
+            if host is not None
+            else None,
             # The searches already run, on the box's down arrow (list.md 5.5).
             # Read from and written back to the app's history, which is where
             # the recently-played list lives too -- one file, so clearing it

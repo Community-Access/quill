@@ -119,7 +119,9 @@ _BY_NAME = {item.filename: item for item in ITEMS}
 SECRETS_NOTE = (
     "Passwords are not included: private-feed sign-ins, server credentials and "
     "unlock codes stay on the machine that holds them, and have to be entered "
-    "again on the new one."
+    "again on the new one. Guarded collection subscriptions and listening positions "
+    "are carried only by QUILL Cast's versioned Back Up command; guarded audio "
+    "can be downloaded again in Cast."
 )
 
 
@@ -169,6 +171,15 @@ def export_setup_report(data_dir: Path, target: Path, *, app: str, stamped: str)
     written: list[str] = []
     skipped: list[SkippedFile] = []
     failures: list[SkippedFile] = []
+    from quill.core.podcasts.public_collection_library import FILENAME as guarded_file
+
+    guarded_present = (data_dir / guarded_file).exists()
+    if guarded_present:
+        skipped.append(
+            SkippedFile(
+                "Guarded collection subscriptions", "use QUILL Cast's versioned Back Up command"
+            )
+        )
     try:
         with (
             atomic_output(target, require_nonempty=True) as temp,
@@ -209,7 +220,11 @@ def export_setup_report(data_dir: Path, target: Path, *, app: str, stamped: str)
             done=len(written),
             skipped=len(skipped),
             failed=len(failures),
-            skipped_because="this machine has never made one",
+            skipped_because=(
+                "not on this computer or requires its app's backup"
+                if guarded_present
+                else "this machine has never made one"
+            ),
             nothing_because="there is nothing here to carry yet",
         ),
         tuple(skipped),
@@ -271,6 +286,14 @@ def import_setup_report(
     try:
         with open_zip(source, max_total=_IMPORT_MAX_UNCOMPRESSED) as archive:
             names = set(archive.namelist())
+            from quill.core.podcasts.public_collection_library import FILENAME as guarded_file
+
+            if guarded_file in names:
+                skipped.append(
+                    SkippedFile(
+                        "Guarded collection subscriptions", "restore only from a QUILL Cast backup"
+                    )
+                )
             for item in ITEMS:
                 label = _capital(item.label)
                 if item.filename not in names:
@@ -290,6 +313,16 @@ def import_setup_report(
                 try:
                     from quill.core.storage import write_json_atomic
 
+                    if item.filename == "podcasts_library.json":
+                        from quill.core.podcasts.public_collection_release import (
+                            SHARED_LIBRARY_MESSAGE,
+                            contains_guarded_shared_records,
+                            follow_enabled,
+                        )
+
+                        if not follow_enabled() and contains_guarded_shared_records(value):
+                            failures.append(SkippedFile(label, SHARED_LIBRARY_MESSAGE))
+                            continue
                     write_json_atomic(target, value)
                     restored += 1
                 except OSError as exc:

@@ -542,7 +542,7 @@ def test_large_downloads_place_uses_the_real_cast_route_with_bounded_ui_turns(
                 and frame._cast_view_snapshot is None
                 and frame._cast_view_task is None
                 and getattr(frame, "_cast_tree_chunks", None) is None
-                and len(frame._cast_tree_items) == 1300
+                and sum(key[0] == "show" for key in frame._cast_tree_items) == 1300
             ),
             timeout=120,
         )
@@ -551,7 +551,7 @@ def test_large_downloads_place_uses_the_real_cast_route_with_bounded_ui_turns(
             f"maximum {max(turns[phase]) * 1000:.2f} ms"
         )
         phase = "library-arrows"
-        rows = list(frame._cast_tree_items.values())
+        rows = [item for key, item in frame._cast_tree_items.items() if key[0] == "show"]
         selection_refresh = frame._refresh_selection_buttons
         status_refresh = frame._cast_status_bar_chunks
         selections = 0
@@ -689,7 +689,7 @@ def test_large_library_folder_moves_preserve_focus_without_native_churn(
             frame._cast_view_snapshot is None
             and frame._cast_view_task is None
             and getattr(frame, "_cast_tree_chunks", None) is None
-            and len(frame._cast_tree_items) == 1301
+            and sum(key[0] in {"show", "folder"} for key in frame._cast_tree_items) == 1301
         ),
         timeout=60,
     )
@@ -983,6 +983,7 @@ def test_arrange_frame_keys_and_both_row_menus_keep_the_native_selection(cast_fr
 
 def test_arrange_native_position_dialog_cancel_then_confirm(cast_frame, monkeypatch):
     from quill.ui import dialog_contract
+    from quill.ui.podcasts.collection_tree import ROOT_KEY
 
     frame = cast_frame
     frame.frame.Show()
@@ -1026,7 +1027,10 @@ def test_arrange_native_position_dialog_cancel_then_confirm(cast_frame, monkeypa
             assert not said and frame._podcast_library.settings.show_sort_mode == "title_az"
         else:
             assert said == ["Show 2, 3 of 3."]
-            assert not tree.GetNextSibling(tree.GetSelection()).IsOk()
+            # Collections is a distinct, fixed library category, not a movable podcast.
+            following = tree.GetNextSibling(tree.GetSelection())
+            assert tree.GetItemData(following) == ROOT_KEY
+            assert not tree.GetNextSibling(following).IsOk()
 
 
 def test_arrange_pin_and_undo_on_expanded_episode_keep_native_tree_focus(cast_frame, monkeypatch):
@@ -1210,7 +1214,15 @@ def test_find_flattens_the_pane_and_escape_restores_the_place(cast_frame, place)
     else:
         _run_cast_until(lambda: frame._cast_tree_chunks is None)
         assert frame._content.showing == frame._content.TREE
-        assert {key[1] for key in frame._cast_tree_items} == {"s1", "s2", "s3"}
+        from quill.ui.podcasts.collection_tree import ACTION, ROOT_KEY
+
+        assert set(frame._cast_tree_items) == {
+            ("show", "s1"),
+            ("show", "s2"),
+            ("show", "s3"),
+            ROOT_KEY,
+            (ACTION, "load:root"),
+        }
         for key, item in frame._cast_tree_items.items():
             assert frame._shows_tree.GetItemData(item) == key
 
@@ -1975,3 +1987,35 @@ def test_the_play_queue_place_reaches_the_shared_row_actions(still_cast_frame, m
 
     place_rows = [label.replace("&", "") for label, _run in place_menu_rows(frame, "queue")]
     assert "Arrange in the Play Queue Window..." in place_rows
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="Native wx display required for interface profile menu and controls.",
+)
+def test_native_profiles_switch_custom_and_keep_episode_actions(cast_frame, monkeypatch):
+    from quill.core.podcasts import interface_profiles as profiles
+    from quill.ui.podcasts import interface_profiles as ui
+
+    frame = cast_frame
+    assert frame.show_place("inbox", focus=False)
+    library = frame._podcast_library
+    original_shows = tuple(show.id for show in library.shows)
+    state = profiles.read(library, frame._cast_menu_mode())
+    key = profiles.duplicate(state, "simple", "My little Cast")
+    ui._apply(frame, state, key)
+    assert profiles.read(library, frame._cast_menu_mode())["active"] == key
+    assert frame._current_place == "podcasts"
+    assert {row.id for row in frame._visible_places()} == set(profiles.SIMPLE_PLACES)
+    assert not frame._favorite_toggle_btn.IsShown()
+    assert len(frame._main_chapter_buttons) == 3
+    assert all(button.IsShown() for button in frame._main_chapter_buttons)
+    titles = [
+        frame.frame.GetMenuBar().GetMenuLabelText(i)
+        for i in range(frame.frame.GetMenuBar().GetMenuCount())
+    ]
+    assert "AI" not in titles and "Transcript" in titles
+    state = profiles.read(library, frame._cast_menu_mode())
+    ui._apply(frame, state, "advanced")
+    assert frame._favorite_toggle_btn.IsShown()
+    assert tuple(show.id for show in library.shows) == original_shows

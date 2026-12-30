@@ -20,6 +20,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 from quill.core import net_public
@@ -271,7 +272,12 @@ def auth_for_url(show: PodcastShow, url: str) -> tuple[str, str]:
     request host equals the feed's host exactly (case-insensitive; a
     subdomain is a different host), and a password is actually stored.
     """
-    if show.is_local or not show.feed_username or not show.feed_url:
+    if (
+        getattr(show, "public_collection_only", False)
+        or show.is_local
+        or not show.feed_username
+        or not show.feed_url
+    ):
         return ("", "")
     if not _hosts_match(show.feed_url, url):
         return ("", "")
@@ -290,6 +296,8 @@ def auth_header_for_url(show: PodcastShow, url: str) -> str:
     private feeds behave exactly as before. The provider returns a header the
     host attaches -- it makes no network call of its own.
     """
+    if getattr(show, "public_collection_only", False):
+        return ""
     from quill.core.podcasts import feed_auth_registry
 
     provider_header = feed_auth_registry.auth_header_from_providers(show.feed_url, url)
@@ -322,6 +330,14 @@ def playback_source(show: PodcastShow, episode: PodcastEpisode) -> str:
     same-host gate yields credentials (mpv and the ffmpeg relay accept
     userinfo URLs; QUILL's own log lines are scrubbed by
     ``quill.stability.redaction.redact_url_userinfo``)."""
+    if getattr(show, "public_collection_only", False):
+        from quill.core.podcasts.public_collection_feed import verified_audio
+
+        return (
+            episode.downloaded_path
+            if episode.downloaded_path and verified_audio(Path(episode.downloaded_path))
+            else ""
+        )
     if episode.downloaded_path:
         return episode.downloaded_path
     return url_with_auth(show, episode.audio_url)

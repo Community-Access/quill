@@ -23,7 +23,7 @@ def people(episode: Any) -> tuple[str, ...]:
 def _recording(host: Any, episode: Any) -> Path | None:
     value = getattr(episode, "downloaded_path", "")
     if not value or not Path(value).is_file():
-        host._announce("Download this episode first, then choose Make a Transcript.")
+        host._announce("Download this episode first, then choose Transcribe Episode.")
         return None
     return Path(value)
 
@@ -57,9 +57,11 @@ def _target(show: Any, episode: Any, row: Any) -> Episode:
     )
 
 
-def make_transcript(host: Any, show: Any, episode: Any, row: Any = None) -> None:
+def make_transcript(
+    host: Any, show: Any, episode: Any, row: Any = None, *, source: Path | None = None
+) -> None:
     """A context menu passes its own episode, even when another one is playing."""
-    source = _recording(host, episode)
+    source = source or _recording(host, episode)
     if source is None:
         return
     try:

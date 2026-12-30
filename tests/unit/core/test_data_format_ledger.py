@@ -44,10 +44,14 @@ def test_additive_lite_settings_warn_about_old_readers() -> None:
     assert lossy["lite.settings"] == 1
 
 
-def test_cast_browse_queue_requires_a_reader_that_retains_its_episodes() -> None:
-    writes, reads, lossy = formats_for_build("cast")
-    assert writes["cast.library"] == reads["cast.library"] == 3
-    assert "cast.library" not in lossy
+def test_guarded_podcast_library_requires_updated_readers_on_both_writers() -> None:
+    for app in ("cast", "radio"):
+        writes, reads, lossy = formats_for_build(app)
+        assert writes["cast.library"] == reads["cast.library"] == 4
+        assert "cast.library" not in lossy
+    writes, reads, lossy = formats_for_build("radio")
+    assert writes["radio.favorites"] == reads["radio.favorites"] == 2
+    assert lossy["radio.favorites"] == 1
 
 
 def test_the_ledger_starts_the_clock_and_only_goes_up(tmp_path: Path) -> None:
@@ -97,6 +101,7 @@ def test_recording_at_launch_lands_in_the_right_folder(
     ledger_mod.record_running_build("quilllite", "1.2.0")
     shared = ledger_mod.read_ledger(Path(quill_data_dir))
     assert shared.high("radio.favorites") == 2 and shared.high("lite.settings") == 0
+    assert shared.high("cast.library") == 4
     assert ledger_mod.read_ledger(lite).high("lite.settings") == 2
 
 

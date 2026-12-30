@@ -223,3 +223,10 @@ def test_the_favorites_toggle_carries_its_state_in_the_label() -> None:
     host._podcast_library.find_show("the daily").is_favorite = True
     host._refresh_favorite_toggle()
     assert host._favorite_toggle_btn.label == "Remove from &Favorites"
+
+
+def test_stop_is_available_during_pending_public_collection_download():
+    host = _host(selected=("episode", "the daily\x00e4"))
+    host._podcast_controller._public_collection_pending_play = object()
+    host._refresh_transport_controls()
+    assert host._stop_btn.enabled is True

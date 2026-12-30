@@ -34,8 +34,8 @@ from quill.ui.whats_new import append_changelog_item, append_whats_new_item
 #: -- and because the frame importing them from here avoids the circular
 #: import the other direction would need.
 APP_TITLE = "QUILL Cast"
-APP_VERSION = "2.0.1"
-APP_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
+APP_VERSION = "2.1.0"
+APP_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 APP_REPO = "Community-Access/quill"
 # Every feed, episode and directory request names QUILL Cast and its release
 # (check.md bug 1), the way Quill Radio and Quill Weather already do.
@@ -97,10 +97,15 @@ class CastMenuBarMixin(
         self._advanced_row(subs_menu, "import_opml", import_id, "&Import OPML...\tCtrl+Alt+I")
         self._advanced_row(subs_menu, "export_opml", export_id, "&Export OPML...\tCtrl+Alt+E")
         folder_id = wx.NewIdRef()
-        subs_menu.Append(folder_id, self._menu_label("New &Folder...", "podcasts.new_folder"))
+        self._area_row(
+            subs_menu,
+            "folders",
+            folder_id,
+            self._menu_label("New &Folder...", "podcasts.new_folder"),
+        )
         move_id, copy_id = wx.NewIdRef(), wx.NewIdRef()
-        subs_menu.Append(move_id, "&Move to Folder...\tCtrl+Shift+V")
-        subs_menu.Append(copy_id, "&Copy to Folder...\tCtrl+Shift+Y")
+        self._area_row(subs_menu, "folders", move_id, "&Move to Folder...\tCtrl+Shift+V")
+        self._area_row(subs_menu, "folders", copy_id, "&Copy to Folder...\tCtrl+Shift+Y")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_library_move_to_folder(), id=move_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_library_copy_to_folder(), id=copy_id)
         self._keep_menu_ids(refresh_id, move_id, copy_id)
@@ -110,14 +115,9 @@ class CastMenuBarMixin(
         self._area_row(subs_menu, "acb_media", acb_id, "Follo&w ACB Media Podcasts\tCtrl+Alt+B")
         # LibriVox books, a podcast each, a collection at a time: Quill Radio
         # has the same command on the same key (ui/podcasts/audiobook_collections_command).
-        from quill.ui.podcasts import audiobook_collections_command as audiobooks
+        from quill.ui.podcasts.followed_collection_commands import add_collection_items
 
-        audiobooks_id = wx.NewIdRef()
-        subs_menu.Append(
-            audiobooks_id, self._menu_label(audiobooks.MENU_LABEL, audiobooks.COMMAND_ID)
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_audiobook_collections(), id=audiobooks_id)
-        self._keep_menu_ids(audiobooks_id)
+        add_collection_items(self, subs_menu, wx)
         subs_menu.AppendSeparator()
         subs_menu.Append(settings_id, "&Settings for This Podcast...\tCtrl+Alt+,")
         # The second directory's key. Somewhere you go, not something you meet:
@@ -287,11 +287,18 @@ class CastMenuBarMixin(
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_free_up_space(), id=free_space_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_run_maintenance(), id=housekeeping_id)
-        menu_bar.Append(downloads_menu, "&Downloads")
+        if self._cast_area_visible("downloads") or self._cast_shows_row("free_space"):
+            menu_bar.Append(downloads_menu, "&Downloads")
+        else:
+            downloads_menu.Destroy()
         self._build_tools_menu(menu_bar)  # podcasts_menu_tools.py
         # AI before Window, as in QUILL; it was Help > AI Features until R-MENUS.
         if self._cast_area_enabled("ai_features"):
-            self._append_cast_ai_menu(menu_bar)  # cast_ai_host.py
+            self._append_cast_ai_menu(menu_bar)  # register commands even when hidden
+            from quill.core.podcasts.interface_profiles import area_visible
+
+            if not area_visible(self._podcast_library, "ai_features"):
+                menu_bar.Remove(menu_bar.GetMenuCount() - 1).Destroy()
 
         # No Community menu here (Jeff, 2026-09-30): the pre-release assistant it
         # carried was removed from the whole family.
@@ -407,7 +414,7 @@ class CastMenuBarMixin(
         self._advanced_row(help_menu, "prd", prd_id, "Product Re&quirements...\tCtrl+Alt+Y")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_podcasts_doc("userguide"), id=guide_id)
         self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self._open_podcasts_doc("release-notes-2.0"), id=notes_id
+            wx.EVT_MENU, lambda _e: self._open_podcasts_doc("release-notes-2.1.0"), id=notes_id
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_podcasts_doc("prd"), id=prd_id)
         help_menu.AppendSeparator()
@@ -491,7 +498,11 @@ class CastMenuBarMixin(
         while the feature is on and Safe Mode is off. No access letter: every
         letter of "Spotify" is spent on this menu (GATE-14).
         """
-        if not self.features.is_enabled("future.spotify") or self._safe_mode:
+        if (
+            not self.features.is_enabled("future.spotify")
+            or self._safe_mode
+            or not self._cast_area_visible("spotify")
+        ):
             return
         podcasts_menu.AppendSeparator()
         spotify = wx.Menu()

@@ -60,8 +60,11 @@ class CastToolsMenuMixin:
         app._area_row(menu, "watched_folders", watched_id, "&Watched Folders...\tCtrl+Alt+W")
         # Carry My Place Between Machines... was reachable only from the
         # Command Palette until qc.md C2-03 gave it a row.
-        menu.Append(
-            carry_id, app._menu_label("&Carry My Place Between Machines...", "media.sync_places")
+        app._area_row(
+            menu,
+            "sync",
+            carry_id,
+            app._menu_label("&Carry My Place Between Machines...", "media.sync_places"),
         )
         app._resume_menu_item_id = wx.NewIdRef()
         app._resume_menu_item = menu.AppendCheckItem(
@@ -72,7 +75,7 @@ class CastToolsMenuMixin:
         menu.AppendSeparator()
         # The Global Hotkeys manager opens the same dialog QUILL uses
         # (GlobalHotkeysMixin), scoped to this app's own commands.
-        menu.Append(hotkeys_id, "&Global Hotkeys...\tCtrl+Alt+Shift+H")
+        app._area_row(menu, "global_hotkeys", hotkeys_id, "&Global Hotkeys...\tCtrl+Alt+Shift+H")
         # Quiet Hours and Export / Import My Setup: the shared rows Quill Radio
         # keeps on its Help menu (quill/ui/support_menu.py).
         from quill.ui.support_menu import append_setup_items

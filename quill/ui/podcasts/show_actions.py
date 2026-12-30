@@ -43,6 +43,7 @@ from quill.ui.podcasts.folder_prompts import (
 )
 from quill.ui.podcasts.manager_lookups import active_download, download_id
 from quill.ui.podcasts.player_volume_boost import apply as _apply_volume_boost
+from quill.ui.podcasts.public_collection_play import cancel as cancel_pending_collection_play
 
 
 def toggle_favorite(
@@ -86,20 +87,20 @@ def start_episode_playback(
     automatic_resume: bool = False,
     announce: Callable[[str], None] | None = None,
 ) -> bool:
-    """Start one episode on the shared player, with the show's effective
-    settings and an authenticated source (private feeds embed same-host
-    credentials for streaming). The one implementation behind every Play
-    call site, so speed/EQ/skip settings and feed auth can never drift
-    apart between surfaces. Returns False when there is nothing to play.
-
-    A streamed episode whose audio is already sitting in the playback cache is
-    played from that file rather than fetched again -- the same bytes, minus
-    the network. See ``core/podcasts/playback_cache.py``."""
+    """Start eligible audio; public collections require verified local MP3."""
     from quill.core.podcasts import feed_auth, intro_skip, playback_cache, resume_rewind
+    from quill.core.podcasts.public_collection_feed import PUBLIC_DOWNLOAD_MESSAGE, restricted
 
+    cancel_pending_collection_play(controller)
     settings = library.effective_settings(show)
     source = ""
-    if not episode.downloaded_path and settings.playback_cache:
+    if restricted(show):
+        source = feed_auth.playback_source(show, episode)
+        if not source:
+            if announce is not None:
+                announce(PUBLIC_DOWNLOAD_MESSAGE)
+            return False
+    if not restricted(show) and not episode.downloaded_path and settings.playback_cache:
         cached = playback_cache.cached_audio(show.id, episode.guid, episode.audio_url)
         if cached is not None:
             playback_cache.touch(cached)
@@ -145,9 +146,7 @@ def start_episode_playback(
         # resumed (and therefore not skipped) still gets its skip the first time
         # it starts from zero.
         intro_skip.mark_skipped(episode)
-    # Volume Boost is per podcast (2.8), so it is applied *after* the episode
-    # is loaded rather than passed with it: the engine has to exist to be told,
-    # and the level belongs to the show rather than to the episode.
+    # Volume Boost is per show, applied after loading the engine (2.8).
     _apply_volume_boost(controller, settings)
     return True
 
@@ -167,7 +166,6 @@ def enqueue_episode_download(
 
     *library*, when given, lets the podcast's preferred audio variant decide
     which file is fetched (7.12). Otherwise use the publisher's enclosure.
-    Join an active transfer without resetting its progress or pause state.
     """
     from quill.core.podcasts import feed_auth
     from quill.ui.podcasts.manager_dialog import episode_destination
@@ -176,14 +174,14 @@ def enqueue_episode_download(
     if active_download(download_queue, item_id):
         return
     destination = episode_destination(download_root, show, episode)
-    # The podcast's preferred audio variant (7.12). Podcasting 2.0's
-    # alternateEnclosure tags were already being parsed and never used; a
-    # podcast can now say "the smallest file" or "the best quality" and this is
-    # where that is honoured. It **falls back to the publisher's own enclosure**
-    # whenever the preference cannot be met, so a preference can never leave an
-    # episode unplayable.
+    # Ordinary shows honor the preferred audio variant (7.12), falling back
+    # to the publisher enclosure; public collections use that enclosure only.
     url = episode.audio_url
-    if library is not None:
+    from quill.core.podcasts.public_collection_feed import restricted
+
+    if restricted(show):
+        destination = destination.with_suffix(".mp3")
+    elif library is not None:
         from quill.core.podcasts.show_policy import audio_url
 
         url = audio_url(library, show, episode)
@@ -193,10 +191,9 @@ def enqueue_episode_download(
         episode_guid=episode.guid,
         url=url,
         destination=destination,
-        # Computed for the address actually fetched (#3012): an alternate
-        # enclosure on another host, or over plain http, must not get the
-        # credentials the publisher's own enclosure would.
+        # Alternate enclosures must not get another host's credentials (#3012).
         auth_header=feed_auth.auth_header_for_url(show, url),
+        **({"public_collection_only": True} if restricted(show) else {}),
     )
 
 
@@ -218,7 +215,11 @@ def start_playback_cache(
     """
     from quill.core.podcasts import feed_auth, playback_cache
 
-    if episode.downloaded_path or not episode.audio_url:
+    if (
+        getattr(show, "public_collection_only", False)
+        or episode.downloaded_path
+        or not episode.audio_url
+    ):
         return ""
     if playback_cache.cached_audio(show.id, episode.guid, episode.audio_url) is not None:
         return ""

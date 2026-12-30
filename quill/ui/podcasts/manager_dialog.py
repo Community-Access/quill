@@ -482,6 +482,9 @@ class PodcastManagerDialog(
             show_modal_dialog(self.dialog, "Podcasts", announce=self._announce)
         finally:
             self._podcast_manager_closed = True
+            from quill.ui.podcasts.public_collection_play import cancel
+
+            cancel(getattr(self, "_controller", None), owner=self)
             # The controller keeps playing after this dialog closes -- only
             # the dialog itself is torn down.
             from quill.ui.podcasts.episode_cursor_ui import flush_cursor
@@ -963,7 +966,10 @@ class PodcastManagerDialog(
         show = self._show_for_selected_episode(self._episodes.GetFirstSelected())
         if show is None:
             return
-        self._play_episode(show, episode, resume_ms=episode.position_ms)
+        from quill.ui.podcasts.public_collection_play import request
+
+        if not request(self, show, episode):
+            self._play_episode(show, episode, resume_ms=episode.position_ms)
 
     def _play_episode(self, show: PodcastShow, episode: PodcastEpisode, *, resume_ms: int) -> None:
         from quill.ui.podcasts.show_actions import start_episode_playback
@@ -975,6 +981,7 @@ class PodcastManagerDialog(
             episode,
             resume_ms=resume_ms,
             automatic_resume=True,
+            announce=self._announce,
         ):
             return
         self._update_now_playing()

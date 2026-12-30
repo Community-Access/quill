@@ -123,7 +123,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "favorite episode or podcast. Alt+Shift+M adds it to a collection. "
             "Needs Review, at the top while anything "
             "waits there, lists podcasts whose feeds stopped working; Enter on it, "
-            "or on a podcast under it, opens Review Feed Repairs."
+            "or on a podcast under it, opens Review Feed Repairs. Collections holds "
+            "followed publishers separately. Open a publisher to refresh its podcasts; "
+            "Enter on a collection podcast previews it without playing or following."
         )
         from quill.ui import app_context_help
         from quill.ui.podcasts.library_tree import describe_review_row
@@ -131,8 +133,8 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         app_context_help.set_selection_help(self._shows_tree, lambda: describe_review_row(self))
         set_accessible_name(
             self._shows_tree,
-            "Your podcasts: folders and podcasts; Enter on a podcast plays its next "
-            "episode, Shift+F10 opens all actions",
+            "Your podcasts and collections: Enter on a podcast you follow plays "
+            "its next episode; Enter on a collection podcast previews it; Shift+F10 actions",
         )
         self._content.attach(episode_list, self._shows_tree, list_heading=self._list_heading)
         content_column = wx.BoxSizer(wx.VERTICAL)
@@ -260,6 +262,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
 
         panel.SetSizer(root)
         self._main_panel = panel
+        from quill.ui.podcasts.interface_profiles import refresh_buttons
+
+        refresh_buttons(self)
         panel.Enable(not getattr(self, "_podcast_library_loading", False))
         self._rebuild_places()
         self._reload_library_tree()

@@ -44,7 +44,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$version = "2.0.1"
+$version = "2.1.0"
 if ($DevVersion) { $version = $DevVersion }
 
 # Authenticode code signing is opt-in (docs/code-signing.md). Set the request
@@ -214,6 +214,8 @@ Copy-Item (Join-Path $repoRoot "docs\key-card.md") $docsDir -Force
 Copy-Item (Join-Path $repoRoot "docs\key-card.html") $docsDir -Force
 Copy-Item (Join-Path $repoRoot "docs\release-notes-2.0.md") $docsDir -Force
 Copy-Item (Join-Path $repoRoot "docs\release-notes-2.0.html") $docsDir -Force
+Copy-Item (Join-Path $repoRoot "docs\release-notes-2.1.0.md") $docsDir -Force
+Copy-Item (Join-Path $repoRoot "docs\release-notes-2.1.0.html") $docsDir -Force
 Copy-Item (Join-Path $repoRoot "docs\prd.md") $docsDir -Force
 Copy-Item (Join-Path $repoRoot "docs\prd.html") $docsDir -Force
 # The changelog lives in docs\ with the rest since 2.0.0 (2026-10-03).
