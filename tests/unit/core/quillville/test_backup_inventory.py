@@ -150,6 +150,8 @@ def _fill(folders: dict[str, Path]) -> None:
     _write(shared / "sound_schemes" / "Calm" / "scheme.json", {"name": "Calm"})
     (shared / "sound_schemes" / "Calm" / "open.wav").write_bytes(b"RIFF....WAVE")
     _write(shared / "weather_locations.json", {"places": ["Denver"]})
+    _write(shared / "listening_positions.json", {"example": 1234})
+    _write(shared / "player-last-session.json", {"rows": [["Private", "/private/player-file", 0]]})
     _write(shared / "mastodon-accounts.json", {"accounts": [{"handle": "@me@example.social"}]})
     _write(shared / "wordpress-sites.json", {"sites": [{"name": "My Blog", "site_url": "x"}]})
     _write(
@@ -190,6 +192,7 @@ def test_a_backup_carries_what_people_made_and_names_what_it_leaves(
         "apps/family/sound_schemes/Calm/scheme.json",
         "apps/family/sound_schemes/Calm/open.wav",
         "apps/weather/weather_locations.json",
+        "apps/player/listening_positions.json",
         "apps/quilllite/abbreviations.json",
         "apps/quilllite/dictionaries/personal.json",
         "apps/quilllite/dictation.md",
@@ -200,6 +203,10 @@ def test_a_backup_carries_what_people_made_and_names_what_it_leaves(
     for left in ("scanner.json", "recovery/slot.json", "en_US-download", "logs/", "doc.bak"):
         assert not any(left in name for name in names), left
     assert "hunter2" not in everything and "AQAAANCMnd8" not in everything
+    assert not any("player-last-session.json" in name for name in names)
+    assert "/private/player-file" not in everything
+    session = next(row for row in ENTRIES if row.name == "player-last-session.json")
+    assert session.decision == "machine" and "local paths" in session.why
     assert manifest["format"] == 2
     accounts = manifest["sign_in_again"]
     assert "Mastodon: @me@example.social" in accounts
@@ -229,6 +236,8 @@ def test_a_backup_comes_back_on_a_new_computer(
     assert (new["lite"] / "dictation.md").read_text(encoding="utf-8").startswith("# Words")
     assert (new["scan"] / "scanner-profiles" / "Book.json").is_file()
     assert not (new["scan"] / "scanner.json").exists()
+    assert not (new["shared"] / "player-last-session.json").exists()
+    assert json.loads((new["shared"] / "listening_positions.json").read_text()) == {"example": 1234}
     assert "Mastodon: @me@example.social" in result.sign_in_again
     assert "sign in again to" in result.message
 
