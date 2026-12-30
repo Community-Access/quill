@@ -296,7 +296,7 @@ class CastViewMenuMixin:
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_hide_caught_up(), id=self._hide_caught_up_item_id
         )
-        if self._cast_area_enabled("inbox"):
+        if self._cast_area_visible("inbox"):
             from quill.ui.podcasts.inbox_browse_ui import add_view_menu_item
 
             add_view_menu_item(self, library, wx)
@@ -332,21 +332,20 @@ class CastViewMenuMixin:
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_cast_status_bar(), id=self._status_bar_item_id
         )
-        # Present in both modes, always, and it says which mode is in force: the
-        # one row a mode must never hide is the row that changes the mode.
+        from quill.ui.podcasts.interface_profiles import edit_profiles, open_profiles
+
         self._advanced_item_id = wx.NewIdRef()
-        view_menu.AppendCheckItem(
-            self._advanced_item_id, "Advanced Feature&s\tCtrl+Alt+Shift+G"
-        ).Check(menu_mode.normalize_mode(self._podcast_history.menu_mode) == menu_mode.ADVANCED)
-        self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self._toggle_advanced_menus(), id=self._advanced_item_id
-        )
+        view_menu.Append(self._advanced_item_id, "Interface Profile&s...\tCtrl+Alt+Shift+G")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: open_profiles(self), id=self._advanced_item_id)
+        customize_id = wx.NewIdRef()
+        view_menu.Append(customize_id, "C&ustomize Interface Profiles...")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: edit_profiles(self), id=customize_id)
         features_id = wx.NewIdRef()
-        # Radio's chord for the same command (family rule 2), and the menu-bar
-        # gate's rule that every row shows a keyboard route.
-        view_menu.Append(features_id, "&Customize Features...	Ctrl+Alt+C")
+        view_menu.Append(features_id, "&Customize Features...\tCtrl+Alt+C")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_cast_app_features(), id=features_id)
-        self._keep_menu_ids(self._status_bar_item_id, self._advanced_item_id, features_id)
+        self._keep_menu_ids(
+            self._status_bar_item_id, self._advanced_item_id, customize_id, features_id
+        )
 
     # -- the toggles ------------------------------------------------------- #
 
@@ -356,7 +355,9 @@ class CastViewMenuMixin:
 
     def _cast_shows_row(self, row: str) -> bool:
         """Whether an advanced row is built. What ``_build_menu_bar`` asks."""
-        return menu_mode.shows(self._cast_menu_mode(), row)
+        from quill.core.podcasts.interface_profiles import advanced_visible
+
+        return advanced_visible(self._podcast_library, row, self._cast_menu_mode())
 
     def _toggle_advanced_menus(self) -> None:
         """Switch the mode, save it, and rebuild the bar so it takes effect now.
@@ -470,3 +471,39 @@ class CastViewMenuMixin:
     def _cast_area_enabled(self, area_id: str) -> bool:
         """Whether an area survives the listener's switches. Menus ask this."""
         return area_id not in self._cast_app_features().disabled
+
+    def _cast_area_visible(self, area_id: str) -> bool:
+        from quill.core.podcasts.interface_profiles import area_visible
+
+        return self._cast_area_enabled(area_id) and area_visible(
+            getattr(self, "_podcast_library", None), area_id
+        )
+
+    def _profile_keymap_entries(self) -> frozenset[str] | None:
+        from quill.core.podcasts.profile_shortcuts import EDITABLE
+        from quill.ui.podcasts.interface_profiles import profile_shortcuts_active
+
+        return EDITABLE if profile_shortcuts_active(self) else None
+
+    def _profile_binding_allowed(self, command: str, binding: str, conflicts: list[str]) -> bool:
+        from quill.core.podcasts.profile_shortcuts import PROTECTED
+
+        editable = self._profile_keymap_entries()
+        if editable is None:
+            return True
+        if (
+            command not in editable
+            or binding in PROTECTED
+            or any(other not in editable for other in conflicts)
+        ):
+            self._announce(
+                "That shortcut is reserved or belongs to a shared command. "
+                "Choose another key, or edit shared keys in Keep current experience."
+            )
+            return False
+        return True
+
+    def _profile_save_keymap(self) -> bool:
+        from quill.ui.podcasts.interface_profiles import save_shortcuts
+
+        return save_shortcuts(self)

@@ -149,6 +149,7 @@
         "title": "Help and settings",
         "rows": [
           "Preferences",
+          "Interface Profiles",
           {
             "row": "app.repeat_last_result",
             "as": "Repeat Last Result"

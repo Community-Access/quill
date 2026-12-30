@@ -82,7 +82,14 @@ class CollectionEpisodesDialog:
             "Nothing downloads automatically.",
             self._add_queue,
         )
-        describe_group(rows, play_btn, download_btn, pause_btn, stop_btn, queue_btn)
+        transcribe = self._button(
+            rows,
+            "Transcribe &Episode...",
+            "Open transcription options for the selected verified local episode.",
+            self._transcribe,
+        )
+        describe_group(rows, play_btn, download_btn, pause_btn, stop_btn, queue_btn, transcribe)
+        self.episodes.Bind(wx.EVT_CONTEXT_MENU, self._episode_menu)
         root.Add(rows, 0, wx.ALL | wx.EXPAND, 8)
         rows = wx.StaticBoxSizer(wx.HORIZONTAL, self.dialog, "Seek and collection actions")
         back_btn = self._button(
@@ -297,6 +304,26 @@ class CollectionEpisodesDialog:
             self.session.say("Choose an episode first.")
             return
         self.session.download_or_play(selected.guid, play=play, create_player=self._create_player)
+
+    def _episode_menu(self, _event: Any) -> None:
+        menu = self.wx.Menu()
+        try:
+            item = menu.Append(self.wx.ID_ANY, "Transcribe Episode...")
+            menu.Bind(self.wx.EVT_MENU, lambda _e: self._transcribe(), item)
+            self.episodes.PopupMenu(menu)
+        finally:
+            menu.Destroy()
+
+    def _transcribe(self) -> None:
+        if not self.session.alive() or getattr(self.host, "_safe_mode", False):
+            return
+        selected = self._selection()
+        if selected is None:
+            self.session.say("Choose an episode first.")
+            return
+        from quill.ui.podcasts.episode_transcribe import local_collection
+
+        local_collection(self.host, self.session.show_id, selected.guid, selected.audio_url)
 
     def _add_queue(self) -> None:
         selected = self._selection()

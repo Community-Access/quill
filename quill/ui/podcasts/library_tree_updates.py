@@ -122,7 +122,10 @@ def reload_tree(host: Any, *, keep_key: tuple[Any, ...] | None = None) -> None:
             library.extra_settings = dict(library.extra_settings)
             set_setting(library, "library_counts", "none")
     nodes = library_nodes(library, shows, unheard=unheard)
-    nodes.append(collection_plan(host))
+    from quill.core.podcasts.interface_profiles import area_visible
+
+    if area_visible(library, "collections"):
+        nodes.append(collection_plan(host))
     shape = _shape(nodes)
     items = getattr(host, "_cast_tree_items", {})
     labels = getattr(host, "_cast_tree_labels", {})

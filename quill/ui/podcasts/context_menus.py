@@ -175,15 +175,29 @@ def episode_row_menu(host: Any) -> None:
     show, episode = pair
     wx = host._wx
     menu = wx.Menu()
+    from quill.core.podcasts.interface_profiles import selected
+
+    compact = (
+        bool(selected(host._podcast_library).get("compact"))
+        if getattr(host, "_podcast_library", None)
+        else False
+    )
+    more = wx.Menu() if compact else menu
     selected_count = host._episodes.GetSelectedItemCount()
     if selected_count > 1:
-        host._append_bulk_episode_items(menu, selected_count)
-        _append_bulk_cast_items(host, menu, selected_count)
+        host._append_bulk_episode_items(more, selected_count)
+        _append_bulk_cast_items(host, more, selected_count)
     if selected_count == 1:
         from quill.ui.podcasts.arrange import append_menu
 
-        append_menu(host, menu, "list")
-    _append_selection_items(host, menu, selected_count)
+        if compact:
+            from quill.ui.podcasts.my_command_menu import append_pins
+
+            append_pins(host, menu, "list")
+            append_menu(host, more, "list", include_pins=False)
+        else:
+            append_menu(host, menu, "list")
+    _append_selection_items(host, more, selected_count)
     # The transport pair and the download-state items act on the player and
     # the transfer, not on the episode, so they stay pinned above the
     # listener's order rather than inside it (as the Manager had them).
@@ -202,25 +216,25 @@ def episode_row_menu(host: Any) -> None:
         if (queued_item is not None and queued_item.status == "paused")
         else "Pause Do&wnload"
     )
-    pause_item = menu.Append(wx.ID_ANY, pause_label)
+    pause_item = more.Append(wx.ID_ANY, pause_label)
     pause_item.Enable(in_flight)
     if not in_flight:  # a dimmed item says why, like every row action below it
         from quill.core import dimmed_reason
 
         pause_item.SetHelp(dimmed_reason.explain(pause_label, dimmed_reason.not_downloading()))
-    menu.Bind(wx.EVT_MENU, lambda _e: host._on_pause_resume_download(None), pause_item)
+    more.Bind(wx.EVT_MENU, lambda _e: host._on_pause_resume_download(None), pause_item)
     from quill.ui.podcasts import context_rows
 
     # Cancel Download, Copy File, Copy Files to Folder, and Go to Podcast in a
     # list that mixes podcasts (context_rows owns the rows every menu shares).
     cross_show = getattr(host, "_current_show", None) is None
     context_rows.append_rows(
-        host, menu, context_rows.episode_rows(host, show, episode, cross_show=cross_show)
+        host, more, context_rows.episode_rows(host, show, episode, cross_show=cross_show)
     )
     from quill.ui.podcasts.failure_details_copy import append_copy_details_item
 
     append_copy_details_item(
-        menu, show, episode, queued_item, lambda text: host._announce(text), wx_module=wx
+        more, show, episode, queued_item, lambda text: host._announce(text), wx_module=wx
     )
     if getattr(host, "_current_place", "") == "recently_expired":
         restore = menu.Append(wx.ID_ANY, "&Restore to the Play Queue")
@@ -232,10 +246,32 @@ def episode_row_menu(host: Any) -> None:
         # Earshot parity R3: get the file again from wherever the feed says it is.
         from quill.ui.podcasts.refresh_audio_command import refresh_episode_audio
 
-        refresh = menu.Append(wx.ID_ANY, "Refresh Episode Audio...")
-        menu.Bind(wx.EVT_MENU, lambda _e: refresh_episode_audio(host), refresh)
+        refresh = more.Append(wx.ID_ANY, "Refresh Episode Audio...")
+        more.Bind(wx.EVT_MENU, lambda _e: refresh_episode_audio(host), refresh)
     menu.AppendSeparator()
-    build_menu(host, menu, resolved_episode_actions(host), chords=context_rows.command_chords(host))
+    actions = resolved_episode_actions(host)
+    chords = context_rows.command_chords(host)
+    if compact:
+        everyday = {"play", "play_next", "add_to_queue", "download", "toggle_played", "show_notes"}
+        positions = {row.id: index for index, row in enumerate(actions)}
+        build_menu(
+            host,
+            menu,
+            [row for row in actions if row.id in everyday],
+            chords=chords,
+            positions=positions,
+        )
+        build_menu(
+            host,
+            more,
+            [row for row in actions if row.id not in everyday],
+            chords=chords,
+            positions=positions,
+        )
+        context_rows.unique_menu_keys(more)
+        menu.AppendSubMenu(more, "&More Actions")
+    else:
+        build_menu(host, menu, actions, chords=chords)
     context_rows.unique_menu_keys(menu)  # the listener's order can pair any two letters
     _popup(host, menu)
 

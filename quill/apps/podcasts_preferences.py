@@ -52,7 +52,27 @@ def app_rows(host: Any) -> list[AppRow]:
     else:
         startup_help = "Starting with Windows is only available on Windows."
 
+    from quill.ui.podcasts.interface_profiles import edit_profiles, open_profiles
+
     rows = [
+        AppRow(
+            "interface_profile_switch",
+            "Switch Interface Profile...",
+            "Choose Simple, Standard, Advanced, or a custom named profile. "
+            "Does not change playback.",
+            "interface",
+            kind="action",
+            action=lambda: open_profiles(host),
+        ),
+        AppRow(
+            "interface_profile_edit",
+            "Customize Interface Profiles...",
+            "Copy, reset, and choose which controls are shown in each profile. "
+            "Does not change operational settings.",
+            "interface",
+            kind="action",
+            action=lambda: edit_profiles(host),
+        ),
         AppRow(
             "resume_on_launch",
             "Resume the last episode on &launch",

@@ -305,7 +305,11 @@ _TREE_EPISODE_ACTIONS = (
 
 def tree_episode_rows(host: Any, show: Any, episode: Any) -> list[tuple[str, Row]]:
     """The library tree's episode menu, after its Play, Stop and Download rows."""
-    rows = episode_rows(host, show, episode, cross_show=False)
+    from quill.ui.podcasts.episode_transcribe import rows as transcript_rows
+
+    rows = transcript_rows(host, show, episode) + episode_rows(
+        host, show, episode, cross_show=False
+    )
     rows.append(("&Go to Podcast", Row(lambda: go_to_podcast(host, show))))
     return rows + _from_table(host, "episode", show, episode, _TREE_EPISODE_ACTIONS)
 

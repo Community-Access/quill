@@ -57,6 +57,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     ("library", "The library"),
     ("chapters", "Chapters"),
     ("telling", "Telling you"),
+    ("interface", "Interface"),
     ("window", "The window"),
     ("data", "Data"),
 )

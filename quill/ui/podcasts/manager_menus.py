@@ -458,6 +458,7 @@ def build_menu(
     actions: list[ResolvedAction],
     *,
     chords: dict[str, str] | None = None,
+    positions: dict[str, int] | None = None,
 ) -> None:
     """Append *actions* to *menu* in order, with their Ctrl+N hints.
 
@@ -467,6 +468,8 @@ def build_menu(
     """
     wx = dialog._wx
     for index, resolved in enumerate(actions):
+        if positions is not None:
+            index = positions[resolved.id]
         label = resolved.label
         if index < DIRECT_KEY_COUNT and "\t" not in label:
             label = f"{label}\tCtrl+{index + 1}"

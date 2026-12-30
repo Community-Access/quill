@@ -1385,27 +1385,43 @@ Open Transcript in Editor</td>
 wherever it lives now.</p>
 <p>Now and then a menu row is dimmed. Cast tells you why, so you know
 what would make it work. Chapter 8 has more on that.</p>
-<h4 id="simple-and-advanced">Simple and Advanced</h4>
-<p>Cast starts in <strong>Simple</strong> mode, with menus that hold
-what you do week to week: follow, find, play, queue, download, settings
-and help. <strong>Advanced</strong> mode adds the rows you go looking
-for once you know they exist, such as backups, OPML import and export,
-Choose Columns, Quick Actions and the Quillins menu.</p>
-<ol type="1">
-<li>Choose <strong>View &gt; Advanced Features</strong>, or press
-<strong>Ctrl+Alt+Shift+G</strong>.</li>
-<li>Cast tells you which mode you are now in, and the menus change
-straight away.</li>
-<li>Press the same key again to switch back.</li>
-</ol>
-<p>Even in Simple mode, every Advanced command still works from the
-Command Palette (Ctrl+Shift+P) and from Go To. Nothing is out of reach.
-An Advanced row’s own key, though, works only while Advanced Features is
-on, because the key belongs to the menu row.</p>
-<p>If you would like an even smaller Cast, <strong>View &gt; Customize
-Features</strong> (Ctrl+Alt+C) can switch whole parts of it off, such as
-Downloads or the sleep timer. Whatever you turn off, you still have a
-podcast player. Chapter 6, Making Cast yours, tells you more.</p>
+<h4 id="interface-profiles">Interface Profiles</h4>
+<p>Choose <strong>View &gt; Interface Profiles</strong>
+(<strong>Ctrl+Alt+Shift+G</strong>) to switch among Simple (just
+listen), Standard (organize and discover), Advanced (all menus), and
+your own named profiles. New listeners start with Simple. On the first
+launch after upgrading, Cast offers the choice once; choose Keep current
+experience or press Escape to keep your existing arrangement. Each
+choice describes itself as you arrow through the list.</p>
+<p>Simple shows Podcasts, New Episodes, Continue Listening, Play Queue
+and Downloads in Places, and keeps listening controls foremost.
+Additional episode-list actions are under More Actions; your favorite
+pinned commands stay at the top. Standard adds the everyday organization
+features; Advanced shows the complete interface. A profile does not
+enable unreleased features or change which services, automation or
+providers you allow.</p>
+<p>Choose <strong>View &gt; Customize Interface Profiles</strong> or
+open Preferences (<strong>Ctrl+,</strong>) and choose Interface. Select
+a profile, then switch to it, customize its visible menu areas and main
+buttons, duplicate it as a new named profile, copy another profile’s
+layout, or reset a built-in level. Custom profiles can be renamed or
+removed; no listening data is deleted. Changes to Places order and
+visibility, columns, pins, and starting view made in the normal Cast
+arrangement tools belong to the active profile; they are saved when you
+switch away. Existing named layouts remain available in View &gt;
+Arrange.</p>
+<p>Switching profiles never restarts Cast, stops playback, changes your
+download or sync policies, grants AI access, or removes your
+subscriptions and media. Hidden menu actions remain searchable in the
+Command Palette (Ctrl+Shift+P) and Go To (Ctrl+G), subject to the
+underlying feature and current selection. Some shortcuts attached only
+to hidden menu rows are available again when you show those rows.
+Keyboard Shortcuts in a chosen profile edits a set of safe local Cast
+keys for that profile only, including Browse, Where Am I, and Now
+Playing. Shared family keys, Transcribe Episode and the profile chooser
+are protected. Edit shared shortcuts in Keep current experience.
+Customize Features still controls operational preferences separately
+from the visual profile.</p>
 <h3 id="windows-that-stay-open">Windows that stay open</h3>
 <p>Most of what Cast opens is a window of its own rather than a box you
 have to finish with first: Add Podcast, Feed Check, Settings for This
@@ -2391,9 +2407,15 @@ Transcript window stays open where you left it.</p>
 an episode or chapter</h4>
 <p>Select a downloaded episode. Press <strong>Alt+Shift+T</strong> for
 <strong>Make a Transcript of This Episode…</strong>. You can also press
-<strong>Alt+T</strong>, then <strong>M</strong>, or use the episode’s
-<strong>Shift+F10</strong> menu. If Cast asks for a download, download
-the episode first.</p>
+<strong>Alt+T</strong>, then <strong>B</strong>, or use the episode’s
+<strong>Shift+F10</strong> menu. For an eligible public episode Cast
+offers to download it, then opens the transcription options. No
+transcription starts before review. Collection episodes must have a
+verified local download first. If a transcription is already running,
+Cast opens Progress rather than starting it twice. A transcript made
+before offers Read Transcript and Transcribe Again. The selected episode
+is used even while another episode is playing. The Now Playing window
+acts on the playing episode.</p>
 <p>For a shorter job, press <strong>Alt+Shift+H</strong> for
 <strong>Make a Transcript of This Chapter…</strong> and choose a
 chapter. In <strong>Chapter List</strong> you can also open a chapter’s
@@ -5159,15 +5181,15 @@ can find chapters in it. It is on to start with, and the audio is
 cleared away by itself. <strong>Space for streamed episodes</strong>
 sets how much room that may take.</p>
 <p>Two Advanced rows on the Downloads menu act on those rules straight
-away; turn on View &gt; Advanced Features (Ctrl+Alt+Shift+G) to see them
-and use their keys. <strong>Free Up Space</strong> (Ctrl+Alt+F) applies
-those rules now and tells you how much space came back. <strong>Run
-Housekeeping Now</strong> (Ctrl+Alt+H) does the whole tidy-up at once:
-expired queue episodes, Recently Expired, Inbox limits and storage, and
-tells you what it did in one sentence. It also runs after every check.
-In Simple mode, Free Up Space is still on the Downloads place’s
-Applications key menu, and both are always in the Command Palette
-(Ctrl+Shift+P).</p>
+away; turn on View &gt; Interface Profiles (choose Advanced)
+(Ctrl+Alt+Shift+G) to see them and use their keys. <strong>Free Up
+Space</strong> (Ctrl+Alt+F) applies those rules now and tells you how
+much space came back. <strong>Run Housekeeping Now</strong> (Ctrl+Alt+H)
+does the whole tidy-up at once: expired queue episodes, Recently
+Expired, Inbox limits and storage, and tells you what it did in one
+sentence. It also runs after every check. In Simple mode, Free Up Space
+is still on the Downloads place’s Applications key menu, and both are
+always in the Command Palette (Ctrl+Shift+P).</p>
 <h3 id="playlists">Playlists</h3>
 <p>A playlist is a saved list of episodes you can come back to. There
 are two kinds. One you build by hand holds exactly what you put in it,
@@ -6100,11 +6122,11 @@ extras.</li>
 <p>If you forget where a feature went, the Command Palette
 (Ctrl+Shift+P) still lists its commands and tells you they are switched
 off in Customize Features.</p>
-<p><strong>Advanced Features</strong> (View &gt; Advanced Features,
-Ctrl+Alt+Shift+G) is a different switch. It leaves every feature on and
-adds the menu rows you need only now and then, such as Choose Columns,
-Quick Actions, backups and the Quillins menu. Chapter 2, Finding your
-way around, has more on Simple and Advanced.</p>
+<p><strong>Advanced Features</strong> (View &gt; Interface Profiles
+(choose Advanced), Ctrl+Alt+Shift+G) is a different switch. It leaves
+every feature on and adds the menu rows you need only now and then, such
+as Choose Columns, Quick Actions, backups and the Quillins menu. Chapter
+2, Finding your way around, has more on Simple and Advanced.</p>
 <h4 id="every-switch-in-customize-features">Every switch in Customize
 Features</h4>
 <p>Here is every checkbox, under its heading, so you can see at a glance
@@ -6524,9 +6546,9 @@ listen on more than one computer or in both Quill Radio and Cast. By the
 end, a new laptop or a bad day with a hard drive will cost you nothing
 but the time it takes to copy a file.</p>
 <p>Some of these commands are Advanced rows. If one is missing from the
-Podcasts or Tools menu, turn on View &gt; Advanced Features
-(<strong>Ctrl+Alt+Shift+G</strong>), or find it by name in the Command
-Palette (Ctrl+Shift+P).</p>
+Podcasts or Tools menu, turn on View &gt; Interface Profiles (choose
+Advanced) (<strong>Ctrl+Alt+Shift+G</strong>), or find it by name in the
+Command Palette (Ctrl+Shift+P).</p>
 <h3 id="listening-statistics">Listening statistics</h3>
 <p>Ever wondered how many hours went into podcasts this year? Cast keeps
 count, on your computer and nowhere else.</p>
@@ -6591,9 +6613,9 @@ episode, your notes, statistics, bookmarks and Go To order. Put it on a
 memory stick or in a cloud folder, and you can always get back to where
 you are today.</p>
 <p>Back Up My Podcasts and Restore from a Backup are Advanced rows, and
-their keys work only while View &gt; Advanced Features
-(Ctrl+Alt+Shift+G) is on. In Simple mode, type “back up” or “restore” in
-the Command Palette (Ctrl+Shift+P) instead.</p>
+their keys work only while View &gt; Interface Profiles (choose
+Advanced) (Ctrl+Alt+Shift+G) is on. In Simple mode, type “back up” or
+“restore” in the Command Palette (Ctrl+Shift+P) instead.</p>
 <ol type="1">
 <li>Press <strong>Ctrl+Alt+Shift+B</strong> (Podcasts &gt; Back Up My
 Podcasts, an Advanced row).</li>
@@ -7599,10 +7621,10 @@ it. If it ever goes missing, Cast tells you once when it opens.</p>
 (<strong>Ctrl+Alt+Shift+F1</strong>), an Advanced row, checks for it
 whenever you ask, and <strong>Help &gt; Get FFmpeg</strong>
 (<strong>Ctrl+Alt+Shift+F</strong>), another Advanced row, puts it back.
-Turn on View &gt; Advanced Features (Ctrl+Alt+Shift+G) to see both and
-use their keys, or find either by name in the Command Palette
-(Ctrl+Shift+P). Following, downloading and playing all work without
-it.</p>
+Turn on View &gt; Interface Profiles (choose Advanced)
+(Ctrl+Alt+Shift+G) to see both and use their keys, or find either by
+name in the Command Palette (Ctrl+Shift+P). Following, downloading and
+playing all work without it.</p>
 <h3 id="getting-help-from-support">Getting help from support</h3>
 <p>Support is run by Community Access, and a person reads every message.
 If something is wrong, or you have an idea, write to us.</p>
@@ -9323,7 +9345,7 @@ through the focused list, and arrows navigate its rows or tree.</p>
 <td>Ctrl+Alt+Shift+S</td>
 </tr>
 <tr>
-<td>Make a Transcript of This Episode</td>
+<td>Transcribe Episode</td>
 <td>Alt+Shift+T</td>
 </tr>
 <tr>
@@ -9580,7 +9602,7 @@ Chapter 9.</p>
 <td>Ctrl+Alt+C</td>
 </tr>
 <tr>
-<td>Advanced Features on or off</td>
+<td>Choose Interface Profile</td>
 <td>Ctrl+Alt+Shift+G</td>
 </tr>
 <tr>

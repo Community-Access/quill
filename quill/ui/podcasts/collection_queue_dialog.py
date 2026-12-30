@@ -80,7 +80,14 @@ class CollectionQueueDialog:
             "podcasts you follow are unchanged.",
             self._remove,
         )
-        describe_group(actions, play, next_btn, up, down, remove)
+        transcribe = self._button(
+            actions,
+            "Transcribe &Episode...",
+            "Transcribe the selected verified local audio.",
+            self._transcribe,
+        )
+        describe_group(actions, play, next_btn, up, down, remove, transcribe)
+        self.episodes.Bind(wx.EVT_CONTEXT_MENU, self._episode_menu)
         root.Add(actions, 0, wx.ALL | wx.EXPAND, 8)
         close = wx.Button(self.dialog, wx.ID_CANCEL, "&Close")
         close.SetHelpText("Close this queue without starting an episode.")
@@ -197,6 +204,32 @@ class CollectionQueueDialog:
             return
         self._rows()
         self._say(f"Removed {entry.episode_title} from the local collection queue only.")
+
+    def _episode_menu(self, _event: Any) -> None:
+        menu = self.wx.Menu()
+        try:
+            item = menu.Append(self.wx.ID_ANY, "Transcribe Episode...")
+            menu.Bind(self.wx.EVT_MENU, lambda _e: self._transcribe(), item)
+            self.episodes.PopupMenu(menu)
+        finally:
+            menu.Destroy()
+
+    def _transcribe(self) -> None:
+        entry = self._current()
+        if entry is None or not enabled() or not life.alive(self.host):
+            return
+        from quill.core.podcasts.public_collection_library import GuardedLibraryError
+        from quill.ui.podcasts.episode_transcribe import run
+
+        try:
+            resolved = queue.resolve(app_data_dir(), entry)
+        except (OSError, ValueError, queue.GuardedQueueError, GuardedLibraryError):
+            resolved = None
+        if resolved is None:
+            self._say("Local audio unavailable. Nothing transcribed.")
+            return
+        show, episode, path = resolved
+        run(self.host, show, episode, source=path)
 
     def _play(self, first: bool) -> None:
         entry = self._current(first)

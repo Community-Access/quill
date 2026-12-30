@@ -182,6 +182,7 @@
   "quill/ui/podcasts/feed_credentials_dialog.py::FeedCredentialsDialog.__init__::wx.TextCtrl#2": "helped",
   "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.Button": "helped",
   "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.Button#2": "helped",
+  "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.Button#3": "helped",
   "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.ListBox": "helped",
   "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.TextCtrl#2": "helped",

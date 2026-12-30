@@ -1987,3 +1987,33 @@ def test_the_play_queue_place_reaches_the_shared_row_actions(still_cast_frame, m
 
     place_rows = [label.replace("&", "") for label, _run in place_menu_rows(frame, "queue")]
     assert "Arrange in the Play Queue Window..." in place_rows
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="Native wx display required for interface profile menu and controls.",
+)
+def test_native_profiles_switch_custom_and_keep_episode_actions(cast_frame, monkeypatch):
+    from quill.core.podcasts import interface_profiles as profiles
+    from quill.ui.podcasts import interface_profiles as ui
+
+    frame = cast_frame
+    assert frame.show_place("inbox", focus=False)
+    library = frame._podcast_library
+    original_shows = tuple(show.id for show in library.shows)
+    state = profiles.read(library, frame._cast_menu_mode())
+    key = profiles.duplicate(state, "simple", "My little Cast")
+    ui._apply(frame, state, key)
+    assert profiles.read(library, frame._cast_menu_mode())["active"] == key
+    assert frame._current_place == "podcasts"
+    assert {row.id for row in frame._visible_places()} == set(profiles.SIMPLE_PLACES)
+    assert not frame._favorite_toggle_btn.IsShown()
+    titles = [
+        frame.frame.GetMenuBar().GetMenuLabelText(i)
+        for i in range(frame.frame.GetMenuBar().GetMenuCount())
+    ]
+    assert "AI" not in titles and "Transcript" in titles
+    state = profiles.read(library, frame._cast_menu_mode())
+    ui._apply(frame, state, "advanced")
+    assert frame._favorite_toggle_btn.IsShown()
+    assert tuple(show.id for show in library.shows) == original_shows

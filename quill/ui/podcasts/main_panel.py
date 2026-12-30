@@ -262,6 +262,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
 
         panel.SetSizer(root)
         self._main_panel = panel
+        from quill.ui.podcasts.interface_profiles import refresh_buttons
+
+        refresh_buttons(self)
         panel.Enable(not getattr(self, "_podcast_library_loading", False))
         self._rebuild_places()
         self._reload_library_tree()

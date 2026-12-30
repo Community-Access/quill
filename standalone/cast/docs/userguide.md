@@ -953,27 +953,41 @@ lives now.
 Now and then a menu row is dimmed. Cast tells you why, so you know what would
 make it work. Chapter 8 has more on that.
 
-#### Simple and Advanced
+#### Interface Profiles
 
-Cast starts in **Simple** mode, with menus that hold what you do week to week:
-follow, find, play, queue, download, settings and help. **Advanced** mode adds
-the rows you go looking for once you know they exist, such as backups, OPML
-import and export, Choose Columns, Quick Actions and the Quillins menu.
+Choose **View > Interface Profiles** (**Ctrl+Alt+Shift+G**) to switch among
+Simple (just listen), Standard (organize and discover), Advanced (all menus),
+and your own named profiles. New listeners start with Simple. On the first
+launch after upgrading, Cast offers the choice once; choose Keep current
+experience or press Escape to keep your existing arrangement. Each choice
+describes itself as you arrow through the list.
 
-1. Choose **View > Advanced Features**, or press **Ctrl+Alt+Shift+G**.
-2. Cast tells you which mode you are now in, and the menus change straight
-   away.
-3. Press the same key again to switch back.
+Simple shows Podcasts, New Episodes, Continue Listening, Play Queue and
+Downloads in Places, and keeps listening controls foremost. Additional
+episode-list actions are under More Actions; your favorite pinned commands
+stay at the top. Standard adds the everyday organization features; Advanced
+shows the complete interface. A profile does not enable unreleased features
+or change which services, automation or providers you allow.
 
-Even in Simple mode, every Advanced command still works from the Command
-Palette (Ctrl+Shift+P) and from Go To. Nothing is out of reach. An
-Advanced row's own key, though, works only while Advanced Features is on,
-because the key belongs to the menu row.
+Choose **View > Customize Interface Profiles** or open Preferences (**Ctrl+,**)
+and choose Interface. Select a profile, then switch to it, customize its visible
+menu areas and main buttons, duplicate it as a new named profile, copy another
+profile's layout, or reset a built-in level. Custom profiles can be renamed or
+removed; no listening data is deleted. Changes to Places order and visibility,
+columns, pins, and starting view made in the normal Cast arrangement tools
+belong to the active profile; they are saved when you switch away. Existing
+named layouts remain available in View > Arrange.
 
-If you would like an even smaller Cast, **View > Customize Features**
-(Ctrl+Alt+C) can switch whole parts of it off, such as Downloads or the sleep
-timer. Whatever you turn off, you still have a podcast player. Chapter 6,
-Making Cast yours, tells you more.
+Switching profiles never restarts Cast, stops playback, changes your download
+or sync policies, grants AI access, or removes your subscriptions and media.
+Hidden menu actions remain searchable in the Command Palette (Ctrl+Shift+P)
+and Go To (Ctrl+G), subject to the underlying feature and current selection.
+Some shortcuts attached only to hidden menu rows are available again when you
+show those rows. Keyboard Shortcuts in a chosen profile edits a set of safe local Cast keys
+for that profile only, including Browse, Where Am I, and Now Playing. Shared
+family keys, Transcribe Episode and the profile chooser are protected. Edit
+shared shortcuts in Keep current experience. Customize Features still controls
+operational preferences separately from the visual profile.
 
 ### Windows that stay open
 
@@ -1876,8 +1890,7 @@ left it.
 
 Select a downloaded episode. Press **Alt+Shift+T** for **Make a
 Transcript of This Episode...**. You can also press **Alt+T**, then
-**M**, or use the episode's **Shift+F10** menu. If Cast asks for a
-download, download the episode first.
+**B**, or use the episode's **Shift+F10** menu. For an eligible public episode Cast offers to download it, then opens the transcription options. No transcription starts before review. Collection episodes must have a verified local download first. If a transcription is already running, Cast opens Progress rather than starting it twice. A transcript made before offers Read Transcript and Transcribe Again. The selected episode is used even while another episode is playing. The Now Playing window acts on the playing episode.
 
 For a shorter job, press **Alt+Shift+H** for **Make a Transcript of This
 Chapter...** and choose a chapter. In **Chapter List** you can also open
@@ -4364,7 +4377,7 @@ with, and the audio is cleared away by itself. **Space for streamed episodes**
 sets how much room that may take.
 
 Two Advanced rows on the Downloads menu act on those rules straight away;
-turn on View > Advanced Features (Ctrl+Alt+Shift+G) to see them and use
+turn on View > Interface Profiles (choose Advanced) (Ctrl+Alt+Shift+G) to see them and use
 their keys. **Free Up Space** (Ctrl+Alt+F) applies those rules now and
 tells you how much space came back. **Run Housekeeping Now** (Ctrl+Alt+H)
 does the whole tidy-up at once: expired queue episodes, Recently Expired,
@@ -5219,7 +5232,7 @@ any box afterwards:
 If you forget where a feature went, the Command Palette (Ctrl+Shift+P) still
 lists its commands and tells you they are switched off in Customize Features.
 
-**Advanced Features** (View > Advanced Features, Ctrl+Alt+Shift+G) is a
+**Advanced Features** (View > Interface Profiles (choose Advanced), Ctrl+Alt+Shift+G) is a
 different switch. It leaves every feature on and adds the menu rows you
 need only now and then, such as Choose Columns, Quick Actions, backups and
 the Quillins menu. Chapter 2, Finding your way around, has more on Simple
@@ -5584,7 +5597,7 @@ bad day with a hard drive will cost you nothing but the time it takes to
 copy a file.
 
 Some of these commands are Advanced rows. If one is missing from the
-Podcasts or Tools menu, turn on View > Advanced Features (**Ctrl+Alt+Shift+G**), or
+Podcasts or Tools menu, turn on View > Interface Profiles (choose Advanced) (**Ctrl+Alt+Shift+G**), or
 find it by name in the Command Palette (Ctrl+Shift+P).
 
 ### Listening statistics
@@ -5648,7 +5661,7 @@ notes, statistics, bookmarks and Go To order. Put it on a memory stick or in a c
 folder, and you can always get back to where you are today.
 
 Back Up My Podcasts and Restore from a Backup are Advanced rows, and their
-keys work only while View > Advanced Features (Ctrl+Alt+Shift+G) is on. In
+keys work only while View > Interface Profiles (choose Advanced) (Ctrl+Alt+Shift+G) is on. In
 Simple mode, type "back up" or "restore" in the Command Palette
 (Ctrl+Shift+P) instead.
 
@@ -6439,7 +6452,7 @@ ever goes missing, Cast tells you once when it opens.
 
 **Help > Media Tools** (**Ctrl+Alt+Shift+F1**), an Advanced row, checks for it
 whenever you ask, and **Help > Get FFmpeg** (**Ctrl+Alt+Shift+F**), another
-Advanced row, puts it back. Turn on View > Advanced Features
+Advanced row, puts it back. Turn on View > Interface Profiles (choose Advanced)
 (Ctrl+Alt+Shift+G) to see both and use their keys, or find either by name in
 the Command Palette (Ctrl+Shift+P). Following, downloading and playing all
 work without it.
@@ -7435,7 +7448,7 @@ list, and arrows navigate its rows or tree.
 | Convert Linked Document with Scribe for Documents | Alt+Shift+F6 |
 | Bookmarks | Ctrl+Alt+Shift+J |
 | Listening Statistics | Ctrl+Alt+Shift+S |
-| Make a Transcript of This Episode | Alt+Shift+T |
+| Transcribe Episode | Alt+Shift+T |
 | Make a Transcript of This Chapter | Alt+Shift+H |
 | Preview Speakers, Sections and Summary | Ctrl+Shift+F3 |
 | Read Transcript | Alt+Shift+R |
@@ -7510,7 +7523,7 @@ They are listed in full under "Keys in the Lineups window" in Chapter 9.
 | Action | Key |
 | --- | --- |
 | Customize Features | Ctrl+Alt+C |
-| Advanced Features on or off | Ctrl+Alt+Shift+G |
+| Choose Interface Profile | Ctrl+Alt+Shift+G |
 | Keyboard Shortcuts (change a key) | Ctrl+Alt+Shift+W |
 | Keyboard Shortcuts Sheet | Ctrl+Alt+Shift+K |
 | Global Hotkeys | Ctrl+Alt+Shift+H |

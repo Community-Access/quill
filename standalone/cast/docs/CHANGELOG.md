@@ -4,6 +4,18 @@
 Notes** (Ctrl+Alt+R) introduces QUILL Cast 2.0. Check **Help > About QUILL
 Cast** for the build you are running.
 
+## Development candidate (not released)
+
+- **Choose your interface.** View > Interface Profiles (Ctrl+Alt+Shift+G)
+  offers Simple, Standard, Advanced and named custom profiles. Choose once on
+  upgrade, or keep the current experience. Duplicate profiles, reset built-in
+  levels, rename or remove custom profiles, and customize presentation without
+  changing subscription, listening, download, sync or privacy settings.
+- **Transcribe an episode from its own row.** Press Alt+Shift+T or choose
+  Transcribe Episode in its context menu. Eligible undownloaded public episodes
+  offer a reviewed download-and-transcribe route; local processing and cloud
+  permissions still follow your reviewed transcription settings.
+
 ## 2.0.1
 
 - **Installs and updates are much faster.** QUILL Cast now lays down about 2,400
