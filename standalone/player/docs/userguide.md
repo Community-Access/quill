@@ -119,7 +119,8 @@ to need them, and the things you do most come first in each.
 - **File** (Alt+F) — opening things: Open File (Ctrl+O), Open Folder as Book
   (Shift+L), Open Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book
   Library (Alt+L), Audiobookshelf Library (Alt+Shift+K), Open Playlist
-  (Ctrl+Alt+O), Save Playlist (Ctrl+S) and File Info (Alt+3). Then
+  (Ctrl+Alt+O), Save Playlist (Ctrl+S), File Info (Alt+3), Continue
+  Listening (Ctrl+Shift+L) and Forget Last Session (Ctrl+Alt+Shift+L). Then
   Bookmarks & Sync (export and import), Back Up Family Settings
   (Ctrl+Shift+F10), Restore Family Settings (Ctrl+Shift+F11), Preferences
   (Ctrl+,), Minimize to Tray (Ctrl+W), the Show and Hide Key
@@ -1957,8 +1958,9 @@ In Preferences, choose Startup. Restore last session (paused) is the default:
 Player opens your last local audio file or multi-file playlist at the remembered
 track and time, without starting sound. Choose Restore and resume playback to
 start playing automatically, or Start fresh to show an empty player. File >
-Continue Listening starts the current media or restores the last local session
-and plays it. File > Forget Last Session removes the session checkpoint but
+Continue Listening (Ctrl+Shift+L) starts the current media or restores the last
+local session and plays it. File > Forget Last Session (Ctrl+Alt+Shift+L) removes
+the session checkpoint but
 keeps individual file positions and bookmarks. The current media is not stopped.
 
 The session is saved periodically and on exit; a sudden interruption may lose

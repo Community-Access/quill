@@ -315,6 +315,11 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # future prune-the-caches sweep. The store now lives in
     # core/media/positions.py, keyed portably so it can also sync.
     "core/media/positions.py::_write": "content",
+    # Player’s checkpoint contains the listener’s current track, playlist and
+    # ordering, not default settings. None can be regenerated reliably. Its
+    # first format carries version 1; unknown versions are refused on restore,
+    # with no automatic rewrite or loss of independent file positions.
+    "apps/player_session.py::save_session": "content",
     # Quill Radio 3.0's own resume store, and content for exactly the same
     # reason as core/media/positions.py above: a place in a four-hour LibriVox
     # chapter cannot be recomputed. Deliberately a *second* store rather than a

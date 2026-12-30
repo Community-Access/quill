@@ -56,8 +56,8 @@ class MediaPlayerMenuMixin:
         from quill.apps.player_session import continue_session, forget_session
 
         continue_id, forget_id = wx.NewIdRef(), wx.NewIdRef()
-        file_menu.Append(continue_id, "&Continue Listening")
-        file_menu.Append(forget_id, "&Forget Last Session")
+        file_menu.Append(continue_id, "&Continue Listening\tCtrl+Shift+L")
+        file_menu.Append(forget_id, "Forget Last Sessio&n\tCtrl+Alt+Shift+L")
         self.frame.Bind(wx.EVT_MENU, lambda _e: continue_session(self), id=continue_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: forget_session(self), id=forget_id)
         self._keep_menu_ids(continue_id, forget_id)

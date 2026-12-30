@@ -234,7 +234,8 @@
           "Open Folder as Book",
           "Open DAISY Book",
           "Book Library",
-          "Open Location"
+          "Open Location",
+          "Continue Listening"
         ]
       },
       {
@@ -274,7 +275,6 @@
           "Go to Bookmarks List",
           "Say Elapsed Time",
           "Say Time Left",
-          "Review the End",
           "Jump By"
         ]
       },
