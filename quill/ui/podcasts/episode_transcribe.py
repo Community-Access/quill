@@ -167,21 +167,29 @@ def _download(host: Any, show: Any, episode: Any) -> None:
 
 def download_status(host: Any, item: Any) -> None:
     if item.status in ("failed", "cancelled"):
-        pending = getattr(host, "_episode_transcribe_pending", {})
-        expected = pending.get(item.item_id)
+        pending = getattr(host, "_episode_transcribe_pending", None)
+        item_id = getattr(item, "item_id", None)
+        if not isinstance(pending, dict) or not isinstance(item_id, str):
+            return
+        expected = pending.get(item_id)
         if expected is not None and expected[3] is item:
-            pending.pop(item.item_id, None)
+            pending.pop(item_id, None)
             host._announce(
                 "Transcription not started because its download failed or was cancelled."
             )
 
 
 def download_complete(host: Any, item: Any) -> None:
-    pending = getattr(host, "_episode_transcribe_pending", {})
-    expected = pending.get(item.item_id)
+    # Ordinary transfers need no transcription continuation. A transfer that
+    # cannot supply a valid identity must not consume any pending request.
+    pending = getattr(host, "_episode_transcribe_pending", None)
+    item_id = getattr(item, "item_id", None)
+    if not isinstance(pending, dict) or not isinstance(item_id, str):
+        return
+    expected = pending.get(item_id)
     if expected is None or expected[3] is not item:
         return
-    pending.pop(item.item_id, None)
+    pending.pop(item_id, None)
     if expected[:3] != (item.show_id, item.episode_guid, item.url) or item.status != "completed":
         return
     if getattr(host, "_cast_closing", False) or getattr(host, "_safe_mode", False):

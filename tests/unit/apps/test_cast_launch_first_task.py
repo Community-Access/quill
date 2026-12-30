@@ -88,15 +88,16 @@ def test_nothing_is_said_from_the_tray_or_over_add_podcast(later) -> None:
     assert adding.said == []
 
 
-def test_the_welcome_runs_first_then_the_landing_place(monkeypatch, later) -> None:
-    from quill.ui.podcasts import first_run_dialog, launch_first_task
+def test_the_profiles_offer_and_welcome_run_before_the_landing_place(monkeypatch, later) -> None:
+    from quill.ui.podcasts import first_run_dialog, interface_profiles, launch_first_task
 
     order: list[str] = []
     host = _Host()
+    monkeypatch.setattr(interface_profiles, "offer_once", lambda _h: order.append("profiles"))
     monkeypatch.setattr(first_run_dialog, "maybe_run_first_run", lambda _h: order.append("welcome"))
     host._say_empty_place_once = lambda place: order.append(f"say {place}")
     launch_first_task.launch_first_task(host)
-    assert order == ["welcome", "say podcasts"]
+    assert order == ["profiles", "welcome", "say podcasts"]
 
 
 @pytest.fixture

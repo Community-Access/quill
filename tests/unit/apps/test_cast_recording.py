@@ -449,6 +449,22 @@ def test_cancelled_download_and_replacement_ignore_late_success(cast):
     assert len(calls) == 1
 
 
+def test_unidentified_download_callbacks_do_not_consume_pending_transcription(cast):
+    from quill.ui.podcasts import episode_transcribe
+
+    host, show, episode, calls = cast
+    expected = SimpleNamespace(item_id="expected", status="queued")
+    host._episode_transcribe_pending = {
+        "expected": (show.id, episode.guid, episode.audio_url, expected)
+    }
+    unrelated = SimpleNamespace(status="failed")
+    episode_transcribe.download_status(host, unrelated)
+    unrelated.status = "completed"
+    episode_transcribe.download_complete(host, unrelated)
+    assert host._episode_transcribe_pending["expected"][3] is expected
+    assert not calls
+
+
 def test_episode_b_context_ignores_playing_episode_a(cast):
     from quill.ui.podcasts.episode_transcribe import rows
 

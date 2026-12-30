@@ -920,6 +920,10 @@ def quiet_cast_startup(monkeypatch):
         monkeypatch.setattr(PodcastsAppFrame, name, lambda self: None)
     monkeypatch.setattr(PodcastsAppFrame, "_register_media_keys", lambda self, *a, **kw: None)
     monkeypatch.setattr(PodcastsAppFrame, "_register_tray_hotkey", lambda self, _chord: True)
+    # Most native tests drive an established interface, not the first-run
+    # profile chooser. Running that modal inside the event pump waits forever
+    # for a human choice. The dedicated profile tests cover its real logic.
+    monkeypatch.setattr("quill.ui.podcasts.interface_profiles.offer_once", lambda _host: None)
 
 
 @pytest.fixture
