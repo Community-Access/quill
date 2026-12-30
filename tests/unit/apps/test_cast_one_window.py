@@ -1609,12 +1609,38 @@ def _new_episode_lines(frame: Any) -> list[str]:
 # -- the main window's report list: Episodes, Continue Listening, the Play Queue -- #
 
 
+def _native_list_geometry(frame: Any) -> str:
+    """Describe actual native geometry before relying on row-per-page values."""
+    pane = frame._content
+    controls = (
+        ("frame", frame.frame),
+        ("panel", frame._main_panel),
+        ("book", pane.book),
+        ("list page", pane.list_page),
+        ("list", frame._episodes),
+    )
+    geometry = []
+    for label, window in controls:
+        sizer = window.GetSizer()
+        geometry.append(
+            f"{label}: rect={window.GetRect()}, client={window.GetClientSize()}, "
+            f"best={window.GetBestSize()}, shown={window.IsShownOnScreen()}, "
+            f"sizer_min={sizer.GetMinSize() if sizer else None}"
+        )
+    return (
+        f"place={frame._current_place}, book_page={pane.showing}, "
+        f"native_page={pane.book.GetSelection()}, rows={frame._episodes.GetItemCount()}, "
+        f"page_count={frame._episodes.GetCountPerPage()}; " + "; ".join(geometry)
+    )
+
+
 def _scroll_selected_to_line(frame: Any, line: int) -> None:
     """Put the selected row *line* rows below the top of the view."""
     episodes = frame._episodes
     _pump()
     assert 0 < episodes.GetCountPerPage() < episodes.GetItemCount(), (
-        "the shown native list must already scroll before the refresh"
+        "the shown native list must already scroll before the refresh; "
+        + _native_list_geometry(frame)
     )
     index = episodes.GetFirstSelected()
     top = max(0, index - line)
@@ -1638,7 +1664,9 @@ def _assert_still(frame: Any, before_index: int, before_line: int, *, moved: boo
     else:
         assert index == before_index
     rows_on_screen = episodes.GetCountPerPage()
-    assert 0 < rows_on_screen < episodes.GetItemCount(), "the list scrolls, so the line is real"
+    assert 0 < rows_on_screen < episodes.GetItemCount(), (
+        "the list scrolls, so the line is real; " + _native_list_geometry(frame)
+    )
     assert index - episodes.GetTopItem() == before_line, "the row stays on its line"
 
 

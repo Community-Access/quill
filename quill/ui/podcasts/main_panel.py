@@ -261,6 +261,12 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         )
 
         panel.SetSizer(root)
+        # Give Cast an explicit frame layout. Profile changes show and hide
+        # controls after construction; relying on wxFrame's implicit sole-child
+        # resizing can leave the panel and its book at their construction size.
+        frame_layout = wx.BoxSizer(wx.VERTICAL)
+        frame_layout.Add(panel, 1, wx.EXPAND)
+        self.frame.SetSizer(frame_layout)
         self._main_panel = panel
         from quill.ui.podcasts.interface_profiles import refresh_buttons
 
