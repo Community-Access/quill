@@ -178,3 +178,13 @@ def test_converter_says_one_version_everywhere() -> None:
     expected = _pyproject_version("converter")
     assert _module_version("quill/apps/converter.py") == expected
     assert _release_script_version("converter") == expected
+
+
+def test_player_says_one_version_everywhere() -> None:
+    expected = _pyproject_version("player")
+    assert _module_version("quill/apps/player.py") == expected
+    assert _release_script_version("player") == expected
+    assert _readme_version("player") == expected
+    path = "standalone/player/installer/quill-player.iss"
+    assert _inno_version(path) == expected
+    _assert_inno_build(path, expected, _module_build("quill/apps/player.py"))

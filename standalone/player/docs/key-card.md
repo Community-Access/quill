@@ -12,6 +12,8 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 
 ## Open
 
+File > Continue Listening restores and plays the last local session (or resumes the current media). File > Forget Last Session clears the session only. Preferences > Startup chooses paused, automatic playback, or start fresh.
+
 | Key | Action |
 | --- | --- |
 | **Ctrl+O** | Open File |

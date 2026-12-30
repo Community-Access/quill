@@ -173,6 +173,10 @@ def _shutdown(app: Any) -> None:
     """
     try:
         app._save_resume()
+        if hasattr(app, "_playlist"):
+            from quill.apps.player_session import save_session
+
+            save_session(app)
     except Exception:  # noqa: BLE001 - closing must never be blocked by a save
         pass
     stop_player_clocks(app)

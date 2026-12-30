@@ -155,6 +155,7 @@
   "quill/apps/lite_window_words.py::show_dictionary_status::wx.TextCtrl": "modal-hook",
   "quill/apps/player.py::QuillMediaPlayerFrame._build_main_panel::wx.ListBox": "named",
   "quill/apps/player.py::QuillMediaPlayerFrame._build_main_panel::wx.TreeCtrl": "named",
+  "quill/apps/player_session.py::build_page::wx.Choice": "named",
   "quill/apps/player_speech_prefs.py::_labelled::wx.Choice": "named",
   "quill/apps/quillgithub.py::QuillGitHubFrame.__init__::wx.TextCtrl": "named",
   "quill/apps/quillpress.py::QuillPressFrame.__init__::wx.ListBox": "named",

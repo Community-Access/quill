@@ -53,6 +53,14 @@ class MediaPlayerMenuMixin:
         file_menu.Append(open_list_id, "Open Pla&ylist...\tCtrl+Alt+O")
         file_menu.Append(save_list_id, "&Save Playlist...\tCtrl+S")
         file_menu.Append(info_id, "File &Info...\tAlt+3")
+        from quill.apps.player_session import continue_session, forget_session
+
+        continue_id, forget_id = wx.NewIdRef(), wx.NewIdRef()
+        file_menu.Append(continue_id, "&Continue Listening")
+        file_menu.Append(forget_id, "&Forget Last Session")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: continue_session(self), id=continue_id)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: forget_session(self), id=forget_id)
+        self._keep_menu_ids(continue_id, forget_id)
         bookmarks_menu = wx.Menu()
         export_bm_id, export_sync_id, import_sync_id = (wx.NewIdRef() for _ in range(3))
         bookmarks_menu.Append(export_bm_id, "Export &Bookmarks...\tCtrl+Alt+E")

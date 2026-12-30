@@ -374,6 +374,24 @@ python scripts/promote_release.py --app player --version 1.0.0+2 --to stable `
     --notes-file docs/release/whats-new/whats-new-player-1.0.0.md
 ```
 
+## QUILL Player 1.1.0 (review candidate only)
+
+Source version 1.1.0 build 1 targets issues #5349 and #5350. Stable
+remains 1.0.0 build 4. The following commands document the release procedure,
+not an authorization to run it. First obtain passing required CI, Windows
+installation/upgrade/uninstall and default-app selection evidence, native
+keyboard and screen-reader playback/session acceptance, signing, and the
+owner's explicit release approval. Do not publish before those gates.
+
+```powershell
+python scripts/publish_release.py --app player --version 1.1.0 --build 1 --channel beta `
+    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-1.1.0.md --dry-run
+python scripts/publish_release.py --app player --version 1.1.0 --build 1 --channel beta `
+    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-1.1.0.md
+python scripts/promote_release.py --app player --version 1.1.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-player-1.1.0.md
+```
+
 ## QUILL Scan 1.3.0
 
 QUILL Scan 1.1.1 and 1.2.0 are on GitHub releases; 1.3.0 build 1 (`BUILD = 1`

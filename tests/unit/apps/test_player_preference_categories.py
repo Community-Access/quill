@@ -379,3 +379,19 @@ def test_a_category_with_nothing_on_it_is_not_drawn(wx_session_app: Any) -> None
         dialog.dialog.Destroy()
     finally:
         frame.Destroy()
+
+
+def test_startup_session_choices_are_accessible(player: Any, built: dict[str, Any]) -> None:
+    from quill.apps import player_session
+
+    player_session.register_preferences()
+    dialog = _open(player, built)
+    startup = next(
+        dialog.book.GetPage(i)
+        for i in range(dialog.book.GetPageCount())
+        if dialog.book.GetPageText(i) == "Startup"
+    )
+    choice = next(c for c in _controls(startup) if isinstance(c, wx.Choice))
+    assert list(choice.GetItems()) == list(player_session.LABELS)
+    assert choice.GetSelection() == 0
+    assert choice.GetHelpText()

@@ -32,6 +32,8 @@ __all__ = [
     "OPEN_WITH_TYPES",
     "PLAYLIST_TYPES",
     "PLAY_VERB",
+    "PLAYER",
+    "PLAYER_PLAYLIST_TYPES",
     "RADIO",
     "VIDEO_TYPES",
 ]
@@ -87,4 +89,28 @@ RADIO = AppProfile(
     example_type=".mp3",
     document_kind="Media",
     verbs=(PLAY_VERB, ENQUEUE_VERB),
+)
+
+
+# Player's audio file picker and folder player support these audio types.
+# Unlike Radio, Player does not display video and does not advertise it.
+PLAYER_AUDIO_TYPES = tuple(ext for ext in AUDIO_TYPES if ext != ".mka")
+PLAYER_PLAYLIST_TYPES = (*PLAYLIST_TYPES, ".xspf")
+PLAYER = AppProfile(
+    app_name="QUILL Player",
+    progid="QuillPlayer.Media",
+    exe_name="QuillPlayer.exe",
+    capabilities_key=r"Software\QuillPlayer\Capabilities",
+    extensions=(*PLAYER_AUDIO_TYPES, *PLAYER_PLAYLIST_TYPES),
+    description=(
+        "An accessible audio player for music, audiobooks and playlists, built for screen readers."
+    ),
+    module="quill.apps.player",
+    launcher_name="QuillPlayer.exe",
+    icon_name="quill-player.ico",
+    exe_stems=("quillplayer",),
+    types_phrase="music, audiobooks and playlists",
+    role="Media Player",
+    example_type=".mp3",
+    document_kind="Media",
 )

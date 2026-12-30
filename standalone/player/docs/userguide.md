@@ -223,6 +223,22 @@ closing never loses the last few seconds.
 
 In the standalone Book Library window, Search for a title, then choose **Arrange** or use the Results context menu. Pin a book, hide or restore it, give it a personal display name, show hidden results, and save and switch named views. **Apply View Changes** remembers the arrangement for later searches. Cancel without applying leaves saved preferences unchanged. Book titles, authors, availability, and actual playback remain intact; results with ambiguous identities retain their directory order.
 
+### Open files from Windows
+
+The installed QUILL Player appears in File Explorer's **Open with** and in
+Windows **Settings > Apps > Default apps** for audio files, audiobooks and
+supported playlists. The installer does not change your existing choices.
+
+Press **Ctrl+,** for Preferences, select General, then choose **Set as
+Default Media Player** (or search for that name in Find a setting). Press
+F1 for instructions. Windows opens Default apps, where you can find QUILL
+Player and choose it for each format. If Player isn't listed, install it:
+the portable copy deliberately makes no registry changes. Player plays sound
+rather than displaying video, so it does not register video file types.
+
+Opening a file or supported playlist from Explorer passes it to the running
+Player if it is already open. Windows passes one file per Open with command.
+
 ## 3a. The Playlist
 
 The Playlist is the list of what plays, in order. Opening a file makes a
@@ -1934,3 +1950,19 @@ the whole message on your clipboard and tells you the address, so nothing you
 typed is lost. And writing to **support@community-access.org** yourself always
 works just as well: there is no form you have to use. Say which app you were
 using and what happened.
+
+### Continue the last listening session (1.1.0)
+
+In Preferences, choose Startup. Restore last session (paused) is the default:
+Player opens your last local audio file or multi-file playlist at the remembered
+track and time, without starting sound. Choose Restore and resume playback to
+start playing automatically, or Start fresh to show an empty player. File >
+Continue Listening starts the current media or restores the last local session
+and plays it. File > Forget Last Session removes the session checkpoint but
+keeps individual file positions and bookmarks. The current media is not stopped.
+
+The session is saved periodically and on exit; a sudden interruption may lose
+the most recent few seconds. Opening a file explicitly takes priority. A
+missing or changed track prevents restoration, rather than playing the wrong
+track: open the file or playlist again, or forget the saved session. For privacy,
+remote streams and network paths are not automatically reopened.
