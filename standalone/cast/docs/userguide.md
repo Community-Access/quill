@@ -2641,13 +2641,18 @@ then on Ctrl+F11 in Cast starts it for you when it is not running.
 
 ### Following public podcast collections
 
-Use **Podcasts > Follow Podcast Collection...** to add a named public OPML
-collection without following all its podcasts. Enter its public address.
+Collections are available in the Standard and Advanced interface profiles.
+If you use Simple, open Interface Profiles with Ctrl+Alt+Shift+G and choose
+Standard, or enable Collections in your own profile. From the Podcasts menu,
+choose **Follow Podcast Collection...** to add a named public OPML collection
+without following all its podcasts. Enter its public address.
 Cast uses the publisher name in the OPML head when available, with its title
 to distinguish collections. Otherwise it uses the title or a Source hostname.
 Choose Rename in Collections to set your own label; updates keep that label.
-To revisit it, open **Podcasts > Collections...** and select
-the collection, then choose Open and refresh. Cast reports additions,
+To revisit it, expand Collections in the Library tree and open the publisher.
+For the management dialog, select the Collections root, press Shift+F10 and
+choose **Manage Collections...**. Select the collection, then choose Open and
+refresh. Cast reports additions,
 removals and title changes, and keeps the last good list if a refresh fails.
 
 Select a podcast and choose **Preview or Follow Podcast**. The familiar Preview
@@ -5239,11 +5244,11 @@ any box afterwards:
 If you forget where a feature went, the Command Palette (Ctrl+Shift+P) still
 lists its commands and tells you they are switched off in Customize Features.
 
-**Advanced Features** (View > Interface Profiles (choose Advanced), Ctrl+Alt+Shift+G) is a
-different switch. It leaves every feature on and adds the menu rows you
-need only now and then, such as Choose Columns, Quick Actions, backups and
-the Quillins menu. Chapter 2, Finding your way around, has more on Simple
-and Advanced.
+Interface Profiles (Ctrl+Alt+Shift+G) is separate from Customize Features.
+Choose Advanced to show specialized menu rows such as Choose Columns, Quick
+Actions, backups and the Quillins menu, where their underlying features are
+enabled. Chapter 2, Finding your way around, explains Simple, Standard,
+Advanced and custom profiles.
 
 #### Every switch in Customize Features
 
@@ -5729,7 +5734,8 @@ covers the move to a new computer and keeping your place in step.
 
 ### Starting over
 
-If you want a clean slate on this computer, turn on Advanced Features and
+If you want a clean slate on this computer, choose Advanced in Interface
+Profiles (Ctrl+Alt+Shift+G) and
 choose **Podcasts > Clear All Podcast Data from This Computer**
 (**Ctrl+Alt+Shift+D**), an Advanced row. It unfollows every podcast and
 clears your Play Queue, playlists, Inbox folders, statistics and history.
@@ -7257,12 +7263,12 @@ same without it. Once QuillVille is installed, the line and the button go away.
 
 These are the keys Cast comes with. If you change one, the Keyboard
 Shortcuts Sheet (Ctrl+Alt+Shift+K) shows the key you have now. Rows marked
-Advanced appear on the menus only when Advanced Features is on, and their
-keys work only then too, because each key belongs to its menu row. In
-Simple mode, reach one of them by name from the Command Palette
-(Ctrl+Shift+P) or Go To (Ctrl+G), or turn Advanced Features on with
-Ctrl+Alt+Shift+G. For example, in Simple mode Ctrl+Alt+Shift+B does
-nothing; type "back up" in the Command Palette instead and press Enter.
+Advanced appear in the Advanced profile or a customized layout that shows
+the relevant rows. Some keys belong to their menu row and are unavailable
+when that row is hidden. In Simple mode, reach those actions by name from
+the Command Palette (Ctrl+Shift+P) or Go To (Ctrl+G), or choose Advanced in
+Interface Profiles with Ctrl+Alt+Shift+G. For example, in Simple mode
+Ctrl+Alt+Shift+B does nothing; type "back up" in the Command Palette instead and press Enter.
 
 ### The main window and menus
 

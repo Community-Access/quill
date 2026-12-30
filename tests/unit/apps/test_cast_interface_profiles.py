@@ -14,10 +14,10 @@ def _host(*, upgraded: bool) -> SimpleNamespace:
     return SimpleNamespace(
         frame=SimpleNamespace(IsShown=lambda: True),
         _podcast_library=library,
-        _cast_menu_mode=lambda: "advanced",
+        _cast_menu_mode=lambda: "advanced" if upgraded else "simple",
         _podcast_history=SimpleNamespace(
             onboarding=SimpleNamespace(completed_first_run=upgraded),
-            menu_mode="advanced",
+            menu_mode="advanced" if upgraded else "simple",
         ),
         _save_podcast_library=Mock(),
         _announce=Mock(),
@@ -50,6 +50,47 @@ def test_new_listener_simple_is_default_even_if_dismissing(monkeypatch) -> None:
     assert state["active"] == "simple"
     assert state["offered"]
     assert host._podcast_history.menu_mode == "simple"
+
+
+def test_no_podcasts_but_a_previous_launch_or_menu_choice_is_still_an_upgrade(monkeypatch):
+    prompt = Mock(return_value=None)
+    switch = Mock()
+    monkeypatch.setattr(ui, "_select", prompt)
+    monkeypatch.setattr(ui, "_apply", switch)
+    host = _host(upgraded=False)
+    host._podcast_library.settings.default_launch_view = "queue"
+    ui.offer_once(host)
+    assert prompt.call_args.kwargs == {"first": True}
+    assert host._podcast_library.settings.default_launch_view == "queue"
+    assert profiles.read(host._podcast_library, "simple")["active"] == profiles.LEGACY
+
+    host = _host(upgraded=False)
+    host._cast_menu_mode = lambda: "advanced"
+    host._podcast_history.menu_mode = "advanced"
+    ui.offer_once(host)
+    assert prompt.call_args.kwargs == {"first": True}
+    assert profiles.read(host._podcast_library, "advanced")["active"] == profiles.LEGACY
+    switch.assert_not_called()
+
+
+def test_refresh_buttons_does_not_lay_out_an_unrealized_panel(monkeypatch):
+    from quill.ui.podcasts import main_chapter_controls
+
+    host = _host(upgraded=True)
+    host._main_panel = Mock()
+    host._main_panel.IsShownOnScreen.return_value = False
+    host._favorite_toggle_btn = Mock()
+    host._unfollow_btn = Mock()
+    chapters = Mock()
+    monkeypatch.setattr(main_chapter_controls, "refresh_main_chapter_controls", chapters)
+    ui.refresh_buttons(host)
+    host._favorite_toggle_btn.Show.assert_called_once_with(True)
+    host._unfollow_btn.Show.assert_called_once_with(True)
+    chapters.assert_called_once_with(host)
+    host._main_panel.Layout.assert_not_called()
+    host._main_panel.IsShownOnScreen.return_value = True
+    ui.refresh_buttons(host)
+    host._main_panel.Layout.assert_called_once()
 
 
 def test_profile_switcher_lists_builtin_and_custom_with_descriptions(monkeypatch) -> None:

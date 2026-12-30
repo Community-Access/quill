@@ -1222,6 +1222,8 @@ def test_find_flattens_the_pane_and_escape_restores_the_place(cast_frame, place)
             ("show", "s3"),
             ROOT_KEY,
             (ACTION, "load:root"),
+            (ACTION, "my:collections"),
+            (ACTION, "queue:collections"),
         }
         for key, item in frame._cast_tree_items.items():
             assert frame._shows_tree.GetItemData(item) == key
@@ -1306,9 +1308,17 @@ def test_preferences_and_the_places_chooser_build(cast_frame) -> None:
     for index in range(window._section.GetCount()):
         window._section.SetSelection(index)
         window._on_section()
-        assert window._built or index in (4,), (
-            index
-        )  # every section has rows (Chapters may be defs only)
+        assert window._built, f"No controls in {window._section.GetString(index)}"
+    targets = {target.label: target for target in window._settings_index()}
+    for label in ("Switch Interface Profile...", "Customize Interface Profiles..."):
+        target = targets[f"Interface: {label}"]
+        button = target.reveal()
+        assert isinstance(button, wx.Button)
+        assert button.GetLabel().replace("&", "") == label
+        assert button.GetHelpText()
+        assert window._current_section() == "interface"
+    window._remember()
+    assert not window._changed_app and not window._changed_defs
     window.dialog.Destroy()
     chooser = PlacesChooser(
         frame.frame,
@@ -1517,6 +1527,15 @@ def still_cast_frame(
     frame = PodcastsAppFrame()
     frame.said = []
     frame._announce = lambda message, *a, **kw: frame.said.append(str(message))
+    # Scroll and focus evidence must come from a realized native list, not
+    # the placeholder dimensions of a hidden frame. Use a bounded restored
+    # client size so the fixture both displays and scrolls its 28+ episodes.
+    frame.frame.Maximize(False)
+    frame.frame.SetClientSize(frame.frame.FromDIP(wx.Size(760, 540)))
+    frame.frame.Show()
+    frame.frame.Layout()
+    frame._main_panel.Layout()
+    _pump()
     try:
         yield frame
     finally:
@@ -1593,6 +1612,10 @@ def _new_episode_lines(frame: Any) -> list[str]:
 def _scroll_selected_to_line(frame: Any, line: int) -> None:
     """Put the selected row *line* rows below the top of the view."""
     episodes = frame._episodes
+    _pump()
+    assert 0 < episodes.GetCountPerPage() < episodes.GetItemCount(), (
+        "the shown native list must already scroll before the refresh"
+    )
     index = episodes.GetFirstSelected()
     top = max(0, index - line)
     current = episodes.GetTopItem()

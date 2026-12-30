@@ -76,6 +76,7 @@ def offer_once(host: Any) -> None:
     existing = bool(
         library.shows
         or getattr(getattr(history, "onboarding", None), "completed_first_run", False)
+        or current_layout.get("menus") == "advanced"
         or any(
             current_layout.get(key)
             for key in (
@@ -84,6 +85,8 @@ def offer_once(host: Any) -> None:
                 "lists",
                 "views",
                 "hidden_rows",
+                "show_hidden",
+                "launch",
                 "my_commands",
                 "context_commands",
             )
@@ -298,7 +301,11 @@ def refresh_buttons(host: Any) -> None:
                 host._play_pause_btn.SetFocus()
             button.Show(visible)
     refresh_main_chapter_controls(host)
-    panel.Layout()
+    # Initial controls live on an unrealized panel; laying it out at its
+    # placeholder size can collapse the report list before the frame opens.
+    # wx lays the panel out at the real size on the first show/size event.
+    if panel.IsShownOnScreen():
+        panel.Layout()
 
 
 def profile_shortcuts_active(host: Any) -> bool:
