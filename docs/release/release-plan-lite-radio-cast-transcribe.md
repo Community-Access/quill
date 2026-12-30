@@ -456,6 +456,25 @@ python scripts/promote_release.py --app cast --version 2.0.1+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-cast-2.0.1.md
 ```
 
+## QUILL Cast 2.1.0 (review candidate only)
+
+Source version 2.1.0 build 1 targets Collections, interface profiles and
+consistent episode transcription. This is a source review, not a published
+update. The following commands document the deferred release procedure only;
+do not run them until required CI, native Windows keyboard and screen-reader
+acceptance, installer and playback checks, signing and the owner's explicit
+release approval are complete. Do not change the existing stable feed before
+those gates. This candidate does not release Radio 4.1.
+
+```powershell
+python scripts/publish_release.py --app cast --version 2.1.0 --build 1 --channel beta `
+    --dist standalone/cast/dist --notes-file docs/release/whats-new/whats-new-cast-2.1.0.md --dry-run
+python scripts/publish_release.py --app cast --version 2.1.0 --build 1 --channel beta `
+    --dist standalone/cast/dist --notes-file docs/release/whats-new/whats-new-cast-2.1.0.md
+python scripts/promote_release.py --app cast --version 2.1.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-cast-2.1.0.md
+```
+
 ## QUILL Scan 1.3.3
 
 QUILL Scan 1.3.2 build 1 is Stable. 1.3.3 build 1 adds Back Up and Restore
