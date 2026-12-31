@@ -16,6 +16,15 @@ Opening a file explicitly takes priority. Player does not reconnect to remote
 streams or network paths automatically, and refuses an unavailable or changed
 track rather than opening the wrong file.
 
+## An optional Classic keyboard interface
+
+View > Classic Keyboard Mode offers the main keyboard Deck, an independent
+Playlist editor and Equalizer. Alt+E and Alt+G open the auxiliary windows, F1
+opens a searchable context-aware shortcut guide, and Ctrl+Alt+Shift+K restores
+the previous normal layout. The mode is off by default. Choose the optional
+Classic startup preference separately; native Windows performance verification
+remains outstanding.
+
 ## Choose your Windows player
 
 The installed app registers supported audio and playlist extensions in Windows

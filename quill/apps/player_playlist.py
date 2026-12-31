@@ -89,23 +89,19 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     # -- building ---------------------------------------------------------
 
     def _build_playlist(self, parent: Any, sizer: Any) -> None:
-        import wx
-
-        from quill.ui.dpi import dip_size
-        from quill.ui.media.playlist_view import PlaylistView
-
         self._playlist_undo = PlaylistUndo()
         self._playlist_views = ViewCollection()
         self._playlist_visible = []
         self._lengths: dict[str, int] = {}
         self._played: set[str] = set()
-        view = PlaylistView(parent)
-        view.SetMinSize(dip_size(parent, -1, 110))
-        view.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self._play_display_row(e.GetIndex()))
-        view.Bind(wx.EVT_CONTEXT_MENU, self._on_playlist_context_menu)
-        self._playlist_view = view
-        sizer.Add(view, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        # Up Next (player.md 10.3) goes here, after the Playlist in the Tab order.
+        if getattr(self, "_classic_start_requested", False):
+            return
+        self._create_main_playlist(parent, sizer)
+
+    def _create_main_playlist(self, parent: Any, sizer: Any) -> None:
+        from quill.apps.player_playlist_view import create_main_playlist
+
+        create_main_playlist(self, parent, sizer)
 
     def _playlist_has_focus(self) -> bool:
         import wx
@@ -170,8 +166,6 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     def _refresh_playlist(self) -> None:
         """Rewrite the rows; called on every change and from the status tick."""
         view = self._playlist_view
-        if view is None:
-            return
         from quill.core.media.player_info import format_duration
 
         current_path = (
@@ -188,6 +182,8 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         self._playlist_visible = arrangement_indices(
             self._playlist, arrangement.presentation, show_hidden=arrangement.show_hidden
         )
+        if view is None:
+            return
         rows = []
         for row in self._playlist_visible:
             item = self._playlist[row]
@@ -278,7 +274,10 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
 
     def _select_playlist_rows(self, rows: list[int]) -> None:
         visible = getattr(self, "_playlist_visible", list(range(len(self._playlist))))
-        self._playlist_view.select_rows([i for i, real in enumerate(visible) if real in rows])
+        if self._playlist_view is not None:
+            self._playlist_view.select_rows([i for i, real in enumerate(visible) if real in rows])
+        else:
+            self._classic_deferred_selection = list(rows)
 
     def _on_playlist_remove(self, _event: Any = None) -> None:
         """Delete: off the playlist; the file itself is never touched."""
@@ -437,6 +436,8 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
                 MEDIA_PLAYER_PREFS, "librivox_views", json.dumps(views.write())
             ),
         )
+        if getattr(self, "_classic_active", False):
+            self._classic_modal_hook(dialog, "Library")
         try:
             if self._show_modal_dialog(dialog, "Book Library") == wx.ID_OK:
                 book = dialog.selected_book()

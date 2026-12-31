@@ -292,7 +292,21 @@ def build_page(_host: Any, page: Any, sizer: Any) -> Any:
     choice.SetSelection(MODES.index(startup_mode()))
     sizer.Add(label, 0, wx.ALL, 8)
     sizer.Add(choice, 0, wx.EXPAND | wx.ALL, 8)
-    return lambda: save_deck_pref(KEY, MODES[choice.GetSelection()])
+    from quill.apps.player_transport import deck_pref
+
+    classic = wx.CheckBox(page, label="Start in Classic &Keyboard Mode")
+    classic.SetValue(deck_pref("classic_startup") == "on")
+    classic.SetHelpText(
+        "Opt in to the keyboard-only startup view. Ctrl+Alt+Shift+K restores normal layout. "
+        "Safe Mode always starts normally."
+    )
+    sizer.Add(classic, 0, wx.ALL, 8)
+
+    def save() -> None:
+        save_deck_pref(KEY, MODES[choice.GetSelection()])
+        save_deck_pref("classic_startup", "on" if classic.GetValue() else "off")
+
+    return save
 
 
 def register_preferences() -> None:

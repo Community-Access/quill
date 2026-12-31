@@ -4,6 +4,10 @@ The next Player update is prepared as 1.1.0 build 1, subject to native Windows,
 installer and accessibility verification. The published stable release remains
 1.0.0. These are source-review notes, not a download announcement.
 
+- Classic Keyboard Mode keeps the main Deck keyboard-only, with independently
+  opened Playlist/Equalizer, temporary menu, focus cycling, and searchable F1
+  help. Startup opt-in defers nonessential widgets but preserves sound/session
+  initialization; Windows benchmarks and native screen-reader checks remain.
 - Restore the last local listening session paused by default; optionally resume
   playback at startup or choose a fresh window. Checkpoint the current track,
   position and ordered playlist.

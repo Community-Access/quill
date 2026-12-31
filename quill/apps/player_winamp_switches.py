@@ -265,7 +265,7 @@ class PlayerWinampSwitchesMixin:
 
     def _apply_winamp_switch_menus(self) -> None:
         """Relabel Undo and Add Bookmark to the key each answers to now."""
-        bar = self.frame.GetMenuBar()
+        bar = self.frame.GetMenuBar() or getattr(self, "_classic_menu", None)
         ids = getattr(self, "_switch_menu_ids", {})
         if bar is None or not ids:
             return

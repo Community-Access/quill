@@ -57,7 +57,6 @@ class PlayerSoundMixin:
     # -- the pages ------------------------------------------------------------
 
     def _build_effects_pages(self, notebook: Any) -> None:
-        from quill.ui.media.sound_advanced_panel import SoundAdvancedPanel
         from quill.ui.media.sound_effects_panel import SoundEffectsPanel
 
         self._effects_panel = SoundEffectsPanel(
@@ -67,8 +66,36 @@ class PlayerSoundMixin:
             on_presets=self._on_sound_presets,
         )
         notebook.AddPage(self._effects_panel, "Effects")
-        self._advanced_panel = SoundAdvancedPanel(notebook)
-        notebook.AddPage(self._advanced_panel, "Advanced")
+        self._advanced_panel = None
+        self._advanced_pending = ([], True)
+        if getattr(self, "_classic_start_requested", False):
+            import wx
+
+            self._advanced_placeholder = wx.Panel(notebook)
+            notebook.AddPage(self._advanced_placeholder, "Advanced")
+        else:
+            from quill.ui.media.sound_advanced_panel import SoundAdvancedPanel
+
+            self._advanced_panel = SoundAdvancedPanel(notebook)
+            notebook.AddPage(self._advanced_panel, "Advanced")
+
+    def _ensure_advanced_page(self) -> None:
+        if self._advanced_panel is not None:
+            return
+        import wx
+
+        from quill.ui.media.sound_advanced_panel import SoundAdvancedPanel
+
+        parent = getattr(self, "_advanced_placeholder", None)
+        if parent is None:
+            return
+        self._advanced_panel = SoundAdvancedPanel(parent)
+        root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(self._advanced_panel, 1, wx.EXPAND)
+        parent.SetSizer(root)
+        filters, engine_ok = self._advanced_pending
+        self._advanced_panel.show(filters, engine_ok=engine_ok)
+        parent.Layout()
 
     # -- the chain --------------------------------------------------------------
 
@@ -96,6 +123,7 @@ class PlayerSoundMixin:
         setter = getattr(getattr(self._player, "_engine", None), "set_replaygain", None)
         if applied and callable(setter):
             setter(fx.replaygain_option(settings.effects, has_tags=tags))
+        self._advanced_pending = (filters, applied)
         advanced = getattr(self, "_advanced_panel", None)
         if advanced is not None:
             advanced.show(filters, engine_ok=applied)

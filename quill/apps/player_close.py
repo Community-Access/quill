@@ -71,6 +71,9 @@ def send_to_tray(app: Any) -> None:
     hide_all = getattr(windows, "hide_all", None)
     if callable(hide_all):
         hide_all()
+    if getattr(app, "_classic_active", False):
+        for context in tuple(app._classic_windows):
+            app._close_classic_window(context, focus=False)
     app.frame.Hide()
 
 

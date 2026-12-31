@@ -96,7 +96,7 @@ def _on_top(host: Any) -> bool:
 
 def _sleep_minutes(host: Any) -> int:
     """The Sleep Timer submenu's checked row, as minutes (0 when none is)."""
-    bar = host.frame.GetMenuBar()
+    bar = host.frame.GetMenuBar() or getattr(host, "_classic_menu", None)
     for item_id, minutes in getattr(host, "_sleep_minutes_by_id", {}).items():
         if bar is not None and bar.IsChecked(item_id):
             return int(minutes)
@@ -369,14 +369,14 @@ def toggle_view(host: Any, key: str, handler: str) -> None:
 
 def _toggle(host: Any, key: str, handler: str, value: bool) -> None:
     item_id = getattr(host, "_view_toggle_ids", {}).get(key)
-    bar = host.frame.GetMenuBar()
+    bar = host.frame.GetMenuBar() or getattr(host, "_classic_menu", None)
     if item_id is not None and bar is not None:
         bar.Check(int(item_id), value)
     getattr(host, handler)(SimpleNamespace(IsChecked=lambda: value))
 
 
 def _set_sleep(host: Any, minutes: int) -> None:
-    bar = host.frame.GetMenuBar()
+    bar = host.frame.GetMenuBar() or getattr(host, "_classic_menu", None)
     for item_id, value in host._sleep_minutes_by_id.items():
         if value == minutes:
             if bar is not None:
@@ -387,6 +387,19 @@ def _set_sleep(host: Any, minutes: int) -> None:
 
 def go_to_setting(host: Any, entry: SettingEntry) -> None:
     """Carry focus to a main-window setting, then say where it is."""
+    if getattr(host, "_classic_active", False):
+        if entry.key in ("player.eq_preset", "player.eq_bands", "player.boost"):
+            from quill.core.media.player_classic_commands import EQ
+
+            if EQ not in host._classic_windows:
+                host._toggle_classic_window(EQ)
+            else:
+                host._focus_classic_window(EQ)
+        else:
+            host._announce(
+                "Restore normal layout to open this control; playback keys remain available."
+            )
+        return
     control = _control(host, entry.key)
     if control is None:
         return

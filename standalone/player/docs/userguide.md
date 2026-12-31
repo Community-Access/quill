@@ -267,6 +267,58 @@ rather than displaying video, so it does not register video file types.
 Opening a file or supported playlist from Explorer passes it to the running
 Player if it is already open. Windows passes one file per Open with command.
 
+### Classic Keyboard Mode (optional)
+
+For a keyboard-only Winamp-style experience, choose **View > Classic Keyboard
+Mode** or press **Ctrl+Alt+Shift+K**. The normal interface remains the default.
+Classic hides the menus, status bar, tabs, transport and other controls, leaving
+the accessible Deck as the main focus. Tab and Shift+Tab do not walk hidden
+controls. The same key returns to your previous normal layout, even without a
+menu bar. F10 or Alt+F opens a temporary menu. Alt+F4 retains the configured
+close behavior. Preferences > Startup has a separate, off-by-default choice to
+start in Classic; Safe Mode always starts normally.
+
+The Deck keeps Winamp playback keys, arrows, numeric pad, time and volume.
+Alt+W or Ctrl+Alt+P focuses it. Alt+E toggles an independent Playlist editor;
+Alt+G toggles an independent Equalizer. Ctrl+Tab and Ctrl+Shift+Tab cycle visible
+classic Deck/Playlist/Equalizer windows. Ctrl+F4 or Escape closes an auxiliary
+and returns to Deck; the last reachable Deck never hides itself. Alt+L opens
+the Book Library as a temporary native dialog, with its normal Tab navigation;
+Alt+L again, Ctrl+F4 or Escape closes it. Ctrl+Alt+Shift+X opens **Play Checked
+Chapters** when that feature is installed; its dialog retains normal Tab,
+returns to Deck, and does not expand the full layout.
+
+F1 opens a searchable guide for the current Classic window. Ctrl+F1 starts with
+all contexts, and you can filter by action or key. The current effective menu
+bindings and Classic-specific mappings are distinguished. Ctrl+P (Winamp) and
+Ctrl+Comma (QUILL) both open Preferences without restoring normal layout.
+
+- Playlist: arrows, PgUp/PgDn, Home/End and Enter navigate/play; Ctrl+O opens a
+  playlist (L adds files, Shift+L adds folders), Ctrl+L adds an HTTPS location
+  without playing it. Ctrl+S saves; Ctrl+N clears; Ctrl+Z/Ctrl+B play first/last
+  with Alt+Backspace for Undo and Ctrl+Alt+B for Add Bookmark. Ctrl+A selects all,
+  Ctrl+I inverts, Delete removes references, Ctrl+Delete keeps selected
+  references, Alt+Delete reviews removal of missing local references,
+  Ctrl+R reverses order, and Alt+Up/Down moves rows. No playlist edit deletes
+  audio files. The existing Playlist context menu remains available, including
+  Mark Tracks when installed.
+- Equalizer: 1–0 raises the ten bands, Q–P lowers them. Backquote raises
+  boost, Tab or Shift+Backquote lowers it. N toggles the equalizer; S, Ctrl+S
+  or Ctrl+Alt+S opens presets. These keys adjust actual settings shared with
+  normal mode. Audio effects and other visual settings not offered by Classic
+  can be accessed by deliberately restoring the normal layout.
+- Classical Winamp skin, visualization, video, physical file rename and
+  implicit automatic preset loading are intentionally not emulated. Ctrl+W
+  remains QUILL's tray command rather than Windowshade. Alt+W focuses Deck
+  instead of hiding the last accessible surface. Normal-mode mappings remain
+  unchanged, including the existing individual Winamp switch preferences.
+
+Classic startup keeps the playback engine, saved sound effects, session and
+necessary chapters/bookmarks state ready. It postpones the full Playlist
+widget, Getting Started field, AI line, and Advanced read-only page until
+needed. It does not promise a particular speedup: Windows timing and actual
+JAWS/NVDA acceptance are release gates.
+
 ## 3a. The Playlist
 
 The Playlist is the list of what plays, in order. Opening a file makes a

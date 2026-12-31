@@ -31,6 +31,7 @@ from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_argu
 from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_audiobookshelf import PlayerAudiobookshelfMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
+from quill.apps.player_classic_mode import PlayerClassicModeMixin
 from quill.apps.player_crossfade import PlayerCrossfadeMixin
 from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_default_volume import PlayerDefaultVolumeMixin
@@ -84,6 +85,7 @@ _OPEN_WILDCARD = (
 
 
 class QuillMediaPlayerFrame(
+    PlayerClassicModeMixin,
     PlayerWinampSwitchesMixin,  # first: Preferences' Winamp keys run before the rest
     PlayerSoundMixin,  # the effects (part 4): before the readouts, whose keys it answers
     PlayerPluginsMixin,  # VST3 plugins (winamp.md part 5): off until turned on
@@ -153,6 +155,7 @@ class QuillMediaPlayerFrame(
 
         player_session.register_preferences()
         self._session_forgotten = False
+        self._classic_start_requested = not safe_mode and self._classic_startup_enabled()
         self._build_menu_bar()
         self._build_main_panel()
         self._apply_saved_layout()  # minimal until you show more (player_layout)
@@ -180,6 +183,9 @@ class QuillMediaPlayerFrame(
         self._start_crossfade_clock()  # idle unless Preferences turns crossfade on
         self._restore_balance()  # the balance and Mono you left (player_listening)
         wx.CallAfter(self._restore_plugins_at_start)
+        if self._classic_start_requested:
+            self._enter_classic()
+            wx.CallAfter(self._classic_prewarm)
 
     # -- menu bar --------------------------------------------------------------
 
@@ -211,7 +217,8 @@ class QuillMediaPlayerFrame(
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
 
-        player_first_task.build(self, panel, root)  # FUX-09: first in the Tab order
+        if not self._classic_start_requested:
+            player_first_task.build(self, panel, root)  # FUX-09
         # The Deck, then the Playlist (player.md 3.1); Up Next will follow it.
         self._build_deck(panel, root)
         self._build_playlist(panel, root)
@@ -307,7 +314,8 @@ class QuillMediaPlayerFrame(
         self._notebook = notebook
         root.Add(notebook, 1, wx.EXPAND | wx.ALL, 8)
         # Which AI is in use (codex.md decision 19); Enter opens Choose Your AI.
-        self._build_ai_line(panel, root)
+        if not self._classic_start_requested:
+            self._build_ai_line(panel, root)
 
         panel.SetSizer(root)
         self._main_panel = panel
@@ -330,6 +338,8 @@ class QuillMediaPlayerFrame(
     def _on_page_changed(self, event: Any) -> None:
         page = event.GetSelection()
         name = self._notebook.GetPageText(page) if page != wx.NOT_FOUND else ""
+        if name == "Advanced":
+            self._ensure_advanced_page()
         if name == "Chapters":
             self._announce(f"Chapters, {len(self._chapter_nodes)} headings")
         elif name == "Bookmarks":

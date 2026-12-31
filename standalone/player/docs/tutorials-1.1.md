@@ -3,6 +3,13 @@
 This walkthrough describes the development candidate, pending native Windows
 acceptance.
 
+## Try Classic Keyboard Mode
+
+Press Ctrl+Alt+Shift+K to enter or leave Classic. F1 opens a searchable guide.
+Alt+E opens Playlist; Alt+G opens Equalizer. Ctrl+Tab cycles between visible
+classic windows. Escape or Ctrl+F4 closes an auxiliary. Ctrl+P and Ctrl+Comma
+open Preferences. The ordinary layout, current track and queue remain intact.
+
 ## Listen, close, and return
 
 1. Open a local file with Ctrl+O. Play with X, pause with C. Add tracks using

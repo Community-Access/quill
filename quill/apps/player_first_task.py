@@ -39,7 +39,9 @@ def build(host: Any, parent: Any, sizer: Any) -> None:
     import wx
 
     line = EmptyStateLine(parent, name="Getting started")
-    sizer.Add(line.ctrl, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+    if getattr(host, "_deck", None) is not None:
+        line.ctrl.MoveBeforeInTabOrder(host._deck)
+    sizer.Insert(0, line.ctrl, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
     host._first_task_line = line
 
 
@@ -48,7 +50,9 @@ def _sync(host: Any) -> None:
     now_playing = getattr(host, "_now_playing", None)
     if line is None or now_playing is None:
         return
-    empty = now_playing.GetValue() == NOW_PLAYING_EMPTY
+    empty = now_playing.GetValue() == NOW_PLAYING_EMPTY and not getattr(
+        host, "_classic_active", False
+    )
     line.update(NOTHING_OPEN if empty else "", then_focus=getattr(host, "_deck", None))
 
 

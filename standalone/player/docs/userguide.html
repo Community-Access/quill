@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Player — User Guide</title>
   <style>
@@ -11,10 +11,7 @@
     */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -37,11 +34,31 @@
         font-size: 1.8em;
       }
     }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -70,11 +87,8 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -98,7 +112,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -115,11 +129,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -141,34 +155,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -185,6 +172,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -535,6 +523,62 @@ displaying video, so it does not register video file types.</p>
 <p>Opening a file or supported playlist from Explorer passes it to the
 running Player if it is already open. Windows passes one file per Open
 with command.</p>
+<h3 id="classic-keyboard-mode-optional">Classic Keyboard Mode
+(optional)</h3>
+<p>For a keyboard-only Winamp-style experience, choose <strong>View &gt;
+Classic Keyboard Mode</strong> or press
+<strong>Ctrl+Alt+Shift+K</strong>. The normal interface remains the
+default. Classic hides the menus, status bar, tabs, transport and other
+controls, leaving the accessible Deck as the main focus. Tab and
+Shift+Tab do not walk hidden controls. The same key returns to your
+previous normal layout, even without a menu bar. F10 or Alt+F opens a
+temporary menu. Alt+F4 retains the configured close behavior.
+Preferences &gt; Startup has a separate, off-by-default choice to start
+in Classic; Safe Mode always starts normally.</p>
+<p>The Deck keeps Winamp playback keys, arrows, numeric pad, time and
+volume. Alt+W or Ctrl+Alt+P focuses it. Alt+E toggles an independent
+Playlist editor; Alt+G toggles an independent Equalizer. Ctrl+Tab and
+Ctrl+Shift+Tab cycle visible classic Deck/Playlist/Equalizer windows.
+Ctrl+F4 or Escape closes an auxiliary and returns to Deck; the last
+reachable Deck never hides itself. Alt+L opens the Book Library as a
+temporary native dialog, with its normal Tab navigation; Alt+L again,
+Ctrl+F4 or Escape closes it. Ctrl+Alt+Shift+X opens <strong>Play Checked
+Chapters</strong> when that feature is installed; its dialog retains
+normal Tab, returns to Deck, and does not expand the full layout.</p>
+<p>F1 opens a searchable guide for the current Classic window. Ctrl+F1
+starts with all contexts, and you can filter by action or key. The
+current effective menu bindings and Classic-specific mappings are
+distinguished. Ctrl+P (Winamp) and Ctrl+Comma (QUILL) both open
+Preferences without restoring normal layout.</p>
+<ul>
+<li>Playlist: arrows, PgUp/PgDn, Home/End and Enter navigate/play;
+Ctrl+O opens a playlist (L adds files, Shift+L adds folders), Ctrl+L
+adds an HTTPS location without playing it. Ctrl+S saves; Ctrl+N clears;
+Ctrl+Z/Ctrl+B play first/last with Alt+Backspace for Undo and Ctrl+Alt+B
+for Add Bookmark. Ctrl+A selects all, Ctrl+I inverts, Delete removes
+references, Ctrl+Delete keeps selected references, Alt+Delete reviews
+removal of missing local references, Ctrl+R reverses order, and
+Alt+Up/Down moves rows. No playlist edit deletes audio files. The
+existing Playlist context menu remains available, including Mark Tracks
+when installed.</li>
+<li>Equalizer: 1–0 raises the ten bands, Q–P lowers them. Backquote
+raises boost, Tab or Shift+Backquote lowers it. N toggles the equalizer;
+S, Ctrl+S or Ctrl+Alt+S opens presets. These keys adjust actual settings
+shared with normal mode. Audio effects and other visual settings not
+offered by Classic can be accessed by deliberately restoring the normal
+layout.</li>
+<li>Classical Winamp skin, visualization, video, physical file rename
+and implicit automatic preset loading are intentionally not emulated.
+Ctrl+W remains QUILL’s tray command rather than Windowshade. Alt+W
+focuses Deck instead of hiding the last accessible surface. Normal-mode
+mappings remain unchanged, including the existing individual Winamp
+switch preferences.</li>
+</ul>
+<p>Classic startup keeps the playback engine, saved sound effects,
+session and necessary chapters/bookmarks state ready. It postpones the
+full Playlist widget, Getting Started field, AI line, and Advanced
+read-only page until needed. It does not promise a particular speedup:
+Windows timing and actual JAWS/NVDA acceptance are release gates.</p>
 <h2 id="3a-the-playlist">3a. The Playlist</h2>
 <p>The Playlist is the list of what plays, in order. Opening a file
 makes a Playlist of one; opening a folder or a book with several files

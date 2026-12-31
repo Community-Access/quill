@@ -8,6 +8,9 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.1.0 (development source; not released)
 
+- Optional Classic Keyboard Mode: menu-less Deck, independent Playlist and Equalizer,
+  searchable context-aware F1 guide, Winamp and QUILL Preferences shortcuts,
+  and opt-in startup with bounded deferred presentation. Native acceptance pending.
 - Preferences > Startup restores the last local listening session paused by default.
   Opt into automatic playback or start fresh. File > Continue Listening and
   File > Forget Last Session let you decide what happens next. The local

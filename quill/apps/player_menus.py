@@ -315,6 +315,10 @@ class MediaPlayerMenuMixin:
         view_menu.Append(time_id, "&Elapsed or Remaining Time\tT")
         view_menu.Append(mini_id, "Mini &Player\tCtrl+Shift+M")
         view_menu.AppendSeparator()
+        classic_id = wx.NewIdRef()
+        view_menu.Append(classic_id, "Classic &Keyboard Mode\tCtrl+Alt+Shift+K")
+        self.frame.Bind(wx.EVT_MENU, self._on_toggle_classic, id=classic_id)
+        self._keep_menu_ids(classic_id)
         view_menu.AppendCheckItem(compact_id, "&Compact Mode\tCtrl+Alt+K")
         view_menu.AppendCheckItem(magical_id, "&Magical Mode\tCtrl+Shift+G")
         view_menu.AppendCheckItem(ontop_id, "Always &on Top\tCtrl+Shift+T")
@@ -508,7 +512,7 @@ class MediaPlayerMenuMixin:
 
     def _sync_order_menu(self) -> None:
         """Shuffle and Stop After Current show their check; Repeat says its mode."""
-        bar = self.frame.GetMenuBar()
+        bar = self.frame.GetMenuBar() or getattr(self, "_classic_menu", None)
         ids = getattr(self, "_order_ids", {})
         if bar is None or not ids:
             return

@@ -70,6 +70,27 @@ PURPOSES: dict[str, str] = {
         "chooses whether the last local session opens paused, plays, or starts fresh. Nothing here "
         "needs an account, and playback stays on this computer."
     ),
+    "Classic Playlist": (
+        "An independent Classic playlist editor. Arrows navigate, Enter plays, "
+        "and F1 opens its searchable command guide. Ctrl+F4 returns to the Deck."
+    ),
+    "Classic Equalizer": (
+        "A keyboard-only equalizer. The band and boost keys adjust the real sound "
+        "settings; F1 lists them, S opens presets and Escape closes this window."
+    ),
+    "Classic Keyboard Guide": (
+        "Search the keys for the current window or show every classic context. "
+        "Arrow through matching actions. Close returns to the window you came from."
+    ),
+    "Classic Bookmarks": (
+        "Choose an existing bookmark, then jump to it without expanding normal layout."
+    ),
+    "Equalizer Presets": (
+        "Choose a preset for the active Player equalizer."
+    ),
+    "Add Location": (
+        "Add an HTTPS address to the current playlist without starting playback."
+    ),
     "Set as Default Media Player": (
         "Open Windows Default apps to select QUILL Player for supported media types. "
         "Windows, not Player, changes your choice. The installed app must be registered."

@@ -127,7 +127,7 @@ class PlayerSleepMixin:
 
     def _sync_sleep_menu(self, minutes: int) -> None:
         ids = getattr(self, "_sleep_minutes_by_id", {})
-        bar = self.frame.GetMenuBar()
+        bar = self.frame.GetMenuBar() or getattr(self, "_classic_menu", None)
         for item_id, value in ids.items():
             if value == minutes and bar is not None and minutes != CUSTOM:
                 item = bar.FindItemById(item_id)
