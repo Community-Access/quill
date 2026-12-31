@@ -51,6 +51,27 @@ def test_native_page_dialog_checks_and_summary(request):
         assert dialog.rows.GetName() == "Pages"
         assert "2 of 3 checked" in dialog.summary.GetValue()
         assert "Two" not in dialog.summary.GetValue()
+        # A selected/highlighted row is not a checked row and cannot become
+        # an export/OCR target merely because it has keyboard focus.
+        dialog.rows.Focus(1)
+        dialog.rows.Select(1)
+        assert dialog.rows.GetFirstSelected() == 1
+        assert not dialog.rows.IsItemChecked(1)
+        assert dialog.GetSelections() == (0, 2)
+        assert "Two" not in dialog.summary.GetValue()
+        # Dispatch the checked/unchecked native events and verify the review follows
+        # the actual native check state rather than the focused row.
+        wx = checked.wx
+        for checked_state, binder, expected in (
+            (True, wx.EVT_LIST_ITEM_CHECKED, (0, 1, 2)),
+            (False, wx.EVT_LIST_ITEM_UNCHECKED, (0, 2)),
+        ):
+            dialog.rows.CheckItem(1, checked_state)
+            event = wx.ListEvent(binder.typeId, dialog.rows.GetId())
+            event.SetIndex(1)
+            dialog.rows.GetEventHandler().ProcessEvent(event)
+            assert dialog.GetSelections() == expected
+            assert ("Two" in dialog.summary.GetValue()) == checked_state
         for index, expected in ((0, (0, 1, 2)), (1, ()), (2, (0, 1, 2))):
             button = dialog.bulk[index]
             wx = checked.wx
