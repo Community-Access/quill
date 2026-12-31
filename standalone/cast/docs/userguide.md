@@ -4210,8 +4210,10 @@ On an episode's menu (Shift+F10):
 
 - **Download Episode** downloads that one.
 - **Pause Download** and **Resume Download** appear while it is downloading.
-- **Remove Downloaded Copy** deletes the file and keeps the episode. You can
-  download it again later.
+- **Remove Downloaded Copy** moves the file to the Windows Recycle Bin or
+  macOS Trash and keeps the episode. You can download it again later. If
+  the system cannot recycle it, the original and the download reference
+  stay intact. Automatic storage and retention cleanup are separate operations.
 
 The episode's Status says where its audio is: "Downloaded", "Downloading",
 "Queued", "Paused" or "Streaming". A download that stopped says "Download

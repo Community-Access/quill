@@ -25,7 +25,7 @@ def confirm(wx: Any, parent: Any, entry: Any) -> bool:
     """Ask before deleting, naming the file and its size."""
     answer = wx.MessageBox(  # MSGBOX-OK: parented confirmation inside a managed dialog
         f"Delete the recording {entry.name}?\n\nThis removes the file "
-        f"({entry.size_display}) from your recordings folder permanently.",
+        f"({entry.size_display}) from your recordings folder, with recovery where available.",
         "Remove Recording",
         wx.ICON_QUESTION | wx.YES_NO | wx.NO_DEFAULT,
         parent,
@@ -53,32 +53,26 @@ def remove_selected(dialog: Any) -> None:
     # with it.
     logs = companions(entry.path)
     held = undo_last_ui.hold_or_delete([entry.path, *logs])
-    if not held and entry.path.exists():
-        try:
-            entry.path.unlink()
-        except OSError as error:
-            dialog._announce(f"Could not delete the file: {error}.")
-            return
-        for log in logs:
-            try:
-                log.unlink(missing_ok=True)
-            except OSError:
-                # The recording is gone; a song log that will not go must not skip
-                # the refresh and the undo offer below.
-                continue
+    if entry.path.exists():
+        dialog._announce("Could not remove the recording. The original file was kept.")
+        undo_last_ui.restore(held)
+        return
 
     def _undo() -> None:
         undo_last_ui.restore(held)
         dialog._refresh(keep_selection=False)
 
-    undo_last_ui.remember(
-        "Delete Recording",
-        entry.name,
-        entry.size_display,
-        _undo,
-        dispose=lambda: undo_last_ui.discard(held),
-    )
-    dialog._announce(undo_last_ui.offer(f"Removed recording {entry.name}."))
+    if held:
+        undo_last_ui.remember(
+            "Delete Recording",
+            entry.name,
+            entry.size_display,
+            _undo,
+            dispose=lambda: undo_last_ui.discard(held),
+        )
+        dialog._announce(undo_last_ui.offer(f"Removed recording {entry.name}."))
+    else:
+        dialog._announce(f"Moved recording {entry.name} to the system Trash.")
     dialog._refresh(keep_selection=True)
     # _refresh has already landed the reader on the recording that took its
     # place (FUX-06); selecting it again here could select a second row.

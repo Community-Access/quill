@@ -360,21 +360,23 @@ def remove_all_downloads(dialog: Any, args: list[str]) -> None:
 
     def _take(paths: list[Path]) -> int:
         held.update(undo_last_ui.hold_or_delete(paths))
-        return len(held)
+        return sum(not path.exists() for path in paths)
 
     spoken = download_cleanup.remove_show_downloads(app_data_dir(), title, take=_take)
 
     def _undo() -> None:
         undo_last_ui.restore(held)
 
-    undo_last_ui.remember(
-        "Remove All Downloads",
-        title or "this show",
-        f"{len(held)} downloaded file(s)",
-        _undo,
-        dispose=lambda: undo_last_ui.discard(held),
-    )
-    dialog._announce(undo_last_ui.offer(spoken))
+    if held:
+        undo_last_ui.remember(
+            "Remove All Downloads",
+            title or "this show",
+            f"{len(held)} downloaded file(s)",
+            _undo,
+            dispose=lambda: undo_last_ui.discard(held),
+        )
+        spoken = undo_last_ui.offer(spoken)
+    dialog._announce(spoken)
 
 
 def add_podcast_by_url_prompt(dialog: Any) -> None:

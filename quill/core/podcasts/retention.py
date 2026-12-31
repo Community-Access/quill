@@ -75,7 +75,7 @@ def _delete_file(path_str: str) -> bool:
     return True
 
 
-def remove_downloaded_copy(episode: PodcastEpisode) -> bool:
+def remove_downloaded_copy(episode: PodcastEpisode, *, recoverable: bool = False) -> bool:
     """Delete an episode's downloaded file, keeping the episode itself.
 
     Freeing space and unsubscribing are very different things to want, and this
@@ -89,7 +89,15 @@ def remove_downloaded_copy(episode: PodcastEpisode) -> bool:
     if not episode.downloaded_path or not episode.audio_url.strip():
         return False
     original = episode.downloaded_path
-    if not _delete_file(original):
+    if recoverable:
+        from quill.core.native_trash import move_to_trash
+
+        try:
+            move_to_trash(Path(original))
+        except OSError:
+            logger.warning("Could not move a podcast copy to Trash; metadata kept", exc_info=True)
+            return False
+    elif not _delete_file(original):
         return False
     observer = _delete_observer.get()
     if observer is not None:

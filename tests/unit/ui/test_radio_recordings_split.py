@@ -169,6 +169,11 @@ def test_nothing_selected_says_what_to_do(recordings) -> None:
 def test_deleting_a_marked_recording_takes_its_song_log_with_it(
     recordings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from quill.core import native_trash
+
+    monkeypatch.setattr(
+        native_trash, "move_to_trash", lambda path: path.rename(path.with_name("." + path.name))
+    )
     monkeypatch.setattr(recordings_marks, "yes_no_asker", lambda _p, _t: lambda _q: True)
     path = recordings._entries[0].path
     log = sidecar_path(path)

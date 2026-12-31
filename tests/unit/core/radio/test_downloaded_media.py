@@ -80,16 +80,25 @@ def test_deleting_a_file_by_hand_un_downloads_it(data_dir: Path) -> None:
     assert downloaded_media.is_downloaded(data_dir, episode, group="My Show") is False
 
 
-def test_remove_takes_the_file_and_its_licence_note(data_dir: Path) -> None:
+def test_remove_takes_the_file_and_its_licence_note(data_dir: Path, tmp_path, monkeypatch) -> None:
     episode = _episode()
     written = _write_download(data_dir, episode, group="My Show")
     sidecar = written.with_suffix(written.suffix + ".licence.txt")
     sidecar.write_text("CC BY", encoding="utf-8")
 
+    from quill.core import native_trash
+
+    recovered = tmp_path / "recovered"
+    recovered.mkdir()
+    monkeypatch.setattr(
+        native_trash, "move_to_trash", lambda file: file.rename(recovered / file.name)
+    )
     spoken = downloaded_media.remove_download(data_dir, episode, group="My Show")
 
     assert not written.exists()
     assert not sidecar.exists()
+    assert (recovered / written.name).exists()
+    assert (recovered / sidecar.name).exists()
     assert "Episode One" in spoken
     # The folder stays: the rest of the show is in it, and it is where the
     # next download goes.

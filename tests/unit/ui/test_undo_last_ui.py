@@ -25,13 +25,30 @@ def _fresh_slot() -> object:
     undo_last_ui._data_dir = None
 
 
-def test_without_an_owner_nothing_is_remembered_and_deletes_are_deletes(tmp_path: Path) -> None:
+def test_without_an_owner_uses_native_trash(tmp_path: Path, monkeypatch) -> None:
+    from quill.core import native_trash
+
+    recovered = tmp_path / "recovered.mp3"
+    monkeypatch.setattr(native_trash, "move_to_trash", lambda path: path.rename(recovered))
     target = tmp_path / "ep.mp3"
     target.write_bytes(b"x")
     assert undo_last_ui.is_active() is False
     assert undo_last_ui.remember("Unsubscribe", "The Daily", "", lambda: None) is False
     assert undo_last_ui.hold_or_delete([target]) == {}
-    assert not target.exists(), "QUILL must not hold bytes for a slot nobody can reach"
+    assert not target.exists() and recovered.read_bytes() == b"x"
+
+
+def test_no_owner_trash_failure_keeps_original(tmp_path: Path, monkeypatch) -> None:
+    from quill.core import native_trash
+
+    def refuse(_path):
+        raise OSError("No Trash")
+
+    monkeypatch.setattr(native_trash, "move_to_trash", refuse)
+    target = tmp_path / "ep.mp3"
+    target.write_bytes(b"x")
+    assert undo_last_ui.hold_or_delete([target]) == {}
+    assert target.read_bytes() == b"x"
 
 
 def test_the_offer_is_only_appended_where_ctrl_z_means_undo() -> None:

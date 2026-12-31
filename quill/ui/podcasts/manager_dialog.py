@@ -351,7 +351,7 @@ class PodcastManagerDialog(
         self._pause_btn.Enable(False)
         self._remove_download_btn = wx.Button(self.dialog, label="&Remove Download")
         self._remove_download_btn.SetHelpText(
-            "Deletes the downloaded file of the selected episode to free space. "
+            "Moves the selected episode download to the system Trash or Recycle Bin. "
             "The episode stays in the podcast and can still be streamed."
         )
         self._remove_download_btn.Enable(False)

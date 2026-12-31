@@ -156,11 +156,12 @@ class AssemblyCommands(ScanImageMenu, PairCommands):
         if not delete_file:
             self.say("Page removed. Press Ctrl+Z to bring it back.")
             return
+        from quill.core.native_trash import trash_name
         from quill.platform.windows.recycle_bin import send_to_recycle_bin
 
         if send_to_recycle_bin(picture):
             self.say(
-                f"Page removed, and {picture.name} sent to the Recycle Bin. "
+                f"Page removed, and {picture.name} sent to the {trash_name()}. "
                 "Press Ctrl+Z to bring the page back."
             )
         else:
@@ -176,10 +177,12 @@ class AssemblyCommands(ScanImageMenu, PairCommands):
                 self,
             )
             return False if answer == wx.YES else None
+        from quill.core.native_trash import trash_name
+
         answer = show_message_box(
             f"Remove page {index + 1} from this document?\n\n"
             f"It came from a picture on this computer: {picture.name}, in {picture.parent}. "
-            "Also send that picture to the Recycle Bin?\n\n"
+            f"Also send that picture to the {trash_name()}?\n\n"
             "Yes removes the page and the picture. No removes only the page. "
             "Cancel keeps both.\n\n"
             "To stop being asked, turn off Ask before removing a page, under Scan, "

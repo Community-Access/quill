@@ -78,10 +78,13 @@ class ManagerDownloadsMixin:
         from quill.core.podcasts.retention import remove_downloaded_copy
 
         episode = self._verb_selected_episode()
-        if episode is None or not remove_downloaded_copy(episode):
+        if episode is None:
+            return
+        if not remove_downloaded_copy(episode, recoverable=True):
+            self._announce("Could not move this download to Trash; its file was kept.")
             return
         self._on_library_changed()
-        self._announce(f"Removed downloaded copy of {episode.title}")
+        self._announce(f"Moved the downloaded copy of {episode.title} to Trash.")
         self._refresh_selected_episode_row()
 
     def _on_download_all_episodes(self, show: PodcastShow) -> None:
