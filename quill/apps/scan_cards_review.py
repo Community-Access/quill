@@ -236,6 +236,12 @@ class CardReviewDialog(wx.Dialog):
         text += f"\n\nEvidence:\n{evidence}"
         with wx.Dialog(self, title="Read card text") as dialog:
             root = wx.BoxSizer(wx.VERTICAL)
+            root.Add(
+                wx.StaticText(dialog, label="Recognized card text"),
+                0,
+                wx.LEFT | wx.RIGHT | wx.TOP,
+                8,
+            )
             content = wx.TextCtrl(
                 dialog,
                 value=text,
