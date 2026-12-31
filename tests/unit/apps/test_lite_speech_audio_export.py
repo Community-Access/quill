@@ -39,9 +39,16 @@ def test_export_speech_command_uses_selected_markdown_and_existing_worker(tmp_pa
 
         def __init__(self, _owner, text, _label):
             captured.append(text)
+            self.text = text
 
         def spec(self):
             return SynthesisSpec("sapi5", "voice")
+
+        def spoken_text(self):
+            return self.text
+
+        def remember_settings(self):
+            pass
 
         def approve_cloud(self, _text, _spec):
             return True

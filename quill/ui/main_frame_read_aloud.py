@@ -429,6 +429,62 @@ class ReadAloudMixin:
         _out = output_path
         _target_fmt = target_fmt
 
+        def render(
+            spoken_text: str, wav_target: Path, progress: Callable[[str, int, int], None]
+        ) -> None:
+            if _engine == "sapi5":
+                synthesize_to_file_with_sapi5(
+                    spoken_text, wav_target, voice=_voice, rate=_rate, volume=_vol
+                )
+            elif _engine == "dectalk":
+                synthesize_to_file_with_dectalk(
+                    spoken_text,
+                    wav_target,
+                    executable_path=dectalk_exe_snap,
+                    voice=_dectalk_voice,
+                    rate=_dectalk_rate,
+                )
+            elif _engine == "piper":
+                synthesize_with_piper(
+                    spoken_text,
+                    wav_target,
+                    executable_path=piper_exe_snap,
+                    model_path=piper_model_snap,
+                )
+            elif _engine == "kokoro":
+                if _kokoro_install_pkg:
+                    # GATE-40-OK: runs on the export worker (this callback is the
+                    # background task body), so the ~20 MB pip install stays off
+                    # the UI thread. A failure surfaces the real installer error
+                    # via notify_on_error, not the masked fallback. (#kokoro-onnx)
+                    from quill.core.speech.engine_install import install_kokoro_onnx
+
+                    progress("Installing Kokoro component", 0, 1)
+                    install_kokoro_onnx(
+                        progress=lambda frac, msg: progress(msg, int(frac * 100), 100)
+                    )
+                synthesize_with_kokoro(
+                    spoken_text, wav_target, voice=_kokoro_voice, speed=_kokoro_speed
+                )
+            elif _engine == "phonon":
+                from quill.core.speech.phonon_tts import synthesize_with_phonon
+
+                synthesize_with_phonon(
+                    spoken_text, wav_target, voice=_phonon_voice, speed=_phonon_speed
+                )
+            elif _engine == "espeak":
+                synthesize_with_espeak(
+                    spoken_text,
+                    wav_target,
+                    executable_path=espeak_exe_snap,
+                    voice=_espeak_voice,
+                    rate=_espeak_rate,
+                )
+            else:
+                # Every engine settings accepts must be one this list knows; the
+                # check before the file dialog is what the listener hears.
+                raise RuntimeError(f"{_engine} cannot save speech to a file.")
+
         def work(progress: Callable[[str, int, int], None]) -> object:
             import tempfile
 
@@ -444,58 +500,7 @@ class ReadAloudMixin:
                 tmp_dir = tempfile.mkdtemp(prefix="quill-speech-")
                 wav_target = Path(tmp_dir) / f"{_out.stem}.wav"
             try:
-                if _engine == "sapi5":
-                    synthesize_to_file_with_sapi5(
-                        _out_text, wav_target, voice=_voice, rate=_rate, volume=_vol
-                    )
-                elif _engine == "dectalk":
-                    synthesize_to_file_with_dectalk(
-                        _out_text,
-                        wav_target,
-                        executable_path=dectalk_exe_snap,
-                        voice=_dectalk_voice,
-                        rate=_dectalk_rate,
-                    )
-                elif _engine == "piper":
-                    synthesize_with_piper(
-                        _out_text,
-                        wav_target,
-                        executable_path=piper_exe_snap,
-                        model_path=piper_model_snap,
-                    )
-                elif _engine == "kokoro":
-                    if _kokoro_install_pkg:
-                        # GATE-40-OK: runs on the export worker (this callback is the
-                        # background task body), so the ~20 MB pip install stays off
-                        # the UI thread. A failure surfaces the real installer error
-                        # via notify_on_error, not the masked fallback. (#kokoro-onnx)
-                        from quill.core.speech.engine_install import install_kokoro_onnx
-
-                        progress("Installing Kokoro component", 0, 1)
-                        install_kokoro_onnx(
-                            progress=lambda frac, msg: progress(msg, int(frac * 100), 100)
-                        )
-                    synthesize_with_kokoro(
-                        _out_text, wav_target, voice=_kokoro_voice, speed=_kokoro_speed
-                    )
-                elif _engine == "phonon":
-                    from quill.core.speech.phonon_tts import synthesize_with_phonon
-
-                    synthesize_with_phonon(
-                        _out_text, wav_target, voice=_phonon_voice, speed=_phonon_speed
-                    )
-                elif _engine == "espeak":
-                    synthesize_with_espeak(
-                        _out_text,
-                        wav_target,
-                        executable_path=espeak_exe_snap,
-                        voice=_espeak_voice,
-                        rate=_espeak_rate,
-                    )
-                else:
-                    # Every engine settings accepts must be one this list knows; the
-                    # check before the file dialog is what the listener hears.
-                    raise RuntimeError(f"{_engine} cannot save speech to a file.")
+                render(_out_text, wav_target, progress)
                 if _target_fmt != "wav":
                     progress(f"Encoding {_target_fmt.upper()}", 1, 1)
                     transcode_audio(wav_target, _out, _target_fmt)
@@ -508,6 +513,11 @@ class ReadAloudMixin:
             return str(_out)
 
         _out_text = text
+        from quill.ui.editor_audio_preview import offer_export_preview
+
+        if not offer_export_preview(self, _out_text, render):
+            self._set_status("Speech generation cancelled")
+            return
 
         def on_success(result: object) -> None:
             self._set_status(f"Speech generation complete: {Path(str(result)).name}")

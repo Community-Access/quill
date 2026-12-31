@@ -17,6 +17,13 @@ from quill.core.speech.editor_audio_export import (
     available_formats,
     document_preview_text,
     export_editor_audio,
+    prepare_spoken_text,
+)
+from quill.core.speech.export_preferences import (
+    ExportPreferences,
+    defaults_from_family,
+    family_speech_settings,
+    project_dictionary_root,
 )
 from quill.ui.dialog_contract import (
     apply_modal_ids,
@@ -25,9 +32,9 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.editor_audio_progress import run_audio_job
-from quill.ui.transcription_queue_host import safe_mode
 from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
+from quill.ui.transcription_queue_host import safe_mode
 from quill.ui.voice_browser_settings import row_labels
 
 _TITLE = "Export to Speech Audio"
@@ -40,6 +47,15 @@ class SpeechExportDialog(wx.Dialog):
     def __init__(self, parent: Any, text: str, source_label: str) -> None:
         super().__init__(parent, title=_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.owner = parent
+        self.family_settings = family_speech_settings()
+        self.local_settings = getattr(getattr(parent, "app", None), "settings", None)
+        stored = getattr(self.local_settings, "speech_export_preferences", {})
+        self.remembered = (
+            ExportPreferences.from_dict(stored)
+            if stored
+            else defaults_from_family(self.family_settings)
+        )
+        self.project_dir = project_dictionary_root(getattr(parent, "path", None))
         self.text = text
         self.key = ""
         self.voice_rows: list[Any] = []
@@ -53,7 +69,16 @@ class SpeechExportDialog(wx.Dialog):
         self.engine = wx.Choice(self, choices=[label for _id, label in voices.ENGINES])
         set_accessible_name(self.engine, "Engine")
         self.engine.SetHelpText("Choose an offline voice engine or an optional online provider.")
-        self.engine.SetSelection(0)
+        self.engine.SetSelection(
+            next(
+                (
+                    i
+                    for i, (engine, _) in enumerate(voices.ENGINES)
+                    if engine == self.remembered.engine
+                ),
+                0,
+            )
+        )
         grid.Add(self.engine, 1, wx.EXPAND)
 
         grid.Add(wx.StaticText(self, label="&Voice:"), 0, wx.ALIGN_CENTER_VERTICAL)
@@ -90,6 +115,22 @@ class SpeechExportDialog(wx.Dialog):
         self.speed.SetHelpText("Neural voice pace. 1.0 is normal; Phonon supports 0.85 to 1.3.")
         grid.Add(self.speed, 0)
 
+        grid.Add(wx.StaticText(self, label="Volu&me (percent):"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self.volume = wx.SpinCtrl(self, min=0, max=100, initial=self.remembered.volume)
+        set_accessible_name(self.volume, "Volume percent")
+        self.volume.SetHelpText("Volume of audio from the Windows SAPI voice.")
+        grid.Add(self.volume, 0)
+        grid.Add(wx.StaticText(self, label="P&itch:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self.pitch = wx.SpinCtrl(self, min=0, max=100, initial=self.remembered.pitch)
+        set_accessible_name(self.pitch, "Pitch")
+        self.pitch.SetHelpText("Pitch of the eSpeak voice; 50 is the normal pitch.")
+        grid.Add(self.pitch, 0)
+        grid.Add(wx.StaticText(self, label="Sentence p&ause (ms):"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self.pause = wx.SpinCtrl(self, min=0, max=2000, initial=self.remembered.sentence_pause)
+        set_accessible_name(self.pause, "Sentence pause milliseconds")
+        self.pause.SetHelpText("Extra silence between sentences for offline speech.")
+        grid.Add(self.pause, 0)
+
         grid.Add(wx.StaticText(self, label="Output &format:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self.format = wx.Choice(self, choices=[])
         set_accessible_name(self.format, "Output format")
@@ -98,6 +139,18 @@ class SpeechExportDialog(wx.Dialog):
         )
         grid.Add(self.format, 1, wx.EXPAND)
         root.Add(grid, 0, wx.EXPAND | wx.ALL, 8)
+        self.cleanup = wx.CheckBox(self, label="Clean &typography for speech")
+        self.cleanup.SetValue(self.remembered.cleanup)
+        self.cleanup.SetHelpText(
+            "Use QUILL's shared text cleanup options before synthesizing speech."
+        )
+        root.Add(self.cleanup, 0, wx.ALL, 6)
+        self.pronunciations = wx.CheckBox(self, label="Use pronunciation d&ictionaries")
+        self.pronunciations.SetValue(self.remembered.pronunciations)
+        self.pronunciations.SetHelpText(
+            "Use active shared and applicable project pronunciation dictionaries."
+        )
+        root.Add(self.pronunciations, 0, wx.ALL, 6)
 
         self.account = wx.Button(self, label="Set API &key...")
         self.account.SetHelpText(
@@ -151,7 +204,51 @@ class SpeechExportDialog(wx.Dialog):
         self.engine.Bind(wx.EVT_CHOICE, lambda _event: self._change_engine())
         self.voice.Bind(wx.EVT_CHOICE, lambda _event: self._update_voice())
         self._change_engine()
+        self._restore_preferences()
         self.engine.SetFocus()
+
+    def _restore_preferences(self) -> None:
+        p = self.remembered
+        for idx, row in enumerate(self.voice_rows):
+            if row.id == p.voice:
+                self.voice.SetSelection(idx)
+                break
+        if self.model.FindString(p.model) != wx.NOT_FOUND:
+            self.model.SetStringSelection(p.model)
+        if self.format.FindString(p.format.upper()) != wx.NOT_FOUND:
+            self.format.SetStringSelection(p.format.upper())
+        self.rate.SetValue(p.rate)
+        self.speed.SetValue(p.speed_percent / 100)
+        self._update_voice()
+
+    def remember_settings(self) -> None:
+        if self.local_settings is None:
+            return
+        prefs = ExportPreferences(
+            engine=self.engine_id,
+            voice=self.voice_id,
+            model=self.model.GetStringSelection(),
+            format=self.format.GetStringSelection().lower(),
+            rate=spin_value(self.rate),
+            speed_percent=round(spin_value(self.speed) * 100),
+            volume=spin_value(self.volume),
+            pitch=spin_value(self.pitch),
+            sentence_pause=spin_value(self.pause),
+            cleanup=self.cleanup.GetValue(),
+            pronunciations=self.pronunciations.GetValue(),
+        )
+        self.local_settings.speech_export_preferences = prefs.to_dict()
+        self.owner.app.save_settings()
+
+    def spoken_text(self) -> str:
+        return prepare_spoken_text(
+            self.text,
+            self.engine_id,
+            cleanup=self.cleanup.GetValue(),
+            pronunciations=self.pronunciations.GetValue(),
+            family_settings=self.family_settings,
+            project_dir=self.project_dir,
+        )
 
     @property
     def engine_id(self) -> str:
@@ -194,6 +291,9 @@ class SpeechExportDialog(wx.Dialog):
         self.custom_path = None
         engine = self.engine_id
         online = engine in CLOUD_ENGINES
+        self.volume.Enable(engine == "sapi5")
+        self.pitch.Enable(engine == "espeak")
+        self.pause.Enable(not online)
         if online and safe_mode(self.owner):
             self._set_voices([])
             self.model.Set([])
@@ -240,7 +340,17 @@ class SpeechExportDialog(wx.Dialog):
         if engine in CLOUD_ENGINES:
             ready = ready and bool(self.key) and not safe_mode(self.owner)
         self.go.Enable(ready)
-        self.preview.Enable(ready)
+        from quill.core.speech.voice_preview_assets import sample_path
+
+        self.recorded_sample = (
+            sample_path(engine, self.voice_id)
+            if not ready and engine not in CLOUD_ENGINES
+            else None
+        )
+        self.preview.Enable(ready or self.recorded_sample is not None)
+        self.preview.SetLabel(
+            "&Preview prerecorded voice sample" if self.recorded_sample else "&Preview voice"
+        )
         self.document_preview.Enable(ready and bool(document_preview_text(self.text)))
         self.component.Enable(
             engine in {"kokoro", "phonon", "piper", "espeak"}
@@ -253,7 +363,11 @@ class SpeechExportDialog(wx.Dialog):
             if ready
             else "Choose an available voice, set its key, or install a component."
         )
-        self.status.SetLabel(message)
+        self.status.SetLabel(
+            "Prerecorded voice sample available before downloading."
+            if self.recorded_sample
+            else message
+        )
 
     def _refresh_formats(self) -> None:
         from quill.core.speech.ffmpeg import ffmpeg_available
@@ -379,6 +493,9 @@ class SpeechExportDialog(wx.Dialog):
             model=self.model.GetStringSelection(),
             key=self.key,
             custom_path=self.custom_path,
+            volume=spin_value(self.volume) / 100 if self.volume.IsEnabled() else 1.0,
+            pitch=spin_value(self.pitch) if self.pitch.IsEnabled() else None,
+            sentence_pause_ms=spin_value(self.pause) if self.pause.IsEnabled() else 0,
         )
 
     def approve_cloud(self, text: str, spec: SynthesisSpec) -> bool:
@@ -401,11 +518,21 @@ class SpeechExportDialog(wx.Dialog):
 
     def _preview_document(self, _event: Any) -> None:
         if self.document_preview.IsEnabled():
-            self._play_preview(document_preview_text(self.text))
+            self._play_preview(document_preview_text(self.spoken_text()))
 
     def _preview(self, _event: Any) -> None:
-        if self.preview.IsEnabled():
-            self._play_preview(_SAMPLE)
+        if not self.preview.IsEnabled():
+            return
+        if self.recorded_sample is not None:
+            from quill.ui.voice_preview_playback import play_file_preview
+
+            sample = self.recorded_sample
+            self._run(
+                "Playing prerecorded voice sample",
+                lambda cancel, _progress: play_file_preview(sample, lambda: not cancel.is_set()),
+            )
+            return
+        self._play_preview(_SAMPLE)
 
     def _play_preview(self, text: str) -> None:
         spec = self.spec()
@@ -413,7 +540,7 @@ class SpeechExportDialog(wx.Dialog):
             return
 
         def work(cancel: Any, progress: Any) -> None:
-            from quill.ui.voice_preview_playback import play_mci_preview
+            from quill.ui.voice_preview_playback import play_file_preview
 
             with tempfile.TemporaryDirectory(prefix="quill-voice-preview-") as directory:
                 suffix = ".mp3" if spec.engine == "elevenlabs" else ".wav"
@@ -421,6 +548,6 @@ class SpeechExportDialog(wx.Dialog):
                 export_editor_audio(
                     text, output, spec, cancel=cancel, cloud_approved=True, progress=progress
                 )
-                play_mci_preview(output, lambda: not cancel.is_set())
+                play_file_preview(output, lambda: not cancel.is_set())
 
         self._run("Preview speech voice", work)

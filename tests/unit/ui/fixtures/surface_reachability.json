@@ -154,6 +154,7 @@
   "quill.ui.dictation_transcribe_dialog": "reachable",
   "quill.ui.dictation_words_dialog": "reachable",
   "quill.ui.dictation_words_exchange": "reachable",
+  "quill.ui.editor_audio_progress": "reachable",
   "quill.ui.external_change_dialog": "reachable",
   "quill.ui.external_change_timer": "reachable",
   "quill.ui.family_backup_commands": "reachable",

@@ -55,6 +55,36 @@ def document_preview_text(text: str) -> str:
     return sample[: boundary if boundary >= PREVIEW_MAX_CHARS // 2 else PREVIEW_MAX_CHARS].rstrip()
 
 
+def prepare_spoken_text(
+    text: str,
+    engine: str,
+    *,
+    cleanup: bool,
+    pronunciations: bool,
+    family_settings: object,
+    project_dir: Path | None = None,
+) -> str:
+    """Apply shared normalization and dictionary respellings before consent and export."""
+    if cleanup:
+        from quill.core.speech.text_normalize import TextNormalizationOptions, normalize_for_tts
+
+        text = normalize_for_tts(
+            text,
+            TextNormalizationOptions.from_dict(getattr(family_settings, "tts_normalization", {})),
+        )
+    if pronunciations:
+        from quill.core.speech.pronunciation import active_dictionaries, apply_pronunciations
+
+        ids = getattr(family_settings, "pronunciation_enabled_dictionary_ids", []) or []
+        dictionaries = active_dictionaries(
+            engine, project_dir=project_dir, enabled_ids=set(ids) if ids else None
+        )
+        # Use the shared plain fallback; the chapter assembler chunks plain text
+        # and must never cut an SSML element in half.
+        text = apply_pronunciations(text, "", dictionaries).text
+    return text.strip()
+
+
 def available_formats(engine: str, *, ffmpeg: bool) -> tuple[str, ...]:
     """Do not expose a format the selected voice cannot produce."""
     if engine not in SUPPORTED_ENGINES + CLOUD_ENGINES:
@@ -149,6 +179,7 @@ def export_editor_audio(
                     article_gap_ms=0,
                     speak_headings=False,
                     max_chunk_chars=engine_chunk_chars(engine),
+                    sentence_gap_ms=spec.sentence_pause_ms,
                 ),
                 work_dir=work / "parts",
                 on_progress=progress,

@@ -159,7 +159,17 @@ Piper, eSpeak NG and DECtalk (with a separately licensed runtime).
 Choose Download voice or engine for a missing local voice. Kokoro and
 Phonon need an optional model download, but run offline afterwards.
 You can browse for your own Piper model or licensed DECtalk DLL.
-Use Preview voice to hear a short sample, then choose Save Audio.
+Use **Preview voice** to hear a neutral sample. If a prerecorded sample is
+available for a voice you haven't downloaded, you can hear it first. **Preview
+document audio** instead generates a short passage of the current document
+or selection using the chosen voice and settings. You can cancel it; no final
+audio is saved. It is not live Read Aloud.
+
+The export remembers your voice, model, format, rate or speed, and supported
+volume, pitch and sentence pause adjustments. The shared QUILL speech defaults
+are used initially. Clean typography and Use pronunciation dictionaries apply
+the same shared text normalization and applicable dictionary respellings to
+both the preview and final audio. Unsupported voice settings are disabled.
 WAV requires no encoder for local engines. Install FFmpeg from the dialog
 when you want MP3, M4A, M4B, OGG, Opus or FLAC.
 

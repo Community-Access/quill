@@ -2,7 +2,7 @@
 
 ## 2.0.0
 
-- **Export to Speech Audio.** File > Export to Speech Audio (Alt+F, H) turns the document or selection into audio with Windows voices, optional offline engines, Gemini or ElevenLabs. Markdown and HTML are converted to readable text; local voices do not send the document online. Online operations require approval and an account key.
+- **Export to Speech Audio.** File > Export to Speech Audio (Alt+F, H) turns the document or selection into audio with Windows voices, optional offline engines, Gemini or ElevenLabs. Markdown and HTML are converted to readable text; local voices do not send the document online. Online operations require approval and an account key. Preview a bounded document passage or an available prerecorded sample before downloading; shared pronunciation and cleanup, supported speech adjustments, and remembered export preferences.
 
 - **The context menu respects Read-Only Guard.** Undo, Redo and Delete in the context menu could still change a guarded document. Now those rows, and Cut and Paste, say "Document is read-only" and change nothing. Paste there now pastes plain text into a plain text document, as Ctrl+V does.
 

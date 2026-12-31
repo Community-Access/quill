@@ -661,7 +661,7 @@ def _keep_makepy_cache_in_bundle(out_dir: Path) -> None:
     (gen_py / "__init__.py").touch()
 
 
-def _copy_quill_source(out_dir: Path, source_root: Path) -> None:
+def _copy_quill_source(out_dir: Path, source_root: Path, *, product_key: str = "") -> None:
     site_packages = out_dir / "Lib" / "site-packages"
     site_packages.mkdir(parents=True, exist_ok=True)
     if (site_packages / "quill").exists():
@@ -674,6 +674,12 @@ def _copy_quill_source(out_dir: Path, source_root: Path) -> None:
     # The retired GitHub feedback token (gitignored, so an older build's copy
     # can sit unseen in the checkout) never ships in any bundle (2026-09-26).
     (site_packages / "quill" / "_feedback_token.py").unlink(missing_ok=True)
+    if product_key == "quilllite":
+        # A release-built Radio-only seed is not used by the Lite editor. Do not
+        # make the editor bundle depend on whether Radio was built first.
+        seed = site_packages / "quill" / "data" / "radio-catalog"
+        if seed.is_dir():
+            shutil.rmtree(seed)
 
 
 def _prune_build_only(out_dir: Path) -> None:
@@ -1053,7 +1059,7 @@ def main() -> int:
     _bootstrap_pip_and_deps(python_exe, source_root / "pyproject.toml", product.dep_groups)
 
     print("[3/8] quill package source")
-    _copy_quill_source(out_dir, source_root)
+    _copy_quill_source(out_dir, source_root, product_key=product.key)
     _prune_build_only(out_dir)
 
     print("[4/8] native launcher")

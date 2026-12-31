@@ -55,3 +55,27 @@ def play_mci_preview(
             sleep(0.05)
     finally:
         send(f"close {alias}")
+
+
+def play_file_preview(path: Path, current: Callable[[], bool]) -> None:
+    """Play a local preview with cancellation on Windows or macOS."""
+    import sys
+
+    if sys.platform == "win32":
+        play_mci_preview(path, current)
+    elif sys.platform == "darwin":
+        import subprocess
+
+        if not current():
+            return
+        with subprocess.Popen(["/usr/bin/afplay", str(path)]) as player:  # noqa: S603
+            try:
+                while current() and player.poll() is None:
+                    time.sleep(0.05)
+            finally:
+                if player.poll() is None:
+                    player.terminate()
+            if current() and player.wait():
+                raise ReadAloudUnavailableError("macOS could not play the voice preview.")
+    else:
+        raise ReadAloudUnavailableError("Voice previews are unavailable on this platform.")

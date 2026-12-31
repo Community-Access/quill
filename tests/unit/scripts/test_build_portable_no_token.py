@@ -84,3 +84,16 @@ def test_the_portable_build_runs_the_credential_gate() -> None:
         encoding="utf-8"
     )
     assert "check_no_credentials.py" in source
+
+
+def test_only_lite_omits_unused_radio_catalog_seed(tmp_path: Path) -> None:
+    source = _checkout(tmp_path)
+    seed = source / "quill" / "data" / "radio-catalog"
+    seed.mkdir(parents=True)
+    (seed / "seed.db.xz").touch()
+    for product in ("quilllite", "radio"):
+        out = tmp_path / product
+        bp._copy_quill_source(out, source, product_key=product)
+        packaged = out / "Lib" / "site-packages" / "quill" / "data" / "radio-catalog"
+        assert packaged.exists() == (product == "radio")
+    assert seed.exists()

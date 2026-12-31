@@ -113,6 +113,7 @@ def test_a_failed_synthesis_removes_its_temp_folder(
     monkeypatch.setattr(tempfile, "mkdtemp", lambda **_k: str(scratch))
     monkeypatch.setattr(ffmpeg, "ffmpeg_available", lambda: True)
     monkeypatch.setattr(read_aloud_module, "save_settings", lambda _s: None)
+    monkeypatch.setattr("quill.ui.editor_audio_preview.offer_export_preview", lambda *_a: True)
 
     def broken(_text: str, target: Path, **_k: object) -> None:
         Path(target).write_bytes(b"RIFF partial")

@@ -15138,7 +15138,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 540 audited sites (540 helped).</p>
+<p>Control coverage: 546 audited sites (546 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -16033,8 +16033,18 @@ model used for billing and synthesis.</li>
 Other engines use speed or their normal rate.</li>
 <li><code>self.speed</code>: Neural voice pace. 1.0 is normal; Phonon
 supports 0.85 to 1.3.</li>
+<li><code>self.volume</code>: Volume of audio from the Windows SAPI
+voice.</li>
+<li><code>self.pitch</code>: Pitch of the eSpeak voice; 50 is the normal
+pitch.</li>
+<li><code>self.pause</code>: Extra silence between sentences for offline
+speech.</li>
 <li><code>self.format</code>: Available audio formats for this engine.
 FFmpeg enables additional formats.</li>
+<li><code>self.cleanup</code>: Use QUILL’s shared text cleanup options
+before synthesizing speech.</li>
+<li><code>self.pronunciations</code>: Use active shared and applicable
+project pronunciation dictionaries.</li>
 <li><code>self.account</code>: Enter the chosen provider’s API key
 securely, with optional family-wide saving.</li>
 <li><code>self.load</code>: Ask ElevenLabs for your account’s voice
@@ -16047,6 +16057,9 @@ Piper ONNX model.</li>
 other audio formats.</li>
 <li><code>self.preview</code>: Play a short neutral sample using the
 chosen voice. Online previews need consent and may use credits.</li>
+<li><code>self.document_preview</code>: Hear a short part of the
+document or selected text using this voice and settings. No audio file
+is saved. Online previews may use credits.</li>
 <li><code>self.go</code>: Review cloud use when applicable and choose
 where to save the audio.</li>
 <li><code>close</code>: Close without exporting the document.</li>

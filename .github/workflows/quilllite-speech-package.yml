@@ -5,6 +5,12 @@ on:
     paths:
       - 'quill/apps/lite*speech*.py'
       - 'quill/core/speech/editor_audio_export.py'
+      - 'quill/core/speech/export_preferences.py'
+      - 'quill/core/speech/voice_preview_assets.py'
+      - 'quill/ui/editor_audio_preview.py'
+      - 'quill/ui/main_frame_read_aloud.py'
+      - 'standalone/quilllite/tests/speech_export_smoke.py'
+      - 'standalone/studio/scripts/build_portable.py'
       - 'quill/ui/editor_audio_progress.py'
       - 'quill/core/lite/portable_needs.py'
       - 'standalone/quilllite/portable-inventory.json'
@@ -33,7 +39,9 @@ jobs:
       - name: Install build requirements
         shell: pwsh
         run: |
-          python -m pip install --find-links vendor/wheels -e ".[runtime,packaging]" psutil==7.2.2 pywin32==312
+          # Match uv.lock: atproto 0.0.76 introduces a new blake3 native dependency
+          # unrelated to this PR; keep the reviewed 0.0.75 runtime for this smoke.
+          python -m pip install --find-links vendor/wheels -e ".[runtime,packaging]" psutil==7.2.2 pywin32==312 atproto==0.0.75
       - name: Build QUILL Lite portable without publication
         if: matrix.product == 'portable'
         shell: pwsh
@@ -73,5 +81,7 @@ jobs:
         timeout-minutes: 5
         run: |
           $env:QUILL_APP_ROOT = (Resolve-Path standalone/quilllite/dist/QuillLite).Path
+          $check = Start-Process -FilePath "$env:QUILL_APP_ROOT/QuillLite.exe" -ArgumentList "--check" -Wait -PassThru
+          if ($check.ExitCode) { throw "Portable launcher --check failed" }
           & "$env:QUILL_APP_ROOT/python.exe" standalone/quilllite/tests/speech_export_smoke.py
           if ($LASTEXITCODE) { throw 'Packaged speech export smoke failed' }

@@ -34,9 +34,11 @@ class DocumentSpeechExportMixin:
             if show_modal_dialog(dialog, _TITLE) != wx.ID_OK or not dialog.go.IsEnabled():
                 return
             spec = dialog.spec()
+            text = dialog.spoken_text()
             fmt = dialog.format.GetStringSelection().lower()
-            if not fmt or not dialog.approve_cloud(text, spec):
+            if not fmt or not text or not dialog.approve_cloud(text, spec):
                 return
+            dialog.remember_settings()
         finally:
             dialog.Destroy()
         source = self.path

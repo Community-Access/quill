@@ -49,6 +49,7 @@
     "cv2",
     "dateutil",
     "docx",
+    "elevenlabs",
     "enchant",
     "httpcore2",
     "httpx2",

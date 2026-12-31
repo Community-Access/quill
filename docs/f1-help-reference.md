@@ -7498,7 +7498,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 540 audited sites (540 helped).
+Control coverage: 546 audited sites (546 helped).
 
 ### Every window, and what it is for
 
@@ -7891,13 +7891,19 @@ Control coverage: 540 audited sites (540 helped).
 - `self.model`: For online voices, select the provider model used for billing and synthesis.
 - `self.rate`: Narration rate for SAPI, eSpeak and DECtalk. Other engines use speed or their normal rate.
 - `self.speed`: Neural voice pace. 1.0 is normal; Phonon supports 0.85 to 1.3.
+- `self.volume`: Volume of audio from the Windows SAPI voice.
+- `self.pitch`: Pitch of the eSpeak voice; 50 is the normal pitch.
+- `self.pause`: Extra silence between sentences for offline speech.
 - `self.format`: Available audio formats for this engine. FFmpeg enables additional formats.
+- `self.cleanup`: Use QUILL's shared text cleanup options before synthesizing speech.
+- `self.pronunciations`: Use active shared and applicable project pronunciation dictionaries.
 - `self.account`: Enter the chosen provider's API key securely, with optional family-wide saving.
 - `self.load`: Ask ElevenLabs for your account's voice list. Does not send document text.
 - `self.component`: Download a missing offline voice or engine after confirmation.
 - `self.browse`: Choose a licensed DECtalk DLL or a custom Piper ONNX model.
 - `self.ffmpeg`: Download the optional encoder for MP3 and other audio formats.
 - `self.preview`: Play a short neutral sample using the chosen voice. Online previews need consent and may use credits.
+- `self.document_preview`: Hear a short part of the document or selected text using this voice and settings. No audio file is saved. Online previews may use credits.
 - `self.go`: Review cloud use when applicable and choose where to save the audio.
 - `close`: Close without exporting the document.
 #### DocumentWordMixin (`quill/apps/lite_window_word.py`)

@@ -66,18 +66,35 @@ def make_spec(
     model: str = "",
     key: str = "",
     custom_path: Path | None = None,
+    volume: float = 1.0,
+    pitch: int | None = None,
+    sentence_pause_ms: int = 0,
 ) -> SynthesisSpec:
     from quill.core import read_aloud
 
     if engine == "piper":
         piper = custom_path or read_aloud.resolve_piper_model_path(voice)
-        return SynthesisSpec(engine, voice, rate=rate, piper_model=piper)
+        return SynthesisSpec(
+            engine, voice, rate=rate, piper_model=piper, sentence_pause_ms=sentence_pause_ms
+        )
     if engine == "dectalk" and custom_path is not None:
         dll = read_aloud.discover_dectalk_executable(str(custom_path))
         if dll is None or dll != custom_path.resolve():
             raise ValueError("Choose a valid DECtalk.dll from your licensed installation.")
-        return SynthesisSpec(engine, voice, rate=rate, executable=dll)
-    return SynthesisSpec(engine, voice, rate=rate, speed=speed, model=model, api_key=key)
+        return SynthesisSpec(
+            engine, voice, rate=rate, executable=dll, sentence_pause_ms=sentence_pause_ms
+        )
+    return SynthesisSpec(
+        engine,
+        voice,
+        rate=rate,
+        speed=speed,
+        model=model,
+        api_key=key,
+        volume=volume,
+        pitch=pitch,
+        sentence_pause_ms=sentence_pause_ms,
+    )
 
 
 def component_ready(engine: str, voice: str, custom_path: Path | None = None) -> bool:
