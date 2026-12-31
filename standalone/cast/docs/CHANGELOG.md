@@ -25,6 +25,11 @@ Cast** for the build you are running.
   connection. Cast now asks for the last part it already has again, and
   carries on only when the size and those bytes match. An episode that changed
   still starts over.
+- **Carry My Place Between Machines opens again.** Tools > Carry My Place
+  Between Machines (Ctrl+Alt+F10) failed before its window opened, and could
+  close Cast, in 2.0.0 and 2.0.1. It opens now, and its choices about podcasts
+  followed on another device are in the "What goes in that folder" group with
+  the rest. Places and settings already saved are not changed.
 - **AI commands stay responsive.** Fixed AI menu commands, including Cast
   episode actions, becoming unresponsive after switching interface profiles or
   rebuilding menus (#5375).

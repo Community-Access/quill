@@ -5836,8 +5836,8 @@ each episode in step between them, through a folder you already sync with
 Dropbox, OneDrive, Google Drive, iCloud Drive or a network share. There is no
 account to make, and nothing goes anywhere except that folder.
 
-You set this up once on each computer. The window changes nothing until you
-press OK in it.
+You set this up once on each computer. Your settings are kept only when you
+press **Save**; **Close**, or Escape, leaves them as they were.
 
 1. Press **Ctrl+Alt+F10**, or open the Tools menu (Alt+O) and choose
    **Carry My Place Between Machines...** (C).
@@ -5853,7 +5853,9 @@ press OK in it.
    need it to join.
 6. Give this computer a name in **Name for this machine**, such as "Kitchen
    laptop".
-7. Press **Sync Now**.
+7. Press **Sync Now**. The **What happened** box says what came back and what
+   went out.
+8. Press **Save** to keep these settings.
 
 On your other computer, do the same, choosing the same folder and typing in
 the same phrase.

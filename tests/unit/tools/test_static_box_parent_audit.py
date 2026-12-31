@@ -69,3 +69,58 @@ def test_a_control_outside_any_box_is_not_a_finding() -> None:
         )
         == []
     )
+
+
+def test_a_helper_handed_the_box_sizer_is_followed() -> None:
+    """Quill Cast's sync window (2026-12-31): its helper built on the dialog."""
+    findings = _scan(
+        """
+        class Window:
+            def build(self):
+                shared = wx.StaticBoxSizer(wx.VERTICAL, self.dialog, "Group")
+                shared.Add(wx.CheckBox(shared.GetStaticBox(), label="On"), 0)
+                self._rules(shared)
+
+            def _rules(self, sizer):
+                row = wx.BoxSizer(wx.HORIZONTAL)
+                row.Add(wx.Choice(self.dialog), 1)
+                sizer.Add(row, 0)
+        """
+    )
+    assert [f.key.split("::", 1)[1] for f in findings] == ["Window._rules::sizer::wx.Choice"]
+
+
+def test_a_helper_that_builds_on_the_box_passes() -> None:
+    assert (
+        _scan(
+            """
+            class Window:
+                def build(self):
+                    group = wx.StaticBoxSizer(wx.VERTICAL, self.dialog, "Group")
+                    box = group.GetStaticBox()
+                    self._given(box, group)
+                    self._asks(sizer=group)
+
+                def _given(self, parent, sizer):
+                    sizer.Add(wx.CheckBox(parent, label="On"), 0)
+
+                def _asks(self, sizer):
+                    sizer.Add(wx.CheckBox(sizer.GetStaticBox(), label="On"), 0)
+            """
+        )
+        == []
+    )
+
+
+def test_a_control_a_helper_returns_is_checked() -> None:
+    """QUILL's Open from Remote (2026-12-31): its two lists were on the panel."""
+    source = """
+        def build(self, panel):
+            box = wx.StaticBoxSizer(wx.VERTICAL, panel, "Saved sites")
+            self.sites = create_list_box({parent}, label="Sites")
+            box.Add(self.sites, 1)
+        """
+    assert [f.key.rsplit("::", 1)[-1] for f in _scan(source.format(parent="panel"))] == [
+        "self.sites"
+    ]
+    assert _scan(source.format(parent="box.GetStaticBox()")) == []

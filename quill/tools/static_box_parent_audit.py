@@ -20,8 +20,14 @@ The rest of the family still has sites built the older way; they are
 snapshotted in :data:`BASELINE_PATH`, which may only shrink. Quill Cast
 (:data:`STRICT`) has none and may gain none.
 
-A control built by a helper that takes the parent as an argument is not
-followed into the helper; pass the helper ``sizer.GetStaticBox()``.
+A helper in the same module that is handed the static box sizer is followed:
+the controls it adds to that sizer are held to the same rule. Not following it
+let Quill Cast's Carry My Place Between Machines ship with seven controls on
+the dialog beside four on the box, and wx refuses to lay out such a mixture:
+the window raised instead of opening (2026-12-31). A control a helper returns
+(``create_list_box(panel, ...)``) is held to it too: handing the helper the
+window the box was made in is a finding, as in QUILL's Open from Remote, which
+failed the same way. Pass the helper ``sizer.GetStaticBox()``.
 
 Usage::
 
@@ -140,11 +146,23 @@ def _single_target(node: ast.AST) -> tuple[str, ast.expr] | None:
     return None
 
 
-def _scan_scope(rel: str, qualname: str, nodes: list[ast.AST]) -> list[Finding]:
+def _scan_scope(
+    rel: str,
+    qualname: str,
+    nodes: list[ast.AST],
+    handed: dict[str, set[str]] | None = None,
+    found: dict[str, set[str]] | None = None,
+) -> list[Finding]:
+    """One function's findings.
+
+    *handed* names the parameters that are static box sizers, with the names
+    their boxes go by. *found* receives every box sizer the function knows.
+    """
     # Names bound to a static box sizer, and what each one's box may be called.
-    box_sizers: dict[str, set[str]] = {}
-    sizers: set[str] = set()
+    box_sizers: dict[str, set[str]] = {name: set(names) for name, names in (handed or {}).items()}
+    sizers: set[str] = set(box_sizers)
     windows: dict[str, list[tuple[int, ast.Call]]] = {}
+    made: dict[str, list[tuple[int, ast.Call]]] = {}  # what a helper returned
     box_sizer_calls: dict[str, ast.Call] = {}
     for node in nodes:
         target = _single_target(node)
@@ -163,6 +181,8 @@ def _scan_scope(rel: str, qualname: str, nodes: list[ast.AST]) -> list[Finding]:
             sizers.add(name)
         elif _is_window_call(call):
             windows.setdefault(name, []).append((call.lineno, call))
+        elif _wx_class(call.func) is None:
+            made.setdefault(name, []).append((call.lineno, call))
     if not box_sizers:
         return []
     # Names bound to a box: ``box = sizer.GetStaticBox()``.
@@ -174,6 +194,8 @@ def _scan_scope(rel: str, qualname: str, nodes: list[ast.AST]) -> list[Finding]:
         for allowed in box_sizers.values():
             if text in allowed:
                 allowed.add(target[0])
+    if found is not None:
+        found.update(box_sizers)
     # Which sizer each sizer was added to.
     adds: list[tuple[int, str, ast.expr]] = []
     for node in nodes:
@@ -224,12 +246,26 @@ def _scan_scope(rel: str, qualname: str, nodes: list[ast.AST]) -> list[Finding]:
             )
         )
 
+    def check_made(box: str, call: ast.Call, label: str) -> None:
+        """A helper's control: wrong when it was handed the box's own window."""
+        outer = _box_sizer_parent(box_sizer_calls[box]) if box in box_sizer_calls else None
+        if outer is None:
+            return
+        for arg in (*call.args, *(keyword.value for keyword in call.keywords)):
+            if ast.unparse(arg) == ast.unparse(outer):
+                fake = ast.Call(func=call.func, args=[arg], keywords=[])
+                check(box, fake, label, call.lineno)
+                return
+
     for add_line, holder, item in adds:
         box = enclosing_box(holder)
         if box is None:
             continue
         if isinstance(item, ast.Call) and _is_window_call(item):
             check(box, item, f"wx.{_wx_class(item.func)}", item.lineno)
+            continue
+        if isinstance(item, ast.Call) and _wx_class(item.func) is None:
+            check_made(box, item, f"{ast.unparse(item.func)}()")
             continue
         text = ast.unparse(item)
         if text in sizers:
@@ -244,14 +280,74 @@ def _scan_scope(rel: str, qualname: str, nodes: list[ast.AST]) -> list[Finding]:
         earlier = [entry for entry in windows.get(text, []) if entry[0] <= add_line]
         if earlier:
             check(box, earlier[-1][1], text, earlier[-1][0])
+            continue
+        returned = [entry for entry in made.get(text, []) if entry[0] <= add_line]
+        if returned:
+            check_made(box, returned[-1][1], text)
     return findings
 
 
+def _handed_on(
+    nodes: list[ast.AST],
+    boxes: dict[str, set[str]],
+    owner: str,
+    functions: dict[str, ast.FunctionDef | ast.AsyncFunctionDef],
+) -> Iterable[tuple[str, dict[str, set[str]]]]:
+    """Each same-module helper called with a static box sizer, and as what."""
+    for node in nodes:
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Name):
+            name, bound = func.id, False
+        elif isinstance(func, ast.Attribute) and ast.unparse(func.value) in {"self", "cls"}:
+            name, bound = f"{owner}{func.attr}", True
+        else:
+            continue
+        helper = functions.get(name)
+        if helper is None:
+            continue
+        params = [arg.arg for arg in (*helper.args.posonlyargs, *helper.args.args)]
+        static = any(ast.unparse(item) == "staticmethod" for item in helper.decorator_list)
+        if bound and not static:
+            params = params[1:]
+        given = {param: ast.unparse(arg) for param, arg in zip(params, node.args, strict=False)}
+        given.update({k.arg: ast.unparse(k.value) for k in node.keywords if k.arg})
+        handed: dict[str, set[str]] = {}
+        for param, text in given.items():
+            if text in boxes:
+                handed[param] = {f"{param}.GetStaticBox()"} | {
+                    other for other, value in given.items() if value in boxes[text]
+                }
+        if handed:
+            yield name, handed
+
+
 def scan_source(source: str, rel: str) -> list[Finding]:
+    if "StaticBoxSizer" not in source:
+        return []  # nothing here can be in a static box sizer
     tree = ast.parse(source)
-    findings: list[Finding] = []
-    for qualname, scope in _scopes(tree):
-        findings.extend(_scan_scope(rel, qualname, _own_nodes(scope)))
+    scopes = list(_scopes(tree))
+    functions = {
+        name: scope
+        for name, scope in scopes
+        if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    findings: set[Finding] = set()
+    visited: set[tuple[str, str]] = set()
+    queue: list[tuple[str, ast.AST, dict[str, set[str]]]] = [(n, scope, {}) for n, scope in scopes]
+    while queue:
+        qualname, scope, handed = queue.pop()
+        visit = (qualname, repr(sorted((k, sorted(v)) for k, v in handed.items())))
+        if visit in visited:
+            continue
+        visited.add(visit)
+        nodes = _own_nodes(scope)
+        boxes: dict[str, set[str]] = {}
+        findings.update(_scan_scope(rel, qualname, nodes, handed, boxes))
+        owner = qualname.rpartition(".")[0]
+        for name, passed in _handed_on(nodes, boxes, f"{owner}." if owner else "", functions):
+            queue.append((name, functions[name], passed))
     return sorted(findings)
 
 
