@@ -279,7 +279,15 @@ class _Voice:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Open the window for the update the command line names; return when it closes."""
+    from quill.core.net import configure_ssl_trust
+
+    configure_ssl_trust()  # the family rule for every app, though this one stays offline
     watch = parse_arguments(sys.argv[1:] if argv is None else argv)
+    from quill.core.paths import app_data_dir
+    from quill.stability.logging_config import configure_logging
+
+    # Its own folder: the app it follows writes logs/quill.log as it closes and reopens.
+    log_listener = configure_logging(app_data_dir() / "logs" / "update-window")
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
     enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
@@ -294,7 +302,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     window.Raise()
     window.status.SetFocus()
     window.start()
-    app.MainLoop()
+    try:
+        app.MainLoop()
+    finally:
+        log_listener.stop()
     return 0
 
 
