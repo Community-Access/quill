@@ -378,12 +378,20 @@ class DocumentContextMenuMixin:
         delete.Enable(has_selection)
         menu.AppendSeparator()
         menu.Append(wx.ID_SELECTALL, "Select &All\tCtrl+A")
-        menu.Bind(wx.EVT_MENU, lambda _e: self.control.Undo(), id=wx.ID_UNDO)
-        menu.Bind(wx.EVT_MENU, lambda _e: self.control.Redo(), id=wx.ID_REDO)
-        menu.Bind(wx.EVT_MENU, lambda _e: self.control.Cut(), id=wx.ID_CUT)
-        menu.Bind(wx.EVT_MENU, lambda _e: self.control.Copy(), id=wx.ID_COPY)
-        menu.Bind(wx.EVT_MENU, lambda _e: self.control.Paste(), id=wx.ID_PASTE)
-        menu.Bind(wx.EVT_MENU, lambda _e: self.control.Remove(start, end), id=wx.ID_DELETE)
+        # The Edit menu's own commands, asked through the Read-Only Guard: a
+        # read-only control still obeys Remove() and Undo(), so these rows used
+        # to change a guarded document.
+        for item_id, command in (
+            (wx.ID_UNDO, "cmd_undo"),
+            (wx.ID_REDO, "cmd_redo"),
+            (wx.ID_CUT, "cmd_cut"),
+            (wx.ID_COPY, "cmd_copy"),
+            (wx.ID_PASTE, "cmd_paste"),
+            (wx.ID_DELETE, "cmd_delete"),
+        ):
+            menu.Bind(
+                wx.EVT_MENU, lambda _e, name=command: self.run_unless_read_only(name), id=item_id
+            )
         menu.Bind(wx.EVT_MENU, lambda _e: self.control.SelectAll(), id=wx.ID_SELECTALL)
 
     # ------------------------------------------------------------------ #

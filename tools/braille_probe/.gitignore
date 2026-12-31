@@ -1,4 +1,7 @@
 build/
 dist/
 __pycache__/
-reports/
+# New reports name their tester. The two kept here had the name removed.
+reports/*
+!reports/2026-12-05-jaws-2027-mantis-q40.txt
+!reports/2026-12-07-jaws-2027-mantis-q40-probe-1.5.txt

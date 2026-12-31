@@ -10,7 +10,7 @@ checked on 2026-12-25:
 | `CommunityAccess.QuillLite` | 1.1.2 | `quill-lite-v1.1.2` |
 | `CommunityAccess.QuillRadio` | 3.0.4 | `quill-radio-v3.0.4` |
 | `CommunityAccess.QuillWeather` | 3.2.1 | `quill-weather-v3.2.1-build.2` |
-| `CommunityAccess.QuillVille` | 1.0.0 | `quill-quillville-v1.0.0-build.3` |
+| `CommunityAccess.QuillVille` | 1.1.1 | `quill-quillville-v1.1.1-build.3` |
 | `CommunityAccess.QuillScan` | 1.2.0 | `quill-quillscan-v1.2.0-build.1` |
 | `CommunityAccess.PerspectiveMeetings` | 2.1.2 | `v2.1.2` in `Community-Access/perspective-meetings-windows` |
 

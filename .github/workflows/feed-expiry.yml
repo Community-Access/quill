@@ -1,0 +1,57 @@
+name: feed-expiry
+
+# The update lists stop working 90 days after they were signed. This looks at
+# their dates once a week and opens one issue 45 days ahead. It holds no key
+# and signs nothing: the owner re-signs by running release-feeds with
+# "refresh_all", which still needs the release-feed-signing approval.
+
+on:
+  schedule:
+    - cron: "23 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feed-expiry
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'Community-Access/quill'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install release tooling
+        run: python -m pip install -e . pynacl
+      - name: Open an issue when a list expires within 45 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Re-sign the update lists before they expire
+        run: |
+          set -euo pipefail
+          python scripts/feed_tool.py expiry --days 45 > expiry.txt
+          cat expiry.txt
+          if grep -q '^No feed expires' expiry.txt; then exit 0; fi
+          {
+            cat expiry.txt
+            echo
+            echo "To fix it: Actions, release-feeds, Run workflow, check refresh_all, approve release-feed-signing, then merge the pull request it opens."
+          } > body.md
+          OPEN=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$OPEN" ]; then
+            gh issue edit "$OPEN" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi

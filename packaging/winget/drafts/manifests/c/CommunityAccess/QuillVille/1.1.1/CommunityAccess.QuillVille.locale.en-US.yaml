@@ -2,7 +2,7 @@
 # Metadata is sourced from the product's official release and website.
 # Verify the URLs load before submitting any generated set.
 PackageIdentifier: CommunityAccess.QuillVille
-PackageVersion: 1.0.0
+PackageVersion: 1.1.1
 PackageLocale: en-US
 Publisher: Community Access
 PublisherUrl: https://quillforall.org/
@@ -11,13 +11,13 @@ PrivacyUrl: https://quillforall.org/docs/privacy.html
 PackageName: QuillVille
 PackageUrl: https://quillforall.org/quillville/
 License: MIT
-LicenseUrl: https://github.com/Community-Access/quill/blob/quill-quillville-v1.0.0-build.3/LICENSE
+LicenseUrl: https://github.com/Community-Access/quill/blob/quill-quillville-v1.1.1-build.3/LICENSE
 ShortDescription: 'An accessible front door to the QUILL family: find, install, open and update every QUILL app.'
 Moniker: quillville
 Tags:
   - accessible
   - screen-reader
   - app-launcher
-ReleaseNotesUrl: https://github.com/Community-Access/quill/releases/tag/quill-quillville-v1.0.0-build.3
+ReleaseNotesUrl: https://github.com/Community-Access/quill/releases/tag/quill-quillville-v1.1.1-build.3
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
