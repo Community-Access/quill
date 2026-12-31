@@ -208,6 +208,16 @@ class _FakeDocument:
 # ----------------------------------------------------------------- C4
 
 
+@pytest.fixture
+def ordinary_clipboard(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The text comes from our fake host, not the system clipboard. Use the
+    # matching synthetic privacy state too; the desktop may hold a private copy.
+    # Real privacy refusals are exercised in test_clipboard_collector_private.py.
+    from quill.ui import main_frame_clipboard_collector as collector
+
+    monkeypatch.setattr(collector, "_clipboard_is_private", lambda: False)
+
+
 class _CollectorHost(PowerToolsActionsMixin):
     def __init__(self, *, clip: str, read_only: bool = False, path: object = "x.txt") -> None:
         self._clip = clip
@@ -238,6 +248,7 @@ class _CollectorHost(PowerToolsActionsMixin):
         self.saves += 1
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_collecting_does_not_write_the_file() -> None:
     host = _CollectorHost(clip="copied text")
     host.collect_clipboard_now()
@@ -246,6 +257,7 @@ def test_collecting_does_not_write_the_file() -> None:
     assert host.status == ["Collected clipboard text"]
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_an_asked_for_collection_says_why_it_refused() -> None:
     assert _refusal(_CollectorHost(clip="")) == 1
     assert _refusal(_CollectorHost(clip="text", read_only=True)) == 1
@@ -257,6 +269,7 @@ def test_an_asked_for_collection_says_why_it_refused() -> None:
     assert len(repeat.status) == 1
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_the_background_watcher_refuses_in_silence() -> None:
     host = _CollectorHost(clip="")
     host.collect_clipboard_now(announce_refusals=False)
