@@ -240,11 +240,13 @@ class MediaPlayerMenuMixin:
         add_files_id, add_folder_id, remove_id = (wx.NewIdRef() for _ in range(3))
         up_id, down_id, shuffle_list_id, undo_id, clear_id = (wx.NewIdRef() for _ in range(5))
         position_id = wx.NewIdRef()
+        mark_tracks_id = wx.NewIdRef()
         hidden_id = wx.NewIdRef()
         # Insert adds a directory in Winamp's playlist editor (and opens one
         # in its main window); there L adds files, and here Shift+Insert too.
         list_menu.Append(add_files_id, "&Add Files...\tShift+Insert")
         list_menu.Append(add_folder_id, "Add &Folder...\tInsert")
+        list_menu.Append(mark_tracks_id, "&Mark Tracks...")
         list_menu.Append(remove_id, "&Remove from Playlist\tDelete")
         list_menu.Append(up_id, "Move &Up\tAlt+Up")
         list_menu.Append(down_id, "Move &Down\tAlt+Down")
@@ -293,6 +295,7 @@ class MediaPlayerMenuMixin:
             up_id,
             down_id,
             position_id,
+            mark_tracks_id,
             hidden_id,
             *sort_ids,
         )
@@ -387,6 +390,7 @@ class MediaPlayerMenuMixin:
             (device_id, lambda _e: self._choose_output_device()),
             (add_files_id, self._on_playlist_add_files),
             (add_folder_id, self._on_playlist_add_folder),
+            (mark_tracks_id, self._on_mark_tracks),
             (remove_id, self._on_playlist_remove),
             (up_id, self._on_playlist_move_up),
             (down_id, self._on_playlist_move_down),

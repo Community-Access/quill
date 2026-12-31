@@ -16,6 +16,14 @@ Opening a file explicitly takes priority. Player does not reconnect to remote
 streams or network paths automatically, and refuses an unavailable or changed
 track rather than opening the wrong file.
 
+## Mark the tracks you want
+
+Open Playlist > Mark Tracks to mark non-adjacent tracks, check all, clear or
+invert checks, filter by title and review the selected count and known time.
+Save the checked tracks as a new playlist, play only those tracks, queue copies
+next, move them as a group or remove only their playlist references. The normal
+Winamp keys work as before.
+
 ## Choose your Windows player
 
 The installed app registers supported audio and playlist extensions in Windows

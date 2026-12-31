@@ -25,6 +25,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.apps.player_mark_tracks import PlayerMarkTracksMixin
 from quill.apps.player_playlist_arrangement import PlayerPlaylistArrangementMixin
 from quill.core.arrange_presentation import ViewCollection
 from quill.core.media.player_playlist import (
@@ -76,7 +77,7 @@ def folder_files(folder: Path) -> list[Path]:
     return sorted(files, key=lambda p: natural_key(p.name))
 
 
-class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
+class PlayerPlaylistMixin(PlayerMarkTracksMixin, PlayerPlaylistArrangementMixin):
     """The Playlist list: building it, keeping it current, and its edits."""
 
     frame: Any
@@ -395,6 +396,13 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
             self._announce("Nothing to undo.")
             return
         items, current, said = undone
+        if said == "Undid play checked tracks":
+            playing = (
+                self._playlist[self._playlist_index]
+                if 0 <= self._playlist_index < len(self._playlist)
+                else None
+            )
+            current = next((i for i, item in enumerate(items) if item is playing), -1)
         queue = self._play_queue()
         queue.order = follow_order(self._playlist, items, queue.order)
         self._playlist = items
@@ -542,6 +550,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         menu = wx.Menu()
         entries = (
             ("&Play\tEnter", lambda: self._play_row(rows[0])),
+            ("&Mark Tracks...", self._on_mark_tracks),
             ("File &Info...\tAlt+3", self._on_row_file_info),
             ("Show in &Folder", lambda: self._show_row_in_folder(rows[0])),
             ("Move to &Position...", self._on_playlist_move_position),

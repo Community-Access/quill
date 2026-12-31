@@ -206,14 +206,19 @@ def follow_order(old: Sequence[Item], new: Sequence[Item], order: Sequence[int])
     shuffled order and a removed item simply drops out. Rows that are new to
     the list are left for :meth:`PlayQueue.follow` to add.
     """
-    where = {id(item): row for row, item in enumerate(new)}
-    rewritten: list[int] = []
-    for row in order:
-        if 0 <= row < len(old):
-            target = where.get(id(old[row]))
-            if target is not None:
-                rewritten.append(target)
-    return rewritten
+    from collections import defaultdict, deque
+
+    positions: dict[int, deque[int]] = defaultdict(deque)
+    for row, item in enumerate(new):
+        positions[id(item)].append(row)
+    # One mapping per occurrence, even if two rows refer to the same tuple.
+    # The caller can supply an exact positional mapping after marked edits.
+    where = {}
+    for row, item in enumerate(old):
+        available = positions[id(item)]
+        if available:
+            where[row] = available.popleft()
+    return [where[row] for row in order if row in where]
 
 
 @dataclass(slots=True)

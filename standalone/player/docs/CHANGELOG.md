@@ -8,6 +8,9 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.1.0 (development source; not released)
 
+- Mark Tracks: choose any combination of playlist rows with a checkable list,
+  filter, bulk check controls, known duration summary, new playlist export,
+  play/queue, group move and reference-only removal. Normal Winamp keys remain.
 - Preferences > Startup restores the last local listening session paused by default.
   Opt into automatic playback or start fresh. File > Continue Listening and
   File > Forget Last Session let you decide what happens next. The local

@@ -70,6 +70,11 @@ PURPOSES: dict[str, str] = {
         "chooses whether the last local session opens paused, plays, or starts fresh. Nothing here "
         "needs an account, and playback stays on this computer."
     ),
+    "Mark Tracks": (
+        "Choose non-adjacent playlist tracks with Space, review the checked summary, "
+        "then choose an action. Filter changes visibility, not marks. Apply carries out "
+        "the explicit action; Cancel changes nothing. Files are never deleted."
+    ),
     "Set as Default Media Player": (
         "Open Windows Default apps to select QUILL Player for supported media types. "
         "Windows, not Player, changes your choice. The installed app must be registered."

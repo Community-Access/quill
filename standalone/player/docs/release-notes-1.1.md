@@ -4,6 +4,9 @@ The next Player update is prepared as 1.1.0 build 1, subject to native Windows,
 installer and accessibility verification. The published stable release remains
 1.0.0. These are source-review notes, not a download announcement.
 
+- Mark Tracks: explicit non-contiguous batch selection, count and known duration,
+  save a new playlist, play or queue marked tracks, group moves, and removal of
+  playlist references only. Existing Winamp keys and files remain unchanged.
 - Restore the last local listening session paused by default; optionally resume
   playback at startup or choose a fresh window. Checkpoint the current track,
   position and ordered playlist.

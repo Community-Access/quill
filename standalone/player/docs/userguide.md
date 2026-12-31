@@ -280,6 +280,29 @@ its start. **Escape** takes you back to the Deck. Press Alt+E while you are in
 the Playlist and it hides, and you are back on the Deck; press Alt+E again to
 bring it back.
 
+### Mark Tracks
+
+Choose **Playlist > Mark Tracks...** or Mark Tracks from the Playlist context
+menu. It opens a separate selection window, so ordinary Winamp keys are
+unchanged. Tab to Tracks and use the arrow keys and Space to mark any combination
+of tracks. The new native checkable list is used on wxPython 4.4 or newer;
+earlier builds use standard multiple selection, with selected tracks counted as
+checked. A title filter keeps the marks on hidden tracks. Check All, Clear All
+and Invert Checks apply to the whole list, not just the filter. The read-only
+summary lists all marked tracks, their count, total known duration and how many
+durations are unknown. Duplicate titles remain separate numbered occurrences.
+
+Choose an Action, then Apply. Save checked writes a new M3U8 playlist (chapter
+offsets cannot be preserved in M3U8); Play only checked replaces the active
+playlist and plays the checked tracks in source order, with Undo to restore the
+playlist. Queue checked next inserts copies immediately after the playing track
+in the existing play order, without interrupting it or deleting the original
+rows. There is no separate Up Next window. Move checked as a group asks for a
+position and keeps their source order; clear pins and restore hidden items first.
+Remove checked removes references only, not files. Cancel does nothing. If the
+playlist changes while the dialog is open, reopen Mark Tracks before applying.
+F1 explains each control.
+
 Changing it:
 
 - **L** or **Shift+Insert** adds files after the row you are on; **Shift+L**
