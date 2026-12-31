@@ -257,8 +257,33 @@ href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <p>Quill Radio runs the same radio code as QUILL from the shared
 <code>quill</code> package, so features and fixes land in both at once;
 this repository carries only the wrapper, installer, icon, and docs.</p>
-<h2 id="402">[4.0.2]</h2>
+<h2 id="410">[4.1.0]</h2>
+<p>There was no public 4.0.2; its fixes are part of this version.</p>
 <ul>
+<li><strong>Follow Online Playlist</strong> (Station menu, Alt+Shift+Y)
+keeps a whole public station list as one favorite. Opening it refreshes
+the list and says what was added, removed or renamed; when the source
+does not answer, the last good list stays. Its stations play guarded:
+MP3, AAC or audio-only HLS from public addresses, with no recording,
+song recognition, scheduling or automatic reconnection.</li>
+<li><strong>Sync Public Radio Library</strong> (Station menu,
+Ctrl+Alt+F12) shares favorite stations, followed playlists, saved
+playlist stations, receivers or receiver presets between computers, one
+category at a time, through a folder you choose. You review every
+change; nothing syncs in the background, and private addresses stay on
+this computer.</li>
+<li><strong>Radio Receivers</strong> (Ctrl+Alt+Shift+F7) also finds
+UberSDR and PhantomSDR receivers and reads their owners’ notes.
+Listening and tuning is on the receiver’s website; where an operator
+permits it, one confirmed listening session can be opened by hand. Radio
+does not confirm the frequency.</li>
+<li><strong>Repair Stream</strong>, in a favorite’s context menu, finds
+a new address for a station that moved, and keeps its name, order and
+pin.</li>
+<li><strong>Show Artwork</strong>, in a podcast episode’s context menu,
+shows the publisher’s picture and text when you ask for it.</li>
+<li><strong>Audio Health</strong> (Ctrl+Alt+Shift+M) says the buffer
+target in use, and repeated gaps in the sound raise it.</li>
 <li><strong>Identify This Song</strong> (Ctrl+K) now uses a correctly
 formatted sample of the playing buffer, validates that audio was
 captured, and distinguishes a genuinely short buffer from an extraction
@@ -284,7 +309,7 @@ spoken at most every thirty seconds. Cancel stops the update before
 anything is changed and is offered only while that is safe; when it
 goes, one sentence says why. Close, or Escape, closes only the window
 and never stops the update. When it is done, Quill Radio opens again and
-says “Updated to 4.0.2.”; a failed update goes back to the version you
+says “Updated to 4.1.0.”; a failed update goes back to the version you
 had, as before, and says so. The installer runs quietly unless
 QuillVille’s Options, Show Each Installer’s Full Setup Window, is
 on.</li>

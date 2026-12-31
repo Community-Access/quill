@@ -4,7 +4,7 @@ This guide describes Quill Radio 4.0. Help > About (Alt+F1) shows the
 version and build you have. Coming from 3.0.4? **Help > Release Notes**
 (Shift+F1) tells you what 4.0 adds, one task at a time.
 
-**4.1 source-review note:** The new public playlist, receiver discovery, and library sync sections below describe an unreleased candidate. Native Windows/accessibility acceptance and permitted receiver tests are still outstanding. No native UberSDR or PhantomSDR applied-frequency acknowledgement, dial tuning, retune or automatic reconnect is claimed. Public downloads are unchanged; this source candidate retains the 4.0.2 version pending release review.
+**4.1.0 note:** The public playlist, receiver discovery, and library sync sections below are new in 4.1.0, which is not released yet. Native Windows/accessibility acceptance and permitted receiver tests are still outstanding. No native UberSDR or PhantomSDR applied-frequency acknowledgement, dial tuning, retune or automatic reconnect is claimed.
 
 **SomaFM is no longer built in.** Its terms no longer allow new apps to play
 its streams, so its stations are gone from Browse Stations and Search. A
@@ -8315,7 +8315,7 @@ to answer.
 - **Close**, or Escape, closes only that window. The update keeps going.
 
 When it is done, Quill Radio opens again by itself and says, for example,
-"Updated to 4.0.2." If the new version cannot be installed or does not start,
+"Updated to 4.1.0." If the new version cannot be installed or does not start,
 Quill Radio goes back to the version you had and tells you what happened; nothing
 of yours is changed. An update that brings a new QuillVille Runtime makes
 Windows close the small window part-way. The update carries on, and Quill Radio

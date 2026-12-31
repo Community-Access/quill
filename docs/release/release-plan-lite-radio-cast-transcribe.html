@@ -832,8 +832,8 @@ published update. The following commands document the deferred release
 procedure only; do not run them until required CI, native Windows
 keyboard and screen-reader acceptance, installer and playback checks,
 signing and the owner’s explicit release approval are complete. Do not
-change the existing stable feed before those gates. This candidate does
-not release Radio 4.1.</p>
+change the existing stable feed before those gates. Radio 4.1.0 has its
+own section.</p>
 <div class="sourceCode" id="cb17"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app cast <span class="op">--</span>version <span class="dv">2.1</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>cast<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-cast-2<span class="op">.</span><span class="dv">1.0</span><span class="op">.</span><span class="fu">md</span> <span class="op">--</span>dry-run</span>
@@ -861,7 +861,7 @@ percentage (<code>installer/progress-report.isi</code>), and each app’s
 Install and restart now opens a small window that follows the update.
 The versions are approved; the version constants, builds and sign-off
 sheets are still to do. Each is build 1. Radio, Cast and Player carry
-the same change in 4.0.2, 2.1.0 and 1.1.0, which have their own
+the same change in 4.1.0, 2.1.0 and 1.1.0, which have their own
 sections.</p>
 <div class="sourceCode" id="cb19"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app quillville <span class="op">--</span>version <span class="dv">1.2</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
@@ -1030,7 +1030,7 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb21
 </tr>
 </tbody>
 </table>
-<h2 id="quill-radio-402-source-only-review-candidate">Quill Radio 4.0.2
+<h2 id="quill-radio-410-source-only-review-candidate">Quill Radio 4.1.0
 (source-only review candidate)</h2>
 <p>Do not run release commands until the source is merged, all required
 CI passes, the installed and portable builds are tested with assistive
@@ -1039,12 +1039,12 @@ restored and verified, and the release owner expressly authorizes
 publication. The existing published feeds and links remain unchanged.
 The following are deferred reviewer examples only:</p>
 <div class="sourceCode" id="cb22"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">2</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.2</span><span class="op">.</span><span class="fu">md</span> <span class="op">--</span>dry-run</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">2</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.2</span><span class="op">.</span><span class="fu">md</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">2</span><span class="op">+</span><span class="dv">1</span> <span class="op">--</span>to stable `</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.2</span><span class="op">.</span><span class="fu">md</span></span></code></pre></div>
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.1</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">1.0</span><span class="op">.</span><span class="fu">md</span> <span class="op">--</span>dry-run</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.1</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">1.0</span><span class="op">.</span><span class="fu">md</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.1</span><span class="op">.</span><span class="dv">0</span><span class="op">+</span><span class="dv">1</span> <span class="op">--</span>to stable `</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">1.0</span><span class="op">.</span><span class="fu">md</span></span></code></pre></div>
 </main>
 </body>
 </html>
