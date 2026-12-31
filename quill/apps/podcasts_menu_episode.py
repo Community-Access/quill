@@ -131,6 +131,13 @@ class CastEpisodeMenuMixin:
             "Post This Episode to &WordPress...\tCtrl+Alt+P",
             lambda: post_selected_episode(app),
         )
+        from quill.ui.share_listening import post_playing_episode
+
+        row(
+            "",
+            label("Post W&hat's Playing to Mastodon...", "podcasts.post_playing"),
+            lambda: post_playing_episode(app),
+        )
         from quill.ui.podcasts.auphonic_handoff import MENU_LABEL as auphonic_label
 
         row(  # #2189: queues in Quill Converter; its own confirmation gates uploads

@@ -28,7 +28,12 @@ import wx
 from quill.apps.player_sleep import CUSTOM, OFF, SLEEP_CHOICES
 from quill.ui.radio import winamp_keys as wk
 
-__all__ = ["append_bookmark_rows", "append_play_rows", "append_sound_rows"]
+__all__ = [
+    "append_bookmark_rows",
+    "append_play_rows",
+    "append_share_row",
+    "append_sound_rows",
+]
 
 _ALT_SHIFT = wx.ACCEL_ALT | wx.ACCEL_SHIFT
 _CTRL_ALT = wx.ACCEL_CTRL | wx.ACCEL_ALT
@@ -114,6 +119,18 @@ def append_play_rows(host: Any, play_menu: Any) -> list[Any]:
     play_menu.AppendSubMenu(time_menu, "Time and Play &Order")
     _row(host, play_menu, "Play Histor&y...\tCtrl+H", host._on_play_history)
     return refs
+
+
+def append_share_row(host: Any, play_menu: Any) -> None:
+    """Post What's Playing to Mastodon, last on Play, as in Cast and Radio."""
+    from quill.ui.share_listening import post_playing_file
+
+    _row(
+        host,
+        play_menu,
+        "Post What's Playing to &Mastodon...\tAlt+Shift+X",
+        lambda: post_playing_file(host),
+    )
 
 
 def append_sound_rows(host: Any, sound_menu: Any) -> None:

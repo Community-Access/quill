@@ -6,6 +6,12 @@ Cast** for the build you are running.
 
 ## 2.1.0 development candidate (not released)
 
+- **Post What's Playing to Mastodon.** Episode > Post What's Playing to
+  Mastodon... (Alt+Shift+X) writes a post about the episode and your place and
+  opens it for you to change. Nothing is sent until you press Post. The same
+  command and key are in QUILL Player, QUILL Cast and Quill Radio, with the
+  Mastodon accounts QUILL already uses.
+
 - **Mark Episodes (Windows wxPython 4.4+).** On Windows with wxPython 4.4 or newer, use **Mark Episodes...** on an ordinary episode list (under More Actions in a compact profile). Tab into the native checkbox list, move with arrows, and press Space to check or clear any episode, even nonadjacent episodes. Filter by title or podcast; hidden checks are retained. Check All Shown, Clear All and Invert Shown operate explicitly, and the read-only summary lists every checked episode. Choose Apply to select, add to a manual playlist (including a new one), queue, download, copy downloaded files or mark played/unplayed. Cancel changes nothing. If the library list changes and a checked episode no longer resolves, Cast refuses the action. Smart Playlist show rules and Move Podcasts also offer native checkable lists on the same verified platform. Guarded Collections, ordinary playlist navigation and normal playback remain unchanged. Older wxPython and other platforms keep existing selection controls. The combined source review uses wxPython 4.4; it is not a published update.
 
 - **Play Checked Chapters (wxPython 4.4+).** Choose non-contiguous chapters, finish the current chapter before continuing or start the checked set now, and pause at the last checked chapter without advancing.

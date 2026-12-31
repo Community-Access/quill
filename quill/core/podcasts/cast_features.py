@@ -464,7 +464,6 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.shuffle_queue": "queue",
     "podcasts.play_unheard": "",
     "podcasts.play_unheard_oldest": "",
-    # inbox
     "podcasts.inbox": "inbox",
     "podcasts.inbox_folder": "inbox",
     "podcasts.mark_all_played": "",
@@ -476,6 +475,7 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.show_hidden_episodes": "",
     "podcasts.start_over": "",
     "podcasts.process_with_auphonic": "",
+    "podcasts.post_playing": "",
     # downloads and keeping
     "podcasts.downloads": "downloads",
     "podcasts.pause_all_downloads": "downloads",

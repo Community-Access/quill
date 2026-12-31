@@ -48,6 +48,12 @@ In Preferences, the Sound and Effects page has Audio Output Recovery. Pause,
 wait for a chosen device or explicitly permit system default fallback; press
 Play yourself after recovery. Real-device verification remains pending.
 
+## Post what's playing to Mastodon
+
+Play > Post What's Playing to Mastodon... (Alt+Shift+X) writes a post about
+the song, book or stream and opens it for you to change. Nothing is sent until you press Post. The
+command and its key are the same in QUILL Player, QUILL Cast and Quill Radio.
+
 ## Easier updates
 
 Help > Check for Updates (Ctrl+Alt+U) offers Install and restart now, with a

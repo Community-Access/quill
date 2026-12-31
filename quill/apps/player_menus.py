@@ -175,6 +175,7 @@ class MediaPlayerMenuMixin:
         play_menu.Append(lyrics_id, "Ly&rics...\tCtrl+Alt+L")
         self.frame.Bind(wx.EVT_MENU, lambda _e: player_lyrics.open_lyrics(self), id=lyrics_id)
         self._keep_menu_ids(lyrics_id)
+        player_menus_listening.append_share_row(self, play_menu)
 
         # -- Bookmarks (it was Navigation; the moves went to Play and View) ---
         bookmarks_nav = wx.Menu()

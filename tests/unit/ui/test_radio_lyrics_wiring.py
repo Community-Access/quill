@@ -53,8 +53,10 @@ def test_the_playback_menu_row_follows_song_history_and_shows_its_key() -> None:
         # Dial tuning's two rows (dial_tuning_commands), after the song rows.
         "Tune as I &Move Through Stations\tAlt+Shift+U",
         "Go to Playing Stat&ion\tAlt+Shift+P",
+        # The family's sharing row (ui/share_listening.py).
+        "Post What's Playing to Mast&odon...\tAlt+Shift+X",
     ]
-    assert len(ids) == 5 and bound == list(ids)
+    assert len(ids) == 6 and bound == list(ids)
 
 
 def test_the_palette_offers_lyrics_and_it_runs_the_command(monkeypatch) -> None:

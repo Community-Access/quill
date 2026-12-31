@@ -175,6 +175,8 @@ RADIO_KEYMAPS: dict[str, str] = {
     # Lyrics (LRCLIB, on request only). Not the planned Ctrl+Alt+L, which is
     # Resume Last Station on Launch; B is the one Ctrl+Alt letter left.
     "radio.lyrics": "Ctrl+Alt+B",
+    # Post What's Playing to Mastodon, QUILL Player's and QUILL Cast's key too.
+    "radio.post_playing": "Alt+Shift+X",
     "radio.statistics": "Ctrl+Shift+Q",
     # Where Is the Sound? (FUX-03): the player, its device, the second player,
     # recordings and the microphone, said once. Alt+Shift+A in every media app

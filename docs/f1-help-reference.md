@@ -141,6 +141,8 @@ Control coverage: 418 audited sites (418 helped).
 
 **Manage Favorite Stations.** Your whole favorites collection in one place: search it, play from it, rename, remove, and arrange stations into folders. Changes save immediately and the main window's tree follows along.
 
+**Mastodon Accounts.** The Mastodon accounts QUILL can post from. Add signs you in on your server's own page in your browser, Remove deletes the saved sign-in from this computer, and the default account is the one a new post starts with.
+
 **Move Quill Radio to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
 **Move Quill Radio to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
@@ -160,6 +162,8 @@ Control coverage: 418 audited sites (418 helped).
 **Playlist Name.** Name your followed playlist. Rename it later without changing its source.
 
 **Playlist Station Information.** Read the public station and its Found on playlist address. Follow that playlist if needed.
+
+**Post to Mastodon.** Check and change a post before it goes to Mastodon. Choose the account, edit the text, choose who can see it, then press Post. Nothing is sent until you do, and Escape closes the box without posting.
 
 **Publisher Artwork.** Review publisher-supplied podcast artwork and the publisher text, if present. The image loads only because you asked; Close returns without changing playback.
 
@@ -931,6 +935,8 @@ Control coverage: 470 audited sites (470 helped).
 
 **Mark Episodes.** Check any episodes you want to act on, even ones that are not next to each other. Filter without losing hidden checks, review the checked episodes, then choose an action and Apply. Cancel leaves the original selection untouched.
 
+**Mastodon Accounts.** The Mastodon accounts QUILL can post from. Add signs you in on your server's own page in your browser, Remove deletes the saved sign-in from this computer, and the default account is the one a new post starts with.
+
 **Move QUILL Cast to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
 **Move QUILL Cast to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
@@ -980,6 +986,8 @@ Control coverage: 470 audited sites (470 helped).
 **Podcast Settings.** Every podcast setting in one place: how often feeds are checked, how many episodes are kept, where downloads land, what happens when an episode finishes, and how rows are spoken. Each setting applies the moment you save.
 
 **Podcasts.** The Podcast Manager: every show you follow, the episodes in each, and every verb that acts on them -- play, download, mark played, file into a folder, unsubscribe. One list chooses the show, the other holds its episodes, and Shift+F10 on any row offers everything that can be done to it.
+
+**Post to Mastodon.** Check and change a post before it goes to Mastodon. Choose the account, edit the text, choose who can see it, then press Post. Nothing is sent until you do, and Escape closes the box without posting.
 
 **Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Pause at the next safe break and resume without starting over. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
@@ -1737,6 +1745,8 @@ Control coverage: 131 audited sites (131 helped).
 
 **Mark Tracks.** Choose non-adjacent playlist tracks with Space, review the checked summary, then choose an action. Filter changes visibility, not marks. Apply carries out the explicit action; Cancel changes nothing. Files are never deleted.
 
+**Mastodon Accounts.** The Mastodon accounts QUILL can post from. Add signs you in on your server's own page in your browser, Remove deletes the saved sign-in from this computer, and the default account is the one a new post starts with.
+
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
 
 **Move to Position.** Move the selected row to the top, bottom, or a numbered position. Escape leaves the order unchanged.
@@ -1752,6 +1762,8 @@ Control coverage: 131 audited sites (131 helped).
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
 
 **Plugin Chain.** The VST3 plugins your sound plays through, top to bottom in the order it reaches them. Use plugins turns them on or off; Add, Remove, Move Up and Move Down edit the chain; Bypass lets the sound pass one by; Settings opens its settings as ordinary controls. A plugin that stops working is set aside and Player plays on without it.
+
+**Post to Mastodon.** Check and change a post before it goes to Mastodon. Choose the account, edit the text, choose who can see it, then press Post. Nothing is sent until you do, and Escape closes the box without posting.
 
 **Preparing Explorer selection.** Player checks local audio without changing playback. Cancel leaves the playlist unchanged.
 

@@ -2,6 +2,10 @@
 
 ## 1.0.0
 
+### Post what's playing to Mastodon (2026-12-31)
+
+- **A new command for Internet Radio.** Internet Radio: Post What's Playing to Mastodon..., in the Command Palette, writes a post about the song and station and opens it for you to change. Nothing is sent until you press Post. QUILL Player, QUILL Cast and Quill Radio have the same command on their menus, on Alt+Shift+X.
+
 ### Read-Only Guard in the context menu, and braille messages in JAWS (2026-12-31)
 
 - **The context menu respects Read-Only Guard.** In QUILL Lite, Undo, Redo and Delete in the context menu could still change a guarded document. Now those rows, and Cut and Paste, say "Document is read-only" and change nothing. QUILL's context menu says the same for Undo, Redo, Cut and Paste. In QUILL Lite, Paste there now pastes plain text into a plain text document, as Ctrl+V does.

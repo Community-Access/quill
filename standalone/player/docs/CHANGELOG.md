@@ -8,6 +8,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.1.0 (development source; not released)
 
+- **Post What's Playing to Mastodon.** Play > Post What's Playing to
+  Mastodon... (Alt+Shift+X) writes a post about the song, book or stream and
+  opens it for you to change. Nothing is sent until you press Post. The same
+  command and key are in QUILL Player, QUILL Cast and Quill Radio, with the
+  Mastodon accounts QUILL already uses.
+
 - Optional Classic Keyboard Mode: menu-less Deck, independent Playlist, Equalizer and Book Library,
   searchable context-aware F1 guide, Winamp and QUILL Preferences shortcuts,
   and opt-in startup with bounded deferred presentation. In Classic EQ, A opts

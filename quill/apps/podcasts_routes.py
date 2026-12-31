@@ -135,6 +135,7 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
             ("podcasts.media_tools", "Media Tools", "podcast_media_tools_status"),
             ("podcasts.get_ffmpeg", "Get FFmpeg...", "download_ffmpeg_component"),
             ("podcasts.product_requirements", "Product Requirements...", "open_cast_prd"),
+            ("podcasts.post_playing", "Post What's Playing to Mastodon...", "post_playing_episode"),
         ):
             self.commands.try_register(  # type: ignore[attr-defined]
                 command_id,
@@ -143,6 +144,12 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
                 self._binding_for(command_id),  # type: ignore[attr-defined]
             )
         self._register_cast_file_commands()  # Copy Files, Hide (podcasts_file_commands)
+
+    def post_playing_episode(self) -> None:
+        """Episode > Post What's Playing to Mastodon (ui/share_listening.py)."""
+        from quill.ui.share_listening import post_playing_episode
+
+        post_playing_episode(self)
 
     # -- the old doors ---------------------------------------------------------- #
 

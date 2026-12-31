@@ -206,6 +206,21 @@ class MastodonCommandsMixin:
         if self._safe_mode:
             self._announce_result("Mastodon posting is disabled in Safe Mode.")
             return
+        editor = getattr(self, "editor", None)
+        if editor is None:
+            return
+        selected = editor.GetStringSelection()
+        self.compose_mastodon_post(selected if selected.strip() else editor.GetValue())
+
+    def compose_mastodon_post(self, text: str) -> None:
+        """Open the compose box holding *text*; nothing is sent until Post.
+
+        Post to Mastodon hands it the document, and the listening apps hand it
+        what is playing (``quill/ui/share_listening.py``).
+        """
+        if self._safe_mode:
+            self._announce_result("Mastodon posting is disabled in Safe Mode.")
+            return
         from quill.core.mastodon import accounts as _accounts
         from quill.ui.mastodon_dialogs import (
             MastodonAccountsDialog,
@@ -219,11 +234,6 @@ class MastodonCommandsMixin:
             accounts = _accounts.list_accounts()
             if not accounts:
                 return
-        editor = getattr(self, "editor", None)
-        if editor is None:
-            return
-        selected = editor.GetStringSelection()
-        text = selected if selected.strip() else editor.GetValue()
         dialog = MastodonComposeDialog(
             self.frame,
             initial_text=text,

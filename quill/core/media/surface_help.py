@@ -38,6 +38,7 @@ from quill.core.control_help import (
 from quill.core.control_help import (
     role_usage as role_usage,
 )
+from quill.core.mastodon.help_text import PURPOSES as _MASTODON_PURPOSES
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
@@ -304,6 +305,8 @@ GENERIC_PURPOSE: str = (
 
 # Audiobookshelf: the windows Quill Radio opens too (core/audiobookshelf/help_text).
 PURPOSES.update(_abs_help.PURPOSES)
+# Post What's Playing to Mastodon opens these.
+PURPOSES.update(_MASTODON_PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *_abs_help.PREFIX_PURPOSES)
 
 

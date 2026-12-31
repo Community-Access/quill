@@ -941,7 +941,7 @@ Help and Window (Section 9.0), and every row shows its key:
   Track (Z), Next Track (B), Previous and Next Chapter (Ctrl+Alt+Left and Right), Go to
   Position... (Ctrl+G), Back to Where I Was (Alt+Left), Jump to File... (J), Repeat
   (R), Shuffle (S), the Sleep Timer and Time and Play Order submenus, Play History...
-  (Ctrl+H) and Lyrics... (Ctrl+Alt+L).
+  (Ctrl+H), Lyrics... (Ctrl+Alt+L) and Post What's Playing to Mastodon... (Alt+Shift+X).
 - **Bookmarks:** Add Bookmark (Ctrl+B), Add Bookmark with Note... (Ctrl+Shift+B),
   Next and Previous Bookmark (F2, Shift+F2), Go to Bookmarks List (Ctrl+Alt+M), Edit
   Bookmark Note... (Ctrl+Alt+N), Copy Bookmark to Clipboard (Ctrl+Shift+C), Read My

@@ -49,6 +49,12 @@ Tools > Carry My Place Between Machines (Ctrl+Alt+F10) failed before its
 window opened in 2.0.0 and 2.0.1. It opens now, and nothing you saved is
 changed.
 
+## Post what's playing to Mastodon
+
+Episode > Post What's Playing to Mastodon... (Alt+Shift+X) writes a post about
+the episode and your place in it and opens it for you to change. Nothing is sent until you press Post. The
+command and its key are the same in QUILL Player, QUILL Cast and Quill Radio.
+
 ## Easier updates
 
 Help > Check for Updates (Ctrl+Alt+U) offers Install and restart now, with

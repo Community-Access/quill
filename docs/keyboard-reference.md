@@ -815,6 +815,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+U | Internet Radio: Tune as I Move Through Stations | `radio.dial_tuning` |
 | Alt+Shift+V | Favorites view save | `radio.favorites_view_save` |
 | Alt+Shift+W | Which song | `radio.which_song` |
+| Alt+Shift+X | Internet Radio: Post What's Playing to Mastodon... | `radio.post_playing` |
 | Alt+Shift+Z | Favorites view reset | `radio.favorites_view_reset` |
 | Ctrl+. | Radio: Stop | `radio.stop` |
 | Ctrl+Alt+' | Disconnect youtube account | `radio.disconnect_youtube_account` |
@@ -958,6 +959,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+R | Read Transcript... | `podcasts.read_transcript` |
 | Alt+Shift+S | Save Transcript As... | `podcasts.save_transcript` |
 | Alt+Shift+T | Transcribe Episode... | `podcasts.make_transcript` |
+| Alt+Shift+X | Post playing | `podcasts.post_playing` |
 | Ctrl+Alt+2 | Podcasts: Now Playing window | `podcasts.now_playing` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+F1 | Podcasts: Tutorials... | `podcasts.tutorials` |
