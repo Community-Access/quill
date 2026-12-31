@@ -6,6 +6,8 @@ This is the source review candidate, **not a published update**. No feed, instal
 
 View > Interface Profiles (Ctrl+Alt+Shift+G) offers Simple, Standard, Advanced and your own named profiles. Simple includes chapter controls by default. Choose once on upgrade or keep your current experience. Switching presentation keeps your library, playback, automation, download and privacy choices. Customize visibility, layout and safe local profile keys.
 
+AI menu commands, including episode actions, remain responsive when switching profiles or rebuilding menus (#5375).
+
 ## Collections
 
 In Podcasts, expand Collections. Follow a public publisher OPML link; review its publisher folders, additions and changes, Search Collections, Refresh All, Information, rename or remove the collection, or export the current publisher snapshot. The last good list remains available offline. Following a collection never follows or deletes all its podcasts. Review each individual or Follow All selection explicitly.

@@ -15,6 +15,9 @@ Cast** for the build you are running.
   changing subscription, listening, download, sync or privacy settings. Simple
   includes ordinary chapter navigation and Chapter List by default; specialist
   chapter analysis stays under More Actions.
+- **AI commands stay responsive.** Fixed AI menu commands, including Cast
+  episode actions, becoming unresponsive after switching interface profiles or
+  rebuilding menus (#5375).
 - **Transcribe an episode from its own row.** Press Alt+Shift+T or choose
   Transcribe Episode in its context menu. Eligible undownloaded public episodes
   offer a reviewed download-and-transcribe route; local processing and cloud

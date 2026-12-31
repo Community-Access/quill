@@ -468,20 +468,19 @@ class CastDomainAiMixin(CastAskMixin):
         """Cast's own rows on the AI menu, after the shared ones."""
         import wx
 
-        ids = getattr(self, "_cast_ai_feature_ids", None)
-        if ids is None:
-            ids = {cid: wx.NewIdRef() for cid, _label, _h in AI_FEATURE_ROWS}
-            # Bound once on the frame. Keep these outside a replaceable menu bar.
-            self._cast_ai_feature_ids = ids
+        from quill.ui.menu_lifetime import keep_ids
+
+        # Keep native row IDs for this menu generation, not the frame lifetime.
+        ids = {cid: wx.NewIdRef() for cid, _label, _h in AI_FEATURE_ROWS}
+        keep_ids(self, ids.values())
         sub.AppendSeparator()
-        for command_id, label, _handler in AI_FEATURE_ROWS:
-            sub.Append(ids[command_id], label)
-        if getattr(self, "_cast_ai_features_wired", False):
-            return
-        self._cast_ai_features_wired = True
+        registered = getattr(self, "_cast_ai_features_registered", False)
         for command_id, label, handler_name in AI_FEATURE_ROWS:
+            sub.Append(ids[command_id], label)
             handler = getattr(self, handler_name)
             self.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), id=ids[command_id])  # type: ignore[attr-defined]
-            self.commands.try_register(  # type: ignore[attr-defined]
-                command_id, label.replace("&", "").rstrip("."), handler
-            )
+            if not registered:
+                self.commands.try_register(  # type: ignore[attr-defined]
+                    command_id, label.replace("&", "").rstrip("."), handler
+                )
+        self._cast_ai_features_registered = True
