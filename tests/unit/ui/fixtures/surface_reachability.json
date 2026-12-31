@@ -449,6 +449,7 @@
   "quill.ui.podcasts.manager_actions": "reachable",
   "quill.ui.podcasts.manager_dialog": "reachable",
   "quill.ui.podcasts.manager_verbs": "reachable",
+  "quill.ui.podcasts.mark_episodes": "reachable",
   "quill.ui.podcasts.mark_played_confirm_dialog": "reachable",
   "quill.ui.podcasts.move_shows_dialog": "reachable",
   "quill.ui.podcasts.my_command_menu": "reachable",

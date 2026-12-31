@@ -7,6 +7,7 @@ from typing import Any
 
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip, dip_size
+from quill.ui.spoken_name import set_spoken_name
 
 Key = tuple[str, str]
 TITLE = "Mark Episodes"
@@ -94,7 +95,7 @@ def show_picker(
     import wx
 
     listing = wx.ListCtrl(parent, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
-    listing.SetName(name)
+    set_spoken_name(listing, name)
     listing.SetHelpText(help_text)
     if not listing.EnableCheckBoxes(True):
         listing.Destroy()
@@ -136,6 +137,7 @@ def choose(host: Any, marks: Marks) -> tuple[set[Key], str] | None:
         for button in (all_button, clear, invert):
             tools.Add(button, 0, wx.RIGHT, 6)
         root.Add(tools, 0, wx.ALL, 6)
+        root.Add(wx.StaticText(dialog, label="Checked episodes:"), 0, wx.ALL, 6)
         review = wx.TextCtrl(
             dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, name="Checked episodes"
         )
@@ -158,7 +160,7 @@ def choose(host: Any, marks: Marks) -> tuple[set[Key], str] | None:
         cancel.SetHelpText("Closes without changing the selection or library.")
         buttons.Add(ok, 0, wx.RIGHT, 6)
         buttons.Add(cancel)
-        root.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 6)
+        root.Add(buttons, 0, wx.EXPAND | wx.ALL, 6)
         visible: list[Row] = []
         rebuilding = False
 
@@ -190,14 +192,17 @@ def choose(host: Any, marks: Marks) -> tuple[set[Key], str] | None:
         def check_all(_event: Any) -> None:
             marks.checked.update(row.key for row in visible)
             refill()
+            host._announce(f"{len(marks.checked)} episodes checked.")
 
         def clear_all(_event: Any) -> None:
             marks.checked.clear()
             refill()
+            host._announce(f"{len(marks.checked)} episodes checked.")
 
         def invert_shown(_event: Any) -> None:
             marks.checked.symmetric_difference_update(row.key for row in visible)
             refill()
+            host._announce(f"{len(marks.checked)} episodes checked.")
 
         listing.Bind(wx.EVT_LIST_ITEM_CHECKED, read_checks)
         listing.Bind(wx.EVT_LIST_ITEM_UNCHECKED, read_checks)

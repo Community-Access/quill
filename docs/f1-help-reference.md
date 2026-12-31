@@ -805,7 +805,7 @@ Control coverage: 418 audited sites (418 helped).
 
 ## QUILL Cast
 
-Control coverage: 452 audited sites (452 helped).
+Control coverage: 463 audited sites (463 helped).
 
 ### Every window, and what it is for
 
@@ -928,6 +928,8 @@ Control coverage: 452 audited sites (452 helped).
 **Local Collection Play Queue.** Review downloaded collection episodes separately from the ordinary Play Queue. Play Selected or Play Next opens only verified local audio; a completed episode leaves this queue, but stopping or a failed playback keeps it. Move or remove rows yourself, and nothing downloads or advances automatically.
 
 **Mark All as Played.** Confirm marking every episode listed as played. It says how many rows this touches before it does anything, and it changes only the played mark -- no file is deleted.
+
+**Mark Episodes.** Check any episodes you want to act on, even ones that are not next to each other. Filter without losing hidden checks, review the checked episodes, then choose an action and Apply. Cancel leaves the original selection untouched.
 
 **Move QUILL Cast to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
@@ -1402,6 +1404,17 @@ Control coverage: 452 audited sites (452 helped).
 - `self._episode_search_ctrl`: Narrows the episode list of the podcast you are on, matching episode titles and the show notes. It searches this podcast only -- Search Everywhere is the one that crosses your whole library -- and it narrows whatever the filter and sort above already chose rather than replacing them. Enter says how many matched.
 - `search_btn`: Opens Search Everywhere, which finds episodes by title and show notes across every podcast you follow, not just the one you are on.
 - `queue_btn`: Opens the Play Queue, the episodes lined up to play next, where you can reorder them, play one or remove it.
+#### (module level) (`quill/ui/podcasts/mark_episodes.py`)
+
+- `search`: Filter by episode or podcast name. Hidden checks are retained.
+- `listing`: Arrow through episodes, Space checks or clears a row. Tab moves out.
+- `all_button`: Checks all visible episodes, keeping any hidden checks.
+- `clear`: Clears every check, including hidden episodes.
+- `invert`: Reverses checks for visible episodes only.
+- `review`: Review every checked episode, including filtered-out rows.
+- `action`: Choose what to do with the checked episodes.
+- `ok`: Applies the chosen action to the checked episodes.
+- `cancel`: Closes without changing the selection or library.
 #### MarkPlayedConfirmDialog (`quill/ui/podcasts/mark_played_confirm_dialog.py`)
 
 - `self._dont_ask_check`: Check this to stop being asked before Mark All as Played, in Quill Radio and QUILL Cast alike. It takes effect only if you choose Mark Played.
@@ -1409,11 +1422,11 @@ Control coverage: 452 audited sites (452 helped).
 - `self._cancel_btn`: Closes this question and changes nothing.
 #### MoveShowsDialog (`quill/ui/podcasts/move_shows_dialog.py`)
 
-- `self._list`: Every podcast you follow. Select the ones to move: Shift with the arrows extends the selection, and Ctrl+Space adds or removes the one you are on. The line below says how many are selected.
 - `all_btn`: Selects every podcast in the list.
 - `none_btn`: Clears the selection so no podcast is chosen.
 - `self._ok_btn`: Goes on to choose the folder the selected podcasts move to. Nothing moves until you choose that folder.
 - `cancel_btn`: Closes this window without moving any podcast.
+- `self._list`: Every podcast you follow. Select the ones to move: Shift with the arrows extends the selection, and Ctrl+Space adds or removes the one you are on. The line below says how many are selected.
 #### (module level) (`quill/ui/podcasts/my_command_menu.py`)
 
 - `selected`: Use the arrow keys to select a command. Move Up or Down rearranges the menu.

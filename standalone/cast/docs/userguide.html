@@ -2,13 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Cast User Guide</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -31,31 +37,11 @@
         font-size: 1.8em;
       }
     }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -84,10 +70,14 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -107,8 +97,8 @@
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -125,11 +115,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -151,10 +141,40 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -165,7 +185,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -564,73 +583,73 @@ the rest of the window.</p>
 <p>These will carry you a long way.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Key</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Ctrl+N</td>
 <td>Add a podcast</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Enter</td>
 <td>Play the selected podcast or episode</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+P</td>
 <td>Pause or carry on</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+.</td>
 <td>Stop</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Right, Ctrl+Left</td>
 <td>Skip forward 30 seconds or back 15 seconds</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Up, Ctrl+Down</td>
 <td>Volume up or down</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+T</td>
 <td>Say what is playing</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Space</td>
 <td>Add the selected episode to the Play Queue</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alt+L</td>
 <td>Go to the Places list</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+F</td>
 <td>Find a podcast or episode</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+G</td>
 <td>Go To any place in Cast</td>
 </tr>
-<tr class="even">
+<tr>
 <td>F9</td>
 <td>Repeat the last thing Cast said</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Z</td>
 <td>Undo the last thing you did</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+,</td>
 <td>Preferences</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Alt+Shift+K</td>
 <td>A sheet of every key</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Alt+F1</td>
 <td>Guided tutorials</td>
 </tr>
@@ -813,65 +832,65 @@ glance how much is waiting.</p>
 takes you straight there from anywhere in the window.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Place</th>
 <th>What it holds</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Inbox</td>
 <td>New episodes waiting for you to decide about them</td>
 <td>Ctrl+Shift+I</td>
 </tr>
-<tr class="even">
+<tr>
 <td>New Episodes</td>
 <td>Every unplayed episode</td>
 <td>Ctrl+Shift+F</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Continue Listening</td>
 <td>Episodes you stopped partway through</td>
 <td>Ctrl+Shift+L</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Favorites</td>
 <td>Your favorite podcasts</td>
 <td>Alt+Shift+V</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Playlists</td>
 <td>Your playlists</td>
 <td>Alt+Shift+Y</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Personal Audio</td>
 <td>Your own recordings and audiobooks</td>
 <td>Ctrl+Shift+U</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Play Queue</td>
 <td>What plays next, in order</td>
 <td>Ctrl+Shift+Q</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Recently Expired</td>
 <td>Episodes that waited in the queue too long (hidden until you show
 it)</td>
 <td>Ctrl+Shift+X</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Downloads</td>
 <td>Episodes kept on this computer</td>
 <td>Ctrl+D</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Notifications</td>
 <td>What Cast has told you, newest first</td>
 <td>Ctrl+Shift+N</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Podcasts</td>
 <td>Your folders and podcasts, as a tree</td>
 <td>Ctrl+Shift+S</td>
@@ -1270,103 +1289,103 @@ walk. No menu command changed its shortcut. If you knew the old places,
 here are the new ones:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>It was in</th>
 <th>It is now in</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Episode: Play/Pause, Stop, Mute/Unmute, Volume Up and Down</td>
 <td>Playback</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Episode: Skip Forward, Skip Back, Skip Silence</td>
 <td>Playback</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Episode: Speed Up, Speed Down, Reset Speed to Normal, Set Speed</td>
 <td>Playback &gt; Speed</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Episode: Go to Position, Back to Where I Was</td>
 <td>Playback</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Episode: Next Chapter, Previous Chapter, Play Queue Run</td>
 <td>Playback</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Episode: Stop After This Episode</td>
 <td>Playback</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Episode: Sleep Timer, Sleep at End of This Episode, Extend Sleep
 Timer</td>
 <td>Playback &gt; Sleep</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Episode: Sound Enhancements, Audio Output Mode, Audio Output Device,
 App Sounds</td>
 <td>Playback &gt; Sound</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Episode: Where Am I?, Time Remaining, Say Current Episode</td>
 <td>Playback</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Episode: Lineups</td>
 <td>View</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Episode: Listening Statistics</td>
 <td>Tools</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Podcasts: Sort Podcasts</td>
 <td>View</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>View: Hide Caught-Up Podcasts, Inbox Folder Mode, Inbox Folder,
 Rearrange Library and Inbox</td>
 <td>View &gt; Library and Inbox</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Podcasts: Scribe for Documents, Watched Folders, Carry My Place
 Between Machines, Resume Last Episode on Launch</td>
 <td>Tools</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Help: Global Hotkeys, Quiet Hours, Export My Setup, Import My
 Setup</td>
 <td>Tools</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Help: Bookmarks</td>
 <td>Episode</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Help: Connect to Spotify, Browse Spotify Podcasts</td>
 <td>Podcasts &gt; Spotify</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Help: AI Features</td>
 <td>The AI menu</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>An episode’s own menu only: Read Transcript, Save Transcript As,
 Open Transcript in Editor</td>
 <td>Transcript, and still the episode’s own menu</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Main window: Show notes, Alt+O</td>
 <td>Show notes, Alt+N</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Main window: Stop, Alt+T</td>
 <td>Ctrl+. from anywhere</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Main window: Add Podcast, Alt+A</td>
 <td>Ctrl+N from anywhere</td>
 </tr>
@@ -1657,21 +1676,21 @@ looking at the best bits of the episode.</p>
 <h4 id="keys-for-chapters-and-clips">Keys for chapters and clips</h4>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Shortcut</th>
 <th>Command</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Ctrl+Alt+L</td>
 <td>Episode &gt; Chapter List</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Alt+Shift+M</td>
 <td>Episode &gt; Make Clip</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alt+Shift+C</td>
 <td>Episode &gt; Clips</td>
 </tr>
@@ -2252,24 +2271,24 @@ chapter list.</li>
 the main window and Now Playing:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Button</th>
 <th>Main window</th>
 <th>Now Playing</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Copy Notes</td>
 <td>Alt+C</td>
 <td>Alt+N</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Links</td>
 <td>Alt+K</td>
 <td>Alt+L</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>View in Browser</td>
 <td>Alt+R</td>
 <td>Alt+R</td>
@@ -2580,126 +2599,126 @@ everyone. Your place stays on the words you were reading. A section list
 needs chapter headings. A plain text transcript has no audio times.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Reader key</th>
 <th>What happens</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Down</td>
 <td>Moves to the next line: the next turn, or the next paragraph of a
 long one.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Up</td>
 <td>Moves to the line above.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S</td>
 <td>Moves to the next time somebody else starts speaking, skipping the
 rest of this speaker’s paragraphs.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Shift+S</td>
 <td>Moves back to where the previous speaker started.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alt+S</td>
 <td>Moves to the next turn by the person speaking on this line.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alt+Shift+S</td>
 <td>Moves to the previous turn by the person speaking on this line.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>H</td>
 <td>Moves to the next section heading, which says when the section
 starts.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Shift+H</td>
 <td>Moves to the heading of the section you are in, or the one before
 it.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Shift+H</td>
 <td>Lists every section with its time. Enter goes to the one you
 choose.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Shift+F</td>
 <td>Lists each speaker in the order first heard, with how long they
 talk, their share of the talking and their number of turns. Enter goes
 to their next turn.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+G</td>
 <td>Goes to a time you type: minutes (“10”), minutes and seconds
 (“10:00”), or hours, minutes and seconds (“1:02:30”).</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+.</td>
 <td>Moves to the line being played now. Playback never moves your place
 by itself.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Enter</td>
 <td>Plays from the line you are on, when this transcript’s recording is
 playing.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>W</td>
 <td>Says who is speaking, the section, the time, which turn this is and
 how long the turn runs.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+F</td>
 <td>Finds words in the transcript and says when they were said and by
 whom.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>F3</td>
 <td>Finds the same words again, further on.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Shift+F3</td>
 <td>Finds the same words again, further back.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Shift+L</td>
 <td>Lists every web address in the transcript, to open or copy.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>F2</td>
 <td>Names the speaker on this line everywhere in the transcript, and
 keeps the name for next time. A name another speaker has offers to merge
 the two.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>V</td>
 <td>Show or hide speaker names without moving off the current
 words.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>T</td>
 <td>Choose none, section headings, each turn, each paragraph or a
 regular interval.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Shift+T</td>
 <td>Hide times or restore the last visible timestamp setting.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>F</td>
 <td>Shows only the turns of the speaker on this line. F again, or
 Escape, shows everyone.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>D</td>
 <td>Describe a reader key without running it. D or Escape exits.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Shift+N</td>
 <td>Starts every paragraph with the speaker’s name, not only the first
 one of each turn. Off unless you turn it on; kept for every
@@ -2920,108 +2939,108 @@ Playing</strong> (Ctrl+Alt+2). In the main window, letters belong to the
 focused library or episode list and jump to matching rows.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Key</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>X</td>
 <td>Play</td>
 </tr>
-<tr class="even">
+<tr>
 <td>C</td>
 <td>Pause</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>V</td>
 <td>Stop</td>
 </tr>
-<tr class="even">
+<tr>
 <td>B</td>
 <td>Next episode</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Z</td>
 <td>Previous episode</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Left or Right on the position slider</td>
 <td>Back or forward 5 seconds</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Page Down or Page Up on the position slider</td>
 <td>Back or forward 30 seconds</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Hold Shift+Right</td>
 <td>Scan forward at four times speed</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>T</td>
 <td>Switch between elapsed and remaining time</td>
 </tr>
-<tr class="even">
+<tr>
 <td>J</td>
 <td>Jump to an episode by name</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+J</td>
 <td>Jump to a time</td>
 </tr>
-<tr class="even">
+<tr>
 <td>L</td>
 <td>Play what is selected</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Up or Ctrl+Down</td>
 <td>Volume up or down</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alt+Shift+1</td>
 <td>Say the time so far, whatever T is showing</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alt+Shift+2</td>
 <td>Say the time left</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alt+Shift+3, or Shift+T</td>
 <td>Say the total length</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alt+Shift+5</td>
 <td>Say the volume, changing nothing (in QUILL Player and Quill Radio
 this key also reads shuffle and repeat)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alt+Shift+6</td>
 <td>Say the title of the episode playing</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Shift+R</td>
 <td>Play the last 10 seconds of this chapter, or of the episode when it
 has no chapters</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alt+Shift+J</td>
 <td>Jump by an amount you type: <code>+5:00</code>, <code>-30</code> or
 <code>back 2:30</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alt+J</td>
 <td>The same jump again</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alt+Shift+7, 8 and 9</td>
 <td>Volume 33, 66 and 100 percent</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Shift+N</td>
 <td>Night mode on or off, for this listening session</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alt+Shift+0</td>
 <td>Effects off, to compare: every Sound Enhancement set aside, and back
 on</td>
@@ -6251,70 +6270,70 @@ clipboard.</p>
 <p>Everything on the AI menu:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Row</th>
 <th>Key</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Ask</td>
 <td>Ctrl+Shift+8</td>
 <td>A conversation about the episode you are on</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Which AI Am I Using</td>
 <td>Ctrl+F8</td>
 <td>Say which AI is in use; twice opens Choose Your AI</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Choose Your AI</td>
 <td>Ctrl+Shift+F8</td>
 <td>Choose where Cast’s AI comes from</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Find and Follow</td>
 <td>Ctrl+F3</td>
 <td>Find podcasts, then follow, file or queue them</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Free AI Assistant</td>
 <td>Ctrl+Alt+G</td>
 <td>Sum up, explain or shorten the show notes</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ask About These Show Notes</td>
 <td>Ctrl+Alt+Z</td>
 <td>Ask a question about the notes</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ask About an Image</td>
 <td>Ctrl+Alt+F5</td>
 <td>Describe the podcast’s artwork, a show-note picture or a file</td>
 </tr>
-<tr class="even">
+<tr>
 <td>AI Usage</td>
 <td>Ctrl+Alt+Shift+F2</td>
 <td>How much each AI you set up has been used</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Connect or Sign Out</td>
 <td>Ctrl+Alt+Shift+F4</td>
 <td>Sign in to or out of the free service</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Privacy Agreement</td>
 <td>Alt+Shift+F2</td>
 <td>Read the agreement again, or withdraw it</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Use My Own AI Key</td>
 <td>Alt+F2</td>
 <td>Use your own key, such as OpenAI, Google Gemini or Anthropic
 Claude</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Use My ChatGPT Subscription</td>
 <td>Alt+F5</td>
 <td>Use the ChatGPT plan you already pay for</td>
@@ -6996,18 +7015,18 @@ Cast shows you what will be fetched, and where it goes, and waits for
 you to press <strong>Send and Convert</strong>.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Menu</th>
 <th>What is there</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Episode &gt; Convert Linked Document with Scribe for
 Documents…</strong></td>
 <td>The selected episode’s linked documents</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Tools &gt; Scribe for Documents</strong></td>
 <td>Conversions on This Computer, Documents in My Scribe Account, Scribe
 Status, Repeat Last Scribe Message, Scribe for Documents Options</td>
@@ -7070,7 +7089,7 @@ pages.</p>
 <p>Keys:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Command</th>
 <th>Menu</th>
 <th>Key</th>
@@ -7078,37 +7097,37 @@ pages.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Convert Linked Document with Scribe for Documents</td>
 <td>Episode</td>
 <td><strong>Alt+Shift+F6</strong></td>
 <td>Converts a document the selected episode’s show notes link</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Conversions on This Computer</td>
 <td>Tools &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F7</strong></td>
 <td>Every Scribe job on this computer, and what it is doing</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Documents in My Scribe Account</td>
 <td>Tools &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F8</strong></td>
 <td>Your documents on Scribe, and the Trash</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Scribe Status</td>
 <td>Tools &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F9</strong></td>
 <td>Says what the running job is doing, once</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Repeat Last Scribe Message</td>
 <td>Tools &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F10</strong></td>
 <td>Says the last Scribe message again</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Scribe for Documents Options</td>
 <td>Tools &gt; Scribe for Documents</td>
 <td><strong>Alt+Shift+F11</strong></td>
@@ -7120,50 +7139,50 @@ spoken</td>
 <p>Inside the Scribe windows:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Where</th>
 <th>Key</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Conversions on This Computer list</td>
 <td>Enter</td>
 <td>Open Result</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Conversions on This Computer list</td>
 <td>Delete</td>
 <td>Remove from List</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Conversions on This Computer and Documents in My Scribe Account
 lists</td>
 <td>Applications key or Shift+F10</td>
 <td>Every command for the row</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Conversions on This Computer</td>
 <td>Escape</td>
 <td>Closes it, back to where you were</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Documents in My Scribe Account list</td>
 <td>Enter</td>
 <td>Download Formats</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Convert dialog, What will be sent</td>
 <td>Enter</td>
 <td>Send and Convert</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Convert dialog, while a voice sample plays</td>
 <td>Escape</td>
 <td>Stops the sample</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Any Scribe window</td>
 <td>F1</td>
 <td>The control you are on, then what the window is for</td>
@@ -7182,21 +7201,21 @@ the Details box in Conversions on This Computer and in <strong>Copy
 Details</strong>, for when you ask for help.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Code</th>
 <th>What you hear</th>
 <th>What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-SIGNIN</td>
 <td>“Your Scribe for Documents sign-in has ended. Conversions are paused
 until you sign in again.”</td>
 <td>In Conversions on This Computer, press <strong>Sign In…</strong> on
 the job. It carries on when you are signed in.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-SIGNIN-LOCAL</td>
 <td>That no port could be opened to receive the sign-in, or that the
 browser could not be opened</td>
@@ -7204,7 +7223,7 @@ browser could not be opened</td>
 Again</strong>. Or press <strong>Copy Sign-in Link</strong> and paste it
 into any browser.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-PAGES</td>
 <td>“Scribe for Documents could not convert Notes.pdf:”, Scribe’s
 message, then “Use Buy Pages in the Conversions on This Computer window,
@@ -7213,59 +7232,59 @@ then Retry.”</td>
 <strong>Retry</strong>. Without pages, Scribe still makes a free preview
 of the first two pages.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-PASSWORD</td>
 <td>“Notes.pdf needs its password. Open the Conversions on This Computer
 window to enter it.”</td>
 <td>Press <strong>Enter Password…</strong> on the job. After three wrong
 tries, press <strong>Retry</strong> for three more.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-BUSY</td>
 <td>“Scribe for Documents asked QUILL Cast to slow down; trying again in
 a minute.”</td>
 <td>Nothing. QUILL Cast waits a minute and carries on.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-NOTDOC</td>
 <td>“Scribe for Documents cannot convert Data.xml: it takes PDF,
 pictures, Office, OpenDocument, text, EPUB and MOBI files, not web
 pages.”</td>
 <td>Save the file as Word or PDF and send that.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-TOOBIG</td>
 <td>“Video.pdf is 612 MB. Scribe for Documents takes files up to 500
 MB.”</td>
 <td>Split the document, or save a copy with smaller pictures. Nothing
 was sent.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-GONE</td>
 <td>Scribe’s reason; the row says “No longer in your Scribe
 account”</td>
 <td>Press <strong>Remove from List</strong>, and convert the file again
 if you need it.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-OFFLINE</td>
 <td>“Reconnecting to Scribe for Documents; your conversion is still
 running there.”</td>
 <td>Nothing, usually. QUILL Cast reconnects by itself without uploading
 again, and says nothing when it is back.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-SAVE</td>
 <td>That the download folder is not writable or could not be made</td>
 <td>Free some space or choose another <strong>Download folder</strong>
 in Options, then <strong>Retry</strong>. No more pages are used.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-OFF</td>
 <td>“Scribe for Documents is disabled in Safe Mode.”</td>
 <td>Start QUILL Cast normally. Nothing was queued.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-FAILED</td>
 <td>“Scribe for Documents could not convert Notes.pdf:” and Scribe’s
 reason</td>
@@ -7307,38 +7326,38 @@ document first.</p>
 <p>F1 in the Scribe windows:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Window</th>
 <th>What F1 tells you</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Convert with Scribe for Documents</td>
 <td>What is sent and where, the formats, the settings, and the pages it
 uses</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Conversions on This Computer</td>
 <td>The jobs, their stages, and every command on a job</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Documents in My Scribe Account</td>
 <td>Your documents and the Trash, and what each button does</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Scribe for Documents Options</td>
 <td>The family’s one set of Scribe choices</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Sign In to Scribe for Documents</td>
 <td>Signing in on Scribe’s own page, in your browser</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Password for Notes.pdf</td>
 <td>A PDF’s password, used once and never saved</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Choose a Linked Document</td>
 <td>The links here that point straight at a file Scribe can take</td>
 </tr>
@@ -7858,30 +7877,30 @@ first, so typing the first letter of a name jumps to it. The states you
 may hear are:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>State</th>
 <th>What it means</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>kept</td>
 <td>You chose Keep This Item, so it stays whatever the rules say.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>played</td>
 <td>You have heard it to the end.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>live</td>
 <td>It never ends by itself, like a radio station.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>missing</td>
 <td>It no longer exists, for example an episode of a podcast you stopped
 following.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>unavailable</td>
 <td>Cast could not check it just now. It stays as it was, and is checked
 again later.</td>
@@ -7945,45 +7964,45 @@ later, its episodes arrive.</li>
 <p>The examples are:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Example</th>
 <th>What it brings in, and how long it stays</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Morning</td>
 <td>The stations in your Quill Radio Favorites folder called Morning,
 always; then unplayed episodes from your News podcast folder published
 in the last day, newest first, each one gone once finished or after 2
 days.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>New This Week</td>
 <td>Unplayed episodes from the last 7 days, newest first, at most 20,
 each gone once finished or after 7 days.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Latest From Each</td>
 <td>The newest unplayed episode of each podcast you follow, gone as soon
 as it stops matching.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Commute</td>
 <td>Unplayed episodes of 40 minutes or less, oldest first, up to 45
 minutes in all, each gone once finished.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Saved YouTube</td>
 <td>The YouTube videos you saved in Quill Radio, each kept for 14
 days.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Live News</td>
 <td>Stations with a news tag, and saved YouTube streams that are live,
 while they match.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Finish These</td>
 <td>Episodes you started and have not finished, gone once finished.</td>
 </tr>
@@ -8170,19 +8189,19 @@ playlists follow.</p>
 <p>What episodes and podcasts can be tested on:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Kind</th>
 <th>Fields</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Podcast episodes</td>
 <td>Title, Podcast, Folder, Label, Age (days), Length (minutes), Played,
 Started but not finished, Percent heard, Downloaded, Season, Episode
 number, Episode type, Days since last played</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Podcasts I follow</td>
 <td>Title, Folder, Label, Favorite, Paused, Language, Category, Unplayed
 episodes, Newest episode age (days)</td>
@@ -8198,37 +8217,37 @@ same episode can come in because it is new and leave because you have
 heard it, and the rule’s sentence always says both.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Keep</th>
 <th>An item goes when</th>
 <th>Good for</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>While it matches</td>
 <td>It stops passing the rule’s tests.</td>
 <td>Lists that mirror a fact exactly, such as the newest episode of each
 podcast.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Until finished</td>
 <td>You have heard it to the end, or past the percentage you set (95
 percent unless you change it).</td>
 <td>Episodes you mean to hear.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>For a number of days</td>
 <td>It has been in the Lineup that many days, 1 to 365, whether it still
 matches or not.</td>
 <td>Lists that should roll forward by themselves.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Until finished, or a number of days</td>
 <td>Whichever comes first.</td>
 <td>The usual podcast case: hear it this week or let it go.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Always</td>
 <td>Never, unless you remove it.</td>
 <td>The episodes you come back to.</td>
@@ -8527,164 +8546,164 @@ Radio installed.</li>
 alike.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Key</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Enter</td>
 <td>On an item, play from here and carry on; on a Lineup, play the
 Lineup</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Enter</td>
 <td>Play the selected item, then carry on</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Space</td>
 <td>Pause or resume, except in the Items list, where it selects or
 deselects one item</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Right, Ctrl+Left</td>
 <td>Next item, previous item</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Alt+P</td>
 <td>Play This Lineup, from the top</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Shift+Enter, Ctrl+Alt+Enter</td>
 <td>Play Next, Add to Up Next</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Alt+S</td>
 <td>Stop After This Item</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Alt+K</td>
 <td>Skip Live Items, on or off</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+T</td>
 <td>Lineup Summary</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+N</td>
 <td>New Lineup</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Alt+N</td>
 <td>New from an Example</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+D</td>
 <td>Duplicate Lineup</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>F2</td>
 <td>Rename Lineup</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Shift+Delete</td>
 <td>Delete Lineup (asks first); Delete does the same in the Lineups
 list</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Alt+R</td>
 <td>Edit Rules; Alt+Enter does the same in the Lineups list</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Alt+H</td>
 <td>Start Here, on or off</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Alt+Z</td>
 <td>Removed Items</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Alt+L</td>
 <td>Recently Left</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+I, Ctrl+Shift+X</td>
 <td>Import Rules, Export Rules</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+K</td>
 <td>Keep This Item, on or off</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Delete</td>
 <td>Remove from Lineup</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Shift+Delete</td>
 <td>Remove Missing Items</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alt+Enter</td>
 <td>Why Is This Here, on an item</td>
 </tr>
-<tr class="even">
+<tr>
 <td>F5</td>
 <td>Refresh Now</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alt+Shift+Up, Alt+Shift+Down</td>
 <td>Move up or down one place</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alt+Shift+Home, Alt+Shift+End</td>
 <td>Move to the top or the bottom</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+J</td>
 <td>Move to Position</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+X</td>
 <td>Cut</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+V, Ctrl+Alt+V</td>
 <td>Paste Before, Paste After</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+A</td>
 <td>Select All</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Z</td>
 <td>Undo</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Alt+Home</td>
 <td>Pin or Unpin in View</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+H, Ctrl+Shift+H</td>
 <td>Hide or Restore Item, Show or Hide Hidden Items</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Shift+F2</td>
 <td>Item Display Name</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ctrl+Alt+Shift+S, Ctrl+Alt+Shift+V</td>
 <td>Save View, Switch View</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+Alt+Shift+N</td>
 <td>Reset View</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Escape, Ctrl+W</td>
 <td>Close the window; playing carries on</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ctrl+1</td>
 <td>Back to the main window</td>
 </tr>
@@ -8732,125 +8751,125 @@ the Command Palette instead and press Enter.</p>
 <h3 id="the-main-window-and-menus">The main window and menus</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Podcasts menu</td>
 <td>Alt+P</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Edit menu</td>
 <td>Alt+I</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>View menu</td>
 <td>Alt+V</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Episode menu</td>
 <td>Alt+E</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Playback menu</td>
 <td>Alt+B</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Transcript menu</td>
 <td>Alt+T</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Downloads menu</td>
 <td>Alt+D</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Tools menu</td>
 <td>Alt+O</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>AI menu</td>
 <td>Alt+A</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Window menu</td>
 <td>Alt+W</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Help menu</td>
 <td>Alt+H</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Now playing line</td>
 <td>Alt+G</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Find</td>
 <td>Ctrl+F</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Places list</td>
 <td>Alt+L</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Show notes</td>
 <td>Alt+N</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Play, Pause or Resume button</td>
 <td>Alt+Y or Alt+S</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Stop</td>
 <td>Ctrl+.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Add to Favorites button</td>
 <td>Alt+F</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Unfollow button</td>
 <td>Alt+U</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Add Podcast</td>
 <td>Ctrl+N</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Into and out of the status bar</td>
 <td>F6</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Show Status Bar</td>
 <td>Ctrl+Shift+B</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Help for the window and control you are on</td>
 <td>F1</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Command Palette</td>
 <td>Ctrl+Shift+P</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Go To</td>
 <td>Ctrl+G</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Back to the place Cast opens on</td>
 <td>Ctrl+Home</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Send to the tray</td>
 <td>Ctrl+W</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Show or hide Cast from any program</td>
 <td>Ctrl+Alt+Shift+F12</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Exit</td>
 <td>Ctrl+Q</td>
 </tr>
@@ -8859,65 +8878,65 @@ the Command Palette instead and press Enter.</p>
 <h3 id="places">Places</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Inbox</td>
 <td>Ctrl+Shift+I</td>
 </tr>
-<tr class="even">
+<tr>
 <td>New Episodes</td>
 <td>Ctrl+Shift+F</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Continue Listening</td>
 <td>Ctrl+Shift+L</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Favorites</td>
 <td>Alt+Shift+V</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Playlists</td>
 <td>Alt+Shift+Y</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Personal Audio</td>
 <td>Ctrl+Shift+U</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Play Queue</td>
 <td>Ctrl+Shift+Q</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Recently Expired</td>
 <td>Ctrl+Shift+X</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Downloads</td>
 <td>Ctrl+D</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Notifications</td>
 <td>Ctrl+Shift+N</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Podcasts</td>
 <td>Ctrl+Shift+S</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Arrange your places (View &gt; Places)</td>
 <td>Ctrl+Shift+G</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Hide caught-up podcasts</td>
 <td>Ctrl+Shift+H</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Inbox folder</td>
 <td>Ctrl+Shift+O</td>
 </tr>
@@ -8926,62 +8945,62 @@ the Command Palette instead and press Enter.</p>
 <h3 id="in-the-places-list">In the Places list</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Show a place beside the list (focus stays)</td>
 <td>Enter or Right Arrow</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Move into the place, and back to Places</td>
 <td>Tab, Shift+Tab</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Back from an opened podcast or playlist</td>
 <td>Backspace</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Go to place 1 to 9</td>
 <td>Alt+1 to Alt+9</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Move a place up or down</td>
 <td>Alt+Up, Alt+Down or Alt+Shift+Up, Alt+Shift+Down</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Move to top, bottom or position</td>
 <td>Alt+Home, Alt+End or Alt+Shift+Home</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Pick up, drop after, drop before, cancel</td>
 <td>Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Pin to Top or Unpin</td>
 <td>Alt+Shift+End</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Undo Arrange in the focused list</td>
 <td>Ctrl+Z</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Hide a place</td>
 <td>Delete</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Rename a place</td>
 <td>F2</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Put a shortcut to a folder, podcast, playlist or collection in
 Places</td>
 <td>Alt+Shift+L</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>What the whole place can do</td>
 <td>Applications key</td>
 </tr>
@@ -8990,61 +9009,61 @@ Places</td>
 <h3 id="in-the-podcasts-place">In the Podcasts place</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Play the podcast’s next unplayed episode</td>
 <td>Enter</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Open a podcast to show its episodes</td>
 <td>Right Arrow</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Unfollow a podcast (Cast asks first)</td>
 <td>Delete</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Remove a folder, moving its podcasts out</td>
 <td>Delete</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Rename a folder</td>
 <td>F2</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Move a podcast or folder in your own order</td>
 <td>Alt+Up, Alt+Down</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Move to top, bottom or position</td>
 <td>Alt+Home, Alt+End or Alt+Shift+Home</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Pick up, drop after, drop before, cancel</td>
 <td>Ctrl+X, Ctrl+V, Ctrl+Shift+V, Escape</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Pin to Top or Unpin</td>
 <td>Alt+Shift+End</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Undo Arrange in the focused list</td>
 <td>Ctrl+Z</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Add to or remove from Favorites</td>
 <td>Alt+Shift+G</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Add to a collection</td>
 <td>Alt+Shift+U</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Bring back an unfollowed podcast</td>
 <td>Ctrl+Z</td>
 </tr>
@@ -9055,49 +9074,49 @@ back. In Playlists, Enter opens a playlist.</p>
 <h3 id="in-an-episode-list">In an episode list</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Play (Quick Action 1)</td>
 <td>Enter</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Add to the Play Queue</td>
 <td>Space</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Play next, straight after this one</td>
 <td>Shift+Space</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Remove from this place (stays in your library)</td>
 <td>Delete</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Rename</td>
 <td>F2</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Hide the episode, or every selected episode</td>
 <td>Ctrl+Delete</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Quick Actions 1 to 9</td>
 <td>Ctrl+1 to Ctrl+9</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Select every episode in the list</td>
 <td>Ctrl+A</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Invert the selection</td>
 <td>Alt+Shift+I</td>
 </tr>
-<tr class="even">
+<tr>
 <td>The episode’s menu</td>
 <td>Shift+F10 or the Applications key</td>
 </tr>
@@ -9106,25 +9125,25 @@ back. In Playlists, Enter opens a playlist.</p>
 <h3 id="in-notifications">In Notifications</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Go to what a notice is about</td>
 <td>Enter</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Play a new episode now</td>
 <td>Ctrl+Enter</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Add a new episode to the Play Queue</td>
 <td>Space</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Remove a notice</td>
 <td>Delete</td>
 </tr>
@@ -9133,129 +9152,129 @@ back. In Playlists, Enter opens a playlist.</p>
 <h3 id="playing">Playing</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Play or pause</td>
 <td>Ctrl+P</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Stop</td>
 <td>Ctrl+.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Say what is playing</td>
 <td>Ctrl+T</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Time remaining</td>
 <td>Ctrl+Shift+T</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Where am I?</td>
 <td>Ctrl+Shift+W</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Player Information</td>
 <td>Ctrl+I</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Now Playing window</td>
 <td>Ctrl+Alt+2</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Skip forward, skip back</td>
 <td>Ctrl+Right, Ctrl+Left</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Next chapter, previous chapter</td>
 <td>Ctrl+Alt+Right, Ctrl+Alt+Left</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Go to Position</td>
 <td>Ctrl+Alt+J</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Back to where you were before a jump</td>
 <td>Alt+Left</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Speed up, speed down</td>
 <td>Ctrl+Shift+Up, Ctrl+Shift+Down</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Normal speed</td>
 <td>Ctrl+Shift+0</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Set Speed (type a speed)</td>
 <td>Ctrl+Alt+Shift+Up</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Volume up, volume down</td>
 <td>Ctrl+Up, Ctrl+Down</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Mute or unmute</td>
 <td>Ctrl+Alt+M</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Next in the Play Queue, previous</td>
 <td>Ctrl+Alt+Down, Ctrl+Alt+Up</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Mark as Played and Next</td>
 <td>Ctrl+Alt+Shift+Down</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Stop After This Episode</td>
 <td>Ctrl+Alt+Shift+A</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Bookmark this moment</td>
 <td>Ctrl+Alt+A</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Bookmark with a note</td>
 <td>Ctrl+Shift+D</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Bookmarks in this episode</td>
 <td>Ctrl+Shift+J</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Sleep Timer</td>
 <td>Ctrl+Alt+T</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Sleep at end of this episode</td>
 <td>Ctrl+Alt+Shift+T</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Add 5 minutes to the sleep timer</td>
 <td>Ctrl+Alt+X</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Skip Silence, on or off</td>
 <td>Ctrl+Shift+9</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Sound Enhancements</td>
 <td>Ctrl+E</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Audio Output Mode</td>
 <td>Ctrl+Shift+M</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Audio Output Device</td>
 <td>Ctrl+Shift+K</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Resume Last Episode on Launch, on or off</td>
 <td>Ctrl+Alt+Shift+L</td>
 </tr>
@@ -9267,65 +9286,65 @@ on, which they are to start with. In the main window, letters jump
 through the focused list, and arrows navigate its rows or tree.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Previous, play, pause, stop, next</td>
 <td>Z, X, C, V, B</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Back or forward 5 seconds on the position slider</td>
 <td>Left, Right</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Back or forward 30 seconds on the position slider</td>
 <td>Page Down, Page Up</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Scan forward at four times speed</td>
 <td>Hold Shift+Right</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Jump to an episode, to a time</td>
 <td>J, Ctrl+J</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Elapsed or remaining time</td>
 <td>T</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Time so far, time left, total length</td>
 <td>Alt+Shift+1, 2, 3 (Shift+T too)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Say the volume</td>
 <td>Alt+Shift+5</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Say the title</td>
 <td>Alt+Shift+6</td>
 </tr>
-<tr class="even">
+<tr>
 <td>The end of this chapter, again</td>
 <td>Shift+R</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Jump by an amount, the same jump again</td>
 <td>Alt+Shift+J, Alt+J</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Volume 33, 66 or 100 percent</td>
 <td>Alt+Shift+7, 8, 9</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Night mode on or off</td>
 <td>Shift+N</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Effects off, to compare, and back on</td>
 <td>Alt+Shift+0</td>
 </tr>
@@ -9334,113 +9353,113 @@ through the focused list, and arrows navigate its rows or tree.</p>
 <h3 id="episodes">Episodes</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>About This Episode</td>
 <td>Ctrl+Shift+A</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Add Episode Note</td>
 <td>Ctrl+Alt+N</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Keep This Episode</td>
 <td>Ctrl+Alt+K</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Lineups</td>
 <td>Ctrl+U</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Mark All as Played</td>
 <td>Alt+Shift+E</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Start from the Beginning</td>
 <td>Alt+Shift+B</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Process with Auphonic in Quill Converter</td>
 <td>Alt+Shift+Q</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Copy Files</td>
 <td>Alt+Shift+F</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Copy All Files</td>
 <td>Alt+Shift+A</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Copy Files to a Drive or Folder</td>
 <td>Alt+Shift+D</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Convert Linked Document with Scribe for Documents</td>
 <td>Alt+Shift+F6</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Bookmarks</td>
 <td>Ctrl+Alt+Shift+J</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Listening Statistics</td>
 <td>Ctrl+Alt+Shift+S</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Transcribe Episode</td>
 <td>Alt+Shift+T</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Make a Transcript of This Chapter</td>
 <td>Alt+Shift+H</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Preview Speakers, Sections and Summary</td>
 <td>Ctrl+Shift+F3</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Read Transcript</td>
 <td>Alt+Shift+R</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Save Transcript As</td>
 <td>Alt+Shift+S</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Show Speakers</td>
 <td>Alt+Shift+K</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Rename Speakers</td>
 <td>Alt+Shift+N</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>No timestamps</td>
 <td>Ctrl+Shift+1</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Section heading times</td>
 <td>Ctrl+Shift+2</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Times on each speaker turn</td>
 <td>Ctrl+Shift+3</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Times on each paragraph</td>
 <td>Ctrl+Shift+4</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Time interval</td>
 <td>Ctrl+Shift+5</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Open Transcript in Editor</td>
 <td>Alt+Shift+O</td>
 </tr>
@@ -9453,129 +9472,129 @@ Chapter 9.</p>
 <h3 id="podcasts-and-your-library">Podcasts and your library</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Refresh Feed, for the selected podcast</td>
 <td>F5</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Refresh All Now</td>
 <td>Ctrl+F5</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Add Podcast</td>
 <td>Ctrl+N</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Follow, in Add Podcast</td>
 <td>Alt+O</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Browse Podcasts</td>
 <td>Ctrl+Alt+Shift+F9</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Open Episode Link</td>
 <td>Ctrl+Alt+Shift+F8</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>New Folder</td>
 <td>Ctrl+Shift+E</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Move to Folder, Copy to Folder</td>
 <td>Ctrl+Shift+V, Ctrl+Shift+Y</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Add Personal Audio</td>
 <td>Alt+Shift+P</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Chapter List</td>
 <td>Ctrl+Alt+L</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Make Clip</td>
 <td>Ctrl+Alt+Shift+M</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Clips</td>
 <td>Alt+Shift+C</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Watched Folders</td>
 <td>Ctrl+Alt+W</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Follow ACB Media Podcasts</td>
 <td>Ctrl+Alt+B</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Add an Audiobook Collection</td>
 <td>Ctrl+Alt+F9</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Feed Check</td>
 <td>Ctrl+Shift+C</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Review Feed Repairs</td>
 <td>Ctrl+Alt+Shift+O</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Rearrange Library and Inbox</td>
 <td>Ctrl+Shift+R</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Settings for This Podcast</td>
 <td>Ctrl+Alt+,</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Preferences</td>
 <td>Ctrl+,</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Conversions on This Computer</td>
 <td>Alt+Shift+F7</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Documents in My Scribe Account</td>
 <td>Alt+Shift+F8</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Scribe Status</td>
 <td>Alt+Shift+F9</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Repeat Last Scribe Message</td>
 <td>Alt+Shift+F10</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Scribe for Documents Options</td>
 <td>Alt+Shift+F11</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Import OPML (Advanced)</td>
 <td>Ctrl+Alt+I</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Export OPML (Advanced)</td>
 <td>Ctrl+Alt+E</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Podcast Index Credentials (Advanced)</td>
 <td>Ctrl+Alt+Shift+I</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Quick Actions (Advanced)</td>
 <td>Ctrl+Alt+Q</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Choose Columns (Advanced)</td>
 <td>Ctrl+Alt+Shift+C</td>
 </tr>
@@ -9584,53 +9603,53 @@ Chapter 9.</p>
 <h3 id="downloads-and-your-data">Downloads and your data</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Pause all downloads</td>
 <td>Ctrl+Alt+Shift+U</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Resume all downloads</td>
 <td>Ctrl+Alt+Shift+V</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Free Up Space (Advanced)</td>
 <td>Ctrl+Alt+F</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Run Housekeeping Now (Advanced)</td>
 <td>Ctrl+Alt+H</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Back Up My Podcasts (Advanced)</td>
 <td>Ctrl+Alt+Shift+B</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Restore from a Backup (Advanced)</td>
 <td>Ctrl+Alt+F12</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Export My Data (Advanced)</td>
 <td>Ctrl+Alt+Shift+E</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Clear All Podcast Data from This Computer (Advanced)</td>
 <td>Ctrl+Alt+Shift+D</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Export My Setup</td>
 <td>Ctrl+Alt+Shift+X</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Import My Setup</td>
 <td>Ctrl+Alt+Shift+N</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Carry My Place Between Machines</td>
 <td>Ctrl+Alt+F10</td>
 </tr>
@@ -9639,29 +9658,29 @@ Chapter 9.</p>
 <h3 id="making-cast-yours">Making Cast yours</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Customize Features</td>
 <td>Ctrl+Alt+C</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Choose Interface Profile</td>
 <td>Ctrl+Alt+Shift+G</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Keyboard Shortcuts (change a key)</td>
 <td>Ctrl+Alt+Shift+W</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Keyboard Shortcuts Sheet</td>
 <td>Ctrl+Alt+Shift+K</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Global Hotkeys</td>
 <td>Ctrl+Alt+Shift+H</td>
 </tr>
@@ -9670,101 +9689,101 @@ Chapter 9.</p>
 <h3 id="help">Help</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Undo Last Action</td>
 <td>Ctrl+Z</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Undo History</td>
 <td>Ctrl+Shift+Z</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Dictate Here (Edit menu, with QUILL Transcribe)</td>
 <td>Ctrl+F11</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Repeat Last Result</td>
 <td>F9</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Activity</td>
 <td>Shift+F9</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Recent Problems</td>
 <td>Ctrl+Alt+Shift+P</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Progress window, Say Progress</td>
 <td>Ctrl+Shift+PageUp, Ctrl+Shift+PageDown</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Notifications window</td>
 <td>Ctrl+Alt+Shift+F3</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Quiet Hours</td>
 <td>Ctrl+Alt+Shift+Z</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Tutorials</td>
 <td>Ctrl+Alt+F1</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Get Help from Support</td>
 <td>Ctrl+Alt+F2</td>
 </tr>
-<tr class="even">
+<tr>
 <td>User Guide</td>
 <td>Ctrl+Alt+D</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Release Notes</td>
 <td>Ctrl+Alt+R</td>
 </tr>
-<tr class="even">
+<tr>
 <td>What’s New (this version)</td>
 <td>Ctrl+Shift+F1</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Changelog (every version)</td>
 <td>Alt+Shift+F12</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Product Requirements (Advanced)</td>
 <td>Ctrl+Alt+Y</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Check for Updates</td>
 <td>Ctrl+Alt+U</td>
 </tr>
-<tr class="even">
+<tr>
 <td>About QUILL Cast</td>
 <td>Ctrl+Alt+O</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Media Tools (Advanced)</td>
 <td>Ctrl+Alt+Shift+F1</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Get FFmpeg (Advanced)</td>
 <td>Ctrl+Alt+Shift+F</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Redeem Unlock Code (Advanced)</td>
 <td>Ctrl+Alt+Shift+Y</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Connect to Spotify (experimental)</td>
 <td>Ctrl+Alt+S</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Browse Spotify Podcasts (experimental)</td>
 <td>Ctrl+Alt+V</td>
 </tr>
@@ -9773,57 +9792,57 @@ Chapter 9.</p>
 <h3 id="ai">AI</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Key</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Ask</td>
 <td>Ctrl+Shift+8</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Which AI Am I Using (twice: Choose Your AI)</td>
 <td>Ctrl+F8</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Choose Your AI</td>
 <td>Ctrl+Shift+F8</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Find and Follow</td>
 <td>Ctrl+F3</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Free AI Assistant</td>
 <td>Ctrl+Alt+G</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Ask About These Show Notes</td>
 <td>Ctrl+Alt+Z</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Ask About an Image</td>
 <td>Ctrl+Alt+F5</td>
 </tr>
-<tr class="even">
+<tr>
 <td>AI Usage</td>
 <td>Ctrl+Alt+Shift+F2</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Connect or Sign Out</td>
 <td>Ctrl+Alt+Shift+F4</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Privacy Agreement</td>
 <td>Alt+Shift+F2</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Use My Own AI Key</td>
 <td>Alt+F2</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Use My ChatGPT Subscription</td>
 <td>Alt+F5</td>
 </tr>

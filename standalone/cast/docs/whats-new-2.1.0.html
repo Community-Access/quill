@@ -2,13 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in QUILL Cast 2.1.0 — development review</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -31,31 +37,11 @@
         font-size: 1.8em;
       }
     }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -84,10 +70,14 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -107,8 +97,8 @@
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -125,11 +115,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -151,10 +141,40 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -165,7 +185,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -264,23 +283,11 @@ queue, permissions or automatic requests.</p>
 network casting, receiver tuning or Radio feature rollout is
 included.</p>
 <h2 id="mark-episodes">Mark Episodes</h2>
-<p>On Windows with wxPython 4.4 or newer, use <strong>Mark
-Episodes…</strong> on an ordinary episode list (under More Actions in a
-compact profile). Tab into the native checkbox list, move with arrows,
-and press Space to check or clear any episode, even nonadjacent
-episodes. Filter by title or podcast; hidden checks are retained. Check
-All Shown, Clear All and Invert Shown operate explicitly, and the
-read-only summary lists every checked episode. Choose Apply to select,
-add to a manual playlist (including a new one), queue, download, copy
-downloaded files or mark played/unplayed. Cancel changes nothing. If the
-library list changes and a checked episode no longer resolves, Cast
-refuses the action. Smart Playlist show rules and Move Podcasts also
-offer native checkable lists on the same verified platform. Guarded
-Collections, ordinary playlist navigation and normal playback remain
-unchanged. Older wxPython and other platforms keep existing selection
-controls. Native Cast screen-reader acceptance and the independent
-wxPython update are required before enabling this in a distributed
-build.</p>
+<p>On Windows with wxPython 4.4+, use Mark Episodes in an ordinary
+episode list. Check nonadjacent items, review the selection, and apply
+playlist, queue, download, file-copy or played-state actions. Guarded
+Collections stay separate; older controls are unchanged. See the user
+guide for details.</p>
 <h2 id="transcribe-episode">Transcribe Episode</h2>
 <p>Alt+Shift+T and episode context menus target the exact chosen
 episode. An ordinary eligible public episode may offer a reviewed
@@ -293,13 +300,10 @@ Native Windows screen-reader and real-device listening review remain
 required.</p>
 <h2 id="a-window-that-follows-the-update">A window that follows the
 update</h2>
-<p>When you choose Help &gt; Check for Updates (Ctrl+Alt+U), then
-<strong>Install and restart now</strong>, QUILL Cast closes and a window
-titled “Updating QUILL Cast” opens in its place. It says what is
-happening, such as “Waiting for QUILL Cast to close”, “Installing the
-shared runtime: 40 percent” or “Finishing”, with a progress bar, and you
-hear each new step, at most every thirty seconds. The installer runs
-quietly, with no pages.</p>
+<p>Choose Help &gt; Check for Updates (Ctrl+Alt+U), then <strong>Install
+and restart now</strong>. The Updating QUILL Cast window reports
+progress and announces each new step at most every thirty seconds. The
+installer runs quietly.</p>
 <ul>
 <li><strong>Cancel</strong> stops the update before anything is changed,
 and Cast opens again as it was. It is offered only while stopping is
@@ -308,17 +312,14 @@ safe; when it goes, you hear why.</li>
 update keeps going.</li>
 </ul>
 <h2 id="it-says-how-it-went">It says how it went</h2>
-<p>When the update is done, Cast opens again by itself and says “Updated
-to 2.1.0.” If the new version cannot be installed or does not start,
-Cast goes back to the version you had and tells you what happened. An
-update that brings a new QuillVille Runtime makes Windows close the
-window part-way; the update carries on, and Cast still opens again.</p>
+<p>Cast reopens and announces the version. If installation or startup
+fails, it restores the old version and explains why. A QuillVille
+Runtime update may close the window midway; the update continues.</p>
 <h2 id="also-in-this-update">Also in this update</h2>
 <ul>
-<li><strong>A quiet first install.</strong> When QuillVille installs
-QUILL Cast for the first time, it puts an icon on your desktop and
-leaves out the documentation, which is always in Help and on the QUILL
-website. Running the installer yourself shows every choice.</li>
+<li><strong>A quiet first install.</strong> QuillVille adds a desktop
+icon and omits local documentation; Help and the QUILL website still
+have it. Running the installer yourself shows every choice.</li>
 <li><strong>Prefer the installer’s pages?</strong> Turn on Show Each
 Installer’s Full Setup Window in QuillVille’s Options menu. Cast then
 shows the installer’s own pages when it updates.</li>

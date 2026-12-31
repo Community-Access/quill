@@ -244,10 +244,7 @@ class ManagerActionsMixin:
         if playlist is None:
             return
         current = self._selected_rows()
-        if (
-            [(s.id, e.guid) for _, s, e in current]
-            != [(s.id, e.guid) for _, s, e in rows]
-        ):
+        if [(s.id, e.guid) for _, s, e in current] != [(s.id, e.guid) for _, s, e in rows]:
             self._announce("The selection changed. No playlist was modified.")
             return
         rows = current

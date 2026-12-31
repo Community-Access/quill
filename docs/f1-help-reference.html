@@ -2101,7 +2101,7 @@ server changes.</li>
 <li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 452 audited sites (452 helped).</p>
+<p>Control coverage: 463 audited sites (463 helped).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2329,6 +2329,10 @@ automatically.</p>
 <p><strong>Mark All as Played.</strong> Confirm marking every episode
 listed as played. It says how many rows this touches before it does
 anything, and it changes only the played mark – no file is deleted.</p>
+<p><strong>Mark Episodes.</strong> Check any episodes you want to act
+on, even ones that are not next to each other. Filter without losing
+hidden checks, review the checked episodes, then choose an action and
+Apply. Cancel leaves the original selection untouched.</p>
 <p><strong>Move QUILL Cast to Beta?.</strong> Says plainly what could go
 wrong on Beta or Dev, how your settings are protected, and how to come
 back. Nothing changes unless you check the box and choose Move.</p>
@@ -3426,6 +3430,27 @@ just the one you are on.</li>
 <li><code>queue_btn</code>: Opens the Play Queue, the episodes lined up
 to play next, where you can reorder them, play one or remove it.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsmark_episodespy">(module level)
+(<code>quill/ui/podcasts/mark_episodes.py</code>)</h4>
+<ul>
+<li><code>search</code>: Filter by episode or podcast name. Hidden
+checks are retained.</li>
+<li><code>listing</code>: Arrow through episodes, Space checks or clears
+a row. Tab moves out.</li>
+<li><code>all_button</code>: Checks all visible episodes, keeping any
+hidden checks.</li>
+<li><code>clear</code>: Clears every check, including hidden
+episodes.</li>
+<li><code>invert</code>: Reverses checks for visible episodes only.</li>
+<li><code>review</code>: Review every checked episode, including
+filtered-out rows.</li>
+<li><code>action</code>: Choose what to do with the checked
+episodes.</li>
+<li><code>ok</code>: Applies the chosen action to the checked
+episodes.</li>
+<li><code>cancel</code>: Closes without changing the selection or
+library.</li>
+</ul>
 <h4
 id="markplayedconfirmdialog-quilluipodcastsmark_played_confirm_dialogpy">MarkPlayedConfirmDialog
 (<code>quill/ui/podcasts/mark_played_confirm_dialog.py</code>)</h4>
@@ -3442,10 +3467,6 @@ nothing.</li>
 id="moveshowsdialog-quilluipodcastsmove_shows_dialogpy">MoveShowsDialog
 (<code>quill/ui/podcasts/move_shows_dialog.py</code>)</h4>
 <ul>
-<li><code>self._list</code>: Every podcast you follow. Select the ones
-to move: Shift with the arrows extends the selection, and Ctrl+Space
-adds or removes the one you are on. The line below says how many are
-selected.</li>
 <li><code>all_btn</code>: Selects every podcast in the list.</li>
 <li><code>none_btn</code>: Clears the selection so no podcast is
 chosen.</li>
@@ -3453,6 +3474,10 @@ chosen.</li>
 podcasts move to. Nothing moves until you choose that folder.</li>
 <li><code>cancel_btn</code>: Closes this window without moving any
 podcast.</li>
+<li><code>self._list</code>: Every podcast you follow. Select the ones
+to move: Shift with the arrows extends the selection, and Ctrl+Space
+adds or removes the one you are on. The line below says how many are
+selected.</li>
 </ul>
 <h4 id="module-level-quilluipodcastsmy_command_menupy">(module level)
 (<code>quill/ui/podcasts/my_command_menu.py</code>)</h4>
