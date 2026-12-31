@@ -525,6 +525,7 @@
   ["QUILL Player", "apps/player_menus.py Book Library...", "Alt+L"],
   ["QUILL Player", "apps/player_menus.py Braille Status Line", "Ctrl+F6"],
   ["QUILL Player", "apps/player_menus.py Check for Updates...", "Ctrl+Alt+U"],
+  ["QUILL Player", "apps/player_menus.py Classic Keyboard Mode", "Ctrl+Alt+Shift+F6"],
   ["QUILL Player", "apps/player_menus.py Clear Playlist", "Ctrl+Shift+Delete"],
   ["QUILL Player", "apps/player_menus.py Compact Mode", "Ctrl+Alt+K"],
   ["QUILL Player", "apps/player_menus.py Continue Listening", "Ctrl+Shift+L"],

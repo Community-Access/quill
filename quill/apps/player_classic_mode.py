@@ -71,7 +71,9 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
 
         self._classic_focus_before = wx.Window.FindFocus()
         self._classic_windows = {}
-        self._classic_menu = self.frame.GetMenuBar()
+        if not getattr(self, "_classic_destroy_bound", False):
+            self.frame.Bind(wx.EVT_WINDOW_DESTROY, self._release_detached_classic_menu)
+            self._classic_destroy_bound = True
         self._classic_visibility = [
             (ctrl, ctrl.IsShown())
             for ctrl in self._main_panel.GetChildren()
@@ -85,7 +87,7 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
                 ctrl.Hide()
         if status:
             status.Hide()
-        self.frame.SetMenuBar(None)
+        self._detach_classic_menu()
         self._main_panel.Layout()
         self.frame.Layout()
         self._focus_deck()
@@ -98,8 +100,7 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
             self._close_classic_window(context, focus=False)
         self._classic_active = False
         self._materialize_deferred_presentation()
-        self.frame.SetMenuBar(self._classic_menu)
-        self._classic_menu = None
+        self._attach_classic_menu()
         for ctrl, shown in self._classic_visibility:
             ctrl.Show(shown)
         status = self.frame.GetStatusBar()
@@ -304,9 +305,7 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
         for context in tuple(self._classic_windows):
             self._close_classic_window(context, focus=False)
         self._classic_active = False
-        bar, self._classic_menu = self._classic_menu, None
-        if bar is not None:
-            bar.Destroy()
+        self._attach_classic_menu()  # The normal close leaves the frame as the sole owner.
 
     def _classic_minimize(self):
         for window, _ in self._classic_windows.values():
@@ -352,6 +351,7 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
             )
         window.Bind(wx.EVT_CHAR_HOOK, self._on_winamp_char_hook)
         window.Bind(wx.EVT_CLOSE, lambda _e: self._close_classic_window(context))
+        root = wx.BoxSizer(wx.VERTICAL)
         if context == PLAYLIST:
             control = PlaylistView(window)
             control.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self._play_display_row(e.GetIndex()))
@@ -366,6 +366,7 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
                 control.Focus(0)
                 control.Select(0)
         else:
+            root.Add(wx.StaticText(window, label="Equalizer readout:"), 0, wx.ALL, 5)
             control = wx.ListBox(window, name="Equalizer readout")
             control.SetHelpText(
                 "F1 lists band keys; S opens presets. Tab lowers boost; Escape closes."
@@ -373,7 +374,6 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
             from quill.ui.accessible_names import set_accessible_name
 
             set_accessible_name(control, "Equalizer readout")
-        root = wx.BoxSizer(wx.VERTICAL)
         root.Add(control, 1, wx.EXPAND | wx.ALL, 5)
         window.SetSizer(root)
         self._classic_windows[context] = (window, control)

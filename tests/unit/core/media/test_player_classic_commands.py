@@ -67,3 +67,20 @@ def test_ordinary_unsupported_keys_not_claimed_as_classic():
     assert key_command("Ctrl+E", PLAYLIST) is None  # no physical rename
     assert key_command("A", EQ).action == "eq_auto"  # explicit opt-in, no automatic association
     assert key_command("Alt+F4", DECK) is None  # OS close
+
+
+def test_recovery_chord_is_not_a_player_or_system_wide_binding():
+    from quill.core.app_keymaps import APP_KEYMAPS
+    from quill.core.family_chords import DEFAULT_GLOBAL_HOTKEYS, SHOW_HIDE_DEFAULTS, snapshot_chords
+    from quill.core.keymap_query import canonical_binding
+    from quill.core.media.player_classic_commands import RECOVERY
+
+    key = canonical_binding(RECOVERY)
+    assert key not in {canonical_binding(v) for v in APP_KEYMAPS["player"].values()}
+    assert key not in {
+        canonical_binding(v) for v in (DEFAULT_GLOBAL_HOTKEYS | SHOW_HIDE_DEFAULTS).values()
+    }
+    rows = [row for row in snapshot_chords() if row.app == "QUILL Player"]
+    assert [row.where for row in rows if canonical_binding(row.chord) == key] == [
+        "apps/player_menus.py Classic Keyboard Mode"
+    ]

@@ -2,10 +2,66 @@
 
 from __future__ import annotations
 
+from functools import wraps
+
 from quill.core.media.player_classic_commands import ALL, DECK, EQ, LIBRARY, PLAYLIST, Command
+from quill.ui.menu_lifetime import menu_generation
+
+
+def _classic_menu_generation(build):
+    """Reuse the shared generation owner even when Player's bar is detached."""
+    generated = menu_generation(build)
+
+    @wraps(generated)
+    def refresh(host):
+        detached = getattr(host, "_classic_menu", None) is not None
+        if detached:
+            host._attach_classic_menu()
+        try:
+            generated(host)
+        finally:
+            if detached:
+                host._detach_classic_menu()
+
+    return refresh
 
 
 class PlayerClassicMenuMixin:
+    _classic_menu = None
+
+    @_classic_menu_generation
+    def _build_menu_bar(self):
+        super()._build_menu_bar()
+
+    def _detach_classic_menu(self):
+        """Temporarily own the current generation; its IDs and bindings stay live."""
+        if self._classic_menu is not None:
+            raise RuntimeError("Classic already owns a detached menu")
+        bar = self.frame.GetMenuBar()
+        if bar is None:
+            return
+        self.frame.SetMenuBar(None)
+        self._classic_menu = bar
+
+    def _attach_classic_menu(self):
+        """Return that exact live generation to the frame before rebuild or restore."""
+        bar = self._classic_menu
+        if bar is None:
+            return
+        if self.frame.GetMenuBar() is not None:
+            raise RuntimeError("A different Player menu is already attached")
+        self.frame.SetMenuBar(bar)
+        self._classic_menu = None
+
+    def _release_detached_classic_menu(self, event):
+        """Handle direct frame destruction as well as the normal close path."""
+        event.Skip()
+        if event.GetEventObject() is self.frame:
+            bar, self._classic_menu = self._classic_menu, None
+            self._classic_active = False
+            if bar is not None:
+                bar.Destroy()
+
     def _classic_menu_rows(self):
         """Read live command labels and enabled state from the detached menu bar."""
         bar = self._classic_menu
@@ -48,9 +104,13 @@ class PlayerClassicMenuMixin:
         # Normal-layout toggles belong only to restored view.
         return not any(word in label for word in ("compact mode", "magical mode", "mini player"))
 
-    def _classic_dispatch_item(self, item, context):
+    def _classic_dispatch_item(self, item, context, *, generation=None):
         import wx
 
+        if not self._classic_active or (
+            generation is not None and generation is not self._classic_menu
+        ):
+            return  # A delayed popup must not dispatch a retired generation.
         label = item.GetItemLabelText().casefold()
         if "classic keyboard mode" in label:
             self._leave_classic()
@@ -75,9 +135,9 @@ class PlayerClassicMenuMixin:
         def invoke(original):
             if parent is not None and isinstance(parent, wx.Dialog) and parent.IsModal():
                 parent.EndModal(wx.ID_CANCEL)
-                wx.CallAfter(self._classic_dispatch_item, original, context)
+                wx.CallAfter(self._classic_dispatch_item, original, context, generation=bar)
             else:
-                self._classic_dispatch_item(original, context)
+                self._classic_dispatch_item(original, context, generation=bar)
 
         def copy(source, path):
             target = wx.Menu()

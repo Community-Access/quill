@@ -5,7 +5,7 @@ acceptance.
 
 ## Try Classic Keyboard Mode
 
-Press Ctrl+Alt+Shift+K to enter or leave Classic. F1 opens a searchable guide.
+Press Ctrl+Alt+Shift+F6 to enter or leave Classic. F1 opens a searchable guide.
 Alt+E opens Playlist; Alt+G opens Equalizer; Alt+L opens Library. Ctrl+Tab cycles between visible
 classic windows. Escape or Ctrl+F4 closes an auxiliary. Ctrl+P and Ctrl+Comma
 open Preferences. The ordinary layout, current track and queue remain intact.

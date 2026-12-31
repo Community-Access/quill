@@ -297,7 +297,7 @@ def build_page(_host: Any, page: Any, sizer: Any) -> Any:
     classic = wx.CheckBox(page, label="Start in Classic &Keyboard Mode")
     classic.SetValue(deck_pref("classic_startup") == "on")
     classic.SetHelpText(
-        "Opt in to the keyboard-only startup view. Ctrl+Alt+Shift+K restores normal layout. "
+        "Opt in to the keyboard-only startup view. Ctrl+Alt+Shift+F6 restores normal layout. "
         "Safe Mode always starts normally."
     )
     sizer.Add(classic, 0, wx.ALL, 8)

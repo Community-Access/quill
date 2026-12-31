@@ -1652,13 +1652,15 @@ Control coverage: 452 audited sites (452 helped).
 
 ## QUILL Player
 
-Control coverage: 102 audited sites (102 helped).
+Control coverage: 108 audited sites (108 helped).
 
 ### Every window, and what it is for
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **Add Bookmark.** A note to keep with the bookmark being added at the current position. The note is what the Bookmarks list shows for this bookmark, and what is read aloud when playback reaches it again.
+
+**Add Location.** Add an HTTPS address to the current playlist without starting playback.
 
 **Ask.** A conversation about the book you are listening to, on whichever AI is in use: the book's title, the chapter, your place in it and the list of chapters go with every message, and the audio never does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Remind me who this character is and a few more.
 
@@ -1674,11 +1676,21 @@ Control coverage: 102 audited sites (102 helped).
 
 **Choose Your AI.** Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
+**Classic Bookmarks.** Choose an existing bookmark, then jump to it without expanding normal layout.
+
+**Classic Equalizer.** A keyboard-only equalizer. The band and boost keys adjust the real sound settings; F1 lists them, S opens presets and Escape closes this window.
+
+**Classic Keyboard Guide.** Search the keys for the current window or show every classic context. Arrow through matching actions. Close returns to the window you came from.
+
+**Classic Playlist.** An independent Classic playlist editor. Arrows navigate, Enter plays, and F1 opens its searchable command guide. Ctrl+F4 returns to the Deck.
+
 **Closing QUILL Player.** What closing the window should do while something is playing: exit, saving your place, or keep playing with QUILL Player tucked into the system tray. Cancel leaves everything as it was. Don't ask me again remembers your answer, and Preferences > General can set it back to asking.
 
 **Connect an Audiobookshelf Server.** Connect your own Audiobookshelf server, so its audiobooks and podcasts appear in Quill Radio and Quill Player with your place kept in step with its phone apps. Type the server's address, choose how to sign in, and press Connect; the Result box says what happened. Plain http is allowed only on your own network, after a warning.
 
 **Edit Bookmark.** Change the note on the highlighted bookmark. Only the words change -- the bookmark keeps its position.
+
+**Equalizer Presets.** Choose a preset for the active Player equalizer.
 
 **File Info.** What is playing, as text you can review line by line and copy: the title, position and length, the file's name, folder, kind and size, its title, artist and album tags, its chapters and the effects in use. Copy puts it all on the clipboard. It changes nothing.
 
@@ -1768,6 +1780,12 @@ Control coverage: 102 audited sites (102 helped).
 - `remove`: Take the chosen row off the history. The file itself is untouched.
 - `clear`: Take every row off the history. No file is touched.
 - `close`: Close the history without playing anything.
+#### ClassicGuideDialog (`quill/ui/media/player_classic_guide.py`)
+
+- `self.query`: Type a key, command, or window name to filter the reference.
+- `self.all`: Unchecked: show commands that apply here; checked: include every window.
+- `self.results`: Arrow through results. Each row gives the effective key, action and window.
+- `close`: Return to the window where you asked for help.
 #### PlayerCloseConfirmDialog (`quill/ui/media/player_close_confirm_dialog.py`)
 
 - `self.dialog`: What closing the window should do while something is playing: exit, or keep playing with QUILL Player in the system tray.
@@ -1831,6 +1849,11 @@ Control coverage: 102 audited sites (102 helped).
 #### QuillMediaPlayerFrame (`quill/apps/player.py`)
 
 - `notebook`: The tabs: Chapters, Bookmarks, Audio (the equalizer), Effects and Advanced (the numbers). Ctrl+Tab moves between them; Escape goes back to the Deck.
+#### PlayerClassicModeMixin (`quill/apps/player_classic_mode.py`)
+
+- `control`: F1 lists band keys; S opens presets. Tab lowers boost; Escape closes.
+#### (module level) (`quill/apps/player_navigation_pages.py`)
+
 - `self._chapter_tree`: The book's table of contents. Enter on a heading jumps playback there -- a seek within the current file, or the right section file of a multi-file book. DAISY books keep their heading levels; flat MP3 or M4B chapters are a single level.
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
@@ -1838,6 +1861,7 @@ Control coverage: 102 audited sites (102 helped).
 #### (module level) (`quill/apps/player_session.py`)
 
 - `choice`: Restore paused, resume playing automatically, or start fresh. Only local files are restored.
+- `classic`: Opt in to the keyboard-only startup view. Ctrl+Alt+Shift+F6 restores normal layout. Safe Mode always starts normally.
 #### (module level) (`quill/apps/player_speech_prefs.py`)
 
 - `show_line`: Show playback status on the braille display after each key: after a playback key, your braille display shows the play state, position, speed and chapter or track, starting with whatever changed, while speech says only what changed. It stays until your screen reader's message time runs out, then the display returns to where you were. It updates by itself, when a chapter or track changes, only while the Player is the active window. NVDA and JAWS show it; Narrator cannot braille without speaking, so under Narrator the display shows the spoken words. Ctrl+F6 shows the line at any time. Saved for next time.

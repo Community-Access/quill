@@ -94,14 +94,11 @@ class PlayerClassicActionsMixin:
         if not missing:
             self._announce("No definitively missing local files.")
             return
-        if (
-            self._show_message_box(
-                f"Remove {len(missing)} missing references? Files will not be deleted.",
-                "Remove Missing References",
-                wx.YES_NO | wx.NO_DEFAULT,
-            )
-            != wx.ID_YES
-        ):
+        if self._show_message_box(
+            f"Remove {len(missing)} missing references? Files will not be deleted.",
+            "Remove Missing References",
+            wx.YES_NO | wx.NO_DEFAULT,
+        ) not in (wx.YES, wx.ID_YES):
             return
         if len(snapshot) != len(self._playlist) or any(
             a is not b for a, b in zip(snapshot, self._playlist, strict=True)

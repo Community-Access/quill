@@ -270,7 +270,7 @@ Player if it is already open. Windows passes one file per Open with command.
 ### Classic Keyboard Mode (optional)
 
 For a keyboard-only Winamp-style experience, choose **View > Classic Keyboard
-Mode** or press **Ctrl+Alt+Shift+K**. The normal interface remains the default.
+Mode** or press **Ctrl+Alt+Shift+F6**. The normal interface remains the default.
 Classic hides the menus, status bar, tabs, transport and other controls, leaving
 the accessible Deck as the main focus. Tab and Shift+Tab do not walk hidden
 controls. The same key returns to your previous normal layout, even without a

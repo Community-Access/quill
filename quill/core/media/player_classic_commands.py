@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 DECK, PLAYLIST, EQ, LIBRARY, CHAPTERS = "Deck", "Playlist", "Equalizer", "Library", "Chapters"
 ALL = "All classic windows"
-RECOVERY = "Ctrl+Alt+Shift+K"
+RECOVERY = "Ctrl+Alt+Shift+F6"
 
 
 @dataclass(frozen=True)

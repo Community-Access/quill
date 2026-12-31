@@ -15,7 +15,7 @@ def test_classic_startup_auxiliary_restore_and_time_to_usable(
     from quill.apps.player import QuillMediaPlayerFrame
     from quill.apps.player_close import stop_player_clocks
     from quill.apps.player_transport import save_deck_pref
-    from quill.core.media.player_classic_commands import EQ, LIBRARY, PLAYLIST
+    from quill.core.media.player_classic_commands import DECK, EQ, LIBRARY, PLAYLIST, RECOVERY
     from quill.core.media.player_playlist import track_item
 
     save_deck_pref("classic_startup", "on" if start_classic else "off")
@@ -121,8 +121,21 @@ def test_classic_startup_auxiliary_restore_and_time_to_usable(
         assert player._playlist_view is not None
         assert player._chapter_tree is not None
         assert player._bookmarks_list is not None
-        player._on_toggle_classic()
-        player._leave_classic()
+        # Repeated native detach/rebuild/restore owns exactly one generation.
+        for _round in range(3):
+            player._on_toggle_classic()
+            old = player._classic_menu
+            old_id = player._classic_menu_item(RECOVERY, DECK).GetId()
+            player._build_menu_bar()
+            assert player.frame.GetMenuBar() is None
+            assert player._classic_menu is not old
+            assert player._classic_menu_item(RECOVERY, DECK).GetId() != old_id
+            # A queued popup may outlive that old native menu; do not touch it.
+            player._classic_dispatch_item(None, "Deck", generation=old)
+            live = player._classic_menu
+            player._leave_classic()
+            assert player.frame.GetMenuBar() is live
+            assert player._classic_menu is None
         assert player._player is engine
     finally:
         stop_player_clocks(player)
@@ -164,3 +177,126 @@ def test_modeless_library_explicit_play_and_retirement_no_native_window():
     LibraryDialog._close_modeless(dialog)
     assert dialog.played == ["synthetic book"]
     assert dialog.closed == [True]
+
+
+def test_classic_detached_menu_ownership_and_destroy_are_exact():
+    from quill.apps.player_classic_menu import PlayerClassicMenuMixin
+
+    class Bar:
+        destroyed = 0
+
+        def Destroy(self):
+            self.destroyed += 1
+
+    class Frame:
+        bar = None
+
+        def GetMenuBar(self):
+            return self.bar
+
+        def SetMenuBar(self, bar):
+            self.bar = bar
+
+    class Host(PlayerClassicMenuMixin):
+        frame = Frame()
+        _classic_active = True
+
+    class Event:
+        def GetEventObject(self):
+            return host.frame
+
+        def Skip(self):
+            pass
+
+    host = Host()
+    original = Bar()
+    host.frame.bar = original
+    for _ in range(5):
+        host._detach_classic_menu()
+        assert host.frame.bar is None and host._classic_menu is original
+        host._attach_classic_menu()
+        assert host.frame.bar is original and host._classic_menu is None
+    assert original.destroyed == 0
+    host._detach_classic_menu()
+    host._release_detached_classic_menu(Event())
+    host._release_detached_classic_menu(Event())
+    assert original.destroyed == 1 and host._classic_menu is None
+    assert not host._classic_active
+
+
+def test_classic_detached_generation_rebuild_reattaches_before_shared_retirement(monkeypatch):
+    from quill.apps import player_classic_menu as module
+
+    events = []
+
+    def generation(build):
+        def run(host):
+            assert host.frame.bar == "old" and host._classic_menu is None
+            events.append("retire old generation")
+            build(host)
+
+        run._quill_menu_generation = True
+        return run
+
+    monkeypatch.setattr(module, "menu_generation", generation)
+
+    class Host:
+        _classic_menu = "old"
+
+        class Frame:
+            bar = None
+
+        frame = Frame()
+
+        def _attach_classic_menu(self):
+            self.frame.bar, self._classic_menu = self._classic_menu, None
+
+        def _detach_classic_menu(self):
+            self._classic_menu, self.frame.bar = self.frame.bar, None
+
+        @module._classic_menu_generation
+        def rebuild(self):
+            self.frame.bar = "new"
+
+    host = Host()
+    assert Host.rebuild._quill_menu_generation
+    host.rebuild()
+    assert events == ["retire old generation"]
+    assert host._classic_menu == "new" and host.frame.bar is None
+
+
+def test_classic_stale_popup_never_touches_retired_wx_item():
+    from quill.apps.player_classic_menu import PlayerClassicMenuMixin
+
+    class Host(PlayerClassicMenuMixin):
+        _classic_active = True
+        _classic_menu = object()
+
+    # None deliberately cannot be queried for a label or identifier.
+    Host()._classic_dispatch_item(None, "Deck", generation=object())
+
+
+@pytest.mark.parametrize(
+    "answer,accepted", [(wx.YES, True), (wx.ID_YES, True), (wx.NO, False), (wx.ID_NO, False)]
+)
+def test_remove_missing_reference_uses_native_message_box_values(tmp_path, answer, accepted):
+    from quill.apps.player_classic_actions import PlayerClassicActionsMixin
+    from quill.core.media.player_playlist import track_item
+
+    class Host(PlayerClassicActionsMixin):
+        def __init__(self):
+            self._playlist = [track_item(tmp_path / "missing.mp3")]
+            self.removed = []
+
+        def _show_message_box(self, *args):
+            return answer
+
+        def _classic_remove_rows(self, rows):
+            self.removed.extend(rows)
+
+        def _announce(self, text):
+            pass
+
+    host = Host()
+    host._classic_remove_missing()
+    assert host.removed == ([0] if accepted else [])

@@ -32,7 +32,6 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **B** | Next Track |
 | **J** | Jump to File |
 | **S** | Shuffle |
-| **Ctrl+H** | Play History |
 
 ## Sound and speed
 
@@ -73,6 +72,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 
 | Key | Action |
 | --- | --- |
+| **Ctrl+Alt+Shift+F6** | Classic Keyboard Mode |
 | **Alt+E** | Playlist |
 | **Ctrl+Alt+T** | Tabs (Chapters, Bookmarks and Audio) |
 | **Ctrl+F6** | Braille Status Line |

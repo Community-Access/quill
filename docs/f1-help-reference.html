@@ -4033,7 +4033,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 102 audited sites (102 helped).</p>
+<p>Control coverage: 108 audited sites (108 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4043,6 +4043,8 @@ selected one’s own page.</p>
 added at the current position. The note is what the Bookmarks list shows
 for this bookmark, and what is read aloud when playback reaches it
 again.</p>
+<p><strong>Add Location.</strong> Add an HTTPS address to the current
+playlist without starting playback.</p>
 <p><strong>Ask.</strong> A conversation about the book you are listening
 to, on whichever AI is in use: the book’s title, the chapter, your place
 in it and the list of chapters go with every message, and the audio
@@ -4077,6 +4079,17 @@ from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or your
 own key. The player signs in on its own, as QUILL Media Player. The list
 says which is in use; Enter uses the selected one or signs in to it, and
 Delete signs a signed-in one out.</p>
+<p><strong>Classic Bookmarks.</strong> Choose an existing bookmark, then
+jump to it without expanding normal layout.</p>
+<p><strong>Classic Equalizer.</strong> A keyboard-only equalizer. The
+band and boost keys adjust the real sound settings; F1 lists them, S
+opens presets and Escape closes this window.</p>
+<p><strong>Classic Keyboard Guide.</strong> Search the keys for the
+current window or show every classic context. Arrow through matching
+actions. Close returns to the window you came from.</p>
+<p><strong>Classic Playlist.</strong> An independent Classic playlist
+editor. Arrows navigate, Enter plays, and F1 opens its searchable
+command guide. Ctrl+F4 returns to the Deck.</p>
 <p><strong>Closing QUILL Player.</strong> What closing the window should
 do while something is playing: exit, saving your place, or keep playing
 with QUILL Player tucked into the system tray. Cancel leaves everything
@@ -4090,6 +4103,8 @@ Result box says what happened. Plain http is allowed only on your own
 network, after a warning.</p>
 <p><strong>Edit Bookmark.</strong> Change the note on the highlighted
 bookmark. Only the words change – the bookmark keeps its position.</p>
+<p><strong>Equalizer Presets.</strong> Choose a preset for the active
+Player equalizer.</p>
 <p><strong>File Info.</strong> What is playing, as text you can review
 line by line and copy: the title, position and length, the file’s name,
 folder, kind and size, its title, artist and album tags, its chapters
@@ -4293,6 +4308,19 @@ touched.</li>
 <li><code>close</code>: Close the history without playing anything.</li>
 </ul>
 <h4
+id="classicguidedialog-quilluimediaplayer_classic_guidepy">ClassicGuideDialog
+(<code>quill/ui/media/player_classic_guide.py</code>)</h4>
+<ul>
+<li><code>self.query</code>: Type a key, command, or window name to
+filter the reference.</li>
+<li><code>self.all</code>: Unchecked: show commands that apply here;
+checked: include every window.</li>
+<li><code>self.results</code>: Arrow through results. Each row gives the
+effective key, action and window.</li>
+<li><code>close</code>: Return to the window where you asked for
+help.</li>
+</ul>
+<h4
 id="playercloseconfirmdialog-quilluimediaplayer_close_confirm_dialogpy">PlayerCloseConfirmDialog
 (<code>quill/ui/media/player_close_confirm_dialog.py</code>)</h4>
 <ul>
@@ -4445,6 +4473,17 @@ Escape (or Ctrl+Alt+P) goes back to the Deck.</li>
 <li><code>notebook</code>: The tabs: Chapters, Bookmarks, Audio (the
 equalizer), Effects and Advanced (the numbers). Ctrl+Tab moves between
 them; Escape goes back to the Deck.</li>
+</ul>
+<h4
+id="playerclassicmodemixin-quillappsplayer_classic_modepy">PlayerClassicModeMixin
+(<code>quill/apps/player_classic_mode.py</code>)</h4>
+<ul>
+<li><code>control</code>: F1 lists band keys; S opens presets. Tab
+lowers boost; Escape closes.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_navigation_pagespy">(module level)
+(<code>quill/apps/player_navigation_pages.py</code>)</h4>
+<ul>
 <li><code>self._chapter_tree</code>: The book’s table of contents. Enter
 on a heading jumps playback there – a seek within the current file, or
 the right section file of a multi-file book. DAISY books keep their
@@ -4463,6 +4502,9 @@ from this book; the audio and your place stay.</li>
 <ul>
 <li><code>choice</code>: Restore paused, resume playing automatically,
 or start fresh. Only local files are restored.</li>
+<li><code>classic</code>: Opt in to the keyboard-only startup view.
+Ctrl+Alt+Shift+F6 restores normal layout. Safe Mode always starts
+normally.</li>
 </ul>
 <h4 id="module-level-quillappsplayer_speech_prefspy">(module level)
 (<code>quill/apps/player_speech_prefs.py</code>)</h4>

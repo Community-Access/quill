@@ -316,7 +316,7 @@ class MediaPlayerMenuMixin:
         view_menu.Append(mini_id, "Mini &Player\tCtrl+Shift+M")
         view_menu.AppendSeparator()
         classic_id = wx.NewIdRef()
-        view_menu.Append(classic_id, "Classic &Keyboard Mode\tCtrl+Alt+Shift+K")
+        view_menu.Append(classic_id, "Classic &Keyboard Mode\tCtrl+Alt+Shift+F6")
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_classic, id=classic_id)
         self._keep_menu_ids(classic_id)
         view_menu.AppendCheckItem(compact_id, "&Compact Mode\tCtrl+Alt+K")

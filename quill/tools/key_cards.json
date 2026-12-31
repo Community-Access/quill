@@ -249,8 +249,7 @@
           "Previous Track",
           "Next Track",
           "Jump to File",
-          "Shuffle",
-          "Play History"
+          "Shuffle"
         ]
       },
       {
@@ -291,6 +290,7 @@
       {
         "title": "The window",
         "rows": [
+          "Classic Keyboard Mode",
           "Playlist",
           "Tabs (Chapters, Bookmarks and Audio)",
           "Braille Status Line"

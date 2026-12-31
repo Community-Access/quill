@@ -85,12 +85,8 @@ PURPOSES: dict[str, str] = {
     "Classic Bookmarks": (
         "Choose an existing bookmark, then jump to it without expanding normal layout."
     ),
-    "Equalizer Presets": (
-        "Choose a preset for the active Player equalizer."
-    ),
-    "Add Location": (
-        "Add an HTTPS address to the current playlist without starting playback."
-    ),
+    "Equalizer Presets": ("Choose a preset for the active Player equalizer."),
+    "Add Location": ("Add an HTTPS address to the current playlist without starting playback."),
     "Set as Default Media Player": (
         "Open Windows Default apps to select QUILL Player for supported media types. "
         "Windows, not Player, changes your choice. The installed app must be registered."
