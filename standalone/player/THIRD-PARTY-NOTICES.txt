@@ -839,7 +839,7 @@ PyAV (with its bundled FFmpeg libraries)
 ----------------------------------------
 
 What it is: Decodes audio for QUILL Player's plugin helper, and runs Player's sound filters there. It runs only in that separate process.
-Version: 19.0.1
+Version: 19.0.2
 Licence: BSD-3-Clause for PyAV's own source. The Windows wheel as a whole is GPL-2.0-or-later: its FFmpeg 9.0.2 libraries (in av.libs) report LGPL-3.0-or-later, but they are linked with x264 and x265 (GPL-2.0-or-later), which PyAV's FFmpeg build moves off FFmpeg's GPL list with a patch to configure. libiconv is LGPL-2.1-or-later
 Copyright: Copyright retained by the PyAV contributors; FFmpeg: Copyright (c) 2000-2026 the FFmpeg developers; x264: Copyright (C) the x264 project; x265: Copyright (C) MulticoreWare, Inc.
 Upstream: https://github.com/PyAV-Org/PyAV

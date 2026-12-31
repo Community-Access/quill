@@ -313,9 +313,9 @@ def pedalboard_sources(version: str, origin: str) -> list[Source]:
 
 
 def pyav_ffmpeg_sources() -> list[Source]:
-    """The FFmpeg build inside PyAV 19.0.1's Windows wheel (av.libs).
+    """The FFmpeg build inside PyAV 19.0.2's Windows wheel (av.libs).
 
-    PyAV 19.0.1 pins pyav-ffmpeg release 9.0.2-1 (its scripts/ffmpeg-latest.json);
+    PyAV 19.0.2 pins pyav-ffmpeg release 9.0.2-1 (its scripts/ffmpeg-latest.json);
     that repository's scripts/pkg.py names every upstream tarball, and its
     patches/ffmpeg.patch is the configure change that links x264 and x265 into
     an FFmpeg that reports itself LGPL-3.0.

@@ -17,6 +17,9 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
   in Windows Default apps and Open with, without taking over choices. Preferences
   offers Set as Default Media Player to open Windows settings. The portable
   edition does not register itself.
+- **Safer decoding for plugins.** The PyAV library that reads files for VST3
+  plugins moves from 19.0.1 to 19.0.2. Its makers withdrew 19.0.1 because some
+  audio with an unusual channel layout could corrupt memory.
 - **Install and restart now says what it is doing.** QUILL Player closes and a small
   window titled "Updating QUILL Player" follows the update in words and with a
   progress bar: waiting for QUILL Player to close, preparing, closing programs,
