@@ -75,6 +75,11 @@ NOT_ENOUGH_AUDIO = (
     "Try again in half a minute."
 )
 
+CAPTURE_FAILED = (
+    "Quill Radio could not capture playable audio from this station. "
+    "Check Audio Health for FFmpeg and try another station or restart playback."
+)
+
 NEEDS_MPV = (
     "Song recognition listens to the audio already playing, which needs the mpv "
     "playback engine. Choose it in Preferences, Playback engine."

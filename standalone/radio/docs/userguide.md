@@ -2003,8 +2003,12 @@ Good to know:
 
 - It listens to what you are already hearing, from Quill Radio's own buffer,
   so it never hears the advert some stations play to every new listener.
-- It needs the mpv playback engine and a minute of the station in the buffer.
+- It needs the mpv playback engine and enough of the station in the buffer.
   Just after you tune in, it asks you to try again in half a minute.
+  It uses up to a minute from the cache (twenty seconds with AudD).
+  FFmpeg prepares and checks a short audio sample locally. If Radio says it
+  could not capture playable audio, rather than asking you to wait, check
+  View > Audio Health for FFmpeg and try another station or restart playback.
 - What is sent is your key and a fingerprint, a summary of the sound that
   cannot be played back. No audio leaves your computer. Nothing is sent until
   you press Ctrl+K, and nothing at all in Safe Mode.

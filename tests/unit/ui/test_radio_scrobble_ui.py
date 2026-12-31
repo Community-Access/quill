@@ -579,10 +579,12 @@ class _Engine:
     def __init__(self) -> None:
         self.dumped: list[float] = []
 
-    def dump_recent_audio(self, seconds: float, target: str) -> bool:
+    def dump_recent_audio(self, seconds: float, target: str) -> Any:
+        from quill.core.radio.recognition_sample import CaptureStatus
+
         self.dumped.append(seconds)
         Path(target).write_bytes(b"clip")
-        return True
+        return CaptureStatus.READY
 
 
 class _IdentifyController(_Controller):
@@ -602,6 +604,14 @@ def test_identify_uses_audd_when_chosen_without_fpcalc(
     radio_credential_store[radio_credentials.AUDD_TOKEN] = ("AUDDTOKEN", "")
     monkeypatch.setattr(chromaprint, "find_fpcalc", lambda dirs=None: None)
     seen: dict[str, Any] = {}
+    from quill.core.radio.recognition_sample import CaptureStatus
+
+    def decode(source: Path, output: Path, _seconds: int) -> CaptureStatus:
+        assert source.suffix == ".mka"
+        output.write_bytes(source.read_bytes())
+        return CaptureStatus.READY
+
+    monkeypatch.setattr(song_identify_commands, "prepare_sample", decode)
 
     def _identify(token: str, sample: bytes, **_kwargs: Any) -> list[Any]:
         seen["token"], seen["sample"] = token, sample
