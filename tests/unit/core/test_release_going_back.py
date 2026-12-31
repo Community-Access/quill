@@ -275,7 +275,7 @@ def test_a_good_update_keeps_the_new_installer_and_ages_out_the_old(tmp_path: Pa
     report = apply.confirm_started(
         updates, app_key="radio", app_name="Quill Radio", version="3.3.0", now=NOW, history_path=log
     )
-    assert report.installed == "3.3.0" and not report.notice
+    assert report.installed == "3.3.0" and report.notice == "Updated to 3.3.0."
     assert apply.started_marker(updates, "3.3.0").is_file()
     assert apply.rollback_setup_for(updates, "3.3.0") == updates / "rollback" / "Setup-3.3.0.exe"
     assert old_setup.is_file()

@@ -140,6 +140,11 @@ NOT_AN_APP = {
     "weather-ios": "iOS: a touch app with no menu bar or keyboard chords",
 }
 
+#: ``quill/apps`` modules with a ``main()`` that are one window of an app.
+NOT_AN_APP_ENTRY = {
+    "quillville_update_window.py": "one line, one bar, two buttons while an app updates; no menu",
+}
+
 #: Titles that only ever name the app's own window. "Settings" and "Options"
 #: also name smaller things (Scribe for Documents > Options, a Workbench node,
 #: Capture's Options page), so those are held only where :data:`APPS` names them.
@@ -176,7 +181,10 @@ def test_every_app_is_on_the_roster() -> None:
     )
     assert set(NOT_AN_APP) <= folders, "stale NOT_AN_APP entries"
     entries = {app.entry for app in APPS.values() if app.entry and "/" not in app.entry}
-    assert _entry_points() - entries == set(), "a quill/apps entry point this gate does not know"
+    assert _entry_points() - entries - set(NOT_AN_APP_ENTRY) == set(), (
+        "a quill/apps entry point this gate does not know"
+    )
+    assert set(NOT_AN_APP_ENTRY) <= _entry_points(), "stale NOT_AN_APP_ENTRY entries"
 
 
 def test_every_missing_window_says_why() -> None:

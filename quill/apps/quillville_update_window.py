@@ -102,6 +102,7 @@ class UpdateWindow(wx.Frame):
         self.status.SetHelpText(_STATUS_HELP)
         self.status.ChangeValue(f"Waiting for {watch.app_name} to close")
         self.gauge = wx.Gauge(panel, range=100)
+        self.gauge.SetName(f"{watch.app_name} update progress")
         self.gauge.SetHelpText(_GAUGE_HELP)
         # No access key on Cancel or Close (GATE-14): Escape already serves Close.
         self.cancel = wx.Button(panel, wx.ID_ANY, label="Cancel")
