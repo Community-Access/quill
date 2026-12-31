@@ -69,7 +69,6 @@ def test_jobs_reading_the_feed_signing_key_declare_the_environment() -> None:
     [
         "softprops/action-gh-release",
         "crazy-max/ghaction-github-labeler",
-        "release-drafter/release-drafter",
         "gitleaks/gitleaks-action",
     ],
 )
@@ -81,6 +80,14 @@ def test_third_party_actions_are_pinned_to_a_commit(action: str) -> None:
             found += 1
             assert re.fullmatch(r"[0-9a-f]{40}", ref), f"{path.name}: {action}@{ref}"
     assert found
+
+
+def test_nothing_drafts_a_quill_release_on_every_push() -> None:
+    """It made an empty ``vX.Y.Z`` draft that old copies of QUILL would take for an update."""
+    assert not (WORKFLOWS / "release-drafter.yml").exists()
+    assert "release-drafter/release-drafter" not in "".join(
+        path.read_text(encoding="utf-8") for path in FILES
+    )
 
 
 def test_the_dead_coverage_workflow_is_gone() -> None:

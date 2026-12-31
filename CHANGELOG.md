@@ -2,6 +2,11 @@
 
 ## 1.0.0
 
+### Read-Only Guard in the context menu, and braille messages in JAWS (2026-12-31)
+
+- **The context menu respects Read-Only Guard.** In QUILL Lite, Undo, Redo and Delete in the context menu could still change a guarded document. Now those rows, and Cut and Paste, say "Document is read-only" and change nothing. QUILL's context menu says the same for Undo, Redo, Cut and Paste. In QUILL Lite, Paste there now pastes plain text into a plain text document, as Ctrl+V does.
+- **Messages no longer hold a JAWS braille display.** A message shows for the flash time set in JAWS, then the line you were reading comes back by itself. Before, it stayed until you pressed a key.
+
 ### Abbreviation templates, groups and importing (2026-12-28)
 
 - **Insert Variable in the abbreviation edit window.** Insert Variable... (Alt+V) puts any piece of template syntax in the expansion at the caret -- questions, optional and conditional sections, dates such as two working days ahead, calculations, other abbreviations, keys and formatting -- asking for its parts in plain words. The window also has Other triggers, Works in with Programs..., and a pattern trigger check box. OK says each problem in words first, such as a section with no end or a trigger another abbreviation already uses, with Go Back and Fix the default; deleting an abbreviation other entries bring in says how many use it.

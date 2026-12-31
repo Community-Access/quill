@@ -29,6 +29,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from quill.core import http_client, net_public
@@ -37,16 +38,19 @@ from quill.core.podcasts import feed_auth, feed_problems, transport
 from quill.core.podcasts.download_support import DownloadItem as DownloadItem
 from quill.core.podcasts.download_support import DownloadStatus as DownloadStatus
 from quill.core.podcasts.download_support import (
+    ResumeProof,
+    StalePartial,
+    confirm_resume,
     content_length,
     discard,
     finish,
     free_space_text,
     log_failure,
-    range_start,
     range_total,
-    read_text,
+    read_proof,
     reason,
     reorder_waiting,
+    save_proof,
     waiting_items,
 )
 from quill.core.podcasts.download_support import utc_timestamp as _now_iso
@@ -116,16 +120,26 @@ def _fetch_chunked(
     """
     if not transport.is_allowed(url):
         raise DownloadRefusedError("An episode link must start with https:// or http://.")
+    restart = partial(
+        _fetch_chunked,
+        url,
+        destination,
+        auth_header=auth_header,
+        pause_event=pause_event,
+        cancel_event=cancel_event,
+        on_progress=on_progress,
+    )
     # Bytes go to "<episode>.part", renamed over the episode only when complete
     # (#2421, #3679); a sidecar holds the ETag the partial belongs to and a resume
-    # sends it as If-Range, so a changed episode restarts instead of splicing (#3019).
+    # sends it as If-Range (or compares the last bytes), so a changed one restarts (#3019).
     part = destination.with_name(destination.name + ".part")
     meta = part.with_name(part.name + ".meta")
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
         resume_from = part.stat().st_size if part.exists() else 0
-        validator = read_text(meta) if resume_from else ""
-        if resume_from and not validator:
+        proof = read_proof(meta) if resume_from else ResumeProof()
+        ask_from = proof.asks_from(resume_from)
+        if resume_from and ask_from is None:
             discard(part, meta)  # nothing proves the partial is the same episode
             resume_from = 0
     except OSError as error:
@@ -134,8 +148,9 @@ def _fetch_chunked(
     if auth_header:
         headers["Authorization"] = auth_header
     if resume_from:
-        headers["Range"] = f"bytes={resume_from}-"
-        headers["If-Range"] = validator
+        headers["Range"] = f"bytes={ask_from}-"
+        if proof.validator:
+            headers["If-Range"] = proof.validator
     written = resume_from
     total = 0
     resumed = False
@@ -146,25 +161,14 @@ def _fetch_chunked(
             raise DownloadRefusedError("The episode address is not valid.") from error
         with feed_auth.urlopen_auth_safe(request, timeout=_TIMEOUT_SECONDS, enclosure=True) as resp:
             resumed = bool(resume_from) and getattr(resp, "status", 200) == 206
-            if resumed and range_start(resp.headers.get("Content-Range")) not in (
-                None,
-                resume_from,
-            ):
-                discard(part, meta)
-                raise DownloadError("The server resumed from the wrong place; starting over.")
+            repeated = confirm_resume(resp, part, proof, ask_from, resume_from) if resumed else 0
             written = resume_from if resumed else 0
-            declared = content_length(resp.headers.get("Content-Length"))
+            declared = max(0, content_length(resp.headers.get("Content-Length")) - repeated)
             total = written + declared
             mode = "ab" if resumed else "wb"
             try:
                 if not resumed:
-                    new_validator = (
-                        resp.headers.get("ETag") or resp.headers.get("Last-Modified") or ""
-                    ).strip()
-                    if new_validator:
-                        meta.write_text(new_validator, encoding="utf-8")
-                    else:
-                        meta.unlink(missing_ok=True)
+                    save_proof(meta, resp.headers, declared)
                 handle = open(part, mode)  # noqa: SIM115 - closed below
             except OSError as error:
                 raise _disk_error(destination, error) from error
@@ -189,6 +193,9 @@ def _fetch_chunked(
             raise DownloadError("The download connection dropped before the episode finished.")
         finish(part, meta, destination, lambda e: _disk_error(destination, e))
         return "completed"
+    except StalePartial:
+        discard(part, meta)
+        return restart()
     except DownloadError:
         raise
     except net_public.RefusedAddress as error:
@@ -200,14 +207,7 @@ def _fetch_chunked(
                 finish(part, meta, destination, lambda e: _disk_error(destination, e))
                 return "completed"
             discard(part, meta)
-            return _fetch_chunked(
-                url,
-                destination,
-                auth_header=auth_header,
-                pause_event=pause_event,
-                cancel_event=cancel_event,
-                on_progress=on_progress,
-            )
+            return restart()
         log_failure(url, destination, error, written, total, resume_from, resumed)
         if error.code in _RETRYABLE_HTTP:
             raise DownloadError(

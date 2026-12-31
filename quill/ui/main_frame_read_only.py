@@ -24,9 +24,12 @@ so at open instead of refusing at Ctrl+S twenty minutes later.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from quill.core.paths import app_data_dir
 from quill.core.read_only_guards import (
     GUARD_FILENAME,
+    READ_ONLY_REFUSAL,
     DocumentReadOnlyError,
     ReadOnlyGuards,
     toggle_sentence,
@@ -82,6 +85,18 @@ class ReadOnlyGuardMixin:
             return
         if guarded:
             raise DocumentReadOnlyError()
+
+    def _run_unless_read_only(self, action: Callable[[], object]) -> None:
+        """Run a context-menu row that changes text, or say why it did not.
+
+        Commands run from a key, a menu or the palette are refused by the
+        command registry. A popup row calls its method directly, so it asks here.
+        """
+        try:
+            self._refuse_edit_if_read_only()
+            action()
+        except DocumentReadOnlyError:
+            self._set_status(READ_ONLY_REFUSAL)
 
     def announce_read_only_at_open(self) -> bool:
         """Say it once, at open, when the file cannot be saved back.

@@ -4330,7 +4330,7 @@ answer. Nothing is left open.
 | Q-15 | Keys for Run and Stop in the programming tracks? | Alt+Pause for Run and Ctrl+Pause (Ctrl+Break) or Escape for Stop, with Check also running the program and a Lesson menu item for each. Revisit when the programming tracks are built. |
 | Q-16 | Approve the safety model for running learners' programs (section 21.5)? | Approve it in principle now, so the design can stand; approve the build when phase 9 starts. |
 | Q-17 | Does Learn give QUILL anything back in the same change? | Yes: the symbol helper in Describe Character for Markdown documents, the Typed and Result idea for QUILL's preview, and the reader (Q-04), so QUILL is never behind Learn. |
-| Q-18 | Who are the first reviewers? | One CommonMark-literate reviewer and two screen-reader users, one of them a braille reader, named before the prototype starts. |
+| Q-18 | Who are the first reviewers? | **Decided (Jeff, 2026-12-31): the prototype does not need three reviewers, and nobody has to be named before it starts.** Each lesson is still reviewed before release. |
 | Q-19 | Is Learn translated in 1.0.0? | English only; the format is ready for translations later. |
 | Q-20 | Trainer settings: how much? | One setting only for 1.0.0: turn the AI tutor off. No classroom system. |
 | Q-21 | Should the tutor offer a second opinion on judgement (descriptions, link words, plain writing) in 1.0.0? | Yes, only in lessons whose author lists the qualities it may comment on, labelled as the tutor's opinion and never a score. |

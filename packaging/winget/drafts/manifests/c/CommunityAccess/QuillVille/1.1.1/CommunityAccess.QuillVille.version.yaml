@@ -2,7 +2,7 @@
 # Template for one manifest-only package submission.
 # The package ID is permanent; confirm it in apps.json before first publication.
 PackageIdentifier: CommunityAccess.QuillVille
-PackageVersion: 1.0.0
+PackageVersion: 1.1.1
 DefaultLocale: en-US
 ManifestType: version
 ManifestVersion: 1.28.0

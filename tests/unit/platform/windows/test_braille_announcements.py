@@ -249,3 +249,54 @@ def test_a_suppressed_announcement_brailles_nothing() -> None:
 
     assert outcome.speech == ""
     assert outcome.braille == ""
+
+
+# -- JAWS's own flash message (2026-12-31) ------------------------------------------
+
+
+class _JawsApi:
+    def __init__(self, answer: object = True) -> None:
+        self.answer = answer
+        self.calls: list[str] = []
+
+    def RunFunction(self, call: str) -> object:  # noqa: N802 - JAWS's name
+        self.calls.append(call)
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return self.answer
+
+
+def _jaws_bridge(sent: list[str]) -> types.SimpleNamespace:
+    return types.SimpleNamespace(
+        name="JAWS", features=types.SimpleNamespace(supports_braille=True), braille=sent.append
+    )
+
+
+@pytest.mark.parametrize("send", [braille_via_prism, braille_via_accessible_output2])
+def test_jaws_gets_a_message_that_gives_the_line_back(send, monkeypatch) -> None:
+    api, bridge = _JawsApi(), []
+    monkeypatch.setattr(braille_output, "_jaws_api", lambda: api)
+    assert send(_jaws_bridge(bridge), 'Now "live"\nC:\\new') == ""
+    assert api.calls == ["BrailleMessage(\"Now 'live' C:\\\\new\")"]
+    assert bridge == []
+
+
+@pytest.mark.parametrize("answer", [False, OSError("JAWS is not there")])
+@pytest.mark.parametrize("send", [braille_via_prism, braille_via_accessible_output2])
+def test_the_bridge_is_used_when_jaws_does_not_take_it(send, answer, monkeypatch) -> None:
+    bridge: list[str] = []
+    monkeypatch.setattr(braille_output, "_jaws_api", lambda: _JawsApi(answer))
+    assert send(_jaws_bridge(bridge), "Refreshed") == ""
+    assert bridge == ["Refreshed"]
+
+
+def test_other_readers_never_reach_for_jaws(monkeypatch) -> None:
+    def never() -> None:
+        raise AssertionError("JAWS was asked")
+
+    monkeypatch.setattr(braille_output, "_jaws_api", never)
+    bridge: list[str] = []
+    reader = _jaws_bridge(bridge)
+    reader.name = "NVDA"
+    assert braille_via_prism(reader, "Refreshed") == ""
+    assert bridge == ["Refreshed"]

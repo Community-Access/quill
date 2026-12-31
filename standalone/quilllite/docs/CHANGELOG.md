@@ -2,6 +2,10 @@
 
 ## 2.0.0
 
+- **The context menu respects Read-Only Guard.** Undo, Redo and Delete in the context menu could still change a guarded document. Now those rows, and Cut and Paste, say "Document is read-only" and change nothing. Paste there now pastes plain text into a plain text document, as Ctrl+V does.
+
+- **Messages no longer hold a JAWS braille display.** A message shows for the flash time set in JAWS, then the line you were reading comes back by itself.
+
 - **Moving to a new computer brings everything along.** File > Back Up Family Settings... (Ctrl+Alt+;) now carries QUILL Lite's abbreviations, personal dictionary and dictation word list, saved clips, where you were in each document, the files you protected from changes, the parts you turned on or off and your tutorial progress, as well as its preferences and keys. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or Micro.blog. Passwords and keys still never travel. A backup made before this change still restores.
 
 - **QUILL Lite's own settings follow the Data Folder.** Preferences > Data folder... now moves QUILL Lite's own settings into a QuillLite folder inside the folder you chose, so two computers share them too. Recovered documents, logs, updates and document backups stay on each computer.

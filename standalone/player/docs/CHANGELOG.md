@@ -17,6 +17,10 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
   in Windows Default apps and Open with, without taking over choices. Preferences
   offers Set as Default Media Player to open Windows settings. The portable
   edition does not register itself.
+- **Plugins work in the portable Player.** The plugin support download it offers
+  when you turn plugins on is now published: 32 MB from QUILL's own releases.
+- **Messages no longer hold a JAWS braille display.** A message shows for the
+  flash time set in JAWS, then the line you were reading comes back by itself.
 - **Safer decoding for plugins.** The PyAV library that reads files for VST3
   plugins moves from 19.0.1 to 19.0.2. Its makers withdrew 19.0.1 because some
   audio with an unusual channel layout could corrupt memory.

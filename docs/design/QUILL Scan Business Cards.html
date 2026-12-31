@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Business cards to contacts in QUILL Scan</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="business-cards-to-contacts-in-quill-scan">Business cards to
+contacts in QUILL Scan</h1>
+<p>A plan for a future version of QUILL Scan, written on 2026-12-24. It
+comes after Scan 1.3.0 ships, so 1.3.0 is unchanged.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>You lay up to 10 business cards on the scanner glass and press one
+key. Scan finds each card, reads it, and fills in a contact for each
+one. You go through the cards one at a time, correct anything that’s
+wrong, and save them as contact files that Outlook, iCloud, Google
+Contacts and Perspective Meetings can import. Cleaning the cards up with
+AI is an option, never a requirement.</p>
+<h2 id="what-scan-has-today-and-whats-missing">What Scan has today, and
+what’s missing</h2>
+<p>What it already has:</p>
+<ul>
+<li><strong>Text recognition.</strong> It reads the words on a page into
+the editor.</li>
+<li><strong>One card’s edges</strong>
+(<code>quill/io/scanning/card_outline.py</code>,
+<code>card_regions.py</code>). Page &gt; Card sides uses this to find
+the four edges of one ID or payment card, so that a copy for sharing can
+have the back blacked out.</li>
+<li><strong>QR codes</strong>
+(<code>quill/io/scanning/barcodes.py</code>). Scan recognizes a vCard or
+MECARD QR code and says “contact details”. It doesn’t read the fields
+out or save them.</li>
+<li><strong>AI on a page</strong>
+(<code>quill/apps/scan_describe.py</code>). Describe this page sends a
+page to the AI chosen in Choose Your AI. It goes through a reviewed
+dialog that asks before anything is sent.</li>
+</ul>
+<p>What’s missing:</p>
+<ul>
+<li>Splitting one scan into several cards.</li>
+<li>Turning card text into contact fields.</li>
+<li>A review window for contacts.</li>
+<li>Saving contact files (.vcf).</li>
+</ul>
+<h2 id="how-it-works-for-the-listener">How it works for the
+listener</h2>
+<ol type="1">
+<li><p><strong>Choose Page &gt; Business cards to contacts.</strong>
+Scan scans the glass, or uses the page you have selected. It says “Found
+10 cards.” If it finds fewer cards than you laid down, it says so and
+offers to scan again. Cards should not touch each other.</p></li>
+<li><p><strong>Each card becomes its own picture</strong>, cropped and
+turned the right way up. Scan works out each card’s orientation
+separately and fixes it, since cards on the glass point every which way
+(see the next section). A two-sided card can be paired with its back,
+using the same pairing that Card sides already does.</p></li>
+<li><p><strong>Scan reads each card.</strong> In order:</p>
+<ul>
+<li>A contact QR code, if the card has one. Its details win.</li>
+<li>Otherwise, recognized text sorted into fields by rules. The rules
+work offline with no AI: email addresses, web addresses, phone and fax
+numbers with their labels (“Tel”, “Mobile”, “Fax”), and postal addresses
+and postcodes.</li>
+<li>Optionally, AI cleanup (see the next section).</li>
+</ul></li>
+<li><p><strong>The review window</strong>, one card at a time: “Card 3
+of 10: Jane Smith, Acme Corporation.”</p>
+<ul>
+<li>The fields are labelled boxes, in this Tab order:
+<ul>
+<li>First name and Last name</li>
+<li>Job title and Company</li>
+<li>Phones, each with its kind: work, mobile or fax</li>
+<li>Emails, Website, Address and Note</li>
+</ul></li>
+<li>Page Down and Page Up move between cards, and the screen reader says
+the card number and name.</li>
+<li><strong>Read card text</strong> (Alt+R) shows what was recognized on
+the card, in a read-only box you can arrow through. You can check a
+field against the card itself.</li>
+<li><strong>Skip this card</strong> leaves it out of the save.
+<strong>Rescan this card</strong> scans that card again.</li>
+<li>F1 explains every field, as on every Scan window.</li>
+</ul></li>
+<li><p><strong>Save</strong> (Ctrl+S) asks for one of:</p>
+<ul>
+<li><strong>One file for all the cards</strong>
+(<code>contacts.vcf</code>), the easiest to import.</li>
+<li><strong>One file per card</strong>, named after each person.</li>
+<li><strong>Send to Perspective Meetings</strong>, later and only when
+it is installed, which opens its contact import.</li>
+</ul>
+<p>Scan says “Saved 9 contacts, 1 skipped.” Nothing is written until you
+save.</p></li>
+</ol>
+<p>The same review and save work for one card held up to the camera.
+Someone without a flatbed can use it too, card by card.</p>
+<h2 id="every-card-turned-the-right-way-up">Every card turned the right
+way up</h2>
+<p>Nobody lays 10 cards down neatly. Some will be sideways, some upside
+down, some at an angle, and a few cards are printed in portrait. Scan
+has to work out each card’s orientation and fix it before reading it, or
+the reading is nonsense. Scan already has the two halves of this for
+whole pages: <code>smart_read.find_upright</code> tries the page in
+quarter turns and keeps the one that reads clearly, and
+<code>image_correction._deskew_angle</code> removes a slight tilt. Cards
+need both, and more.</p>
+<ol type="1">
+<li><strong>Straighten each card to its own edges.</strong> A card may
+lie at any angle, not just a few degrees off. Scan finds each card’s
+outline and squares it up along its edges, whatever the angle. The
+page’s tilt doesn’t matter, because every card is straightened by its
+own edges. A slight tilt that’s left, at most a few degrees, is removed
+the way pages are deskewed now.</li>
+<li><strong>Find which way is up, for every card.</strong> Scan reads
+the card in all four quarter turns (0, 90, 180 and 270 degrees) and
+keeps the turn whose text reads most clearly and confidently. On a page,
+Scan only tries other turns when the first reading is poor. A card is
+small, so it always tries all four, because a sideways card can still
+yield a few confident-looking words.
+<ul>
+<li><strong>The text decides, not the shape.</strong> A portrait card is
+taller than it is wide and is read upright as it is. A landscape card
+that was laid down sideways is turned. The card’s proportions alone
+never decide.</li>
+<li><strong>If no turn reads clearly</strong>, for example a card that
+is all logo, the card’s QR code decides if it has one. Otherwise Scan
+keeps the card as it lies and marks it “Orientation unsure” in the
+review.</li>
+<li><strong>Mixed text</strong> such as a small vertical line down one
+edge doesn’t decide. The main block of text does.</li>
+</ul></li>
+<li><strong>Say what was fixed, briefly.</strong> Scan doesn’t speak
+each turn as it goes. The summary says it once: “Found 10 cards. 3 were
+turned the right way up.” In the review, each turned card says so as the
+first line of Read card text, using the existing wording: “This card was
+upside down, so Scan turned it.” “Orientation unsure” is shown in the
+same place.</li>
+<li><strong>You can turn a card yourself.</strong> In the review,
+<strong>Turn card right</strong> (Ctrl+R) and <strong>Turn card
+left</strong> (Ctrl+Shift+R) turn the card you are on a quarter turn and
+read it again. The fields refresh and Scan says “Card turned and read
+again.” The keys follow Scan’s existing page-turning keys if those
+differ, so one habit works everywhere. Undo puts the card back.</li>
+<li><strong>What everything else uses is the upright card.</strong> The
+AI cleanup, the QR reader, the saved contact photo, if one is added
+later, and the picture shown to a sighted helper all use the upright,
+straightened card, never the raw crop.</li>
+<li><strong>The back of a two-sided card</strong> gets its own
+orientation. It’s worked out separately, because a card turned over on
+the glass is often also turned end to end.</li>
+</ol>
+<p>The tests use made-up scans of every card at 0, 90, 180 and 270
+degrees and at 5, 30 and 45 degrees. They include portrait cards, a card
+with a vertical line of text, a logo-only card with a QR code, a
+logo-only card without one, and a full glass of 10 mixed cards. Every
+card must come out upright, or be marked unsure, and never be
+confidently wrong.</p>
+<h2 id="ai-cleanup-as-an-option">AI cleanup, as an option</h2>
+<h3 id="when-it-runs">When it runs</h3>
+<ul>
+<li>Off by default. A <strong>Clean up with AI</strong> button (Alt+A)
+in the review window cleans the card you are on. <strong>Clean up all
+cards</strong> does the whole stack.</li>
+<li>A setting, <strong>Clean up business cards with AI every
+time</strong>, makes it automatic once you trust it.</li>
+</ul>
+<h3 id="which-ai-and-what-is-sent">Which AI, and what is sent</h3>
+<ul>
+<li>It uses the AI chosen in Choose Your AI, the same one Describe this
+page uses. It brings no new account and no new provider. If you chose a
+local model, the cards never leave the computer.</li>
+<li><strong>It asks first.</strong> Contact details belong to other
+people. The first time, it says which AI the cards go to and what is
+sent, before sending anything. “Don’t ask again” is offered, as in
+Describe this page.</li>
+<li><strong>The picture if it can, else the text.</strong> If the chosen
+AI can read pictures, Scan sends the card’s cropped image, which reads
+far better than recognized text. Otherwise it sends only the recognized
+text. Either way it sends one card at a time, and nothing else from your
+document.</li>
+</ul>
+<h3 id="what-it-may-change">What it may change</h3>
+<ul>
+<li>It sorts lines into the right fields: a title on the same line as
+the name, two columns, a logo read as words.</li>
+<li>It fixes misreadings: O for 0 and l for 1 in numbers, “@” read as
+“(a)”, broken web addresses.</li>
+<li>It fixes capitals (“JANE SMITH” becomes “Jane Smith”) and puts phone
+numbers in one consistent format.</li>
+</ul>
+<h3 id="what-it-may-not-do">What it may not do</h3>
+<ul>
+<li><strong>It invents nothing.</strong> It never adds a field or value
+that is not on the card. An unsure field stays empty and is marked “AI
+unsure: check the card”.</li>
+<li>It returns fields as structured data (JSON) that Scan checks before
+use. A reply that isn’t valid is ignored, and the rules’ version
+stays.</li>
+</ul>
+<h3 id="hearing-what-changed">Hearing what changed</h3>
+<ul>
+<li>Each field the AI changed says so in its name: “Phone, work, changed
+by AI, was 555-O123.”</li>
+<li><strong>Undo AI on this field</strong> (Ctrl+Z in the field) puts
+the original back. <strong>Undo AI on this card</strong> restores the
+whole card.</li>
+<li>A QR code still wins. The AI never overrides details that came from
+a contact QR code.</li>
+</ul>
+<h3 id="when-it-cant-run">When it can’t run</h3>
+<ul>
+<li>If no AI is chosen, the AI is offline, or you’re in Safe Mode, the
+button says why. The card keeps the rules’ version, and nothing
+fails.</li>
+</ul>
+<h2 id="accessibility-rules-it-must-meet">Accessibility rules it must
+meet</h2>
+<ul>
+<li>Every field has a visible label and its own F1 help. It passes the
+Scan help gate and the access-key gate, with no duplicate Alt keys.</li>
+<li>Scan speaks only what the screen reader doesn’t already say: “Found
+10 cards”, the save result, and AI results as they arrive in the
+background. It never repeats a field name or the window title.</li>
+<li>Whatever is spoken is also brailled.</li>
+<li>There are no picture-only signals. The card picture beside the
+fields is for a sighted helper. It isn’t a Tab stop, as with every Scan
+picture.</li>
+<li>Every new command has a key, and a menu entry that shows it.</li>
+</ul>
+<h2 id="privacy">Privacy</h2>
+<ul>
+<li>Card pictures and contacts stay in your Scan document until you save
+or close it. Nothing goes to a server Scan runs.</li>
+<li>The AI connection is the existing Choose Your AI connection, with
+its own consent. The network audit records the new use (business-card
+cleanup) with its reason.</li>
+<li>The user guide says plainly that a cloud AI sees the card. A local
+model is the private choice.</li>
+</ul>
+<h2 id="how-it-is-built">How it is built</h2>
+<p>The pieces, each with tests:</p>
+<ol type="1">
+<li><strong>Find the cards</strong>
+(<code>quill/io/scanning/card_split.py</code>, new). This finds several
+card outlines on one page, building on
+<code>card_outline.estimate_bounds</code>. It crops and straightens each
+card and returns them in reading order. The tests use made-up scans with
+1, 4 and 10 cards, touching cards and a dark background. 1a.
+<strong>Card orientation</strong>
+(<code>quill/io/scanning/card_upright.py</code>, new). For each card it
+straightens the card to its own edges at any angle, deskews the slight
+tilt that’s left, and tries all four quarter turns. It reuses the
+scoring in <code>smart_read</code>, with <code>find_upright</code>’s
+“only a sure reading wins” rule. A QR code is the fallback, and
+“Orientation unsure” is the answer when nothing is sure. It returns the
+turns applied, so the review can say what was fixed. The test matrix is
+in “Every card turned the right way up”.</li>
+<li><strong>Fields from text</strong>
+(<code>quill/io/scanning/contact_fields.py</code>, new). Rules for
+email, web, phone with its label, postcode and address, and name and
+company guessing. No wx, so it can be strictly type-checked. The tests
+use a set of anonymized sample cards.</li>
+<li><strong>Contact from QR</strong> (<code>barcodes.py</code>). This
+reads the vCard or MECARD fields that are already detected.</li>
+<li><strong>vCard writer</strong> (<code>quill/io/vcard.py</code>, new).
+vCard 3.0, which every importer reads, with an option for 4.0. It
+handles accents and other non-English text, and folds long lines. The
+tests check that Outlook, iCloud and Google can each import the files,
+using saved sample files.</li>
+<li><strong>AI cleanup</strong>
+(<code>quill/core/ai/card_cleanup.py</code>, new). The prompt, the JSON
+shape it must return, and a check that rejects invented fields: any
+value not found in the card text, or in the picture’s text if the AI
+read the picture, is flagged. It goes through the Choose Your AI layer,
+with Safe Mode respected.</li>
+<li><strong>The review window</strong>
+(<code>quill/apps/scan_cards.py</code>, new) and the menu entry. These
+need F1 help for every control and rows in the help, access-key and
+accessible-name inventories.</li>
+<li><strong>Docs.</strong> A Business cards section in the Scan user
+guide, a changelog entry, and the keyboard reference regenerated.</li>
+</ol>
+<h2 id="open-questions-for-jeff">Open questions for Jeff</h2>
+<ol type="1">
+<li><strong>The menu name:</strong> “Business cards to contacts”, or
+“Read business cards”?</li>
+<li><strong>Perspective Meetings:</strong> send straight to its contacts
+(iCloud) in the first version, or only save .vcf files for now and add
+the direct send later?</li>
+<li><strong>Notes on contacts:</strong> add a note such as “Scanned
+2026-12-24” to each contact, or leave the Note field empty?</li>
+<li><strong>AI every time:</strong> off by default, as above, or on by
+default once an AI has been chosen?</li>
+</ol>
+</main>
+</body>
+</html>

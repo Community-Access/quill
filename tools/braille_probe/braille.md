@@ -40,7 +40,7 @@ Nothing is fixed on a guess. A fix that helps JAWS and hurts NVDA is not a fix.
   refuses, and wx silently builds RichEdit in its place. Any reading box built
   with a long initial value is RichEdit whatever the code asked for. Found by
   the probe's self-test (M14).
-- **Messages are mirrored to braille.** With JAWS this is `BrailleString`,
+- **Messages are mirrored to braille.** With JAWS this was `BrailleString` (it is `BrailleMessage` since 2026-12-31),
   which may hold the display until a key is pressed.
 - **Some controls take the arrow keys and speak for themselves**: table cells
   in both editors, Extend Selection Mode, the Table Studio grid, re-keyed
@@ -121,7 +121,7 @@ itself, after a key, only after a routing key, or never.
 | F03 | four messages in a row | whether bursts stack on the display |
 | F04, F05, F06 | Prism: both, braille only, speech only | which half takes the display |
 | F07 | accessible_output2 | the fallback bridge |
-| F08 | JAWS `BrailleString` | what the mirror does today |
+| F08 | JAWS `BrailleString` | what the mirror did until 2026-12-31 |
 | F09 | JAWS `BrailleMessage` | a true flash message, which should time out |
 | F10 | JAWS `SayString` | speech with no braille at all |
 | F11, Q44 | Windows notification and toast | the system's own channel |
