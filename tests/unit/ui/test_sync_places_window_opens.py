@@ -39,6 +39,9 @@ def test_the_window_builds_and_shows(allow_collections: bool, sharing: bool) -> 
         assert ("Share public Collections (&J)" in labels) is allow_collections
         # The rules answer only while podcasts are shared.
         assert window._follow_new.IsEnabled() is sharing
+        assert window._unfollows.IsEnabled() is sharing
+        for box in (window._folders, window._speed, window._new_share):
+            assert box.IsEnabled() is sharing
         shown.append(title)
         return wx.ID_CANCEL
 

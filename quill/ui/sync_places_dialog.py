@@ -242,9 +242,6 @@ class SyncPlacesDialog:
             self._subscriptions,
             self._follow_new,
             self._unfollows,
-            self._folders,
-            self._speed,
-            self._new_share,
             self._collections,
             self._guarded_memberships,
             self._collection_conflicts,
@@ -417,6 +414,7 @@ class SyncPlacesDialog:
             "you already follow keep their choice. Feeds with a sign-in always stay here."
         )
         self._new_share.SetValue(config.new_podcasts_sync)
+        describe_group(box, self._folders, self._speed, self._new_share)
         for label, control in ((follow_label, self._follow_new), (unfollow_label, self._unfollows)):
             row = wx.BoxSizer(wx.HORIZONTAL)
             row.Add(label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
