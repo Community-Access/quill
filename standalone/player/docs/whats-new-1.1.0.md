@@ -16,6 +16,17 @@ Opening a file explicitly takes priority. Player does not reconnect to remote
 streams or network paths automatically, and refuses an unavailable or changed
 track rather than opening the wrong file.
 
+## Queue files or make a new playlist from Explorer
+
+A stopped Explorer queue is now remembered even when no track has been
+loaded. Opening QUILL Player restores that queue stopped, regardless of the
+autoplay setting. Choose a row to play it.
+
+The optional Add to Playlist command creates a new M3U8 from selected local
+audio. You can use an existing safe local playlist as a template, then
+choose a new destination. No existing file is overwritten and the active
+queue is not touched. Enable it under Preferences > Windows Integration.
+
 ## Choose your Windows player
 
 The installed app registers supported audio and playlist extensions in Windows

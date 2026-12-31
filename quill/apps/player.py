@@ -19,15 +19,13 @@ the Deck (:mod:`quill.apps.player_deck`), the Playlist follows it
 
 from __future__ import annotations
 
-import os
-import sys
 from pathlib import Path
 from typing import Any
 
 import wx
 
 from quill.apps import player_close, player_first_task
-from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments
+from quill.apps.player_address import PlayerAddressMixin
 from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_audiobookshelf import PlayerAudiobookshelfMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
@@ -117,7 +115,10 @@ class QuillMediaPlayerFrame(
     """A standalone, tray-resident media player window."""
 
     def __init__(
-        self, *, safe_mode: bool = False, initial_paths: list[Path | str] | None = None,
+        self,
+        *,
+        safe_mode: bool = False,
+        initial_paths: list[Path | str] | None = None,
         explorer_request: Any = None,
     ) -> None:
         self._init_app_shell(
@@ -179,7 +180,7 @@ class QuillMediaPlayerFrame(
         if explorer_request is not None:
             from quill.apps import player_explorer
 
-            if not explorer_request.action.startswith("play") and not safe_mode:
+            if explorer_request.action not in ("play", "play-tree") and not safe_mode:
                 if player_session.startup_mode() != "fresh":
                     player_session.restore_session(self, autoplay=False)
             wx.CallAfter(player_explorer.accept, self, explorer_request)
@@ -609,69 +610,9 @@ class QuillMediaPlayerFrame(
 
 
 def main() -> int:
-    from quill.core.data_location import apply_pending_at_launch
+    from quill.apps.player_launch import launch
 
-    apply_pending_at_launch()  # queued Data Folder move, before any data read
-    from quill.stability.safe_mode import should_enable_safe_mode
-
-    safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
-    start_in_tray = "--tray" in sys.argv
-    from quill.core.media import player_explorer
-
-    try:
-        explorer_request = player_explorer.parse_args(sys.argv[1:])
-    except ValueError:
-        # A malformed explicit verb cannot fall through into ordinary playback.
-        return 2
-    initial_paths: list[Path | str] = (
-        [] if explorer_request else list(launch_arguments(sys.argv[1:]))
-    )
-    if explorer_request is not None:
-        start_in_tray = False
-    from quill.core.ipc import (
-        enqueue_open_request,
-        release_primary_instance,
-        try_claim_primary_instance,
-    )
-
-    if not try_claim_primary_instance(slot=_IPC_SLOT):
-        if explorer_request is not None:
-            enqueue_open_request(
-                player_explorer.encode(explorer_request),
-                action=player_explorer.IPC_ACTION, slot=_IPC_SLOT,
-            )
-        else:
-            hand_over(launch_arguments(sys.argv[1:]), enqueue_open_request, slot=_IPC_SLOT)
-        return 0
-
-    from quill.core import components
-
-    components.register_running_app("player", OPTIONAL_COMPONENTS)
-
-    from quill.core.paths import app_data_dir
-    from quill.stability.logging_config import configure_logging
-
-    log_listener = configure_logging(app_data_dir() / "logs")
-    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
-
-    enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
-    app = wx.App()
-    frame = QuillMediaPlayerFrame(
-        safe_mode=safe_mode, initial_paths=initial_paths, explorer_request=explorer_request,
-    )
-    frame._log_listener = log_listener
-    if start_in_tray:
-        frame.toggle_window_to_tray()
-    else:
-        frame.frame.Show()
-        frame.frame.Raise()
-        wx.CallAfter(frame._focus_initial_control)
-    try:
-        app.MainLoop()
-    finally:
-        release_primary_instance(slot=_IPC_SLOT)
-        log_listener.stop()
-    return 0
+    return launch(QuillMediaPlayerFrame, slot=_IPC_SLOT, optional_components=OPTIONAL_COMPONENTS)
 
 
 def _daisy_left_out(count: int) -> str:

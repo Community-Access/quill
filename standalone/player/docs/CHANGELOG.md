@@ -9,7 +9,10 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 ## 1.1.0 (development source; not released)
 
 - **Explorer playback commands (review candidate).** Windows installed Player adds customizable
-  classic Play, Play Next, Add to Queue and optional recursive folder actions.
+  classic Play, Play Next, Add to Queue, optional Add to Playlist and recursive
+  folder actions. Add to Playlist creates a new M3U8 or copies a safe local
+  template to a new destination; originals and the active queue stay intact.
+  A queue without a loaded track persists and always restores stopped.
   Mixed folders and local playlists are handled separately. Native Windows acceptance
   and real Explorer multi-selection remain pending; Default apps stays independent.
 

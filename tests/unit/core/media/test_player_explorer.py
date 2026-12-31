@@ -4,10 +4,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
-from quill.apps import player_explorer as ui
 from quill.core.media import player_explorer as model
 from quill.core.media.player_playlist import item_path, track_item
+
+from quill.apps import player_explorer as ui
 from quill.platform.windows import player_explorer as registration
 
 
@@ -180,9 +180,13 @@ def test_zero_valid_selection_never_mutates_and_stale_path_is_refused(tmp_path):
     assert not ui.guard_payload(host, item[1])
 
 
-def test_installer_explorer_actions_are_single_and_uninstalled():
+def test_installer_explorer_actions_are_gated_and_uninstalled():
     root = Path(__file__).resolve().parents[4]
-    source = (root / "standalone/player/installer/quill-player.iss").read_text()
+    source = (root / "standalone/player/installer/player-explorer-verbs.isi").read_text()
+    assert source == "\n".join(registration.installer_lines()) + "\n"
+    installer = (root / "standalone/player/installer/quill-player.iss").read_text()
+    assert '#include "player-explorer-verbs.isi"' in installer
+    assert "#ifdef EnableExplorerBatch" in installer
     for action, label in registration.LABELS:
         for path in registration.verb_keys(action):
             lines = [line for line in source.splitlines() if f'Subkey: "{path}"' in line]
@@ -190,11 +194,64 @@ def test_installer_explorer_actions_are_single_and_uninstalled():
             assert any(
                 'ValueName: "MultiSelectModel"; ValueData: "Single"' in line for line in lines
             )
+            assert any(
+                'ValueName: "MultiSelectModel"; ValueData: "Player"' in line for line in lines
+            )
             assert all("Root: HKCU" in line and "Flags: uninsdeletekey" in line for line in lines)
-            disabled = any('ValueName: "LegacyDisable"' in line for line in lines)
-            assert disabled == (action not in registration.DEFAULTS)
-            if disabled:
-                assert any("Check: not RegKeyExists" in line for line in lines)
+            assert any('ValueName: "LegacyDisable"' in line for line in lines) == (
+                action not in registration.DEFAULTS
+            )
+            command_lines = [
+                line for line in source.splitlines() if f'Subkey: "{path}\\command"' in line
+            ]
+            assert any(
+                'ValueName: "DelegateExecute"' in line and registration.CLSID[action][1:] in line
+                for line in command_lines
+            )
+            assert any(
+                'ValueName: "DelegateExecute"; Flags: deletevalue' in line for line in command_lines
+            )
+
+
+def test_installed_shared_runtime_registry_verifies_native_launcher(tmp_path, monkeypatch):
+    from quill.core import app_command, install_edition
+
+    exe = tmp_path / "QuillPlayer.exe"
+    exe.touch()
+    helper = tmp_path / registration.SERVER_EXE
+    helper.touch()
+    (tmp_path / install_edition.MARKER_NAME).write_text(install_edition.INSTALLER_FULL)
+    monkeypatch.setattr(registration.sys, "platform", "win32")
+    monkeypatch.delenv("QUILL_PORTABLE", raising=False)
+    monkeypatch.setattr(app_command, "app_argv", lambda *_a, **_kw: [str(exe)])
+    values = {}
+
+    class FakeRegistry:
+        batch_enabled = False
+
+        def read(self, key, name):
+            return values.get((key, name))
+
+    monkeypatch.setattr(registration, "Registry", FakeRegistry)
+    for action, label in registration.LABELS:
+        for key in registration.verb_keys(action):
+            values[key, "MUIVerb"] = (label, 1)
+            values[key, "MultiSelectModel"] = ("Single", 1)
+            values[key + "\\command", ""] = (registration.command(exe, action), 1)
+    reg = registration.installed_registry()
+    assert reg is not None and not reg.batch_enabled
+    for action, _ in registration.LABELS:
+        for key in registration.verb_keys(action):
+            values[key, "MultiSelectModel"] = ("Player", 1)
+            values[key + "\\command", ""] = ("", 1)
+            values[key + "\\command", "DelegateExecute"] = (registration.CLSID[action], 1)
+        server = registration.server_key(action) + "\\LocalServer32"
+        values[server, ""] = (registration.server_command(exe), 1)
+        values[server, "ServerExecutable"] = (str(helper), 1)
+    reg = registration.installed_registry()
+    assert reg is not None and reg.batch_enabled
+    monkeypatch.setenv("QUILL_PORTABLE", "1")
+    assert registration.installed_registry() is None
 
 
 def test_leading_parent_relative_playlist_references(tmp_path):

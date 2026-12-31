@@ -16,7 +16,7 @@ from quill.core.media.player_playlist import Item, track_item
 from quill.core.radio.natural_order import natural_key
 from quill.core.windows_media import PLAYER_AUDIO_TYPES, PLAYER_PLAYLIST_TYPES
 
-ACTIONS = ("play", "next", "queue", "play-tree", "queue-tree")
+ACTIONS = ("play", "next", "queue", "play-tree", "queue-tree", "playlist")
 FLAG = "--player-explorer"
 IPC_ACTION = "player-explorer-batch"
 MAX_TARGETS = 128

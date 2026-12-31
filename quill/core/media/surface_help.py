@@ -41,6 +41,11 @@ from quill.core.control_help import (
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Add to Playlist": (
+        "Make a new local M3U8 from the Explorer selection, or copy an existing "
+        "local playlist first. Both choices require a new destination. Existing "
+        "playlists, audio and the current queue stay as they are."
+    ),
     "Preparing Explorer selection": (
         "Player checks local audio without changing playback. Cancel leaves the playlist unchanged."
     ),

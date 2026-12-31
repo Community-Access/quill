@@ -145,7 +145,9 @@ def _adopt(host: Any, action: str, items: list, skipped: int) -> None:
             f"No supported local audio found. {skipped} item(s) left out. Nothing changed."
         )
         return
-    if action.startswith("play"):
+    if action == "playlist":
+        raise ValueError("Playlist export requires a reviewed destination")
+    if action in ("play", "play-tree"):
         # Check/load the first new file before replacing the existing queue.
         first = model.local_path(item_path(items[0]))
         if first is None or not first.is_file():
@@ -201,6 +203,22 @@ def _adopt(host: Any, action: str, items: list, skipped: int) -> None:
         if continuation >= 0:
             host._continue_row = at if action == "next" and current >= 0 else remap(continuation)
         verb = "Queued"
+        # A cold queue must survive closing or a second launch, without a
+        # loaded media item being invented. Active/in-flight sessions keep
+        # their existing checkpoint path.
+        player = getattr(host, "_player", None)
+        if current == -1 and getattr(host, "_book_path", None) is None and player is not None:
+            from quill.apps import player_session
+
+            if not player.has_media():
+                host._session_forgotten = False
+                host._queue_only_checkpoint = True
+                if not player_session.save_session(host):
+                    host._announce(
+                        f"Queued {len(items)} item(s). {skipped} left out. "
+                        "The queue could not be saved for next time."
+                    )
+                    return
     host._announce(f"{verb} {len(items)} item(s). {skipped} left out.")
 
 
@@ -276,6 +294,14 @@ def accept(host: Any, request: model.Request) -> None:
                 selections.append(item)
 
         def resolved(value: tuple[list, int]) -> None:
+            if request.action == "playlist":
+                from quill.apps.player_explorer_playlist import save_selection
+
+                try:
+                    save_selection(host, *value, _complete)
+                except Exception as error:  # noqa: BLE001 - retire the batch on a UI failure
+                    fail(error)
+                return
             try:
                 _adopt(host, request.action, *value)
             finally:

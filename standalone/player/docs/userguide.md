@@ -275,11 +275,14 @@ Play with QUILL Player replaces the playable list and starts it. Play Next
 inserts after the current track, and Add to QUILL Player Queue appends without
 interrupting or starting playback. With no listening session, queued tracks
 remain stopped. A cold queue request restores your last local session paused
-unless Startup is set to Start fresh. These commands do not change Default apps.
+unless Startup is set to Start fresh. A queue without a loaded track is saved
+separately and returns stopped even when Startup is set to resume playback.
+Choose a playlist row and press Enter to start it yourself. These commands
+do not change Default apps.
 
 Preferences (Ctrl+,) > Windows Integration lets you check the three default
-commands, enable Play or Queue Folder Including Subfolders, disable all, and
-reset. F1 describes each control. Native checkable lists require the verified
+commands, enable Play or Queue Folder Including Subfolders or Add to Playlist,
+disable all, and reset. F1 describes each control. Native checkable lists require the verified
 wxPython 4.4 Windows toolkit; older builds retain accessible individual
 checkboxes. Choose Ask each time (default), Prefer folder audio, or Prefer one
 playlist for mixed folders. Multiple playlists always need an explicit choice.
@@ -287,6 +290,11 @@ Folder audio is sorted naturally; a selected M3U, M3U8, PLS or XSPF preserves
 its declared local tracks and repeats. Remote, missing, nested-playlist and
 unsupported entries are omitted and counted. Hidden/system files and reparse
 points are not followed. Scans have size/depth limits and can be cancelled.
+Add to Playlist (optional, off by default) asks whether to create a blank
+M3U8 or copy an existing local playlist before adding the selected audio.
+Choose a new file name. An existing destination is always refused, and an
+unsafe or unavailable template is not silently shortened. Its original
+playlist, audio files and your current queue are unchanged.
 No original file or playlist is edited by these commands.
 
 This source-review candidate uses the classic, single-item Explorer menu.

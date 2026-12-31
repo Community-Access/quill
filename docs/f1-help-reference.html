@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -141,34 +162,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -4033,7 +4027,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 102 audited sites (102 helped).</p>
+<p>Control coverage: 107 audited sites (107 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4043,6 +4037,10 @@ selected one’s own page.</p>
 added at the current position. The note is what the Bookmarks list shows
 for this bookmark, and what is read aloud when playback reaches it
 again.</p>
+<p><strong>Add to Playlist.</strong> Make a new local M3U8 from the
+Explorer selection, or copy an existing local playlist first. Both
+choices require a new destination. Existing playlists, audio and the
+current queue stay as they are.</p>
 <p><strong>Ask.</strong> A conversation about the book you are listening
 to, on whichever AI is in use: the book’s title, the chapter, your place
 in it and the list of chapters go with every message, and the audio
@@ -4145,6 +4143,9 @@ them on or off; Add, Remove, Move Up and Move Down edit the chain;
 Bypass lets the sound pass one by; Settings opens its settings as
 ordinary controls. A plugin that stops working is set aside and Player
 plays on without it.</p>
+<p><strong>Preparing Explorer selection.</strong> Player checks local
+audio without changing playback. Cancel leaves the playlist
+unchanged.</p>
 <p><strong>QUILL Player.</strong> The main window. Focus starts on the
 Deck, which is the player: its name is what is playing and its value is
 where you are, and the Winamp keys run it – X play, C pause, V stop, Z
@@ -4184,6 +4185,9 @@ number from 1 to 720.</p>
 <p><strong>Winamp Keys.</strong> Every key QUILL Player answers, one to
 a line, made from the key map itself so it is always current. Review it
 with the arrow keys; Copy puts the list on the clipboard.</p>
+<p><strong>Windows titled “Choose audio from…”.</strong> Choose a
+specific playlist in the folder or use its audio files in natural order.
+The choices are separate, and Cancel changes nothing.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -4458,11 +4462,42 @@ with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
 </ul>
+<h4 id="module-level-quillappsplayer_explorerpy">(module level)
+(<code>quill/apps/player_explorer.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Checking local audio. Cancel leaves playback
+and the playlist unchanged.</li>
+<li><code>dialog</code>: Choose one playlist or folder audio. Escape
+cancels the entire request.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_explorer_playlistpy">(module level)
+(<code>quill/apps/player_explorer_playlist.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Choose a blank playlist or copy a local
+template. Cancel changes nothing.</li>
+<li><code>picker</code>: Choose a local playlist to copy. The original
+is never edited.</li>
+<li><code>picker</code>: Choose a new .m3u8 file name. Existing files
+cannot be replaced.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_explorer_prefspy">(module level)
+(<code>quill/apps/player_explorer_prefs.py</code>)</h4>
+<ul>
+<li><code>choice</code>: Choose how mixed folders are handled. Ambiguous
+playlists are always reviewed.</li>
+<li><code>reset</code>: Restore Play, Play Next and Add to Queue, and
+ask about mixed folders.</li>
+<li><code>clear</code>: Hide all Player Explorer context actions without
+changing your default media player.</li>
+<li><code>listing</code>: Arrow through Explorer actions. Space checks
+or clears an action.</li>
+</ul>
 <h4 id="module-level-quillappsplayer_sessionpy">(module level)
 (<code>quill/apps/player_session.py</code>)</h4>
 <ul>
 <li><code>choice</code>: Restore paused, resume playing automatically,
-or start fresh. Only local files are restored.</li>
+or start fresh. Only local files are restored. A saved queue with no
+loaded track always stays stopped.</li>
 </ul>
 <h4 id="module-level-quillappsplayer_speech_prefspy">(module level)
 (<code>quill/apps/player_speech_prefs.py</code>)</h4>

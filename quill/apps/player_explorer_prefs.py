@@ -21,12 +21,17 @@ def folder_mode() -> str:
 def build(host: Any, page: Any, sizer: Any) -> Any:
     import wx
 
-    registry = registration.installed_registry()
+    registry = None if getattr(host, "_safe_mode", False) else registration.installed_registry()
+    batch = registry is not None and registry.batch_enabled
+    selection_hint = (
+        "Explorer actions accept one bounded selection of files or folders. "
+        if batch
+        else "Explorer actions apply to one selected file or folder. "
+    )
     intro = wx.StaticText(
         page,
         label=(
-            "Explorer actions apply to one selected file or folder. "
-            "On Windows 11, use Show more options. "
+            selection_hint + "On Windows 11, use Show more options. "
             "The default media player is independent."
         ),
     )

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Changelog</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -141,34 +162,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -264,9 +258,12 @@ not released)</h2>
 <ul>
 <li><p><strong>Explorer playback commands (review candidate).</strong>
 Windows installed Player adds customizable classic Play, Play Next, Add
-to Queue and optional recursive folder actions. Mixed folders and local
-playlists are handled separately. Native Windows acceptance and real
-Explorer multi-selection remain pending; Default apps stays
+to Queue, optional Add to Playlist and recursive folder actions. Add to
+Playlist creates a new M3U8 or copies a safe local template to a new
+destination; originals and the active queue stay intact. A queue without
+a loaded track persists and always restores stopped. Mixed folders and
+local playlists are handled separately. Native Windows acceptance and
+real Explorer multi-selection remain pending; Default apps stays
 independent.</p></li>
 <li><p>Preferences &gt; Startup restores the last local listening
 session paused by default. Opt into automatic playback or start fresh.

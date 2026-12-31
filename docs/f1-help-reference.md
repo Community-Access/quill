@@ -1652,13 +1652,15 @@ Control coverage: 452 audited sites (452 helped).
 
 ## QUILL Player
 
-Control coverage: 102 audited sites (102 helped).
+Control coverage: 107 audited sites (107 helped).
 
 ### Every window, and what it is for
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
 **Add Bookmark.** A note to keep with the bookmark being added at the current position. The note is what the Bookmarks list shows for this bookmark, and what is read aloud when playback reaches it again.
+
+**Add to Playlist.** Make a new local M3U8 from the Explorer selection, or copy an existing local playlist first. Both choices require a new destination. Existing playlists, audio and the current queue stay as they are.
 
 **Ask.** A conversation about the book you are listening to, on whichever AI is in use: the book's title, the chapter, your place in it and the list of chapters go with every message, and the audio never does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Remind me who this character is and a few more.
 
@@ -1704,6 +1706,8 @@ Control coverage: 102 audited sites (102 helped).
 
 **Plugin Chain.** The VST3 plugins your sound plays through, top to bottom in the order it reaches them. Use plugins turns them on or off; Add, Remove, Move Up and Move Down edit the chain; Bypass lets the sound pass one by; Settings opens its settings as ordinary controls. A plugin that stops working is set aside and Player plays on without it.
 
+**Preparing Explorer selection.** Player checks local audio without changing playback. Cancel leaves the playlist unchanged.
+
 **QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, then the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title; your place is saved as you listen, so a book resumes where you left it. Preferences > Startup chooses whether the last local session opens paused, plays, or starts fresh. Nothing here needs an account, and playback stays on this computer.
 
 **Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
@@ -1719,6 +1723,8 @@ Control coverage: 102 audited sites (102 helped).
 **Sleep Timer.** When playback pauses on its own: after a number of minutes, at the end of this chapter (an item with chapters only) or at the end of this track. It fades out first, so you are not woken by a sudden stop, and keeps your place. Custom minutes takes any number from 1 to 720.
 
 **Winamp Keys.** Every key QUILL Player answers, one to a line, made from the key map itself so it is always current. Review it with the arrow keys; Copy puts the list on the clipboard.
+
+**Windows titled "Choose audio from...".** Choose a specific playlist in the folder or use its audio files in natural order. The choices are separate, and Cancel changes nothing.
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
@@ -1835,9 +1841,24 @@ Control coverage: 102 audited sites (102 helped).
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.
+#### (module level) (`quill/apps/player_explorer.py`)
+
+- `dialog`: Checking local audio. Cancel leaves playback and the playlist unchanged.
+- `dialog`: Choose one playlist or folder audio. Escape cancels the entire request.
+#### (module level) (`quill/apps/player_explorer_playlist.py`)
+
+- `dialog`: Choose a blank playlist or copy a local template. Cancel changes nothing.
+- `picker`: Choose a local playlist to copy. The original is never edited.
+- `picker`: Choose a new .m3u8 file name. Existing files cannot be replaced.
+#### (module level) (`quill/apps/player_explorer_prefs.py`)
+
+- `choice`: Choose how mixed folders are handled. Ambiguous playlists are always reviewed.
+- `reset`: Restore Play, Play Next and Add to Queue, and ask about mixed folders.
+- `clear`: Hide all Player Explorer context actions without changing your default media player.
+- `listing`: Arrow through Explorer actions. Space checks or clears an action.
 #### (module level) (`quill/apps/player_session.py`)
 
-- `choice`: Restore paused, resume playing automatically, or start fresh. Only local files are restored.
+- `choice`: Restore paused, resume playing automatically, or start fresh. Only local files are restored. A saved queue with no loaded track always stays stopped.
 #### (module level) (`quill/apps/player_speech_prefs.py`)
 
 - `show_line`: Show playback status on the braille display after each key: after a playback key, your braille display shows the play state, position, speed and chapter or track, starting with whatever changed, while speech says only what changed. It stays until your screen reader's message time runs out, then the display returns to where you were. It updates by itself, when a chapter or track changes, only while the Player is the active window. NVDA and JAWS show it; Narrator cannot braille without speaking, so under Narrator the display shows the spoken words. Ctrl+F6 shows the line at any time. Saved for next time.
