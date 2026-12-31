@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -141,34 +162,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -3390,9 +3384,9 @@ it plays without a connection. Unavailable until an episode is
 selected.</li>
 <li><code>self._pause_btn</code>: Pauses the selected episode’s download
 while it is running, or resumes it when it is paused.</li>
-<li><code>self._remove_download_btn</code>: Deletes the downloaded file
-of the selected episode to free space. The episode stays in the podcast
-and can still be streamed.</li>
+<li><code>self._remove_download_btn</code>: Moves the selected episode
+download to the system Trash or Recycle Bin. The episode stays in the
+podcast and can still be streamed.</li>
 <li><code>self._chapters_btn</code>: Lists the selected episode’s
 chapters so you can jump straight to one. Unavailable when the episode
 has no chapters.</li>

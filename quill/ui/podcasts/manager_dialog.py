@@ -351,7 +351,7 @@ class PodcastManagerDialog(
         self._pause_btn.Enable(False)
         self._remove_download_btn = wx.Button(self.dialog, label="&Remove Download")
         self._remove_download_btn.SetHelpText(
-            "Deletes the downloaded file of the selected episode to free space. "
+            "Moves the selected episode download to the system Trash or Recycle Bin. "
             "The episode stays in the podcast and can still be streamed."
         )
         self._remove_download_btn.Enable(False)
@@ -738,21 +738,15 @@ class PodcastManagerDialog(
     # -- move / rename / delete ----------------------------------------------
 
     def _delete_downloaded_files_for_removed_shows(self, removed: list[PodcastShow]) -> int:
-        """Best-effort removal of downloaded files for unsubscribed shows;
-        returns how many files were deleted. Never the reason a delete fails."""
-        deleted = 0
-        for show in removed:
-            for episode in show.episodes:
-                if not episode.downloaded_path:
-                    continue
-                path = Path(episode.downloaded_path)
-                try:
-                    if path.exists():
-                        path.unlink()
-                        deleted += 1
-                except OSError:
-                    continue
-        return deleted
+        """Move redownloadable copies to Trash; keep sources if refused."""
+        from quill.core.podcasts.retention import remove_downloaded_copy
+
+        return sum(
+            remove_downloaded_copy(episode, recoverable=True)
+            for show in removed
+            for episode in show.episodes
+            if episode.downloaded_path
+        )
 
     def _on_delete_folder(self, folder: object) -> None:
         """Delete a folder, and decide what happens to what is inside it.

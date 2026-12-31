@@ -109,14 +109,22 @@ def remove_download(
     if path is None:
         return "That is not downloaded, so there is nothing to remove."
     name = str(getattr(station, "name", "") or path.name)
+    from quill.core.native_trash import move_to_trash, trash_name
+
     try:
-        path.unlink()
+        move_to_trash(path)
     except OSError as error:
         return f"{name} could not be removed. {error}"
     sidecar = path.with_suffix(path.suffix + ".licence.txt")
     try:
         if sidecar.is_file():
-            sidecar.unlink()
-    except OSError:  # the audio is gone, which is what was asked for
-        pass
-    return f"Removed the download of {name}. It can be played from its source again."
+            move_to_trash(sidecar)
+    except OSError:
+        return (
+            f"Moved the download of {name} to the {trash_name()}, but kept its licence note."
+            " It can be played from its source again."
+        )
+    return (
+        f"Moved the download of {name} to the {trash_name()}."
+        " It can be played from its source again."
+    )

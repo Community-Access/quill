@@ -82,3 +82,38 @@ def test_empty_folder_returns_empty_list() -> None:
     library = PodcastLibrary()
     folder = library.add_folder("Empty")
     assert _shows_in_folder_subtree(library, folder.id) == []
+
+
+def test_folder_unfollow_trashes_only_recoverable_downloads(tmp_path, monkeypatch) -> None:
+    from quill.core import native_trash
+    from quill.core.podcasts.models import PodcastEpisode
+    from quill.ui.podcasts.manager_dialog import PodcastManagerDialog
+
+    moved = tmp_path / "moved.mp3"
+    good = tmp_path / "good.mp3"
+    bad = tmp_path / "bad.mp3"
+    local = tmp_path / "local.mp3"
+    for path in (good, bad, local):
+        path.write_bytes(b"synthetic")
+
+    def trash(path):
+        if path == bad:
+            raise OSError("Trash refused")
+        path.rename(moved)
+
+    monkeypatch.setattr(native_trash, "move_to_trash", trash)
+    show = PodcastShow(id="s1", title="Show", feed_url="https://a/feed.xml")
+    show.episodes = [
+        PodcastEpisode(
+            guid="good", title="Good", audio_url="https://a/good.mp3", downloaded_path=str(good)
+        ),
+        PodcastEpisode(
+            guid="bad", title="Bad", audio_url="https://a/bad.mp3", downloaded_path=str(bad)
+        ),
+        PodcastEpisode(guid="local", title="Local", audio_url="", downloaded_path=str(local)),
+    ]
+    assert PodcastManagerDialog._delete_downloaded_files_for_removed_shows(None, [show]) == 1
+    assert moved.exists() and not good.exists()
+    assert bad.exists() and local.exists()
+    assert show.episodes[1].downloaded_path == str(bad)
+    assert show.episodes[2].downloaded_path == str(local)

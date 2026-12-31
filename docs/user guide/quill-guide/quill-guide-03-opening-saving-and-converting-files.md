@@ -417,8 +417,11 @@ saving, you will find these:
   Print or Print Studio.
 - **Run Current File** runs the saved file with the program it belongs to, and
   **Open Target at Cursor** opens the path or link under the cursor.
-- **Rename Current File...** and **Delete Current File...** rename or delete the
-  file on disk without leaving the editor.
+- **Rename Current File...** renames the file on disk without leaving the
+  editor. **Delete Current File...** asks before moving the saved file to the
+  Windows Recycle Bin or macOS Trash. Restore it there if needed. If the
+  system refuses the move or the location is not supported, the editor keeps
+  the original and its open tab. It never substitutes permanent deletion.
 - **Close Document** closes the current tab.
 - **Exit** closes QUILL.
 

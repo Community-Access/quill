@@ -46,7 +46,7 @@ def remove_all_downloads_prompt(
         return False
     suffix = f" ({len(kept)} marked Keep This Episode will stay)" if kept else ""
     answer = wx.MessageBox(  # MSGBOX-OK: parented confirmation for a shared action
-        f"Remove {len(removable)} downloaded file(s) for {show.title}?{suffix} "
+        f"Move {len(removable)} downloaded file(s) for {show.title} to Trash?{suffix} "
         "Your episodes and played state are untouched.",
         "Remove All Downloads",
         wx.ICON_QUESTION | wx.YES_NO | wx.NO_DEFAULT,
@@ -54,8 +54,13 @@ def remove_all_downloads_prompt(
     )
     if answer != wx.YES:
         return False
-    removed = sum(1 for episode in removable if retention.remove_downloaded_copy(episode))
-    spoken = f"Removed {removed} downloaded file(s) for {show.title}"
+    removed = sum(
+        1 for episode in removable if retention.remove_downloaded_copy(episode, recoverable=True)
+    )
+    spoken = (
+        f"Moved {removed} downloaded file(s) for {show.title} to Trash;"
+        f" {len(removable) - removed} kept"
+    )
     if kept:
         spoken += f"; kept {len(kept)} marked Keep This Episode"
     announce(spoken)

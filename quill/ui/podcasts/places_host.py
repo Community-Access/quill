@@ -511,8 +511,10 @@ class CastPlacesHostMixin(CastPlaceContentMixin, CastPlaceNoticeMixin):
         elif place_id == "downloads":
             from quill.core.podcasts.retention import remove_downloaded_copy
 
-            if remove_downloaded_copy(episode):
-                said = f"Removed the downloaded copy of {episode.title}. It still streams."
+            if remove_downloaded_copy(episode, recoverable=True):
+                said = f"Moved the downloaded copy of {episode.title} to Trash. It still streams."
+            else:
+                said = "Could not move the download to Trash. The file was kept."
         elif place_id == "continue_listening":
             from quill.core.podcasts.position_sync import remember_position
 

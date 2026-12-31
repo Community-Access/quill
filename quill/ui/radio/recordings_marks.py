@@ -99,34 +99,32 @@ def remove_marked(dialog: Any, *, ask: Callable[[str], bool] | None = None) -> b
     order = [entry.id for entry in dialog._entries]
     current = dialog._selected()
     landing = landing_after(order, current.id if current else None, marks.keys)
-    from quill.core.radio.recording_song_log import SIDECAR_SUFFIX, companions
+    from quill.core.radio.recording_song_log import companions
     from quill.ui import undo_last_ui
 
     paths = [entry.path for entry in doomed]
     paths += [log for path in list(paths) for log in companions(path)]
     held = undo_last_ui.hold_or_delete(paths)
-    failed = 0
-    if not held:
-        for path in paths:
-            try:
-                path.unlink(missing_ok=True)
-            except OSError:
-                failed += 0 if path.name.endswith(SIDECAR_SUFFIX) else 1
+    failed_ids = {entry.id for entry in doomed if entry.path.exists()}
+    failed = len(failed_ids)
 
     def _undo() -> None:
         undo_last_ui.restore(held)
         dialog._refresh(keep_selection=False)
 
     removed = len(doomed) - failed
-    undo_last_ui.remember(
-        "Delete Recordings",
-        plural(removed, _NOUN),
-        "",
-        _undo,
-        dispose=lambda: undo_last_ui.discard(held),
-    )
-    marks.clear()
-    dialog._announce(undo_last_ui.offer(deleted_sentence(removed, _NOUN, failed=failed)))
+    sentence = deleted_sentence(removed, _NOUN, failed=failed)
+    if held:
+        undo_last_ui.remember(
+            "Delete Recordings",
+            plural(removed, _NOUN),
+            "",
+            _undo,
+            dispose=lambda: undo_last_ui.discard(held),
+        )
+        sentence = undo_last_ui.offer(sentence)
+    marks.keep_only(failed_ids)
+    dialog._announce(sentence)
     dialog._refresh(keep_selection=False)
     _land(dialog, landing)
     return removed > 0

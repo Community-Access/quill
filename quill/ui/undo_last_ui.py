@@ -202,8 +202,8 @@ def hold_or_delete(paths: list[Path], *, downloads: list[Any] | None = None) -> 
     """Move *paths* aside so Ctrl+Z can bring them back -- or delete them.
 
     Returns the held mapping (empty when nothing was held). With no active
-    slot, or no data directory, the files are deleted outright exactly as
-    before: undo must never turn a delete into a leak.
+    slot, or no data directory, use the system Trash; never unlink as a
+    fallback. Callers count the actual remaining files.
     """
     directory = _step_dir()
     from quill.ui import undo_file_jobs
@@ -216,9 +216,11 @@ def hold_or_delete(paths: list[Path], *, downloads: list[Any] | None = None) -> 
             references=[(episode, str(episode.downloaded_path)) for episode in downloads or ()],
         )
     if _slot is None or directory is None:
+        from quill.core.native_trash import move_to_trash
+
         for path in paths:
             try:
-                path.unlink(missing_ok=True)
+                move_to_trash(path)
             except OSError:
                 continue
         return {}

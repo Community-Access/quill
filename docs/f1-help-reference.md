@@ -1391,7 +1391,7 @@ Control coverage: 452 audited sites (452 helped).
 - `settings_btn`: Opens the settings every podcast starts with: playback mode, how long episodes are kept, speed and downloads.
 - `self._download_btn`: Downloads the selected episode so it plays without a connection. Unavailable until an episode is selected.
 - `self._pause_btn`: Pauses the selected episode's download while it is running, or resumes it when it is paused.
-- `self._remove_download_btn`: Deletes the downloaded file of the selected episode to free space. The episode stays in the podcast and can still be streamed.
+- `self._remove_download_btn`: Moves the selected episode download to the system Trash or Recycle Bin. The episode stays in the podcast and can still be streamed.
 - `self._chapters_btn`: Lists the selected episode's chapters so you can jump straight to one. Unavailable when the episode has no chapters.
 - `unsubscribe_btn`: Removes the selected podcast from your library, along with your place in its episodes. Asks first, and says what happens to anything you have downloaded. The Delete key does the same thing.
 - `close_btn`: Closes the Podcast Manager. Anything playing keeps playing.

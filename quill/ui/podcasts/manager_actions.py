@@ -259,16 +259,18 @@ class ManagerActionsMixin:
         """
         from quill.core.podcasts.retention import remove_downloaded_copy
 
-        removed = sum(
-            1 for _index, _show, episode in self._selected_rows() if remove_downloaded_copy(episode)
-        )
+        candidates = [
+            episode for _index, _show, episode in self._selected_rows() if episode.downloaded_path
+        ]
+        removed = sum(remove_downloaded_copy(episode, recoverable=True) for episode in candidates)
         if not removed:
-            self._announce("None of those had a downloaded copy.")
+            self._announce("No downloaded files were moved to Trash.")
             return
         self._on_library_changed()
         self._refresh_episode_list()
         self._announce(
-            f"Removed {removed} downloaded copy(ies). The episodes are still in your library."
+            f"Moved {removed} downloaded copy(ies) to Trash; {len(candidates) - removed} kept. "
+            "The episodes are still in your library."
         )
 
     # -- per-show actions ------------------------------------------------

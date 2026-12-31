@@ -181,3 +181,25 @@ def test_retention_hooks_are_not_shared_with_a_worker(tmp_path: Path) -> None:
         assert not target.exists()
     finally:
         retention.set_delete_hook(previous)
+
+
+def test_explicit_recoverable_delete_does_not_clear_failed_metadata(tmp_path, monkeypatch):
+    from quill.core import native_trash
+    from quill.core.podcasts.retention import remove_downloaded_copy
+
+    episode = _downloaded_episode(tmp_path, "locked.mp3", published="2026-07-01")
+    original = episode.downloaded_path
+
+    def refused(_path):
+        raise OSError("Trash not available")
+
+    monkeypatch.setattr(native_trash, "move_to_trash", refused)
+    assert not remove_downloaded_copy(episode, recoverable=True)
+    assert episode.downloaded_path == original
+    assert Path(original).exists()
+
+    recovered = tmp_path / "recovered.mp3"
+    monkeypatch.setattr(native_trash, "move_to_trash", lambda path: path.rename(recovered))
+    assert remove_downloaded_copy(episode, recoverable=True)
+    assert not episode.downloaded_path
+    assert recovered.exists()

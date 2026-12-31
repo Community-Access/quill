@@ -89,15 +89,20 @@ class _RemoveHarness(PowerToolsActionsMixin):
         return -1
 
 
-def test_delete_current_file_removes_file_when_user_answers_yes(tmp_path) -> None:
+def test_delete_current_file_removes_file_when_user_answers_yes(tmp_path, monkeypatch) -> None:
     import wx
 
     target = tmp_path / "gone.txt"
     target.write_text("x")
+    from quill.core import native_trash
+
+    recovered = tmp_path / "recovered.txt"
+    monkeypatch.setattr(native_trash, "move_to_trash", lambda file: file.rename(recovered))
     harness = _RemoveHarness(target, wx.YES)
     harness.delete_current_file()
     assert not target.exists()
-    assert harness.status == "Deleted gone.txt"
+    assert recovered.read_text() == "x"
+    assert harness.status == f"Moved gone.txt to the {native_trash.trash_name()}"
 
 
 def test_delete_current_file_keeps_file_when_user_answers_no(tmp_path) -> None:

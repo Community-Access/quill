@@ -147,10 +147,12 @@ class FileJobs:
                     paths, directory, on_error=lambda path, _error: errors.append(path)
                 )
             else:
+                from quill.core.native_trash import move_to_trash
+
                 result = {}
                 for path in paths:
                     try:
-                        path.unlink(missing_ok=True)
+                        move_to_trash(path)
                     except OSError:
                         logger.exception("Could not remove a downloaded file")
                         errors.append(path)

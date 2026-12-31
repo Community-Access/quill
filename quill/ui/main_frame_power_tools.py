@@ -802,22 +802,25 @@ class PowerToolsActionsMixin(
             return
         path = self.document.path
         wx = self._wx
+        from quill.core.native_trash import move_to_trash, trash_name
+
+        destination = trash_name()
         answer = self._show_message_box(
-            f"Delete {path.name} from disk? This cannot be undone.",
-            "Delete File",
+            f"Move {path.name} to the {destination}? You can restore it there.",
+            f"Move to {destination}",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
         )
         if answer != wx.YES:
             return
         try:
-            path.unlink()
+            move_to_trash(path)
         except OSError as error:
-            self._set_status(f"Could not delete file: {error}")
+            self._set_status(f"Could not move file to {destination}: {error}")
             return
         index = self._current_tab_index()
         if index >= 0:
             self._close_tab(index)
-        self._set_status(f"Deleted {path.name}")
+        self._set_status(f"Moved {path.name} to the {destination}")
 
     # ----------------------------------------- EDS-21 HTML / entity transforms
     def strip_html_tags(self) -> None:
