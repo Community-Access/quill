@@ -1619,7 +1619,7 @@ Control coverage: 452 audited sites (452 helped).
 
 ## QUILL Player
 
-Control coverage: 101 audited sites (101 helped).
+Control coverage: 102 audited sites (102 helped).
 
 ### Every window, and what it is for
 
@@ -1671,11 +1671,13 @@ Control coverage: 101 audited sites (101 helped).
 
 **Plugin Chain.** The VST3 plugins your sound plays through, top to bottom in the order it reaches them. Use plugins turns them on or off; Add, Remove, Move Up and Move Down edit the chain; Bypass lets the sound pass one by; Settings opens its settings as ordinary controls. A plugin that stops working is set aside and Player plays on without it.
 
-**QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, then the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title; your place is saved as you listen, so a book resumes where you left it. Nothing here needs an account, and playback stays on this computer.
+**QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, then the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title; your place is saved as you listen, so a book resumes where you left it. Preferences > Startup chooses whether the last local session opens paused, plays, or starts fresh. Nothing here needs an account, and playback stays on this computer.
 
 **Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
 
 **Recap.** The AI's reminder of what was happening up to your place in the book, with nothing from further on. It is made from the book's own text or a transcript of at most five minutes, made on this computer. Copy puts it on the clipboard.
+
+**Set as Default Media Player.** Open Windows Default apps to select QUILL Player for supported media types. Windows, not Player, changes your choice. The installed app must be registered.
 
 **Show and Hide Key.** Choose one key that shows and hides the player from any program. Type it, for example with Ctrl, Alt and Shift held, or leave the box empty for no key. A key another QuillVille app already uses is refused, and you are told whose it is.
 
@@ -1800,6 +1802,9 @@ Control coverage: 101 audited sites (101 helped).
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.
+#### (module level) (`quill/apps/player_session.py`)
+
+- `choice`: Restore paused, resume playing automatically, or start fresh. Only local files are restored.
 #### (module level) (`quill/apps/player_speech_prefs.py`)
 
 - `show_line`: Show playback status on the braille display after each key: after a playback key, your braille display shows the play state, position, speed and chapter or track, starting with whatever changed, while speech says only what changed. It stays until your screen reader's message time runs out, then the display returns to where you were. It updates by itself, when a chapter or track changes, only while the Player is the active window. NVDA and JAWS show it; Narrator cannot braille without speaking, so under Narrator the display shows the spoken words. Ctrl+F6 shows the line at any time. Saved for next time.

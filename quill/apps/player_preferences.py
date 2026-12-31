@@ -143,6 +143,7 @@ def open_preferences(host: Any) -> None:
                 host._choose_output_device,
                 key="player.output_device",
             ),
+            _default_player_action(host),
             app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),
             slider_keys.preference_action(host),
             *_grouped(speed_prefs.preference_actions(host), pages.SPEED_GROUP),
@@ -428,3 +429,16 @@ def _control(host: Any, key: str) -> Any:
     if callable(show):
         show(panel)
     return control
+
+
+def _default_player_action(host: Any) -> Any:
+    from quill.apps.player_windows_defaults import open_windows_defaults
+    from quill.ui.app_preferences_dialog import PreferenceAction
+
+    return PreferenceAction(
+        "Set as Default Media Player...",
+        "Open Windows Default apps; choose QUILL Player for each supported file type. "
+        "Nothing changes automatically. Install Player if it is not listed.",
+        lambda: open_windows_defaults(host),
+        key="player.windows_default",
+    )

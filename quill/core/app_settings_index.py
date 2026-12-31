@@ -220,6 +220,12 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         description="Which sound card the book plays out of. Also Sound, Ctrl+Shift+K.",
         aliases=("speakers", "headphones", "sound card", "device"),
     ),
+    SettingEntry(
+        "player.windows_default",
+        "Set as Default Media Player",
+        description="Open Windows Default apps. Choose QUILL Player for each type.",
+        aliases=("default apps", "open with", "file association", "windows"),
+    ),
     # --- Preferences itself: the Deck (quill/core/media/deck_settings.py) -------
     SettingEntry(
         "player.seek_step",

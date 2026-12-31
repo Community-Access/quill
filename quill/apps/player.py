@@ -43,6 +43,7 @@ from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_mini import PlayerMiniPlayerMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_plugins import PlayerPluginsMixin
+from quill.apps.player_session import PlayerSessionMixin
 from quill.apps.player_sleep import PlayerSleepMixin
 from quill.apps.player_sound import PlayerSoundMixin
 from quill.apps.player_speech import PlayerSpeechMixin, apply_self_voice
@@ -51,7 +52,6 @@ from quill.apps.player_status import PlayerStatusMixin
 from quill.apps.player_transport import NowPlayingTitle, PlayerTransportMixin
 from quill.apps.player_tray import PlayerTrayMixin
 from quill.apps.player_winamp_switches import PlayerWinampSwitchesMixin
-from quill.core.media import format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within, unsupported_headings
 from quill.core.media.folder_book import open_folder_book
@@ -68,8 +68,8 @@ from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 from quill.ui.spoken_name import set_spoken_name
 
 _TITLE = "QUILL Player"  # was Quill Media Player; ids, data and AppId keep "player"
-_VERSION = "1.0.0"
-_BUILD = 4  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_VERSION = "1.1.0"
+_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 _IPC_SLOT = "player"
 
@@ -88,6 +88,7 @@ class QuillMediaPlayerFrame(
     PlayerSoundMixin,  # the effects (part 4): before the readouts, whose keys it answers
     PlayerPluginsMixin,  # VST3 plugins (winamp.md part 5): off until turned on
     PlayerListeningMixin,  # the readouts, review, jumps, stop marker (part 2)
+    PlayerSessionMixin,
     PlayerSleepMixin,
     PlayerHistoryMixin,
     PlayerSpeechMixin,  # verbosity, the braille line, the Windows voice: shapes _say
@@ -148,6 +149,10 @@ class QuillMediaPlayerFrame(
         self._compact = False
         # The AI rows and the two recaps read their keys from APP_KEYMAPS.
         self._apply_app_keymap("player")
+        from quill.apps import player_session
+
+        player_session.register_preferences()
+        self._session_forgotten = False
         self._build_menu_bar()
         self._build_main_panel()
         self._apply_saved_layout()  # minimal until you show more (player_layout)
@@ -157,7 +162,9 @@ class QuillMediaPlayerFrame(
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
         # Persist the listening position periodically so resume works next launch.
         self._resume_timer = wx.Timer(self.frame)
-        self.frame.Bind(wx.EVT_TIMER, lambda _e: self._save_resume(), self._resume_timer)
+        self.frame.Bind(
+            wx.EVT_TIMER, lambda _e: player_session.checkpoint(self), self._resume_timer
+        )
         self._resume_timer.Start(15_000)
         self._sleep_timer = wx.Timer(self.frame)
         self.frame.Bind(wx.EVT_TIMER, lambda _e: self._on_sleep_fired(), self._sleep_timer)
@@ -165,7 +172,10 @@ class QuillMediaPlayerFrame(
         player_close.bind(self)  # and destroying the frame stops them too
         # A file path or an https address (player_address.py); a second launch
         # hands its own over through the same door.
-        self._open_launch_arguments(str(raw) for raw in initial_paths or [])
+        if initial_paths:
+            self._open_launch_arguments(str(raw) for raw in initial_paths)
+        elif not safe_mode and player_session.startup_mode() != "fresh":
+            player_session.restore_session(self, autoplay=player_session.startup_mode() == "play")
         self._start_handover_poll()
         self._start_crossfade_clock()  # idle unless Preferences turns crossfade on
         self._restore_balance()  # the balance and Mono you left (player_listening)
@@ -354,6 +364,9 @@ class QuillMediaPlayerFrame(
                     status.SetStatusText(value, index)
             self._announce_reached_notes()
             self._refresh_playlist()
+            from quill.apps.player_session import checkpoint_on_track_change
+
+            checkpoint_on_track_change(self)
             self._refresh_deck()  # silent: the reader is never told the clock moved
             self._sync_chapter_buttons()
             self._sleep_tick()  # the end of the chapter, crossed (player_sleep)
@@ -425,6 +438,7 @@ class QuillMediaPlayerFrame(
         if not self._player.load(str(audio_path), chapters, resume_ms=resume):
             self._show_message_box(f"Could not play {audio_path.name}.", _TITLE)
             return
+        self._session_forgotten = False
         self._book_path = audio_path
         self._book_key = str(ncx)
         self._chapters = chapters
@@ -492,6 +506,7 @@ class QuillMediaPlayerFrame(
         if not self._player.load(str(path), chapters, resume_ms=resume):
             self._show_message_box(f"Could not open {path.name}.", _TITLE)
             return
+        self._session_forgotten = False
         self._book_path = path
         self._book_key = str(path)
         self._chapters = chapters
@@ -508,34 +523,6 @@ class QuillMediaPlayerFrame(
         if self._magical and resume > 0:
             self._announce(self._welcome_back(resume))
 
-    def _welcome_back(self, resume_ms: int) -> str:
-        """A spoken welcome-back recap: chapter (if known) + where you left off."""
-        where = format_spoken(resume_ms)
-        chapter = self._chapter_title_at(resume_ms)
-        if chapter:
-            return f"Welcome back. {chapter}, resuming at {where}."
-        return f"Welcome back. Resuming at {where}."
-
-    def _chapter_title_at(self, ms: int) -> str:
-        """The title of the chapter containing ``ms``, or '' when unknown."""
-        best = ""
-        for chapter in self._chapters:
-            if getattr(chapter, "start_ms", 0) <= ms:
-                best = getattr(chapter, "title", "") or best
-            else:
-                break
-        return best
-
-    @staticmethod
-    def _read_chapters(path: Path) -> list:
-        """Best-effort chapter extraction (ID3 / M4B); empty on any failure."""
-        try:
-            from quill.core.speech.audiobook import read_chapters
-
-            return read_chapters(path)
-        except Exception:  # noqa: BLE001 - a book without readable chapters still plays
-            return []
-
     def _on_finished(self) -> None:
         # Continuous play by the shared order rules: repeat, shuffle, stop after.
         self._after_track_finished()
@@ -551,6 +538,7 @@ class QuillMediaPlayerFrame(
         path = payload_path(payload)
         if path and "://" not in path:  # a LibriVox address is not a file
             self._book_path = Path(path)
+        self._session_forgotten = False
         self._remember_played(title, kept or path)  # Play History, Ctrl+H (player_history)
         # B, Z, Enter in the Playlist and the next track: the title follows.
         self._now_playing.SetValue(title)

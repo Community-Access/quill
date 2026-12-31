@@ -468,7 +468,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     def _on_open_playlist(self, _event: Any = None) -> None:
         import wx
 
-        from quill.core.media.playlist_files import OPEN_WILDCARD, read_playlist_text
+        from quill.core.media.playlist_files import OPEN_WILDCARD
 
         with wx.FileDialog(
             self.frame,
@@ -479,15 +479,21 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             path = Path(picker.GetPath())
+        self._load_playlist_file(path)
+
+    def _load_playlist_file(self, path: Path) -> bool:
+        """Open the exact file, whether from File > Open Playlist or the shell."""
+        from quill.core.media.playlist_files import read_playlist_text
+
         try:
             text = path.read_text(encoding="utf-8-sig", errors="replace")
         except OSError as error:
             self._show_message_box(f"Could not read {path.name}.\n\n{error}", "QUILL Player")
-            return
+            return False
         read = read_playlist_text(text, path)
         if not read.items:
             self._announce(f"{path.name} has nothing this player can play.")
-            return
+            return False
         self._replace_playlist(read.items, whole_book=False, current=-1)
         self._remember_playlist_source(path)
         self._play_row(0)
@@ -495,6 +501,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
             f" Left out {read.skipped} that could not be found or played." if read.skipped else ""
         )
         self._announce(f"{len(read.items)} items from {path.stem}.{skipped}")
+        return True
 
     def _on_save_playlist(self, _event: Any = None) -> None:
         import wx

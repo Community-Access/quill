@@ -145,7 +145,11 @@ class PlayerAddressMixin:
     def _open_launch_file(self, path: Path) -> bool:
         """A file: a DAISY book by its ``.ncx`` or as a DAISY zip (QUILL's Send to
         Media Player, PRD 8.3), otherwise as File > Open loads it."""
+        from quill.core.windows_media import PLAYER_PLAYLIST_TYPES
+
         suffix = path.suffix.lower()
+        if suffix in PLAYER_PLAYLIST_TYPES:
+            return self._load_playlist_file(path)
         if suffix == ".ncx":
             self._load_daisy(path)
             return True

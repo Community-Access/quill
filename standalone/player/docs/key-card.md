@@ -19,6 +19,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Ctrl+Alt+D** | Open DAISY Book |
 | **Alt+L** | Book Library |
 | **Ctrl+L** | Open Location |
+| **Ctrl+Shift+L** | Continue Listening |
 
 ## Play
 
@@ -58,7 +59,6 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Ctrl+Alt+M** | Go to Bookmarks List |
 | **Alt+Shift+1** | Say Elapsed Time |
 | **Alt+Shift+2** | Say Time Left |
-| **Shift+R** | Review the End |
 | **Alt+Shift+J** | Jump By |
 
 ## Playlist

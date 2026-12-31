@@ -364,8 +364,9 @@ in each.</p>
 <li><strong>File</strong> (Alt+F) — opening things: Open File (Ctrl+O),
 Open Folder as Book (Shift+L), Open Location (Ctrl+L), Open DAISY Book
 (Ctrl+Alt+D), Book Library (Alt+L), Audiobookshelf Library
-(Alt+Shift+K), Open Playlist (Ctrl+Alt+O), Save Playlist (Ctrl+S) and
-File Info (Alt+3). Then Bookmarks &amp; Sync (export and import), Back
+(Alt+Shift+K), Open Playlist (Ctrl+Alt+O), Save Playlist (Ctrl+S), File
+Info (Alt+3), Continue Listening (Ctrl+Shift+L) and Forget Last Session
+(Ctrl+Alt+Shift+L). Then Bookmarks &amp; Sync (export and import), Back
 Up Family Settings (Ctrl+Shift+F10), Restore Family Settings
 (Ctrl+Shift+F11), Preferences (Ctrl+,), Minimize to Tray (Ctrl+W), the
 Show and Hide Key (Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).</li>
@@ -485,6 +486,21 @@ Changes</strong> remembers the arrangement for later searches. Cancel
 without applying leaves saved preferences unchanged. Book titles,
 authors, availability, and actual playback remain intact; results with
 ambiguous identities retain their directory order.</p>
+<h3 id="open-files-from-windows">Open files from Windows</h3>
+<p>The installed QUILL Player appears in File Explorer’s <strong>Open
+with</strong> and in Windows <strong>Settings &gt; Apps &gt; Default
+apps</strong> for audio files, audiobooks and supported playlists. The
+installer does not change your existing choices.</p>
+<p>Press <strong>Ctrl+,</strong> for Preferences, select General, then
+choose <strong>Set as Default Media Player</strong> (or search for that
+name in Find a setting). Press F1 for instructions. Windows opens
+Default apps, where you can find QUILL Player and choose it for each
+format. If Player isn’t listed, install it: the portable copy
+deliberately makes no registry changes. Player plays sound rather than
+displaying video, so it does not register video file types.</p>
+<p>Opening a file or supported playlist from Explorer passes it to the
+running Player if it is already open. Windows passes one file per Open
+with command.</p>
 <h2 id="3a-the-playlist">3a. The Playlist</h2>
 <p>The Playlist is the list of what plays, in order. Opening a file
 makes a Playlist of one; opening a folder or a book with several files
@@ -3626,6 +3642,23 @@ so nothing you typed is lost. And writing to <strong><a
 href="mailto:support@community-access.org">support@community-access.org</a></strong>
 yourself always works just as well: there is no form you have to use.
 Say which app you were using and what happened.</p>
+<h3 id="continue-the-last-listening-session-110">Continue the last
+listening session (1.1.0)</h3>
+<p>In Preferences, choose Startup. Restore last session (paused) is the
+default: Player opens your last local audio file or multi-file playlist
+at the remembered track and time, without starting sound. Choose Restore
+and resume playback to start playing automatically, or Start fresh to
+show an empty player. File &gt; Continue Listening (Ctrl+Shift+L) starts
+the current media or restores the last local session and plays it. File
+&gt; Forget Last Session (Ctrl+Alt+Shift+L) removes the session
+checkpoint but keeps individual file positions and bookmarks. The
+current media is not stopped.</p>
+<p>The session is saved periodically and on exit; a sudden interruption
+may lose the most recent few seconds. Opening a file explicitly takes
+priority. A missing or changed track prevents restoration, rather than
+playing the wrong track: open the file or playlist again, or forget the
+saved session. For privacy, remote streams and network paths are not
+automatically reopened.</p>
 </main>
 </body>
 </html>

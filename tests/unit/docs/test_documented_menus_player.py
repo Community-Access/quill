@@ -31,6 +31,10 @@ DOCS = [
     # The release notes and announcement for the coming release name menus too.
     ROOT / "standalone" / "player" / "docs" / "release-notes-1.0.md",
     ROOT / "standalone" / "player" / "docs" / "announcement-1.0.md",
+    ROOT / "standalone" / "player" / "docs" / "whats-new-1.1.0.md",
+    ROOT / "standalone" / "player" / "docs" / "release-notes-1.1.md",
+    ROOT / "standalone" / "player" / "docs" / "announcement-1.1.md",
+    ROOT / "standalone" / "player" / "docs" / "tutorials-1.1.md",
 ]
 
 #: Findings allowed on purpose, each with its reason. Empty: fix the document.

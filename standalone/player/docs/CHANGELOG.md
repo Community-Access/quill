@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
+## 1.1.0 (development source; not released)
+
+- Preferences > Startup restores the last local listening session paused by default.
+  Opt into automatic playback or start fresh. File > Continue Listening and
+  File > Forget Last Session let you decide what happens next. The local
+  checkpoint records the current track, time and playlist order; explicit
+  file launches take priority. Remote streams are not reopened automatically.
+- Installed QUILL Player declares supported local audio and playlist file types
+  in Windows Default apps and Open with, without taking over choices. Preferences
+  offers Set as Default Media Player to open Windows settings. The portable
+  edition does not register itself.
+
 ## 1.0.0
 
 - **Installs and updates are much faster.** QUILL Player now lays down about

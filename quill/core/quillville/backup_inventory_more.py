@@ -127,6 +127,7 @@ _PLAYER_AND_STUDIO: tuple[Row, ...] = (
     (S, "player-plugins/", "player", "download", "plug-ins you installed: install them again"),
     (S, "pinned_playback.json", "player", B, "what you pinned"),
     (S, "media_paths.json", "player", "machine", "folders on this computer"),
+    (S, "player-last-session.json", "player", "machine", "last playlist has local paths"),
     (S, "media-player-app.json", "player", "machine", "this computer's sound devices"),
     (S, "support.json", "player", "state", _STATE),
     (S, "audio-studio-app.json", "studio", B, "QUILL Studio's settings"),

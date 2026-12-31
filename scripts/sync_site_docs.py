@@ -164,6 +164,10 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         "release-notes": "release-notes-1.0.html",
         "announcement": "announcement-1.0.html",
         "changelog": "CHANGELOG.html",
+        # Review copies are distinct from the published 1.0 release links.
+        "release-notes-1.1": "release-notes-1.1.html",
+        "announcement-1.1": "announcement-1.1.html",
+        "tutorials-1.1": "tutorials-1.1.html",
     },
     "transcribe": {
         "userguide": "userguide.html",

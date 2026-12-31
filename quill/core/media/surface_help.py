@@ -66,8 +66,13 @@ PURPOSES: dict[str, str] = {
         "the Playlist, then the transport buttons, then three pages -- Chapters, "
         "Bookmarks, and the Audio equalizer. Open a file, a folder, a web "
         "address, a DAISY book, or a free LibriVox title; your place is saved "
-        "as you listen, so a book resumes where you left it. Nothing here "
+        "as you listen, so a book resumes where you left it. Preferences > Startup "
+        "chooses whether the last local session opens paused, plays, or starts fresh. Nothing here "
         "needs an account, and playback stays on this computer."
+    ),
+    "Set as Default Media Player": (
+        "Open Windows Default apps to select QUILL Player for supported media types. "
+        "Windows, not Player, changes your choice. The installed app must be registered."
     ),
     "Closing QUILL Player": (
         "What closing the window should do while something is playing: exit, "

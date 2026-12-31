@@ -308,13 +308,12 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # loses history nothing else holds.
     "core/podcasts/stats.py::save_sessions": "content",
     "core/unlock_codes.py::save": "content",
-    # A listening position is the LEAST reproducible thing in the media
-    # stack: lose it and there is no way to recompute where somebody was in
-    # a thirty-hour book. It was classified "cache" (regenerable) here,
-    # which is exactly wrong -- and would have made it a candidate for any
-    # future prune-the-caches sweep. The store now lives in
-    # core/media/positions.py, keyed portably so it can also sync.
+    # Listening positions are not reproducible (e.g. a thirty-hour book),
+    # and must survive cache pruning; portable keys also support sync.
     "core/media/positions.py::_write": "content",
+    # Player's track/order/position checkpoint is irreplaceable content;
+    # v1 refuses unknown formats without rewriting independent positions.
+    "apps/player_session.py::save_session": "content",
     # Quill Radio 3.0's own resume store, and content for exactly the same
     # reason as core/media/positions.py above: a place in a four-hour LibriVox
     # chapter cannot be recomputed. Deliberately a *second* store rather than a

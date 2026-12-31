@@ -1,6 +1,23 @@
 # QUILL Player — Product Requirements Document (PRD)
 
-Version 1.0.0. Use Help > About QUILL Player to identify the build. This
+Version 1.1.0 development source; published stable remains 1.0.0.
+Use Help > About QUILL Player to identify the build.
+
+## 1.1.0 listening session and Windows association
+
+Player preserves a bounded, atomic, versioned local checkpoint for the playlist,
+current track, precise position and chapter navigation. Default startup is paused;
+explicit playback and fresh startup are selectable. File > Continue Listening
+and File > Forget Last Session are keyboard-accessible. Explicit opening takes
+priority. Missing or changed current media, corrupt state, network paths and
+remote queues fail closed; individual file bookmarks and positions are preserved.
+The installed app registers its own supported audio and playlist extensions,
+not a global protocol handler or a forced default. Windows itself handles
+default selection. Uninstall removes only Player-owned registration; portable
+copies remain unregistered. Native Windows/screen-reader and installer acceptance
+must precede public release.
+
+ This
 document describes QUILL Player 1.0.0 as built. Where the original design
 below differs from what was built, the "as built" sections (9.0, 9.0a, 9.0b,
 10.1 and 19) are the authority; anything not in this version is labelled
