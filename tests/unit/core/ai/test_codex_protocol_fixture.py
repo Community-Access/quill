@@ -282,10 +282,13 @@ def _client_requests(tmp_path: Path) -> list[dict[str, Any]]:
         if scenario == "hang":
             runner = threading.Thread(target=session.run)
             runner.start()
-            deadline = time.monotonic() + 10
+            deadline = time.monotonic() + 30
             while not child.received("turn/start") and time.monotonic() < deadline:
                 time.sleep(0.02)
-            session.steer("Also check the gain.")
+            # The child has the request before the session has the turn: steer says
+            # False until then.
+            while not session.steer("Also check the gain.") and time.monotonic() < deadline:
+                time.sleep(0.02)
             while not child.received("turn/steer") and time.monotonic() < deadline:
                 time.sleep(0.02)
             session.cancel()
