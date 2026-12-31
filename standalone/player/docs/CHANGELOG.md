@@ -8,6 +8,34 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.1.0 (development source; not released)
 
+- Optional Classic Keyboard Mode: menu-less Deck, independent Playlist, Equalizer and Book Library,
+  searchable context-aware F1 guide, Winamp and QUILL Preferences shortcuts,
+  and opt-in startup with bounded deferred presentation. In Classic EQ, A opts
+  in or out of explicitly remembered sound setups. Chapter and Bookmark
+  navigation controls are deferred while their models stay ready. Native acceptance pending.
+
+- **Explorer playback commands (review candidate).** Windows installed Player adds customizable
+  classic Play, Play Next, Add to Queue, optional Add to Playlist and recursive
+  folder actions. Add to Playlist creates a new M3U8 or copies a safe local
+  template to a new destination; originals and the active queue stay intact.
+  A queue without a loaded track persists and always restores stopped.
+  Mixed folders and local playlists are handled separately. Native Windows acceptance
+  and real Explorer multi-selection remain pending; Default apps stays independent.
+
+- Missing playlist tracks remain listed and can be relocated by explicit file
+  selection or reviewed exact relative-path mapping. Changes preserve order
+  and duplicates and are undoable; the original playlist stays unchanged
+  until saved separately. Remembered local file paths are repaired only when
+  the existing media identity matches.
+
+
+- Mark Tracks: choose any combination of playlist rows with a checkable list,
+  filter, bulk check controls, known duration summary, new playlist export,
+  play/queue, group move and reference-only removal. Normal Winamp keys remain.
+
+- **Play Checked Chapters (wxPython 4.4+).** Choose non-contiguous chapters, finish the current chapter before continuing or start the checked set now, and pause at the last checked chapter without advancing. Crossfade is held; turn off Plugins first.
+- **Audio output recovery.** Pause, wait for the selected device, or permit system default fallback explicitly. Playback never restarts on its own. Hardware verification remains pending.
+
 - Preferences > Startup restores the last local listening session paused by default.
   Opt into automatic playback or start fresh. File > Continue Listening and
   File > Forget Last Session let you decide what happens next. The local

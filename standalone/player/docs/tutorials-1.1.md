@@ -3,6 +3,20 @@
 This walkthrough describes the development candidate, pending native Windows
 acceptance.
 
+## Try Classic Keyboard Mode
+
+Press Ctrl+Alt+Shift+F6 to enter or leave Classic. F1 opens a searchable guide.
+Alt+E opens Playlist; Alt+G opens Equalizer; Alt+L opens Library. Ctrl+Tab cycles between visible
+classic windows. Escape or Ctrl+F4 closes an auxiliary. Ctrl+P and Ctrl+Comma
+open Preferences. The ordinary layout, current track and queue remain intact.
+
+## Build a playlist from marked tracks
+
+Open Mark Tracks from the Playlist menu. Arrow through the list and press Space
+to mark tracks, including non-adjacent ones. Filter by title if needed; marks
+survive filtering. Review the summary, choose Save checked as new playlist,
+and press Apply. The current playlist is undisturbed.
+
 ## Listen, close, and return
 
 1. Open a local file with Ctrl+O. Play with X, pause with C. Add tracks using

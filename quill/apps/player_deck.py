@@ -146,6 +146,16 @@ class PlayerDeckMixin:
             return
         self._announce(f"Total length {format_spoken(length)}")
 
+    def _open_checked_chapters(self) -> None:
+        from quill.ui.media.checked_chapters_dialog import supported
+
+        if not supported():
+            self._announce("Checked chapters require wxPython 4.4 or newer.")
+            return
+        from quill.apps.player_checked_chapters import open_picker
+
+        open_picker(self)
+
     def _deck_chapter(self, direction: int) -> None:
         if not getattr(self, "_chapters", []):
             self._announce("This item has no chapters.")

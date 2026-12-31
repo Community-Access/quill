@@ -159,6 +159,12 @@ class PlayerTransportMixin:
 
         code = event.GetKeyCode()
         ctrl, shift, alt = bool(event.ControlDown()), bool(event.ShiftDown()), bool(event.AltDown())
+        if ctrl and alt and shift and code == wx.WXK_F5:
+            from quill.ui.media.checked_chapters_dialog import supported
+
+            if supported():
+                self._open_checked_chapters()
+                return
         if code == getattr(wx, "WXK_ESCAPE", 27) and not (ctrl or shift or alt):
             if self._escape_to_deck():
                 return

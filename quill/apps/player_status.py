@@ -51,13 +51,19 @@ class PlayerStatusMixin:
             chapter = "-"
         values = [
             title,
-            "Playing" if playing else "Paused",
+            self._output_state_text(playing),
             pos_text,
             chapter,
             self._sleep_status(),  # minutes left, End of chapter, End of track or Off
             "libmpv" if self._player.supports_dsp() else "wx.media",
         ]
         return list(zip(self._STATUS_LABELS, values, strict=False))
+
+    def _output_state_text(self, playing: bool) -> str:
+        recovery = getattr(self._player, "output_recovery", None)
+        message = recovery.status() if recovery is not None else ""
+        state = "Playing" if playing else "Paused"
+        return f"{state}; {message}" if message else state
 
     def _read_status_bar(self) -> None:
         parts = [f"{label}: {value}" for label, value in self._status_values()]

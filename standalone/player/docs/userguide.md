@@ -232,8 +232,9 @@ Sleep Timer.
   audio to play". If you used an earlier version, the Book Library was on
   Ctrl+L; that key is Open Location now, as it is in Winamp.
 - **Open Playlist** — **File > Open Playlist...** (Ctrl+Alt+O) reads an M3U,
-  M3U8, PLS or XSPF playlist. Files on this computer and https addresses come
-  in; anything else is left out, and the player tells you how many.
+  M3U8, PLS or XSPF playlist. Supported local audio references and HTTPS
+  addresses come in, including moved or currently unavailable local tracks.
+  Unsupported references are left out and counted.
 - **Audiobookshelf** — **File > Audiobookshelf Library...** (Alt+Shift+K)
   plays the books on your own Audiobookshelf server (Section 3b).
 - **From inside QUILL** — open the player from **Tools > Media > Media
@@ -257,7 +258,7 @@ The installed QUILL Player appears in File Explorer's **Open with** and in
 Windows **Settings > Apps > Default apps** for audio files, audiobooks and
 supported playlists. The installer does not change your existing choices.
 
-Press **Ctrl+,** for Preferences, select General, then choose **Set as
+Press **Ctrl+,** for Preferences, select Windows Integration, then choose **Set as
 Default Media Player** (or search for that name in Find a setting). Press
 F1 for instructions. Windows opens Default apps, where you can find QUILL
 Player and choose it for each format. If Player isn't listed, install it:
@@ -266,6 +267,99 @@ rather than displaying video, so it does not register video file types.
 
 Opening a file or supported playlist from Explorer passes it to the running
 Player if it is already open. Windows passes one file per Open with command.
+
+### Classic Keyboard Mode (optional)
+
+For a keyboard-only Winamp-style experience, choose **View > Classic Keyboard
+Mode** or press **Ctrl+Alt+Shift+F6**. The normal interface remains the default.
+Classic hides the menus, status bar, tabs, transport and other controls, leaving
+the accessible Deck as the main focus. Tab and Shift+Tab do not walk hidden
+controls. The same key returns to your previous normal layout, even without a
+menu bar. F10 or Alt+F opens a temporary menu. Alt+F4 retains the configured
+close behavior. Preferences > Startup has a separate, off-by-default choice to
+start in Classic; Safe Mode always starts normally.
+
+The Deck keeps Winamp playback keys, arrows, numeric pad, time and volume.
+Alt+W or Ctrl+Alt+P focuses it. Alt+E toggles an independent Playlist editor;
+Alt+G toggles an independent Equalizer. Ctrl+Tab and Ctrl+Shift+Tab cycle visible
+classic Deck/Playlist/Equalizer/Library windows. Ctrl+F4 or Escape closes an
+auxiliary and returns to Deck; the last reachable Deck never hides itself.
+Alt+L opens or closes the independent Book Library, with ordinary Tab
+navigation and direct search input. The search and its results stay open when
+you cycle to another classic window. Ctrl+Alt+Shift+F5 opens **Play Checked
+Chapters** on a supported toolkit; its dialog retains normal Tab,
+returns to Deck, and does not expand the full layout.
+
+F1 opens a searchable guide for the current Classic window. Ctrl+F1 starts with
+all contexts, and you can filter by action or key. The current effective menu
+bindings and Classic-specific mappings are distinguished. Ctrl+P (Winamp) and
+Ctrl+Comma (QUILL) both open Preferences without restoring normal layout.
+
+- Playlist: arrows, PgUp/PgDn, Home/End and Enter navigate/play; Ctrl+O opens a
+  playlist (L adds files, Shift+L adds folders), Ctrl+L adds an HTTPS location
+  without playing it. Ctrl+S saves; Ctrl+N clears; Ctrl+Z/Ctrl+B play first/last
+  with Alt+Backspace for Undo and Ctrl+Alt+B for Add Bookmark. Ctrl+A selects all,
+  Ctrl+I inverts, Delete removes references, Ctrl+Delete keeps selected
+  references, Alt+Delete reviews removal of missing local references,
+  Ctrl+R reverses order, and Alt+Up/Down moves rows. No playlist edit deletes
+  audio files. The existing Playlist context menu remains available, including
+  Mark Tracks and Relocate Missing Tracks.
+- Equalizer: 1–0 raises the ten bands, Q–P lowers them. Backquote raises
+  boost, Tab or Shift+Backquote lowers it. N toggles the equalizer; S, Ctrl+S
+  or Ctrl+Alt+S opens presets. A toggles automatic loading of explicitly
+  remembered sound setups in Classic (off until opted in; saved for next
+  Classic session). Use Sound Presets to choose a named setup, then Remember
+  Sound Settings (Ctrl+Alt+Shift+E) to associate the snapshot with the current
+  local track/book, show or folder. A never creates an association; turning it
+  off keeps the current sound until the next item. These keys adjust actual settings shared with
+  normal mode. Audio effects and other visual settings not offered by Classic
+  can be accessed by deliberately restoring the normal layout.
+- Classical Winamp skin, visualization, video, physical file rename and
+  implicit creation of preset associations are intentionally not emulated. Ctrl+W
+  remains QUILL's tray command rather than Windowshade. Alt+W focuses Deck
+  instead of hiding the last accessible surface. Normal-mode mappings remain
+  unchanged, including the existing individual Winamp switch preferences.
+
+Classic startup keeps the playback engine, saved sound effects, session and
+necessary chapters/bookmarks state ready. It postpones the full Playlist
+widget, Chapter tree, Bookmark controls, Getting Started field, AI line, and Advanced read-only page until
+needed. It does not promise a particular speedup: Windows timing and actual
+JAWS/NVDA acceptance are release gates.
+
+### Explorer playback commands (Windows installed edition)
+
+Select one supported audio file, playlist or folder in File Explorer and press
+the Applications key (or Shift+F10). On Windows 11 choose Show more options.
+Play with QUILL Player replaces the playable list and starts it. Play Next
+inserts after the current track, and Add to QUILL Player Queue appends without
+interrupting or starting playback. With no listening session, queued tracks
+remain stopped. A cold queue request restores your last local session paused
+unless Startup is set to Start fresh. A queue without a loaded track is saved
+separately and returns stopped even when Startup is set to resume playback.
+Choose a playlist row and press Enter to start it yourself. These commands
+do not change Default apps.
+
+Preferences (Ctrl+,) > Windows Integration lets you check the three default
+commands, enable Play or Queue Folder Including Subfolders or Add to Playlist,
+disable all, and reset. F1 describes each control. Native checkable lists require the verified
+wxPython 4.4 Windows toolkit; older builds retain accessible individual
+checkboxes. Choose Ask each time (default), Prefer folder audio, or Prefer one
+playlist for mixed folders. Multiple playlists always need an explicit choice.
+Folder audio is sorted naturally; a selected M3U, M3U8, PLS or XSPF preserves
+its declared local tracks and repeats. Remote, missing, nested-playlist and
+unsupported entries are omitted and counted. Hidden/system files and reparse
+points are not followed. Scans have size/depth limits and can be cancelled.
+Add to Playlist (optional, off by default) asks whether to create a blank
+M3U8 or copy an existing local playlist before adding the selected audio.
+Choose a new file name. An existing destination is always refused, and an
+unsafe or unavailable template is not silently shortened. Its original
+playlist, audio files and your current queue are unchanged.
+No original file or playlist is edited by these commands.
+
+This source-review candidate uses the classic, single-item Explorer menu.
+Windows multi-selection requires a separate, verified COM batch handler; it is
+not claimed here. Portable, machine-wide installation, modern Windows 11
+menu placement and actual screen-reader/installer acceptance remain review gates.
 
 ## 3a. The Playlist
 
@@ -279,6 +373,29 @@ your screen reader reads each row, and **Enter** plays the row you are on from
 its start. **Escape** takes you back to the Deck. Press Alt+E while you are in
 the Playlist and it hides, and you are back on the Deck; press Alt+E again to
 bring it back.
+
+### Mark Tracks
+
+Choose **Playlist > Mark Tracks...** (Ctrl+Alt+Shift+T) or Mark Tracks from the
+Playlist context menu. It opens a separate selection window, so ordinary Winamp keys are
+unchanged. Tab to Tracks and use the arrow keys and Space to mark any combination
+of tracks. The new native checkable list is used on wxPython 4.4 or newer;
+earlier builds use standard multiple selection, with selected tracks counted as
+checked. A title filter keeps the marks on hidden tracks. Check All, Clear All
+and Invert Checks apply to the whole list, not just the filter. The read-only
+summary lists all marked tracks, their count, total known duration and how many
+durations are unknown. Duplicate titles remain separate numbered occurrences.
+
+Choose an Action, then Apply. Save checked writes a new M3U8 playlist (chapter
+offsets cannot be preserved in M3U8); Play only checked replaces the active
+playlist and plays the checked tracks in source order, with Undo to restore the
+playlist. Queue checked next inserts copies immediately after the playing track
+in the existing play order, without interrupting it or deleting the original
+rows. There is no separate Up Next window. Move checked as a group asks for a
+position and keeps their source order; clear pins and restore hidden items first.
+Remove checked removes references only, not files. Cancel does nothing. If the
+playlist changes while the dialog is open, reopen Mark Tracks before applying.
+F1 explains each control.
 
 Changing it:
 
@@ -309,8 +426,34 @@ Changing it:
   Alt+E does.
 - **Ctrl+S** saves the Playlist as an M3U8 file, which other players read too.
 
-The Applications key (or Shift+F10) on a row opens a short menu: Play, File
-Info, Show in Folder and Remove.
+The Applications key (or Shift+F10) on a row opens a short menu, including
+Play, Relocate Missing Tracks, File Info, Show in Folder and Remove.
+
+### Relocate missing tracks
+
+If a playlist points to a moved folder or missing file, select **Playlist >
+Relocate Missing Tracks** (Ctrl+Alt+Shift+O). Choose one track and locate the replacement, or map
+the old folder root to a new folder root. Player proposes only the same relative
+paths under that new root; it never searches for vaguely similar file names.
+The review window lists old and proposed new paths, unmatched rows and counts.
+Read the summary and apply only when satisfied. Cancel or leave unmatched rows
+in place; Delete removes an unwanted reference from the Playlist, not the file.
+
+Applying changes keeps row order and duplicate occurrences. Playing media is
+not changed and the active track is excluded. Ctrl+Z undoes the in-memory
+relocation (open another track first if undo would change the active reference).
+Use **File > Save Playlist** with a different filename to keep a separate copy;
+the original playlist is not written automatically. A replacement that cannot
+be verified by content starts at the beginning and does not inherit the old
+path’s bookmarks. Existing bookmark records are not overwritten.
+
+**Playlist > Relocate Remembered Files** (Ctrl+Alt+Shift+F) repairs local path hints for previously
+heard files. The same exact content identity must match, so the saved position
+and bookmarks remain associated with that media, not a similarly named file.
+An unavailable removable, network or foreign drive is not treated as proof
+that a file was deleted. Folder mapping is explicit and does not crawl
+unselected drives. For a moved multi-file book, open it from its new folder
+to rebuild its chapter structure.
 
 ### Customize the Playlist view
 
@@ -708,7 +851,7 @@ Winamp.
 | Equalizer | ` (backquote) | Raise the preamp | On the Audio page: Volume boost up a step (Shift+backquote, down) | Same | The Player's preamp is Volume boost. |  |
 | Equalizer | Tab | Lower the preamp | Move to the next control | Different | Tab moves focus in every Windows window (rule 1). | Cannot be switched: Tab must move focus for anyone on the keyboard. |
 | Equalizer | N | Turn the equalizer on or off | On the Audio page: the equalizer off, keeping the bands; N again puts them back | Same |  |  |
-| Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent |  |  |
+| Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent | Classic A opts in. |  |
 | Equalizer | S | Open the presets menu | Go to the equalizer preset | Same |  |  |
 | Equalizer | Ctrl+S | Load a preset | Save Playlist | Different | Ctrl+S is Microsoft's Save (rule 1). | Can be switched in Preferences > Winamp Keys |
 | Equalizer | Ctrl+F4 | Close (hide) the equalizer | Hide the tabs, from inside them | Same |  |  |
@@ -832,6 +975,27 @@ for every Quill app.
 ---
 
 ## 5. Chapters
+
+### Play Checked Chapters
+
+On wxPython 4.4 or later, press **Ctrl+Alt+Shift+F5** from the Deck or
+choose **Play > Play Checked Chapters...** to open a temporary window for
+a chaptered local audio file. Move with Up and Down and toggle checks with
+Space. The count, Check All, Clear All and Invert Checks help choose
+non-contiguous chapters. Choose **Finish Current Chapter** (the default
+while playing) to finish even an unchecked current chapter, then play only
+checked chapters that come after it. Earlier checked chapters are skipped.
+Choose **Start Checked Chapters Now** to jump immediately to the first
+checked chapter instead. At the final boundary, playback pauses without
+advancing to another file. Open the picker again and choose **End Checked
+Playback** to restore normal playback; seeking manually, stopping, or
+changing files cancels the plan. Cancel closes the picker without changing
+the plan. This is temporary, never changes the audio, and does not apply
+to multi-file books. Turn off Plugins before starting a checked plan; the
+plugin helper can have a future track pre-cued. Crossfade is held while the
+plan is active. If a selected audio output is unavailable, choose or retry
+that output first; the picker cannot start playback on an unverified device.
+
 
 Chapters come from M4B chapter atoms, MP3 chapter tags, Podcasting 2.0 lists, and
 **DAISY** navigation. They appear as a **tree**, so a multi-level table of contents
@@ -1730,14 +1894,23 @@ The categories, and what is in each:
   by** (5 percent, from 1 to 10), **Default volume** (Not set to start with,
   then 5 to 100 percent), the level Ctrl+0 goes back to, and **Start at my
   default volume** (off); see "Your default volume" in Section 8.
-- **Sound and Effects.** **Audio Output Device...** and **App Sounds Play
-  On...** (buttons that open their own windows; see Section 10a), and a box
+- **Sound and Effects.** **Audio Output Device...**, **Audio Output Recovery...**
+  and **App Sounds Play On...** (buttons that open their own windows; see Section 10a), and a box
   labelled **Equalizer and effects**. The equalizer and the sound effects stay
   in the main window, so you hear each change as you make it: **Equalizer on
   the Audio Page...** closes Preferences, keeping what you changed, and puts
   you on the equalizer preset; **Sound Effects on the Effects Page...** does
   the same for the Effects page; and **Restore Sound Defaults** sets the
   equalizer flat and every effect off at once, as Ctrl+Alt+Shift+0 does.
+  **Audio Output Recovery...** chooses what to do when an explicitly selected
+  output disappears. The default is Pause; Wait tries the same route after it
+  returns, and System Default fallback is available only when you choose it
+  and Windows reports a default output. After a device change, press Play
+  to continue. The position and playlist stay in place. Choosing Audio Output
+  Device again retries it, and a later choice replaces an earlier one.
+  Windows default-device changes also pause playback when detected. F6 reads
+  the State field for the recovery status. This is a best-effort device check;
+  Windows or a playback backend can change routing before Player detects it.
 - **Speech and Feedback.** A box labelled **What the keys say**, one check box
   for each kind of key; **Verbosity** (Normal to start with); a box labelled
   **Braille status line**; and a box labelled **Speech without a screen

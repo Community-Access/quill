@@ -167,6 +167,12 @@ class PlayerCrossfadeMixin:
 
     def _crossfade_step(self, now: float) -> None:
         player = self._player
+        if getattr(player, "_checked_plan", None) is not None or getattr(
+            player, "_checked_end_guard", False
+        ):
+            self._end_overlap()
+            self._end_fades()
+            return  # explicit checked chapter boundary wins over crossfade
         if not self._crossfade_on() or player.fading():
             # Turned off mid-fade, or Shift+V owns the level now.
             self._end_overlap()
@@ -237,6 +243,9 @@ class PlayerCrossfadeMixin:
     def _overlap_allowed(self) -> bool:
         """Whether this track's end may overlap the next one's start."""
         player = self._player
+        recovery = getattr(player, "output_recovery", None)
+        if recovery is not None and recovery.preferred:
+            return False  # the selected-device guard must own the sole renderer
         if self._overlap is not None or self._overlap_refused_row == self._playlist_index:
             return False
         if getattr(player, "_muted", False) or player.fading():

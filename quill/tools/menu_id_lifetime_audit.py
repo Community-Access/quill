@@ -53,6 +53,11 @@ SET_MENU_BAR_SITES: dict[tuple[str, str], str] = {
     # Detaches and reattaches the same bar so wxMSW rebuilds its keys.
     ("quill/apps/converter_menu.py", "show_auphonic_rows"): "once",
     ("quill/apps/inkwell.py", "_build_menu_bar"): "generation",
+    # Classic temporarily owns one live bar (with the same generation IDs).
+    # It is reattached before any shared generation rebuild, and direct frame
+    # destruction retires the detached bar exactly once.
+    ("quill/apps/player_classic_menu.py", "_detach_classic_menu"): "temporary owner",
+    ("quill/apps/player_classic_menu.py", "_attach_classic_menu"): "return to frame",
     ("quill/apps/player_menus.py", "_build_menu_bar"): "generation",
     ("quill/apps/podcasts_menu.py", "_build_menu_bar"): "generation",
     ("quill/apps/quillville_menus.py", "build_menu_bar"): "generation",

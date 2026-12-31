@@ -41,6 +41,7 @@ from quill.core.podcasts.outro_skip import crossed_outro_boundary
 from quill.core.spotify.models import is_spotify_uri
 from quill.ui.audio.audio_engine import AudioEngine, create_engine
 from quill.ui.media.output_device_mixin import OutputDeviceMixin
+from quill.ui.podcasts.player_checked_playback import PodcastCheckedPlaybackMixin
 from quill.ui.podcasts.player_duration import EpisodeDuration
 from quill.ui.podcasts.player_spotify import PodcastSpotifyEngineMixin
 from quill.ui.podcasts.player_transport import PodcastTransportMixin
@@ -89,7 +90,11 @@ class PodcastPlaybackState:
 
 
 class PodcastPlayerController(
-    OutputDeviceMixin, PodcastSpotifyEngineMixin, PodcastPlayerVolumeMixin, PodcastTransportMixin
+    OutputDeviceMixin,
+    PodcastSpotifyEngineMixin,
+    PodcastPlayerVolumeMixin,
+    PodcastTransportMixin,
+    PodcastCheckedPlaybackMixin,
 ):
     """Play/pause/stop one podcast episode at a time."""
 
@@ -190,6 +195,7 @@ class PodcastPlayerController(
         self._outro_fired = False
         self._outro_last_ms: int | None = None  # None after a start, resume or seek
         self._last_checkpoint_ms = 0  # see _checkpoint_periodically
+        self._checked_parent = parent
         self._outro_poll_timer = wx.Timer(parent)
         parent.Bind(wx.EVT_TIMER, self._on_outro_poll, self._outro_poll_timer)
         self._outro_poll_timer.Start(1000)
@@ -234,6 +240,8 @@ class PodcastPlayerController(
         applied. ``auto_skip_intro_ms`` only applies to a fresh start
         (``resume_ms <= 0``) -- resuming a checkpointed position must never
         jump past where you actually left off."""
+        self.cancel_checked_chapters()
+        self._checked_generation = getattr(self, "_checked_generation", 0) + 1
         cancel_pending_collection_play(self)
         if self._before_play is not None:
             try:
@@ -348,6 +356,7 @@ class PodcastPlayerController(
         if an episode is loaded, reload it (through the new relay state, or
         straight from the source if turned off) at the position it was just
         at."""
+        self.cancel_checked_chapters()
         current_position = self.position_ms()
         was_playing = self._state.state is PodcastPlayerState.PLAYING
         source = self._enhanced_source
@@ -398,6 +407,7 @@ class PodcastPlayerController(
         return self._stream_engine
 
     def stop(self) -> None:
+        self.cancel_checked_chapters()
         cancel_pending_collection_play(self)
         self._checkpoint_current(leaving=True)
         if self._engine is not None:
@@ -410,6 +420,7 @@ class PodcastPlayerController(
         self._set_state(PodcastPlayerState.STOPPED)
 
     def seek(self, ms: int) -> None:
+        self.cancel_checked_chapters()
         self._outro_last_ms = None  # a seek is never a crossing (outro_skip)
         if self._engine is None:
             return
@@ -459,6 +470,7 @@ class PodcastPlayerController(
         if getattr(self, "_closed", False):
             return
         self._closed = True
+        self.cancel_checked_chapters(announce=False)
         cancel_pending_collection_play(self)
         try:
             self._checkpoint_current(leaving=True)
@@ -536,6 +548,9 @@ class PodcastPlayerController(
             except Exception:  # noqa: BLE001 - a stats tick must never stop playback
                 _log.exception("podcast second tick failed")
         self._checkpoint_periodically()
+        plan = getattr(self, "_checked_plan", None)
+        if plan is not None:
+            return  # do not combine two auto-skip policies
         if self._outro_fired or self._auto_skip_outro_ms <= 0:
             return
         if self._state.state is not PodcastPlayerState.PLAYING:
@@ -553,15 +568,6 @@ class PodcastPlayerController(
         self._on_finished()
 
     # -- engine callbacks -------------------------------------------------
-
-    def _on_finished(self) -> None:
-        show_id, episode_guid = self._state.show_id, self._state.episode_guid
-        self._state.show_id = None
-        self._state.episode_guid = None
-        self._state.title = ""
-        self._set_state(PodcastPlayerState.STOPPED)
-        if show_id and episode_guid and self._on_episode_finished is not None:
-            self._on_episode_finished(show_id, episode_guid)
 
     def _on_error(self, message: str) -> None:
         from quill.ui.podcasts.stream_redirects import retry_resolved
@@ -599,11 +605,3 @@ class PodcastPlayerController(
         return True
 
     # -- internal -----------------------------------------------------------
-
-    def _set_state(self, state: PodcastPlayerState, *, message: str = "") -> None:
-        if state in (PodcastPlayerState.STOPPED, PodcastPlayerState.ERROR):
-            self._duration.clear()
-        self._state.state = state
-        self._state.message = message
-        if self._on_state_changed is not None:
-            self._on_state_changed(self._state)

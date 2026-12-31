@@ -387,3 +387,67 @@ def test_a_property_style_engine_that_refuses_a_device_reports_failure() -> None
         set_engine_output_device(_PropertyEngine(refuses="wasapi/{gone}"), "wasapi/{gone}") is False
     )
     assert set_engine_output_device(_PropertyEngine(), "wasapi/{aaa}") is True
+
+
+def test_player_picker_waits_for_async_route_before_saving(monkeypatch):
+    import wx
+
+    from quill.ui.audio import output_routing
+    from quill.ui.media import output_device
+
+    class Dialog:
+        def __init__(self, *_args):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            pass
+
+        def SetSelection(self, _index):
+            pass
+
+        def ShowModal(self):
+            return wx.ID_OK
+
+        def GetSelection(self):
+            return 1
+
+    saved, spoken, requests = [], [], []
+    monkeypatch.setattr(wx, "SingleChoiceDialog", Dialog)
+    monkeypatch.setattr(output_routing, "list_output_devices", lambda: [("headset", "Headset")])
+    monkeypatch.setattr("quill.ui.modal_stack.parent_window", lambda parent: parent)
+    output_device.pick_output_device(
+        object(),
+        app_name="QUILL Player",
+        current="",
+        engine=_RoutingEngine(),
+        announce=spoken.append,
+        save=saved.append,
+        apply=lambda name, done: requests.append((name, done)),
+    )
+    assert saved == [] and spoken == [] and len(requests) == 1
+    name, done = requests[0]
+    assert name == "headset"
+    done(True)
+    assert saved == ["headset"] and spoken == ["Output device: Headset."]
+
+
+def test_player_binding_does_not_dispatch_device_twice(monkeypatch):
+    from types import SimpleNamespace
+
+    from quill.ui.media import output_device_apps
+
+    saved = []
+    monkeypatch.setattr(output_device_apps, "save_device_pref", lambda *_args: saved.append(_args))
+    panel = SimpleNamespace(
+        output_engine=lambda: _RoutingEngine(),
+        output_device=lambda: "headset",
+        apply_output_choice=lambda *_args: None,
+        set_output_device=lambda _name: pytest.fail("An already-settled device must not be reset"),
+    )
+    binding = output_device_apps.media_player_binding(SimpleNamespace(_player=panel))
+    assert binding is not None and callable(binding.apply)
+    binding.save("headset")
+    assert len(saved) == 1

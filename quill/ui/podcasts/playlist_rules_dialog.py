@@ -112,28 +112,55 @@ class PlaylistRulesWindow:
             wx.LEFT | wx.RIGHT | wx.TOP,
             10,
         )
-        # Individual checkboxes, not wx.CheckListBox (A11Y-SR-1): screen
-        # readers don't announce checked state as a CheckListBox item is
-        # navigated, only the label text -- a real wx.CheckBox always
-        # speaks its own state.
-        self._shows_scroll = wx.ScrolledWindow(
-            body, style=wx.VSCROLL | wx.BORDER_SUNKEN, size=dip_size(body, -1, 130)
-        )
-        self._shows_scroll.SetScrollRate(0, 20)
-        scroll_sizer = wx.BoxSizer(wx.VERTICAL)
+        from quill.ui.podcasts import mark_episodes
+
         checked_ids = set(rules.show_ids)
         self._show_checks: list[wx.CheckBox] = []
-        for show in self._shows:
-            check = wx.CheckBox(self._shows_scroll, label=show.title.replace("&", "&&"))
-            check.SetValue(show.id in checked_ids)
-            check.SetHelpText(
-                "Check this to take episodes from this podcast. With no podcast "
-                "checked, the playlist draws on every podcast you follow."
+        self._show_check_list = None
+        if mark_episodes.available(wx):
+            self._show_check_list = mark_episodes.show_picker(
+                body,
+                self._shows,
+                checked_ids,
+                name="Shows for this playlist",
+                help_text=(
+                    "Arrow to a podcast, Space checks or clears it. None checked means every show."
+                ),
             )
-            scroll_sizer.Add(check, 0, wx.ALL, 2)
-            self._show_checks.append(check)
-        self._shows_scroll.SetSizer(scroll_sizer)
-        root.Add(self._shows_scroll, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        if self._show_check_list is not None:
+            root.Add(self._show_check_list, 1, wx.EXPAND | wx.ALL, 10)
+            self._show_check_list.Bind(wx.EVT_LIST_ITEM_CHECKED, self._queue_preview)
+            self._show_check_list.Bind(wx.EVT_LIST_ITEM_UNCHECKED, self._queue_preview)
+            checks_row = wx.BoxSizer(wx.HORIZONTAL)
+            for label, state, help_text in (
+                ("Check All", True, "Checks every podcast."),
+                ("Clear All", False, "Clears checks; the rules then include every show."),
+            ):
+                button = wx.Button(body, label=label)
+                button.SetHelpText(help_text)
+                button.Bind(
+                    wx.EVT_BUTTON, lambda _event, wanted=state: self._set_show_checks(wanted)
+                )
+                checks_row.Add(button, 0, wx.RIGHT, 6)
+            root.Add(checks_row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        else:
+            # Preserve the individually accessible controls on older or unverified platforms.
+            self._shows_scroll = wx.ScrolledWindow(
+                body, style=wx.VSCROLL | wx.BORDER_SUNKEN, size=dip_size(body, -1, 130)
+            )
+            self._shows_scroll.SetScrollRate(0, 20)
+            scroll_sizer = wx.BoxSizer(wx.VERTICAL)
+            for show in self._shows:
+                check = wx.CheckBox(self._shows_scroll, label=show.title.replace("&", "&&"))
+                check.SetValue(show.id in checked_ids)
+                check.SetHelpText(
+                    "Check this to take episodes from this podcast. With no podcast "
+                    "checked, the playlist draws on every podcast you follow."
+                )
+                scroll_sizer.Add(check, 0, wx.ALL, 2)
+                self._show_checks.append(check)
+            self._shows_scroll.SetSizer(scroll_sizer)
+            root.Add(self._shows_scroll, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
         grid.AddGrowableCol(1, 1)
@@ -247,6 +274,8 @@ class PlaylistRulesWindow:
         self._queue_preview()
 
     def focus_target(self) -> Any:
+        if self._show_check_list is not None:
+            return self._show_check_list
         return self._show_checks[0] if self._show_checks else self._status_choice
 
     def menu_rows(self) -> list[tuple[str, Callable[[], None]]]:
@@ -255,11 +284,18 @@ class PlaylistRulesWindow:
 
     def _current_rules(self) -> PlaylistRules:
         """What the form currently says, as a rules record."""
-        checked_show_ids = [
-            show.id
-            for show, check in zip(self._shows, self._show_checks, strict=True)
-            if check.GetValue()
-        ]
+        if self._show_check_list is not None:
+            checked_show_ids = [
+                show.id
+                for index, show in enumerate(self._shows)
+                if self._show_check_list.IsItemChecked(index)
+            ]
+        else:
+            checked_show_ids = [
+                show.id
+                for show, check in zip(self._shows, self._show_checks, strict=True)
+                if check.GetValue()
+            ]
         status_index = self._status_choice.GetSelection()
         sort_index = self._sort_choice.GetSelection()
         # Preserve folder and label scopes this form does not edit.
@@ -289,6 +325,12 @@ class PlaylistRulesWindow:
         else:
             self._cancel_preview()
         event.Skip()
+
+    def _set_show_checks(self, wanted: bool) -> None:
+        if self._show_check_list is not None:
+            for index in range(len(self._shows)):
+                self._show_check_list.CheckItem(index, wanted)
+            self._queue_preview()
 
     def _queue_preview(self, event: Any = None) -> None:
         if event is not None:

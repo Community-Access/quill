@@ -7,11 +7,12 @@ chapter, and the Player now by bookmark too. Every test here failed before the
 
 from __future__ import annotations
 
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from typing import Any
 
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
 from quill.core.media.bookmarks import MediaBookmark
+from quill.core.media.checked_chapters import Interval, Plan
 from quill.core.podcasts.chapters import PodcastChapter, previous_chapter
 from quill.core.structure_landing import describe_boundary, describe_landing
 from quill.ui.audio_studio.player_panel import PlayerPanel
@@ -181,11 +182,14 @@ def _panel(chapters: list[Any], announced: int) -> SimpleNamespace:
         _announced_chapter=announced,
         _engine=_Engine(),
         _loaded=True,
+        _checked_plan=None,
+        _checked_end_guard=False,
         _announce=said.append,
         _sync_play_label=lambda: None,
         _timer=SimpleNamespace(Start=lambda _ms: None),
         said=said,
     )
+    panel.cancel_checked_chapters = MethodType(PlayerPanel.cancel_checked_chapters, panel)
     panel._announce_chapter = lambda index, asked=False: PlayerPanel._announce_chapter(
         panel, index, asked=asked
     )
@@ -233,6 +237,38 @@ def test_panel_seek_can_leave_the_saying_to_its_caller() -> None:
     PlayerPanel.seek_to(panel, 5_000, announce=False)
     assert panel._engine.seeks == [5_000]
     assert panel.said == []
+
+
+def _start_checked_plan(panel: SimpleNamespace) -> list[bool]:
+    stopped: list[bool] = []
+    panel._checked_plan = Plan((Interval("Two", 60_000, 90_000),))
+    panel._checked_timer = SimpleNamespace(Stop=lambda: stopped.append(True))
+    return stopped
+
+
+def test_panel_manual_chapter_cancels_checked_plan_and_still_says_landing() -> None:
+    panel = _panel([_chapter("One", 0, 60_000), _chapter("Two", 60_000, 90_000)], announced=1)
+    stopped = _start_checked_plan(panel)
+    PlayerPanel.play_chapter(panel, 1)
+    assert panel._checked_plan is None
+    assert stopped == [True]
+    assert panel._engine.seeks == [60_000]
+    assert panel.said == [
+        "Checked chapter playback cancelled.",
+        "Two, chapter 2 of 2, 30 seconds long.",
+    ]
+
+
+def test_panel_silent_manual_seek_cancels_checked_plan_without_extra_timestamp() -> None:
+    panel = _panel([_chapter("One", 0, 60_000), _chapter("Two", 60_000, 90_000)], announced=0)
+    stopped = _start_checked_plan(panel)
+    panel._checked_end_guard = True
+    PlayerPanel.seek_to(panel, 5_000, announce=False)
+    assert panel._checked_plan is None
+    assert not panel._checked_end_guard
+    assert stopped == [True]
+    assert panel._engine.seeks == [5_000]
+    assert panel.said == ["Checked chapter playback cancelled."]
 
 
 class _WinampPlayer:

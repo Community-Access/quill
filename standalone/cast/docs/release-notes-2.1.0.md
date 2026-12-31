@@ -4,6 +4,16 @@ Review candidate, build 1. This document is not a release announcement or signed
 
 The 2.1.0 candidate combines independently editable interface profiles (Simple includes chapters), public podcast Collections, safe local collection episode playback and manual queue, optional manual metadata synchronization, and consistent episode transcription. The normal Cast library and existing Radio/QUILL readers remain independent of restricted collection memberships.
 
+## Mark Episodes (Windows wxPython 4.4+)
+
+On Windows with wxPython 4.4 or newer, use **Mark Episodes...** on an ordinary episode list (under More Actions in a compact profile). Tab into the native checkbox list, move with arrows, and press Space to check or clear any episode, even nonadjacent episodes. Filter by title or podcast; hidden checks are retained. Check All Shown, Clear All and Invert Shown operate explicitly, and the read-only summary lists every checked episode. Choose Apply to select, add to a manual playlist (including a new one), queue, download, copy downloaded files or mark played/unplayed. Cancel changes nothing. If the library list changes and a checked episode no longer resolves, Cast refuses the action. Smart Playlist show rules and Move Podcasts also offer native checkable lists on the same verified platform. Guarded Collections, ordinary playlist navigation and normal playback remain unchanged. Older wxPython and other platforms keep existing selection controls. The combined source review uses wxPython 4.4; it is not a published update.
+
+## Play Checked Chapters
+
+Press Ctrl+Alt+Shift+F5 on a fully downloaded supported episode. Choose any
+non-contiguous chapters, finish the current chapter or start the checked set
+now, then pause without advancing at the last checked chapter.
+
 ## Review checklist
 
 - View > Interface Profiles, switch and customize the three built-in profiles or your own; verify Simple includes chapter controls and a one-time upgrade choice preserves the existing experience.

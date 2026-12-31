@@ -108,6 +108,12 @@ def hand_over(arguments: list[str], enqueue: Callable[..., None], *, slot: str) 
 
     With nothing to open it asks only to be shown, as before.
     """
+    from quill.core.media import player_explorer
+
+    request = player_explorer.parse_args(arguments)
+    if request is not None:
+        enqueue(player_explorer.encode(request), action=player_explorer.IPC_ACTION, slot=slot)
+        return
     if not arguments:
         enqueue(None, slot=slot)
         return
@@ -214,9 +220,24 @@ class PlayerAddressMixin:
         """Open what a second launch sent, and bring the window forward."""
         if not requests:
             return
+        from quill.apps import player_explorer as explorer_ui
+        from quill.core.media import player_explorer as explorer_model
+
         arguments: list[str] = []
+        self._restore_from_tray()
         for request in requests:
             if request is None:
+                continue
+            if request.action == explorer_model.IPC_ACTION:
+                if arguments:
+                    explorer_ui.ordinary(self, arguments)
+                    arguments = []
+                try:
+                    decoded = explorer_model.decode(request.path)
+                except (ValueError, UnicodeError, RecursionError):
+                    self._announce("Invalid Explorer selection. Nothing changed.")
+                else:
+                    explorer_ui.accept(self, decoded)
                 continue
             if request.action == HANDOVER_ACTION:
                 url = decode_handover(request.path)
@@ -224,6 +245,5 @@ class PlayerAddressMixin:
                     arguments.append(url)
             else:
                 arguments.append(str(request.path))
-        self._restore_from_tray()
         if arguments:
-            self._open_launch_arguments(arguments)
+            explorer_ui.ordinary(self, arguments)

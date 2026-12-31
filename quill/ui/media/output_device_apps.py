@@ -115,13 +115,15 @@ def media_player_binding(app: Any) -> OutputDeviceBinding | None:
 
     def _save(device: str) -> None:
         save_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY, device)
-        player.set_output_device(device)
+        if not callable(getattr(player, "apply_output_choice", None)):
+            player.set_output_device(device)
 
     return OutputDeviceBinding(
         app_name="QUILL Player",
         engine=player.output_engine(),
         current=player.output_device(),
         save=_save,
+        apply=getattr(player, "apply_output_choice", None),
     )
 
 

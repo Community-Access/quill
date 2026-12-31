@@ -360,6 +360,13 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
     bindings = {pair for menu in _ALL_MENUS for pair in menu.bindings}
     assert ("App Sounds", "Alt+Shift+M") in bindings
     assert ("Transcribe Episode...", "Alt+Shift+T") in bindings
+    from quill.core.media.checked_chapters import CHECKED_CHAPTERS_KEY
+    from quill.ui.media.checked_chapters_dialog import supported
+
+    assert ("Export My Setup...", "Ctrl+Alt+Shift+X") in bindings
+    if supported():
+        assert ("Play Checked Chapters...", CHECKED_CHAPTERS_KEY) in bindings
+
     assert {
         "alt+shift+m",
         "alt+shift+t",

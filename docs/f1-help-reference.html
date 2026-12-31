@@ -2101,7 +2101,7 @@ server changes.</li>
 <li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 452 audited sites (452 helped).</p>
+<p>Control coverage: 470 audited sites (470 helped).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2329,6 +2329,10 @@ automatically.</p>
 <p><strong>Mark All as Played.</strong> Confirm marking every episode
 listed as played. It says how many rows this touches before it does
 anything, and it changes only the played mark – no file is deleted.</p>
+<p><strong>Mark Episodes.</strong> Check any episodes you want to act
+on, even ones that are not next to each other. Filter without losing
+hidden checks, review the checked episodes, then choose an action and
+Apply. Cancel leaves the original selection untouched.</p>
 <p><strong>Move QUILL Cast to Beta?.</strong> Says plainly what could go
 wrong on Beta or Dev, how your settings are protected, and how to come
 back. Nothing changes unless you check the box and choose Move.</p>
@@ -2394,6 +2398,11 @@ and which of them it shows. Up and Down move a place, Hide and Show take
 it out of the list or put it back, Rename gives it your own name, and
 Reset restores the shipped order. Hiding a place never removes what is
 in it.</p>
+<p><strong>Play Checked Chapters.</strong> Open with Ctrl+Alt+Shift+F5.
+Choose any chapters of your downloaded episode. Finish the current
+chapter or start immediately from the first checked chapter. The
+listening plan pauses at the last checked chapter without advancing the
+queue.</p>
 <p><strong>Play Queue.</strong> What plays next, in order. Move a row up
 or down to change the order, remove one you have changed your mind
 about, and Enter plays the highlighted episode now without losing the
@@ -3426,6 +3435,27 @@ just the one you are on.</li>
 <li><code>queue_btn</code>: Opens the Play Queue, the episodes lined up
 to play next, where you can reorder them, play one or remove it.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsmark_episodespy">(module level)
+(<code>quill/ui/podcasts/mark_episodes.py</code>)</h4>
+<ul>
+<li><code>search</code>: Filter by episode or podcast name. Hidden
+checks are retained.</li>
+<li><code>listing</code>: Arrow through episodes, Space checks or clears
+a row. Tab moves out.</li>
+<li><code>all_button</code>: Checks all visible episodes, keeping any
+hidden checks.</li>
+<li><code>clear</code>: Clears every check, including hidden
+episodes.</li>
+<li><code>invert</code>: Reverses checks for visible episodes only.</li>
+<li><code>review</code>: Review every checked episode, including
+filtered-out rows.</li>
+<li><code>action</code>: Choose what to do with the checked
+episodes.</li>
+<li><code>ok</code>: Applies the chosen action to the checked
+episodes.</li>
+<li><code>cancel</code>: Closes without changing the selection or
+library.</li>
+</ul>
 <h4
 id="markplayedconfirmdialog-quilluipodcastsmark_played_confirm_dialogpy">MarkPlayedConfirmDialog
 (<code>quill/ui/podcasts/mark_played_confirm_dialog.py</code>)</h4>
@@ -3442,10 +3472,6 @@ nothing.</li>
 id="moveshowsdialog-quilluipodcastsmove_shows_dialogpy">MoveShowsDialog
 (<code>quill/ui/podcasts/move_shows_dialog.py</code>)</h4>
 <ul>
-<li><code>self._list</code>: Every podcast you follow. Select the ones
-to move: Shift with the arrows extends the selection, and Ctrl+Space
-adds or removes the one you are on. The line below says how many are
-selected.</li>
 <li><code>all_btn</code>: Selects every podcast in the list.</li>
 <li><code>none_btn</code>: Clears the selection so no podcast is
 chosen.</li>
@@ -3453,6 +3479,10 @@ chosen.</li>
 podcasts move to. Nothing moves until you choose that folder.</li>
 <li><code>cancel_btn</code>: Closes this window without moving any
 podcast.</li>
+<li><code>self._list</code>: Every podcast you follow. Select the ones
+to move: Shift with the arrows extends the selection, and Ctrl+Space
+adds or removes the one you are on. The line below says how many are
+selected.</li>
 </ul>
 <h4 id="module-level-quilluipodcastsmy_command_menupy">(module level)
 (<code>quill/ui/podcasts/my_command_menu.py</code>)</h4>
@@ -4032,8 +4062,29 @@ from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down
 move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
+<h4
+id="checkedchaptersdialog-quilluimediachecked_chapters_dialogpy">CheckedChaptersDialog
+(<code>quill/ui/media/checked_chapters_dialog.py</code>)</h4>
+<ul>
+<li><code>self</code>: Choose chapters to play. Use arrows to move and
+Space to check or uncheck.</li>
+<li><code>self.list</code>: Arrow through chapters; Space toggles the
+focused chapter.</li>
+<li><code>self.summary</code>: Number of checked chapters, updated when
+checks change.</li>
+<li><code>self.finish</code>: Finish the chapter currently playing, then
+play only later checked chapters.</li>
+<li><code>self.start</code>: Immediately start the first checked
+chapter, including earlier chapters.</li>
+<li><code>cancel</code>: Close this window without changing playback or
+its existing plan.</li>
+<li><code>button</code>: Change checks without moving or playing any
+chapter.</li>
+<li><code>end_plan</code>: End the listening plan and continue normal
+playback.</li>
+</ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 102 audited sites (102 helped).</p>
+<p>Control coverage: 131 audited sites (131 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4043,6 +4094,12 @@ selected one’s own page.</p>
 added at the current position. The note is what the Bookmarks list shows
 for this bookmark, and what is read aloud when playback reaches it
 again.</p>
+<p><strong>Add Location.</strong> Add an HTTPS address to the current
+playlist without starting playback.</p>
+<p><strong>Add to Playlist.</strong> Make a new local M3U8 from the
+Explorer selection, or copy an existing local playlist first. Both
+choices require a new destination. Existing playlists, audio and the
+current queue stay as they are.</p>
 <p><strong>Ask.</strong> A conversation about the book you are listening
 to, on whichever AI is in use: the book’s title, the chapter, your place
 in it and the list of chapters go with every message, and the audio
@@ -4050,6 +4107,10 @@ never does. Type in Your message and send it with Enter, or
 Control+Enter if you chose that; the reply is read aloud and added to
 the conversation above. Quick questions holds Remind me who this
 character is and a few more.</p>
+<p><strong>Audio Output Recovery.</strong> Choose what Player does if
+your selected audio output is unavailable. Pause keeps your place, Wait
+tries the same device when it returns, and System Default permits a
+different output. Press Play yourself to continue.</p>
 <p><strong>Audiobookshelf Library.</strong> Your Audiobookshelf server’s
 books, as a tree: open a library, then a book. Its first row resumes
 where you left off, on any device; the rows after it start at a chapter.
@@ -4072,11 +4133,24 @@ says, and in what order. A row is read out one column at a time, so
 hiding a column removes it from every spoken row, and the preview line
 reads exactly what one row will say. Cancel leaves every list as it
 was.</p>
+<p><strong>Choose Missing Track.</strong> Choose the exact reference you
+want to locate, not just its title.</p>
 <p><strong>Choose Your AI.</strong> Choose where QUILL Player’s AI comes
 from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or your
 own key. The player signs in on its own, as QUILL Media Player. The list
 says which is in use; Enter uses the selected one or signs in to it, and
 Delete signs a signed-in one out.</p>
+<p><strong>Classic Bookmarks.</strong> Choose an existing bookmark, then
+jump to it without expanding normal layout.</p>
+<p><strong>Classic Equalizer.</strong> A keyboard-only equalizer. The
+band and boost keys adjust the real sound settings; F1 lists them, S
+opens presets and Escape closes this window.</p>
+<p><strong>Classic Keyboard Guide.</strong> Search the keys for the
+current window or show every classic context. Arrow through matching
+actions. Close returns to the window you came from.</p>
+<p><strong>Classic Playlist.</strong> An independent Classic playlist
+editor. Arrows navigate, Enter plays, and F1 opens its searchable
+command guide. Ctrl+F4 returns to the Deck.</p>
 <p><strong>Closing QUILL Player.</strong> What closing the window should
 do while something is playing: exit, saving your place, or keep playing
 with QUILL Player tucked into the system tray. Cancel leaves everything
@@ -4090,6 +4164,8 @@ Result box says what happened. Plain http is allowed only on your own
 network, after a warning.</p>
 <p><strong>Edit Bookmark.</strong> Change the note on the highlighted
 bookmark. Only the words change – the bookmark keeps its position.</p>
+<p><strong>Equalizer Presets.</strong> Choose a preset for the active
+Player equalizer.</p>
 <p><strong>File Info.</strong> What is playing, as text you can review
 line by line and copy: the title, position and length, the file’s name,
 folder, kind and size, its title, artist and album tags, its chapters
@@ -4118,6 +4194,10 @@ jump without asking.</p>
 <p><strong>Jump to File.</strong> Type any part of a track’s title and
 the first track that matches starts playing. It searches the Playlist,
 nothing on disk.</p>
+<p><strong>Mark Tracks.</strong> Choose non-adjacent playlist tracks
+with Space, review the checked summary, then choose an action. Filter
+changes visibility, not marks. Apply carries out the explicit action;
+Cancel changes nothing. Files are never deleted.</p>
 <p><strong>Mini Player.</strong> A small always-on-top window carrying
 just the transport – Play/Pause and the chapter moves – so the book
 stays in reach while you work somewhere else. It drives the same
@@ -4129,6 +4209,12 @@ bottom, or a numbered position. Escape leaves the order unchanged.</p>
 Type or paste its address, which must start with https; an https link on
 the clipboard is already in the box, so Enter plays it. Nothing is
 downloaded or saved.</p>
+<p><strong>Original Folder Root.</strong> Enter the old folder root. It
+is used as a path prefix and is never searched.</p>
+<p><strong>Play Checked Chapters.</strong> Open with Ctrl+Alt+Shift+F5.
+Choose any chapters of a local audio file, then finish your current
+chapter or play the checked chapters from the first. The listening plan
+ends after the final checked chapter and does not change the audio.</p>
 <p><strong>Play History.</strong> The last 50 items you played, newest
 first, each with when it last played. Enter, or Play, opens the item
 again at the place it was left; Delete, or Remove, takes one row off,
@@ -4145,6 +4231,9 @@ them on or off; Add, Remove, Move Up and Move Down edit the chain;
 Bypass lets the sound pass one by; Settings opens its settings as
 ordinary controls. A plugin that stops working is set aside and Player
 plays on without it.</p>
+<p><strong>Preparing Explorer selection.</strong> Player checks local
+audio without changing playback. Cancel leaves the playlist
+unchanged.</p>
 <p><strong>QUILL Player.</strong> The main window. Focus starts on the
 Deck, which is the player: its name is what is playing and its value is
 where you are, and the Winamp keys run it – X play, C pause, V stop, Z
@@ -4165,6 +4254,13 @@ every list as it was.</p>
 your place in the book, with nothing from further on. It is made from
 the book’s own text or a transcript of at most five minutes, made on
 this computer. Copy puts it on the clipboard.</p>
+<p><strong>Relocate Missing Tracks.</strong> Select one missing
+reference or map a moved folder. Nothing is changed until you review the
+paths and confirm.</p>
+<p><strong>Review Track Relocation.</strong> Read original and proposed
+track paths before applying changes. Unmatched files stay listed and
+original playlist files stay unchanged until you save separately.
+Remembered files require a matching content identity.</p>
 <p><strong>Set as Default Media Player.</strong> Open Windows Default
 apps to select QUILL Player for supported media types. Windows, not
 Player, changes your choice. The installed app must be registered.</p>
@@ -4184,6 +4280,9 @@ number from 1 to 720.</p>
 <p><strong>Winamp Keys.</strong> Every key QUILL Player answers, one to
 a line, made from the key map itself so it is always current. Review it
 with the arrow keys; Copy puts the list on the clipboard.</p>
+<p><strong>Windows titled “Choose audio from…”.</strong> Choose a
+specific playlist in the folder or use its audio files in natural order.
+The choices are separate, and Cancel changes nothing.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -4217,6 +4316,27 @@ position and press Enter.</li>
 list.</li>
 <li><code>cancel</code>: Returns to the selected row without changing
 its position.</li>
+</ul>
+<h4
+id="checkedchaptersdialog-quilluimediachecked_chapters_dialogpy-1">CheckedChaptersDialog
+(<code>quill/ui/media/checked_chapters_dialog.py</code>)</h4>
+<ul>
+<li><code>self</code>: Choose chapters to play. Use arrows to move and
+Space to check or uncheck.</li>
+<li><code>self.list</code>: Arrow through chapters; Space toggles the
+focused chapter.</li>
+<li><code>self.summary</code>: Number of checked chapters, updated when
+checks change.</li>
+<li><code>self.finish</code>: Finish the chapter currently playing, then
+play only later checked chapters.</li>
+<li><code>self.start</code>: Immediately start the first checked
+chapter, including earlier chapters.</li>
+<li><code>cancel</code>: Close this window without changing playback or
+its existing plan.</li>
+<li><code>button</code>: Change checks without moving or playing any
+chapter.</li>
+<li><code>end_plan</code>: End the listening plan and continue normal
+playback.</li>
 </ul>
 <h4 id="librarydialog-quilluimedialibrary_dialogpy">LibraryDialog
 (<code>quill/ui/media/library_dialog.py</code>)</h4>
@@ -4293,6 +4413,19 @@ touched.</li>
 <li><code>close</code>: Close the history without playing anything.</li>
 </ul>
 <h4
+id="classicguidedialog-quilluimediaplayer_classic_guidepy">ClassicGuideDialog
+(<code>quill/ui/media/player_classic_guide.py</code>)</h4>
+<ul>
+<li><code>self.query</code>: Type a key, command, or window name to
+filter the reference.</li>
+<li><code>self.all</code>: Unchecked: show commands that apply here;
+checked: include every window.</li>
+<li><code>self.results</code>: Arrow through results. Each row gives the
+effective key, action and window.</li>
+<li><code>close</code>: Return to the window where you asked for
+help.</li>
+</ul>
+<h4
 id="playercloseconfirmdialog-quilluimediaplayer_close_confirm_dialogpy">PlayerCloseConfirmDialog
 (<code>quill/ui/media/player_close_confirm_dialog.py</code>)</h4>
 <ul>
@@ -4320,6 +4453,21 @@ it.</li>
 plain text, ready to paste into a document or a support message.</li>
 <li><code>close_btn</code>: Close the report. It changes nothing; reopen
 it any time for the current state.</li>
+</ul>
+<h4
+id="marktracksdialog-quilluimediaplayer_mark_trackspy">MarkTracksDialog
+(<code>quill/ui/media/player_mark_tracks.py</code>)</h4>
+<ul>
+<li><code>self.search</code>: Type part of a title. Hidden marks are
+retained.</li>
+<li><code>self.summary</code>: Review checked tracks and total known
+time. Includes hidden marks.</li>
+<li><code>self.action</code>: Choose what to do with all checked tracks.
+No action until Apply.</li>
+<li><code>self.apply</code>: Perform the chosen action for the checked
+tracks.</li>
+<li><code>cancel</code>: Close without applying marks or changing the
+playlist.</li>
 </ul>
 <h4 id="playlistview-quilluimediaplaylist_viewpy">PlaylistView
 (<code>quill/ui/media/playlist_view.py</code>)</h4>
@@ -4445,6 +4593,47 @@ Escape (or Ctrl+Alt+P) goes back to the Deck.</li>
 <li><code>notebook</code>: The tabs: Chapters, Bookmarks, Audio (the
 equalizer), Effects and Advanced (the numbers). Ctrl+Tab moves between
 them; Escape goes back to the Deck.</li>
+</ul>
+<h4
+id="playerclassicmodemixin-quillappsplayer_classic_modepy">PlayerClassicModeMixin
+(<code>quill/apps/player_classic_mode.py</code>)</h4>
+<ul>
+<li><code>control</code>: F1 lists band keys; S opens presets. Tab
+lowers boost; Escape closes.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_explorerpy">(module level)
+(<code>quill/apps/player_explorer.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Checking local audio. Cancel leaves playback
+and the playlist unchanged.</li>
+<li><code>dialog</code>: Choose one playlist or folder audio. Escape
+cancels the entire request.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_explorer_playlistpy">(module level)
+(<code>quill/apps/player_explorer_playlist.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Choose a blank playlist or copy a local
+template. Cancel changes nothing.</li>
+<li><code>picker</code>: Choose a local playlist to copy. The original
+is never edited.</li>
+<li><code>picker</code>: Choose a new .m3u8 file name. Existing files
+cannot be replaced.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_explorer_prefspy">(module level)
+(<code>quill/apps/player_explorer_prefs.py</code>)</h4>
+<ul>
+<li><code>choice</code>: Choose how mixed folders are handled. Ambiguous
+playlists are always reviewed.</li>
+<li><code>reset</code>: Restore Play, Play Next and Add to Queue, and
+ask about mixed folders.</li>
+<li><code>clear</code>: Hide all Player Explorer context actions without
+changing your default media player.</li>
+<li><code>listing</code>: Arrow through Explorer actions. Space checks
+or clears an action.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_navigation_pagespy">(module level)
+(<code>quill/apps/player_navigation_pages.py</code>)</h4>
+<ul>
 <li><code>self._chapter_tree</code>: The book’s table of contents. Enter
 on a heading jumps playback there – a seek within the current file, or
 the right section file of a multi-file book. DAISY books keep their
@@ -4458,11 +4647,32 @@ with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
 </ul>
+<h4 id="module-level-quillappsplayer_output_recoverypy">(module level)
+(<code>quill/apps/player_output_recovery.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Choose Pause, Wait for the selected device, or
+explicitly permit the system default as a fallback. Recovery never
+starts playback on its own.</li>
+</ul>
+<h4
+id="playerrelocationmixin-quillappsplayer_relocationpy">PlayerRelocationMixin
+(<code>quill/apps/player_relocation.py</code>)</h4>
+<ul>
+<li><code>text</code>: Review old and new paths. Unmatched rows are kept
+unchanged.</li>
+<li><code>apply_button</code>: Apply only the eligible matches shown
+above.</li>
+<li><code>cancel</code>: Keep all original references.</li>
+</ul>
 <h4 id="module-level-quillappsplayer_sessionpy">(module level)
 (<code>quill/apps/player_session.py</code>)</h4>
 <ul>
 <li><code>choice</code>: Restore paused, resume playing automatically,
-or start fresh. Only local files are restored.</li>
+or start fresh. Only local files are restored. A saved queue with no
+loaded track always stays stopped.</li>
+<li><code>classic</code>: Opt in to the keyboard-only startup view.
+Ctrl+Alt+Shift+F6 restores normal layout. Safe Mode always starts
+normally.</li>
 </ul>
 <h4 id="module-level-quillappsplayer_speech_prefspy">(module level)
 (<code>quill/apps/player_speech_prefs.py</code>)</h4>

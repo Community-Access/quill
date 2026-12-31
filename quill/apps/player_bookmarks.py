@@ -169,9 +169,10 @@ class PlayerBookmarksMixin:
         marks = self._bookmarks.list(self._book_key) if self._book_key else []
         index = next((i for i, m in enumerate(marks) if m.position_ms == mark.position_ms), 0)
         self._player.seek_to(mark.position_ms, announce=False)
-        if self._bookmarks_list.GetSelection() != index:
-            self._bookmarks_list.SetSelection(index)
-            if self._bookmarks_list.HasFocus():
+        view = getattr(self, "_bookmarks_list", None)
+        if view is not None and view.GetSelection() != index:
+            view.SetSelection(index)
+            if view.HasFocus():
                 return  # the reader says the row it moved to; once is enough
         when = format_spoken(mark.position_ms)
         name = mark.note or mark.label
@@ -182,6 +183,8 @@ class PlayerBookmarksMixin:
         )
 
     def _selected_bookmark(self) -> MediaBookmark | None:
+        if getattr(self, "_bookmarks_list", None) is None:
+            return None
         index = self._bookmarks_list.GetSelection()
         marks = self._bookmarks.list(self._book_key) if self._book_key else []
         if index == wx.NOT_FOUND or not (0 <= index < len(marks)):
@@ -195,6 +198,8 @@ class PlayerBookmarksMixin:
         now an edited bookmark stays selected, a new one leaves the reader
         where they were, and Remove lands on the bookmark after it.
         """
+        if getattr(self, "_bookmarks_list", None) is None:
+            return
         from quill.ui.list_stay_still import refill_listbox
 
         marks = self._bookmarks.list(self._book_key) if self._book_key else []

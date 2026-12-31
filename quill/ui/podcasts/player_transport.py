@@ -65,6 +65,7 @@ class PodcastTransportMixin:
             if state is PodcastPlayerState.PLAYING:
                 self._engine.pause()
             else:
+                self._checked_end_guard = False
                 self._engine.play()
         except (OSError, RuntimeError):
             logger.exception("The podcast audio engine rejected a transport action")

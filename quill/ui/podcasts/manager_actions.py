@@ -211,30 +211,46 @@ class ManagerActionsMixin:
             (p for p in self._library.playlists if p.kind == "manual"),
             key=lambda p: p.name.casefold(),
         )
-        if not manual:
-            self._announce(
-                "There are no playlists to add to yet. Make one from a single "
-                "episode's Add to Playlist first."
-            )
-            return None
+        choices = [p.name for p in manual] + ["New Playlist..."]
         with wx.SingleChoiceDialog(  # dialog_button_contract: exempt
             self.dialog,
             f"Add {count} episodes to which playlist?",
             "Add to Playlist",
-            [p.name for p in manual],
+            choices,
         ) as dialog:
             if dialog.ShowModal() != wx.ID_OK:
                 return None
-            return manual[dialog.GetSelection()]
+            index = dialog.GetSelection()
+        if index == len(manual):
+            from quill.core.podcasts.models import Playlist
+            from quill.core.podcasts.playlists import new_playlist_id
+
+            name = self._prompt_playlist_name("New Playlist")
+            if not name:
+                return None
+            return Playlist(id=new_playlist_id(), name=name, kind="manual")
+        if 0 <= index < len(manual):
+            return next((p for p in self._library.playlists if p.id == manual[index].id), None)
+        return None
 
     def _on_bulk_add_to_playlist(self) -> None:
         """Add the selection to one manual playlist, chosen once."""
         from quill.core.podcasts.models import QueueItem
 
         rows = self._selected_rows()
+        if not rows:
+            return
         playlist = self._pick_manual_playlist(len(rows))
         if playlist is None:
             return
+        current = self._selected_rows()
+        if [(s.id, e.guid) for _, s, e in current] != [(s.id, e.guid) for _, s, e in rows]:
+            self._announce("The selection changed. No playlist was modified.")
+            return
+        rows = current
+        new = not any(p.id == playlist.id for p in self._library.playlists)
+        if new:
+            self._library.add_playlist(playlist)
         existing = {(item.show_id, item.episode_guid) for item in playlist.items}
         added = 0
         for _index, show, episode in rows:
@@ -245,6 +261,8 @@ class ManagerActionsMixin:
             added += 1
         self._on_library_changed()
         skipped = len(rows) - added
+        if new:
+            self.refresh_tree()
         message = f"Added {added} episode(s) to {playlist.name}"
         if skipped:
             message += f"; {skipped} already there"

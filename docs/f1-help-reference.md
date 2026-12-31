@@ -805,7 +805,7 @@ Control coverage: 418 audited sites (418 helped).
 
 ## QUILL Cast
 
-Control coverage: 452 audited sites (452 helped).
+Control coverage: 470 audited sites (470 helped).
 
 ### Every window, and what it is for
 
@@ -929,6 +929,8 @@ Control coverage: 452 audited sites (452 helped).
 
 **Mark All as Played.** Confirm marking every episode listed as played. It says how many rows this touches before it does anything, and it changes only the played mark -- no file is deleted.
 
+**Mark Episodes.** Check any episodes you want to act on, even ones that are not next to each other. Filter without losing hidden checks, review the checked episodes, then choose an action and Apply. Cancel leaves the original selection untouched.
+
 **Move QUILL Cast to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
 **Move QUILL Cast to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
@@ -968,6 +970,8 @@ Control coverage: 452 audited sites (452 helped).
 **Place View Details.** Choose how this place presents episodes, counts and positions. Escape changes nothing.
 
 **Places.** The order of the places in the main window, and which of them it shows. Up and Down move a place, Hide and Show take it out of the list or put it back, Rename gives it your own name, and Reset restores the shipped order. Hiding a place never removes what is in it.
+
+**Play Checked Chapters.** Open with Ctrl+Alt+Shift+F5. Choose any chapters of your downloaded episode. Finish the current chapter or start immediately from the first checked chapter. The listening plan pauses at the last checked chapter without advancing the queue.
 
 **Play Queue.** What plays next, in order. Move a row up or down to change the order, remove one you have changed your mind about, and Enter plays the highlighted episode now without losing the rest of the queue.
 
@@ -1402,6 +1406,17 @@ Control coverage: 452 audited sites (452 helped).
 - `self._episode_search_ctrl`: Narrows the episode list of the podcast you are on, matching episode titles and the show notes. It searches this podcast only -- Search Everywhere is the one that crosses your whole library -- and it narrows whatever the filter and sort above already chose rather than replacing them. Enter says how many matched.
 - `search_btn`: Opens Search Everywhere, which finds episodes by title and show notes across every podcast you follow, not just the one you are on.
 - `queue_btn`: Opens the Play Queue, the episodes lined up to play next, where you can reorder them, play one or remove it.
+#### (module level) (`quill/ui/podcasts/mark_episodes.py`)
+
+- `search`: Filter by episode or podcast name. Hidden checks are retained.
+- `listing`: Arrow through episodes, Space checks or clears a row. Tab moves out.
+- `all_button`: Checks all visible episodes, keeping any hidden checks.
+- `clear`: Clears every check, including hidden episodes.
+- `invert`: Reverses checks for visible episodes only.
+- `review`: Review every checked episode, including filtered-out rows.
+- `action`: Choose what to do with the checked episodes.
+- `ok`: Applies the chosen action to the checked episodes.
+- `cancel`: Closes without changing the selection or library.
 #### MarkPlayedConfirmDialog (`quill/ui/podcasts/mark_played_confirm_dialog.py`)
 
 - `self._dont_ask_check`: Check this to stop being asked before Mark All as Played, in Quill Radio and QUILL Cast alike. It takes effect only if you choose Mark Played.
@@ -1409,11 +1424,11 @@ Control coverage: 452 audited sites (452 helped).
 - `self._cancel_btn`: Closes this question and changes nothing.
 #### MoveShowsDialog (`quill/ui/podcasts/move_shows_dialog.py`)
 
-- `self._list`: Every podcast you follow. Select the ones to move: Shift with the arrows extends the selection, and Ctrl+Space adds or removes the one you are on. The line below says how many are selected.
 - `all_btn`: Selects every podcast in the list.
 - `none_btn`: Clears the selection so no podcast is chosen.
 - `self._ok_btn`: Goes on to choose the folder the selected podcasts move to. Nothing moves until you choose that folder.
 - `cancel_btn`: Closes this window without moving any podcast.
+- `self._list`: Every podcast you follow. Select the ones to move: Shift with the arrows extends the selection, and Ctrl+Space adds or removes the one you are on. The line below says how many are selected.
 #### (module level) (`quill/ui/podcasts/my_command_menu.py`)
 
 - `selected`: Use the arrow keys to select a command. Move Up or Down rearranges the menu.
@@ -1649,10 +1664,20 @@ Control coverage: 452 audited sites (452 helped).
 - `self._lineups`: Your lineups, with how many items each holds and how long it plays. Enter plays the lineup; Tab moves to the Show filter, then its items. Alt+Enter edits its rules, F2 renames, Delete deletes it after asking, and Alt+Shift+Up and Down move it.
 - `self._show`: Show only some kinds of item. Moving items while a kind is hidden moves them among the items you can see.
 - `self._items`: Rules add items, and each rule says when its items go: when they stop matching, when you have finished them, after some days, or never. Moving an item changes the order but not how long it stays. Keep (Ctrl+K) holds an item whatever the rules say. Delete puts it in Removed Items, and no rule brings it back. Enter plays from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down move it. Arrange offers pins, hidden items, display names and named views without changing playback.
+#### CheckedChaptersDialog (`quill/ui/media/checked_chapters_dialog.py`)
+
+- `self`: Choose chapters to play. Use arrows to move and Space to check or uncheck.
+- `self.list`: Arrow through chapters; Space toggles the focused chapter.
+- `self.summary`: Number of checked chapters, updated when checks change.
+- `self.finish`: Finish the chapter currently playing, then play only later checked chapters.
+- `self.start`: Immediately start the first checked chapter, including earlier chapters.
+- `cancel`: Close this window without changing playback or its existing plan.
+- `button`: Change checks without moving or playing any chapter.
+- `end_plan`: End the listening plan and continue normal playback.
 
 ## QUILL Player
 
-Control coverage: 102 audited sites (102 helped).
+Control coverage: 131 audited sites (131 helped).
 
 ### Every window, and what it is for
 
@@ -1660,7 +1685,13 @@ Control coverage: 102 audited sites (102 helped).
 
 **Add Bookmark.** A note to keep with the bookmark being added at the current position. The note is what the Bookmarks list shows for this bookmark, and what is read aloud when playback reaches it again.
 
+**Add Location.** Add an HTTPS address to the current playlist without starting playback.
+
+**Add to Playlist.** Make a new local M3U8 from the Explorer selection, or copy an existing local playlist first. Both choices require a new destination. Existing playlists, audio and the current queue stay as they are.
+
 **Ask.** A conversation about the book you are listening to, on whichever AI is in use: the book's title, the chapter, your place in it and the list of chapters go with every message, and the audio never does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Remind me who this character is and a few more.
+
+**Audio Output Recovery.** Choose what Player does if your selected audio output is unavailable. Pause keeps your place, Wait tries the same device when it returns, and System Default permits a different output. Press Play yourself to continue.
 
 **Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
 
@@ -1672,13 +1703,25 @@ Control coverage: 102 audited sites (102 helped).
 
 **Choose Columns.** Decide what a row of the chosen list says, and in what order. A row is read out one column at a time, so hiding a column removes it from every spoken row, and the preview line reads exactly what one row will say. Cancel leaves every list as it was.
 
+**Choose Missing Track.** Choose the exact reference you want to locate, not just its title.
+
 **Choose Your AI.** Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+
+**Classic Bookmarks.** Choose an existing bookmark, then jump to it without expanding normal layout.
+
+**Classic Equalizer.** A keyboard-only equalizer. The band and boost keys adjust the real sound settings; F1 lists them, S opens presets and Escape closes this window.
+
+**Classic Keyboard Guide.** Search the keys for the current window or show every classic context. Arrow through matching actions. Close returns to the window you came from.
+
+**Classic Playlist.** An independent Classic playlist editor. Arrows navigate, Enter plays, and F1 opens its searchable command guide. Ctrl+F4 returns to the Deck.
 
 **Closing QUILL Player.** What closing the window should do while something is playing: exit, saving your place, or keep playing with QUILL Player tucked into the system tray. Cancel leaves everything as it was. Don't ask me again remembers your answer, and Preferences > General can set it back to asking.
 
 **Connect an Audiobookshelf Server.** Connect your own Audiobookshelf server, so its audiobooks and podcasts appear in Quill Radio and Quill Player with your place kept in step with its phone apps. Type the server's address, choose how to sign in, and press Connect; the Result box says what happened. Plain http is allowed only on your own network, after a warning.
 
 **Edit Bookmark.** Change the note on the highlighted bookmark. Only the words change -- the bookmark keeps its position.
+
+**Equalizer Presets.** Choose a preset for the active Player equalizer.
 
 **File Info.** What is playing, as text you can review line by line and copy: the title, position and length, the file's name, folder, kind and size, its title, artist and album tags, its chapters and the effects in use. Copy puts it all on the clipboard. It changes nothing.
 
@@ -1692,11 +1735,17 @@ Control coverage: 102 audited sites (102 helped).
 
 **Jump to File.** Type any part of a track's title and the first track that matches starts playing. It searches the Playlist, nothing on disk.
 
+**Mark Tracks.** Choose non-adjacent playlist tracks with Space, review the checked summary, then choose an action. Filter changes visibility, not marks. Apply carries out the explicit action; Cancel changes nothing. Files are never deleted.
+
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
 
 **Move to Position.** Move the selected row to the top, bottom, or a numbered position. Escape leaves the order unchanged.
 
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
+
+**Original Folder Root.** Enter the old folder root. It is used as a path prefix and is never searched.
+
+**Play Checked Chapters.** Open with Ctrl+Alt+Shift+F5. Choose any chapters of a local audio file, then finish your current chapter or play the checked chapters from the first. The listening plan ends after the final checked chapter and does not change the audio.
 
 **Play History.** The last 50 items you played, newest first, each with when it last played. Enter, or Play, opens the item again at the place it was left; Delete, or Remove, takes one row off, and Clear History empties the list. A file that has moved or been deleted is said, not skipped.
 
@@ -1704,11 +1753,17 @@ Control coverage: 102 audited sites (102 helped).
 
 **Plugin Chain.** The VST3 plugins your sound plays through, top to bottom in the order it reaches them. Use plugins turns them on or off; Add, Remove, Move Up and Move Down edit the chain; Bypass lets the sound pass one by; Settings opens its settings as ordinary controls. A plugin that stops working is set aside and Player plays on without it.
 
+**Preparing Explorer selection.** Player checks local audio without changing playback. Cancel leaves the playlist unchanged.
+
 **QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, then the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title; your place is saved as you listen, so a book resumes where you left it. Preferences > Startup chooses whether the last local session opens paused, plays, or starts fresh. Nothing here needs an account, and playback stays on this computer.
 
 **Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
 
 **Recap.** The AI's reminder of what was happening up to your place in the book, with nothing from further on. It is made from the book's own text or a transcript of at most five minutes, made on this computer. Copy puts it on the clipboard.
+
+**Relocate Missing Tracks.** Select one missing reference or map a moved folder. Nothing is changed until you review the paths and confirm.
+
+**Review Track Relocation.** Read original and proposed track paths before applying changes. Unmatched files stay listed and original playlist files stay unchanged until you save separately. Remembered files require a matching content identity.
 
 **Set as Default Media Player.** Open Windows Default apps to select QUILL Player for supported media types. Windows, not Player, changes your choice. The installed app must be registered.
 
@@ -1719,6 +1774,8 @@ Control coverage: 102 audited sites (102 helped).
 **Sleep Timer.** When playback pauses on its own: after a number of minutes, at the end of this chapter (an item with chapters only) or at the end of this track. It fades out first, so you are not woken by a sudden stop, and keeps your place. Custom minutes takes any number from 1 to 720.
 
 **Winamp Keys.** Every key QUILL Player answers, one to a line, made from the key map itself so it is always current. Review it with the arrow keys; Copy puts the list on the clipboard.
+
+**Windows titled "Choose audio from...".** Choose a specific playlist in the folder or use its audio files in natural order. The choices are separate, and Cancel changes nothing.
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
@@ -1736,6 +1793,16 @@ Control coverage: 102 audited sites (102 helped).
 - `number`: The current position is selected. Type the new position and press Enter.
 - `ok`: Moves this row to the chosen position in the same list.
 - `cancel`: Returns to the selected row without changing its position.
+#### CheckedChaptersDialog (`quill/ui/media/checked_chapters_dialog.py`)
+
+- `self`: Choose chapters to play. Use arrows to move and Space to check or uncheck.
+- `self.list`: Arrow through chapters; Space toggles the focused chapter.
+- `self.summary`: Number of checked chapters, updated when checks change.
+- `self.finish`: Finish the chapter currently playing, then play only later checked chapters.
+- `self.start`: Immediately start the first checked chapter, including earlier chapters.
+- `cancel`: Close this window without changing playback or its existing plan.
+- `button`: Change checks without moving or playing any chapter.
+- `end_plan`: End the listening plan and continue normal playback.
 #### LibraryDialog (`quill/ui/media/library_dialog.py`)
 
 - `self._query`: A book title, or part of one, to look for in the free LibriVox catalog. Enter or the Search button runs the search; clearing this field clears the results.
@@ -1768,6 +1835,12 @@ Control coverage: 102 audited sites (102 helped).
 - `remove`: Take the chosen row off the history. The file itself is untouched.
 - `clear`: Take every row off the history. No file is touched.
 - `close`: Close the history without playing anything.
+#### ClassicGuideDialog (`quill/ui/media/player_classic_guide.py`)
+
+- `self.query`: Type a key, command, or window name to filter the reference.
+- `self.all`: Unchecked: show commands that apply here; checked: include every window.
+- `self.results`: Arrow through results. Each row gives the effective key, action and window.
+- `close`: Return to the window where you asked for help.
 #### PlayerCloseConfirmDialog (`quill/ui/media/player_close_confirm_dialog.py`)
 
 - `self.dialog`: What closing the window should do while something is playing: exit, or keep playing with QUILL Player in the system tray.
@@ -1780,6 +1853,13 @@ Control coverage: 102 audited sites (102 helped).
 - `self._field`: The report as read-only text: review it line by line with the arrow keys, select any part, or Copy the whole of it.
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
+#### MarkTracksDialog (`quill/ui/media/player_mark_tracks.py`)
+
+- `self.search`: Type part of a title. Hidden marks are retained.
+- `self.summary`: Review checked tracks and total known time. Includes hidden marks.
+- `self.action`: Choose what to do with all checked tracks. No action until Apply.
+- `self.apply`: Perform the chosen action for the checked tracks.
+- `cancel`: Close without applying marks or changing the playlist.
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
 
 - `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Undo (Ctrl+Z) puts it back; Alt+Up and Alt+Down move it; L or Shift+Insert adds files, and Shift+L or Insert a folder, as in Winamp. The Winamp letters work here too: X to play, B for the next track, R for repeat and S for shuffle. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
@@ -1831,13 +1911,42 @@ Control coverage: 102 audited sites (102 helped).
 #### QuillMediaPlayerFrame (`quill/apps/player.py`)
 
 - `notebook`: The tabs: Chapters, Bookmarks, Audio (the equalizer), Effects and Advanced (the numbers). Ctrl+Tab moves between them; Escape goes back to the Deck.
+#### PlayerClassicModeMixin (`quill/apps/player_classic_mode.py`)
+
+- `control`: F1 lists band keys; S opens presets. Tab lowers boost; Escape closes.
+#### (module level) (`quill/apps/player_explorer.py`)
+
+- `dialog`: Checking local audio. Cancel leaves playback and the playlist unchanged.
+- `dialog`: Choose one playlist or folder audio. Escape cancels the entire request.
+#### (module level) (`quill/apps/player_explorer_playlist.py`)
+
+- `dialog`: Choose a blank playlist or copy a local template. Cancel changes nothing.
+- `picker`: Choose a local playlist to copy. The original is never edited.
+- `picker`: Choose a new .m3u8 file name. Existing files cannot be replaced.
+#### (module level) (`quill/apps/player_explorer_prefs.py`)
+
+- `choice`: Choose how mixed folders are handled. Ambiguous playlists are always reviewed.
+- `reset`: Restore Play, Play Next and Add to Queue, and ask about mixed folders.
+- `clear`: Hide all Player Explorer context actions without changing your default media player.
+- `listing`: Arrow through Explorer actions. Space checks or clears an action.
+#### (module level) (`quill/apps/player_navigation_pages.py`)
+
 - `self._chapter_tree`: The book's table of contents. Enter on a heading jumps playback there -- a seek within the current file, or the right section file of a multi-file book. DAISY books keep their heading levels; flat MP3 or M4B chapters are a single level.
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.
+#### (module level) (`quill/apps/player_output_recovery.py`)
+
+- `dialog`: Choose Pause, Wait for the selected device, or explicitly permit the system default as a fallback. Recovery never starts playback on its own.
+#### PlayerRelocationMixin (`quill/apps/player_relocation.py`)
+
+- `text`: Review old and new paths. Unmatched rows are kept unchanged.
+- `apply_button`: Apply only the eligible matches shown above.
+- `cancel`: Keep all original references.
 #### (module level) (`quill/apps/player_session.py`)
 
-- `choice`: Restore paused, resume playing automatically, or start fresh. Only local files are restored.
+- `choice`: Restore paused, resume playing automatically, or start fresh. Only local files are restored. A saved queue with no loaded track always stays stopped.
+- `classic`: Opt in to the keyboard-only startup view. Ctrl+Alt+Shift+F6 restores normal layout. Safe Mode always starts normally.
 #### (module level) (`quill/apps/player_speech_prefs.py`)
 
 - `show_line`: Show playback status on the braille display after each key: after a playback key, your braille display shows the play state, position, speed and chapter or track, starting with whatever changed, while speech says only what changed. It stays until your screen reader's message time runs out, then the display returns to where you were. It updates by itself, when a chapter or track changes, only while the Player is the active window. NVDA and JAWS show it; Narrator cannot braille without speaking, so under Narrator the display shows the spoken words. Ctrl+F6 shows the line at any time. Saved for next time.

@@ -19,18 +19,17 @@ the Deck (:mod:`quill.apps.player_deck`), the Playlist follows it
 
 from __future__ import annotations
 
-import os
-import sys
 from pathlib import Path
 from typing import Any
 
 import wx
 
 from quill.apps import player_close, player_first_task
-from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments
+from quill.apps.player_address import PlayerAddressMixin
 from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_audiobookshelf import PlayerAudiobookshelfMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
+from quill.apps.player_classic_mode import PlayerClassicModeMixin
 from quill.apps.player_crossfade import PlayerCrossfadeMixin
 from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_default_volume import PlayerDefaultVolumeMixin
@@ -58,9 +57,7 @@ from quill.core.media.folder_book import open_folder_book
 from quill.core.media.player_playlist import track_item
 from quill.core.media.playlist_availability import payload_path, play_payload
 from quill.core.speech.chapter_io import format_timestamp
-from quill.ui.accessible_names import set_accessible_name
 from quill.ui.app_shell import AppShellFrame
-from quill.ui.dialog_contract import apply_listbox_activation
 from quill.ui.dpi import dip_size
 from quill.ui.media.note_cue_actions import NoteCuesMixin
 from quill.ui.media.winamp_classic import WinampClassicMixin
@@ -84,6 +81,7 @@ _OPEN_WILDCARD = (
 
 
 class QuillMediaPlayerFrame(
+    PlayerClassicModeMixin,
     PlayerWinampSwitchesMixin,  # first: Preferences' Winamp keys run before the rest
     PlayerSoundMixin,  # the effects (part 4): before the readouts, whose keys it answers
     PlayerPluginsMixin,  # VST3 plugins (winamp.md part 5): off until turned on
@@ -117,7 +115,11 @@ class QuillMediaPlayerFrame(
     """A standalone, tray-resident media player window."""
 
     def __init__(
-        self, *, safe_mode: bool = False, initial_paths: list[Path | str] | None = None
+        self,
+        *,
+        safe_mode: bool = False,
+        initial_paths: list[Path | str] | None = None,
+        explorer_request: Any = None,
     ) -> None:
         self._init_app_shell(
             _TITLE, safe_mode=safe_mode, size=dip_size(None, 620, 520), app_id="player"
@@ -152,7 +154,11 @@ class QuillMediaPlayerFrame(
         from quill.apps import player_session
 
         player_session.register_preferences()
+        from quill.apps import player_explorer_prefs
+
+        player_explorer_prefs.register_preferences()
         self._session_forgotten = False
+        self._classic_start_requested = not safe_mode and self._classic_startup_enabled()
         self._build_menu_bar()
         self._build_main_panel()
         self._apply_saved_layout()  # minimal until you show more (player_layout)
@@ -172,7 +178,14 @@ class QuillMediaPlayerFrame(
         player_close.bind(self)  # and destroying the frame stops them too
         # A file path or an https address (player_address.py); a second launch
         # hands its own over through the same door.
-        if initial_paths:
+        if explorer_request is not None:
+            from quill.apps import player_explorer
+
+            if explorer_request.action not in ("play", "play-tree") and not safe_mode:
+                if player_session.startup_mode() != "fresh":
+                    player_session.restore_session(self, autoplay=False)
+            wx.CallAfter(player_explorer.accept, self, explorer_request)
+        elif initial_paths:
             self._open_launch_arguments(str(raw) for raw in initial_paths)
         elif not safe_mode and player_session.startup_mode() != "fresh":
             player_session.restore_session(self, autoplay=player_session.startup_mode() == "play")
@@ -180,6 +193,9 @@ class QuillMediaPlayerFrame(
         self._start_crossfade_clock()  # idle unless Preferences turns crossfade on
         self._restore_balance()  # the balance and Mono you left (player_listening)
         wx.CallAfter(self._restore_plugins_at_start)
+        if self._classic_start_requested:
+            self._enter_classic()
+            wx.CallAfter(self._classic_prewarm)
 
     # -- menu bar --------------------------------------------------------------
 
@@ -200,18 +216,19 @@ class QuillMediaPlayerFrame(
     # -- main panel ------------------------------------------------------------
 
     def _build_main_panel(self) -> None:
-        from quill.ui.audio_studio.player_panel import PlayerPanel
         from quill.ui.media.output_device_apps import (
             MEDIA_PLAYER_DEVICE_KEY,
             MEDIA_PLAYER_PREFS,
             read_device_pref,
         )
         from quill.ui.media.player_access_keys import PLAYER_PANEL_LABELS
+        from quill.ui.media.player_output_panel import PlayerOutputPanel as PlayerPanel
 
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
 
-        player_first_task.build(self, panel, root)  # FUX-09: first in the Tab order
+        if not self._classic_start_requested:
+            player_first_task.build(self, panel, root)  # FUX-09
         # The Deck, then the Playlist (player.md 3.1); Up Next will follow it.
         self._build_deck(panel, root)
         self._build_playlist(panel, root)
@@ -219,6 +236,7 @@ class QuillMediaPlayerFrame(
             panel,
             announce=self._announce,
             on_finished=self._on_finished,
+            before_output_pause=self._end_overlap,
             output_device=read_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY),
             labels=PLAYER_PANEL_LABELS,  # GATE-15: never a menu bar letter (todo 49)
         )
@@ -238,61 +256,9 @@ class QuillMediaPlayerFrame(
             "(the numbers). Ctrl+Tab moves between them; Escape goes back to the Deck."
         )
 
-        # Chapters page -- a tree so multi-level (DAISY) headings keep their
-        # hierarchy; flat MP3/M4B chapters render as a single level.
-        ch_page = wx.Panel(notebook)
-        ch_page.SetName("Chapters")
-        ch_sizer = wx.BoxSizer(wx.VERTICAL)
-        self._chapter_tree = wx.TreeCtrl(
-            ch_page,
-            name="Chapters",
-            style=wx.TR_HIDE_ROOT | wx.TR_HAS_BUTTONS | wx.TR_LINES_AT_ROOT | wx.TR_SINGLE,
-        )
-        set_accessible_name(self._chapter_tree, "Chapters")
-        set_spoken_name(self._chapter_tree, "Chapters")
-        self._chapter_tree.SetHelpText(
-            "The book's table of contents. Enter on a heading jumps playback "
-            "there -- a seek within the current file, or the right section "
-            "file of a multi-file book. DAISY books keep their heading "
-            "levels; flat MP3 or M4B chapters are a single level."
-        )
-        self._chapter_root = self._chapter_tree.AddRoot("Chapters")
-        self._chapter_tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, self._on_chapter_activate)
-        ch_sizer.Add(self._chapter_tree, 1, wx.EXPAND | wx.ALL, 6)
-        ch_page.SetSizer(ch_sizer)
-        notebook.AddPage(ch_page, "Chapters")
+        from quill.apps.player_navigation_pages import add_navigation_pages
 
-        # Bookmarks page.
-        bm_page = wx.Panel(notebook)
-        bm_page.SetName("Bookmarks")
-        bm_sizer = wx.BoxSizer(wx.VERTICAL)
-        self._bookmarks_list = wx.ListBox(bm_page, name="Bookmarks")
-        set_accessible_name(self._bookmarks_list, "Bookmarks")
-        set_spoken_name(self._bookmarks_list, "Bookmarks")
-        self._bookmarks_list.SetHelpText(
-            "Your bookmarks in this book, each with its note and position. "
-            "Enter jumps playback to the highlighted bookmark; a bookmark "
-            "with a note is read aloud when playback reaches it again."
-        )
-        apply_listbox_activation(self._bookmarks_list, self._on_bookmark_activate)
-        bm_sizer.Add(self._bookmarks_list, 1, wx.EXPAND | wx.ALL, 6)
-        bm_row = wx.BoxSizer(wx.HORIZONTAL)
-        self._add_bm_btn = wx.Button(bm_page, label="Add Book&mark")
-        self._add_bm_btn.SetHelpText(
-            "Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, "
-            "Ctrl+Shift+B) adds words to it."
-        )
-        self._remove_bm_btn = wx.Button(bm_page, label="Remove Boo&kmark")
-        self._remove_bm_btn.SetHelpText(
-            "Delete the highlighted bookmark from this book; the audio and your place stay."
-        )
-        self._add_bm_btn.Bind(wx.EVT_BUTTON, self._on_add_bookmark)
-        self._remove_bm_btn.Bind(wx.EVT_BUTTON, self._on_remove_bookmark)
-        bm_row.Add(self._add_bm_btn, 0, wx.RIGHT, 6)
-        bm_row.Add(self._remove_bm_btn, 0)
-        bm_sizer.Add(bm_row, 0, wx.ALL, 6)
-        bm_page.SetSizer(bm_sizer)
-        notebook.AddPage(bm_page, "Bookmarks")
+        add_navigation_pages(self, notebook, defer=self._classic_start_requested)
 
         # Audio (equalizer & effects) page -- a reusable, under-cap panel.
         from quill.ui.media.audio_dsp_panel import AudioDspPanel
@@ -307,7 +273,8 @@ class QuillMediaPlayerFrame(
         self._notebook = notebook
         root.Add(notebook, 1, wx.EXPAND | wx.ALL, 8)
         # Which AI is in use (codex.md decision 19); Enter opens Choose Your AI.
-        self._build_ai_line(panel, root)
+        if not self._classic_start_requested:
+            self._build_ai_line(panel, root)
 
         panel.SetSizer(root)
         self._main_panel = panel
@@ -330,6 +297,8 @@ class QuillMediaPlayerFrame(
     def _on_page_changed(self, event: Any) -> None:
         page = event.GetSelection()
         name = self._notebook.GetPageText(page) if page != wx.NOT_FOUND else ""
+        if name == "Advanced":
+            self._ensure_advanced_page()
         if name == "Chapters":
             self._announce(f"Chapters, {len(self._chapter_nodes)} headings")
         elif name == "Bookmarks":
@@ -340,6 +309,8 @@ class QuillMediaPlayerFrame(
 
     def _refresh_chapters(self) -> None:
         tree = self._chapter_tree
+        if tree is None:
+            return
         tree.DeleteChildren(self._chapter_root)
         # Map depth -> the most recent item at that depth, to nest children.
         parents: dict[int, Any] = {0: self._chapter_root}
@@ -528,6 +499,11 @@ class QuillMediaPlayerFrame(
         self._after_track_finished()
 
     def _play_payload(self, payload: tuple, title: str, *, autoplay: bool) -> bool:
+        from quill.apps.player_explorer import guard_payload
+
+        if not guard_payload(self, payload):
+            self._announce("Explorer audio is no longer a direct local file. Playback refused.")
+            return False
         self._save_resume()  # the file being left keeps its own place (FUX-01)
         payload, kept = self._abs_payload(payload)  # Audiobookshelf: the token, only here
         ok, said = play_payload(self._player, payload, title, autoplay=autoplay)
@@ -593,49 +569,36 @@ class QuillMediaPlayerFrame(
 
 
 def main() -> int:
-    from quill.core.data_location import apply_pending_at_launch
+    import os
+    import sys
 
-    apply_pending_at_launch()  # queued Data Folder move, before any data read
+    from quill.apps import player_launch
+    from quill.core import components
+    from quill.core.data_location import apply_pending_at_launch
+    from quill.core.ipc import release_primary_instance
+    from quill.core.paths import app_data_dir
+    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+    from quill.stability.logging_config import configure_logging
     from quill.stability.safe_mode import should_enable_safe_mode
 
+    apply_pending_at_launch()
     safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
-    start_in_tray = "--tray" in sys.argv
-    initial_paths: list[Path | str] = list(launch_arguments(sys.argv[1:]))  # https kept whole
-    from quill.core.ipc import (
-        enqueue_open_request,
-        release_primary_instance,
-        try_claim_primary_instance,
-    )
-
-    if not try_claim_primary_instance(slot=_IPC_SLOT):
-        hand_over(launch_arguments(sys.argv[1:]), enqueue_open_request, slot=_IPC_SLOT)
-        return 0
-
-    from quill.core import components
-
-    components.register_running_app("player", OPTIONAL_COMPONENTS)
-
-    from quill.core.paths import app_data_dir
-    from quill.stability.logging_config import configure_logging
-
-    log_listener = configure_logging(app_data_dir() / "logs")
-    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
-
-    enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
-    app = wx.App()
-    frame = QuillMediaPlayerFrame(safe_mode=safe_mode, initial_paths=initial_paths)
-    frame._log_listener = log_listener
-    if start_in_tray:
-        frame.toggle_window_to_tray()
-    else:
-        frame.frame.Show()
-        frame.frame.Raise()
-        wx.CallAfter(frame._focus_initial_control)
+    launch = player_launch.prepare(slot=_IPC_SLOT)
+    if isinstance(launch, int):
+        return launch
+    log_listener = None
     try:
-        app.MainLoop()
+        components.register_running_app("player", OPTIONAL_COMPONENTS)
+        log_listener = configure_logging(app_data_dir() / "logs")
+        enable_dpi_awareness()
+        app = wx.App()
+        player_launch.run(
+            app, QuillMediaPlayerFrame, launch, safe_mode=safe_mode, log_listener=log_listener
+        )
     finally:
         release_primary_instance(slot=_IPC_SLOT)
-        log_listener.stop()
+        if log_listener is not None:
+            log_listener.stop()
     return 0
 
 

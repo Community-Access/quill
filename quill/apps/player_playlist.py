@@ -25,8 +25,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.apps.player_mark_tracks import PlayerMarkTracksMixin
 from quill.apps.player_playlist_arrangement import PlayerPlaylistArrangementMixin
+from quill.apps.player_playlist_files import PlayerPlaylistFilesMixin
+from quill.apps.player_relocation import UNDO_LABEL, PlayerRelocationMixin
 from quill.core.arrange_presentation import ViewCollection
+from quill.core.media import player_relocation as relocation
 from quill.core.media.player_playlist import (
     PlaylistUndo,
     add_items,
@@ -76,7 +80,12 @@ def folder_files(folder: Path) -> list[Path]:
     return sorted(files, key=lambda p: natural_key(p.name))
 
 
-class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
+class PlayerPlaylistMixin(
+    PlayerMarkTracksMixin,
+    PlayerRelocationMixin,
+    PlayerPlaylistArrangementMixin,
+    PlayerPlaylistFilesMixin,
+):
     """The Playlist list: building it, keeping it current, and its edits."""
 
     frame: Any
@@ -89,23 +98,19 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     # -- building ---------------------------------------------------------
 
     def _build_playlist(self, parent: Any, sizer: Any) -> None:
-        import wx
-
-        from quill.ui.dpi import dip_size
-        from quill.ui.media.playlist_view import PlaylistView
-
         self._playlist_undo = PlaylistUndo()
         self._playlist_views = ViewCollection()
         self._playlist_visible = []
         self._lengths: dict[str, int] = {}
         self._played: set[str] = set()
-        view = PlaylistView(parent)
-        view.SetMinSize(dip_size(parent, -1, 110))
-        view.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self._play_display_row(e.GetIndex()))
-        view.Bind(wx.EVT_CONTEXT_MENU, self._on_playlist_context_menu)
-        self._playlist_view = view
-        sizer.Add(view, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        # Up Next (player.md 10.3) goes here, after the Playlist in the Tab order.
+        if getattr(self, "_classic_start_requested", False):
+            return
+        self._create_main_playlist(parent, sizer)
+
+    def _create_main_playlist(self, parent: Any, sizer: Any) -> None:
+        from quill.apps.player_playlist_view import create_main_playlist
+
+        create_main_playlist(self, parent, sizer)
 
     def _playlist_has_focus(self) -> bool:
         import wx
@@ -138,6 +143,8 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     def _replace_playlist(self, items: list, *, whole_book: bool, current: int = 0) -> None:
         """A new Playlist (Open File, Open Location, Open Playlist)."""
         self._playlist = list(items)
+        self._relocation_states = {}
+        self._relocation_origins = {}
         self._playlist_arrangement_path = None
         self._playlist_views = ViewCollection()
         self._playlist_index = current if items else -1
@@ -165,13 +172,12 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     def _row_status(self, row: int, path: str) -> str:
         if row == self._playlist_index and self._player.has_media():
             return "Playing" if self._player.is_playing() else "Paused"
-        return "Played" if path in self._played else ""
+        missing = getattr(self, "_relocation_states", {}).get(path, "")
+        return missing or ("Played" if path in self._played else "")
 
     def _refresh_playlist(self) -> None:
         """Rewrite the rows; called on every change and from the status tick."""
         view = self._playlist_view
-        if view is None:
-            return
         from quill.core.media.player_info import format_duration
 
         current_path = (
@@ -188,6 +194,8 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         self._playlist_visible = arrangement_indices(
             self._playlist, arrangement.presentation, show_hidden=arrangement.show_hidden
         )
+        if view is None:
+            return
         rows = []
         for row in self._playlist_visible:
             item = self._playlist[row]
@@ -212,9 +220,36 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         if not 0 <= row < len(self._playlist):
             return
         title, payload = self._playlist[row]
+        path = item_path(self._playlist[row])
+        if payload[0] == "track" and path in getattr(self, "_relocation_states", {}):
+            state = relocation.availability(path, explicit=True)
+            if state in (relocation.MISSING, relocation.UNAVAILABLE):
+                self._announce(f"{title}: {state}. Use Playlist, Relocate Missing Tracks.")
+                return
+            self._relocation_states.pop(path, None)
+        prior_index = self._playlist_index
         self._playlist_index = row
         if self._play_payload(payload, title, autoplay=True):
             self._now_playing.SetValue(title)
+            origins = getattr(self, "_relocation_origins", {})
+            if origins and payload[0] == "track" and not self._whole_book:
+                if path in origins:
+                    from quill.core.media.positions import media_identity
+
+                    old, expected = origins[path]
+                    actual = media_identity(Path(path))
+                    # Recheck actual bytes at explicit playback; never hand an
+                    # unverified replacement an old bookmark key.
+                    self._book_key = (
+                        old
+                        if actual and actual == expected
+                        else (f"media:{actual}" if actual else "")
+                    )
+                else:
+                    self._book_key = path
+                self._refresh_bookmarks()
+        else:
+            self._playlist_index = prior_index
         self._refresh_playlist()
 
     # -- adding -----------------------------------------------------------
@@ -278,7 +313,10 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
 
     def _select_playlist_rows(self, rows: list[int]) -> None:
         visible = getattr(self, "_playlist_visible", list(range(len(self._playlist))))
-        self._playlist_view.select_rows([i for i, real in enumerate(visible) if real in rows])
+        if self._playlist_view is not None:
+            self._playlist_view.select_rows([i for i, real in enumerate(visible) if real in rows])
+        else:
+            self._classic_deferred_selection = list(rows)
 
     def _on_playlist_remove(self, _event: Any = None) -> None:
         """Delete: off the playlist; the file itself is never touched."""
@@ -390,14 +428,57 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
 
     def _on_playlist_undo(self, _event: Any = None) -> None:
         """Ctrl+Z: put back the last change, and say which it was."""
+        preview = self._playlist_undo.peek()
+        playing = (
+            self._playing_relocation_row()
+            if preview and preview[2] == f"Undid {UNDO_LABEL}"
+            else -1
+        )
+        if (
+            preview
+            and 0 <= playing < len(self._playlist)
+            and (playing >= len(preview[0]) or self._playlist[playing] is not preview[0][playing])
+        ):
+            self._announce(
+                "Open another track before undoing this relocation; playback is unchanged."
+            )
+            return
         undone = self._playlist_undo.undo()
         if undone is None:
             self._announce("Nothing to undo.")
             return
         items, current, said = undone
+        if said == "Undid play checked tracks":
+            playing = (
+                self._playlist[self._playlist_index]
+                if 0 <= self._playlist_index < len(self._playlist)
+                else None
+            )
+            current = next((i for i, item in enumerate(items) if item is playing), -1)
         queue = self._play_queue()
-        queue.order = follow_order(self._playlist, items, queue.order)
+        if said == f"Undid {UNDO_LABEL}":
+            if playing >= 0:
+                current = playing
+            if len(items) == len(self._playlist):
+                self._playlist_views = remap_views(
+                    self._playlist_views,
+                    {str(id(old)): str(id(items[i])) for i, old in enumerate(self._playlist)},
+                )
+            self._relocation_states = {
+                item_path(item): state
+                for item in items
+                if (state := relocation.availability(item_path(item)))
+                in (relocation.MISSING, relocation.UNAVAILABLE)
+            }
+        else:
+            queue.order = follow_order(self._playlist, items, queue.order)
         self._playlist = items
+        paths = {item_path(item) for item in items}
+        self._relocation_origins = {
+            path: origin
+            for path, origin in getattr(self, "_relocation_origins", {}).items()
+            if path in paths
+        }
         self._playlist_index = current
         queue.follow(range(len(items)))
         self._refresh_playlist()
@@ -413,30 +494,11 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     # -- the Book Library (Alt+L): a LibriVox book is a Playlist of sections
 
     def _on_open_library(self, _event: Any = None) -> None:
-        import json
-
         import wx
 
-        from quill.core.media import librivox
-        from quill.ui.media.library_dialog import LibraryDialog
-        from quill.ui.media.output_device_apps import (
-            MEDIA_PLAYER_PREFS,
-            read_device_pref,
-            save_device_pref,
-        )
+        from quill.apps.player_playlist_view import create_library_dialog
 
-        try:
-            raw = json.loads(read_device_pref(MEDIA_PLAYER_PREFS, "librivox_views") or "{}")
-        except (TypeError, ValueError):
-            raw = {}
-        dialog = LibraryDialog(
-            self.frame,
-            search_fn=lambda q: librivox.search(q),
-            views=ViewCollection.read(raw),
-            save_views=lambda views: save_device_pref(
-                MEDIA_PLAYER_PREFS, "librivox_views", json.dumps(views.write())
-            ),
-        )
+        dialog = create_library_dialog(self)
         try:
             if self._show_modal_dialog(dialog, "Book Library") == wx.ID_OK:
                 book = dialog.selected_book()
@@ -463,73 +525,6 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         if self._play_payload(("load", first.url), first.title, autoplay=False):
             self._announce(f"{book.title}. {len(book.sections)} sections. Press Play.")
 
-    # -- playlist files (File > Open Playlist, Save Playlist) --------------
-
-    def _on_open_playlist(self, _event: Any = None) -> None:
-        import wx
-
-        from quill.core.media.playlist_files import OPEN_WILDCARD
-
-        with wx.FileDialog(
-            self.frame,
-            "Open a playlist",
-            wildcard=OPEN_WILDCARD,
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
-        ) as picker:
-            if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
-                return
-            path = Path(picker.GetPath())
-        self._load_playlist_file(path)
-
-    def _load_playlist_file(self, path: Path) -> bool:
-        """Open the exact file, whether from File > Open Playlist or the shell."""
-        from quill.core.media.playlist_files import read_playlist_text
-
-        try:
-            text = path.read_text(encoding="utf-8-sig", errors="replace")
-        except OSError as error:
-            self._show_message_box(f"Could not read {path.name}.\n\n{error}", "QUILL Player")
-            return False
-        read = read_playlist_text(text, path)
-        if not read.items:
-            self._announce(f"{path.name} has nothing this player can play.")
-            return False
-        self._replace_playlist(read.items, whole_book=False, current=-1)
-        self._remember_playlist_source(path)
-        self._play_row(0)
-        skipped = (
-            f" Left out {read.skipped} that could not be found or played." if read.skipped else ""
-        )
-        self._announce(f"{len(read.items)} items from {path.stem}.{skipped}")
-        return True
-
-    def _on_save_playlist(self, _event: Any = None) -> None:
-        import wx
-
-        from quill.core.media.playlist_files import SAVE_WILDCARD, write_m3u8
-        from quill.core.storage import write_text_atomic
-
-        if not self._playlist:
-            self._announce("The playlist is empty.")
-            return
-        with wx.FileDialog(
-            self.frame,
-            "Save the playlist",
-            wildcard=SAVE_WILDCARD,
-            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
-        ) as picker:
-            if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
-                return
-            path = Path(picker.GetPath())
-        if path.suffix.lower() != ".m3u8":
-            path = path.with_suffix(".m3u8")
-        try:
-            write_text_atomic(path, write_m3u8(self._playlist))
-        except OSError as error:
-            self._show_message_box(f"Could not save {path.name}.\n\n{error}", "QUILL Player")
-            return
-        self._announce(f"Playlist saved as {path.name}")
-
     # -- the row menu (Applications key, Shift+F10) ------------------------
 
     def _on_playlist_context_menu(self, _event: Any = None) -> None:
@@ -542,6 +537,8 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         menu = wx.Menu()
         entries = (
             ("&Play\tEnter", lambda: self._play_row(rows[0])),
+            ("Relocate Missing Tracks...\tCtrl+Alt+Shift+O", self._on_relocate_tracks),
+            ("&Mark Tracks...\tCtrl+Alt+Shift+T", self._on_mark_tracks),
             ("File &Info...\tAlt+3", self._on_row_file_info),
             ("Show in &Folder", lambda: self._show_row_in_folder(rows[0])),
             ("Move to &Position...", self._on_playlist_move_position),

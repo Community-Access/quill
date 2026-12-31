@@ -30,10 +30,13 @@ param(
     [switch]$SkipPublishedCheck,
     [string]$DevVersion = "",
     [int]$Build = 0,
-    [switch]$Sign
+    [switch]$Sign,
+    [switch]$EnableExplorerBatch
 )
 
 $ErrorActionPreference = "Stop"
+# The native Explorer COM server is under Windows acceptance review.
+if ($EnableExplorerBatch -and -not $DevVersion) { throw "Explorer batch helper is developer-build only pending native acceptance." }
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $version = "1.1.0"
 if ($DevVersion) { $version = $DevVersion }
@@ -148,11 +151,21 @@ if (-not (Test-Path (Join-Path $repoRoot "dist\QuillPlayer-installer\QuillPlayer
     throw "Portable build did not produce the separate installer launcher."
 }
 
+# -- separately compiled installer-only Explorer helper (developer gate) ------
+if ($EnableExplorerBatch) {
+    & $Python (Join-Path $QuillRepo "scripts\build_player_explorer.py") --out (Join-Path $repoRoot "dist\QuillPlayer-installer")
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $repoRoot "dist\QuillPlayer-installer\QuillPlayerExplorer.exe"))) {
+        throw "Player Explorer batch helper build failed."
+    }
+}
+
 # -- code signing (payload) ---------------------------------------------------
 # Sign the shared runtime, portable app and separate installer launcher before
 # packaging. Opt-in via -Sign / QUILL_SIGN; otherwise this is a no-op.
 $signer = Join-Path $QuillRepo "scripts\code_signing.py"
-& $Python $signer sign-build $sharedRuntimeDist $appDir (Join-Path $repoRoot "dist\QuillPlayer-installer\QuillPlayer.exe") --label "player payload"
+$installerPayload = @((Join-Path $repoRoot "dist\QuillPlayer-installer\QuillPlayer.exe"))
+if ($EnableExplorerBatch) { $installerPayload += (Join-Path $repoRoot "dist\QuillPlayer-installer\QuillPlayerExplorer.exe") }
+& $Python $signer sign-build $sharedRuntimeDist $appDir @installerPayload --label "player payload"
 if ($LASTEXITCODE -ne 0) { throw "Code signing (payload) failed." }
 
 # Give the portable copy the version that the updater expects, including Dev
@@ -178,7 +191,9 @@ $innoSign = @()
 if ($env:QUILL_SIGN -eq "1") {
     $innoSign = @("/DSign", "/Squilltrusted=`$q$Python`$q `$q$signer`$q sign `$f")
 }
-& $Iscc @innoSign "/dAppVersion=$version" "/dAppBuild=$build" "/dAppFileVersion=$fileVersion" (Join-Path $repoRoot "installer\quill-player.iss") "/O$(Join-Path $repoRoot 'dist')"
+$explorerDefine = @()
+if ($EnableExplorerBatch) { $explorerDefine = @("/dEnableExplorerBatch") }
+& $Iscc @innoSign @explorerDefine "/dAppVersion=$version" "/dAppBuild=$build" "/dAppFileVersion=$fileVersion" (Join-Path $repoRoot "installer\quill-player.iss") "/O$(Join-Path $repoRoot 'dist')"
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
 
 Write-Host ""

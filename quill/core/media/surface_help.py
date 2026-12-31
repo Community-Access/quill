@@ -41,6 +41,33 @@ from quill.core.control_help import (
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Add to Playlist": (
+        "Make a new local M3U8 from the Explorer selection, or copy an existing "
+        "local playlist first. Both choices require a new destination. Existing "
+        "playlists, audio and the current queue stay as they are."
+    ),
+    "Preparing Explorer selection": (
+        "Player checks local audio without changing playback. Cancel leaves the playlist unchanged."
+    ),
+    "Relocate Missing Tracks": (
+        "Select one missing reference or map a moved folder. Nothing is changed until "
+        "you review the paths and confirm."
+    ),
+    "Choose Missing Track": ("Choose the exact reference you want to locate, not just its title."),
+    "Original Folder Root": (
+        "Enter the old folder root. It is used as a path prefix and is never searched."
+    ),
+    "Review Track Relocation": (
+        "Read original and proposed track paths before applying changes. Unmatched files "
+        "stay listed and original playlist files stay unchanged until you save separately. "
+        "Remembered files require a matching content identity."
+    ),
+    "Play Checked Chapters": (
+        "Open with Ctrl+Alt+Shift+F5. Choose any chapters of a local audio file, then "
+        "finish your current chapter "
+        "or play the checked chapters from the first. The listening plan ends after "
+        "the final checked chapter and does not change the audio."
+    ),
     "Move to Position": (
         "Move the selected row to the top, bottom, or a numbered position. "
         "Escape leaves the order unchanged."
@@ -69,6 +96,33 @@ PURPOSES: dict[str, str] = {
         "as you listen, so a book resumes where you left it. Preferences > Startup "
         "chooses whether the last local session opens paused, plays, or starts fresh. Nothing here "
         "needs an account, and playback stays on this computer."
+    ),
+    "Classic Playlist": (
+        "An independent Classic playlist editor. Arrows navigate, Enter plays, "
+        "and F1 opens its searchable command guide. Ctrl+F4 returns to the Deck."
+    ),
+    "Classic Equalizer": (
+        "A keyboard-only equalizer. The band and boost keys adjust the real sound "
+        "settings; F1 lists them, S opens presets and Escape closes this window."
+    ),
+    "Classic Keyboard Guide": (
+        "Search the keys for the current window or show every classic context. "
+        "Arrow through matching actions. Close returns to the window you came from."
+    ),
+    "Classic Bookmarks": (
+        "Choose an existing bookmark, then jump to it without expanding normal layout."
+    ),
+    "Equalizer Presets": ("Choose a preset for the active Player equalizer."),
+    "Add Location": ("Add an HTTPS address to the current playlist without starting playback."),
+    "Audio Output Recovery": (
+        "Choose what Player does if your selected audio output is unavailable. "
+        "Pause keeps your place, Wait tries the same device when it returns, and "
+        "System Default permits a different output. Press Play yourself to continue."
+    ),
+    "Mark Tracks": (
+        "Choose non-adjacent playlist tracks with Space, review the checked summary, "
+        "then choose an action. Filter changes visibility, not marks. Apply carries out "
+        "the explicit action; Cancel changes nothing. Files are never deleted."
     ),
     "Set as Default Media Player": (
         "Open Windows Default apps to select QUILL Player for supported media types. "
@@ -218,6 +272,11 @@ PURPOSES: dict[str, str] = {
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    (
+        "Choose audio from",
+        "Choose a specific playlist in the folder or use its audio files in natural order. "
+        "The choices are separate, and Cancel changes nothing.",
+    ),
     (
         "Help:",
         "This is the help window itself: the control you were on first, then "

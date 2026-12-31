@@ -1170,6 +1170,24 @@ where the ad break ends, scanning is better.
 
 ### Chapters
 
+#### Play Checked Chapters
+
+On wxPython 4.4 or later, press **Ctrl+Alt+Shift+F5** or choose
+**Episode > Play Checked Chapters...** when a fully downloaded episode is
+playing or paused. Use Up and Down and Space to toggle any combination,
+with Check All, Clear All, Invert Checks and a checked count.
+**Finish Current Chapter** is the default while playing: even an unchecked
+current chapter finishes, then only later checked chapters play. Earlier
+checked chapters are skipped. **Start Checked Chapters Now** starts with the
+first checked chapter instead. At the final boundary playback pauses;
+this does not advance the queue or mark the whole episode played. Open the
+picker again to choose **End Checked Playback** and return to normal playback,
+or use a manual seek, Stop or a different episode to cancel the plan. Cancel
+leaves playback alone. This requires a known seekable downloaded file
+without sound enhancements; it does not download, stream, change audio,
+or change your normal chapter skip marks.
+
+
 Many podcasts split their episodes into **chapters**: the news, the interview,
 the listener questions. When an episode has them, you can hop straight from
 one part to the next.
@@ -4397,6 +4415,10 @@ Inbox limits and storage, and tells you what it did in one sentence. It
 also runs after every check. In Simple mode, Free Up Space is still on the
 Downloads place's Applications key menu, and both are always in the
 Command Palette (Ctrl+Shift+P).
+
+### Mark Episodes
+
+On Windows with wxPython 4.4 or newer, use **Mark Episodes...** on an ordinary episode list (under More Actions in a compact profile). Tab into the native checkbox list, move with arrows, and press Space to check or clear any episode, even nonadjacent episodes. Filter by title or podcast; hidden checks are retained. Check All Shown, Clear All and Invert Shown operate explicitly, and the read-only summary lists every checked episode. Choose Apply to select, add to a manual playlist (including a new one), queue, download, copy downloaded files or mark played/unplayed. Cancel changes nothing. If the library list changes and a checked episode no longer resolves, Cast refuses the action. Smart Playlist show rules and Move Podcasts also offer native checkable lists on the same verified platform. Guarded Collections, ordinary playlist navigation and normal playback remain unchanged. Older wxPython and other platforms keep existing selection controls. The combined source review uses wxPython 4.4; it is not a published update.
 
 ### Playlists
 

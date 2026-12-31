@@ -40,5 +40,18 @@ def activate() -> None:
 
     app_context_help.activate(surface_help.purpose_for_title)
 
+    # Classic modal surfaces offer their own keyboard guide, while every
+    # other Player control retains ordinary focused-control help.
+    from quill.ui import dialog_contract
+
+    def route(window):
+        custom = getattr(window, "_quill_classic_help", None)
+        if callable(custom):
+            custom()
+        else:
+            app_context_help.show_help(window)
+
+    dialog_contract.set_context_help_handler(route)
+
 
 __all__ = ["activate", "ensure_help_provider", "install", "show_help", "topics_for"]

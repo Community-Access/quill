@@ -79,13 +79,28 @@ def test_shell_playlist_reuses_actual_loader(tmp_path: Path) -> None:
     playlist.write_text("#EXTM3U\n" + media.name + "\n", encoding="utf-8")
     calls = []
     host = SimpleNamespace(
-        _replace_playlist=lambda rows, **kw: calls.append(("rows", rows, kw)),
+        _refresh_playlist=lambda: calls.append(("refresh",)),
         _remember_playlist_source=lambda p: calls.append(("source", p)),
         _play_row=lambda i: calls.append(("play", i)),
         _announce=lambda s: calls.append(("announcement", s)),
     )
+
+    def replace_playlist(rows, **kw):
+        host._playlist = list(rows)
+        calls.append(("rows", rows, kw))
+
+    host._replace_playlist = replace_playlist
     host._load_playlist_file = lambda p: PlayerPlaylistMixin._load_playlist_file(host, p)
     assert PlayerAddressMixin._open_launch_file(host, playlist)
     assert calls[0][1][0][1] == ("track", (str(media), 0))
     assert calls[1] == ("source", playlist)
-    assert calls[2] == ("play", 0)
+    assert calls[2:4] == [("refresh",), ("play", 0)]
+
+    # The same shell loader keeps a missing reference, without trying to play it.
+    media.unlink()
+    calls.clear()
+    assert PlayerAddressMixin._open_launch_file(host, playlist)
+    assert calls[0][1][0][1] == ("track", (str(media), 0))
+    assert calls[1:3] == [("source", playlist), ("refresh",)]
+    assert not any(call[0] == "play" for call in calls)
+    assert "missing or unavailable" in calls[-1][1]

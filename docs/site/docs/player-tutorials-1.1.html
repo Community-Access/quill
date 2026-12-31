@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Player 1.1.0 keyboard walkthrough</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -246,6 +252,19 @@
 keyboard walkthrough</h1>
 <p>This walkthrough describes the development candidate, pending native
 Windows acceptance.</p>
+<h2 id="try-classic-keyboard-mode">Try Classic Keyboard Mode</h2>
+<p>Press Ctrl+Alt+Shift+F6 to enter or leave Classic. F1 opens a
+searchable guide. Alt+E opens Playlist; Alt+G opens Equalizer; Alt+L
+opens Library. Ctrl+Tab cycles between visible classic windows. Escape
+or Ctrl+F4 closes an auxiliary. Ctrl+P and Ctrl+Comma open Preferences.
+The ordinary layout, current track and queue remain intact.</p>
+<h2 id="build-a-playlist-from-marked-tracks">Build a playlist from
+marked tracks</h2>
+<p>Open Mark Tracks from the Playlist menu. Arrow through the list and
+press Space to mark tracks, including non-adjacent ones. Filter by title
+if needed; marks survive filtering. Review the summary, choose Save
+checked as new playlist, and press Apply. The current playlist is
+undisturbed.</p>
 <h2 id="listen-close-and-return">Listen, close, and return</h2>
 <ol type="1">
 <li>Open a local file with Ctrl+O. Play with X, pause with C. Add tracks
