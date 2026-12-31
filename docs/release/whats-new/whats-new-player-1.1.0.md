@@ -56,5 +56,5 @@ the window without stopping setup. A failed update rolls back. An optional
 QuillVille preference shows full installer pages; a quiet first install adds
 a desktop icon and leaves out local documentation.
 
-Read Help > Release Notes and the [user guide](https://www.quillforall.org/docs/player-userguide.html)
-for the complete review details.
+Help > Changelog lists all changes. The [user guide](https://www.quillforall.org/docs/player-userguide.html)
+explains the listening and setup workflows in detail.
