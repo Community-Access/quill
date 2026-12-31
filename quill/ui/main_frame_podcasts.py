@@ -585,6 +585,10 @@ class PodcastsMixin(
 
         open_playing_chapter_list(self)
 
+    def open_podcast_checked_chapters(self) -> None:
+        from quill.ui.podcasts.checked_chapters import open_picker
+        open_picker(self)
+
     def podcast_make_clip(self) -> None:
         from quill.ui.podcasts.clip_host import make_clip
 

@@ -25,6 +25,7 @@ from quill.core.speech.chapter_io import format_timestamp
 from quill.core.speech.chapters import Chapter
 from quill.ui.audio.audio_engine import AudioEngine, create_engine
 from quill.ui.audio_studio.pages_base import set_accessible_name
+from quill.ui.audio_studio.player_checked_playback import PlayerCheckedPlaybackMixin
 from quill.ui.audio_studio.player_speed import PLAYBACK_RATES, PlayerSpeedMixin
 from quill.ui.audio_studio.player_volume import PlayerVolumeMixin
 from quill.ui.media.output_device_mixin import OutputDeviceMixin
@@ -43,7 +44,9 @@ def _rate_label(rate: float) -> str:
     return f"{float(rate):g}x"
 
 
-class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Panel):
+class PlayerPanel(
+    OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, PlayerCheckedPlaybackMixin, wx.Panel
+):
     """Chapter-aware transport controls over one loaded audio file."""
 
     def __init__(
@@ -237,6 +240,8 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         With *autoplay*, playback starts as soon as loading finishes (used to
         auto-advance to the next track in a multi-file book).
         """
+        self._checked_generation = getattr(self, "_checked_generation", 0) + 1
+        self.cancel_checked_chapters()
         self._chapters = list(chapters)
         self._loaded = False
         self._announced_chapter = -1
@@ -250,6 +255,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
 
     def set_chapters(self, chapters: list[Chapter]) -> None:
         """Adopt an edited chapter list without reloading the audio."""
+        self.cancel_checked_chapters()
         self._chapters = list(chapters)
         self._announced_chapter = -1
 
@@ -263,6 +269,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
 
     def play(self) -> None:
         """Start (or resume) playback."""
+        self._checked_end_guard = False
         if self._engine is not None and self._loaded:
             self._engine.play()
             self._sync_play_label()
@@ -283,6 +290,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
 
     def stop(self) -> None:
         """Stop playback and the position timer."""
+        self.cancel_checked_chapters()
         if self._engine is not None:
             self._engine.stop()
         self._timer.Stop()
@@ -318,6 +326,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         """
         if self._engine is None or not self._loaded:
             return
+        self.cancel_checked_chapters()
         target = max(0, int(ms))
         self._engine.seek(target)
         if announce:
@@ -331,6 +340,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         """Jump to chapter *index* and play it."""
         if self._engine is None or not (0 <= index < len(self._chapters)):
             return
+        self.cancel_checked_chapters()
         chapter = self._chapters[index]
         self._engine.seek(chapter.start_ms, resume=True)
         # Asked for, so always said -- even when it is the chapter already
@@ -342,6 +352,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
 
     def shutdown(self) -> None:
         """Stop the timer and release the file (call before the dialog closes)."""
+        self.cancel_checked_chapters()
         self._timer.Stop()
         if self._engine is not None:
             self._engine.close()
@@ -485,16 +496,6 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         if getattr(self, "_autoplay", False):
             self.play()
 
-    def _on_engine_finished(self) -> None:
-        self._sync_play_label()
-        self._announce(_("End of book") if self._chapters else _("End of file"))
-        if self._on_finished_cb is not None:
-            self._on_finished_cb()
-
-    def _on_engine_error(self, message: str) -> None:
-        self._status.SetLabel(message)
-        self._announce(message)
-
     # -- transport ---------------------------------------------------------------
 
     def play_pause(self) -> None:
@@ -504,12 +505,14 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         if self._engine.is_playing():
             self._engine.pause()
         else:
+            self._checked_end_guard = False
             self._engine.play()
             self._timer.Start(_TICK_MS)
         self._sync_play_label()
 
     def stop_playback(self) -> None:
         """Stop and reset the announced-chapter tracker (host-facing)."""
+        self.cancel_checked_chapters()
         if self._engine is not None:
             self._engine.stop()
             self._announced_chapter = -1
@@ -596,6 +599,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
     def _skip(self, delta_ms: int) -> None:
         if self._engine is None or not self._loaded:
             return
+        self.cancel_checked_chapters()
         target = max(0, min(self._length_ms, self.playhead_ms() + delta_ms))
         self._engine.seek(target)
         self._announce(format_timestamp(target))
@@ -608,6 +612,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
 
     def _on_slider(self, _evt: wx.Event) -> None:
         if self._engine is not None and self._loaded:
+            self.cancel_checked_chapters()
             self._engine.seek(self._position.GetValue())
             self._update_status()
 
@@ -624,19 +629,3 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         self._mute_btn.SetLabel(self._mute_label(muted))
         if self._engine is not None:
             self._engine.set_volume(0 if muted else vp)
-
-    def _on_tick(self) -> None:
-        if not self._loaded:
-            return
-        pos = self.playhead_ms()
-        # Don't fight the user mid-drag; only follow during playback -- and not
-        # while the slider has focus, where every move is a value change the
-        # screen reader speaks, twice a second (owner report, 2026-12-23).
-        if self._engine is not None and self._engine.is_playing():
-            if not self._position.HasFocus():
-                self._position.SetValue(min(pos, self._position.GetMax()))
-            self._announce_chapter(self._chapter_at(pos))
-        self._update_status()
-        self._sync_play_label()
-        if self._on_tick_cb is not None:
-            self._on_tick_cb()

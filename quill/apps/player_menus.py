@@ -150,6 +150,12 @@ class MediaPlayerMenuMixin:
                 self._order_ids["repeat"] = row_id
             self.frame.Bind(wx.EVT_MENU, lambda _e, a=action: self._run_winamp_action(a), id=row_id)
             self._keep_menu_ids(row_id)
+        from quill.ui.media.checked_chapters_dialog import supported
+        if supported():
+            checked_id = wx.NewIdRef()
+            play_menu.Append(checked_id, "Play Checke&d Chapters...\tCtrl+Alt+Shift+X")
+            self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_checked_chapters(), id=checked_id)
+            self._keep_menu_ids(checked_id)
         # Jump to Time (Ctrl+J, Winamp's key) opened the same window as Go to
         # Position, so it is that row's second key now rather than a second
         # row that does the same thing (rule 5: an alias, not a move).
