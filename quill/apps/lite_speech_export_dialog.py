@@ -15,6 +15,7 @@ from quill.core.release_assets import DownloadCancelled
 from quill.core.speech.document_speech import CLOUD_ENGINES, SynthesisSpec
 from quill.core.speech.editor_audio_export import (
     available_formats,
+    document_preview_text,
     export_editor_audio,
 )
 from quill.ui.dialog_contract import (
@@ -25,6 +26,8 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.editor_audio_progress import run_audio_job
 from quill.ui.transcription_queue_host import safe_mode
+from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 from quill.ui.voice_browser_settings import row_labels
 
 _TITLE = "Export to Speech Audio"
@@ -83,6 +86,7 @@ class SpeechExportDialog(wx.Dialog):
         grid.Add(wx.StaticText(self, label="&Speed multiplier:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self.speed = wx.SpinCtrlDouble(self, min=0.5, max=2.0, inc=0.05, initial=1.0)
         set_accessible_name(self.speed, "Speed multiplier")
+        set_spoken_name(self.speed, "Speed multiplier")
         self.speed.SetHelpText("Neural voice pace. 1.0 is normal; Phonon supports 0.85 to 1.3.")
         grid.Add(self.speed, 0)
 
@@ -114,6 +118,11 @@ class SpeechExportDialog(wx.Dialog):
             "Play a short neutral sample using the chosen voice. "
             "Online previews need consent and may use credits."
         )
+        self.document_preview = wx.Button(self, label="Preview &document audio")
+        self.document_preview.SetHelpText(
+            "Hear a short part of the document or selected text using this voice and settings. "
+            "No audio file is saved. Online previews may use credits."
+        )
         for button, handler in (
             (self.account, self._account),
             (self.load, self._load),
@@ -121,6 +130,7 @@ class SpeechExportDialog(wx.Dialog):
             (self.browse, self._browse),
             (self.ffmpeg, self._download_ffmpeg),
             (self.preview, self._preview),
+            (self.document_preview, self._preview_document),
         ):
             button.Bind(wx.EVT_BUTTON, handler)
             root.Add(button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
@@ -231,6 +241,7 @@ class SpeechExportDialog(wx.Dialog):
             ready = ready and bool(self.key) and not safe_mode(self.owner)
         self.go.Enable(ready)
         self.preview.Enable(ready)
+        self.document_preview.Enable(ready and bool(document_preview_text(self.text)))
         self.component.Enable(
             engine in {"kokoro", "phonon", "piper", "espeak"}
             and not ready
@@ -363,8 +374,8 @@ class SpeechExportDialog(wx.Dialog):
         return voices.make_spec(
             self.engine_id,
             self.voice_id,
-            rate=self.rate.GetValue(),
-            speed=self.speed.GetValue(),
+            rate=spin_value(self.rate),
+            speed=spin_value(self.speed),
             model=self.model.GetStringSelection(),
             key=self.key,
             custom_path=self.custom_path,
@@ -388,11 +399,17 @@ class SpeechExportDialog(wx.Dialog):
             == wx.YES
         )
 
+    def _preview_document(self, _event: Any) -> None:
+        if self.document_preview.IsEnabled():
+            self._play_preview(document_preview_text(self.text))
+
     def _preview(self, _event: Any) -> None:
-        if not self.preview.IsEnabled():
-            return
+        if self.preview.IsEnabled():
+            self._play_preview(_SAMPLE)
+
+    def _play_preview(self, text: str) -> None:
         spec = self.spec()
-        if not self.approve_cloud(_SAMPLE, spec):
+        if not self.approve_cloud(text, spec):
             return
 
         def work(cancel: Any, progress: Any) -> None:
@@ -402,7 +419,7 @@ class SpeechExportDialog(wx.Dialog):
                 suffix = ".mp3" if spec.engine == "elevenlabs" else ".wav"
                 output = Path(directory) / ("sample" + suffix)
                 export_editor_audio(
-                    _SAMPLE, output, spec, cancel=cancel, cloud_approved=True, progress=progress
+                    text, output, spec, cancel=cancel, cloud_approved=True, progress=progress
                 )
                 play_mci_preview(output, lambda: not cancel.is_set())
 

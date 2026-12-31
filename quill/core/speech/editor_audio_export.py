@@ -26,6 +26,8 @@ from quill.core.speech.document_speech import (
 from quill.core.speech.text_polish import DocumentSection, polish_for_tts
 from quill.core.speech_text import html_to_speech_text, strip_markdown_for_speech
 
+PREVIEW_MAX_CHARS = 400
+
 FORMATS = ("wav", "mp3", "m4a", "m4b", "ogg", "opus", "flac")
 
 
@@ -36,6 +38,21 @@ def prepare_editor_text(text: str, language: str) -> str:
     elif language == "html":
         text = html_to_speech_text(text)
     return polish_for_tts(text)
+
+
+def document_preview_text(text: str) -> str:
+    """Bound a prepared document/selection to a short representative passage.
+
+    Cut at a word boundary when possible, and never exceed the cap (including
+    documents with very long unbroken strings). Preview approval covers only
+    this exact passage rather than the entire document.
+    """
+    text = text.strip()
+    if len(text) <= PREVIEW_MAX_CHARS:
+        return text
+    sample = text[: PREVIEW_MAX_CHARS + 1]
+    boundary = max(sample.rfind(" "), sample.rfind("\n"), sample.rfind("\t"))
+    return sample[: boundary if boundary >= PREVIEW_MAX_CHARS // 2 else PREVIEW_MAX_CHARS].rstrip()
 
 
 def available_formats(engine: str, *, ffmpeg: bool) -> tuple[str, ...]:

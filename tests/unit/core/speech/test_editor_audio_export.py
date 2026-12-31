@@ -141,3 +141,13 @@ def test_new_destination_is_not_overwritten_when_created_during_synthesis(tmp_pa
             "hello", output, SynthesisSpec("sapi5"), cancel=threading.Event()
         )
     assert output.read_bytes() == b"another process owns this file"
+
+
+def test_preview_is_a_bounded_prepared_passage():
+    text = "First sentence. " * 100
+    sample = export.document_preview_text(text)
+    assert text.startswith(sample)
+    assert len(sample) <= export.PREVIEW_MAX_CHARS
+    assert sample.endswith((".", "sentence", "First"))
+    assert export.document_preview_text("  small selection  ") == "small selection"
+    assert len(export.document_preview_text("a" * 1000)) == export.PREVIEW_MAX_CHARS

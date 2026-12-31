@@ -254,7 +254,6 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_list_highlights": "navigate.list_highlights",
     "cmd_toggle_task_done": "format.toggle_task_done",
     "cmd_export_html": "file.export_html",
-    "cmd_export_speech_audio": "tools.read_aloud_generate_audio",
     "cmd_activity": "app.activity",
     "cmd_look_up": "tools.look_up",
     "cmd_thesaurus": "tools.thesaurus",

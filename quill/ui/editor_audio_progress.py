@@ -9,6 +9,7 @@ from typing import Any
 
 import wx
 
+from quill.stability.task_manager import TaskManager
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name, show_modal_dialog
 
 
@@ -31,7 +32,7 @@ def run_audio_job(
     stop.SetHelpText("Request a stop. The window stays open until the worker has stopped.")
     layout.Add(label, 0, wx.ALL, 10)
     layout.Add(gauge, 0, wx.EXPAND | wx.ALL, 10)
-    layout.Add(stop, 0, wx.ALL | wx.ALIGN_RIGHT, 10)
+    layout.Add(stop, 0, wx.ALL | wx.EXPAND, 10)
     dialog.SetSizerAndFit(layout)
     dialog.SetMinSize(dialog.FromDIP((360, 120)))
     apply_modal_ids(dialog, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
@@ -73,7 +74,7 @@ def run_audio_job(
         timer.Stop()
         dialog.EndModal(wx.ID_OK)
 
-    def worker() -> None:
+    def worker(**_task_context: Any) -> None:
         try:
             result = work(cancel, lambda done, total: progress.put((done, total)))
         except Exception as error:  # noqa: BLE001 - present terminal result on UI thread
@@ -84,14 +85,15 @@ def run_audio_job(
     stop.Bind(wx.EVT_BUTTON, request_stop)
     dialog.Bind(wx.EVT_CLOSE, close)
     dialog.Bind(wx.EVT_TIMER, tick, timer)
+    manager = TaskManager(max_workers=1)
     try:
-        # GATE-40-OK: synthesis and catalogue work stay off the UI thread.
-        threading.Thread(target=worker, name="quill-editor-audio", daemon=True).start()
+        manager.submit("Speech audio", worker)
         timer.Start(100)
         show_modal_dialog(dialog, "Speech audio progress")
     finally:
         timer.Stop()
         cancel.set()
+        manager.shutdown(wait=False)
         dialog.Destroy()
     if not outcome:
         raise RuntimeError("The audio operation was interrupted.")
