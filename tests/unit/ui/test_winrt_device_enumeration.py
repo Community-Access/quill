@@ -158,3 +158,33 @@ def test_listing_does_not_keep_native_device_proxies_alive(monkeypatch) -> None:
     del device
     gc.collect()
     assert device_ref() is None
+
+
+def test_winrt_device_request_completes_only_after_latest_endpoint_settles(monkeypatch):
+    from types import SimpleNamespace
+
+    endpoint = "wasapi/{11111111-1111-1111-1111-111111111111}"
+    native = SimpleNamespace(id="device-" + endpoint, name="Headset")
+    requests = []
+    monkeypatch.setattr(winrt_engine, "_enumerate", lambda: [native])
+    monkeypatch.setattr(
+        winrt_engine, "run_off_thread", lambda work, done, **kw: requests.append((work, done, kw))
+    )
+    engine = winrt_engine.WinRtMediaEngine.__new__(winrt_engine.WinRtMediaEngine)
+    engine._device_request = 0
+    engine._device = ""
+    engine._terminated = False
+    engine._player = SimpleNamespace(audio_device=None)
+    statuses = []
+
+    engine.request_audio_device(endpoint, lambda ok: statuses.append(("first", ok)))
+    engine.request_audio_device(endpoint, lambda ok: statuses.append(("second", ok)))
+    assert statuses == [] and engine.audio_device == ""
+    work, done, guard = requests[0]
+    assert not guard["current"]()
+    work, done, guard = requests[1]
+    assert guard["current"]()
+    done(work())
+    assert statuses == [("second", True)] and engine.audio_device == endpoint
+    engine.request_audio_device("", lambda ok: statuses.append(("default", ok)))
+    assert statuses[-1] == ("default", True) and engine.audio_device == ""

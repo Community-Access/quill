@@ -56,6 +56,7 @@ class OutputDeviceBinding(NamedTuple):
     engine: Any
     current: str
     save: Callable[[str], None]
+    apply: Callable[[str, Callable[[bool], None]], None] | None = None
 
 
 #: Windows' per-app volume and device page. Every app on the machine is listed
@@ -141,6 +142,7 @@ def choose_output_device(host: Any) -> None:
             save=binding.save,
             # Sounds that follow this app's audio move with it (ui/app_sounds).
             after_save=lambda: app_sounds.own_device_changed(host),
+            **({"apply": binding.apply} if binding.apply is not None else {}),
         )
         return
 
@@ -182,6 +184,7 @@ def pick_output_device(
     announce: Any,
     save: Any,
     after_save: Any = None,
+    apply: Any = None,
 ) -> None:
     """Choose the sound card *app_name* plays through. The family's one picker.
 
@@ -239,21 +242,23 @@ def pick_output_device(
         chosen = names[dialog.GetSelection()]
         chosen_label = labels[dialog.GetSelection()]
 
-    if chosen == current:
+    if chosen == current and not callable(apply):
         announce(f"Output device unchanged: {chosen_label}.")
         return
-    if not set_engine_output_device(engine, chosen):
-        # The device is in the list and the engine still would not take it: a
-        # headset asleep, a card another program holds, an id Windows changed.
-        # The setting is NOT saved -- a saved device the engine cannot open is
-        # exactly the split between what the app says and what you hear that
-        # this whole area exists to end.
-        announce(f"{chosen_label} could not be opened, so the output device is unchanged.")
-        return
-    save(chosen)
-    followed = bool(after_save()) if callable(after_save) else False
-    tail = " App sounds go with it." if followed else ""
-    announce(f"Output device: {chosen_label}.{tail}")
+
+    def settled(ok: bool) -> None:
+        if not ok:
+            announce(f"{chosen_label} could not be opened, so the output device is unchanged.")
+            return
+        save(chosen)
+        followed = bool(after_save()) if callable(after_save) else False
+        tail = " App sounds go with it." if followed else ""
+        announce(f"Output device: {chosen_label}.{tail}")
+
+    if callable(apply):
+        apply(chosen, settled)
+    else:
+        settled(set_engine_output_device(engine, chosen))
 
 
 def _open_windows_route(parent: Any, announce: Any, app_name: str, reason: str) -> None:

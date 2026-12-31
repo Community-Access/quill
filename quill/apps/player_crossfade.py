@@ -237,6 +237,9 @@ class PlayerCrossfadeMixin:
     def _overlap_allowed(self) -> bool:
         """Whether this track's end may overlap the next one's start."""
         player = self._player
+        recovery = getattr(player, "output_recovery", None)
+        if recovery is not None and recovery.preferred:
+            return False  # the selected-device guard must own the sole renderer
         if self._overlap is not None or self._overlap_refused_row == self._playlist_index:
             return False
         if getattr(player, "_muted", False) or player.fading():

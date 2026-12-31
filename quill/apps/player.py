@@ -200,13 +200,13 @@ class QuillMediaPlayerFrame(
     # -- main panel ------------------------------------------------------------
 
     def _build_main_panel(self) -> None:
-        from quill.ui.audio_studio.player_panel import PlayerPanel
         from quill.ui.media.output_device_apps import (
             MEDIA_PLAYER_DEVICE_KEY,
             MEDIA_PLAYER_PREFS,
             read_device_pref,
         )
         from quill.ui.media.player_access_keys import PLAYER_PANEL_LABELS
+        from quill.ui.media.player_output_panel import PlayerOutputPanel as PlayerPanel
 
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
@@ -219,6 +219,7 @@ class QuillMediaPlayerFrame(
             panel,
             announce=self._announce,
             on_finished=self._on_finished,
+            before_output_pause=self._end_overlap,
             output_device=read_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY),
             labels=PLAYER_PANEL_LABELS,  # GATE-15: never a menu bar letter (todo 49)
         )

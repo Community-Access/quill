@@ -1730,14 +1730,23 @@ The categories, and what is in each:
   by** (5 percent, from 1 to 10), **Default volume** (Not set to start with,
   then 5 to 100 percent), the level Ctrl+0 goes back to, and **Start at my
   default volume** (off); see "Your default volume" in Section 8.
-- **Sound and Effects.** **Audio Output Device...** and **App Sounds Play
-  On...** (buttons that open their own windows; see Section 10a), and a box
+- **Sound and Effects.** **Audio Output Device...**, **Audio Output Recovery...**
+  and **App Sounds Play On...** (buttons that open their own windows; see Section 10a), and a box
   labelled **Equalizer and effects**. The equalizer and the sound effects stay
   in the main window, so you hear each change as you make it: **Equalizer on
   the Audio Page...** closes Preferences, keeping what you changed, and puts
   you on the equalizer preset; **Sound Effects on the Effects Page...** does
   the same for the Effects page; and **Restore Sound Defaults** sets the
   equalizer flat and every effect off at once, as Ctrl+Alt+Shift+0 does.
+  **Audio Output Recovery...** chooses what to do when an explicitly selected
+  output disappears. The default is Pause; Wait tries the same route after it
+  returns, and System Default fallback is available only when you choose it
+  and Windows reports a default output. After a device change, press Play
+  to continue. The position and playlist stay in place. Choosing Audio Output
+  Device again retries it, and a later choice replaces an earlier one.
+  Windows default-device changes also pause playback when detected. F6 reads
+  the State field for the recovery status. This is a best-effort device check;
+  Windows or a playback backend can change routing before Player detects it.
 - **Speech and Feedback.** A box labelled **What the keys say**, one check box
   for each kind of key; **Verbosity** (Normal to start with); a box labelled
   **Braille status line**; and a box labelled **Speech without a screen

@@ -154,6 +154,7 @@ _KEYS: dict[str, tuple[str, ...]] = {
     VOLUME: ("player.volume_step", "player.default_volume", "player.start_at_default_volume"),
     SOUND: (
         "player.output_device",
+        "player.output_recovery",
         "app.sounds",
         "player.to_equalizer",
         "player.to_effects",

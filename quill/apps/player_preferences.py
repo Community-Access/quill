@@ -108,6 +108,7 @@ def open_preferences(host: Any) -> None:
     from quill.apps import player_speech_prefs  # noqa: F401 - joins Speech and Feedback
     from quill.apps.player_deck_prefs import apply_deck_rows, deck_rows
     from quill.apps.player_default_volume import apply_preference_rows, preference_rows
+    from quill.apps.player_output_recovery import choose_policy
     from quill.core.media.fade import FADE_SECONDS_CHOICES, fade_seconds_label
     from quill.ui import ai_task_notify, app_sounds, slider_keys, speed_prefs
     from quill.ui.app_preferences_dialog import (
@@ -142,6 +143,13 @@ def open_preferences(host: Any) -> None:
                 "Saved for next time. Opens now.",
                 host._choose_output_device,
                 key="player.output_device",
+            ),
+            PreferenceAction(
+                "Audio Output Reco&very...",
+                "Choose whether an unavailable selected device pauses, waits or uses "
+                "the system default. Recovery never starts playing without you.",
+                lambda: choose_policy(host),
+                key="player.output_recovery",
             ),
             _default_player_action(host),
             app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Player — User Guide</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -141,34 +162,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -3359,16 +3353,26 @@ start with) and <strong>Plain V fades out too</strong> (off).</li>
 default volume</strong> (off); see “Your default volume” in Section
 8.</li>
 <li><strong>Sound and Effects.</strong> <strong>Audio Output
-Device…</strong> and <strong>App Sounds Play On…</strong> (buttons that
-open their own windows; see Section 10a), and a box labelled
-<strong>Equalizer and effects</strong>. The equalizer and the sound
-effects stay in the main window, so you hear each change as you make it:
-<strong>Equalizer on the Audio Page…</strong> closes Preferences,
-keeping what you changed, and puts you on the equalizer preset;
-<strong>Sound Effects on the Effects Page…</strong> does the same for
-the Effects page; and <strong>Restore Sound Defaults</strong> sets the
-equalizer flat and every effect off at once, as Ctrl+Alt+Shift+0
-does.</li>
+Device…</strong>, <strong>Audio Output Recovery…</strong> and
+<strong>App Sounds Play On…</strong> (buttons that open their own
+windows; see Section 10a), and a box labelled <strong>Equalizer and
+effects</strong>. The equalizer and the sound effects stay in the main
+window, so you hear each change as you make it: <strong>Equalizer on the
+Audio Page…</strong> closes Preferences, keeping what you changed, and
+puts you on the equalizer preset; <strong>Sound Effects on the Effects
+Page…</strong> does the same for the Effects page; and <strong>Restore
+Sound Defaults</strong> sets the equalizer flat and every effect off at
+once, as Ctrl+Alt+Shift+0 does. <strong>Audio Output Recovery…</strong>
+chooses what to do when an explicitly selected output disappears. The
+default is Pause; Wait tries the same route after it returns, and System
+Default fallback is available only when you choose it and Windows
+reports a default output. After a device change, press Play to continue.
+The position and playlist stay in place. Choosing Audio Output Device
+again retries it, and a later choice replaces an earlier one. Windows
+default-device changes also pause playback when detected. F6 reads the
+State field for the recovery status. This is a best-effort device check;
+Windows or a playback backend can change routing before Player detects
+it.</li>
 <li><strong>Speech and Feedback.</strong> A box labelled <strong>What
 the keys say</strong>, one check box for each kind of key;
 <strong>Verbosity</strong> (Normal to start with); a box labelled

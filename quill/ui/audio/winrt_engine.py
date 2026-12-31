@@ -1,33 +1,10 @@
 """The Windows Media engine that can be pointed at a sound card.
 
-Windows has two media stacks an app can play through. The classic one --
-Windows Media Player's ActiveX control and DirectShow, which is what
-``wx.media.MediaCtrl`` wraps in :class:`quill.ui.audio.audio_engine.WxMediaEngine`
--- plays on whatever device Windows assigns the process and offers no way to
-choose another. The modern one, ``Windows.Media.Playback.MediaPlayer``
-(Media Foundation underneath; the stack the Media Player app itself uses), has
-an ``AudioDevice`` property that can be set before *and during* playback. It
-is documented, it ships inside Windows 10 and 11, and the thin ``winrt-*``
-projection wheels that reach it are the same family QUILL's Windows OCR
-already uses (``quill/platform/windows/windows_ocr.py``).
-
-So this is "Windows Media" for the QuillVille family from 3.1.0 on: the same
-``AudioEngine`` protocol as the wx.media and libmpv backends, plus
-:meth:`WinRtMediaEngine.set_audio_device` taking the same ``wasapi/{guid}``
-names libmpv uses -- Windows' endpoint id carries the same GUID, so one saved
-setting and one device list serve every engine. Jeff, 2026-09-29: "all of
-this needs to be fixed across the quill family so that output devices work
-across media types, windows media or mpv." Before this, choosing a device
-under Windows Media could only send the listener to Windows' own Sound
-settings page.
-
-What it does not do, and mpv still does: play Ogg Vorbis and Opus streams on
-every Windows build, keep a live-radio rewind buffer, boost volume past 100,
-or run the sound-enhancement filter graph. It is the Windows engine, not the
-primary one. Probed on 2026-09-29 (scratch ``winrt_probe*.py``): an HTTP MP3
-stream reached PLAYING in about a second, a local MP3 opened with its
-duration, seek and rate took effect, and the audio device switched live with
-the position still advancing.
+The modern WinRT MediaPlayer can be routed to a chosen output while
+the classic wx.media ActiveX control cannot. QUILL uses the same
+wasapi/{guid} endpoint identifiers across MediaPlayer and libmpv.
+The modern engine uses Media Foundation; it does not provide libmpv's
+radio rewind buffer, over-100 volume, or sound-enhancement filter graph.
 
 Threading: every MediaPlayer event arrives on a WinRT thread-pool thread and
 is handed to the UI thread with ``wx.CallAfter``. The async device lookups
@@ -292,6 +269,10 @@ class WinRtMediaEngine:
         """Route output to *name* (libmpv's ``wasapi/{guid}``; ``""`` = the device
         Windows gives this app). Takes effect live on a playing stream. A name
         Windows does not offer is logged and leaves the previous device."""
+        self.request_audio_device(name, lambda _ok: None)
+
+    def request_audio_device(self, name: str, completed: Callable[[bool], None]) -> None:
+        """Report once the asynchronous endpoint request actually settles."""
         name = (name or "").strip()
         self._device_request += 1
         request = self._device_request  # a newer request retires a slow enumeration
@@ -300,8 +281,10 @@ class WinRtMediaEngine:
                 self._player.audio_device = None
             except Exception:  # noqa: BLE001
                 _log.exception("Windows Media could not return to the default device")
+                completed(False)
                 return
             self._device = ""
+            completed(True)
             return
         guid = device_guid(name)
 
@@ -316,13 +299,16 @@ class WinRtMediaEngine:
         def apply(device: Any) -> None:
             if device is None:
                 _log.warning("Windows Media has no device named %r; keeping the previous one", name)
+                completed(False)
                 return
             try:
                 self._player.audio_device = device
             except Exception:  # noqa: BLE001 - a refused device keeps the previous one
                 _log.exception("Windows Media refused audio device %r", name)
+                completed(False)
                 return
             self._device = name
+            completed(True)
 
         run_off_thread(
             find,
