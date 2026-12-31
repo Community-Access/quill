@@ -129,8 +129,8 @@ def guide_rows(
         if needle in f"{c.key} {c.description} {c.context}".casefold()
         and not (
             c.context == ALL
-            and key_command(c.key, context) is not None
-            and key_command(c.key, context).context == context
+            and (override := key_command(c.key, context)) is not None
+            and override.context == context
             and c not in COMMANDS
         )
     ]
