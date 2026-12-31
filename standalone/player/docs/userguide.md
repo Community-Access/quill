@@ -232,8 +232,9 @@ Sleep Timer.
   audio to play". If you used an earlier version, the Book Library was on
   Ctrl+L; that key is Open Location now, as it is in Winamp.
 - **Open Playlist** — **File > Open Playlist...** (Ctrl+Alt+O) reads an M3U,
-  M3U8, PLS or XSPF playlist. Files on this computer and https addresses come
-  in; anything else is left out, and the player tells you how many.
+  M3U8, PLS or XSPF playlist. Supported local audio references and HTTPS
+  addresses come in, including moved or currently unavailable local tracks.
+  Unsupported references are left out and counted.
 - **Audiobookshelf** — **File > Audiobookshelf Library...** (Alt+Shift+K)
   plays the books on your own Audiobookshelf server (Section 3b).
 - **From inside QUILL** — open the player from **Tools > Media > Media
@@ -309,8 +310,34 @@ Changing it:
   Alt+E does.
 - **Ctrl+S** saves the Playlist as an M3U8 file, which other players read too.
 
-The Applications key (or Shift+F10) on a row opens a short menu: Play, File
-Info, Show in Folder and Remove.
+The Applications key (or Shift+F10) on a row opens a short menu, including
+Play, Relocate Missing Tracks, File Info, Show in Folder and Remove.
+
+### Relocate missing tracks
+
+If a playlist points to a moved folder or missing file, select **Playlist >
+Relocate Missing Tracks**. Choose one track and locate the replacement, or map
+the old folder root to a new folder root. Player proposes only the same relative
+paths under that new root; it never searches for vaguely similar file names.
+The review window lists old and proposed new paths, unmatched rows and counts.
+Read the summary and apply only when satisfied. Cancel or leave unmatched rows
+in place; Delete removes an unwanted reference from the Playlist, not the file.
+
+Applying changes keeps row order and duplicate occurrences. Playing media is
+not changed and the active track is excluded. Ctrl+Z undoes the in-memory
+relocation (open another track first if undo would change the active reference).
+Use **File > Save Playlist** with a different filename to keep a separate copy;
+the original playlist is not written automatically. A replacement that cannot
+be verified by content starts at the beginning and does not inherit the old
+path’s bookmarks. Existing bookmark records are not overwritten.
+
+**Playlist > Relocate Remembered Files** repairs local path hints for previously
+heard files. The same exact content identity must match, so the saved position
+and bookmarks remain associated with that media, not a similarly named file.
+An unavailable removable, network or foreign drive is not treated as proof
+that a file was deleted. Folder mapping is explicit and does not crawl
+unselected drives. For a moved multi-file book, open it from its new folder
+to rebuild its chapter structure.
 
 ### Customize the Playlist view
 

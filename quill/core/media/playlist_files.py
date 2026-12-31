@@ -1,16 +1,10 @@
 """Playlist files for QUILL Player: read M3U, M3U8, PLS and XSPF; write M3U8.
 
-QUILL Player's Playlist holds files on this computer and https addresses
-(:mod:`quill.core.media.player_playlist`). Quill Radio's parsers
-(:mod:`quill.core.radio.playlist_formats`) read PLS and XSPF safely, but they
-are written for stations and skip local files on purpose, so a music playlist
-read through them alone would come back empty. This reads the local lines of
-an M3U itself and hands PLS and XSPF to Radio's parsers for their addresses,
-rather than writing a second XML reader.
-
-A relative path is read against the playlist's own folder, which is how every
-other player writes them. Lines that are neither a file nor an https address
-are skipped and counted, so the Player can say how many it left out.
+QUILL Player's playlist keeps local audio references and HTTPS addresses.
+The local parser retains supported references even when the underlying file is
+missing. That lets a listener relocate them without losing order or duplicates.
+Relative paths are interpreted against the playlist folder. XSPF uses the same
+defused XML parser used by Radio, and imported paths are not probed here.
 
 Saving writes extended M3U8 (UTF-8), which every player reads.
 
@@ -19,10 +13,13 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from urllib.parse import unquote, urlsplit
 
 from quill.core.media.player_playlist import Item, item_path, track_item
+from quill.core.media.player_relocation import PLAYABLE, parse_local_reference
 
 __all__ = ["OPEN_WILDCARD", "SAVE_WILDCARD", "PlaylistRead", "read_playlist_text", "write_m3u8"]
 
@@ -45,6 +42,37 @@ def _address_item(url: str, title: str = "") -> Item:
     return (name, ("load", url))
 
 
+def _reference(result: PlaylistRead, raw: str, title: str, folder: Path) -> None:
+    line = raw.strip()
+    if not line:
+        result.skipped += 1
+        return
+    if line.lower().startswith("https://"):
+        result.items.append(_address_item(line, title))
+        return
+    if line.lower().startswith("file:"):
+        try:
+            uri = urlsplit(line)
+            line = unquote(uri.path)
+            if uri.netloc and uri.netloc.lower() != "localhost":
+                line = f"//{uri.netloc}{line}"
+            elif re.match(r"^/[A-Za-z]:/", line):
+                line = line[1:]
+        except ValueError:
+            result.skipped += 1
+            return
+    if "://" in line or "\x00" in line:
+        result.skipped += 1
+        return
+    path = parse_local_reference(line, folder)
+    if Path(path).suffix.lower() not in PLAYABLE:
+        result.skipped += 1
+        return
+    item = track_item(path)
+    name = PureWindowsPath(path).stem if "\\" in path else item[0]
+    result.items.append((title or name, item[1]))
+
+
 def _m3u(text: str, folder: Path) -> PlaylistRead:
     result = PlaylistRead()
     title = ""
@@ -57,41 +85,34 @@ def _m3u(text: str, folder: Path) -> PlaylistRead:
             continue
         if line.startswith("#"):
             continue
-        if line.lower().startswith("https://"):
-            result.items.append(_address_item(line, title))
-        elif "://" in line:
-            result.skipped += 1
-        else:
-            path = Path(line)
-            if not path.is_absolute():
-                path = folder / path
-            if path.is_file():
-                item = track_item(path)
-                result.items.append((title or item[0], item[1]))
-            else:
-                result.skipped += 1
+        _reference(result, line, title, folder)
         title = ""
     return result
 
 
 def read_playlist_text(text: str, path: Path) -> PlaylistRead:
-    """The items in a playlist file's *text*; *path* names it and its folder."""
+    """Retain missing playable references, preserving source order and occurrences."""
     suffix = path.suffix.lower()
-    if suffix in (".pls", ".xspf"):
-        from quill.core.radio.playlist_formats import PlaylistFormatError, parse_playlist
+    result = PlaylistRead()
+    if suffix == ".pls":
+        titles = dict(re.findall(r"^\s*Title(\d+)\s*=([^\r\n]*)", text, re.I | re.M))
+        for number, location in re.findall(r"^\s*File(\d+)\s*=([^\r\n]*)", text, re.I | re.M):
+            _reference(result, location, titles.get(number, "").strip(), path.parent)
+        return result
+    if suffix == ".xspf":
+        from defusedxml import ElementTree
+        from defusedxml.common import DefusedXmlException
 
         try:
-            stations = parse_playlist(text, url=path.name)
-        except PlaylistFormatError:
+            root = ElementTree.fromstring(text)
+        except (ElementTree.ParseError, DefusedXmlException, ValueError):
             return PlaylistRead(skipped=1)
-        read = PlaylistRead()
-        for station in stations:
-            url = str(getattr(station, "stream_url", "") or "")
-            if url.lower().startswith("https://"):
-                read.items.append(_address_item(url, str(getattr(station, "name", "") or "")))
-            else:
-                read.skipped += 1
-        return read
+        for track in root.iter():
+            if track.tag.rsplit("}", 1)[-1] != "track":
+                continue
+            fields = {child.tag.rsplit("}", 1)[-1]: child.text or "" for child in track}
+            _reference(result, fields.get("location", ""), fields.get("title", ""), path.parent)
+        return result
     return _m3u(text, path.parent)
 
 

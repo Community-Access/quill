@@ -253,6 +253,17 @@ class MediaPlayerMenuMixin:
         list_menu.Append(undo_id, "U&ndo\tCtrl+Z")
         list_menu.Append(clear_id, "&Clear Playlist\tCtrl+Shift+Delete")
         list_menu.AppendSeparator()
+        relocation_ids = []
+        for label, handler in (
+            ("Relocate Missing Tracks...", self._on_relocate_tracks),
+            ("Relocate Remembered Files...", self._on_relocate_remembered),
+        ):
+            ref = wx.NewIdRef()
+            list_menu.Append(ref, label)
+            self.frame.Bind(wx.EVT_MENU, handler, id=ref)
+            relocation_ids.append(ref)
+        self._keep_menu_ids(*relocation_ids)
+        list_menu.AppendSeparator()
         sort_menu = wx.Menu()
         sort_ids = []
         for number, (key, label) in enumerate(

@@ -8,6 +8,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.1.0 (development source; not released)
 
+- Missing playlist tracks remain listed and can be relocated by explicit file
+  selection or reviewed exact relative-path mapping. Changes preserve order
+  and duplicates and are undoable; the original playlist stays unchanged
+  until saved separately. Remembered local file paths are repaired only when
+  the existing media identity matches.
+
 - Preferences > Startup restores the last local listening session paused by default.
   Opt into automatic playback or start fresh. File > Continue Listening and
   File > Forget Last Session let you decide what happens next. The local

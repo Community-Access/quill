@@ -235,6 +235,13 @@ class PlaylistUndo:
         self._changes.append(_Change(list(items), current, what))
         del self._changes[: -self.limit]
 
+    def peek(self) -> tuple[list[Item], int, str] | None:
+        """Inspect the last change without consuming the undo step."""
+        if not self._changes:
+            return None
+        change = self._changes[-1]
+        return list(change.items), change.current, f"Undid {change.what}"
+
     def undo(self) -> tuple[list[Item], int, str] | None:
         """The list before the last change, where play was, and what to say."""
         if not self._changes:

@@ -26,7 +26,9 @@ from pathlib import Path
 from typing import Any
 
 from quill.apps.player_playlist_arrangement import PlayerPlaylistArrangementMixin
+from quill.apps.player_relocation import UNDO_LABEL, PlayerRelocationMixin
 from quill.core.arrange_presentation import ViewCollection
+from quill.core.media import player_relocation as relocation
 from quill.core.media.player_playlist import (
     PlaylistUndo,
     add_items,
@@ -76,7 +78,7 @@ def folder_files(folder: Path) -> list[Path]:
     return sorted(files, key=lambda p: natural_key(p.name))
 
 
-class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
+class PlayerPlaylistMixin(PlayerRelocationMixin, PlayerPlaylistArrangementMixin):
     """The Playlist list: building it, keeping it current, and its edits."""
 
     frame: Any
@@ -138,6 +140,8 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     def _replace_playlist(self, items: list, *, whole_book: bool, current: int = 0) -> None:
         """A new Playlist (Open File, Open Location, Open Playlist)."""
         self._playlist = list(items)
+        self._relocation_states = {}
+        self._relocation_origins = {}
         self._playlist_arrangement_path = None
         self._playlist_views = ViewCollection()
         self._playlist_index = current if items else -1
@@ -165,7 +169,8 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
     def _row_status(self, row: int, path: str) -> str:
         if row == self._playlist_index and self._player.has_media():
             return "Playing" if self._player.is_playing() else "Paused"
-        return "Played" if path in self._played else ""
+        missing = getattr(self, "_relocation_states", {}).get(path, "")
+        return missing or ("Played" if path in self._played else "")
 
     def _refresh_playlist(self) -> None:
         """Rewrite the rows; called on every change and from the status tick."""
@@ -212,9 +217,36 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         if not 0 <= row < len(self._playlist):
             return
         title, payload = self._playlist[row]
+        path = item_path(self._playlist[row])
+        if payload[0] == "track" and path in getattr(self, "_relocation_states", {}):
+            state = relocation.availability(path, explicit=True)
+            if state in (relocation.MISSING, relocation.UNAVAILABLE):
+                self._announce(f"{title}: {state}. Use Playlist, Relocate Missing Tracks.")
+                return
+            self._relocation_states.pop(path, None)
+        prior_index = self._playlist_index
         self._playlist_index = row
         if self._play_payload(payload, title, autoplay=True):
             self._now_playing.SetValue(title)
+            origins = getattr(self, "_relocation_origins", {})
+            if origins and payload[0] == "track" and not self._whole_book:
+                if path in origins:
+                    from quill.core.media.positions import media_identity
+
+                    old, expected = origins[path]
+                    actual = media_identity(Path(path))
+                    # Recheck actual bytes at explicit playback; never hand an
+                    # unverified replacement an old bookmark key.
+                    self._book_key = (
+                        old
+                        if actual and actual == expected
+                        else (f"media:{actual}" if actual else "")
+                    )
+                else:
+                    self._book_key = path
+                self._refresh_bookmarks()
+        else:
+            self._playlist_index = prior_index
         self._refresh_playlist()
 
     # -- adding -----------------------------------------------------------
@@ -390,14 +422,50 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
 
     def _on_playlist_undo(self, _event: Any = None) -> None:
         """Ctrl+Z: put back the last change, and say which it was."""
+        preview = self._playlist_undo.peek()
+        playing = (
+            self._playing_relocation_row()
+            if preview and preview[2] == f"Undid {UNDO_LABEL}"
+            else -1
+        )
+        if (
+            preview
+            and 0 <= playing < len(self._playlist)
+            and (playing >= len(preview[0]) or self._playlist[playing] is not preview[0][playing])
+        ):
+            self._announce(
+                "Open another track before undoing this relocation; playback is unchanged."
+            )
+            return
         undone = self._playlist_undo.undo()
         if undone is None:
             self._announce("Nothing to undo.")
             return
         items, current, said = undone
         queue = self._play_queue()
-        queue.order = follow_order(self._playlist, items, queue.order)
+        if said == f"Undid {UNDO_LABEL}":
+            if playing >= 0:
+                current = playing
+            if len(items) == len(self._playlist):
+                self._playlist_views = remap_views(
+                    self._playlist_views,
+                    {str(id(old)): str(id(items[i])) for i, old in enumerate(self._playlist)},
+                )
+            self._relocation_states = {
+                item_path(item): state
+                for item in items
+                if (state := relocation.availability(item_path(item)))
+                in (relocation.MISSING, relocation.UNAVAILABLE)
+            }
+        else:
+            queue.order = follow_order(self._playlist, items, queue.order)
         self._playlist = items
+        paths = {item_path(item) for item in items}
+        self._relocation_origins = {
+            path: origin
+            for path, origin in getattr(self, "_relocation_origins", {}).items()
+            if path in paths
+        }
         self._playlist_index = current
         queue.follow(range(len(items)))
         self._refresh_playlist()
@@ -496,11 +564,23 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
             return False
         self._replace_playlist(read.items, whole_book=False, current=-1)
         self._remember_playlist_source(path)
-        self._play_row(0)
-        skipped = (
-            f" Left out {read.skipped} that could not be found or played." if read.skipped else ""
+        self._relocation_states = {
+            item_path(item): state
+            for item in self._playlist
+            if (state := relocation.availability(item_path(item)))
+            in (relocation.MISSING, relocation.UNAVAILABLE)
+        }
+        self._refresh_playlist()
+        if item_path(self._playlist[0]) not in self._relocation_states:
+            self._play_row(0)
+        skipped = f" Left out {read.skipped} unsupported references." if read.skipped else ""
+        missing = (
+            f" {sum(item_path(i) in self._relocation_states for i in self._playlist)} missing "
+            "or unavailable; use Playlist, Relocate Missing Tracks."
+            if self._relocation_states
+            else ""
         )
-        self._announce(f"{len(read.items)} items from {path.stem}.{skipped}")
+        self._announce(f"{len(read.items)} items from {path.stem}.{skipped}{missing}")
         return True
 
     def _on_save_playlist(self, _event: Any = None) -> None:
@@ -542,6 +622,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         menu = wx.Menu()
         entries = (
             ("&Play\tEnter", lambda: self._play_row(rows[0])),
+            ("Relocate Missing Tracks...", self._on_relocate_tracks),
             ("File &Info...\tAlt+3", self._on_row_file_info),
             ("Show in &Folder", lambda: self._show_row_in_folder(rows[0])),
             ("Move to &Position...", self._on_playlist_move_position),

@@ -41,6 +41,19 @@ from quill.core.control_help import (
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Relocate Missing Tracks": (
+        "Select one missing reference or map a moved folder. Nothing is changed until "
+        "you review the paths and confirm."
+    ),
+    "Choose Missing Track": ("Choose the exact reference you want to locate, not just its title."),
+    "Original Folder Root": (
+        "Enter the old folder root. It is used as a path prefix and is never searched."
+    ),
+    "Review Track Relocation": (
+        "Read original and proposed track paths before applying changes. Unmatched files "
+        "stay listed and original playlist files stay unchanged until you save separately. "
+        "Remembered files require a matching content identity."
+    ),
     "Move to Position": (
         "Move the selected row to the top, bottom, or a numbered position. "
         "Escape leaves the order unchanged."

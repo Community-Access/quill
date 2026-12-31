@@ -95,3 +95,38 @@ def forget(data_dir: Path | str, media_id: str) -> bool:
     except (OSError, TypeError, ValueError):
         return False
     return True
+
+
+def known_paths(data_dir: Path | str) -> dict[str, str]:
+    """Snapshot the local-only content-addressed path hints without probing paths."""
+    return _read(data_dir)
+
+
+def relocate_verified(
+    data_dir: Path | str,
+    expected: dict[str, str],
+    replacements: dict[str, str],
+) -> bool:
+    """Replace reviewed hints atomically only for their exact existing media ids."""
+    from quill.core.media.player_relocation import MISSING, READY, UNAVAILABLE, availability
+    from quill.core.media.positions import media_identity
+
+    if not replacements or _read(data_dir) != expected:
+        return False
+    updated = dict(expected)
+    for media_id, new in replacements.items():
+        old = expected.get(media_id, "")
+        if (
+            availability(old) not in (MISSING, UNAVAILABLE)
+            or availability(new, explicit=True) != READY
+            or media_identity(Path(new)) != media_id
+        ):
+            return False
+        updated[media_id] = new
+    try:
+        if _read(data_dir) != expected:
+            return False
+        write_json_atomic(sidecar_path(data_dir), updated, sort_keys=False)
+    except (OSError, TypeError, ValueError):
+        return False
+    return True
