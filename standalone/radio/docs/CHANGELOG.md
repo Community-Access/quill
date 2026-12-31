@@ -10,6 +10,11 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 There was no public 4.0.2; its fixes are part of this version.
 
+- **Post What's Playing to Mastodon.** Playback > Post What's Playing to
+  Mastodon... (Alt+Shift+X) writes a post about the song and station and
+  opens it for you to change. Nothing is sent until you press Post. The same
+  command and key are in QUILL Player, QUILL Cast and Quill Radio, with the
+  Mastodon accounts QUILL already uses.
 - **Messages no longer hold a JAWS braille display.** A message shows for the
   flash time set in JAWS, then the line you were reading comes back by itself.
 - **Follow Online Playlist** (Station menu, Alt+Shift+Y) keeps a whole public

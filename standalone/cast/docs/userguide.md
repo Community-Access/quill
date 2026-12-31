@@ -6006,6 +6006,32 @@ Cast sends nothing and tells you why in these cases:
 - An episode in the selection is not downloaded, its file is gone, or
   Auphonic does not take that kind of file.
 
+#### Posting what you are listening to on Mastodon
+
+Tell people on Mastodon what you are listening to, without leaving Cast.
+
+1. While an episode is in the player, press **Alt+Shift+X**, or choose **Episode > Post What's
+   Playing to Mastodon...**. The key is the same in QUILL Player, QUILL Cast
+   and Quill Radio.
+2. The Post to Mastodon window opens with the words already written and your
+   cursor in them. They name the episode, the
+   podcast and how far in you are, with the podcast's own web page on the next
+   line when it has one. That page is left out for a podcast that needs a
+   sign-in, or when its address could carry a private key. The feed's address
+   is never added.
+3. Change anything you like. **F7** checks the spelling. You can also choose
+   the account, who can see the post, and its language.
+4. Press **Post**. Nothing is sent before that; **Escape** closes the window
+   without posting.
+
+The first time, the Mastodon Accounts window opens so you can sign in to your
+server. Accounts are the ones QUILL uses, so one you added there is already
+here. Read the words before you post: they come from the file, the podcast or
+the station. Not available in Safe Mode.
+
+To send one person a link that opens the episode at this moment, use **Share
+This Moment** instead: it copies the words and a QUILL Cast link.
+
 #### Posting an episode to WordPress
 
 If you look after a WordPress website, Cast can post an episode there for

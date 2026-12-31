@@ -1118,6 +1118,8 @@ rather than something to learn.
   the songs it played, with start times, when it publishes one.
 - **Lyrics...** (Ctrl+Alt+B): the words of the song on the air, in a
   window of their own.
+- **Post What's Playing to Mastodon...** (Alt+Shift+X): a post about the song
+  or station, for you to check and send.
 - **Sleep Timer...** (Ctrl+Shift+Z) and **Wake-Up Timer...** (Ctrl+Alt+Z).
 - **Bookmark This Moment** (Ctrl+Alt+A).
 - **Lineups...** (Ctrl+U): QUILL Lineups, lists of anything you can play,
@@ -1974,6 +1976,28 @@ Good to know:
   only the artist and title are sent. Nothing is written to your
   computer: the words are kept in memory until you close Quill Radio, so
   asking again is instant. Not available in Safe Mode.
+
+### Post what's playing to Mastodon
+
+Tell people on Mastodon what you are listening to, without leaving Quill Radio.
+
+1. While a station is playing, press **Alt+Shift+X**, or choose **Playback > Post What's
+   Playing to Mastodon...**. The key is the same in QUILL Player, QUILL Cast
+   and Quill Radio.
+2. The Post to Mastodon window opens with the words already written and your
+   cursor in them. They name the song and the
+   station, or only the station when it does not say what is on, with the
+   station's web page on the next line when it has a public one. The stream's
+   own address is never added.
+3. Change anything you like. **F7** checks the spelling. You can also choose
+   the account, who can see the post, and its language.
+4. Press **Post**. Nothing is sent before that; **Escape** closes the window
+   without posting.
+
+The first time, the Mastodon Accounts window opens so you can sign in to your
+server. Accounts are the ones QUILL uses, so one you added there is already
+here. Read the words before you post: they come from the file, the podcast or
+the station. Not available in Safe Mode.
 
 ### Identify This Song
 
@@ -9899,6 +9923,7 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Song History | Ctrl+Shift+H |
 | What the Station Played | Alt+Shift+H |
 | Lyrics | Ctrl+Alt+B |
+| Post What's Playing to Mastodon | Alt+Shift+X |
 | Bookmark This Moment | Ctrl+Alt+A |
 | Sleep Timer | Ctrl+Shift+Z |
 | Wake-Up Timer | Ctrl+Alt+Z |

@@ -1213,6 +1213,12 @@ so Cast and Player use one implementation. Cast's behaviour does not change.
 
 ### 16.8 Share what you are listening to (2.0)
 
+**Built 31 December 2026 for 1.1.0**, as **Post What's Playing to Mastodon**
+(Alt+Shift+X), and not as the sample plugin below: one shared command in
+Player, Cast and Quill Radio (`quill/ui/share_listening.py`), through QUILL's own
+Post to Mastodon. Cast does not add its `quill-cast` link: Mastodon does not make it a link,
+and it carries the feed's address. The podcast's web page goes there instead.
+
 **Share Now Playing...** writes a post for the listener to check and send:
 - **The text:** a station and song, a podcast and episode, or an artist and
   title.

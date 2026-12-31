@@ -166,8 +166,8 @@ to need them, and the things you do most come first in each.
   and Play Order** submenu has the time and play-order readouts
   (Alt+Shift+1, 2, 3 and 5), Say Title (Alt+Shift+6), Review the End (Shift+R), Jump By (Alt+Shift+J),
   Repeat Last Jump (Alt+J), Go to the Playing Track (Ctrl+Alt+Down) and
-  Continue After a Stop (F12); then Play History (Ctrl+H) and Lyrics
-  (Ctrl+Alt+L).
+  Continue After a Stop (F12); then Play History (Ctrl+H), Lyrics
+  (Ctrl+Alt+L) and Post What's Playing to Mastodon (Alt+Shift+X).
 - **Bookmarks** (Alt+B) — Add Bookmark (Ctrl+B), Add Bookmark with Note
   (Ctrl+Shift+B), Next Bookmark (F2), Previous Bookmark (Shift+F2), Go to
   Bookmarks List (Ctrl+Alt+M), Edit Bookmark Note (Ctrl+Alt+N), Copy Bookmark
@@ -1780,6 +1780,29 @@ Lyrics are looked up only when you ask, never in the background and never
 in Safe Mode, and they are kept in memory only: nothing is written to your
 computer.
 
+### Post what's playing to Mastodon
+
+Tell people on Mastodon what you are listening to, without leaving QUILL Player.
+
+1. While something is open, press **Alt+Shift+X**, or choose **Play > Post What's
+   Playing to Mastodon...**. The key is the same in QUILL Player, QUILL Cast
+   and Quill Radio.
+2. The Post to Mastodon window opens with the words already written and your
+   cursor in them. It names the title, artist and album
+   from the file's own tags, such as "Listening to Clair de Lune by Claude
+   Debussy, from Suite bergamasque". A file with no title tag is named as the
+   Deck names it. For a web stream it is the song and station, when the stream
+   gives them. No address or folder is ever added.
+3. Change anything you like. **F7** checks the spelling. You can also choose
+   the account, who can see the post, and its language.
+4. Press **Post**. Nothing is sent before that; **Escape** closes the window
+   without posting.
+
+The first time, the Mastodon Accounts window opens so you can sign in to your
+server. Accounts are the ones QUILL uses, so one you added there is already
+here. Read the words before you post: they come from the file, the podcast or
+the station. Not available in Safe Mode.
+
 ---
 
 ## 13b. AI: summaries, recaps and Ask
@@ -2005,6 +2028,9 @@ The whole story, with where each app keeps its data, is on the website:
 - **Lyrics** are fetched from LRCLIB only when you open the Lyrics window,
   sending the song's artist, title, album and length, and are kept in memory
   only.
+- **Post What's Playing to Mastodon** sends your words to your own Mastodon
+  server only when you press Post. Opening the window asks that server how long
+  a post may be.
 - **AI** is used only when you ask, through the AI you chose (Section 13b).
   What goes is text: the book's title, chapter names and your place, and for a
   summary or recap a short transcript made on your computer. Audio never goes.

@@ -565,6 +565,16 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         where="the Community menu",
         apps=_R,
     ),
+    # Posting in public stays a deliberate menu choice too (NEVER).
+    CommandSpec(
+        "radio.post_playing",
+        "Post What's Playing to Mastodon",
+        "Write a Mastodon post about the station or song playing",
+        risk=_N,
+        group="Song",
+        where="the Playback menu",
+        apps=_R,
+    ),
     # Sign-ins and server credentials stay a deliberate menu choice (NEVER), as
     # ChatGPT Account is: Say or Type a Command does not open them.
     CommandSpec(

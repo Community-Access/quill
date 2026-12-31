@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -506,6 +512,10 @@ arrow keys, or copy any of it.</p>
 collection in one place: search it, play from it, rename, remove, and
 arrange stations into folders. Changes save immediately and the main
 window’s tree follows along.</p>
+<p><strong>Mastodon Accounts.</strong> The Mastodon accounts QUILL can
+post from. Add signs you in on your server’s own page in your browser,
+Remove deletes the saved sign-in from this computer, and the default
+account is the one a new post starts with.</p>
 <p><strong>Move Quill Radio to Beta?.</strong> Says plainly what could
 go wrong on Beta or Dev, how your settings are protected, and how to
 come back. Nothing changes unless you check the box and choose Move.</p>
@@ -535,6 +545,10 @@ it later without changing its source.</p>
 <p><strong>Playlist Station Information.</strong> Read the public
 station and its Found on playlist address. Follow that playlist if
 needed.</p>
+<p><strong>Post to Mastodon.</strong> Check and change a post before it
+goes to Mastodon. Choose the account, edit the text, choose who can see
+it, then press Post. Nothing is sent until you do, and Escape closes the
+box without posting.</p>
 <p><strong>Publisher Artwork.</strong> Review publisher-supplied podcast
 artwork and the publisher text, if present. The image loads only because
 you asked; Close returns without changing playback.</p>
@@ -2327,6 +2341,10 @@ anything, and it changes only the played mark – no file is deleted.</p>
 on, even ones that are not next to each other. Filter without losing
 hidden checks, review the checked episodes, then choose an action and
 Apply. Cancel leaves the original selection untouched.</p>
+<p><strong>Mastodon Accounts.</strong> The Mastodon accounts QUILL can
+post from. Add signs you in on your server’s own page in your browser,
+Remove deletes the saved sign-in from this computer, and the default
+account is the one a new post starts with.</p>
 <p><strong>Move QUILL Cast to Beta?.</strong> Says plainly what could go
 wrong on Beta or Dev, how your settings are protected, and how to come
 back. Nothing changes unless you check the box and choose Move.</p>
@@ -2414,6 +2432,10 @@ follow, the episodes in each, and every verb that acts on them – play,
 download, mark played, file into a folder, unsubscribe. One list chooses
 the show, the other holds its episodes, and Shift+F10 on any row offers
 everything that can be done to it.</p>
+<p><strong>Post to Mastodon.</strong> Check and change a post before it
+goes to Mastodon. Choose the account, edit the text, choose who can see
+it, then press Post. Nothing is sent until you do, and Escape closes the
+box without posting.</p>
 <p><strong>Progress.</strong> Every long job in the background, in every
 QuillVille app: recordings being transcribed and speech models
 downloading, running first, then waiting in turn, then the last fifty
@@ -4192,6 +4214,10 @@ nothing on disk.</p>
 with Space, review the checked summary, then choose an action. Filter
 changes visibility, not marks. Apply carries out the explicit action;
 Cancel changes nothing. Files are never deleted.</p>
+<p><strong>Mastodon Accounts.</strong> The Mastodon accounts QUILL can
+post from. Add signs you in on your server’s own page in your browser,
+Remove deletes the saved sign-in from this computer, and the default
+account is the one a new post starts with.</p>
 <p><strong>Mini Player.</strong> A small always-on-top window carrying
 just the transport – Play/Pause and the chapter moves – so the book
 stays in reach while you work somewhere else. It drives the same
@@ -4225,6 +4251,10 @@ them on or off; Add, Remove, Move Up and Move Down edit the chain;
 Bypass lets the sound pass one by; Settings opens its settings as
 ordinary controls. A plugin that stops working is set aside and Player
 plays on without it.</p>
+<p><strong>Post to Mastodon.</strong> Check and change a post before it
+goes to Mastodon. Choose the account, edit the text, choose who can see
+it, then press Post. Nothing is sent until you do, and Escape closes the
+box without posting.</p>
 <p><strong>Preparing Explorer selection.</strong> Player checks local
 audio without changing playback. Cancel leaves the playlist
 unchanged.</p>

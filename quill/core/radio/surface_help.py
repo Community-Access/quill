@@ -36,6 +36,7 @@ from quill.core.control_help import (
     role_usage as role_usage,
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
+from quill.core.mastodon.help_text import PURPOSES as _MASTODON_PURPOSES
 from quill.core.podcasts.artwork import ARTWORK_PURPOSE
 from quill.core.public_collection_help import RADIO_COLLECTION_PURPOSES
 from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
@@ -516,6 +517,7 @@ from quill.core.updater.wording import window_titles as _channel_windows  # noqa
 PURPOSES.update(_channel_windows("Quill Radio"))
 # QUILL Lineups: one window, one help text, in both apps (core/lineups/help_text).
 PURPOSES.update(LINEUP_PURPOSES)
+PURPOSES.update(_MASTODON_PURPOSES)  # Post What's Playing to Mastodon
 # Audiobookshelf: shared windows, shared words (core/audiobookshelf/help_text).
 PURPOSES.update(_abs_help.PURPOSES)
 

@@ -27,6 +27,12 @@ Station > Radio Receivers (Ctrl+Alt+Shift+F7) now also finds UberSDR and Phantom
 - **Ask** (Ctrl+Shift+8), **Which AI Am I Using** (Ctrl+F8) and **Choose Your AI** (Ctrl+Shift+F8) keep working after a settings or keyboard change.
 - **Say or Type a Command** and **What Can I Say Here** (Help menu) open their windows, and Station > **Mark Live Moment** marks the moment. All three failed before.
 
+## Post what's playing to Mastodon
+
+Playback > Post What's Playing to Mastodon... (Alt+Shift+X) writes a post about
+the song and station and opens it for you to change. Nothing is sent until you press Post. The
+command and its key are the same in QUILL Player, QUILL Cast and Quill Radio.
+
 ## A window that follows the update
 
 After Help > Check for Updates (Ctrl+Alt+U) and **Install and restart now**, a window titled "Updating Quill Radio" says what is happening, with a progress bar. You hear each new step, at most every thirty seconds.

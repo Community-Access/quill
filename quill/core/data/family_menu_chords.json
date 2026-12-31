@@ -608,6 +608,7 @@
   ["QUILL Player", "apps/player_menus_listening.py One Percent Left", "Ctrl+Alt+Shift+PgUp"],
   ["QUILL Player", "apps/player_menus_listening.py One Percent Right", "Ctrl+Alt+Shift+PgDn"],
   ["QUILL Player", "apps/player_menus_listening.py Play History...", "Ctrl+H"],
+  ["QUILL Player", "apps/player_menus_listening.py Post What's Playing to Mastodon...", "Alt+Shift+X"],
   ["QUILL Player", "apps/player_menus_listening.py Remember Sound for This Item...", "Ctrl+Alt+Shift+E"],
   ["QUILL Player", "apps/player_menus_listening.py Remove All Bookmarks for This Item...", "Alt+Shift+Delete"],
   ["QUILL Player", "apps/player_menus_listening.py Repeat Last Jump", "Alt+J"],

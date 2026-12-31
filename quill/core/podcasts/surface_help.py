@@ -36,6 +36,7 @@ from quill.core.control_help import (
     role_usage as role_usage,
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
+from quill.core.mastodon.help_text import PURPOSES as _MASTODON_PURPOSES
 from quill.core.podcasts.arrange_help import PURPOSES as ARRANGE_PURPOSES
 from quill.core.podcasts.artwork import ARTWORK_PURPOSE
 from quill.core.podcasts.audiobook_collections import SURFACE_PURPOSES as AUDIOBOOK_PURPOSES
@@ -371,7 +372,7 @@ from quill.core.updater.wording import window_titles as _channel_windows  # noqa
 
 PURPOSES.update(_channel_windows("QUILL Cast"))
 # QUILL Lineups: one window, one help text, in both apps (core/lineups/help_text).
-PURPOSES.update(LINEUP_PURPOSES)
+PURPOSES.update(LINEUP_PURPOSES | _MASTODON_PURPOSES)
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (

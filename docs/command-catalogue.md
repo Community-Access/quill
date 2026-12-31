@@ -521,6 +521,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Next Receiver Mode: the Station menu, Receiver Dial.
 - Next Receiver Preset: the Station menu, Receiver Dial.
 - Pinned Listening: the Station menu.
+- Post What's Playing to Mastodon: the Playback menu.
 - Previous Receiver Band: the Station menu, Receiver Dial.
 - Previous Receiver Mode: the Station menu, Receiver Dial.
 - Previous Receiver Preset: the Station menu, Receiver Dial.

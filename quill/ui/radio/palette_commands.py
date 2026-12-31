@@ -20,6 +20,13 @@ def _open_statistics(host: Any) -> None:
     open_for_host(host)
 
 
+def _post_playing(host: Any) -> None:
+    """A Mastodon draft about the station or song -- see ui/share_listening."""
+    from quill.ui.share_listening import post_playing_station
+
+    post_playing_station(host)
+
+
 def _lyrics(host: Any) -> None:
     """Lyrics for the song on the air -- see ui/radio/lyrics_commands."""
     from quill.ui.radio import lyrics_commands
@@ -255,6 +262,11 @@ def register_radio_commands(host: Any) -> None:
             "radio.lyrics",
             "Internet Radio: Lyrics...",
             lambda: _lyrics(host),
+        ),
+        (
+            "radio.post_playing",
+            "Internet Radio: Post What's Playing to Mastodon...",
+            lambda: _post_playing(host),
         ),
         (
             # The station's own published playlist (station_playlist_commands).

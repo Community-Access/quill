@@ -116,4 +116,12 @@ def append_song_items(app: Any, menu: Any, wx: Any) -> tuple[Any, ...]:
     from quill.ui.radio import dial_tuning_commands
 
     dial_ids = dial_tuning_commands.append_menu_items(app, menu, wx)
-    return (song_history_id, lyrics_id, playlist_id, *dial_ids)
+    # The same row and key as QUILL Player and QUILL Cast (ui/share_listening.py).
+    from quill.ui.share_listening import post_playing_station
+
+    share_id = wx.NewIdRef()
+    menu.Append(
+        share_id, app._menu_label("Post What's Playing to Mast&odon...", "radio.post_playing")
+    )
+    app.frame.Bind(wx.EVT_MENU, lambda _e: post_playing_station(app), id=share_id)
+    return (song_history_id, lyrics_id, playlist_id, *dial_ids, share_id)
