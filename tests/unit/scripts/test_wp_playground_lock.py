@@ -66,3 +66,32 @@ def test_every_locked_package_comes_from_the_registry_with_a_hash() -> None:
 
 def test_the_lock_is_lf_only() -> None:
     assert b"\r\n" not in (_DIR / "package-lock.json").read_bytes()
+
+
+def _stage(folder: Path, build_deps) -> None:
+    """A minimal cached copy that passes every pin check."""
+    cli = folder / "node_modules" / "@wp-playground" / "cli"
+    php = folder / "node_modules" / "@php-wasm"
+    php = php / f"node-{build_deps.PRACTICE_PHP_VERSION.replace('.', '-')}"
+    for directory in (cli, php):
+        directory.mkdir(parents=True)
+        (directory / "package.json").write_text(
+            json.dumps({"version": PLAYGROUND_CLI_VERSION}), encoding="utf-8"
+        )
+    (cli / "sqlite-database-integration.zip").write_bytes(b"zip")
+    (folder / f"wordpress-{build_deps.PRACTICE_WORDPRESS_VERSION}.zip").write_bytes(b"zip")
+    (folder / ".quill-playground-pruned-v1").write_text(PLAYGROUND_CLI_VERSION, encoding="utf-8")
+
+
+def test_a_cache_from_an_older_lock_is_fetched_again(tmp_path: Path, monkeypatch) -> None:
+    """A security fix below the CLI (ws) must not leave the old package in a build."""
+    from scripts import fetch_build_deps
+
+    monkeypatch.setattr(fetch_build_deps, "component_dir", lambda _name: tmp_path)
+    _stage(tmp_path, fetch_build_deps)
+    lock = _json("package-lock.json")
+    (tmp_path / "package-lock.json").write_text(json.dumps(lock), encoding="utf-8")
+    assert fetch_build_deps._playground_cli_pin_is_staged()
+    lock["packages"]["node_modules/ws"]["version"] = "8.21.0"
+    (tmp_path / "package-lock.json").write_text(json.dumps(lock), encoding="utf-8")
+    assert not fetch_build_deps._playground_cli_pin_is_staged()
