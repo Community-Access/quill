@@ -3361,7 +3361,7 @@ Control coverage: 148 audited sites (148 helped).
 
 ## QUILL Scan
 
-Control coverage: 170 audited sites (170 helped).
+Control coverage: 169 audited sites (169 helped).
 
 ### Every window, and what it is for
 

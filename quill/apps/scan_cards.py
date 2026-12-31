@@ -12,7 +12,9 @@ from quill.io.scanning.card_workflow import process_cards
 from quill.io.scanning.models import DOCLING_ID, legacy_engine_id
 from quill.io.scanning.recognition import engine_available
 from quill.io.scanning.working_page import working_image
+from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
+from quill.ui.spin_value import spin_value
 
 TITLE = "Business Cards to Contacts (Experimental)"
 DESCRIPTION = (
@@ -73,13 +75,14 @@ class ScanCards:
             description_label = wx.StaticText(dialog, label=DESCRIPTION)
             description_label.Wrap(dialog.FromDIP(540))
             layout.Add(description_label, 0, wx.ALL, 10)
-            source = wx.RadioBox(
+            source = GroupedRadioBox(
                 dialog,
                 label="Card &source",
                 choices=["Selected page", "Scan the flatbed now"],
                 majorDimension=1,
                 style=wx.RA_SPECIFY_COLS,
             )
+            source.SetName("Card source")
             source.SetSelection(0 if self.current else 1)
             source.SetHelpText("Use a selected photo or page, or acquire a new flatbed image.")
             layout.Add(source, 0, wx.ALL, 10)
@@ -97,7 +100,7 @@ class ScanCards:
             if show_modal_dialog(dialog, TITLE) != wx.ID_OK:
                 return
             count, whole, flatbed = (
-                expected.GetValue(),
+                spin_value(expected),
                 single.GetValue(),
                 source.GetSelection() == 1,
             )

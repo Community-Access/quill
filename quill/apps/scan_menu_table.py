@@ -358,7 +358,7 @@ class ScanMenus(ScanCards):
                     ("mail_review", "Review &mail fields...", self.review_mail_fields),
                     (
                         "business_cards",
-                        "&Business Cards to Contacts (Experimental)...\tCtrl+Alt+B",
+                        "B&usiness Cards to Contacts (Experimental)...\tCtrl+Alt+B",
                         self.business_cards,
                     ),
                     (
