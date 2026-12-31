@@ -42,9 +42,10 @@ def delete_folder(dialog: Any, folder: Any) -> None:
         contents = "promote" if picker.GetSelection() == 0 else "remove"
     removed = dialog._library.delete_folder(folder.id, contents=contents)
     deleted_files = 0
+    requested_files = 0
     if removed:
         confirm = show_message_box(
-            "Also delete the downloaded episodes of the "
+            "Also move the downloaded episodes to the system Trash or Recycle Bin for the "
             f"{following_count(len(removed))} you stopped following?",
             "Delete Downloaded Files",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
@@ -52,11 +53,19 @@ def delete_folder(dialog: Any, folder: Any) -> None:
             announce=dialog._announce,
         )
         if confirm == wx.YES:
+            requested_files = sum(
+                bool(episode.downloaded_path) for show in removed for episode in show.episodes
+            )
             deleted_files = dialog._delete_downloaded_files_for_removed_shows(removed)
     dialog._on_library_changed()
     dialog.refresh_tree()
     if removed:
-        suffix = f" and {deleted_files} downloaded file(s) deleted" if deleted_files else ""
+        suffix = ""
+        if requested_files:
+            suffix = (
+                f"; {deleted_files} downloaded file(s) moved to Trash; "
+                f"{requested_files - deleted_files} kept"
+            )
         dialog._announce(
             f"Folder {folder.name} deleted; stopped following "
             f"{following_count(len(removed))}{suffix}"
