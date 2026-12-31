@@ -1037,6 +1037,7 @@
   "quill/ui/media/bookmark_actions.py::_save_path::wx.FileDialog": "native",
   "quill/ui/media/bookmark_actions.py::import_bookmarks_file::wx.FileDialog": "native",
   "quill/ui/media/bookmark_actions.py::import_sync_bundle::wx.FileDialog": "native",
+  "quill/ui/media/checked_chapters_dialog.py::CheckedChaptersDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/media/family_readouts.py::FamilyReadoutsMixin._family_jump_by_prompt::wx.TextEntryDialog": "native",
   "quill/ui/media/go_to_position_dialog.py::GoToPositionDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/media/library_dialog.py::LibraryDialog._arrange_action::wx.MessageDialog": "native",
