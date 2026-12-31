@@ -622,7 +622,7 @@ class PlayerPlaylistMixin(PlayerRelocationMixin, PlayerPlaylistArrangementMixin)
         menu = wx.Menu()
         entries = (
             ("&Play\tEnter", lambda: self._play_row(rows[0])),
-            ("Relocate Missing Tracks...", self._on_relocate_tracks),
+            ("Relocate Missing Tracks...\tCtrl+Alt+Shift+R", self._on_relocate_tracks),
             ("File &Info...\tAlt+3", self._on_row_file_info),
             ("Show in &Folder", lambda: self._show_row_in_folder(rows[0])),
             ("Move to &Position...", self._on_playlist_move_position),

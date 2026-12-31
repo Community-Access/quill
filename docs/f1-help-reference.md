@@ -1652,7 +1652,7 @@ Control coverage: 452 audited sites (452 helped).
 
 ## QUILL Player
 
-Control coverage: 102 audited sites (102 helped).
+Control coverage: 105 audited sites (105 helped).
 
 ### Every window, and what it is for
 
@@ -1671,6 +1671,8 @@ Control coverage: 102 audited sites (102 helped).
 **Chapter Summary.** The AI's summary of the chapter you are in, in a sentence or two, made from the book's own text or a short transcript made on this computer. Copy puts it on the clipboard; asking again for the same chapter gives the same answer without sending anything.
 
 **Choose Columns.** Decide what a row of the chosen list says, and in what order. A row is read out one column at a time, so hiding a column removes it from every spoken row, and the preview line reads exactly what one row will say. Cancel leaves every list as it was.
+
+**Choose Missing Track.** Choose the exact reference you want to locate, not just its title.
 
 **Choose Your AI.** Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
@@ -1698,6 +1700,8 @@ Control coverage: 102 audited sites (102 helped).
 
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
 
+**Original Folder Root.** Enter the old folder root. It is used as a path prefix and is never searched.
+
 **Play History.** The last 50 items you played, newest first, each with when it last played. Enter, or Play, opens the item again at the place it was left; Delete, or Remove, takes one row off, and Clear History empties the list. A file that has moved or been deleted is said, not skipped.
 
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
@@ -1709,6 +1713,10 @@ Control coverage: 102 audited sites (102 helped).
 **Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
 
 **Recap.** The AI's reminder of what was happening up to your place in the book, with nothing from further on. It is made from the book's own text or a transcript of at most five minutes, made on this computer. Copy puts it on the clipboard.
+
+**Relocate Missing Tracks.** Select one missing reference or map a moved folder. Nothing is changed until you review the paths and confirm.
+
+**Review Track Relocation.** Read original and proposed track paths before applying changes. Unmatched files stay listed and original playlist files stay unchanged until you save separately. Remembered files require a matching content identity.
 
 **Set as Default Media Player.** Open Windows Default apps to select QUILL Player for supported media types. Windows, not Player, changes your choice. The installed app must be registered.
 
@@ -1835,6 +1843,11 @@ Control coverage: 102 audited sites (102 helped).
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.
+#### PlayerRelocationMixin (`quill/apps/player_relocation.py`)
+
+- `text`: Review old and new paths. Unmatched rows are kept unchanged.
+- `apply_button`: Apply only the eligible matches shown above.
+- `cancel`: Keep all original references.
 #### (module level) (`quill/apps/player_session.py`)
 
 - `choice`: Restore paused, resume playing automatically, or start fresh. Only local files are restored.

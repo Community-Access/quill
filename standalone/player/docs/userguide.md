@@ -316,7 +316,7 @@ Play, Relocate Missing Tracks, File Info, Show in Folder and Remove.
 ### Relocate missing tracks
 
 If a playlist points to a moved folder or missing file, select **Playlist >
-Relocate Missing Tracks**. Choose one track and locate the replacement, or map
+Relocate Missing Tracks** (Ctrl+Alt+Shift+R). Choose one track and locate the replacement, or map
 the old folder root to a new folder root. Player proposes only the same relative
 paths under that new root; it never searches for vaguely similar file names.
 The review window lists old and proposed new paths, unmatched rows and counts.
@@ -331,7 +331,7 @@ the original playlist is not written automatically. A replacement that cannot
 be verified by content starts at the beginning and does not inherit the old
 path’s bookmarks. Existing bookmark records are not overwritten.
 
-**Playlist > Relocate Remembered Files** repairs local path hints for previously
+**Playlist > Relocate Remembered Files** (Ctrl+Alt+Shift+F) repairs local path hints for previously
 heard files. The same exact content identity must match, so the saved position
 and bookmarks remain associated with that media, not a similarly named file.
 An unavailable removable, network or foreign drive is not treated as proof

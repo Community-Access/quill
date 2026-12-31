@@ -255,8 +255,8 @@ class MediaPlayerMenuMixin:
         list_menu.AppendSeparator()
         relocation_ids = []
         for label, handler in (
-            ("Relocate Missing Tracks...", self._on_relocate_tracks),
-            ("Relocate Remembered Files...", self._on_relocate_remembered),
+            ("Relocate Missin&g Tracks...\tCtrl+Alt+Shift+R", self._on_relocate_tracks),
+            ("Relocate Remembered Fi&les...\tCtrl+Alt+Shift+F", self._on_relocate_remembered),
         ):
             ref = wx.NewIdRef()
             list_menu.Append(ref, label)

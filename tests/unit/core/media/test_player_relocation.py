@@ -91,3 +91,12 @@ def test_pls_and_xspf_missing_references_remain_in_source_order(tmp_path):
             str(tmp_path / "other.mp3"),
         ]
         assert write_m3u8(read.items).count(str(tmp_path / "first.mp3")) == 2
+
+
+def test_untrusted_xspf_entity_expansion_is_refused(tmp_path):
+    text = """<!DOCTYPE playlist [<!ENTITY blocked SYSTEM "file:///never-read.mp3">]>
+    <playlist><trackList><track><location>&blocked;</location></track>
+    </trackList></playlist>"""
+    result = read_playlist_text(text, tmp_path / "unsafe.xspf")
+    assert result.items == []
+    assert result.skipped == 1

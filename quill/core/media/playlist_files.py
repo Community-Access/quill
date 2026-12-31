@@ -100,12 +100,11 @@ def read_playlist_text(text: str, path: Path) -> PlaylistRead:
             _reference(result, location, titles.get(number, "").strip(), path.parent)
         return result
     if suffix == ".xspf":
-        from defusedxml import ElementTree
-        from defusedxml.common import DefusedXmlException
+        from quill.core import safe_xml
 
         try:
-            root = ElementTree.fromstring(text)
-        except (ElementTree.ParseError, DefusedXmlException, ValueError):
+            root = safe_xml.fromstring(text)
+        except (safe_xml.ParseError, safe_xml.UnsafeXMLError, ValueError):
             return PlaylistRead(skipped=1)
         for track in root.iter():
             if track.tag.rsplit("}", 1)[-1] != "track":

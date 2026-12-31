@@ -99,6 +99,7 @@ class PlayerRelocationMixin:
                 ),
             )
             root.Add(intro, 0, wx.ALL, 8)
+            root.Add(wx.StaticText(dialog, label="Original and proposed &paths:"), 0, wx.ALL, 8)
             text = wx.TextCtrl(
                 dialog,
                 style=wx.TE_MULTILINE | wx.TE_READONLY,

@@ -4033,7 +4033,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 102 audited sites (102 helped).</p>
+<p>Control coverage: 105 audited sites (105 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4072,6 +4072,8 @@ says, and in what order. A row is read out one column at a time, so
 hiding a column removes it from every spoken row, and the preview line
 reads exactly what one row will say. Cancel leaves every list as it
 was.</p>
+<p><strong>Choose Missing Track.</strong> Choose the exact reference you
+want to locate, not just its title.</p>
 <p><strong>Choose Your AI.</strong> Choose where QUILL Player’s AI comes
 from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or your
 own key. The player signs in on its own, as QUILL Media Player. The list
@@ -4129,6 +4131,8 @@ bottom, or a numbered position. Escape leaves the order unchanged.</p>
 Type or paste its address, which must start with https; an https link on
 the clipboard is already in the box, so Enter plays it. Nothing is
 downloaded or saved.</p>
+<p><strong>Original Folder Root.</strong> Enter the old folder root. It
+is used as a path prefix and is never searched.</p>
 <p><strong>Play History.</strong> The last 50 items you played, newest
 first, each with when it last played. Enter, or Play, opens the item
 again at the place it was left; Delete, or Remove, takes one row off,
@@ -4165,6 +4169,13 @@ every list as it was.</p>
 your place in the book, with nothing from further on. It is made from
 the book’s own text or a transcript of at most five minutes, made on
 this computer. Copy puts it on the clipboard.</p>
+<p><strong>Relocate Missing Tracks.</strong> Select one missing
+reference or map a moved folder. Nothing is changed until you review the
+paths and confirm.</p>
+<p><strong>Review Track Relocation.</strong> Read original and proposed
+track paths before applying changes. Unmatched files stay listed and
+original playlist files stay unchanged until you save separately.
+Remembered files require a matching content identity.</p>
 <p><strong>Set as Default Media Player.</strong> Open Windows Default
 apps to select QUILL Player for supported media types. Windows, not
 Player, changes your choice. The installed app must be registered.</p>
@@ -4457,6 +4468,16 @@ again.</li>
 with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
+</ul>
+<h4
+id="playerrelocationmixin-quillappsplayer_relocationpy">PlayerRelocationMixin
+(<code>quill/apps/player_relocation.py</code>)</h4>
+<ul>
+<li><code>text</code>: Review old and new paths. Unmatched rows are kept
+unchanged.</li>
+<li><code>apply_button</code>: Apply only the eligible matches shown
+above.</li>
+<li><code>cancel</code>: Keep all original references.</li>
 </ul>
 <h4 id="module-level-quillappsplayer_sessionpy">(module level)
 (<code>quill/apps/player_session.py</code>)</h4>
