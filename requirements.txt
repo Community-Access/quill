@@ -20,9 +20,9 @@ PyYAML>=6.0.3
 comtypes>=1.4.17; sys_platform == "win32"
 
 # UI
-# Exact pin (not a floor): wxPython 4.3.x tracks wxWidgets master, which is
-# API/ABI unstable between 4.3.x releases. Ship what acceptance tested.
-wxPython==4.3.2
+# Exact pin: native screen-reader behavior must pass acceptance.
+# Independent wxPython 4.4.0 / wxWidgets 3.4.0 evaluation.
+wxPython==4.4.0
 # Accessible wx.html2.WebView surfaces (chat, preview, About, update dialogs).
 wx-accessible-webview>=0.2.0
 # pywin32 — win32gui for active-window screen capture (AI image description) and

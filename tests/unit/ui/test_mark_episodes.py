@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from quill.ui.podcasts.mark_episodes import Marks, Row, available, snapshot
 
 
@@ -98,3 +100,38 @@ def test_dispatch_revalidates_stale_identity(monkeypatch):
     monkeypatch.setattr(module, "choose", stale)
     module.show(host)
     assert calls[-1] == "The episode list changed. No action taken; mark episodes again."
+
+
+def test_real_windows_checkbox_picker(monkeypatch, request):
+    """Exercise real native list checks on the Windows wxPython 4.4 CI target."""
+    wx = pytest.importorskip("wx")
+    if not available(wx):
+        pytest.skip("requires native Windows wxPython 4.4")
+    request.getfixturevalue("wx_session_app")
+    from quill.ui.podcasts import mark_episodes as module
+
+    frame = wx.Frame(None)
+    try:
+        rows = [
+            Row(("show", str(i)), title, "Podcast")
+            for i, title in enumerate(("One", "Two", "Three"))
+        ]
+        marks = Marks(rows, {rows[0].key, rows[2].key})
+        host = SimpleNamespace(frame=frame, _wx=wx, _announce=lambda _text: None)
+
+        def inspect_dialog(dialog, _title, **_kwargs):
+            listing = dialog.FindWindowByName("Episodes to mark")
+            assert isinstance(listing, wx.ListCtrl)
+            assert listing.HasCheckBoxes()
+            assert [listing.IsItemChecked(i) for i in range(3)] == [True, False, True]
+            search = dialog.FindWindowByName("Filter episodes")
+            search.SetValue("Two")
+            assert listing.GetItemCount() == 1
+            assert not listing.IsItemChecked(0)
+            listing.CheckItem(0, True)
+            return wx.ID_OK
+
+        monkeypatch.setattr(module, "show_modal_dialog", inspect_dialog)
+        assert module.choose(host, marks) == ({row.key for row in rows}, "")
+    finally:
+        frame.Destroy()
