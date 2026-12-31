@@ -54,6 +54,11 @@ the other.
 | `QUILL_FEED_SIGNING_KEY` (GitHub repo secret) | The durable operational copy of the 32-byte seed. Only protected release jobs and owner-approved environments receive it. It is consumed in process memory and GitHub never reveals an existing secret value. |
 | `~/.config/quill/quill-feed-priv.key` | The optional local recovery copy, base64. **Never committed**. |
 
+The same key signs two public lists the apps read: Inkwell's community libraries
+(`scripts/sign_community_libraries.py`) and Quill Radio's Community Picks
+(`scripts/sign_community_picks.py`, run by the `sign` job of `picks-build.yml`
+after the owner approves it).
+
 **Keep an offline recovery copy as well as the GitHub secret.** The GitHub copy
 limits the risk of losing a laptop, but an existing Actions secret cannot be
 read back, even by an administrator. Losing every copy of the seed does not

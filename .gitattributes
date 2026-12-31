@@ -34,6 +34,9 @@ docs/site/updates/v2/** text eol=lf
 # the .sig covers the exact LF bytes, and the JSON carries accented letters and emoji.
 docs/site/libraries/** text eol=lf
 
+# The Community Picks list is signed the same way (scripts/sign_community_picks.py).
+docs/site/picks/v1/** text eol=lf
+
 # The library reference generator also compares exact LF bytes on every platform.
 standalone/inkwell/docs/inkwell-community-libraries.md text eol=lf
 

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Community Picks: a curated, living catalogue Radio reads from
 the web</title>
@@ -36,27 +36,6 @@ the web</title>
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -163,7 +142,34 @@ the web</title>
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -211,7 +217,7 @@ the web</title>
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -509,6 +515,17 @@ detached <code>picks.json.sig</code> verified against a bundled public
 key costs one CI step and removes the question. Recommend shipping
 signed from day one; verification failure falls back to the bundled copy
 and says so in Recent Problems.</p>
+<p><strong>What shipped, and the correction (2026-12-31,
+#5352).</strong> Radio 3.0.0 to 4.0.1 looked for
+<code>picks.json.minisig</code>, checked against
+<code>quill-pub.key</code>. No signature was ever published, because
+that key’s secret was never added to GitHub, and
+<code>quill-pub.key</code> is outside the <code>quill</code> package, so
+the released apps checked did not contain it. Those versions can only
+show their built-in list. From Radio 4.1.0 the list is signed as
+<code>picks.json.sig</code> with the update feeds’ key and checked
+against <code>quill/core/feed-pub.key</code>, which is in every
+build.</p>
 <h2 id="suggestions-and-approval">Suggestions, and approval</h2>
 <p><strong>Nobody should need a GitHub account to suggest a radio
 station.</strong> An earlier draft of this document routed suggestions
@@ -561,12 +578,15 @@ forever.</p></li>
 <li><p><strong>A workflow rebuilds the catalogue.</strong> On label or
 issue close, <code>picks-build.yml</code> merges the approved issues
 with a hand-curated <code>docs/picks-source.json</code> (Jeff’s own
-additions, which need no issue), validates against the schema, signs,
-and writes <code>docs/site/picks/v1/picks.json</code>. The existing
-Pages workflow deploys it because <code>docs/**</code> changed.</p></li>
+additions, which need no issue), and validates against the schema. If
+the list changed, or is not signed, its <code>sign</code> job waits for
+the owner’s approval in the <code>release-feed-signing</code>
+environment, signs the list, checks it as Radio does, and opens a pull
+request. Merging that deploys it, because <code>docs/**</code>
+changed.</p></li>
 </ol>
-<p>Time from “Jeff clicks a label” to “in everybody’s app”: one workflow
-run plus whatever the client’s cache TTL is.</p>
+<p>From “Jeff clicks a label” to “in everybody’s app” there are two more
+steps for a person: approve the signing, and merge the pull request.</p>
 <h2
 id="suggesting-from-the-website-with-no-app-and-no-account">Suggesting
 from the website, with no app and no account</h2>

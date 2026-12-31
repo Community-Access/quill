@@ -323,7 +323,15 @@ def test_pull_request_comparison_uses_the_same_collector_without_publication() -
     collector = next(s for s in build["steps"] if s.get("name") == "Collect approved suggestions")
     assert collector in compare["steps"]
     assert "git diff --exit-code" in compare["steps"][-1]["run"]
-    assert "PICKS_SIGNING_KEY" not in str(compare)
+    sign = workflow["jobs"]["sign"]
+    assert "SIGNING_KEY" not in str(compare) + str(build)
+    assert sign["needs"] == "build"
+    assert sign["environment"] == "release-feed-signing"
+    assert "github.ref == 'refs/heads/main'" in sign["if"]
+    runs = [step.get("run", "") for step in sign["steps"]]
+    verify_at = next(i for i, run in enumerate(runs) if "--verify" in run)
+    assert "sign_community_picks.py" in runs[verify_at - 1]
+    assert verify_at < next(i for i, run in enumerate(runs) if "gh pr create" in run)
     assert "git push" not in str(compare)
 
 

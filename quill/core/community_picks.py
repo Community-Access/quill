@@ -40,14 +40,16 @@ from quill.core.net import verified_ssl_context
 #: Versioned in the path, so a breaking change cannot reach a v1 client.
 PICKS_URL = "https://quillforall.org/picks/v1/picks.json"
 
-#: The detached Ed25519 signature beside it, verified against the same bundled
-#: publisher key that signs Quillins and release artifacts.
+#: The detached Ed25519 signature beside it, made with the update feeds' key and
+#: checked against ``quill/core/feed-pub.key``, which every build carries.
 #:
 #: This file causes the app to subscribe to feeds and add stations, so whoever
 #: could replace it could point listeners at content they did not choose.
-#: HTTPS from our own domain is decent; a signature makes the question moot,
-#: and the machinery already existed (:mod:`quill.tools.signing`).
-PICKS_SIGNATURE_URL = PICKS_URL + ".minisig"
+#:
+#: Until Radio 4.1.0 this was ``picks.json.minisig`` under ``quill-pub.key``.
+#: That file sits outside the ``quill`` package, so no released Radio contained
+#: it, and nothing was ever signed with it: the online list never worked (#5352).
+PICKS_SIGNATURE_URL = PICKS_URL + ".sig"
 
 #: What a document must say it is before we read a word of it.
 FORMAT = "quillville-picks"
@@ -263,24 +265,14 @@ def verify(document_bytes: bytes, signature_bytes: bytes) -> tuple[bool, str]:
     picker that quietly showed unsigned picks would make the signature
     decorative.
     """
-    import tempfile
+    try:
+        from quill.core.updater.feed import verify_feed_bytes
 
-    try:
-        from quill.tools.signing import load_publisher_public_key, verify_artifact
-    except Exception as error:  # noqa: BLE001 - a missing signer is not a crash
-        return False, f"the signature could not be checked ({error})"
-    try:
-        with tempfile.TemporaryDirectory() as folder:
-            artifact = Path(folder) / "picks.json"
-            artifact.write_bytes(document_bytes)
-            sidecar = Path(folder) / "picks.json.minisig"
-            sidecar.write_bytes(signature_bytes)
-            status = verify_artifact(artifact, load_publisher_public_key(), sidecar)
+        if verify_feed_bytes(document_bytes, signature_bytes.decode("ascii", "replace")):
+            return True, ""
     except Exception as error:  # noqa: BLE001 - verification must never crash a fetch
         return False, f"the signature could not be checked ({error})"
-    if status.verified:
-        return True, ""
-    return False, status.error or "the signature did not match"
+    return False, "the signature did not match"
 
 
 def load_bundled(path: Path | None = None) -> Catalogue:

@@ -121,6 +121,7 @@ def test_every_feed_signing_job_waits_for_owner_approval() -> None:
         "release-feed-batch.yml": {("promote", "release-feed-signing")},
         "windows-release.yml": {("release", "release-feed-signing")},
         "github-pages.yml": {("sign-catalogue", "release-feed-signing")},
+        "picks-build.yml": {("sign", "release-feed-signing")},
     }
     found: dict[str, set[tuple[str, str]]] = {}
     for name, jobs in expected.items():
@@ -144,6 +145,7 @@ def test_no_other_workflow_can_receive_the_feed_seed() -> None:
         "promote-release.yml",
         "windows-release.yml",
         "github-pages.yml",
+        "picks-build.yml",
     }
     named = {
         path.name
