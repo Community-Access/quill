@@ -46,10 +46,9 @@ for _p in (str(_REPO), str(_PACKS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import build as _build  # noqa: E402  (scripts/community_libraries/build.py)
 from framework import Pack  # noqa: E402
 from userdoc import anchor as _reference_anchor  # noqa: E402
-
-import build as _build  # noqa: E402  (scripts/community_libraries/build.py)
 
 PAGE = _REPO / "docs" / "site" / "inkwell" / "packs" / "index.html"
 REFERENCE = "/docs/inkwell-community-libraries.html"
