@@ -33,6 +33,7 @@ from pathlib import Path
 import wx
 
 from quill.ui.audio import mpv_speed
+from quill.ui.audio.adaptive_refill import AdaptiveRefill
 
 _log = logging.getLogger(__name__)
 
@@ -289,6 +290,7 @@ class MpvAudioEngine:
         on_error: Callable[[str], None],
         dll_path: Path | None = None,
         audio_device: str = "",
+        adaptive_stream_refill: bool = False,
     ) -> None:
         self._parent = parent
         self._parent_id = parent.GetId()
@@ -296,6 +298,7 @@ class MpvAudioEngine:
         if path is None:
             raise OSError("libmpv is not installed")
         self._mpv = _MpvClient(path)
+        self._refill = AdaptiveRefill(self._mpv) if adaptive_stream_refill else None
         self._audio_device = ""
         if audio_device:
             self.set_audio_device(audio_device)
@@ -320,6 +323,8 @@ class MpvAudioEngine:
         self._idle_polls = 0
         try:
             self._set_pause(True)
+            if self._refill is not None:
+                self._refill.open(path)
             self._mpv.command("loadfile", path, "replace")
         except Exception:  # noqa: BLE001 - a bad file must not crash the studio
             _log.exception("mpv loadfile failed")
@@ -362,6 +367,8 @@ class MpvAudioEngine:
         if not self._loaded:
             raise OSError("There is no loaded mpv audio to pause.")
         self._set_pause(True)
+        if getattr(self, "_refill", None) is not None:
+            self._refill.interrupt()
 
     def stop(self) -> None:
         if self._loaded:
@@ -372,6 +379,8 @@ class MpvAudioEngine:
         if not self._loaded:
             return
         was_playing = self.is_playing()
+        if getattr(self, "_refill", None) is not None:
+            self._refill.interrupt()
         self._eof_fired = False
         self._mpv.command("seek", f"{max(0, int(ms)) / 1000.0:.3f}", "absolute+exact")
         should_play = was_playing if resume is None else resume
@@ -444,6 +453,14 @@ class MpvAudioEngine:
         clipping (``replaygain-clip`` is left off)."""
         self._mpv.set_str("replaygain", mode if mode in ("track", "album") else "no")
 
+    def refill_status(self) -> str:
+        """The current streamed-audio refill state, or nothing for local audio."""
+        return (
+            self._refill.status()
+            if self._loaded and not self._eof_fired and self._refill is not None
+            else ""
+        )
+
     # -- polling ---------------------------------------------------------------
 
     def _on_poll(self, _evt: wx.TimerEvent) -> None:
@@ -473,6 +490,8 @@ class MpvAudioEngine:
             if not self._eof_fired and self._mpv.get_flag("eof-reached"):
                 self._eof_fired = True
                 self._on_finished()
+            elif not self._eof_fired and getattr(self, "_refill", None) is not None:
+                self._refill.poll()
         except Exception:  # noqa: BLE001 - polling must never take the app down
             _log.exception("mpv poll failed")
             self._stop_timer()

@@ -13,6 +13,7 @@ from pathlib import Path
 from quill.core import storage
 from quill.core.error_codes import CodedError
 from quill.core.persistence_outcome import guarded_write
+from quill.core.podcasts.public_collection_release import require_shared_payload
 
 _INTERVAL = "check_interval_minutes"
 
@@ -87,6 +88,10 @@ class LibraryRevision:
             raise PodcastLibraryReadError(
                 "The podcast library could not be read. Reopen it before saving."
             )
+        try:
+            require_shared_payload(data)
+        except ValueError as error:
+            raise PodcastLibraryReadError(str(error)) from error
         with _exclusive(path):
             current = _current(path)
             if self.stamp is not None and self.stamp != _stamp(current):
@@ -139,6 +144,10 @@ def save_interval(path: Path, minutes: int, *, migrate: bool = False) -> int:
         nonlocal chosen
         with _exclusive(path):
             data = _current(path)
+            try:
+                require_shared_payload(data)
+            except ValueError as error:
+                raise PodcastLibraryReadError(str(error)) from error
             settings = data.setdefault("settings", {})
             if isinstance(settings, dict):
                 if migrate and _INTERVAL in settings:

@@ -290,6 +290,12 @@ class DiscoveryWindow:
                     lambda _e, enqueue=queue: self._episode_action(row, enqueue),
                     action,
                 )
+            transcribe = menu.Append(wx.ID_ANY, "Transcribe &Episode...")
+            menu.Bind(
+                wx.EVT_MENU,
+                lambda _e: self._episode_action(row, False, transcribe=True),
+                transcribe,
+            )
             copy = menu.Append(wx.ID_ANY, "&Copy QUILL Cast Link")
             country = apple.DEFAULT_STOREFRONTS[self.country.GetSelection()][0]
             menu.Bind(
@@ -303,7 +309,9 @@ class DiscoveryWindow:
         finally:
             menu.Destroy()
 
-    def _episode_action(self, row: episodes.ChartEpisode, enqueue: bool) -> None:
+    def _episode_action(
+        self, row: episodes.ChartEpisode, enqueue: bool, *, transcribe: bool = False
+    ) -> None:
         revision = self._revision
         country = apple.DEFAULT_STOREFRONTS[self.country.GetSelection()][0]
         self._say("Checking the exact episode against the publisher's feed…")
@@ -321,7 +329,14 @@ class DiscoveryWindow:
                 self._say("Cast could not verify this exact episode. Open it in Apple Podcasts.")
                 return
             feed, title, episode = value
-            act_on_browse_episode(self._host, feed, title, episode, enqueue=enqueue, say=self._say)
+            if transcribe:
+                from quill.ui.podcasts.episode_transcribe import browse
+
+                browse(self._host, feed, title, episode)
+            else:
+                act_on_browse_episode(
+                    self._host, feed, title, episode, enqueue=enqueue, say=self._say
+                )
 
         def failed(_op: str, _error: BaseException) -> None:
             if current():
@@ -402,12 +417,17 @@ class DiscoveryWindow:
             if follow:
                 self._subscribe_to_feed(result.feed_url, title_hint=result.title)
             else:
+                from quill.ui.podcasts.episode_transcribe import browse
+
                 preview_search_result(
                     self,
                     result,
                     -1,
                     episode_action=preview_action(
                         self._host, result.feed_url, result.title, self._say
+                    ),
+                    transcribe_action=lambda episode: browse(
+                        self._host, result.feed_url, result.title, episode
                     ),
                 )
 

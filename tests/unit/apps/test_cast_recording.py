@@ -49,7 +49,13 @@ def cast(tmp_path, monkeypatch):
     host._set_status = Mock()
     host._show_modal_dialog = Mock(return_value=wx.ID_OK)
     host._safe_mode = False
-    show = SimpleNamespace(id="show", title="Growing things")
+    show = SimpleNamespace(
+        id="show",
+        title="Growing things",
+        is_local=True,
+        feed_username="",
+        feed_url="https://example.invalid/feed",
+    )
     audio = tmp_path / "blueberry.test"
     audio.write_bytes(b"synthetic")
     names = [SimpleNamespace(name=s) for s in ["Anne", "Dan", " DAN "]]
@@ -58,10 +64,13 @@ def cast(tmp_path, monkeypatch):
         guid="berries",
         tags=SimpleNamespace(people=names),
         downloaded_path=str(audio),
+        audio_url="",
         transcript_url="",
         description="",
         duration_seconds=90,
     )
+    show.find_episode = lambda guid: episode if guid == episode.guid else None
+    host._podcast_library = SimpleNamespace(find_show=lambda key: show if key == show.id else None)
     host._selected_episode = lambda: (show, episode)
     calls = []
 
@@ -264,3 +273,249 @@ def test_only_a_names_model_takes_the_hint_and_my_words_follow_it(cast):
     assert named.hint == "Show. Highbush, Duke."
     other = runner._hinted(host, FileJob(path="a.mp3", model="parakeet_unified"), "Show.")
     assert other.hint == ""
+
+
+def test_tree_and_main_transcription_share_exact_action(cast):
+    from quill.ui.podcasts.episode_transcribe import rows
+
+    host, show, episode, calls = cast
+    [(_label, action)] = rows(host, show, episode)
+    host._selected_episode = lambda: None
+    action()
+    assert calls[0]["result"].output.episode.guid == episode.guid
+
+
+def test_episode_menu_refuses_replaced_enclosure(cast):
+    from quill.ui.podcasts.episode_transcribe import rows
+
+    host, show, episode, calls = cast
+    [(_label, action)] = rows(host, show, episode)
+    episode.audio_url = "https://example.invalid/changed.mp3"
+    action()
+    assert not calls
+    assert "changed" in host._announce.call_args.args[0]
+
+
+def test_active_recording_opens_progress_not_second_dialog(cast, monkeypatch):
+    from quill.ui.podcasts import episode_transcribe
+
+    host, show, episode, calls = cast
+    monkeypatch.setattr(
+        episode_transcribe,
+        "_active",
+        lambda *_args: SimpleNamespace(id="test-job", state_words="Queued"),
+    )
+    progress = Mock()
+    monkeypatch.setattr("quill.ui.work_progress_commands.open_progress_window", progress)
+    host.podcast_make_transcript()
+    assert not calls
+    progress.assert_called_once_with(host, select="test-job")
+
+
+def test_download_and_transcribe_requires_review_and_exact_completion(cast, tmp_path, monkeypatch):
+    from quill.ui.podcasts import episode_transcribe, show_actions
+    from quill.ui.podcasts.manager_lookups import download_id
+
+    host, show, episode, calls = cast
+    show.is_local = False
+    episode.downloaded_path = ""
+    episode.audio_url = "https://example.invalid/episode.mp3"
+    host._podcast_download_root = lambda: tmp_path
+    transfers = {}
+    host._podcast_download_queue = SimpleNamespace(get=transfers.get)
+    monkeypatch.setattr(wx, "MessageDialog", lambda *_args: SimpleNamespace(Destroy=lambda: None))
+
+    def start(_queue, root, selected_show, selected_ep):
+        del root
+        item_id = download_id(selected_show, selected_ep)
+        transfers[item_id] = SimpleNamespace(
+            item_id=item_id,
+            show_id=selected_show.id,
+            episode_guid=selected_ep.guid,
+            url=selected_ep.audio_url,
+            destination=tmp_path / "episode.mp3",
+            status="queued",
+        )
+
+    enqueue = Mock(side_effect=start)
+    monkeypatch.setattr(show_actions, "enqueue_episode_download", enqueue)
+    host._show_modal_dialog.return_value = wx.ID_NO
+    host.podcast_make_transcript()
+    enqueue.assert_not_called()
+    host._show_modal_dialog.side_effect = [wx.ID_YES, wx.ID_OK]
+    host.podcast_make_transcript()
+    enqueue.assert_called_once()
+    assert not calls
+    destination = tmp_path / "episode.mp3"
+    destination.write_bytes(b"synthetic")
+    episode.downloaded_path = str(destination)
+    item = transfers[download_id(show, episode)]
+    item.status = "completed"
+    episode_transcribe.download_complete(host, item)
+    episode_transcribe.download_complete(host, item)
+    assert len(calls) == 1
+    assert calls[0]["result"].output.episode.guid == episode.guid
+
+
+def test_compact_custom_profile_episode_menu_targets_selected_not_playing(cast, monkeypatch):
+    from quill.core.podcasts import interface_profiles as profiles
+    from quill.core.podcasts.subscriptions import PodcastLibrary
+    from quill.ui.podcasts import (
+        arrange,
+        context_menus,
+        context_rows,
+        manager_menus,
+        my_command_menu,
+    )
+    from tests.unit.apps.test_cast_copy_details import _Menu
+
+    host, show, episode, calls = cast
+    library = PodcastLibrary()
+    state = profiles.read(library, "simple")
+    custom = profiles.duplicate(state, "simple", "Listening project")
+    profiles.switch(library, state, custom)
+    host._podcast_library.extra_settings = library.extra_settings
+    host._podcast_controller = SimpleNamespace(
+        state=SimpleNamespace(show_id="other", episode_guid="playing-episode")
+    )
+    menus = []
+
+    def menu():
+        result = _Menu()
+        menus.append(result)
+        return result
+
+    host._wx.Menu = menu
+    host._wx.ID_ANY = -1
+    host._wx.EVT_MENU = object()
+    host._episodes = SimpleNamespace(GetSelectedItemCount=lambda: 1)
+    host._podcast_download_queue = {}
+    host._download_item_id = lambda _ep: episode.guid
+    show.feed_url = ""
+    episode.tags.is_empty = True
+    monkeypatch.setattr(arrange, "append_menu", lambda *_a, **_k: None)
+    monkeypatch.setattr(my_command_menu, "append_pins", lambda *_a: None)
+    monkeypatch.setattr(context_menus, "_append_selection_items", lambda *_a: None)
+    monkeypatch.setattr(context_rows, "episode_rows", lambda *_a, **_k: [])
+    monkeypatch.setattr(context_rows, "command_chords", lambda *_a: {})
+    monkeypatch.setattr(context_menus, "_popup", lambda *_a: None)
+    actions = [
+        manager_menus.ResolvedAction("episode_notes", "Episode Notes", True, lambda: None),
+        manager_menus.ResolvedAction("download", "Download", True, lambda: None),
+        manager_menus.ResolvedAction("chapters", "Chapter List...", True, lambda: None),
+        manager_menus.ResolvedAction("analyze_chapters", "Analyse Chapters...", True, lambda: None),
+    ]
+    monkeypatch.setattr(context_menus, "resolved_episode_actions", lambda *_a: actions)
+    context_menus.episode_row_menu(host)
+    top = menus[0].items
+    assert any("Download" in item.label and "Ctrl+2" in item.label for item in top)
+    assert not any("Episode Notes" in item.label for item in top)
+    assert any("Chapter List" in item.label.replace("&", "") for item in top)
+    assert not any("Analyse Chapters" in item.label.replace("&", "") for item in top)
+    assert any("Analyse Chapters" in item.label.replace("&", "") for item in menus[1].items)
+    assert any("More Actions" in item.label for item in top)
+    row = next(item for item in top if "Transcribe Episode" in item.label)
+    host._selected_episode = lambda: None
+    row.run(None)
+    assert calls[0]["result"].output.episode.guid == episode.guid
+    assert host._podcast_controller.state.episode_guid == "playing-episode"
+
+
+def test_cancelled_download_and_replacement_ignore_late_success(cast):
+    from quill.ui.podcasts import episode_transcribe
+
+    host, show, episode, calls = cast
+    episode.audio_url = "https://example.invalid/episode.mp3"
+    old = SimpleNamespace(
+        item_id="same",
+        show_id=show.id,
+        episode_guid=episode.guid,
+        url=episode.audio_url,
+        destination=Path(episode.downloaded_path),
+        status="cancelled",
+    )
+    host._episode_transcribe_pending = {"same": (show.id, episode.guid, episode.audio_url, old)}
+    episode_transcribe.download_status(host, old)
+    old.status = "completed"
+    episode_transcribe.download_complete(host, old)
+    assert not calls
+    replacement = SimpleNamespace(**vars(old))
+    host._episode_transcribe_pending = {
+        "same": (show.id, episode.guid, episode.audio_url, replacement)
+    }
+    episode_transcribe.download_complete(host, old)
+    assert not calls and host._episode_transcribe_pending
+    episode_transcribe.download_complete(host, replacement)
+    assert len(calls) == 1
+
+
+def test_unidentified_download_callbacks_do_not_consume_pending_transcription(cast):
+    from quill.ui.podcasts import episode_transcribe
+
+    host, show, episode, calls = cast
+    expected = SimpleNamespace(item_id="expected", status="queued")
+    host._episode_transcribe_pending = {
+        "expected": (show.id, episode.guid, episode.audio_url, expected)
+    }
+    unrelated = SimpleNamespace(status="failed")
+    episode_transcribe.download_status(host, unrelated)
+    unrelated.status = "completed"
+    episode_transcribe.download_complete(host, unrelated)
+    assert host._episode_transcribe_pending["expected"][3] is expected
+    assert not calls
+
+
+def test_episode_b_context_ignores_playing_episode_a(cast):
+    from quill.ui.podcasts.episode_transcribe import rows
+
+    host, show, episode, calls = cast
+    playing = SimpleNamespace(guid="other", audio_url="https://example.invalid/other.mp3")
+    show.find_episode = {playing.guid: playing, episode.guid: episode}.get
+    host._selected_episode = lambda: (show, playing)
+    host._podcast_controller = SimpleNamespace(
+        state=SimpleNamespace(show_id=show.id, episode_guid=playing.guid)
+    )
+    [(_label, action)] = rows(host, show, episode)
+    action()
+    assert calls[0]["result"].output.episode.guid == episode.guid
+
+
+def test_generated_transcript_offers_read_and_transcribe_again(cast):
+    from quill.ui.podcasts.episode_transcribe import rows
+
+    host, show, episode, calls = cast
+    host.podcast_make_transcript()
+    labels = [label for label, _action in rows(host, show, episode)]
+    assert any(label.startswith("Transcribe Again") for label in labels)
+    assert any(label.startswith("Read Transcript") for label in labels)
+
+
+def test_preview_transcription_uses_exact_selected_row_without_following():
+    from quill.ui.podcasts.feed_preview_dialog import FeedPreviewDialog
+
+    preview = FeedPreviewDialog.__new__(FeedPreviewDialog)
+    preview._episodes = SimpleNamespace(GetSelection=lambda: 1)
+    one, two = object(), object()
+    preview._episode_rows = [one, two]
+    preview._transcribe_action = Mock()
+    preview._announce = Mock()
+    preview._transcribe()
+    preview._transcribe_action.assert_called_once_with(two)
+    preview._announce.assert_not_called()
+
+
+def test_guarded_transcription_refuses_disabled_or_dead_collection(cast, monkeypatch):
+    from quill.core.podcasts import public_collection_library as store
+    from quill.ui import collection_surface
+    from quill.ui.podcasts import collection_membership, episode_transcribe
+
+    host, show, episode, calls = cast
+    load = Mock(side_effect=AssertionError("guarded store must not be read"))
+    monkeypatch.setattr(store, "load", load)
+    monkeypatch.setattr(collection_membership, "enabled", lambda: False)
+    episode_transcribe.local_collection(host, show.id, episode.guid, episode.audio_url)
+    monkeypatch.setattr(collection_membership, "enabled", lambda: True)
+    monkeypatch.setattr(collection_surface, "alive", lambda _host: False)
+    episode_transcribe.local_collection(host, show.id, episode.guid, episode.audio_url)
+    load.assert_not_called()
+    assert not calls

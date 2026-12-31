@@ -13,6 +13,10 @@ from __future__ import annotations
 
 RADIO_FINDING_EGRESS: dict[str, str] = {
     "core/net_public.py::_connect_pinned": (
+        "Cast Collections (#5336): explicit public OPML list and publisher-feed refresh, "
+        "reviewed read-only preview, bounded local MP3 download only. Every request and redirect "
+        "requires pinned public DNS/TLS; no private addresses, credentials, signed query URLs, "
+        "configured proxy or ordinary direct remote playback fallback. "
         "Direct connections shared with Cast episode downloads "
         "(see core/podcasts/download_queue.py::_fetch_chunked for the consent, "
         "resume and redirect policy). "

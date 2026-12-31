@@ -557,8 +557,9 @@ every suggestion waits in a list until you apply it.
 
 ## Take your library anywhere
 
-Turn on **View > Advanced Features** (Ctrl+Alt+Shift+G) and the Podcasts menu
-gains two Advanced commands that keep your library safe.
+Version 2.0 adds two Advanced commands that keep your library safe.
+In Cast 2.1 and later, choose Advanced in **View > Interface Profiles**
+(Ctrl+Alt+Shift+G) to show them in the Podcasts menu.
 **Podcasts > Back Up My Podcasts...** (Ctrl+Alt+Shift+B, Advanced) saves your
 whole library, with your podcasts, playlists, places, notes and bookmarks, to
 one file. **Restore from a Backup...** (Ctrl+Alt+F12, also Advanced) puts it
@@ -595,9 +596,11 @@ its own speed, schedule and downloads. Its **What Have I Changed?** button
 If Cast feels like too much, **View > Customize Features** (Ctrl+Alt+C)
 switches off whatever you do not use, and it disappears from the menus. There
 is a Just Listen profile for a plain player, and an Earshot-like profile if
-you know Earshot on your phone. Cast starts with simple menus; **View >
-Advanced Features** (Ctrl+Alt+Shift+G) shows the rest, and every command is
-in the Command Palette (Ctrl+Shift+P) whichever you choose.
+you know Earshot on your phone. Cast starts with simple menus; in 2.0 the
+Advanced Features switch showed the rest. In Cast 2.1 and later, open
+Interface Profiles (Ctrl+Alt+Shift+G) to choose Simple, Standard, Advanced or
+your own profile. Every command is in the Command Palette (Ctrl+Shift+P)
+whichever you choose.
 
 Every key is yours to change in **Help > Keyboard Shortcuts...**
 (Ctrl+Alt+Shift+W), and **Help > Keyboard Shortcuts Sheet...**

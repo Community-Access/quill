@@ -486,6 +486,8 @@ def refresh_subscribed_feeds(
         # (global 0) refuse every show.
         global_minutes=episode_alerts.interval_for_show(library.settings),
     ):
+        if getattr(show, "public_collection_only", False):
+            continue  # guarded feed/media access is owned by Cast
         title = str(getattr(show, "title", "") or getattr(show, "feed_url", ""))
         try:
             username, password = feed_auth.auth_for_url(show, show.feed_url)

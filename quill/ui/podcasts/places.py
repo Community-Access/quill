@@ -346,7 +346,11 @@ class CastPlacesMixin:
         state = self._podcast_controller.state.state
         stop_btn = getattr(self, "_stop_btn", None)
         if stop_btn is not None:
-            stop_btn.Enable(state != PodcastPlayerState.STOPPED)
+            stop_btn.Enable(
+                state != PodcastPlayerState.STOPPED
+                or getattr(self._podcast_controller, "_public_collection_pending_play", None)
+                is not None
+            )
         yield
         from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
 
@@ -423,7 +427,7 @@ class CastPlacesMixin:
             return
         if kind == "episode":
             show_id, _, guid = value.partition("\x00")
-            self._play_specific_episode(show_id, guid)
+            self._play_specific_episode(show_id, guid, explicit=True)
             return
         if kind == "view":
             pair = library_tree.first_playable_in_view(self._podcast_library, value)

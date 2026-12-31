@@ -114,9 +114,11 @@ def episode_actions(
 
     from quill.core.podcasts.chapter_sources import episode_has_possible_chapters
     from quill.ui.podcasts import transcript_actions
+    from quill.ui.podcasts.public_collection_play import label as play_label
+    from quill.ui.podcasts.public_collection_play import row_play
 
     return dict([
-        action("play", "&Play", lambda: dialog._winamp_play_pair(show, episode)),
+        action("play", play_label(show, episode), lambda: row_play(dialog, show, episode)),
         action(
             "play_next",
             "Play Ne&xt",
@@ -456,6 +458,7 @@ def build_menu(
     actions: list[ResolvedAction],
     *,
     chords: dict[str, str] | None = None,
+    positions: dict[str, int] | None = None,
 ) -> None:
     """Append *actions* to *menu* in order, with their Ctrl+N hints.
 
@@ -465,6 +468,8 @@ def build_menu(
     """
     wx = dialog._wx
     for index, resolved in enumerate(actions):
+        if positions is not None:
+            index = positions[resolved.id]
         label = resolved.label
         if index < DIRECT_KEY_COUNT and "\t" not in label:
             label = f"{label}\tCtrl+{index + 1}"

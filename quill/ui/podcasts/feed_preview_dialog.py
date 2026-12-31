@@ -40,13 +40,18 @@ class FeedPreviewDialog:
         feed: Any,
         announce_cb: Callable[[str], None] | None = None,
         episode_action: Callable[[Any, bool], bool] | None = None,
+        transcribe_action: Callable[[Any], None] | None = None,
+        allow_follow: bool = True,
+        collection_follow: bool = False,
     ) -> None:
         import wx
 
         self._wx = wx
         self._announce = announce_cb or (lambda _m: None)
         self._subscribe = False
+        self._allow_follow = allow_follow
         self._episode_action = episode_action
+        self._transcribe_action = transcribe_action
         title = str(getattr(feed, "title", "") or "This podcast")
         episodes = list(getattr(feed, "episodes", []) or [])
 
@@ -124,6 +129,8 @@ class FeedPreviewDialog:
         if episode_action is not None:
             self._episodes.Bind(wx.EVT_CHAR_HOOK, self._on_episode_key)
             self._episodes.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._play_or_queue(False))
+        if transcribe_action is not None:
+            self._episodes.Bind(wx.EVT_CONTEXT_MENU, self._episode_menu)
         if self._episode_rows:
             self._episodes.SetSelection(0)
             self._show_episode_description()
@@ -132,14 +139,36 @@ class FeedPreviewDialog:
         buttons.AddStretchSpacer()
         if episode_action is not None:
             self._add_playback_buttons(buttons)
+        if transcribe_action is not None:
+            transcribe_btn = wx.Button(self.dialog, label="Transcri&be Episode...")
+            transcribe_btn.SetHelpText(
+                "Review the selected publisher episode for transcription, without following."
+            )
+            transcribe_btn.Enable(bool(self._episode_rows))
+            transcribe_btn.Bind(wx.EVT_BUTTON, lambda _event: self._transcribe())
+            buttons.Add(transcribe_btn, 0, wx.RIGHT, 6)
         subscribe_btn = wx.Button(self.dialog, wx.ID_OK, "&Follow")
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "&Close")
         subscribe_btn.SetHelpText(
-            "Follows this podcast, so its new episodes arrive in your library, "
-            "and closes this window."
+            (
+                "Follow in My Collection Podcasts, separate from your personal library. "
+                "No media downloads automatically."
+            )
+            if collection_follow
+            else (
+                "Follows this podcast, so its new episodes arrive in your library, "
+                "and closes this window."
+            )
         )
         close_btn.SetHelpText("Closes this window without following the podcast.")
-        buttons.Add(subscribe_btn, 0, wx.RIGHT, 6)
+        if allow_follow:
+            buttons.Add(subscribe_btn, 0, wx.RIGHT, 6)
+        else:
+            subscribe_btn.Hide()
+            subscribe_btn.Disable()
+            heading.SetLabel(
+                headline + " Preview only; following a public collection feed is not available."
+            )
         buttons.Add(close_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
@@ -174,6 +203,29 @@ class FeedPreviewDialog:
             control.Enable(bool(self._episode_rows))
             buttons.Add(control, 0, wx.RIGHT, 6)
 
+    def _episode_menu(self, _event: Any) -> None:
+        index = self._episodes.GetSelection()
+        if not 0 <= index < len(self._episode_rows):
+            return
+        episode = self._episode_rows[index]
+        callback = self._transcribe_action
+        if callback is None:
+            return
+        menu = self._wx.Menu()
+        try:
+            item = menu.Append(self._wx.ID_ANY, "Transcribe Episode...")
+            menu.Bind(self._wx.EVT_MENU, lambda _e: callback(episode), item)
+            self._episodes.PopupMenu(menu)
+        finally:
+            menu.Destroy()
+
+    def _transcribe(self) -> None:
+        index = self._episodes.GetSelection()
+        if not 0 <= index < len(self._episode_rows) or self._transcribe_action is None:
+            self._announce("Choose a recent episode first.")
+            return
+        self._transcribe_action(self._episode_rows[index])
+
     def _on_episode_key(self, event: Any) -> None:
         if event.GetKeyCode() in (self._wx.WXK_RETURN, self._wx.WXK_NUMPAD_ENTER):
             self._play_or_queue(False)
@@ -189,7 +241,7 @@ class FeedPreviewDialog:
             self.dialog.EndModal(self._wx.ID_CANCEL)
 
     def _on_subscribe(self, event: Any) -> None:
-        self._subscribe = True
+        self._subscribe = self._allow_follow
         event.Skip()
 
     def show(self) -> bool:
@@ -198,15 +250,15 @@ class FeedPreviewDialog:
         self.dialog.CentreOnParent()
         apply_modal_ids(
             self.dialog,
-            affirmative_id=self._wx.ID_OK,
-            affirmative_label="Follow",
+            affirmative_id=self._wx.ID_OK if self._allow_follow else self._wx.ID_CANCEL,
+            affirmative_label="Follow" if self._allow_follow else "Close",
             cancel_id=self._wx.ID_CANCEL,
             escape_id=self._wx.ID_CANCEL,
         )
         self._announce(f"Previewing {self._headline}")
         try:
             answer = show_modal_dialog(self.dialog, "Preview", announce=self._announce)
-            return bool(self._subscribe and answer == self._wx.ID_OK)
+            return bool(self._allow_follow and self._subscribe and answer == self._wx.ID_OK)
         finally:
             self.dialog.Destroy()
 

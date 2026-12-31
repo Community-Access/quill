@@ -45,7 +45,11 @@ def refresh_main_chapter_controls(host: Any) -> None:
         return
     import wx
 
-    visible = chapter_area_enabled(host)
+    from quill.core.podcasts.interface_profiles import area_visible
+
+    visible = chapter_area_enabled(host) and area_visible(
+        getattr(host, "_podcast_library", None), "chapter_buttons"
+    )
     enabled = bool(visible and chapter_controls_key(host))
     if not enabled and wx.Window.FindFocus() in buttons:
         host._play_pause_btn.SetFocus()

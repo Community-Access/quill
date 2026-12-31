@@ -399,6 +399,7 @@ def test_publish_then_promote_to_stable_end_to_end(tmp_path: Path, key) -> None:
     feed = parse_feed(feed_path.read_bytes())
     assert feed.release(listed).channels == ("beta",)
     assert feed.release(listed).data_formats.get("radio.favorites") == 2
+    assert feed.release(listed).data_formats.get("cast.library") == 4
 
     _changelog(tmp_path, version)
     common = dict(

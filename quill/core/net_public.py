@@ -60,7 +60,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -429,13 +429,17 @@ def _read(response: http.client.HTTPResponse, max_bytes: int, deadline: float) -
     return b"".join(chunks)
 
 
-def _checked_opener(parts: urllib.parse.SplitResult) -> urllib.request.OpenerDirector:
+def _checked_opener(
+    parts: urllib.parse.SplitResult, *, require_pinned: bool = False
+) -> urllib.request.OpenerDirector:
     """Build for exactly this destination. Never reuse across redirects."""
     scheme = parts.scheme.lower()
     host = parts.hostname or ""
     port = parts.port or _DEFAULT_PORTS[scheme]
     proxy = _proxy_for(scheme, host)
     if proxy:
+        if require_pinned:
+            raise RefusedAddress("A configured proxy cannot pin this public connection.")
         _refuse_private_answer(host, port)
         from quill.core.net import http_ssl_context
 
@@ -450,19 +454,29 @@ def _checked_opener(parts: urllib.parse.SplitResult) -> urllib.request.OpenerDir
     return opener
 
 
-def open_public_once(request: urllib.request.Request, *, timeout: float) -> Any:
-    """Open one public GET for streaming, leaving redirects and closing to the caller."""
-    return _checked_opener(check_url(request.full_url)).open(request, timeout=timeout)
+def open_public_once(
+    request: urllib.request.Request, *, timeout: float, require_pinned: bool = False
+) -> Any:
+    """Open one public GET; callers requiring DNS pinning refuse configured proxies."""
+    return _checked_opener(check_url(request.full_url), require_pinned=require_pinned).open(
+        request, timeout=timeout
+    )
 
 
 def _fetch_once(
-    url: str, max_bytes: int, timeout: float, deadline: float, headers: Mapping[str, str]
+    url: str,
+    max_bytes: int,
+    timeout: float,
+    deadline: float,
+    headers: Mapping[str, str],
+    *,
+    require_pinned: bool = False,
 ) -> HttpReply:
     parts = check_url(url)
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError("The answer took too long to arrive.")
-    opener = _checked_opener(parts)
+    opener = _checked_opener(parts, require_pinned=require_pinned)
     request = urllib.request.Request(url, headers=dict(headers))
     with opener.open(request, timeout=min(timeout, remaining)) as response:
         body = _read(response, max_bytes, deadline)
@@ -476,6 +490,8 @@ def fetch(
     timeout: float,
     deadline_seconds: float | None = None,
     headers: Mapping[str, str] | None = None,
+    url_policy: Callable[[str], None] | None = None,
+    require_pinned: bool = False,
 ) -> HttpReply:
     """One GET of a public address -- the reviewed egress site.
 
@@ -489,7 +505,13 @@ def fetch(
     deadline = time.monotonic() + (timeout * 2 if deadline_seconds is None else deadline_seconds)
     current = url
     for hop in range(MAX_REDIRECTS + 1):
+        if url_policy is not None:
+            url_policy(current)
         try:
+            if require_pinned:
+                return _fetch_once(
+                    current, max_bytes, timeout, deadline, headers or {}, require_pinned=True
+                )
             return _fetch_once(current, max_bytes, timeout, deadline, headers or {})
         except urllib.error.HTTPError as error:
             location = error.headers.get("Location", "") if error.headers else ""

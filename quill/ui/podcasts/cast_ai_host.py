@@ -188,26 +188,21 @@ class CastAiMixin(HostedAiMixin):
         if pair is not None:
             read_transcript(self, *pair, action="summary")
 
-    def _cast_ai_menu_ids(self) -> dict[str, Any]:
-        ids = getattr(self, "_cast_ai_ids", None)
-        if ids is None:
-            import wx
-
-            ids = {cid: wx.NewIdRef() for cid, _label, _h in AI_ROWS if cid}
-            self._cast_ai_ids = ids
-        return ids
-
     def _append_cast_ai_menu(self, menu_bar: Any) -> None:
         """The &AI menu: the shared rows, on the family's chords where Cast has
-        them free (``APP_KEYMAPS["cast"]``). Bound and registered once.
+        them free (``APP_KEYMAPS["cast"]``). Bind each bar; register once.
 
         A top-level menu since 2026-12-15 (R-MENUS), laid out by
         ``ai_menu_layout`` like every other app's AI menu; until then it was
         Help > AI Features, where nobody looking for AI would go."""
         import wx
 
-        ids = self._cast_ai_menu_ids()
         from quill.core.ai.ai_menu_layout import fill
+        from quill.ui.menu_lifetime import keep_ids
+
+        # Each bar owns its IDs and frame bindings; replacement retires both.
+        ids = {cid: wx.NewIdRef() for cid, _label, _h in AI_ROWS if cid}
+        keep_ids(self, ids.values())
 
         def append(target: Any, row: tuple[str, str, str]) -> None:
             command_id, label, handler_name = row
@@ -221,16 +216,17 @@ class CastAiMixin(HostedAiMixin):
         extra = getattr(self, "_append_cast_ai_feature_rows", None)
         fill(sub, AI_ROWS, append, wx.Menu, extra=extra if callable(extra) else None)
         menu_bar.Append(sub, "&AI")
-        if not getattr(self, "_cast_ai_wired", False):
-            self._cast_ai_wired = True
-            for command_id, label, handler_name in AI_ROWS:
-                if not command_id:
-                    continue
-                handler = getattr(self, handler_name)
-                self.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), id=ids[command_id])  # type: ignore[attr-defined]
+        registered = getattr(self, "_cast_ai_registered", False)
+        for command_id, label, handler_name in AI_ROWS:
+            if not command_id:
+                continue
+            handler = getattr(self, handler_name)
+            self.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), id=ids[command_id])  # type: ignore[attr-defined]
+            if not registered:
                 self.commands.try_register(  # type: ignore[attr-defined]
                     command_id,
                     label.replace("&", "").rstrip("."),
                     handler,
                     self._binding_for(command_id),  # type: ignore[attr-defined]
                 )
+        self._cast_ai_registered = True

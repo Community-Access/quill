@@ -30,7 +30,7 @@ __all__ = ["TRANSCRIPT_ROWS", "CastTranscriptMenuMixin"]
 TRANSCRIPT_ROWS: tuple[tuple[str, str, str], ...] = (
     (
         "podcasts.make_transcript",
-        "&Make a Transcript of This Episode...",
+        "Transcri&be Episode...",
         "podcast_make_transcript",
     ),
     (
@@ -68,8 +68,16 @@ class CastTranscriptMenuMixin:
             # Only the menu goes: the commands stay registered above, so the
             # Command Palette and Go To still find them by name.
             return None
+        from quill.core.podcasts.interface_profiles import area_visible
+
+        detail = area_visible(getattr(app, "_podcast_library", None), "transcripts_detail")
         menu = wx.Menu()
         for command_id, label, handler_name in TRANSCRIPT_ROWS:
+            if not detail and command_id in (
+                "podcasts.transcript_speakers",
+                "podcasts.rename_speakers",
+            ):
+                continue
             item_id = wx.NewIdRef()
             if command_id == "podcasts.transcript_speakers":
                 menu.AppendSeparator()
@@ -80,15 +88,18 @@ class CastTranscriptMenuMixin:
             handler = getattr(self, handler_name)
             app.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), id=item_id)
             app._keep_menu_ids(item_id)
-        times = wx.Menu()
+        times = wx.Menu() if detail else None
         self._cast_time_rows = {}
-        for command_id, label, mode in TIME_ROWS:
-            item_id = wx.NewIdRef()
-            times.AppendRadioItem(item_id, app._menu_label(label, command_id))
-            self._cast_time_rows[mode] = item_id
-            app.frame.Bind(wx.EVT_MENU, lambda _e, m=mode: self.podcast_timestamps(m), id=item_id)
-            app._keep_menu_ids(item_id)
-        menu.AppendSubMenu(times, "&Timestamps")
+        if times is not None:
+            for command_id, label, mode in TIME_ROWS:
+                item_id = wx.NewIdRef()
+                times.AppendRadioItem(item_id, app._menu_label(label, command_id))
+                self._cast_time_rows[mode] = item_id
+                app.frame.Bind(
+                    wx.EVT_MENU, lambda _e, m=mode: self.podcast_timestamps(m), id=item_id
+                )
+                app._keep_menu_ids(item_id)
+            menu.AppendSubMenu(times, "&Timestamps")
         # Help already owns the key bindings and palette entries. A second
         # accelerator for either command would steal it from the first menu.
         from quill.ui.work_progress_commands import open_progress_window, say_progress
@@ -102,7 +113,7 @@ class CastTranscriptMenuMixin:
             menu.Append(item_id, label)
             app.frame.Bind(wx.EVT_MENU, lambda _event, run=action: run(app), id=item_id)
             app._keep_menu_ids(item_id)
-        self._cast_display_menus = (menu, times)
+        self._cast_display_menus = (menu, times) if times is not None else None
         self._sync_transcript_menu()
         menu.Bind(wx.EVT_MENU_OPEN, self._on_transcript_menu)
         menu_bar.Append(menu, "&Transcript")
@@ -193,11 +204,11 @@ class CastTranscriptMenuMixin:
     # -- what the rows act on ---------------------------------------------- #
 
     def podcast_make_transcript(self) -> None:
-        from quill.ui.podcasts.recording import make_transcript
+        from quill.ui.podcasts.episode_transcribe import run
 
         pair = self._transcript_episode(require_result=False)
         if pair is not None:
-            make_transcript(self, *pair)
+            run(self, *pair)
 
     def podcast_make_chapter_transcript(self) -> None:
         from quill.ui.podcasts.recording import choose_chapter

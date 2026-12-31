@@ -241,6 +241,7 @@ def test_quill_cast_groups_its_podcast_settings() -> None:
 
     # Eight sections since 2026-10-02 (qc.md 13), each row placed in one; nine
     # since 2026-10-03, when the library's layouts and orders got their own.
+    # Interface profiles have their own section in Cast 2.1.0.
     from quill.ui.podcasts.preferences_window import SECTIONS
 
     assert [key for key, _label in SECTIONS] == [
@@ -251,7 +252,10 @@ def test_quill_cast_groups_its_podcast_settings() -> None:
         "library",
         "chapters",
         "telling",
+        "interface",
         "window",
         "data",
     ]
     assert '"fetching",' in source and '"telling",' in source
+    assert '"interface_profile_switch",' in source
+    assert '"interface_profile_edit",' in source

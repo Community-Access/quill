@@ -736,3 +736,106 @@ def test_every_status_cell_popup_releases_its_rows(pool, kind):
 
     bound(pool, host, update)
     assert pool.popups == 1000 * len(bar._specs)
+
+
+def test_cast_ai_menu_dispatch_survives_profile_switches(pool, monkeypatch):
+    from collections import Counter
+
+    from quill.core.podcasts import interface_profiles as profiles
+    from quill.ui.podcasts.cast_ai_features import AI_FEATURE_ROWS
+    from quill.ui.podcasts.cast_ai_host import AI_ROWS
+
+    monkeypatch.setattr(Bar, "Remove", lambda bar, index: bar.entries.pop(index)[1], raising=False)
+    host = cast(pool)
+    calls = []
+    registered = Counter()
+    rows = [row for row in (*AI_ROWS, *AI_FEATURE_ROWS) if row[0]]
+    for command, _label, name in rows:
+        setattr(host, name, lambda cid=command: calls.append(cid))
+    host.commands = NS(try_register=lambda cid, *_args: registered.update([cid]))
+    state = {
+        "version": 1,
+        "active": "advanced",
+        "profiles": {key: profiles.preset(key) for key in profiles.BUILTINS},
+    }
+
+    def menu_rows(menu):
+        yield from menu.rows
+        for child in menu.children:
+            yield from menu_rows(child)
+
+    previous = set()
+    for profile in ("advanced", "simple", "advanced", "standard", "advanced"):
+        state["active"] = profile
+        profiles.save(host._podcast_library, state)
+        host._build_menu_bar()
+        ai_menus = [menu for title, menu in host.frame.bar.entries if title == "&AI"]
+        assert bool(ai_menus) == (profile == "advanced")
+        assert not previous.intersection(key for event, key in host.frame.handlers)
+        previous = set()
+        if not ai_menus:
+            continue
+        by_label = {row.GetItemLabelText(): row.GetId() for row in menu_rows(ai_menus[0])}
+        for _command, label, _name in rows:
+            key = by_label[label.replace("&", "")]
+            previous.add(key)
+            handlers = host.frame.handlers[wx.EVT_MENU, key]
+            assert len(handlers) == 1
+            handlers[0](None)
+    assert Counter(calls) == {cid: 3 for cid, _, _ in rows}
+    assert {cid: registered[cid] for cid, _, _ in rows} == {cid: 1 for cid, _, _ in rows}
+
+
+def test_cast_ai_native_dispatch_after_profile_rebuild(wx_session_app):
+    from quill.core.podcasts import interface_profiles as profiles
+    from quill.ui.menu_lifetime import rebuilt_menu_bar
+
+    host = cast(NS(popup=nop))
+    host.frame = wx.Frame(None)
+    calls = []
+    host.cmd_ai_choose = lambda: calls.append("choose")
+    host.cmd_ai_which = lambda: calls.append("which")
+    host.cmd_ai_chat_key = lambda: calls.append("ask")
+    host.ai_summarise_episode = lambda: calls.append("summary")
+    state = {
+        "version": 1,
+        "active": "advanced",
+        "profiles": {key: profiles.preset(key) for key in profiles.BUILTINS},
+    }
+
+    @rebuilt_menu_bar
+    def build(host):
+        bar = wx.MenuBar()
+        host._append_cast_ai_menu(bar)
+        if not profiles.area_visible(host._podcast_library, "ai_features"):
+            bar.Remove(0).Destroy()
+        host.frame.SetMenuBar(bar)
+
+    def items(menu):
+        for item in menu.GetMenuItems():
+            if item.GetSubMenu() is not None:
+                yield from items(item.GetSubMenu())
+            else:
+                yield item
+
+    try:
+        for profile in ("advanced", "simple", "advanced", "standard", "advanced"):
+            state["active"] = profile
+            profiles.save(host._podcast_library, state)
+            build(host)
+            bar = host.frame.GetMenuBar()
+            if profile != "advanced":
+                assert bar.GetMenuCount() == 0
+                continue
+            rows = {item.GetItemLabelText(): item for item in items(bar.GetMenu(0))}
+            for label in (
+                "Choose Your AI...",
+                "Which AI Am I Using",
+                "Ask...",
+                "Summarise This Episode",
+            ):
+                event = wx.CommandEvent(wx.wxEVT_MENU, rows[label].GetId())
+                assert host.frame.ProcessEvent(event)
+        assert calls == ["choose", "which", "ask", "summary"] * 3
+    finally:
+        host.frame.Destroy()

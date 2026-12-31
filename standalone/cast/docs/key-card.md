@@ -6,7 +6,7 @@
 
 QUILL Cast finds, downloads and plays podcasts.
 
-These are the 27 keys you will use most, grouped by task. Every key here
+These are the 29 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.
 Press F1 on any control to hear what it does, and Alt to reach the menus.
 
@@ -50,7 +50,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 
 | Key | Action |
 | --- | --- |
-| **Alt+Shift+T** | Make a Transcript of This Episode |
+| **Alt+Shift+T** | Transcribe Episode |
 | **Alt+Shift+R** | Read Transcript |
 
 ## Help and settings
@@ -58,6 +58,8 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | Key | Action |
 | --- | --- |
 | **Ctrl+,** | Preferences |
+| **Ctrl+Alt+Shift+G** | Interface Profiles |
+| **Ctrl+Shift+F6** | Customize Interface Profiles |
 | **F9** | Repeat Last Result |
 | **Ctrl+Alt+D** | User Guide |
 | **Alt+Shift+/** | Quick Key Card |

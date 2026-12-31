@@ -1,4 +1,6 @@
 {
+  "quill/ui/podcasts/collection_tree.py::&Search Collections...": "Jeff explicitly requested Search Collections as the separate publisher-list command, distinct from Find in the personal podcast library.",
+  "quill/ui/podcasts/collection_tree_actions.py::Search Collections": "The exact dialog title matches the explicitly requested Search Collections command; its prompt still uses Cast's Find wording.",
   "quill/ui/podcasts/manager_phase4.py::Narrows the episode list of the podcast you are on, matching episode titles and ": "QUILL's Podcast Manager and its Search Everywhere window, which QUILL Cast never opens (qc.md section 6: the Manager is gone from Cast); Search Everywhere is that window's own name.",
   "quill/ui/podcasts/manager_phase4.py::Search Ever&ywhere...": "QUILL's Podcast Manager and its Search Everywhere window, which QUILL Cast never opens (qc.md section 6: the Manager is gone from Cast); Search Everywhere is that window's own name.",
   "quill/ui/podcasts/search_everywhere_dialog.py::Search &for:": "QUILL's Podcast Manager and its Search Everywhere window, which QUILL Cast never opens (qc.md section 6: the Manager is gone from Cast); Search Everywhere is that window's own name.",

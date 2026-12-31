@@ -61,12 +61,14 @@ class SearchEverywhereDialog:
         announce_cb: Callable[[str], None] | None = None,
         recent_searches: tuple[str, ...] = (),
         on_recent_searches_changed: Callable[[tuple[str, ...]], None] | None = None,
+        on_transcribe: Callable[[SearchResult], None] | None = None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._on_search = on_search
         self._announce = announce_cb or (lambda _m: None)
+        self._on_transcribe = on_transcribe
         self._results: list[SearchResult] = []
         self._result: SearchResult | None = None
         self._recent = tuple(recent_searches)
@@ -151,6 +153,8 @@ class SearchEverywhereDialog:
         self._query_ctrl.Bind(wx.EVT_COMBOBOX, self._on_recent_picked)
         search_btn.Bind(wx.EVT_BUTTON, self._on_search_click)
         self._list.Bind(wx.EVT_LISTBOX_DCLICK, self._on_go)
+        if on_transcribe is not None:
+            self._list.Bind(wx.EVT_CONTEXT_MENU, self._episode_menu)
         go_btn.Bind(wx.EVT_BUTTON, self._on_go)
         from quill.ui.search_reset import bind_empty_query_reset
 
@@ -273,6 +277,22 @@ class SearchEverywhereDialog:
             self._query_ctrl.SetValue(query)
         if self._on_recent_changed is not None:
             self._on_recent_changed(updated)
+
+    def _episode_menu(self, _event: object) -> None:
+        index = self._list.GetSelection()
+        if not 0 <= index < len(self._results) or self._on_transcribe is None:
+            return
+        result = self._results[index]
+        if result.episode is None:
+            return
+        callback = self._on_transcribe
+        menu = self._wx.Menu()
+        try:
+            item = menu.Append(self._wx.ID_ANY, "Transcribe Episode...")
+            menu.Bind(self._wx.EVT_MENU, lambda _e: callback(result), item)
+            self._list.PopupMenu(menu)
+        finally:
+            menu.Destroy()
 
     def _on_go(self, _event: object) -> None:
         index = self._list.GetSelection()

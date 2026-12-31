@@ -39,6 +39,20 @@ def _install_peer(host: Any, window: Any) -> None:
             if callable(getattr(host, verb, None)):
                 own.Append(item_id, title)
                 frame.Bind(wx.EVT_MENU, lambda _e, v=verb: getattr(host, v)(), id=item_id)
+    transcript_id = wx.NewIdRef()
+    from quill.ui.podcasts.episode_transcribe import owner, run
+
+    if owner(host) is not None:
+        own.Append(transcript_id, "Transcribe Episode...\tAlt+Shift+T")
+
+        def transcribe(_event: Any) -> None:
+            show, episode = window._playing()
+            if show is None or episode is None:
+                host._announce("Nothing is playing to transcribe.")
+                return
+            run(host, show, episode)
+
+        frame.Bind(wx.EVT_MENU, transcribe, id=transcript_id)
     menu_bar.Append(own, "Now &Playing")
     if windows is not None:
         windows.install(frame, menu_bar)
@@ -47,7 +61,7 @@ def _install_peer(host: Any, window: Any) -> None:
 
     # The window's own rows, released when it is destroyed. Kept on the app,
     # every Now Playing window opened held its four IDs until Cast exited.
-    pin_window(frame, close_id, back_id, where_id, left_id)
+    pin_window(frame, close_id, back_id, where_id, left_id, transcript_id)
     if windows is not None:
         # on_show: Ctrl+2, Ctrl+Tab and the Window menu show this hidden window
         # without its own show(), which is what loads the episode playing now

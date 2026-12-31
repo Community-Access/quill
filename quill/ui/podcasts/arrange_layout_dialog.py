@@ -44,9 +44,17 @@ def run_layout(host: Any, command: str) -> None:
             return
         if host._podcast_library is not library:
             raise ValueError("The library changed. Save the layout again.")
-        arrange_layouts.save(
-            library, name, arrange_layouts.snapshot(library, host._cast_menu_mode())
-        )
+        from quill.core.podcasts import interface_profiles as profiles
+
+        data = arrange_layouts.snapshot(library, host._cast_menu_mode())
+        active = profiles.selected(library)
+        if active:
+            data["interface_visibility"] = {
+                "hidden_areas": list(active.get("hidden_areas", [])),
+                "compact": bool(active.get("compact", False)),
+                "shortcuts": active.get("shortcuts", {}),
+            }
+        arrange_layouts.save(library, name, data)
         host._save_podcast_library()
         host._announce(f"{name} layout saved.")
         return
@@ -95,7 +103,19 @@ def run_layout(host: Any, command: str) -> None:
         host._announce(f"{name} layout exported.")
         return
     mode = arrange_layouts.apply(library, layouts[name])
+    visibility = layouts[name].get("interface_visibility")
+    if isinstance(visibility, dict):
+        from quill.core.podcasts import interface_profiles as profiles
+
+        state = profiles.read(library, mode)
+        state["profiles"][state["active"]].update(visibility)
+        profiles.save(library, state)
+    from quill.ui.podcasts.interface_profiles import install_shortcuts, refresh_buttons
+
+    install_shortcuts(host)
     _refresh(host, mode)
+
+    refresh_buttons(host)
     host._announce(f"{name} layout.")
 
 

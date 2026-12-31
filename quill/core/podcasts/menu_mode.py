@@ -28,7 +28,7 @@ So: two modes, and the mode decides which rows are *built*.
 **Rows are omitted, not disabled.** A disabled row still costs a screen-reader
 user a stop and a sentence, and still has to be explained; the whole point is a
 shorter list. The one thing the modes must never do is hide the switch itself, so
-View > Advanced Features is present in both and says which mode is in force.
+View > Interface Profiles is present in both and offers a choice of presentation.
 
 **Nothing is ever hidden that cannot be reached another way.** Every advanced row
 is also a command, so the Command Palette and Go To reach all of them in Simple

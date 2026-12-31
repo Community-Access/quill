@@ -91,6 +91,11 @@ class CushionPolicy:
         self._clean_since = None
         return NORMAL_SECONDS
 
+    def interrupt(self) -> None:
+        """Stop counting clean playback across a deliberate pause or seek."""
+        self._stalled = False
+        self._clean_since = None
+
     def reset(self) -> float | None:
         """A new station starts at the normal cushion."""
         changed = self._step >= 0

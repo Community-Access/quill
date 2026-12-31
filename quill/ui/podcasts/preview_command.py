@@ -158,6 +158,7 @@ def preview_search_result(
     result_index: int,
     *,
     episode_action: Callable[[Any, bool], bool] | None = None,
+    transcribe_action: Callable[[Any], None] | None = None,
 ) -> None:
     """Fetch *result*'s feed, show it read-only, and subscribe if asked.
 
@@ -200,7 +201,11 @@ def preview_search_result(
         try:
             from quill.ui.podcasts.feed_preview_dialog import FeedPreviewDialog
 
-            options = {"episode_action": episode_action} if episode_action is not None else {}
+            options: dict[str, Any] = (
+                {"episode_action": episode_action} if episode_action is not None else {}
+            )
+            if transcribe_action is not None:
+                options["transcribe_action"] = transcribe_action
             wants = FeedPreviewDialog(
                 dialog.frame, feed=feed, announce_cb=dialog._announce, **options
             ).show()

@@ -125,3 +125,26 @@ def test_it_is_a_peer_window_not_a_dialog() -> None:
     assert not any(
         key.startswith("quill/ui/podcasts/episode_extras_dialog.py") for key in inventory
     )
+
+
+def test_artwork_action_calls_only_the_explicit_view_handler(wx_app) -> None:
+    from quill.core.podcasts.extras import ACTION_ARTWORK, Extras, Row, Section
+
+    calls: list[str] = []
+    frame = wx.Frame(None)
+    dialog = EpisodeExtrasWindow(
+        frame,
+        extras=Extras([
+            Section("artwork", "Artwork", (Row("Publisher image", ACTION_ARTWORK, "selected"),))
+        ]),
+        view_artwork=lambda: not calls.append("view"),
+    )
+    try:
+        assert calls == []
+        assert dialog._action_btn.GetLabel() == "Show &Artwork..."
+        assert dialog._action_btn.IsEnabled()
+        assert dialog.activate_selected()
+        assert calls == ["view"]
+    finally:
+        dialog.frame.Destroy()
+        frame.Destroy()

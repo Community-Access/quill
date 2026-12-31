@@ -297,6 +297,7 @@ def create_engine(
     on_finished: Callable[[], None],
     on_error: Callable[[str], None],
     audio_device: str = "",
+    adaptive_stream_refill: bool = False,
 ) -> AudioEngine | None:
     """The best available engine for this machine, or None with the error spoken.
 
@@ -325,6 +326,7 @@ def create_engine(
                 on_finished=on_finished,
                 on_error=on_error,
                 audio_device=audio_device,
+                adaptive_stream_refill=adaptive_stream_refill,
             )
         except Exception:  # noqa: BLE001 - fall back to the zero-dependency backend
             _log.exception("libmpv found but unusable; falling back to wx.media")

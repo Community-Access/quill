@@ -141,7 +141,17 @@ def test_changing_preferences_section_does_not_announce_a_settings_count() -> No
 
 
 def test_every_app_row_has_a_section_and_help_that_says_what_it_does_not_do() -> None:
-    sections = {"opens", "playing", "fetching", "inbox", "chapters", "telling", "window", "data"}
+    sections = {
+        "opens",
+        "playing",
+        "fetching",
+        "inbox",
+        "chapters",
+        "telling",
+        "window",
+        "interface",
+        "data",
+    }
     rows = app_rows(SimpleNamespace(open_cast_data_folder=lambda: None))
     keys = [row.key for row in rows]
     assert len(keys) == len(set(keys))
