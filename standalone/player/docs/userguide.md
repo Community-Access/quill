@@ -316,7 +316,7 @@ Play, Relocate Missing Tracks, File Info, Show in Folder and Remove.
 ### Relocate missing tracks
 
 If a playlist points to a moved folder or missing file, select **Playlist >
-Relocate Missing Tracks** (Ctrl+Alt+Shift+R). Choose one track and locate the replacement, or map
+Relocate Missing Tracks** (Ctrl+Alt+Shift+O). Choose one track and locate the replacement, or map
 the old folder root to a new folder root. Player proposes only the same relative
 paths under that new root; it never searches for vaguely similar file names.
 The review window lists old and proposed new paths, unmatched rows and counts.

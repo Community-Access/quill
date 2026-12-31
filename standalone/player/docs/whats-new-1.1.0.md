@@ -45,7 +45,7 @@ When the update is done, the Player opens again by itself and says "Updated to 1
 ## Relocate missing tracks
 
 Open a playlist even when some files have moved. Use Playlist, Relocate
-Missing Tracks (Ctrl+Alt+Shift+R) to locate one file or map a folder; review old and new paths
+Missing Tracks (Ctrl+Alt+Shift+O) to locate one file or map a folder; review old and new paths
 before applying. Ctrl+Z undoes the change, and saving a separate M3U8 keeps the
 original. Relocate Remembered Files verifies the existing media identity
 before repairing a remembered path, so positions stay with the correct audio.
