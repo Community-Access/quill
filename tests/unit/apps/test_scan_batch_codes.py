@@ -125,3 +125,15 @@ def test_explicit_batch_refuses_changed_snapshot(tmp_path, monkeypatch):
     window.batch_ocr(choose=True)
     assert all(not page.attempted for page in window.pages)
     assert window.said[-1] == "The pages changed. Select pages again."
+
+
+def test_first_ocr_on_edited_waiting_page_keeps_correction_and_sets_original(tmp_path, monkeypatch):
+    monkeypatch.setattr(scan_inbox, "read_codes", lambda _picture: ())
+    window = Window(tmp_path)
+    page = window.pages[0]
+    page.corrected, page.edited = "My correction", True
+    assert not page.attempted and not page.original
+    window.batch_ocr(choose=False)
+    assert page.attempted and page.original == "Dear Sam"
+    assert page.corrected == "My correction"
+    assert page.candidate is None

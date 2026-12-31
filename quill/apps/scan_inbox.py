@@ -523,7 +523,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                             coded += 1
                             kept = tuple(n for n in page.notes if n not in map(code_note, codes))
                             page.notes = (*kept, *(code_note(code) for code in codes))
-                        if page.attempted or page.original or page.edited or page.corrected:
+                        if page.attempted or page.original:
                             page.candidate = text
                         else:
                             page.recognize(text)
