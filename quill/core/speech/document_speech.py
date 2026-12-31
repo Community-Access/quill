@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 import tempfile
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -92,7 +92,7 @@ class SynthesisSpec:
     executable: Path | None = None
     # Cloud-engine credentials (openai/gemini/elevenlabs only). ``api_key`` is
     # required for those engines; ``model`` falls back to the provider default.
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)
     model: str = ""
 
 

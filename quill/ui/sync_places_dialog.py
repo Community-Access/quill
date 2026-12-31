@@ -242,9 +242,6 @@ class SyncPlacesDialog:
             self._subscriptions,
             self._follow_new,
             self._unfollows,
-            self._folders,
-            self._speed,
-            self._new_share,
             self._collections,
             self._guarded_memberships,
             self._collection_conflicts,
@@ -377,18 +374,19 @@ class SyncPlacesDialog:
     def _build_subscription_rules(self, sizer: Any, config: PlacesConfig) -> None:
         """What another device may change here, when podcasts are shared (ear.md 6.9)."""
         wx = self._wx
-        follow_label = wx.StaticText(self._dialog, label="Podcasts followed on &another device:")
-        self._follow_new = wx.Choice(self._dialog, choices=[words for _v, words in _FOLLOW_NEW])
+        # Every control the group lays out is a child of its box. One made on the
+        # dialog instead stops the whole window opening (wx raises in Fit).
+        box = sizer.GetStaticBox()
+        follow_label = wx.StaticText(box, label="Podcasts followed on &another device:")
+        self._follow_new = wx.Choice(box, choices=[words for _v, words in _FOLLOW_NEW])
         set_spoken_name(self._follow_new, "Podcasts followed on another device")
         self._follow_new.SetHelpText(
             "Follow them here too adds a podcast you follow on your phone or another computer. "
             "Tell me, and let me choose names it once after a sync and leaves it for you to add."
         )
         self._follow_new.SetSelection(_index_of(_FOLLOW_NEW, config.sub_follow_new))
-        unfollow_label = wx.StaticText(
-            self._dialog, label="Podcasts &unfollowed on another device:"
-        )
-        self._unfollows = wx.Choice(self._dialog, choices=[words for _v, words in _UNFOLLOWS])
+        unfollow_label = wx.StaticText(box, label="Podcasts &unfollowed on another device:")
+        self._unfollows = wx.Choice(box, choices=[words for _v, words in _UNFOLLOWS])
         set_spoken_name(self._unfollows, "Podcasts unfollowed on another device")
         self._unfollows.SetHelpText(
             "Unfollow them here too removes the subscription only; episodes, downloads and "
@@ -396,30 +394,27 @@ class SyncPlacesDialog:
         )
         self._unfollows.SetSelection(_index_of(_UNFOLLOWS, config.sub_unfollows))
         self._folders = wx.CheckBox(
-            self._dialog, label="Share fol&ders, and which folder each podcast is in"
+            box, label="Share fol&ders, and which folder each podcast is in"
         )
         self._folders.SetHelpText(
             "With this off, your folders stay on this device, and folders another device "
             "shares are left as they are, never removed."
         )
         self._folders.SetValue(config.sync_folders)
-        self._speed = wx.CheckBox(
-            self._dialog, label="&Keep each podcast's playback speed the same"
-        )
+        self._speed = wx.CheckBox(box, label="&Keep each podcast's playback speed the same")
         self._speed.SetHelpText(
             "A podcast's own speed, set in Settings for This Podcast, follows you between "
             "devices. Your general speed is never changed."
         )
         self._speed.SetValue(config.sync_speed)
-        self._new_share = wx.CheckBox(
-            self._dialog, label="Shar&ing includes podcasts I follow from now on"
-        )
+        self._new_share = wx.CheckBox(box, label="Shar&ing includes podcasts I follow from now on")
         self._new_share.SetHelpText(
             "With this off, each podcast you follow on this device from now on starts as "
             "kept on this device only; you can change that in its own settings. Podcasts "
             "you already follow keep their choice. Feeds with a sign-in always stay here."
         )
         self._new_share.SetValue(config.new_podcasts_sync)
+        describe_group(box, self._folders, self._speed, self._new_share)
         for label, control in ((follow_label, self._follow_new), (unfollow_label, self._unfollows)):
             row = wx.BoxSizer(wx.HORIZONTAL)
             row.Add(label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)

@@ -64,6 +64,7 @@ from quill.apps.lite_window_scribe import DocumentScribeMixin
 from quill.apps.lite_window_sections import DocumentSectionCommandsMixin
 from quill.apps.lite_window_selection import DocumentSelectionMixin
 from quill.apps.lite_window_sources import DocumentSourcesMixin
+from quill.apps.lite_window_speech_export import DocumentSpeechExportMixin
 from quill.apps.lite_window_spelling import DocumentSpellingMixin
 from quill.apps.lite_window_status import DocumentStatusMixin
 from quill.apps.lite_window_tables import DocumentTableNavMixin
@@ -119,6 +120,7 @@ class DocumentFrame(
     # Tools > Dictation, from the module QUILL shares (2026-09-25).
     DocumentDictationMixin,
     DocumentCommandsMixin,
+    DocumentSpeechExportMixin,
     DocumentFormatCommandsMixin,
     # The outline commands, split from Format (GATE-11): a section is a
     # different idea from a run of bold text.

@@ -54,6 +54,7 @@ SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "lite_help_in
 _SCAN_DIRS: tuple[str, ...] = ()
 _SCAN_GLOBS: tuple[str, ...] = (
     "quill/apps/lite*.py",
+    "quill/ui/editor_audio_progress.py",
     "quill/ui/spelling_voice_dialog.py",
     # The hosted-AI windows went the same way as the Spelling Announcements
     # one, and for the stronger reason: QUILL now opens them too (they are its

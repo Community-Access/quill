@@ -43,6 +43,12 @@ may offer reviewed download first; guarded Collections require a verified local
 copy. Existing reviewed AI and processing permissions apply, with no automatic
 job after cancellation.
 
+## Carry My Place Between Machines opens again
+
+Tools > Carry My Place Between Machines (Ctrl+Alt+F10) failed before its
+window opened in 2.0.0 and 2.0.1. It opens now, and nothing you saved is
+changed.
+
 ## Easier updates
 
 Help > Check for Updates (Ctrl+Alt+U) offers Install and restart now, with

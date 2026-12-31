@@ -111,3 +111,26 @@ def test_a_password_that_could_not_be_stored_is_said_and_the_site_is_listed(
     assert len(said) == 1
     assert "could not be put in protected storage" in said[0]
     assert "Nothing was stored unprotected" in said[0]
+
+
+def test_the_window_builds_and_lays_out(quill_data_dir) -> None:
+    """The real window. Its two lists were children of the panel while the rest
+    of each group was a child of the group's box, and wx refuses to lay that
+    out: Open from Remote failed instead of opening (2026-12-31)."""
+    import pytest
+
+    wx = pytest.importorskip("wx")
+    from quill.ui.remote_sites_dialog import DialogMode, RemoteSitesDialog
+    from tests.wx_session import shared_wx_app
+
+    app = shared_wx_app()
+    for mode in DialogMode:
+        dialog = RemoteSitesDialog(None, mode=mode)
+        try:
+            for child in dialog.GetChildren():
+                child.Layout()
+            assert isinstance(dialog._site_list.GetParent(), wx.StaticBox)
+            assert isinstance(dialog._dir_list.GetParent(), wx.StaticBox)
+        finally:
+            dialog.Destroy()
+    assert app is not None

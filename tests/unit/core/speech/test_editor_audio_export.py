@@ -12,13 +12,17 @@ from quill.core.speech.document_speech import CLOUD_ENGINES, SUPPORTED_ENGINES, 
 
 
 def test_markdown_and_html_are_cleaned_without_treating_plain_text_as_markdown():
-    assert export.prepare_editor_text("# Title\n**bold** [link](https://example.com)", "markdown") == (
-        "Title\nbold link"
-    )
     assert export.prepare_editor_text(
-        "<h1>Title</h1><p>One &amp; <a href='https://example.com'>two</a></p>"
-        "<script>hidden</script>", "html"
-    ) == "Title\nOne & two"
+        "# Title\n**bold** [link](https://example.com)", "markdown"
+    ) == ("Title\nbold link")
+    assert (
+        export.prepare_editor_text(
+            "<h1>Title</h1><p>One &amp; <a href='https://example.com'>two</a></p>"
+            "<script>hidden</script>",
+            "html",
+        )
+        == "Title\nOne & two"
+    )
     assert export.prepare_editor_text("# literal", "plain") == "# literal"
 
 
@@ -77,12 +81,63 @@ def test_cloud_requires_explicit_approval_and_key(tmp_path, monkeypatch, engine)
     output = tmp_path / ("out.mp3" if engine == "elevenlabs" else "out.wav")
     with pytest.raises(PermissionError):
         export.export_editor_audio(
-            "Private document", output, SynthesisSpec(engine, api_key="test"),
+            "Private document",
+            output,
+            SynthesisSpec(engine, api_key="test"),
             cancel=threading.Event(),
         )
     with pytest.raises(PermissionError):
         export.export_editor_audio(
-            "Private document", output, SynthesisSpec(engine),
-            cancel=threading.Event(), cloud_approved=True,
+            "Private document",
+            output,
+            SynthesisSpec(engine),
+            cancel=threading.Event(),
+            cloud_approved=True,
         )
     assert not output.exists()
+
+
+def test_approved_online_export_dispatches_exact_prepared_text_and_credentials(
+    tmp_path, monkeypatch
+):
+    from quill.core.ai import cloud_tts
+    from quill.core.windows_dictation import cloud_files
+
+    monkeypatch.setattr(cloud_files, "safe_mode_on", lambda: False)
+    calls = []
+
+    def gemini(provider, text, path, key, **opts):
+        calls.append((provider, text, key, opts["voice"], opts["model"]))
+        _wav(path)
+        return path
+
+    monkeypatch.setattr(cloud_tts, "export_audio", gemini)
+    output = tmp_path / "out.wav"
+    spec = SynthesisSpec("gemini", "Voice", api_key="fixture", model="Model")
+    text = export.prepare_editor_text("<h1>Heading</h1><script>hidden</script>", "html")
+    export.export_editor_audio(text, output, spec, cancel=threading.Event(), cloud_approved=True)
+    assert calls == [("gemini", "Heading", "fixture", "Voice", "Model")]
+    assert output.is_file()
+    assert "fixture" not in repr(spec)
+
+    monkeypatch.setattr(cloud_files, "safe_mode_on", lambda: True)
+    with pytest.raises(PermissionError):
+        export.export_editor_audio(
+            text, tmp_path / "safe.wav", spec, cancel=threading.Event(), cloud_approved=True
+        )
+    assert len(calls) == 1
+
+
+def test_new_destination_is_not_overwritten_when_created_during_synthesis(tmp_path, monkeypatch):
+    output = tmp_path / "out.wav"
+
+    def synth(_text, path):
+        output.write_bytes(b"another process owns this file")
+        _wav(path)
+
+    monkeypatch.setattr(export, "make_synthesizer", lambda _spec: synth)
+    with pytest.raises(FileExistsError):
+        export.export_editor_audio(
+            "hello", output, SynthesisSpec("sapi5"), cancel=threading.Event()
+        )
+    assert output.read_bytes() == b"another process owns this file"

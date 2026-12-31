@@ -30,6 +30,11 @@ all free. See "Writing by voice".
 lecture becomes a transcript while you get on with something else, and QUILL
 Lite can even work out who was speaking. See "Turning a recording into text".
 
+**You can save a document as speech audio.** File > Export to Speech Audio
+(Alt+F, then H) reads a document or selection into WAV or other audio formats.
+Choose one of the offline or explicitly approved online voices, preview it,
+and save. Markdown and HTML are read as human-readable text.
+
 **You can say what you want.** Press **F11**, type "make this bold" or "go to
 line 120", and QUILL Lite does it. See "Say or Type a Command".
 

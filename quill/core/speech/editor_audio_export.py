@@ -79,8 +79,13 @@ def export_editor_audio(
         raise FileExistsError("The selected audio file already exists.")
     if fmt not in available_formats(engine, ffmpeg=ffmpeg_available()):
         raise ValueError("This voice cannot export the selected audio format.")
-    if engine in CLOUD_ENGINES and (not cloud_approved or not spec.api_key):
-        raise PermissionError("Cloud audio requires an account key and explicit approval.")
+    if engine in CLOUD_ENGINES:
+        from quill.core.windows_dictation.cloud_files import safe_mode_on
+
+        if safe_mode_on() or not cloud_approved or not spec.api_key:
+            raise PermissionError(
+                "Cloud audio requires an account key and explicit approval outside Safe Mode."
+            )
 
     def cancel_check() -> None:
         _cancel_if_requested(cancel)

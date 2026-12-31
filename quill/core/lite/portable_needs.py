@@ -85,10 +85,10 @@ MENU_NEEDS: dict[str, Need] = {
     "&Edit|Replace &Jobs": _NOTHING,
     "&Edit|Selectio&n": _NOTHING,
     "&File": Need(
-        ("office-text", "ocr-windows", "math"),
+        ("office-text", "ocr-windows", "math", "tts-phonon", "elevenlabs"),
         why="Open reads PDF, Excel and scanned pages (pdfplumber, pypdf, pypdfium2, "
         "openpyxl, Windows OCR); Export as HTML writes equations as MathML "
-        "(latex2mathml, lite guide chapter 3).",
+        "(latex2mathml, lite guide chapter 3). Audio export supports Phonon and ElevenLabs.",
     ),
     "&File|Scri&be for Documents": Need(
         ("live-dictation",),
@@ -165,11 +165,10 @@ EXCLUDED_GROUPS: dict[str, str] = {
     "pdf-ocr": "MarkItDown cannot start in the installed copy either (its file "
     "sniffer needs onnxruntime, which the runtime leaves out), so QUILL's own "
     "readers do this work in both (quill/io/office_text.py).",
-    "tts-phonon": "Read Aloud voices; QUILL Lite has no Read Aloud.",
     "youtube": "Quill Radio and Quill Converter only.",
     "fasterwhisper": "An Audio Studio transcription engine; Lite's dictation uses sherpa-onnx.",
     "vosk": "As fasterwhisper.",
-    "kokoro": "Read Aloud and Audio Studio voices; QUILL Lite has no Read Aloud.",
+    "kokoro": "Installed on demand with the same verified local voice/model pack as QUILL.",
     "github": "PyGithub: the GitHub Workbench left QUILL Lite (#3986).",
     "mp3": "Chapter markers for a listening version, which left with WordPress (#3986).",
     "ocr": "QUILL Scan's own engines (RapidOCR, ONNX Runtime, OpenCV, OpenVINO, "
@@ -191,6 +190,8 @@ EXCLUDED_TOOLS: dict[str, str] = {
 #: (build_portable.py ``must_import``). A native piece is named where there is
 #: one, so a missing DLL fails the build rather than the first person to need it.
 GROUP_IMPORTS: dict[str, str] = {
+    "tts-phonon": "ptts",
+    "elevenlabs": "elevenlabs",
     "live-dictation": "sherpa_onnx",
     "office-text": "pdfplumber",
     "ocr-windows": "winrt.windows.media.ocr",

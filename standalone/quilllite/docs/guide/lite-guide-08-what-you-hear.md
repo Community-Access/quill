@@ -145,6 +145,37 @@ One more key of the same kind is about the clipboard: **Alt+Shift+Home**
 (**Say Clipboard**) reads what you copied without pasting it. Chapter 5 has
 the details.
 
+## Save a document as speech audio
+
+Choose **File > Export to Speech Audio...** (Alt+F, then H), or press
+**Ctrl+Shift+P** and search for Export to Speech Audio. Open a Word document or
+type some text first. If you select text, only that selection is exported;
+otherwise the whole current document is used, including unsaved edits.
+Markdown and HTML are converted to readable text before speaking, not read as
+punctuation and tags. The original document is unchanged.
+
+Choose the engine and voice. QUILL Lite offers Windows SAPI 5, Kokoro, Phonon,
+Piper, eSpeak NG and DECtalk (with a separately licensed runtime).
+Choose Download voice or engine for a missing local voice. Kokoro and
+Phonon need an optional model download, but run offline afterwards.
+You can browse for your own Piper model or licensed DECtalk DLL.
+Use Preview voice to hear a short sample, then choose Save Audio.
+WAV requires no encoder for local engines. Install FFmpeg from the dialog
+when you want MP3, M4A, M4B, OGG, Opus or FLAC.
+
+For online speech, choose Google Gemini or ElevenLabs. Use Set API key to
+connect your own account; you can save the key in the family's secure
+credential store or use it for this dialog only. ElevenLabs' Load account
+voices button retrieves your account's voices, including custom voices.
+Online previews and exports ask before sending text and using your account's
+quota. They may cost money. Gemini writes WAV and ElevenLabs writes MP3
+without FFmpeg. The document itself stays on your computer when you choose
+an offline voice.
+
+Choose a destination; if it exists, QUILL Lite asks before replacing it.
+A progress window keeps you informed and lets you request a safe stop.
+The existing audio file remains intact until a new export finishes.
+
 ## Sounds
 
 QUILL Lite plays small sounds to let you know things happened. You can silence

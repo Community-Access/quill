@@ -140,6 +140,7 @@ What QUILL Lite says and what it leaves to your screen reader, and its sounds.
 It also covers catching up on a message you missed.
 
 - [Speech](guide/lite-guide-08-what-you-hear.html#speech)
+- [Save a document as speech audio](guide/lite-guide-08-what-you-hear.html#save-a-document-as-speech-audio)
 - [Sounds](guide/lite-guide-08-what-you-hear.html#sounds)
 - [Activity and Repeat Last Result](guide/lite-guide-08-what-you-hear.html#activity-and-repeat-last-result)
 - [What you learned, and where to go next](guide/lite-guide-08-what-you-hear.html#what-you-learned-and-where-to-go-next)

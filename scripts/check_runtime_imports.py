@@ -127,6 +127,8 @@ MUST_IMPORT: tuple[str, ...] = (
     "copilot",
     "copilot.rpc",
     "quill.core.ai.copilot_chat",
+    "elevenlabs.client",
+    "quill.core.ai.elevenlabs_tts",
     # Phonon voices (phonon-voices-prd.md): ptts is one native extension imported
     # lazily, so a runtime that froze the package without its .pyd would list
     # the voices and fail at the first sentence.
