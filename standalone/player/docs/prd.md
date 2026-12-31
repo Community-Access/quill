@@ -754,7 +754,7 @@ Player can run VST3 effect plugins. They are off by default. While they are off,
 2. Free plugins whose authors ask for an account may be listed, and the directory says so plainly.
 3. Plugins run in their own process. A full sandbox is not possible on Windows for an audio plugin. Isolation in a separate process, a hash checked before every load, plugins only from folders the listener chose, and a plain warning are the mitigations.
 4. The helper is started as the runtime's own Python with `-m quill.core.media.plugin_host.helper`. No new program file is shipped, and the external-engine allowlist is not widened, because the helper never goes through it.
-5. The shared runtime carries pedalboard 0.9.26 and PyAV 19.0.1. That adds about 76 MB to every app, measured at 75.1 MB in `_internal`, so plugins work with no extra download.
+5. The shared runtime carries pedalboard 0.9.26 and PyAV 19.0.2. That adds about 76 MB to every app, measured at 75.1 MB in `_internal`, so plugins work with no extra download.
 6. In the first version, Player switched back to libmpv, at the heard position, and said so once, for a speed other than normal, a stream or private feed, and a crossfade overlap. Speed and crossfade are inside the helper in 1.0 (see "Speed, gapless playback and crossfade" below); only a stream or private feed still switches back.
 7. The consent wording is: "This plugin is native code from <author>; it runs with your permissions."
 8. The first version had a short pause between tracks while plugins were on. Gapless playback with plugins on is built (below).
@@ -775,7 +775,7 @@ Player can run VST3 effect plugins. They are off by default. While they are off,
 
 **Speed, gapless playback and crossfade (as built).** All three stay inside the helper, so the plugins stay in the sound.
 
-- **Speed.** The helper stretches the time and keeps the pitch with FFmpeg's `atempo`, on the end of the same filter graph as Player's effects. PyAV 19.0.1's FFmpeg has `atempo` and no `rubberband` or `scaletempo`, so nothing new is shipped. One `atempo` blends well only between half and double speed, so a bigger change is a chain of steps: 5 times is 2, 2 and 1.25 (`filters.tempo_filters`). It covers 0.25 times up to the Fastest Speed.
+- **Speed.** The helper stretches the time and keeps the pitch with FFmpeg's `atempo`, on the end of the same filter graph as Player's effects. PyAV 19.0.2's FFmpeg has `atempo` and no `rubberband` or `scaletempo`, so nothing new is shipped. One `atempo` blends well only between half and double speed, so a bigger change is a chain of steps: 5 times is 2, 2 and 1.25 (`filters.tempo_filters`). It covers 0.25 times up to the Fastest Speed.
   - A speed change rebuilds the graph and decodes again from the place being heard, as an effects change does. The track is not reopened and no place is lost.
   - Every block's position is counted in media time: one frame out is `speed` frames of the file. So the position, the time left, bookmarks and the saved place are right at any speed. Between two reports Player moves the position on by the clock times the speed.
   - The Pitch effect is still `asetrate` and `atempo` earlier in the same graph, so it moves the pitch and leaves the speed alone.

@@ -299,18 +299,19 @@ def test_an_undeletable_song_log_does_not_skip_the_refresh_and_undo_offer(
     recording.write_bytes(b"x")
     stuck = tmp_path / "show.songs.json"
     stuck.write_text("{}")
-    real_unlink = type(stuck).unlink
+    held_recording = tmp_path / "held-show.mp3"
+    remembered = []
 
-    def unlink(self, missing_ok=False):
-        if self == stuck:
-            raise PermissionError("held open")
-        return real_unlink(self, missing_ok=missing_ok)
+    def hold(paths):
+        assert paths == [recording, stuck]
+        recording.rename(held_recording)
+        # A locked sidecar stays where it is.
+        return {held_recording: recording}
 
-    monkeypatch.setattr(type(stuck), "unlink", unlink)
     monkeypatch.setattr(recording_song_log, "companions", lambda _p: [stuck])
-    monkeypatch.setattr(undo_last_ui, "hold_or_delete", lambda _paths: [])
-    monkeypatch.setattr(undo_last_ui, "remember", lambda *_a, **_k: None)
-    monkeypatch.setattr(undo_last_ui, "offer", lambda text: text)
+    monkeypatch.setattr(undo_last_ui, "hold_or_delete", hold)
+    monkeypatch.setattr(undo_last_ui, "remember", lambda *args, **_k: remembered.append(args))
+    monkeypatch.setattr(undo_last_ui, "offer", lambda text: text + " Ctrl+Z undoes this.")
     monkeypatch.setattr(recordings_delete, "confirm", lambda *_a: True)
     said: list[str] = []
     refreshed: list[bool] = []
@@ -327,6 +328,12 @@ def test_an_undeletable_song_log_does_not_skip_the_refresh_and_undo_offer(
     recordings_delete.remove_selected(dialog)
 
     assert refreshed == [True] and said and "Removed recording show" in said[0]
+    assert "Kept 1 song log(s)" in said[0] and "Ctrl+Z" in said[0]
+    assert not recording.exists() and stuck.exists()
+    assert held_recording.read_bytes() == b"x"
+    assert len(remembered) == 1
+    remembered[0][3]()
+    assert recording.read_bytes() == b"x" and stuck.exists()
 
 
 def test_the_empty_greeting_does_nothing_once_the_window_is_gone(app, monkeypatch) -> None:

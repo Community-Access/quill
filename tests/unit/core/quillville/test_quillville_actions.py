@@ -79,7 +79,7 @@ class Recorder:
             if dest.suffix == ".zip":
                 write_portable_zip(dest, self.programs)
 
-        def run(path: Path) -> int | None:
+        def run(path: Path, _how: object = None) -> int | None:
             self.installers.append(path)
             return self.exit_code
 
@@ -336,13 +336,59 @@ def test_a_portable_install_unpacks_beside_quillville(
     assert rec.installers == []
 
 
-@pytest.mark.parametrize(("code", "word"), [(2, "cancelled"), (5, "cancelled"), (1, "stopped")])
+@pytest.mark.parametrize(
+    ("code", "word"), [(2, "before installing"), (5, "put things back"), (1, "could not start")]
+)
 def test_an_installer_that_does_not_finish_says_so(
     code: int, word: str, radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
 ) -> None:
+    """A quiet setup nobody could cancel: 2 and 5 are never "you cancelled"."""
     rec.exit_code = code
     result = install_app(radio, release(), local_env=computer.env(), env=rec.env(tmp_path))
     assert not result.ok and word in result.message
+    assert result.message.startswith("Quill Radio 3.1.0 could not be installed: ")
+    assert "cancelled" not in result.message
+
+
+def test_the_setup_is_run_quietly_and_its_stages_reach_the_window(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    """The installer is faked: it writes the progress file and log a real one would."""
+    from quill.core.quillville.install_handoff import log_path_for, progress_path_for
+    from quill.core.updater.setup_progress import SetupState
+
+    seen: list[SetupState] = []
+    env = rec.env(tmp_path)
+
+    def fake_setup(path: Path, run: object) -> int:
+        rec.installers.append(path)
+        assert "/VERYSILENT" in run.args  # type: ignore[attr-defined]
+        log, progress = log_path_for(path), progress_path_for(path)
+        log.write_text("2026-12-24 15:50:16.084   Log opened.\r\n", encoding="utf-8")
+        run.on_poll()  # type: ignore[attr-defined]
+        progress.write_text("stage=installing\r\npercent=40\r\ncancel=no\r\n", encoding="utf-8")
+        with log.open("a", encoding="utf-8") as handle:
+            handle.write(
+                "2026-12-24 15:50:35.411   Dest filename: \\\\?\\C:\\Users\\Someone\\AppData"
+                "\\Local\\QuillVille\\Runtime\\3.14\\QuillVilleRuntime.exe\r\n"
+            )
+        run.on_poll()  # type: ignore[attr-defined]
+        progress.write_text("stage=done\r\npercent=100\r\ncancel=no\r\n", encoding="utf-8")
+        run.on_poll()  # type: ignore[attr-defined]
+        return 0
+
+    from dataclasses import replace
+
+    env = replace(env, run_installer=fake_setup, show_setup_window=lambda: False)
+    result = install_app(radio, release(), local_env=computer.env(), env=env, on_setup=seen.append)
+    assert result.ok, result.message
+    assert [state.line("Quill Radio 3.1.0") for state in seen] == [
+        "Preparing to install",
+        "Installing the shared runtime: 40 percent",
+        "Finishing",
+    ]
+    assert not progress_path_for(rec.installers[0]).exists()  # tidied away
+    assert log_path_for(rec.installers[0]).exists()  # kept, for support
 
 
 def test_an_elevated_installer_is_left_running(

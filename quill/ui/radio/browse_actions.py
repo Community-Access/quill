@@ -36,16 +36,19 @@ from typing import Any
 
 from quill.core.radio.browse_nodes import make_id
 from quill.ui.radio import abs_radio
-from quill.ui.radio.gutenberg_shelf_ui import refresh_from_tree
 
 #: The clipboard is offered as the default because the address somebody is
 #: adding is almost always the one they just copied from a station's website.
-_URL_PREFIXES = ("http://", "https://", "www.")
+from quill.ui.radio.browse_clipboard import clipboard_url as _clipboard_url
+from quill.ui.radio.gutenberg_shelf_ui import refresh_from_tree
 
 
 def is_action_id(node_id: str) -> bool:
     """Whether *node_id* names an action this module knows how to perform."""
-    return node_id in _ACTIONS
+    return node_id in _ACTIONS or node_id.startswith((
+        "followedplaylist:",
+        "guardedplayliststation:",
+    ))
 
 
 def perform(host: Any, node_id: str) -> None:
@@ -58,24 +61,16 @@ def perform(host: Any, node_id: str) -> None:
     action = _ACTIONS.get(node_id)
     if action is not None:
         action(host)
+    elif node_id.startswith(("followedplaylist:", "guardedplayliststation:")):
+        from quill.ui.radio.followed_playlist_commands import open_if_followed
+
+        frame = getattr(host, "_download_host", None)
+        favorite = getattr(frame, "_radio_favorites", None)
+        row = favorite.find(f"browse:{node_id}") if favorite is not None else None
+        if row is not None:
+            open_if_followed(frame, row)
     elif node_id.startswith("abs"):  # Audiobookshelf rows carry their own arguments
         abs_radio.perform(host, node_id)
-
-
-def _clipboard_url(wx: Any) -> str:
-    """A URL sitting on the clipboard, or "". Never raises."""
-    try:
-        data = wx.TextDataObject()
-        if not wx.TheClipboard.Open():
-            return ""
-        try:
-            got = wx.TheClipboard.GetData(data)
-        finally:
-            wx.TheClipboard.Close()
-    except Exception:  # noqa: BLE001 - a clipboard is never worth an exception
-        return ""
-    text = data.GetText().strip() if got else ""
-    return text if text.lower().startswith(_URL_PREFIXES) else ""
 
 
 def _ask(host: Any, *, title: str, prompt: str) -> str:

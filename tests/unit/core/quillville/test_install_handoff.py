@@ -49,6 +49,7 @@ def test_the_watcher_keeps_the_code_and_reopens_quillville_only_when_it_is_gone(
         relaunch=[r"C:\Programs\QuillVille\QuillVille.exe"],
     )
     assert "Start-Process -FilePath 'C:\\Temp\\QuillVille\\Setup.exe' -PassThru" in script
+    assert "SetForegroundWindow" not in script  # a quiet setup has no window to bring forward
     assert "$null = $p.Handle" in script  # or Windows PowerShell loses ExitCode
     # The code is written whole (a temp file, then a rename), before anything else.
     assert script.index("Set-Content") < script.index("Move-Item") < script.index("Get-Process")
@@ -67,6 +68,64 @@ def test_the_watcher_quotes_every_path_and_passes_the_python_fallback() -> None:
     )
     assert "'C:\\Users\\O''Brien\\Setup.exe'" in script
     assert "-ArgumentList '-m','quill.apps.quillville'" in script
+
+
+def test_the_setup_gets_its_quiet_switches_each_carrying_its_own_quotes() -> None:
+    from quill.core.updater.setup_progress import quiet_arguments
+
+    args = quiet_arguments(
+        log=Path(r"C:\Users\O'Brien\logs\Setup.txt"),
+        progress=Path(r"C:\Temp\installs\Setup.exe.progress"),
+        first_install=False,
+    )
+    script = handoff.watcher_script(
+        Path(r"C:\Temp\Setup.exe"),
+        Path(r"C:\Temp\installs\Setup.exe.code"),
+        pid=1,
+        program="p",
+        relaunch=["QuillVille.exe"],
+        setup_args=args,
+    )
+    started = script.split("\r\n")[2]
+    assert started.startswith(
+        "  $p = Start-Process -FilePath 'C:\\Temp\\Setup.exe' -ArgumentList "
+        "'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"
+        "'/LOG=\"C:\\Users\\O''Brien\\logs\\Setup.txt\"',"
+        "'/PROGRESSFILE=\"C:\\Temp\\installs\\Setup.exe.progress\"' -PassThru"
+    ), started
+
+
+def test_the_full_wizard_is_brought_to_the_front() -> None:
+    script = handoff.watcher_script(
+        Path(r"C:\Temp\Setup.exe"),
+        Path(r"C:\Temp\installs\Setup.exe.code"),
+        pid=1,
+        program="p",
+        relaunch=["QuillVille.exe"],
+        setup_args=['/LOG="C:\\Temp\\x.txt"'],
+        bring_to_front=True,
+    )
+    # After the setup starts and before the wait: its child's window, forward.
+    assert script.index("$null = $p.Handle") < script.index("SetForegroundWindow")
+    assert script.index("SetForegroundWindow") < script.index("$p.WaitForExit()")
+    assert "ParentProcessId=$($p.Id)" in script
+    assert "} catch { }" in script  # a failure here never stops the wait
+
+
+def test_first_install_and_update_pass_different_choices(tmp_path) -> None:
+    from quill.core.updater.setup_progress import quiet_arguments
+
+    log = tmp_path / "s.txt"
+    first = quiet_arguments(log=log, progress=None, first_install=True)
+    update = quiet_arguments(log=log, progress=None, first_install=False)
+    wizard = quiet_arguments(log=log, progress=None, first_install=True, show_wizard=True)
+    # The owner's defaults (2026-12-29): a desktop icon, no documentation.
+    assert "/TYPE=compact" in first and "/DESKTOPICON=yes" in first
+    # An update keeps what was chosen last time: Inno does, when it runs quietly.
+    assert "/TYPE=compact" not in update and "/DESKTOPICON=yes" not in update
+    assert update[:3] == ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
+    # The full wizard asks the person instead.
+    assert wizard == [f'/LOG="{log}"']
 
 
 def test_the_installer_is_started_outside_quillvilles_job(monkeypatch, tmp_path) -> None:
@@ -154,13 +213,36 @@ def test_a_cleared_record_is_never_reported(tmp_path) -> None:
     ("code", "sentence"),
     [
         (0, "Quill Weather 3.2.0 is installed."),
-        (5, "The Quill Weather installer was cancelled."),
-        (2, "The Quill Weather installer was cancelled."),
-        (1, "The Quill Weather installer stopped before it finished (code 1)."),
+        (
+            5,
+            "Quill Weather 3.2.0 could not be installed: its setup stopped at an error and "
+            "put things back as they were.",
+        ),
+        (
+            2,
+            "Quill Weather 3.2.0 could not be installed: its setup stopped before installing "
+            "anything.",
+        ),
+        (1, "Quill Weather 3.2.0 could not be installed: its setup could not start."),
     ],
 )
 def test_the_sentence_is_the_one_the_action_says(code: int, sentence: str) -> None:
     assert handoff.outcome_sentence(Outcome(_record(), code)) == sentence
+
+
+def test_a_reopened_quillville_names_the_cause_and_the_log(tmp_path) -> None:
+    record = _record(action="update")
+    log = handoff.log_path_for(tmp_path / record.asset_name)
+    log.parent.mkdir(parents=True)
+    log.write_text(
+        "2026-12-24 15:50:36.168   Installing the file.\r\n"
+        "2026-12-24 15:50:40.168   The existing file appears to be in use (32). Retrying.\r\n",
+        encoding="utf-8",
+    )
+    assert handoff.outcome_sentence(Outcome(record, 5), tmp_path) == (
+        "Quill Weather 3.2.0 could not be updated: a file it needed to replace was in use. "
+        f"Close Quill Weather and try again. The setup's log is {log}."
+    )
 
 
 def test_an_update_says_updated() -> None:
@@ -175,8 +257,11 @@ def test_the_real_action_environment_runs_installers_through_the_watcher(monkeyp
     from quill.core.quillville import actions
 
     ran: list[Path] = []
-    monkeypatch.setattr(handoff, "run_installer_outside_job", lambda path: ran.append(path) or 0)
-    assert actions.default_action_environment().run_installer(Path("Setup.exe")) == 0
+    monkeypatch.setattr(
+        handoff, "run_installer_outside_job", lambda path, _run=None: ran.append(path) or 0
+    )
+    run = handoff.SetupRun(args=("/VERYSILENT",))
+    assert actions.default_action_environment().run_installer(Path("Setup.exe"), run) == 0
     assert ran == [Path("Setup.exe")]
 
 
@@ -209,7 +294,10 @@ def test_the_watcher_runs_a_setup_and_hands_back_its_exit_code(monkeypatch, tmp_
     setup.write_text("@exit /b 3\r\n", encoding="ascii")
     # This process is alive, so nothing is reopened; the argv would say what.
     monkeypatch.setattr(handoff, "relaunch_argv", lambda: ["cmd.exe", "/c", "exit"])
-    assert handoff.run_installer_outside_job(setup, poll=0.1) == 3
+    polls: list[int] = []
+    run = handoff.SetupRun(args=("/VERYSILENT",), on_poll=lambda: polls.append(1))
+    assert handoff.run_installer_outside_job(setup, run, poll=0.1) == 3
+    assert polls  # the caller read the setup's progress while it ran
     assert list(handoff.records_dir(folder).iterdir()) == []  # the code and the script are gone
 
 
@@ -231,6 +319,7 @@ def _installer_env(tmp_path: Path):
         verify_signature=lambda _path: SignatureCheck(VALID, signer="Jeffrey Bishop"),
         publisher_for=lambda _key: "Jeffrey Bishop",
         download_dir=tmp_path / "downloads",
+        show_setup_window=lambda: False,
     )
 
 
@@ -260,13 +349,21 @@ def test_every_family_and_external_installer_runs_under_the_watcher(
 ) -> None:
     """Each family app on the shared runtime, and Perspective Meetings with its
     own Inno script, through every action that runs a setup: the downloaded
-    file is handed to the watcher as it is, with no arguments (the person
-    answers the wizard), and never to a plain child of QuillVille's job."""
+    file is handed to the watcher with the quiet switches and a log (2026-12-29),
+    never to a plain child of QuillVille's job; a first install alone passes the
+    owner's choices."""
     from quill.core.quillville import actions
     from quill.core.quillville.local import LocalEnvironment, LocalInstall
 
     ran: list[Path] = []
-    monkeypatch.setattr(handoff, "run_installer_outside_job", lambda path: ran.append(path) or 0)
+    runs: list[handoff.SetupRun] = []
+
+    def watched(path: Path, run: handoff.SetupRun | None = None) -> int:
+        ran.append(path)
+        runs.append(run or handoff.SetupRun())
+        return 0
+
+    monkeypatch.setattr(handoff, "run_installer_outside_job", watched)
 
     def no_plain_child(*_a, **_k):
         raise AssertionError("an installer was started inside QuillVille's job")
@@ -290,6 +387,31 @@ def test_every_family_and_external_installer_runs_under_the_watcher(
         return
     assert result.ok, result.message
     assert ran == [env.download_dir / release.asset_name]
+    args = runs[0].args
+    assert args[:3] == ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
+    assert any(arg.startswith('/LOG="') for arg in args)
+    assert ("/DESKTOPICON=yes" in args) == (action == "install")
+    assert not runs[0].bring_to_front
+
+
+def test_the_full_setup_window_preference_runs_the_wizard_in_front(monkeypatch, tmp_path) -> None:
+    from dataclasses import replace
+
+    from quill.core.quillville import actions
+    from quill.core.quillville.builtin import builtin_catalogue
+    from quill.core.quillville.local import LocalEnvironment
+
+    runs: list[handoff.SetupRun] = []
+    monkeypatch.setattr(
+        handoff, "run_installer_outside_job", lambda _p, run=None: runs.append(run) or 0
+    )
+    app = next(a for a in builtin_catalogue().apps if a.key == "weather")
+    env = replace(_installer_env(tmp_path), show_setup_window=lambda: True)
+    release = _installer_release(app)
+    result = actions.install_app(app, release, local_env=LocalEnvironment(), env=env)
+    assert result.ok, result.message
+    assert runs[0].bring_to_front
+    assert "/VERYSILENT" not in runs[0].args and "/DESKTOPICON=yes" not in runs[0].args
 
 
 def test_perspective_meetings_is_in_that_list() -> None:

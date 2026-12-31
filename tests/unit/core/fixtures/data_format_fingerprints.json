@@ -1644,7 +1644,7 @@
       "note": ""
     },
     "radio.favorites": {
-      "current": 2,
+      "current": 3,
       "shape": {
         "dataclass:quill.core.radio.favorites:RadioFavoritesStore": {
           "quill.core.arrange:ListState": {
@@ -1684,7 +1684,8 @@
             "optilab_exact": "bool",
             "optilab_exact_live": "bool",
             "timeshift_minutes": "int",
-            "user_tags": "tuple[str, ...]"
+            "user_tags": "tuple[str, ...]",
+            "portable_id": "str"
           },
           "quill.core.radio.favorites:RadioFavoritesStore": {
             "favorites": "list[FavoriteStation]",
@@ -1713,7 +1714,9 @@
             "last_check_ok": "bool | None",
             "listeners": "int",
             "place_confirmed": "bool",
-            "match_reason": "str"
+            "match_reason": "str",
+            "artwork": "Artwork | None",
+            "playlist_source_url": "str"
           }
         },
         "function:quill.core.radio.favorites:save_favorites": "sha256:3b4bc099c235f758"
@@ -1849,7 +1852,9 @@
             "last_check_ok": "bool | None",
             "listeners": "int",
             "place_confirmed": "bool",
-            "match_reason": "str"
+            "match_reason": "str",
+            "artwork": "Artwork | None",
+            "playlist_source_url": "str"
           },
           "quill.core.radio.onboarding:RadioOnboardingState": {
             "completed_first_run": "bool",
@@ -1865,7 +1870,7 @@
         "function:quill.core.radio.history_store:save_history": "sha256:ab4ddc8289ea7635"
       },
       "classification": "additive, compatible",
-      "note": "Radio profile recovery keeps save permission in memory only. Saved keys are unchanged (#2800)."
+      "note": "RadioStation artwork is transient; playlist provenance and guarded session capabilities are excluded from recent history. Existing ordinary history remains unchanged."
     },
     "shared.listens": {
       "current": 1,

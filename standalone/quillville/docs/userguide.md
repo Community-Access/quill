@@ -356,8 +356,30 @@ When Install, Update or Repair starts a download, a window opens with a title
 such as "Downloading QUILL Scan 1.3.0". The focus starts in a box that says
 what is happening, for example "Downloading the installer: 48 MB of 230 MB,
 about 1 minute left", then "Checking the download", then "Starting the
-installer" or "Installing", and at the end the result. Read it again with the
-arrow keys at any time. A progress bar beside it shows the same.
+installer", and at the end the result. Read it again with the arrow keys at
+any time. A progress bar beside it shows the same.
+
+Installers run quietly: no setup pages to answer and nothing to press. Once
+the download is in, the title says "Installing QUILL Scan 1.3.0" and the same
+box goes on to say what the installer is doing: "Preparing to install",
+"Closing programs that use the files being replaced", "Installing the shared
+runtime", "Installing QUILL Scan: 60 percent", "Finishing", and then the
+result, for example "QUILL Scan 1.3.0 is installed." A first install puts an
+icon on your desktop and leaves out the documentation, which is always on the
+QUILL website and in each app's Help menu. An update keeps the choices you
+made before.
+
+If an installer cannot finish, the result says why and what to do, for
+example "QUILL Cast 2.1.0 could not be updated: a file it needed to replace
+was in use. Close QUILL Cast and try again." It also says where the
+installer's own log is, in case support asks for it. Nothing is left half
+installed: the installer puts back what it had changed.
+
+If you would rather answer each installer's pages yourself, turn on **Show
+Each Installer's Full Setup Window** (**Ctrl+Shift+J**) on the Options menu.
+Each installer then opens its own window and comes to the front, with your
+choices, and QuillVille says how it ended. It is off to begin with, and the
+other QUILL apps follow it too when they update themselves.
 
 The window has its own place in Alt+Tab, so you can go back to QuillVille's
 main window while the download goes on. While you are in the main window,
@@ -368,9 +390,12 @@ it stays quiet until the result.
 When you install several apps at once, each one has its own line in the same
 window, named for its app. **Cancel** (or Escape) stops every download still
 going in the window, deletes what had arrived, and tells you, for example
-"QUILL Scan 1.3.0: download cancelled. Nothing was installed." An installer
-that has already started keeps going. When everything has finished, the title
-says so and the button says **Close**.
+"QUILL Scan 1.3.0: download cancelled. Nothing was installed." Cancel is
+there only while something is still downloading. Once every download is in,
+the button says **Close**: it closes the window and leaves an installer
+running, because stopping an installer part-way could leave an app broken.
+You still hear how it ended. When everything has finished, the title says
+so.
 
 Update All and Install Updates Automatically work in the background and do
 not open this window; their progress is in the status bar's Download cell.
@@ -422,6 +447,10 @@ Two more settings hold the welcome's answers:
 - **Put New Apps on Beta** (**Ctrl+Shift+Y**). When it is on, each app
   QuillVille installs from now on starts on the Beta channel, unless you
   already chose a channel for it. Apps already installed keep their channel.
+
+**Show Each Installer's Full Setup Window** (**Ctrl+Shift+J**, off to begin
+with) shows each installer's own pages instead of installing quietly; see The
+download window, above.
 
 **Start QuillVille with Windows** (**Ctrl+Shift+W**), also on the Options
 menu, starts it in the notification area each time you sign in. A portable
@@ -516,6 +545,7 @@ computer](https://community-access.github.io/quill/moving-to-a-new-computer.html
 | **Ctrl+Shift+X** | Emergency Removal... |
 | **Ctrl+Shift+K** | Install New Apps as Portable |
 | **Ctrl+Shift+Y** | Put New Apps on Beta |
+| **Ctrl+Shift+J** | Show Each Installer's Full Setup Window |
 | **Ctrl+F1** | QuillVille User Guide |
 | **Ctrl+Shift+F3** | Welcome Again... |
 | **Ctrl+Shift+F1** | What's New in QuillVille |

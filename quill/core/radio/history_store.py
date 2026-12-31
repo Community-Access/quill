@@ -39,6 +39,7 @@ from quill.core.radio.history import (
 )
 from quill.core.radio.models import RadioStation
 from quill.core.radio.play_queue import normalize_repeat_mode
+from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
 from quill.core.radio.search_history import from_json as search_history_from_json
 from quill.core.radio.search_history import to_json as search_history_to_json
 
@@ -315,10 +316,12 @@ def load_history(data_dir: Path) -> RadioHistory:
         )
         entries = raw.get("stations")
         for entry in entries if isinstance(entries, list) else []:
-            if not isinstance(entry, dict):
-                continue
+            if not isinstance(entry, dict) or entry.get("playlist_source_url"):
+                continue  # malformed provenance is never an ordinary recent stream
             station = RadioStation.from_dict(entry)
-            if station is not None:
+            if station is not None and not (
+                is_followed_row(station) or is_guarded_session(station)
+            ):
                 history.stations.append(station)
         del history.stations[_MAX_ENTRIES:]
     return history
@@ -455,7 +458,11 @@ def snapshot_history(history: RadioHistory) -> TicketedSnapshot:
         "ai_copilot_model": history.ai_copilot_model,
         "ai_codex_model": history.ai_codex_model,
         "ai_picture_consent": list(history.ai_picture_consent),
-        "stations": [station.to_dict() for station in history.stations],
+        "stations": [
+            station.to_dict()
+            for station in history.stations
+            if not (is_followed_row(station) or is_guarded_session(station))
+        ],
     })
     snapshot = TicketedSnapshot(payload)
     snapshot.recovery = history._recovery

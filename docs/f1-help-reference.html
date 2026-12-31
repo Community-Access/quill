@@ -267,7 +267,7 @@ separately in <a href="CONTROL_REFERENCE.md">CONTROL_REFERENCE.md</a>,
 generated from <code>topics.json</code> by
 <code>quill/tools/build_docs.py</code>.</p>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>Control coverage: 413 audited sites (413 helped).</p>
+<p>Control coverage: 418 audited sites (418 helped).</p>
 <h3 id="every-window-and-what-it-is-for">Every window, and what it is
 for</h3>
 <p><strong>ACB Media Podcasts.</strong> Everything ACB Media publishes,
@@ -333,6 +333,9 @@ Your place is sent back to the server as you listen.</p>
 this computer is connected to, shared by Quill Radio and Quill Player.
 Add another, sign in to one again, or remove one; nothing on the server
 itself changes.</p>
+<p><strong>Bridge receive mode.</strong> Choose the operator-permitted
+mode for this one guest listening session. Radio does not send
+subsequent tune commands.</p>
 <p><strong>Browse Sources.</strong> Choose which sources appear in the
 Browse Stations tree. A source that is off is not merely hidden – it is
 never contacted at all.</p>
@@ -408,6 +411,8 @@ Type them in Your tags, separated by commas, and press Enter. The
 directory’s own tags are listed below, read-only, because they are
 searched too. Empty the box to remove your tags; Escape leaves
 everything as it was.</p>
+<p><strong>Export Playlist Snapshot.</strong> Save a snapshot of the
+current public station list without changing your favorites.</p>
 <p><strong>Export Rules.</strong> Save this lineup’s rules to a file, to
 share or to use on another computer.</p>
 <p><strong>Find Streams from a Website.</strong> Point Quill Radio at a
@@ -425,6 +430,10 @@ plays a random stream from the rows shown.</p>
 screen: the two doors to stations – Browse Stations for wandering by
 category, Find Stations for searching by name – and the button that
 opens Browse right now.</p>
+<p><strong>Follow Online Playlist.</strong> Keep a changing public
+playlist as one favorite. Enter its public address and name.</p>
+<p><strong>Followed Playlist Stations.</strong> Review the latest or
+cached list. Select a station for guarded play or its address.</p>
 <p><strong>Go To.</strong> Every place in Quill Radio, one keystroke
 away: a numbered list of destinations that never renumbers itself. Press
 an entry’s number to go there – open or not, it opens or comes to the
@@ -449,6 +458,9 @@ with those rules is made.</p>
 <p><strong>Import Stations.</strong> Bring stations in from a playlist
 file – M3U, PLS – or another player’s export. What arrives lands in your
 favorites; nothing already there is touched.</p>
+<p><strong>Initial bridge frequency.</strong> Enter the initial
+frequency the operator permits you to request. It does not confirm what
+is actually received.</p>
 <p><strong>Internet Radio.</strong> Field-based station search across
 every enabled directory at once. Type a name, narrow by country,
 language or genre, and play or save what comes back. Browse Stations
@@ -507,11 +519,25 @@ are unique, ignoring capitals.</p>
 <p><strong>New from an Example.</strong> Ready-made lineups, each
 showing a different way rules keep items. The one you choose becomes
 yours; change its rules as you like.</p>
+<p><strong>Operator-confirmed Kiwi bridge.</strong> Confirm the
+operator-published guest bridge and permitted initial frequency. Native
+listening cannot verify tuning.</p>
 <p><strong>Player.</strong> The whole transport in one small window:
 what is playing, where you are in it, and buttons for play, stop,
 skipping, speed, chapters and volume. Ctrl+Shift+G opens it from
 anywhere – or brings it to the front if it is already open – and Escape
 puts you back where you came from.</p>
+<p><strong>Playlist Action.</strong> Play guarded MP3/AAC or compatible
+audio-only HLS, save a guarded station, read its information, copy an
+address, or export a snapshot.</p>
+<p><strong>Playlist Name.</strong> Name your followed playlist. Rename
+it later without changing its source.</p>
+<p><strong>Playlist Station Information.</strong> Read the public
+station and its Found on playlist address. Follow that playlist if
+needed.</p>
+<p><strong>Publisher Artwork.</strong> Review publisher-supplied podcast
+artwork and the publisher text, if present. The image loads only because
+you asked; Close returns without changing playback.</p>
 <p><strong>Quiet Hours.</strong> The window in which this app stops
 speaking on its own: check ticks, new-episode notices, download notices.
 Feeds are still checked and downloads still run – only the announcements
@@ -550,8 +576,10 @@ in the Frequency box then tune it. Preview reviews a tuning change
 without touching the audio, Apply makes it, and Save Preset keeps a
 frequency, mode and filter for that receiver. For OpenWebRX, Open
 Receiver Website lets you choose a different profile if its operator
-allows it; changing the profile may interrupt other listeners. Return to
-Radio and reconnect.</p>
+allows it; changing the profile may interrupt other listeners. UberSDR
+and PhantomSDR directory rows open their websites; only an explicitly
+approved manual Kiwi bridge can listen natively, and Radio cannot
+confirm or change its frequency.</p>
 <p><strong>Radio Recordings.</strong> Everything you have recorded,
 live: the capture being written right now with its size growing, every
 finished file newest first, and upcoming scheduled recordings. Enter
@@ -599,6 +627,9 @@ recordings were still being written. The list gives each one’s station,
 start, how much it recorded and how much is left. Resume All records the
 remaining time of each as a separate file; Skip All records nothing
 more. Neither deletes what was recorded.</p>
+<p><strong>Review Replacement Stream.</strong> Review a public
+replacement stream address and confirm before changing the saved
+station.</p>
 <p><strong>Rules.</strong> The rules of one lineup, each as a sentence:
 what it brings in, how long its items stay, and what it finds now.
 Anything any rule finds is in the lineup. Below them, where new items
@@ -660,6 +691,9 @@ account and no website. It is checked first, so a missing address or
 something already on the list is caught here. With no mail program, the
 whole suggestion goes on your clipboard to paste into any email. Nothing
 is sent at all in Safe Mode.</p>
+<p><strong>Sync Public Radio Library.</strong> Choose a public library
+category and shared folder, review each change and apply only what you
+approve. Private addresses and receiver permissions stay here.</p>
 <p><strong>Test.</strong> One test of a rule: a field, a comparison and
 a value. A number test never matches an item that does not say, so a
 podcast with no length is never ‘at most 10 minutes’.</p>
@@ -1093,6 +1127,17 @@ level) (<code>quill/ui/radio/import_stations_dialog.py</code>)</h4>
 favorites: pick an existing folder, or type a new name to create
 one.</li>
 </ul>
+<h4 id="module-level-quilluiradiolibrary_sync_commandpy">(module level)
+(<code>quill/ui/radio/library_sync_command.py</code>)</h4>
+<ul>
+<li><code>field</code>: Read each proposed change, including address,
+alias and folder. A conflict states which edit would win. Cancel to
+review the changes on the other device before trying again.</li>
+<li><code>apply</code>: Apply this reviewed category to Radio and write
+the shared device file.</li>
+<li><code>cancel</code>: Make no changes to your library or the shared
+folder.</li>
+</ul>
 <h4
 id="linkfinderdialog-quilluiradiolink_finder_dialogpy">LinkFinderDialog
 (<code>quill/ui/radio/link_finder_dialog.py</code>)</h4>
@@ -1235,8 +1280,8 @@ and filter as a named receiver preset.</li>
 <li><code>self._refresh</code>: Refresh public receiver
 directories.</li>
 <li><code>self._manual</code>: Add a public HTTPS receiver address by
-hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR
-receiver, then give its address and a name.</li>
+hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX, WebSDR,
+UberSDR or PhantomSDR receiver, then give its address and a name.</li>
 <li><code>self._website</code>: Open the highlighted receiver website in
 the default browser. For OpenWebRX, use its own profile controls only
 with operator permission.</li>
@@ -1248,8 +1293,9 @@ id="listencontrols-quilluiradioreceiver_listen_controlspy">ListenControls
 (<code>quill/ui/radio/receiver_listen_controls.py</code>)</h4>
 <ul>
 <li><code>self.listen</code>: Play the highlighted FM-DX, KiwiSDR or
-OpenWebRX receiver inside Radio. You are asked before the first
-connection. Then Up and Down in the Frequency box tune it.</li>
+OpenWebRX receiver inside Radio, or one explicitly operator-confirmed
+Phantom bridge. You are asked before connecting. Up and Down tune a
+supported dial; a manual bridge cannot confirm frequency.</li>
 <li><code>self.stop</code>: Stop listening to the receiver and release
 its connection.</li>
 </ul>
@@ -1320,6 +1366,14 @@ each for the time it had left. What was already captured is kept as it
 is.</li>
 <li><code>skip_btn</code>: Leaves all of these recordings unfinished.
 Nothing more is recorded, and every part already captured is kept.</li>
+</ul>
+<h4 id="module-level-quilluiradiosaved_receiver_commandspy">(module
+level) (<code>quill/ui/radio/saved_receiver_commands.py</code>)</h4>
+<ul>
+<li><code>save</code>: Save the highlighted public HTTPS receiver
+address for future listening and optional sync.</li>
+<li><code>forget</code>: Remove the selected saved receiver identity.
+Does not interrupt playback or delete presets.</li>
 </ul>
 <h4
 id="schedulerecordingdialog-quilluiradioschedule_recording_dialogpy">ScheduleRecordingDialog
@@ -3330,9 +3384,9 @@ it plays without a connection. Unavailable until an episode is
 selected.</li>
 <li><code>self._pause_btn</code>: Pauses the selected episode’s download
 while it is running, or resumes it when it is paused.</li>
-<li><code>self._remove_download_btn</code>: Deletes the downloaded file
-of the selected episode to free space. The episode stays in the podcast
-and can still be streamed.</li>
+<li><code>self._remove_download_btn</code>: Moves the selected episode
+download to the system Trash or Recycle Bin. The episode stays in the
+podcast and can still be streamed.</li>
 <li><code>self._chapters_btn</code>: Lists the selected episode’s
 chapters so you can jump straight to one. Unavailable when the episode
 has no chapters.</li>
@@ -7170,7 +7224,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 35 audited sites (35 helped).</p>
+<p>Control coverage: 39 audited sites (39 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -7258,6 +7312,12 @@ and starting the installer, and at the end the result, with a bar beside
 it. QuillVille’s main window stays usable; Alt+Tab goes between them.
 Cancel, or Escape, stops every download still going and deletes what had
 arrived.</p>
+<p><strong>Windows titled “Finished updating …”.</strong> What an app’s
+update is doing after the app closed for it: one line saying what is
+happening, and a bar beside it. Cancel stops the update before anything
+is changed, and is offered only while that is safe. Close, or Escape,
+closes this window only: the update keeps going, and the app opens again
+by itself and says how it went.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -7279,6 +7339,12 @@ or Escape, changes nothing. Copy puts the notes on the clipboard.</p>
 this app in every version newer than the one on this computer, newest
 first, each under a line naming the version and when it was released, to
 read with the arrow keys. Copy puts them on the clipboard.</p>
+<p><strong>Windows titled “Updating …”.</strong> What an app’s update is
+doing after the app closed for it: one line saying what is happening,
+and a bar beside it. Cancel stops the update before anything is changed,
+and is offered only while that is safe. Close, or Escape, closes this
+window only: the update keeps going, and the app opens again by itself
+and says how it went.</p>
 <h3 id="every-authored-control-help-sentence-6">Every authored control
 help sentence</h3>
 <h4
@@ -7331,6 +7397,12 @@ Escape does the same.</li>
 <ul>
 <li><code>copy_button</code>: Copy the whole report to the
 clipboard.</li>
+</ul>
+<h4 id="updatewindow-quillappsquillville_update_windowpy">UpdateWindow
+(<code>quill/apps/quillville_update_window.py</code>)</h4>
+<ul>
+<li><code>panel</code>: One app’s update, after the app closed for it: a
+line saying what is happening and a bar beside it.</li>
 </ul>
 <h4
 id="quillvilleviewmixin-quillappsquillville_viewpy">QuillVilleViewMixin

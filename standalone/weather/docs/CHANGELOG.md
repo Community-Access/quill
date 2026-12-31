@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [3.2.5]
+
+- **Install and restart now says what it is doing.** Quill Weather closes and a small
+  window titled "Updating Quill Weather" follows the update in words and with a
+  progress bar: waiting for Quill Weather to close, preparing, closing programs,
+  installing the shared runtime or Quill Weather with its percentage, finishing.
+  Each new step is spoken at most every thirty seconds. Cancel stops the
+  update before anything is changed and is offered only while that is safe;
+  when it goes, one sentence says why. Close, or Escape, closes only the
+  window and never stops the update. When it is done, Weather opens again and
+  says "Updated to 3.2.5."; a failed update goes back to the version you
+  had, as before, and says so. The installer runs quietly unless
+  QuillVille's Options, Show Each Installer's Full Setup Window, is on.
+- **The installer reports its progress, and a quiet first install from
+  QuillVille gives you a desktop icon and leaves out the documentation.**
+
 ## [3.2.4]
 
 - **Installs and updates are much faster.** Quill Weather now lays down about

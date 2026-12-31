@@ -61,6 +61,19 @@ def identify_song(host: Any) -> None:
 
     controller = getattr(host, "_radio_controller", None)
     station = getattr(getattr(controller, "state", None), "station", None)
+    from quill.core.radio.public_audio_session import (
+        is_capability_url,
+        is_followed_row,
+        is_guarded_session,
+    )
+
+    if (
+        is_guarded_session(station)
+        or is_followed_row(station)
+        or is_capability_url(getattr(station, "stream_url", "") or "")
+    ):
+        host._announce("Song recognition is not available for guarded playlist playback.")
+        return
     service = _service(host)
     if service == song_recognition.SERVICE_AUDD:
         blocker = song_recognition.precheck(

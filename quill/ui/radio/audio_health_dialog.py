@@ -202,6 +202,12 @@ def _gather(host: Any) -> AudioHealthFacts:
     except Exception:  # noqa: BLE001 - an absent adapter is the ordinary case
         optilab = False
 
+    extra: tuple[HealthRow, ...] = ()
+    if active == "mpv" and getattr(engine, "_loaded", False):
+        seconds = getattr(getattr(engine, "live_extras", None), "applied_refill", None)
+        if seconds is not None:
+            extra = (HealthRow("Stream refill target", f"{seconds:g} seconds (adaptive)."),)
+
     return AudioHealthFacts(
         active_engine=active,
         engine_preference=preference,
@@ -217,6 +223,7 @@ def _gather(host: Any) -> AudioHealthFacts:
         recording_folder_exists=exists,
         recording_folder_writable=writable,
         active_recordings=int(getattr(recorder, "active_count", 0) or 0),
+        extra=extra,
     )
 
 

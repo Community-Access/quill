@@ -350,7 +350,7 @@ audio-files = ["soundfile>=0.14.0"]
 # are already in the runtime; they are named so the helper's closure is one group.
 player-plugins = [
     "pedalboard==0.9.26",
-    "av==19.0.1",
+    "av==19.0.2",
     "numpy>=2.5.3",
     "sounddevice>=0.5.6",
 ]

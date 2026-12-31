@@ -1234,6 +1234,31 @@ support</strong> opens a blank message to the same address, for anything
 you would rather say in your own words. The address and the subject are
 put on the clipboard first, so if no mail program opens you can paste
 them into any email.</p>
+<p>When you choose <strong>Install and restart now</strong>, QUILL Scan
+closes and a small window opens in its place, titled “Updating QUILL
+Scan”. It says what the update is doing, for example “Waiting for QUILL
+Scan to close”, “Installing the shared runtime: 40 percent” or
+“Finishing”, with a progress bar beside it, and you hear each new step,
+at most every thirty seconds. The installer runs quietly, with no pages
+to answer.</p>
+<ul>
+<li><strong>Cancel</strong> stops the update before anything is changed,
+and Scan opens again as it was. It is there only while stopping is safe.
+Once the update is replacing files it is turned off, and you hear why:
+stopping part-way could leave Scan broken.</li>
+<li><strong>Close</strong>, or Escape, closes only that window. The
+update keeps going.</li>
+</ul>
+<p>When it is done, Scan opens again by itself and says, for example,
+“Updated to 1.3.4.” If the new version cannot be installed or does not
+start, Scan goes back to the version you had and tells you what
+happened; nothing of yours is changed. An update that brings a new
+QuillVille Runtime makes Windows close the small window part-way. The
+update carries on, and Scan still opens again when it is done.</p>
+<p>If you would rather answer the installer’s own pages, turn on
+<strong>Show Each Installer’s Full Setup Window</strong> in QuillVille’s
+Options menu. A portable copy updates without this window: Scan closes,
+its folder is swapped for the new one, and it opens again.</p>
 <p>Press <strong>Ctrl+Shift+P</strong> to search menu commands. Type
 part of a name, move into the matching list and press Enter to execute.
 Escape closes the palette. A command that cannot run right now says so
@@ -3599,7 +3624,9 @@ removes the page at once; then <strong>Also delete a removed page’s
 picture file, when not asked</strong> decides whether its picture goes
 to the Recycle Bin too (off by default, so the file is kept). A file is
 never erased outright, only sent to the Recycle Bin, where you can
-restore it.</p>
+restore it (called Trash on macOS). If the system refuses the move, the
+picture remains in its original location; only its page is removed from
+the assembly.</p>
 <p><strong>Ctrl+Z</strong> in the page list, or <strong>Page &gt;
 Arrange &gt; Undo last arrangement</strong>, reverses a move, insertion
 or removal, and the picture changes that made a new working copy; Scan

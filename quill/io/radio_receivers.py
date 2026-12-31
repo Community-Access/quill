@@ -18,6 +18,10 @@ from urllib.parse import urlsplit
 import httpx
 
 from quill.core.radio.receiver_dial import band_from_static_data
+from quill.core.radio.receiver_public_directories import (
+    parse_phantomsdr_payload,
+    parse_ubersdr_payload,
+)
 from quill.core.radio.receivers import (
     ReceiverBand,
     ReceiverCache,
@@ -38,6 +42,8 @@ except (ImportError, AttributeError):  # pragma: no cover - an optional transpor
 
 FMDX_URL = "https://servers.fmdx.org/api/"
 KIWI_URL = "https://cdn.aethersdr.com/kiwi.json"
+UBER_URL = "https://instances.ubersdr.org/api/instances"
+PHANTOM_URL = "https://phantomsdr.duckdns.org/api/v1/all"
 MAX_BYTES = 2 * 1024 * 1024
 TIMEOUT_SECONDS = 15.0
 
@@ -48,18 +54,24 @@ def _get_json(url: str) -> object:
         follow_redirects=False,
         headers={"User-Agent": "QUILL-Radio/4.0"},
     ) as client:
-        response = client.get(url)
-        response.raise_for_status()
-        content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-        if content_type != "application/json":
-            raise ValueError("The receiver directory returned an unexpected content type.")
-        if len(response.content) > MAX_BYTES:
-            raise ValueError("The receiver directory response is too large.")
-        return json.loads(response.content)
+        deadline = time.monotonic() + TIMEOUT_SECONDS
+        with client.stream("GET", url) as response:
+            response.raise_for_status()
+            content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+            if content_type != "application/json":
+                raise ValueError("The receiver directory returned an unexpected content type.")
+            body = bytearray()
+            for block in response.iter_bytes(chunk_size=64 * 1024):
+                if time.monotonic() > deadline:
+                    raise ValueError("The receiver directory took too long to respond.")
+                if len(body) + len(block) > MAX_BYTES:
+                    raise ValueError("The receiver directory response is too large.")
+                body.extend(block)
+        return json.loads(body)
 
 
 def fetch_receivers() -> tuple[ReceiverCache, tuple[RemoteReceiver, ...]]:
-    """Fetch FM-DX and Kiwi directories independently, preserving partial results."""
+    """Fetch four directories independently, preserving partial results."""
     now = datetime.now(UTC)
     found: list[RemoteReceiver] = []
     failed: list[str] = []
@@ -71,6 +83,14 @@ def fetch_receivers() -> tuple[ReceiverCache, tuple[RemoteReceiver, ...]]:
         found.extend(parse_kiwi_payload(_get_json(KIWI_URL)))
     except (httpx.HTTPError, json.JSONDecodeError, ValueError, OSError):
         failed.append("AetherSDR KiwiSDR")
+    try:
+        found.extend(parse_ubersdr_payload(_get_json(UBER_URL)))
+    except (httpx.HTTPError, json.JSONDecodeError, ValueError, OSError):
+        failed.append("UberSDR")
+    try:
+        found.extend(parse_phantomsdr_payload(_get_json(PHANTOM_URL)))
+    except (httpx.HTTPError, json.JSONDecodeError, ValueError, OSError):
+        failed.append("PhantomSDR")
     receivers = normalize_receivers(found)
     cache = ReceiverCache(receivers=receivers, fetched_at=now, failed_sources=tuple(failed))
     return cache, receivers

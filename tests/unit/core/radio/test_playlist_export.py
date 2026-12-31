@@ -76,3 +76,35 @@ def test_victor_xspf_round_trip_preserves_selected_order_and_unicode() -> None:
     assert [(s.name, s.stream_url) for s in parse_xspf(text)] == [
         (fav.display_label, fav.station.stream_url) for fav in favorites
     ]
+
+
+def test_explicit_export_public_selector_is_preserved_without_relaxing_collection_policy():
+    from quill.core.public_collection import portable_address
+    from quill.core.radio.playlist_export import public_export_address
+
+    address = "https://radio.example/City%20FM?style=a&station=b&mp=%2Fstream"
+    assert public_export_address(address) == address
+    assert not portable_address(address)
+    for unsafe in (
+        "https://radio.example/live?token=secret",
+        "https://radio.example/live?%73ignature=secret",
+        "https://radio.example/live?X-Amz-Signature=secret",
+        "https://radio.example/live?station=one&session=secret",
+        "https://radio.example/live?unknown=secret",
+        "https://user:pass@radio.example/live",
+        "http://127.0.0.1/" + "x" * 43 + "/stream",
+        "https://radio.example/live?mp=http%3A%2F%2F127.0.0.1",
+        "https://radio.example/live#private",
+    ):
+        assert not public_export_address(unsafe)
+
+
+def test_generic_export_excludes_guarded_raw_rows_and_capabilities():
+    from quill.core.radio.favorites import FavoriteStation
+    from quill.core.radio.models import RadioStation
+    from quill.core.radio.playlist_export import portable_favorites
+
+    source = "https://source.example/list"
+    raw = RadioStation("Raw", "https://radio.example/live", playlist_source_url=source)
+    capability = RadioStation("Local", "http://127.0.0.1/" + "x" * 43 + "/stream")
+    assert not portable_favorites([FavoriteStation(raw), FavoriteStation(capability)])

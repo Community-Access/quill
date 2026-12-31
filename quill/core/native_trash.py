@@ -63,7 +63,7 @@ def _trash_windows(path: Path) -> None:
         ]
 
         def __init__(self) -> None:
-            self._wrap_(self)
+            DesignatedWrapPolicy._wrap_(self, self)
             self.recycled = False
 
         def StartOperations(self) -> None:

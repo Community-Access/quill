@@ -35,6 +35,7 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     "core/podcasts/collection_review.py::mark_reviewed": "content",
     "core/sync/cast_collection_device.py::claim_device_identity": "content",
     "core/sync/cast_collection_merge.py::publish": "content",
+    "core/radio/followed_playlists.py::_refresh_locked": "cache",
     # The Audiobookshelf servers the listener connected (<data>/audiobookshelf/
     # servers.json, shared by Quill Radio and Quill Player): name, address,
     # user name, the certificate they chose to trust. Their own list, written
@@ -82,6 +83,11 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     "core/live_moment.py::save_live_moment": "content",
     "core/pinned_playback.py::save_pinned_slots": "content",
     "core/radio/receiver_presets.py::save_preset": "content",
+    # Explicit public-only sync: versioned records with tombstones, and local device identity.
+    "core/sync/radio_library_merge.py::publish": "content",
+    "core/sync/radio_library_local.py::apply_local": "content",
+    "core/sync/radio_library_local.py::claim_device_identity": "content",
+    "core/radio/saved_receivers.py::save_saved_receivers": "content",
     # Remote-receiver consent (<data>/radio_receiver_consent.json): the receivers
     # the listener ticked "Remember my choice" for, as a flat sorted list of
     # identities. Default is to ask, so an unreadable file means "ask again".

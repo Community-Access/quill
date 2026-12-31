@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Windows code signing (Authenticode via Azure Trusted
 Signing)</title>
@@ -36,27 +36,6 @@ Signing)</title>
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -163,7 +142,34 @@ Signing)</title>
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -211,7 +217,7 @@ Signing)</title>
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -409,15 +415,26 @@ MSYS shell.</li>
 <p>The dlib authenticates with the ambient Azure credential
 (<code>DefaultAzureCredential</code>):</p>
 <ul>
-<li><strong>Dev box:</strong> <code>az login</code> once.
+<li><p><strong>Dev box:</strong> <code>az login</code> once.
 <code>python scripts\code_signing.py doctor</code> reports whether a
-credential is visible.</li>
-<li><strong>CI:</strong> no workflow in this repository has an Azure
+credential is visible, and which login folder it came from. It does not
+check that the account may sign.</p></li>
+<li><p><strong>Dev box whose everyday Azure login is a different
+account:</strong> sign in to a separate folder, and the signer uses it
+by itself from then on:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">AZURE_CONFIG_DIR</span> <span class="op">=</span> <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">USERPROFILE</span><span class="st">\.azure-signing&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>az login <span class="op">--</span>tenant <span class="op">&lt;</span>directory ID of the signing account<span class="op">&gt;</span></span></code></pre></div>
+<p>The order is <code>AZURE_CONFIG_DIR</code> if it is set, then
+<code>~\.azure-signing</code> if someone has signed in there, then the
+normal <code>az login</code>. The folder holds login tokens, so never
+copy or sync it.</p></li>
+<li><p><strong>CI:</strong> no workflow in this repository has an Azure
 credential today, so every build made in GitHub Actions is unsigned. A
 CI signer would need a workload identity or service principal (an
 <code>AZURE_*</code> environment credential or a federated GitHub OIDC
 login) with the <strong>Trusted Signing Certificate Profile
-Signer</strong> role on the account.</li>
+Signer</strong> role on the account.</p></li>
 </ul>
 <h2 id="the-opt-in--fail-open-contract">The opt-in / fail-open
 contract</h2>
@@ -601,9 +618,9 @@ zip over the CI ones
 (<code>gh release upload v1.0.0 &lt;files&gt; --clobber</code>), then
 list it with <code>publish_release.py --existing</code>; the publish
 check refuses the unsigned CI files otherwise.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">QUILL_SIGN</span> <span class="op">=</span> <span class="st">&quot;1&quot;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>python scripts\build_windows_distribution<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>bundle-python <span class="op">--</span>compile-installer</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">QUILL_SIGN</span> <span class="op">=</span> <span class="st">&quot;1&quot;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>python scripts\build_windows_distribution<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>bundle-python <span class="op">--</span>compile-installer</span></code></pre></div>
 <h3 id="standalone-apps">Standalone apps</h3>
 <p>Each <code>standalone/&lt;app&gt;/scripts/build_release.ps1</code>
 takes a <code>-Sign</code> switch: Quill Radio, QUILL Cast, QUILL
@@ -615,8 +632,8 @@ takes the same switch. With it, the script signs the shared runtime
 (where present) and the portable app dir before zipping, then passes
 <code>/DSign</code> + the mapping to ISCC so Inno signs the
 <code>Setup.exe</code> and uninstaller during compile:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build_release<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Sign</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build_release<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Sign</span></code></pre></div>
 <p>Without <code>-Sign</code>, the payload <code>sign-build</code> step
 prints a “skipped” line and ISCC is invoked with no sign arguments, so
 the build is byte-for-byte what it was before. Each script calls
@@ -633,10 +650,10 @@ include <code>*.pyd</code> signs every CPython extension module too
 (hundreds of files across the embedded runtime + wxPython) – thorough,
 but slower and more expensive. Choose per release.</p>
 <h2 id="verifying-a-signature">Verifying a signature</h2>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>python scripts\code_signing<span class="op">.</span><span class="fu">py</span> verify dist\<span class="op">...</span>\Quill-for-All-Setup-<span class="op">&lt;</span>ver<span class="op">&gt;.</span><span class="fu">exe</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># or, authoritatively:</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>signtool verify <span class="op">/</span>pa <span class="op">/</span>v <span class="op">&lt;</span>file<span class="op">&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>python scripts\code_signing<span class="op">.</span><span class="fu">py</span> verify dist\<span class="op">...</span>\Quill-for-All-Setup-<span class="op">&lt;</span>ver<span class="op">&gt;.</span><span class="fu">exe</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># or, authoritatively:</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>signtool verify <span class="op">/</span>pa <span class="op">/</span>v <span class="op">&lt;</span>file<span class="op">&gt;</span></span></code></pre></div>
 <p><code>signtool verify /pa /v</code> is the source of truth for the
 embedded signature. Note that <code>Get-AuthenticodeSignature</code> can
 report a <em>catalog</em> signer (e.g.

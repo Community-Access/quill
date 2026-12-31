@@ -13,9 +13,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException, InvalidOperation
 from enum import StrEnum
-from urllib.parse import urlsplit
 
 OPENWEBRX_PROFILE_GUIDANCE = (
     "Changing the OpenWebRX profile can interrupt other listeners. "
@@ -39,6 +38,8 @@ class ReceiverType(StrEnum):
     KIWI_SDR = "KiwiSDR"
     OPENWEBRX = "OpenWebRX"
     WEBSDR = "WebSDR"
+    UBER_SDR = "UberSDR"
+    PHANTOM_SDR = "PhantomSDR"
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,6 +65,8 @@ class RemoteReceiver:
     session_limit: str = ""
     offline: bool = False
     last_verified: datetime | None = None
+    #: Manual, operator-confirmed bridge request. Never loaded from a directory or cache.
+    bridge_initial: ReceiverPreset | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,12 +107,21 @@ class ReceiverLiveState:
 
 
 def public_https_address(value: object) -> str:
-    text = str(value or "").strip()
-    try:
-        parts = urlsplit(text)
-    except ValueError:
+    from quill.core.net_public import RefusedAddress, check_url
+
+    if not isinstance(value, str):
         return ""
-    if parts.scheme.lower() != "https" or not parts.hostname or parts.query:
+    text = value.strip()
+    try:
+        parts = check_url(text)
+    except (RefusedAddress, ValueError):
+        return ""
+    if (
+        parts.scheme.lower() != "https"
+        or parts.query
+        or parts.fragment
+        or any(char.isspace() for char in text)
+    ):
         return ""
     return text.rstrip("/")
 
@@ -151,6 +163,7 @@ def filter_receivers(
             receiver.country,
             receiver.receiver_type.value,
             receiver.source,
+            receiver.operator_notes,
             receiver.address,
         )).casefold()
         if words and not all(word in searchable for word in words):
@@ -195,9 +208,9 @@ def parse_frequency(value: str, *, default_khz: bool = False) -> Decimal | None:
             multiplier = Decimal("0.001")
     try:
         mhz = Decimal(text) * multiplier
-    except (InvalidOperation, ValueError):
-        return None
-    if mhz != mhz.quantize(Decimal("0.000001")):
+        if not mhz.is_finite() or mhz != mhz.quantize(Decimal("0.000001")):
+            return None
+    except (DecimalException, ValueError):
         return None
     return mhz.normalize()
 

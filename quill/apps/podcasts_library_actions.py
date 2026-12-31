@@ -447,12 +447,7 @@ class CastLibraryActionsMixin:
         self.podcast_stop()
 
     def _on_library_remove_episode_download(self) -> None:
-        """Delete this episode's file; the subscription and played state stay.
-
-        Confirmation is the spoken outcome rather than a dialog: one episode is
-        a small, re-downloadable thing, and the show-wide Remove All Downloads
-        (which is not) keeps its confirmation.
-        """
+        """Trash one redownloadable copy; keep follow and played state."""
         from pathlib import Path
 
         pair = self._selected_episode()

@@ -130,7 +130,7 @@ def test_pending_release_build_numbers_match_the_source() -> None:
     from quill.apps import podcasts_menu, radio
     from quill.core import lite
 
-    assert (radio._VERSION, radio._BUILD) == ("4.0.2", 1)
+    assert (radio._VERSION, radio._BUILD) == ("4.1.0", 1)
     assert (podcasts_menu.APP_VERSION, podcasts_menu.APP_BUILD) == ("2.1.0", 1)
     assert (lite.APP_VERSION, lite.APP_BUILD) == ("2.0.0", 1)
     assert __build__ == 2
@@ -244,7 +244,7 @@ def test_quills_installer_file_version_carries_the_build() -> None:
 
 def test_the_launcher_file_version_carries_the_build() -> None:
     launcher = _script("build_native_launcher")
-    assert launcher.product_file_version(launcher.PRODUCTS["radio"]) == "4.0.2.1"
+    assert launcher.product_file_version(launcher.PRODUCTS["radio"]) == "4.1.0.1"
     assert launcher.product_file_version(launcher.PRODUCTS["cast"]) == "2.1.0.1"
     for product in launcher.PRODUCTS.values():
         parts = launcher.product_file_version(product).split(".")
@@ -281,12 +281,12 @@ def test_the_release_script_takes_the_next_build_and_checks_the_source() -> None
         "quill-radio-v4.0.1-build.1",
         "quill-radio-v4.0.1-build.2",
     ]
-    assert script.resolve("radio", "4.0.2", tags=lambda: tags) == (1, "4.0.2.1", "")
+    assert script.resolve("radio", "4.1.0", tags=lambda: tags) == (1, "4.1.0.1", "")
     # Once build 1 is published, source must move to the next build.
-    tags.append("quill-radio-v4.0.2-build.1")
-    build, file_version, problem = script.resolve("radio", "4.0.2", tags=lambda: tags)
+    tags.append("quill-radio-v4.1.0-build.1")
+    build, file_version, problem = script.resolve("radio", "4.1.0", tags=lambda: tags)
     assert build == 2 and file_version == "" and "_BUILD = 1" in problem
-    build, file_version, problem = script.resolve("radio", "4.0.2", build=3, tags=lambda: tags)
+    build, file_version, problem = script.resolve("radio", "4.1.0", build=3, tags=lambda: tags)
     assert build == 3 and file_version == "" and "_BUILD = 1" in problem
 
 

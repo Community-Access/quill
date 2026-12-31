@@ -1,5 +1,21 @@
 # QUILL Scan changelog
 
+## 1.3.4
+
+- **Install and restart now says what it is doing.** QUILL Scan closes and a small
+  window titled "Updating QUILL Scan" follows the update in words and with a
+  progress bar: waiting for QUILL Scan to close, preparing, closing programs,
+  installing the shared runtime or QUILL Scan with its percentage, finishing.
+  Each new step is spoken at most every thirty seconds. Cancel stops the
+  update before anything is changed and is offered only while that is safe;
+  when it goes, one sentence says why. Close, or Escape, closes only the
+  window and never stops the update. When it is done, Scan opens again and
+  says "Updated to 1.3.4."; a failed update goes back to the version you
+  had, as before, and says so. The installer runs quietly unless
+  QuillVille's Options, Show Each Installer's Full Setup Window, is on.
+- **The installer reports its progress, and a quiet first install from
+  QuillVille gives you a desktop icon and leaves out the documentation.**
+
 ## 1.3.3
 
 - **Help > What's New opens this version's notes; Help > Changelog has every

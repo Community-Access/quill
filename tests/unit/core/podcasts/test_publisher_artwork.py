@@ -160,3 +160,25 @@ def test_cast_explains_artwork_preview_in_context_help():
 
     purpose = cast_help.purpose_for_title("Publisher Artwork")
     assert "publisher-supplied" in purpose and "playback" in purpose
+
+
+def test_radio_browse_rows_offer_same_artwork_without_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.core.radio.browse_libraries import _episode_leaves
+    from quill.core.radio.row_actions import VIEW_ARTWORK, actions_for
+
+    mock = Mock(side_effect=AssertionError("browse must never fetch artwork"))
+    monkeypatch.setattr(net_public, "fetch", mock)
+    feed = parse_feed(FEED)
+    nodes = _episode_leaves(feed, "https://example.org/feed.xml", source="Subscribed Podcasts")
+    assert nodes[0].station.artwork == Artwork(
+        "Episode artwork for First episode", "https://example.org/first.png"
+    )
+    assert nodes[1].station.artwork.publisher_text == "Blue logo"
+    assert VIEW_ARTWORK in [row.id for row in actions_for("podepisode", station=nodes[0].station)]
+    private = _episode_leaves(
+        feed, "https://example.org/feed.xml", source="Subscribed Podcasts", private=True
+    )
+    assert all(node.station.artwork is None for node in private)
+    mock.assert_not_called()

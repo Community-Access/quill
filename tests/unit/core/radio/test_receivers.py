@@ -43,6 +43,9 @@ def test_frequency_accepts_mhz_and_khz_and_rejects_bad_values() -> None:
     assert parse_frequency("7100000 Hz") == Decimal("7.1")
     assert parse_frequency("not a frequency") is None
     assert parse_frequency("7100.0001 kHz") is None
+    assert parse_frequency("Infinity") is None
+    assert parse_frequency("NaN") is None
+    assert parse_frequency("1e99999999 MHz") is None
 
 
 def test_unknown_permission_never_allows_tuning() -> None:

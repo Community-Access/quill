@@ -310,3 +310,49 @@ def test_openwebrx_profile_help_and_explicit_website_route(wx_session_app, monke
     finally:
         dialog.Destroy()
         frame.Destroy()
+
+
+def test_new_directory_types_show_notes_and_use_browser_without_connecting(
+    wx_session_app, monkeypatch, tmp_path
+):
+    from quill.core.radio.receivers import ReceiverCache
+    from quill.ui.radio import receiver_dialog
+
+    monkeypatch.setattr(receiver_dialog, "app_data_dir", lambda: tmp_path)
+    launch = Mock(return_value=True)
+    monkeypatch.setattr(wx, "LaunchDefaultApplication", launch)
+    rows = tuple(
+        RemoteReceiver(
+            identity=f"https://{label}.example.org",
+            name=label,
+            location="Tucson",
+            country="US",
+            receiver_type=kind,
+            address=f"https://{label}.example.org",
+            website=f"https://{label}.example.org",
+            source="Test directory",
+            operator_notes="Antenna: dipole; Equipment: RX888",
+        )
+        for label, kind in (("Uber", ReceiverType.UBER_SDR), ("Phantom", ReceiverType.PHANTOM_SDR))
+    )
+    frame = wx.Frame(None)
+    session, tasks = Mock(), Mock()
+    dialog = RadioReceiverDialog(frame, tasks, announce=Mock(), session=session)
+    try:
+        cache = ReceiverCache(rows)
+        dialog._received_refresh((cache, rows))
+        dialog._type.SetValue("PhantomSDR")
+        dialog._apply_filters()
+        assert len(dialog._rows) == 1
+        assert "Antenna: dipole" in dialog._details.GetValue()
+        assert "Native listening and tuning are not verified" in dialog._details.GetValue()
+        assert not dialog._listen.listen.IsEnabled()
+        assert dialog._website.IsEnabled()
+        session.listen.assert_not_called()
+        launch.assert_not_called()
+        dialog._open_website()
+        launch.assert_called_once_with("https://Phantom.example.org")
+        session.listen.assert_not_called()
+    finally:
+        dialog.Destroy()
+        frame.Destroy()
