@@ -24,6 +24,7 @@ from typing import Any
 
 import pytest
 
+from quill.apps.transcribe_insert_voice import TranscribeInsertVoiceMixin
 from quill.core.keymap import DEFAULT_KEYMAP
 from quill.core.lite.commands import COMMANDS
 from quill.core.lite.parity import COMMAND_EQUIVALENTS
@@ -86,8 +87,11 @@ def test_dictation_settings_shows_the_family_settings_key() -> None:
     assert second_keys()["edit_dictation_settings"] == chord("tools.windows_dictation_settings")
 
 
-class _Host:
+class _Host(TranscribeInsertVoiceMixin):
     """Just enough of QuillTranscribeFrame for the real menu builder."""
+
+    # Insert by voice has a real settings-backed check state. Do not let the
+    # event-handler recorder below substitute a void lambda for its getter.
 
     def __init__(self, frame: Any) -> None:
         from quill.core.transcribe.settings import TranscribeSettings
@@ -137,8 +141,8 @@ class _Host:
         return lambda *_a, **_k: self.ran.append(name)
 
 
-@pytest.fixture()
-def transcribe_menu(monkeypatch: pytest.MonkeyPatch) -> Any:
+@pytest.fixture(params=[True, False], ids=["insert_by_voice_on", "insert_by_voice_off"])
+def transcribe_menu(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest) -> Any:
     from quill.apps.transcribe_menus import build_menu_bar
 
     app = wx.App.Get() or shared_wx_app()
@@ -152,10 +156,22 @@ def transcribe_menu(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(wx, "AcceleratorTable", table)
     frame = wx.Frame(None)
     host = _Host(frame)
-    build_menu_bar(host, title="QUILL Transcribe", version="1.0.0")
-    yield frame.GetMenuBar(), tables[-1]
-    frame.Destroy()
-    del app
+    host._settings.insert_by_voice = request.param
+    try:
+        build_menu_bar(host, title="QUILL Transcribe", version="1.0.0")
+        menu = frame.GetMenuBar()
+        insert_by_voice = [
+            item
+            for item in _items(menu)
+            if item.GetItemLabel() == "Insert Abbreviations and Clips by &Voice (Alt+O, V)"
+        ]
+        assert len(insert_by_voice) == 1
+        assert insert_by_voice[0].IsCheckable()
+        assert insert_by_voice[0].IsChecked() is request.param
+        yield menu, tables[-1]
+    finally:
+        frame.Destroy()
+        del app
 
 
 def _rows(menu_bar: Any) -> list[tuple[str, str]]:
