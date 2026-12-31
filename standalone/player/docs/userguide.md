@@ -833,6 +833,24 @@ for every Quill app.
 
 ## 5. Chapters
 
+### Play Checked Chapters
+
+On wxPython 4.4 or later, press **Ctrl+Alt+Shift+X** from the Deck or
+choose **Play > Play Checked Chapters...** to open a temporary window for
+a chaptered local audio file. Move with Up and Down and toggle checks with
+Space. The count, Check All, Clear All and Invert Checks help choose
+non-contiguous chapters. Choose **Finish Current Chapter** (the default
+while playing) to finish even an unchecked current chapter, then play only
+checked chapters that come after it. Earlier checked chapters are skipped.
+Choose **Start Checked Chapters Now** to jump immediately to the first
+checked chapter instead. At the final boundary, playback pauses without
+advancing to another file. Open the picker again and choose **End Checked
+Playback** to restore normal playback; seeking manually, stopping, or
+changing files cancels the plan. Cancel closes the picker without changing
+the plan. This is temporary, never changes the audio, and does not apply
+to multi-file books.
+
+
 Chapters come from M4B chapter atoms, MP3 chapter tags, Podcasting 2.0 lists, and
 **DAISY** navigation. They appear as a **tree**, so a multi-level table of contents
 (common in DAISY) keeps its hierarchy — parts with their chapters nested beneath —

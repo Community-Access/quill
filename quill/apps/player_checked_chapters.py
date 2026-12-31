@@ -23,12 +23,19 @@ def open_picker(host):
     # Load generation distinguishes reopening the very same file.
     generation = getattr(panel, "_checked_generation", 0)
     playing = panel.is_playing()
+
+    def configure(dialog):
+        hook = getattr(host, "_classic_modal_hook", None)
+        if getattr(host, "_classic_active", False) and callable(hook):
+            hook(dialog, "Chapters")
+
     try:
         result = choose(
             host.frame,
             rows,
             playing=playing,
             active=getattr(panel, "_checked_plan", None) is not None,
+            configure=configure,
         )
         if result is None:
             return

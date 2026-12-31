@@ -35,6 +35,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Ctrl+Shift+Down** | Speed Down |
 | **Ctrl+Alt+Right** | Next Chapter |
 | **Ctrl+Alt+Left** | Previous Chapter |
+| **Ctrl+Alt+Shift+X** | Play Checked Chapters (wxPython 4.4+) |
 | **Ctrl+Shift+W** | Where Am I? |
 | **Ctrl+Shift+T** | Time Remaining |
 

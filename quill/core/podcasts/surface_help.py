@@ -39,6 +39,7 @@ from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
 from quill.core.podcasts.arrange_help import PURPOSES as ARRANGE_PURPOSES
 from quill.core.podcasts.artwork import ARTWORK_PURPOSE
 from quill.core.podcasts.audiobook_collections import SURFACE_PURPOSES as AUDIOBOOK_PURPOSES
+from quill.core.podcasts.checked_chapters_help import CHECKED_CHAPTERS_PURPOSE
 from quill.core.public_collection_help import CAST_COLLECTION_PURPOSES
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 from quill.core.windows_dictation.surface_help import (
@@ -47,6 +48,7 @@ from quill.core.windows_dictation.surface_help import (
 )
 
 PURPOSES: dict[str, str] = {
+    "Play Checked Chapters": CHECKED_CHAPTERS_PURPOSE,
     "Publisher Artwork": ARTWORK_PURPOSE,
     **CAST_COLLECTION_PURPOSES,
     "Closing QUILL Cast": (
@@ -577,7 +579,6 @@ PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
 
 # The Progress window, titled "Progress - <app>" (transcription plan 6).
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *PROGRESS_PREFIX_PURPOSES)
-
 
 def purpose_for_title(title: str) -> str:
     """The purpose paragraph for a window titled *title* (never empty)."""

@@ -8,6 +8,8 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.1.0 (development source; not released)
 
+- **Play Checked Chapters (wxPython 4.4+).** Choose non-contiguous chapters, finish the current chapter before continuing or start the checked set now, and pause at the last checked chapter without advancing.
+
 - Preferences > Startup restores the last local listening session paused by default.
   Opt into automatic playback or start fresh. File > Continue Listening and
   File > Forget Last Session let you decide what happens next. The local

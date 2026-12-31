@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
@@ -11,10 +11,7 @@
     */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -37,11 +34,31 @@
         font-size: 1.8em;
       }
     }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -70,11 +87,8 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -98,7 +112,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -115,11 +129,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -141,34 +155,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -185,6 +172,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -2101,7 +2089,7 @@ server changes.</li>
 <li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 452 audited sites (452 helped).</p>
+<p>Control coverage: 459 audited sites (459 helped).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2394,6 +2382,10 @@ and which of them it shows. Up and Down move a place, Hide and Show take
 it out of the list or put it back, Rename gives it your own name, and
 Reset restores the shipped order. Hiding a place never removes what is
 in it.</p>
+<p><strong>Play Checked Chapters.</strong> Choose any chapters of your
+downloaded episode. Finish the current chapter or start immediately from
+the first checked chapter. The listening plan pauses at the last checked
+chapter without advancing the queue.</p>
 <p><strong>Play Queue.</strong> What plays next, in order. Move a row up
 or down to change the order, remove one you have changed your mind
 about, and Enter plays the highlighted episode now without losing the
@@ -4033,7 +4025,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 102 audited sites (102 helped).</p>
+<p>Control coverage: 109 audited sites (109 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4129,6 +4121,10 @@ bottom, or a numbered position. Escape leaves the order unchanged.</p>
 Type or paste its address, which must start with https; an https link on
 the clipboard is already in the box, so Enter plays it. Nothing is
 downloaded or saved.</p>
+<p><strong>Play Checked Chapters.</strong> Choose any chapters of a
+local audio file, then finish your current chapter or play the checked
+chapters from the first. The listening plan ends after the final checked
+chapter and does not change the audio.</p>
 <p><strong>Play History.</strong> The last 50 items you played, newest
 first, each with when it last played. Enter, or Play, opens the item
 again at the place it was left; Delete, or Remove, takes one row off,
@@ -4217,6 +4213,27 @@ position and press Enter.</li>
 list.</li>
 <li><code>cancel</code>: Returns to the selected row without changing
 its position.</li>
+</ul>
+<h4
+id="checkedchaptersdialog-quilluimediachecked_chapters_dialogpy">CheckedChaptersDialog
+(<code>quill/ui/media/checked_chapters_dialog.py</code>)</h4>
+<ul>
+<li><code>self</code>: Choose chapters to play. Use arrows to move and
+Space to check or uncheck.</li>
+<li><code>self.list</code>: Arrow through chapters; Space toggles the
+focused chapter.</li>
+<li><code>self.summary</code>: Number of checked chapters, updated when
+checks change.</li>
+<li><code>self.finish</code>: Finish the chapter currently playing, then
+play only later checked chapters.</li>
+<li><code>self.start</code>: Immediately start the first checked
+chapter, including earlier chapters.</li>
+<li><code>cancel</code>: Close this window without changing playback or
+its existing plan.</li>
+<li><code>button</code>: Change checks without moving or playing any
+chapter.</li>
+<li><code>end_plan</code>: End the listening plan and continue normal
+playback.</li>
 </ul>
 <h4 id="librarydialog-quilluimedialibrary_dialogpy">LibraryDialog
 (<code>quill/ui/media/library_dialog.py</code>)</h4>

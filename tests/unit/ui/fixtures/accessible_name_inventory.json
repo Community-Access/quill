@@ -1198,6 +1198,8 @@
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.Slider": "named",
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.Slider#2": "named",
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.Slider#3": "named",
+  "quill/ui/media/checked_chapters_dialog.py::CheckedChaptersDialog.__init__::wx.ListCtrl": "named",
+  "quill/ui/media/checked_chapters_dialog.py::CheckedChaptersDialog.__init__::wx.TextCtrl": "named",
   "quill/ui/media/go_to_position_dialog.py::GoToPositionDialog.__init__::wx.TextCtrl": "named",
   "quill/ui/media/go_to_position_dialog.py::GoToPositionDialog._spin::wx.SpinCtrl": "named",
   "quill/ui/media/library_dialog.py::LibraryDialog.__init__::wx.ListBox": "named",

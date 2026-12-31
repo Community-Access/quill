@@ -142,8 +142,10 @@ class CheckedChaptersDialog(wx.Dialog):
             self.EndModal(wx.ID_OK)
 
 
-def choose(parent, rows, *, playing, active=False):
+def choose(parent, rows, *, playing, active=False, configure=None):
     with CheckedChaptersDialog(parent, rows, playing=playing, active=active) as dialog:
+        if configure is not None:
+            configure(dialog)
         result = dialog.ShowModal()  # dialog_button_contract: exempt
         if result == wx.ID_NO:
             return "cancel-plan"

@@ -128,3 +128,34 @@ def test_cast_delayed_end_after_checked_boundary_is_ignored():
     cast._on_finished()
     assert cast._state.episode_guid == "ep"
     assert cast.messages == ["Checked chapters finished."]
+
+
+def test_player_classic_picker_configures_temporary_dialog_then_restores_deck(
+    tmp_path, monkeypatch
+):
+    from quill.apps import player_checked_chapters
+
+    path = tmp_path / "episode.mp3"
+    path.touch()
+    events = []
+    panel = SimpleNamespace(has_media=lambda: True, length_ms=lambda: 1000, is_playing=lambda: True)
+    host = SimpleNamespace(
+        _player=panel,
+        _book_path=path,
+        _chapter_nodes=[("One", ("seek", 0), 1)],
+        _chapters=[SimpleNamespace(title="One", start_ms=0, end_ms=1000)],
+        _classic_active=True,
+        _classic_modal_hook=lambda dialog, name: events.append((dialog, name)),
+        _announce=events.append,
+        _focus_deck=lambda: events.append("Deck"),
+        frame=object(),
+    )
+
+    def choose(parent, rows, *, playing, active, configure):
+        assert parent is host.frame and playing and not active
+        configure("dialog")
+        return None
+
+    monkeypatch.setattr(player_checked_chapters, "choose", choose)
+    player_checked_chapters.open_picker(host)
+    assert events == [("dialog", "Chapters"), "Deck"]

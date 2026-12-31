@@ -805,7 +805,7 @@ Control coverage: 418 audited sites (418 helped).
 
 ## QUILL Cast
 
-Control coverage: 452 audited sites (452 helped).
+Control coverage: 459 audited sites (459 helped).
 
 ### Every window, and what it is for
 
@@ -968,6 +968,8 @@ Control coverage: 452 audited sites (452 helped).
 **Place View Details.** Choose how this place presents episodes, counts and positions. Escape changes nothing.
 
 **Places.** The order of the places in the main window, and which of them it shows. Up and Down move a place, Hide and Show take it out of the list or put it back, Rename gives it your own name, and Reset restores the shipped order. Hiding a place never removes what is in it.
+
+**Play Checked Chapters.** Choose any chapters of your downloaded episode. Finish the current chapter or start immediately from the first checked chapter. The listening plan pauses at the last checked chapter without advancing the queue.
 
 **Play Queue.** What plays next, in order. Move a row up or down to change the order, remove one you have changed your mind about, and Enter plays the highlighted episode now without losing the rest of the queue.
 
@@ -1652,7 +1654,7 @@ Control coverage: 452 audited sites (452 helped).
 
 ## QUILL Player
 
-Control coverage: 102 audited sites (102 helped).
+Control coverage: 109 audited sites (109 helped).
 
 ### Every window, and what it is for
 
@@ -1698,6 +1700,8 @@ Control coverage: 102 audited sites (102 helped).
 
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
 
+**Play Checked Chapters.** Choose any chapters of a local audio file, then finish your current chapter or play the checked chapters from the first. The listening plan ends after the final checked chapter and does not change the audio.
+
 **Play History.** The last 50 items you played, newest first, each with when it last played. Enter, or Play, opens the item again at the place it was left; Delete, or Remove, takes one row off, and Clear History empties the list. A file that has moved or been deleted is said, not skipped.
 
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
@@ -1736,6 +1740,16 @@ Control coverage: 102 audited sites (102 helped).
 - `number`: The current position is selected. Type the new position and press Enter.
 - `ok`: Moves this row to the chosen position in the same list.
 - `cancel`: Returns to the selected row without changing its position.
+#### CheckedChaptersDialog (`quill/ui/media/checked_chapters_dialog.py`)
+
+- `self`: Choose chapters to play. Use arrows to move and Space to check or uncheck.
+- `self.list`: Arrow through chapters; Space toggles the focused chapter.
+- `self.summary`: Number of checked chapters, updated when checks change.
+- `self.finish`: Finish the chapter currently playing, then play only later checked chapters.
+- `self.start`: Immediately start the first checked chapter, including earlier chapters.
+- `cancel`: Close this window without changing playback or its existing plan.
+- `button`: Change checks without moving or playing any chapter.
+- `end_plan`: End the listening plan and continue normal playback.
 #### LibraryDialog (`quill/ui/media/library_dialog.py`)
 
 - `self._query`: A book title, or part of one, to look for in the free LibriVox catalog. Enter or the Search button runs the search; clearing this field clears the results.

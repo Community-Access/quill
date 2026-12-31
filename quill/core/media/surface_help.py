@@ -41,6 +41,11 @@ from quill.core.control_help import (
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Play Checked Chapters": (
+        "Choose any chapters of a local audio file, then finish your current chapter "
+        "or play the checked chapters from the first. The listening plan ends after "
+        "the final checked chapter and does not change the audio."
+    ),
     "Move to Position": (
         "Move the selected row to the top, bottom, or a numbered position. "
         "Escape leaves the order unchanged."

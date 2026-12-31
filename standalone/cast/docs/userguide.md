@@ -1170,6 +1170,24 @@ where the ad break ends, scanning is better.
 
 ### Chapters
 
+#### Play Checked Chapters
+
+On wxPython 4.4 or later, press **Ctrl+Alt+Shift+X** or choose
+**Episode > Play Checked Chapters...** when a fully downloaded episode is
+playing or paused. Use Up and Down and Space to toggle any combination,
+with Check All, Clear All, Invert Checks and a checked count.
+**Finish Current Chapter** is the default while playing: even an unchecked
+current chapter finishes, then only later checked chapters play. Earlier
+checked chapters are skipped. **Start Checked Chapters Now** starts with the
+first checked chapter instead. At the final boundary playback pauses;
+this does not advance the queue or mark the whole episode played. Open the
+picker again to choose **End Checked Playback** and return to normal playback,
+or use a manual seek, Stop or a different episode to cancel the plan. Cancel
+leaves playback alone. This requires a known seekable downloaded file
+without sound enhancements; it does not download, stream, change audio,
+or change your normal chapter skip marks.
+
+
 Many podcasts split their episodes into **chapters**: the news, the interview,
 the listener questions. When an episode has them, you can hop straight from
 one part to the next.

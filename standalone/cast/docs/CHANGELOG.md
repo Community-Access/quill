@@ -6,6 +6,8 @@ Cast** for the build you are running.
 
 ## 2.1.0 development candidate (not released)
 
+- **Play Checked Chapters (wxPython 4.4+).** Choose non-contiguous chapters, finish the current chapter before continuing or start the checked set now, and pause at the last checked chapter without advancing.
+
 - **Collections.** Follow public publisher OPML lists, review additions, search, refresh and export snapshots, keep your own subscriptions separate, and explicitly follow podcasts in My Collection Podcasts. Download and Play verifies local MP3 audio before playing; the local collection queue and optional metadata-only folder sync remain separate from the ordinary library. No automatic acquisition, direct guarded streaming, or network casting.
 
 - **Choose your interface.** View > Interface Profiles (Ctrl+Alt+Shift+G)
