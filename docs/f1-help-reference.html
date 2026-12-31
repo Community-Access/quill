@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -141,34 +162,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -15144,7 +15138,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 524 audited sites (524 helped).</p>
+<p>Control coverage: 546 audited sites (546 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -15225,6 +15219,8 @@ signs a signed-in one out.</p>
 <p><strong>Choose how you work with an AI agent.</strong> Review a
 preset and keep only the changes you want. The sample is illustrative
 and plays only when you choose Play; nothing is sent to the AI.</p>
+<p><strong>Choose installed speech component.</strong> Select your
+licensed DECtalk DLL or custom Piper model.</p>
 <p><strong>Clear Recent Documents.</strong> Asks before the recent list
 is emptied. No is the default, so Enter keeps the list; pinned documents
 stay either way.</p>
@@ -15283,6 +15279,8 @@ cursor can tell you what list you are in. QUILL Lite reads it from the
 file name; this is where you say otherwise. Nothing in your document
 changes – only what the keys write from now on. The choice lasts as long
 as this window is open.</p>
+<p><strong>Download speech component.</strong> Download the selected
+optional voice or encoder. Cancel requests a safe stop.</p>
 <p><strong>Edit Inline Note.</strong> Change what this note says, or
 delete it. The text the note is about is never changed. A note written
 into the file is changed in the file, so Undo takes the change back.</p>
@@ -15303,6 +15301,12 @@ asks you first, and their edits skip Review Changes.</p>
 on purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Export to Speech Audio.</strong> Save the selected text or
+document as speech. Choose an engine, voice and output format; preview a
+neutral voice sample or a short part of your document. Offline voices
+keep text on this computer. Online voices require your own key and
+explicit approval for each preview or export. Missing local components
+can be downloaded on request.</p>
 <p><strong>File format.</strong> How this document will be written back
 to disk: which character encoding, and which line endings. QUILL Lite
 normally writes back exactly what it read, so these only change when you
@@ -15325,6 +15329,9 @@ minutes.</p>
 on purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Generating speech audio.</strong> Export speech in the
+background. Cancel requests a safe stop; no partial audio replaces a
+previous file.</p>
 <p><strong>Ghost Post.</strong> Where the post went and its address: the
 post itself, or for a draft its place in Ghost’s editor. Copy Link puts
 the address on the clipboard; Open in Browser opens it.</p>
@@ -15428,6 +15435,8 @@ shortcuts are never opened, and nothing is ever run.</p>
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Load ElevenLabs voices.</strong> Retrieve the voice list from
+your selected account without sending document text.</p>
 <p><strong>Manage Abbreviations.</strong> Your abbreviations: type the
 short form and a space, and the long form appears. This is QUILL Lite’s
 own list unless you asked it, in Preferences, to share the one QUILL and
@@ -15498,6 +15507,8 @@ window. Two of them live only here: what Control N creates, and how
 often unsaved work is copied aside. The rest – theme, word wrap, and the
 editor font – are also on the View menu, where you will reach them
 faster.</p>
+<p><strong>Preview speech voice.</strong> Listen to a neutral sample;
+Cancel stops at a safe boundary.</p>
 <p><strong>Programs.</strong> The programs this abbreviation, or every
 abbreviation in a group, expands in: type a name or pick one that is
 running, then Add. An empty list means every program. Quill Inkwell
@@ -15612,6 +15623,8 @@ the whole document, as one change that Control Z takes back.</p>
 in your project folder. The exact command is below the sentence, and a
 warning appears when QUILL sees a risk. QUILL cannot stop an allowed
 command from doing what your account can do.</p>
+<p><strong>Save speech audio.</strong> Choose the output audio file. The
+source document is never changed.</p>
 <p><strong>Saved AI Conversations.</strong> Your saved AI conversations,
 pinned, active, settled, then snoozed, newest first within each group.
 Enter opens one; Delete removes one after asking. Placement lets you
@@ -15647,6 +15660,8 @@ instance gives back, never your password, and Sign Out forgets it.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
+<p><strong>Speech API key.</strong> Enter the chosen provider’s key.
+Save it securely only if you choose to.</p>
 <p><strong>Speech Models.</strong> Optional speech models you can
 download for better accuracy, with each one’s size, languages and what
 it suits. Your voice never leaves the computer with these models;
@@ -15656,6 +15671,8 @@ have an account with – Azure, Google, Amazon, Deepgram and others – for
 dictation. Choose one to see what it can do and what it needs, enter
 that, test it, and save it; keys go to Windows Credential Manager. Then
 choose it as the speech engine in Dictation Settings.</p>
+<p><strong>Speech audio progress.</strong> Wait for the current speech
+operation. Cancel requests a safe stop.</p>
 <p><strong>Spelling Announcements.</strong> How a misspelled word is
 reported to you. A misspelling is the one thing an editor cannot convey
 by speech alone – receive and recieve sound identical – so the letters
@@ -16002,6 +16019,51 @@ already saved keeps using its own folder.</li>
 <li><code>self.choose</code>: Choose an existing folder for new
 documents.</li>
 </ul>
+<h4
+id="speechexportdialog-quillappslite_speech_export_dialogpy">SpeechExportDialog
+(<code>quill/apps/lite_speech_export_dialog.py</code>)</h4>
+<ul>
+<li><code>self.engine</code>: Choose an offline voice engine or an
+optional online provider.</li>
+<li><code>self.voice</code>: Choose any voice in the selected engine.
+Download missing voices below.</li>
+<li><code>self.model</code>: For online voices, select the provider
+model used for billing and synthesis.</li>
+<li><code>self.rate</code>: Narration rate for system voices, eSpeak and
+DECtalk. Other engines use speed or their normal rate.</li>
+<li><code>self.speed</code>: Neural voice pace. 1.0 is normal; Phonon
+supports 0.85 to 1.3.</li>
+<li><code>self.volume</code>: Volume of audio from the Windows SAPI
+voice.</li>
+<li><code>self.pitch</code>: Pitch of the eSpeak voice; 50 is the normal
+pitch.</li>
+<li><code>self.pause</code>: Extra silence between sentences for offline
+speech.</li>
+<li><code>self.format</code>: Available audio formats for this engine.
+FFmpeg enables additional formats.</li>
+<li><code>self.cleanup</code>: Use QUILL’s shared text cleanup options
+before synthesizing speech.</li>
+<li><code>self.pronunciations</code>: Use active shared and applicable
+project pronunciation dictionaries.</li>
+<li><code>self.account</code>: Enter the chosen provider’s API key
+securely, with optional family-wide saving.</li>
+<li><code>self.load</code>: Ask ElevenLabs for your account’s voice
+list. Does not send document text.</li>
+<li><code>self.component</code>: Download a missing offline voice or
+engine after confirmation.</li>
+<li><code>self.browse</code>: Choose a licensed DECtalk DLL or a custom
+Piper ONNX model.</li>
+<li><code>self.ffmpeg</code>: Download the optional encoder for MP3 and
+other audio formats.</li>
+<li><code>self.preview</code>: Play a short neutral sample using the
+chosen voice. Online previews need consent and may use credits.</li>
+<li><code>self.document_preview</code>: Hear a short part of the
+document or selected text using this voice and settings. No audio file
+is saved. Online previews may use credits.</li>
+<li><code>self.go</code>: Review cloud use when applicable and choose
+where to save the audio.</li>
+<li><code>close</code>: Close without exporting the document.</li>
+</ul>
 <h4 id="documentwordmixin-quillappslite_window_wordpy">DocumentWordMixin
 (<code>quill/apps/lite_window_word.py</code>)</h4>
 <ul>
@@ -16018,6 +16080,14 @@ copy opens a dated copy beside the original, which stays untouched.</li>
 each file is. Read only; arrow through it, and copy any line you
 need.</li>
 <li><code>close</code>: Closes this window.</li>
+</ul>
+<h4 id="module-level-quilluieditor_audio_progresspy">(module level)
+(<code>quill/ui/editor_audio_progress.py</code>)</h4>
+<ul>
+<li><code>gauge</code>: Progress for the current operation. Cancel stops
+at a safe boundary.</li>
+<li><code>stop</code>: Request a stop. The window stays open until the
+worker has stopped.</li>
 </ul>
 <h4 id="module-level-quilluispelling_voice_dialogpy">(module level)
 (<code>quill/ui/spelling_voice_dialog.py</code>)</h4>

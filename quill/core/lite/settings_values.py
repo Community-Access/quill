@@ -32,7 +32,7 @@ def clamp_ms(
     return max(low, min(high, number))
 
 
-def coerce(current: Any, value: Any) -> Any | None:
+def coerce(current: Any, value: Any, *, field_name: str = "") -> Any | None:
     """*value* if it can stand in for *current*, else ``None`` (keep the default).
 
     ``bool`` is checked before ``int`` because ``isinstance(True, int)`` is true
@@ -44,6 +44,14 @@ def coerce(current: Any, value: Any) -> Any | None:
         return value if isinstance(value, int) and not isinstance(value, bool) else None
     if isinstance(current, str):
         return value if isinstance(value, str) else None
+    if field_name == "speech_export_preferences":
+        if not isinstance(value, dict):
+            return None
+        # Whitelist Lite's speech export preferences; never accept
+        # settings and never accept arbitrary saved provider credentials.
+        from quill.core.speech.export_preferences import ExportPreferences
+
+        return ExportPreferences.from_dict(value).to_dict() if value else {}
     if isinstance(current, list):
         if not isinstance(value, list):
             return None

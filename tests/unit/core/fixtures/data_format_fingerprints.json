@@ -635,6 +635,7 @@
             "font_name": "str",
             "font_size": "int",
             "word_wrap": "bool",
+            "speech_export_preferences": "dict[str, object]",
             "announce_headings": "bool",
             "announce_lists": "bool",
             "heading_announce_position": "str",
@@ -724,7 +725,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "Backward-compatible optional agent learning and local voice preferences, including silence threshold; older builds ignore unknown settings; no implicit voice activation."
+      "note": "Additive optional speech export settings; older Lite readers skip unknown fields."
     },
     "quill.keymap": {
       "current": 1,

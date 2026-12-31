@@ -77,6 +77,7 @@
   "lite:share_quill_dictation_words": "one_side",
   "lite:share_quill_dictionary": "one_side",
   "lite:show_status_bar": "shared",
+  "lite:speech_export_preferences": "one_side",
   "lite:spell_aloud_capitals": "shared",
   "lite:spell_aloud_delay_ms": "shared",
   "lite:spell_aloud_enabled": "shared",

@@ -1,0 +1,87 @@
+name: quilllite-speech-package
+
+on:
+  pull_request:
+    paths:
+      - 'quill/apps/lite*speech*.py'
+      - 'quill/core/speech/editor_audio_export.py'
+      - 'quill/core/speech/export_preferences.py'
+      - 'quill/core/speech/voice_preview_assets.py'
+      - 'quill/ui/editor_audio_preview.py'
+      - 'quill/ui/main_frame_read_aloud.py'
+      - 'standalone/quilllite/tests/speech_export_smoke.py'
+      - 'standalone/studio/scripts/build_portable.py'
+      - 'quill/ui/editor_audio_progress.py'
+      - 'quill/core/lite/portable_needs.py'
+      - 'standalone/quilllite/portable-inventory.json'
+      - 'standalone/runtime/runtime-inventory.json'
+      - 'standalone/runtime/quillville-runtime.spec'
+      - 'pyproject.toml'
+      - '.github/workflows/quilllite-speech-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [portable, runtime]
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14.8'
+      - name: Install build requirements
+        shell: pwsh
+        run: |
+          # Match uv.lock: atproto 0.0.76 introduces a new blake3 native dependency
+          # unrelated to this PR; keep the reviewed 0.0.75 runtime for this smoke.
+          python -m pip install --find-links vendor/wheels -e ".[runtime,packaging]" psutil==7.2.2 pywin32==312 atproto==0.0.75
+      - name: Build QUILL Lite portable without publication
+        if: matrix.product == 'portable'
+        shell: pwsh
+        run: |
+          python scripts/fetch_build_deps.py --only codex --only copilot --only nodejs --only language-servers
+          if ($LASTEXITCODE) { throw 'Dependency staging failed' }
+          python standalone/studio/scripts/build_portable.py --product quilllite --out standalone/quilllite/dist/QuillLite
+          if ($LASTEXITCODE) { throw 'Portable build failed' }
+      - name: Build the shared runtime without production credentials
+        if: matrix.product == 'runtime'
+        shell: pwsh
+        run: |
+          $python = python -c 'import sys; print(sys.executable)'
+          ./standalone/runtime/build_runtime.ps1 -Python $python -SkipPodcastIndexCredential
+      - name: Capture observed package inventory for review, even on a gate failure
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force inventory-review | Out-Null
+          if ('${{ matrix.product }}' -eq 'portable' -and (Test-Path standalone/quilllite/dist/QuillLite/pythonw.exe)) {
+            Copy-Item standalone/quilllite/portable-inventory.json inventory-review/portable.json
+            python scripts/check_runtime_inventory.py standalone/quilllite/dist/QuillLite --layout portable --manifest inventory-review/portable.json --write
+          }
+          if ('${{ matrix.product }}' -eq 'runtime' -and (Test-Path standalone/runtime/dist/QuillVilleRuntime/QuillVilleRuntime.exe)) {
+            Copy-Item standalone/runtime/runtime-inventory.json inventory-review/runtime.json
+            python scripts/check_runtime_inventory.py standalone/runtime/dist/QuillVilleRuntime --manifest inventory-review/runtime.json --write
+          }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: quilllite-observed-${{ matrix.product }}-inventory
+          path: inventory-review/*.json
+          if-no-files-found: warn
+      - name: Exercise actual packaged dialog and native offline speech
+        if: matrix.product == 'portable'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $env:QUILL_APP_ROOT = (Resolve-Path standalone/quilllite/dist/QuillLite).Path
+          $check = Start-Process -FilePath "$env:QUILL_APP_ROOT/QuillLite.exe" -ArgumentList "--check" -Wait -PassThru
+          if ($check.ExitCode) { throw "Portable launcher --check failed" }
+          & "$env:QUILL_APP_ROOT/python.exe" standalone/quilllite/tests/speech_export_smoke.py
+          if ($LASTEXITCODE) { throw 'Packaged speech export smoke failed' }

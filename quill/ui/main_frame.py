@@ -10675,69 +10675,9 @@ class MainFrame(
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
 
     def ai_tts_export_mp3(self) -> None:
-        import wx
+        from quill.ui.editor_cloud_audio_export import export_cloud_audio
 
-        from quill.core.ai import cloud_tts
-
-        provider, model, voice, speed, api_key, key_hint = self._resolve_ai_tts_config()
-        if not api_key:
-            self._set_status(key_hint)
-            return
-
-        text = str(self.editor.GetValue()).strip()
-        if not text:
-            self._set_status("Document is empty.")
-            return
-
-        # ElevenLabs exports MP3; Gemini exports WAV (its native PCM output).
-        if provider == "gemini":
-            wildcard, default_file = "WAV files (*.wav)|*.wav", "document.wav"
-        else:
-            wildcard, default_file = "MP3 files (*.mp3)|*.mp3", "document.mp3"
-
-        with wx.FileDialog(
-            self.frame,
-            message="Save audio",
-            wildcard=wildcard,
-            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
-            defaultFile=default_file,
-        ) as dlg:
-            if dlg.ShowModal() != wx.ID_OK:  # GATE-42-OK: wx.FileDialog, not a custom dialog
-                return
-            output_path = dlg.GetPath()
-
-        import threading
-        from pathlib import Path
-
-        cancel_event = threading.Event()
-        word_count = len(text.split())
-        cost = cloud_tts.estimate_cost_usd(provider, model, len(text))
-        self._set_status(
-            f"{self._ai_tts_notice}Exporting {word_count} words with "
-            f"{cloud_tts.provider_label(provider)} "
-            f"voice {voice}. {cloud_tts.format_cost(cost)}..."
-        )
-
-        def _run() -> None:
-            import wx as _wx
-
-            try:
-                written = cloud_tts.export_audio(
-                    provider,
-                    text,
-                    Path(output_path),
-                    api_key,
-                    model=model,
-                    voice=voice,
-                    speed=speed,
-                    cancel_event=cancel_event,
-                    on_progress=None,
-                )
-                _wx.CallAfter(self._set_status, f"Audio exported: {written}")
-            except Exception as exc:  # noqa: BLE001 - every failure ends the export visibly
-                _wx.CallAfter(self._set_status, f"Audio export failed: {exc}")
-
-        threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
+        export_cloud_audio(self)
 
     # ------------------------------------------------------------------
     # AI Document Q&A

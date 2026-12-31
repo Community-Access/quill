@@ -94,6 +94,8 @@ def test_every_quilllite_field_is_either_shared_mapped_or_its_own() -> None:
         # Notepad and WordPad both open one; QUILL opens a workspace, so the
         # question does not arise there in the same form.
         "open_blank_document_at_startup",
+        # Lite remembers its export-only choices; Full stores separate live voice settings.
+        "speech_export_preferences",
         # QUILL stores page setup in its own print model, not as three fields.
         "print_landscape",
         "print_margins_mm",

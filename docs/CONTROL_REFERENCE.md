@@ -3390,7 +3390,7 @@ Open an accessible reader page for the current document in your web browser, wit
 
 ### Generate Audio...
 
-Convert the document (or selection) to a speech audio file using your chosen read-aloud voice. Saves WAV always, and MP3, M4A, M4B, OGG, Opus, or FLAC when ffmpeg is installed.
+Convert the document (or selection) to a speech audio file using your chosen read-aloud voice. Preview a short document passage before saving, or skip the preview. Saves WAV always, and MP3, M4A, M4B, OGG, Opus, or FLAC when ffmpeg is installed.
 
 ### Read Aloud Settings...
 

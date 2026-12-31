@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 import tempfile
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -92,8 +92,10 @@ class SynthesisSpec:
     executable: Path | None = None
     # Cloud-engine credentials (openai/gemini/elevenlabs only). ``api_key`` is
     # required for those engines; ``model`` falls back to the provider default.
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)
     model: str = ""
+    pitch: int | None = None
+    sentence_pause_ms: int = 0
 
 
 def make_synthesizer(spec: SynthesisSpec) -> Synthesizer:
@@ -168,7 +170,12 @@ def make_synthesizer(spec: SynthesisSpec) -> Synthesizer:
 
         def _espeak(text: str, out: Path) -> None:
             read_aloud.synthesize_with_espeak(
-                text, out, executable_path=espeak_exe, voice=spec.voice or "en", rate=spec.rate
+                text,
+                out,
+                executable_path=espeak_exe,
+                voice=spec.voice or "en",
+                rate=spec.rate,
+                pitch=spec.pitch,
             )
 
         return _espeak

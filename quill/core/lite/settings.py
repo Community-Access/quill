@@ -129,10 +129,10 @@ class Settings(EditorDictationSettings):
     #: somebody who never chose a theme has no ``theme`` in their file, so a
     #: changed default reaches them. Anybody who *did* choose dark keeps dark.
     theme: str = "system"
-    #: Empty means the system default face; a name means that face.
     font_name: str = ""
     font_size: int = 12
     word_wrap: bool = True
+    speech_export_preferences: dict[str, object] = field(default_factory=dict)
     #: Say "Heading 2" when the caret arrives on a heading. On, because nothing
     #: else in the stack can say it -- no Windows edit control exposes a
     #: paragraph style, so with this off a heading reads exactly like ordinary
@@ -539,7 +539,7 @@ def import_portable(raw: object) -> tuple[Settings, PortabilityReport]:
     )
     settings = Settings()
     for name, value in values.items():
-        coerced = _coerce(getattr(settings, name), value)
+        coerced = _coerce(getattr(settings, name), value, field_name=name)
         if coerced is not None:
             setattr(settings, name, coerced)
     return settings.normalized(), report
@@ -559,7 +559,7 @@ def load(path: Path | None = None) -> Settings:
     for key, value in raw.items():
         if key not in known:
             continue  # a field from a newer build, or somebody's note to self
-        coerced = _coerce(getattr(settings, key), value)
+        coerced = _coerce(getattr(settings, key), value, field_name=key)
         if coerced is not None:
             setattr(settings, key, coerced)
     return settings.normalized()

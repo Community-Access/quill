@@ -2612,6 +2612,24 @@
       "obligations": "Keep the Apache-2.0 and MIT notices. Ship the GPL-3.0 text for phonemizer and eSpeak NG; their exact source is published with each release, in the copyleft source manifest and the archives it names."
     },
     {
+      "id": "elevenlabs",
+      "name": "ElevenLabs Python SDK",
+      "group": "runtime",
+      "version": "2.86.0",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT",
+      "copyright": "Copyright (c) 2026 Elevenlabs.",
+      "homepage": "https://github.com/elevenlabs/elevenlabs-python",
+      "what": "Client library for optional account-authorized cloud speech synthesis. Ships unmodified in the shared runtime and supported portable builds.",
+      "products": [
+        "all"
+      ],
+      "delivery": "shared-runtime",
+      "pypi": "elevenlabs"
+    },
+    {
       "id": "ptts",
       "name": "ptts (Phonon text-to-speech runtime)",
       "group": "runtime",

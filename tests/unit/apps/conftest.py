@@ -979,6 +979,7 @@ def lite_window(tmp_path, lite_settings):
     from quill.apps.lite_window_sections import DocumentSectionCommandsMixin
     from quill.apps.lite_window_selection import DocumentSelectionMixin
     from quill.apps.lite_window_sources import DocumentSourcesMixin
+    from quill.apps.lite_window_speech_export import DocumentSpeechExportMixin
     from quill.apps.lite_window_spelling import DocumentSpellingMixin
     from quill.apps.lite_window_tables import DocumentTableNavMixin
     from quill.apps.lite_window_text_editor import DocumentTextEditorMixin
@@ -1089,6 +1090,7 @@ def lite_window(tmp_path, lite_settings):
         # before they decide what to write -- a window without it fails on
         # Ctrl+B rather than on anything to do with markup.
         DocumentMarkupMixin,
+        DocumentSpeechExportMixin,
         DocumentCommandsMixin,
     ):
         """A document window with wx removed and every output recorded."""
