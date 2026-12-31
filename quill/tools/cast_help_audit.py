@@ -46,7 +46,8 @@ SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "cast_help_in
 #: QUILL itself opens for podcasts.
 _SCAN_DIRS: tuple[str, ...] = ("quill/ui/podcasts", "quill/ui/lineups")  # shared with Radio
 _SCAN_GLOBS: tuple[str, ...] = (
-    "quill/apps/podcasts*.py", "quill/ui/media/checked_chapters_dialog.py"
+    "quill/apps/podcasts*.py",
+    "quill/ui/media/checked_chapters_dialog.py",
 )
 
 #: Surface constructions whose titles the scan cannot resolve, with the

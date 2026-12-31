@@ -367,6 +367,7 @@
   "quill.ui.mastodon_social_dialogs": "reachable",
   "quill.ui.media.arrange_position": "reachable",
   "quill.ui.media.bookmark_actions": "reachable",
+  "quill.ui.media.checked_chapters_dialog": "reachable",
   "quill.ui.media.go_to_position_dialog": "reachable",
   "quill.ui.media.library_dialog": "reachable",
   "quill.ui.media.list_columns_dialog": "reachable",

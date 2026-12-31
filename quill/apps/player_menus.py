@@ -151,6 +151,7 @@ class MediaPlayerMenuMixin:
             self.frame.Bind(wx.EVT_MENU, lambda _e, a=action: self._run_winamp_action(a), id=row_id)
             self._keep_menu_ids(row_id)
         from quill.ui.media.checked_chapters_dialog import supported
+
         if supported():
             checked_id = wx.NewIdRef()
             play_menu.Append(checked_id, "Play Checke&d Chapters...\tCtrl+Alt+Shift+X")

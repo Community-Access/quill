@@ -573,12 +573,12 @@ GENERIC_PURPOSE = (
 )
 
 # The Scribe for Documents windows, the same in every app (PRD 12), and Audiobooks.
-PURPOSES.update(SCRIBE_PURPOSES | AUDIOBOOK_PURPOSES)
-PURPOSES.update(TRANSCRIPTION_PURPOSES)
+PURPOSES.update(SCRIBE_PURPOSES | AUDIOBOOK_PURPOSES | TRANSCRIPTION_PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
 
 # The Progress window, titled "Progress - <app>" (transcription plan 6).
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *PROGRESS_PREFIX_PURPOSES)
+
 
 def purpose_for_title(title: str) -> str:
     """The purpose paragraph for a window titled *title* (never empty)."""

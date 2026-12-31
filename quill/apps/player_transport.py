@@ -161,6 +161,7 @@ class PlayerTransportMixin:
         ctrl, shift, alt = bool(event.ControlDown()), bool(event.ShiftDown()), bool(event.AltDown())
         if ctrl and alt and shift and code == ord("X"):
             from quill.ui.media.checked_chapters_dialog import supported
+
             if supported():
                 self._open_checked_chapters()
                 return
