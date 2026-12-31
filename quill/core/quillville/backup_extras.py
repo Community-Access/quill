@@ -277,7 +277,7 @@ def _extra_folders(shared: Path) -> list[tuple[str, str, Path | None]]:
 def left_out(
     rows: Iterable[Any], *, folders: Callable[[str], Path | None] = location_dir
 ) -> list[LeftOut]:
-    """Every ``large`` row (and recordings and downloads) that has something in it."""
+    """Every large or private app-specific row that has something in it."""
     found: list[LeftOut] = []
     seen: set[str] = set()
 
@@ -298,9 +298,10 @@ def left_out(
         for app, what, folder in _extra_folders(shared):
             add(app, what, folder)
     for row in rows:
-        if row.decision != "large":
+        if row.decision not in ("large", "app_backup"):
             continue
         base = folders(row.location)
         if base is not None:
-            add(row.app, row.why.split(":")[0], base / row.name.rstrip("/"))
+            reason = row.why if row.decision == "app_backup" else row.why.split(":")[0]
+            add(row.app, reason, base / row.name.rstrip("/"))
     return found

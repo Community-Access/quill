@@ -74,6 +74,10 @@ def station_of(
             source="Local Media",
             is_recording=True,
         )
+    if data.get("public_collection_only") or (
+        facts and facts.payload and facts.payload.get("public_collection_only")
+    ):
+        return None
     if not data.get("stream_url"):
         return None
     if not data.get("name") and facts is not None:

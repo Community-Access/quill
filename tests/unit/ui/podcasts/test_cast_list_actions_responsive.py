@@ -652,3 +652,28 @@ def test_favorite_and_inbox_flags_refill_virtual_view_without_full_tree_rebuild(
     ManagerVerbsMixin._on_toggle_route_to_inbox(host, show)
     assert show.route_to_inbox
     assert refills == [True, True]
+
+
+def test_collections_are_native_library_tree_rows(native_tree, monkeypatch) -> None:
+    from quill.core.podcasts import followed_collections as core
+    from quill.ui.podcasts import collection_tree as collections
+
+    tree, host = native_tree(PodcastLibrary())
+    publisher = core.Collection("Publisher", "https://publisher.example/collection.opml")
+    feed = core.Feed("Podcast", "https://publisher.example/feed.xml", ("News",))
+    host._cast_collection_registry = (publisher,)
+    host._cast_collection_snapshots = {
+        publisher.url: core.Snapshot((feed,), "2026-12-29T00:00:00Z", "Cached")
+    }
+    host._cast_collection_opened = {collections._folder_id(publisher, feed.folder)}
+    monkeypatch.setattr(core, "refresh", lambda *a, **kw: pytest.fail("Unexpected network"))
+    _reload_native_tree(host)
+    root = host._cast_tree_items[collections.ROOT_KEY]
+    branch, _ = tree.GetFirstChild(root)
+    folder, _ = tree.GetFirstChild(branch)
+    podcast, _ = tree.GetFirstChild(folder)
+    assert tree.GetItemText(root) == "Collections (1)"
+    assert tree.GetItemData(branch)[0] == collections.PUBLISHER
+    assert tree.GetItemData(folder)[0] == collections.FOLDER
+    assert tree.GetItemData(podcast)[0] == collections.FEED
+    assert tree.GetItemText(podcast) == "Podcast"

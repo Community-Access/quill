@@ -1,9 +1,6 @@
 """Refreshing one podcast feed: fetch, merge, route, and record a failure.
 
-Extracted from ``main_frame_podcasts.py`` under GATE-11 -- eighty lines of
-one concern in the largest podcast mixin, and the concern grew again when
-11.5 gave a failed refresh somewhere to be written down and 11.9 gave the
-success announcement a quiet window to respect.
+Extracted from the largest podcast mixin under GATE-11.
 
 Three rules the shape follows, all of them older than the extraction:
 
@@ -20,11 +17,8 @@ What a read *does to the record* -- merging, the first-read baseline, the real
 ``quill/core/podcasts/feed_read.py``, wx-free and tested (check.md bugs 2, 3
 and 9). This module routes what that returns.
 
-Feed checks run on **their own small pool** (check.md bug 10). A Refresh All
-Now over a 1,300-show library took 22 minutes on the four shared workers, and
-every other background job -- a download starting, a transcript, a search --
-waited behind it. Now a big check can be slow without the rest of the app
-being stuck behind it.
+Feed checks use their own pool so a large library refresh cannot block
+downloads, transcripts or searches (check.md bug 10).
 """
 
 from __future__ import annotations
@@ -234,7 +228,8 @@ def refresh_feed(host: Any, show_id: str) -> None:
         return
     if not prepare_feed_request(host, show_id):
         return
-    username, password = feed_auth.auth_for_url(show, show.feed_url)
+    public_only = bool(getattr(show, "public_collection_only", False))
+    username, password = ("", "") if public_only else feed_auth.auth_for_url(show, show.feed_url)
     from quill.core.podcasts import feed_read
 
     feed_url = show.feed_url
@@ -300,6 +295,10 @@ def refresh_feed(host: Any, show_id: str) -> None:
     read_stop = host.__dict__.setdefault("_podcast_read_stop", threading.Event())
 
     def _do_refresh(**_kwargs: object) -> feed_reader.FeedInfo:
+        if public_only:
+            from quill.core.podcasts.public_collection_feed import read_public_collection_feed
+
+            return read_public_collection_feed(feed_url, safe_mode=safe_mode)
         return feed_reader.fetch_and_parse_feed(
             feed_url,
             username=username,

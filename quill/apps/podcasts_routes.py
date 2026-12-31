@@ -314,6 +314,10 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         """
         if not self._cast_area_enabled(area):  # type: ignore[attr-defined]
             return False
+        from quill.core.podcasts.interface_profiles import area_visible
+
+        if not area_visible(getattr(self, "_podcast_library", None), area):
+            return False
         menu.Append(item_id, label)
         return True
 

@@ -131,7 +131,7 @@ def test_pending_release_build_numbers_match_the_source() -> None:
     from quill.core import lite
 
     assert (radio._VERSION, radio._BUILD) == ("4.0.2", 1)
-    assert (podcasts_menu.APP_VERSION, podcasts_menu.APP_BUILD) == ("2.0.1", 2)
+    assert (podcasts_menu.APP_VERSION, podcasts_menu.APP_BUILD) == ("2.1.0", 1)
     assert (lite.APP_VERSION, lite.APP_BUILD) == ("2.0.0", 1)
     assert __build__ == 2
 
@@ -245,7 +245,7 @@ def test_quills_installer_file_version_carries_the_build() -> None:
 def test_the_launcher_file_version_carries_the_build() -> None:
     launcher = _script("build_native_launcher")
     assert launcher.product_file_version(launcher.PRODUCTS["radio"]) == "4.0.2.1"
-    assert launcher.product_file_version(launcher.PRODUCTS["cast"]) == "2.0.1.2"
+    assert launcher.product_file_version(launcher.PRODUCTS["cast"]) == "2.1.0.1"
     for product in launcher.PRODUCTS.values():
         parts = launcher.product_file_version(product).split(".")
         assert len(parts) == 4 and all(p.isdigit() for p in parts)

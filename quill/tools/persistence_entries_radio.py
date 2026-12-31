@@ -26,6 +26,15 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     # own choice, a flat favourite-key -> chord map, additive and
     # self-describing with nothing to migrate; an unreadable file is no keys.
     "core/radio/favorite_hotkeys.py::save_hotkeys": "content",
+    # Cast public collection metadata, private membership/queue, and reviewed sync.
+    "core/podcasts/followed_collections.py::_refresh_locked": "cache",
+    "core/podcasts/followed_collections.py::_save_registry": "content",
+    "core/podcasts/public_collection_library.py::_commit": "content",
+    "core/podcasts/public_collection_queue.py::_commit": "content",
+    "core/podcasts/followed_collections.py::_remember_attempt": "cache",
+    "core/podcasts/collection_review.py::mark_reviewed": "content",
+    "core/sync/cast_collection_device.py::claim_device_identity": "content",
+    "core/sync/cast_collection_merge.py::publish": "content",
     # The Audiobookshelf servers the listener connected (<data>/audiobookshelf/
     # servers.json, shared by Quill Radio and Quill Player): name, address,
     # user name, the certificate they chose to trust. Their own list, written

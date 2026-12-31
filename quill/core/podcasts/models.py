@@ -1,13 +1,7 @@
-"""The Podcasts data model: folders, shows, episodes, and settings.
+"""Persistent podcast show, folder, episode and settings schema (PRD §5.84g).
 
-Folders, shows, episodes, and settings for the shipped feature (PRD
-§5.84g); a few fields exist now purely as forward schema for later phases
-(see ``docs/planning/podcasts.md``) so the on-disk shape never needs a
-migration later: ``is_favorite`` for the planned Favorites virtual view,
-``route_to_inbox`` / ``inbox_default_folder_id`` for the planned Inbox.
-``position_ms`` (resume sync) is already wired up and in active use. The
-still-forward-only fields are plain default-off values nothing reads or
-writes yet, not a half-built UI. wx-free, strict-typed.
+Re-exported sibling records preserve older callers and on-disk compatibility.
+wx-free, strict-typed.
 """
 
 from __future__ import annotations
@@ -47,6 +41,7 @@ from quill.core.podcasts.models_settings import (
     clamp_speed as clamp_speed,
 )
 from quill.core.podcasts.namespace_tags import NamespaceTags
+from quill.core.public_collection import portable_address
 
 __all__ = [
     "PLAYLIST_STATUS_MODES",
@@ -57,10 +52,7 @@ __all__ = [
 ]
 
 
-#: Playback speed range (1.1.0). The old six-choice dropdown only offered
-#: 0.75x-2.0x; the model always permitted anything, and the engines (mpv and
-#: wx.media alike) hold pitch across this range. Enforced in ``from_dict`` so a
-#: hand-edited or synced settings file can never leave a show unplayably fast.
+#: Playback speed is checked on read so even hand-edited settings remain playable.
 def now_iso() -> str:
     """The current moment as an ISO 8601 UTC timestamp.
 
@@ -81,15 +73,12 @@ class PodcastShow:
     #: The feed's own name when the listener renamed the podcast (ear.md R8);
     #: "" when not renamed. Renaming to nothing puts it back.
     feed_title: str = ""
-    #: Private feeds (HTTP Basic auth): the sign-in username. Not a secret;
-    #: the password lives in the platform secret store (feed_auth.py) and is
-    #: deliberately NOT a field here -- it must never reach podcasts.json.
+    #: Private-feed username only; the password lives in the platform secret store
+    #: (feed_auth.py), never podcasts.json.
     feed_username: str = ""
     homepage: str = ""
     artwork_url: str = ""
-    # OPML 2.0's optional presentation attributes, stored so a subscription list
-    # survives a round trip -- export used to drop them, silently handing back a
-    # poorer file than it was given. Feed-derived, so cheap to carry.
+    # Feed-derived OPML 2.0 optional presentation attributes survive a round trip.
     description: str = ""
     language: str = ""
     category: str = ""
@@ -106,17 +95,17 @@ class PodcastShow:
     #: Play Queue on refresh, skipping the Inbox even when the show routes
     #: there -- the "I always listen to this one" switch.
     auto_queue: bool = False
-    #: Per-show new-episode notification (1.1.0): the background check
-    #: announces this show's new episodes by name (speech, braille, and a
-    #: tray balloon) instead of only counting them in the shared summary.
-    #: Deliberately per show: being told about every feed is being told about
-    #: nothing.
+    #: Per-show new-episode speech, braille and tray notification (1.1.0).
+    #: Opt in by show to avoid an overwhelming all-feeds announcement.
     notify_new_episodes: bool = False
     #: The show's own Podcasting 2.0 tags: regular hosts, the shows it
     #: recommends, its support link, any live stream it carries.
     tags: NamespaceTags = field(default_factory=NamespaceTags)
     settings: PodcastSettings | None = None
     episodes: list[PodcastEpisode] = field(default_factory=list)
+    artwork_alt: str = ""
+    public_collection_only: bool = False
+    public_collection_source_url: str = ""
 
     def find_episode(self, guid: str) -> PodcastEpisode | None:
         for episode in self.episodes:
@@ -125,6 +114,7 @@ class PodcastShow:
         return None
 
     def to_dict(self) -> dict[str, object]:
+        source = portable_address(self.public_collection_source_url)
         return {
             "id": self.id,
             "title": self.title,
@@ -133,6 +123,9 @@ class PodcastShow:
             "feed_username": self.feed_username,
             "homepage": self.homepage,
             "artwork_url": self.artwork_url,
+            **({"artwork_alt": self.artwork_alt} if self.artwork_alt else {}),
+            **({"public_collection_only": True} if self.public_collection_only else {}),
+            **({"public_collection_source_url": source} if source else {}),
             "description": self.description,
             "language": self.language,
             "category": self.category,
@@ -178,6 +171,12 @@ class PodcastShow:
             feed_username=str(data.get("feed_username", "")),
             homepage=str(data.get("homepage", "")),
             artwork_url=str(data.get("artwork_url", "")),
+            artwork_alt=str(data.get("artwork_alt") or ""),
+            public_collection_only=data.get("public_collection_only", False) is not False
+            or bool(data.get("public_collection_source_url")),
+            public_collection_source_url=portable_address(
+                str(data.get("public_collection_source_url") or "")
+            ),
             description=str(data.get("description", "")),
             language=str(data.get("language", "")),
             category=str(data.get("category", "")),

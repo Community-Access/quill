@@ -73,14 +73,20 @@ def refresh_episode_audio(host: Any) -> None:
 
     current = _target_guard(host, show, episode)
     feed_url = show.feed_url
-    username, password = feed_auth.auth_for_url(show, feed_url)
+    public_only = bool(getattr(show, "public_collection_only", False))
+    username, password = ("", "") if public_only else feed_auth.auth_for_url(show, feed_url)
     guid = str(episode.guid)
     host._announce(f"Checking the feed for {episode.title}.")
 
     def _fetch(**_kwargs: object) -> str:
-        info = feed_reader.fetch_and_parse_feed(
-            feed_url, username=username, password=password, safe_mode=host._safe_mode
-        )
+        if public_only:
+            from quill.core.podcasts.public_collection_feed import read_public_collection_feed
+
+            info = read_public_collection_feed(feed_url, safe_mode=host._safe_mode)
+        else:
+            info = feed_reader.fetch_and_parse_feed(
+                feed_url, username=username, password=password, safe_mode=host._safe_mode
+            )
         match = next((item for item in info.episodes if str(item.guid) == guid), None)
         return str(getattr(match, "audio_url", "") or "") if match is not None else ""
 

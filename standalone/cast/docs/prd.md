@@ -56,7 +56,7 @@ In scope (all reused from upstream):
 - **Keyboard Shortcuts...** (the shared Keymap Editor, scoped to this app's commands) and **Global Hotkeys...** (system-wide keys for Play/Pause, Stop, and Show/Hide QUILL Cast to the Tray).
 - **Spotify podcasts (experimental)**, behind `future.spotify`, which has been on by default since the unlock-code gate was withdrawn (2026-08-12): its Podcasts > Spotify submenu (Connect to Spotify, Browse Spotify Podcasts) shows in both menu modes, and playing needs Spotify Premium, a user-supplied Client ID, and WebView2. Play-only -- Spotify audio is DRM-protected and cannot be downloaded. Off in Safe Mode.
 - Help: Get FFmpeg (recovery download if the bundled copy goes missing; Advanced mode), Redeem Unlock Code (shared unlock store; Advanced mode), Check for Updates against this repo's releases, About.
-- Transcript > Make a Transcript of This Episode (Alt+Shift+T) and Make a
+- Transcript > Transcribe Episode (Alt+Shift+T) and Make a
   Transcript of This Chapter (Alt+Shift+H) use the shared recording dialog.
   The initial format is Markdown. Output and Sections (Alt+U) offers Word,
   Markdown, text, HTML and, with timing, WebVTT, SubRip and JSON. The local
@@ -2616,3 +2616,17 @@ menu; user guide, "Copying episodes to a player, a stick or a folder") are the w
 not choose a bookshelf, rename or convert.
 
 See `CHANGELOG.md` for the full, versioned history.
+
+
+## Interface profile acceptance (#5346)
+
+Provide three independently editable presentation profiles with a one-time
+upgrade choice that preserves the current experience on dismissal; named
+custom duplicates appear with built-in profiles. Profiles own Places,
+arrangements, visible menu areas, main transport button visibility, context
+pins, columns and launch destination; feature/privacy permissions and
+background behavior remain separate. No release or automatic feature
+activation follows from switching a profile. Simple shows ordinary chapter
+navigation controls and Chapter List by default; advanced chapter analysis
+remains under More Actions. User-customized chapter button visibility is
+retained.

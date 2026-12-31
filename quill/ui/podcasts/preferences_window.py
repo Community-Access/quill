@@ -57,6 +57,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     ("library", "The library"),
     ("chapters", "Chapters"),
     ("telling", "Telling you"),
+    ("interface", "Interface"),
     ("window", "The window"),
     ("data", "Data"),
 )
@@ -307,6 +308,10 @@ class CastPreferencesWindow:
     def _remember(self) -> None:
         """Keep what the listener changed in the section about to be rebuilt."""
         for built in self._built:
+            # Buttons navigate or perform their own action; they have no pending
+            # preference value to save or overwrite on OK.
+            if built.row is not None and built.row.kind == "action":
+                continue
             value = built.read()
             changes = self._changed_defs if built.definition is not None else self._changed_app
             if value == built.original:
@@ -385,7 +390,7 @@ class CastPreferencesWindow:
             control.SetHelpText(row.help)
             control.Bind(wx.EVT_BUTTON, lambda _e, r=row: r.action() if r.action else None)
             grid.Add(control, 0)
-            return
+        # Action controls also belong in the Find a setting index.
         self._built.append(_Built(row.key, control, original, row=row))
 
     def _build_default(self, grid: Any, definition: SettingDef) -> None:

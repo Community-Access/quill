@@ -37,18 +37,18 @@ from quill.core.control_help import (
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
 from quill.core.podcasts.arrange_help import PURPOSES as ARRANGE_PURPOSES
+from quill.core.podcasts.artwork import ARTWORK_PURPOSE
 from quill.core.podcasts.audiobook_collections import SURFACE_PURPOSES as AUDIOBOOK_PURPOSES
+from quill.core.public_collection_help import CAST_COLLECTION_PURPOSES
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
-
-# Re-exported so Cast's help code and tests need one import, matching Radio.
 from quill.core.windows_dictation.surface_help import (
     PROGRESS_PREFIX_PURPOSES,
     TRANSCRIPTION_PURPOSES,
 )
 
-#: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
-    # -- the windows -------------------------------------------------------------
+    "Publisher Artwork": ARTWORK_PURPOSE,
+    **CAST_COLLECTION_PURPOSES,
     "Closing QUILL Cast": (
         "What closing the window should do: exit, or keep playing with QUILL "
         "Cast tucked into the system tray. Cancel leaves everything as it "
@@ -330,7 +330,6 @@ PURPOSES: dict[str, str] = {
         "how much is kept, and what happens when an episode finishes. A show "
         "with its own answer keeps it; the folder answers for the rest."
     ),
-    # -- the first-run screens ---------------------------------------------------
     "Welcome to QUILL Cast": (
         "One screen for a first launch: where you would like to land each time "
         "Cast opens, whether to hear a tip now and then, and Add Your First "

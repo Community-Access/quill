@@ -172,6 +172,10 @@ def describe_review_row(host: Any) -> str:
     if selected is None:
         return ""
     kind, key = selected
+    from quill.ui.podcasts.collection_tree import KINDS, selection_help
+
+    if kind in KINDS:
+        return selection_help(host, selected)
     if kind == "review":
         return (
             "Needs Review: podcasts whose feeds stopped working, with where Cast "

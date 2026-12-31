@@ -1,5 +1,7 @@
 # QUILL Cast User Guide
 
+**Development review:** This source guide includes the unreleased 2.1.0 candidate. The published 2.0.1 download does not yet include its interface profiles or Collections. No update is being published from this review.
+
 ## Introduction
 
 Welcome, and thank you for giving QUILL Cast a try.
@@ -953,27 +955,42 @@ lives now.
 Now and then a menu row is dimmed. Cast tells you why, so you know what would
 make it work. Chapter 8 has more on that.
 
-#### Simple and Advanced
+#### Interface Profiles
 
-Cast starts in **Simple** mode, with menus that hold what you do week to week:
-follow, find, play, queue, download, settings and help. **Advanced** mode adds
-the rows you go looking for once you know they exist, such as backups, OPML
-import and export, Choose Columns, Quick Actions and the Quillins menu.
+Choose **View > Interface Profiles** (**Ctrl+Alt+Shift+G**) to switch among
+Simple (just listen), Standard (organize and discover), Advanced (all menus),
+and your own named profiles. New listeners start with Simple. On the first
+launch after upgrading, Cast offers the choice once; choose Keep current
+experience or press Escape to keep your existing arrangement. Each choice
+describes itself as you arrow through the list.
 
-1. Choose **View > Advanced Features**, or press **Ctrl+Alt+Shift+G**.
-2. Cast tells you which mode you are now in, and the menus change straight
-   away.
-3. Press the same key again to switch back.
+Simple shows Podcasts, New Episodes, Continue Listening, Play Queue and
+Downloads in Places, and keeps listening controls foremost, including Previous
+Chapter, Next Chapter and Chapter List. Chapter List is also a primary episode
+action; chapter analysis and other specialist actions are under More Actions.
+Your favorite pinned commands stay at the top. Standard adds the everyday organization features; Advanced
+shows the complete interface. A profile does not enable unreleased features
+or change which services, automation or providers you allow.
 
-Even in Simple mode, every Advanced command still works from the Command
-Palette (Ctrl+Shift+P) and from Go To. Nothing is out of reach. An
-Advanced row's own key, though, works only while Advanced Features is on,
-because the key belongs to the menu row.
+Choose **View > Customize Interface Profiles** (**Ctrl+Shift+F6**) or open Preferences (**Ctrl+,**)
+and choose Interface. Select a profile, then switch to it, customize its visible
+menu areas and main buttons, duplicate it as a new named profile, copy another
+profile's layout, or reset a built-in level. Custom profiles can be renamed or
+removed; no listening data is deleted. Changes to Places order and visibility,
+columns, pins, and starting view made in the normal Cast arrangement tools
+belong to the active profile; they are saved when you switch away. Existing
+named layouts remain available in View > Arrange.
 
-If you would like an even smaller Cast, **View > Customize Features**
-(Ctrl+Alt+C) can switch whole parts of it off, such as Downloads or the sleep
-timer. Whatever you turn off, you still have a podcast player. Chapter 6,
-Making Cast yours, tells you more.
+Switching profiles never restarts Cast, stops playback, changes your download
+or sync policies, grants AI access, or removes your subscriptions and media.
+Hidden menu actions remain searchable in the Command Palette (Ctrl+Shift+P)
+and Go To (Ctrl+G), subject to the underlying feature and current selection.
+Some shortcuts attached only to hidden menu rows are available again when you
+show those rows. Keyboard Shortcuts in a chosen profile edits a set of safe local Cast keys
+for that profile only, including Browse, Where Am I, and Now Playing. Shared
+family keys, Transcribe Episode and the profile chooser are protected. Edit
+shared shortcuts in Keep current experience. Customize Features still controls
+operational preferences separately from the visual profile.
 
 ### Windows that stay open
 
@@ -1686,7 +1703,12 @@ your library in the way.
      the chapters came from. Read it with the arrow keys. It does not change
      while you are in it, so nothing is read twice; leave it and come back for
      the latest. The percentage is left out when Cast does not know the
-     episode's length.
+     episode's length. With the mpv playback engine, a directly streamed episode that
+     runs short of audio can refill a deeper buffer before continuing. The
+     Now playing box reports buffering or stream recovery and its refill
+     target. Intentional pauses and seeks do not count as interruptions;
+     downloaded episodes and local Sound Enhancements relays do not use this adaptive refill. Changing episode
+     resets the target.
    - A **Position** slider. Left Arrow and Right Arrow move 5 seconds, Page Up
      and Page Down move 30, Home and End go to the start and the end, and Cast
      says where you are. Your screen reader reads the slider as a time, such
@@ -1797,6 +1819,9 @@ Episode and transcripts as well.
 
 ### About This Episode
 
+For a public podcast with publisher artwork, open the **Artwork** tab in About This Episode and choose **Show Artwork**. Episode artwork takes precedence over the show artwork. Publisher text is read separately; if none was supplied, Cast says so. The picture loads only on request, is cached in memory for this session, and never sent to AI by this command. Close returns to the episode without affecting playback. Artwork from private or parameterized addresses is not fetched.
+
+
 Many podcasts send more than a title and an audio file. They might say who is
 on the episode, mark the best moments, recommend other podcasts, or offer a
 way to support the show. **About This Episode** shows you whatever this one
@@ -1868,8 +1893,7 @@ left it.
 
 Select a downloaded episode. Press **Alt+Shift+T** for **Make a
 Transcript of This Episode...**. You can also press **Alt+T**, then
-**M**, or use the episode's **Shift+F10** menu. If Cast asks for a
-download, download the episode first.
+**B**, or use the episode's **Shift+F10** menu. For an eligible public episode Cast offers to download it, then opens the transcription options. No transcription starts before review. Collection episodes must have a verified local download first. If a transcription is already running, Cast opens Progress rather than starting it twice. A transcript made before offers Read Transcript and Transcribe Again. The selected episode is used even while another episode is playing. The Now Playing window acts on the playing episode.
 
 For a shorter job, press **Alt+Shift+H** for **Make a Transcript of This
 Chapter...** and choose a chapter. In **Chapter List** you can also open
@@ -2614,6 +2638,66 @@ QUILL, Quill Radio, Quill Weather, Quill Converter and Quill Inkwell. It types
 what you say into any program, not only into Cast. Install it once from its
 download page, open it, and let it set itself up; from
 then on Ctrl+F11 in Cast starts it for you when it is not running.
+
+### Following public podcast collections
+
+Collections are available in the Standard and Advanced interface profiles.
+If you use Simple, open Interface Profiles with Ctrl+Alt+Shift+G and choose
+Standard, or enable Collections in your own profile. From the Podcasts menu,
+choose **Follow Podcast Collection...** to add a named public OPML collection
+without following all its podcasts. Enter its public address.
+Cast uses the publisher name in the OPML head when available, with its title
+to distinguish collections. Otherwise it uses the title or a Source hostname.
+Choose Rename in Collections to set your own label; updates keep that label.
+To revisit it, expand Collections in the Library tree and open the publisher.
+For the management dialog, select the Collections root, press Shift+F10 and
+choose **Manage Collections...**. Select the collection, then choose Open and
+refresh. Cast reports additions,
+removals and title changes, and keeps the last good list if a refresh fails.
+
+Select a podcast and choose **Preview or Follow Podcast**. The familiar Preview
+window lets you examine recent episodes and explicitly follow that podcast in
+**My Collection Podcasts**, separate from your personal library. Use **Follow
+All Podcasts** on a publisher or folder to review and confirm the selected
+new podcasts; existing personal and collection podcasts are skipped. Choose
+**Copy podcast feed address** or **Export OPML snapshot** when you need an
+address or list without following anything. The snapshot reflects the last
+retrieved list; feeds have not been checked for availability.
+
+In the Library tree, **Collections** sits alongside personal podcast
+subscriptions. Press Right Arrow to expand Collections, then its publisher
+collection and any nested OPML folders. Opening a publisher refreshes its list;
+redrawing the library does not contact the publisher. Left Arrow collapses a
+folder. Enter on a podcast opens a reviewed feed preview, not playback.
+Shift+F10 opens the context menu: review changes, refresh all, search cached
+collections, or manage publishers. Publisher and nested-folder menus provide
+scope-specific review, refresh, and OPML export; F2 renames a collection and
+Delete stops following it without removing personal subscriptions. Existing
+personal subscriptions can open their standard episode view.
+
+A collection bookmark never adds its feeds to your personal podcast library.
+Expand **Collections**, choose **My Collection Podcasts**, then choose a
+followed podcast. In its episode dialog, Enter or **Download and Play** downloads
+a compatible public MP3 if necessary, then plays the verified local file.
+**Download** saves the local file without playing it. Stop cancels a pending
+download or refresh, or stops playback; Pause or Resume and the thirty-second
+seek buttons work on local playback. Closing the dialog stops playback. Your
+collection listening position stays local and separate from your ordinary Cast
+library. True direct streaming and automatic downloads are not available.
+
+Use **Add to Collection Queue** only for already downloaded, verified MP3
+episodes. In **Local Collection Play Queue**, choose Play Next or Play Selected
+deliberately; a finished episode leaves the queue, while Stop or failure keeps
+it. Nothing plays next automatically. The queue is separate from the ordinary
+Play Queue and stays on this device. Optional collection membership sync does
+not send audio, listening positions or this queue. A newly synced membership
+requires an explicit reviewed Refresh before its episodes appear.
+
+Stopping following a collection removes only the collection bookmark, not
+any podcast subscription. Safe Mode prevents network refresh and feed
+preview. This feature accepts portable public HTTP or HTTPS addresses
+without queries, fragments or embedded credentials. Cast does not follow
+or remove individual podcasts just because the publisher edits the list.
 
 ### Following ACB Media's podcasts
 
@@ -4305,7 +4389,7 @@ with, and the audio is cleared away by itself. **Space for streamed episodes**
 sets how much room that may take.
 
 Two Advanced rows on the Downloads menu act on those rules straight away;
-turn on View > Advanced Features (Ctrl+Alt+Shift+G) to see them and use
+turn on View > Interface Profiles (choose Advanced) (Ctrl+Alt+Shift+G) to see them and use
 their keys. **Free Up Space** (Ctrl+Alt+F) applies those rules now and
 tells you how much space came back. **Run Housekeeping Now** (Ctrl+Alt+H)
 does the whole tidy-up at once: expired queue episodes, Recently Expired,
@@ -5160,11 +5244,11 @@ any box afterwards:
 If you forget where a feature went, the Command Palette (Ctrl+Shift+P) still
 lists its commands and tells you they are switched off in Customize Features.
 
-**Advanced Features** (View > Advanced Features, Ctrl+Alt+Shift+G) is a
-different switch. It leaves every feature on and adds the menu rows you
-need only now and then, such as Choose Columns, Quick Actions, backups and
-the Quillins menu. Chapter 2, Finding your way around, has more on Simple
-and Advanced.
+Interface Profiles (Ctrl+Alt+Shift+G) is separate from Customize Features.
+Choose Advanced to show specialized menu rows such as Choose Columns, Quick
+Actions, backups and the Quillins menu, where their underlying features are
+enabled. Chapter 2, Finding your way around, explains Simple, Standard,
+Advanced and custom profiles.
 
 #### Every switch in Customize Features
 
@@ -5525,7 +5609,7 @@ bad day with a hard drive will cost you nothing but the time it takes to
 copy a file.
 
 Some of these commands are Advanced rows. If one is missing from the
-Podcasts or Tools menu, turn on View > Advanced Features (**Ctrl+Alt+Shift+G**), or
+Podcasts or Tools menu, turn on View > Interface Profiles (choose Advanced) (**Ctrl+Alt+Shift+G**), or
 find it by name in the Command Palette (Ctrl+Shift+P).
 
 ### Listening statistics
@@ -5589,7 +5673,7 @@ notes, statistics, bookmarks and Go To order. Put it on a memory stick or in a c
 folder, and you can always get back to where you are today.
 
 Back Up My Podcasts and Restore from a Backup are Advanced rows, and their
-keys work only while View > Advanced Features (Ctrl+Alt+Shift+G) is on. In
+keys work only while View > Interface Profiles (choose Advanced) (Ctrl+Alt+Shift+G) is on. In
 Simple mode, type "back up" or "restore" in the Command Palette
 (Ctrl+Shift+P) instead.
 
@@ -5650,7 +5734,8 @@ covers the move to a new computer and keeping your place in step.
 
 ### Starting over
 
-If you want a clean slate on this computer, turn on Advanced Features and
+If you want a clean slate on this computer, choose Advanced in Interface
+Profiles (Ctrl+Alt+Shift+G) and
 choose **Podcasts > Clear All Podcast Data from This Computer**
 (**Ctrl+Alt+Shift+D**), an Advanced row. It unfollows every podcast and
 clears your Play Queue, playlists, Inbox folders, statistics and history.
@@ -5798,6 +5883,14 @@ to know before you turn it on:
   one and leaves the phone's second folder alone.
 
 Once podcasts are shared, you decide how much another device may change here.
+#### Sharing followed public collections
+
+In Tools > Carry My Place Between Machines, choose the shared folder you already use and check Share public Collections. Choose Sync Now whenever you want to carry the public OPML collection sources, publisher and default labels, personal aliases, folders and pin order to another updated computer. This is separate from sharing individual podcast subscriptions or listening places; following a collection does not automatically subscribe to any of its feeds. Last-good collection snapshots, media, private addresses and listening history are not part of this option.
+
+When guarded individual collection subscriptions are available, a separate Share guarded podcast memberships option carries only the public publisher-list address, feed address and title. Sync Now adds unfetched membership rows, not episodes. Open a pending membership and choose Refresh Feed to explicitly check its publisher and feed. No enrollment, streaming or download occurs automatically. Removing membership on another device keeps local episodes and listening positions for recovery.
+
+If two devices edited the same collection, the sync leaves both libraries unchanged and reports the conflict. Review both devices. To deliberately prefer this computer's edits, choose Keep local collection edits if devices disagree for the next Sync Now; the choice resets after the pass. This option runs only when you ask for Sync Now, not when playback stops. Anyone with access to the shared folder can read the public collection metadata.
+
 These choices are in Carry My Place Between Machines, under the switch:
 
 - **Podcasts followed on another device:** *Follow them here too*, or *Tell
@@ -6372,7 +6465,7 @@ ever goes missing, Cast tells you once when it opens.
 
 **Help > Media Tools** (**Ctrl+Alt+Shift+F1**), an Advanced row, checks for it
 whenever you ask, and **Help > Get FFmpeg** (**Ctrl+Alt+Shift+F**), another
-Advanced row, puts it back. Turn on View > Advanced Features
+Advanced row, puts it back. Turn on View > Interface Profiles (choose Advanced)
 (Ctrl+Alt+Shift+G) to see both and use their keys, or find either by name in
 the Command Palette (Ctrl+Shift+P). Following, downloading and playing all
 work without it.
@@ -7170,12 +7263,12 @@ same without it. Once QuillVille is installed, the line and the button go away.
 
 These are the keys Cast comes with. If you change one, the Keyboard
 Shortcuts Sheet (Ctrl+Alt+Shift+K) shows the key you have now. Rows marked
-Advanced appear on the menus only when Advanced Features is on, and their
-keys work only then too, because each key belongs to its menu row. In
-Simple mode, reach one of them by name from the Command Palette
-(Ctrl+Shift+P) or Go To (Ctrl+G), or turn Advanced Features on with
-Ctrl+Alt+Shift+G. For example, in Simple mode Ctrl+Alt+Shift+B does
-nothing; type "back up" in the Command Palette instead and press Enter.
+Advanced appear in the Advanced profile or a customized layout that shows
+the relevant rows. Some keys belong to their menu row and are unavailable
+when that row is hidden. In Simple mode, reach those actions by name from
+the Command Palette (Ctrl+Shift+P) or Go To (Ctrl+G), or choose Advanced in
+Interface Profiles with Ctrl+Alt+Shift+G. For example, in Simple mode
+Ctrl+Alt+Shift+B does nothing; type "back up" in the Command Palette instead and press Enter.
 
 ### The main window and menus
 
@@ -7368,7 +7461,7 @@ list, and arrows navigate its rows or tree.
 | Convert Linked Document with Scribe for Documents | Alt+Shift+F6 |
 | Bookmarks | Ctrl+Alt+Shift+J |
 | Listening Statistics | Ctrl+Alt+Shift+S |
-| Make a Transcript of This Episode | Alt+Shift+T |
+| Transcribe Episode | Alt+Shift+T |
 | Make a Transcript of This Chapter | Alt+Shift+H |
 | Preview Speakers, Sections and Summary | Ctrl+Shift+F3 |
 | Read Transcript | Alt+Shift+R |
@@ -7443,7 +7536,7 @@ They are listed in full under "Keys in the Lineups window" in Chapter 9.
 | Action | Key |
 | --- | --- |
 | Customize Features | Ctrl+Alt+C |
-| Advanced Features on or off | Ctrl+Alt+Shift+G |
+| Choose Interface Profile | Ctrl+Alt+Shift+G |
 | Keyboard Shortcuts (change a key) | Ctrl+Alt+Shift+W |
 | Keyboard Shortcuts Sheet | Ctrl+Alt+Shift+K |
 | Global Hotkeys | Ctrl+Alt+Shift+H |

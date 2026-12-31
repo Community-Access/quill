@@ -128,7 +128,17 @@ def dialog_rows(dialog: Any) -> list[tuple[str, Row]]:
     marked_group = dialog._marked_group
     size = len(dialog._library.queue)
     target = single and marked is not None and marked not in block
-    return [
+    transcription = []
+    host = getattr(dialog, "_host", None)
+    if single and host is not None:
+        item = dialog._library.queue[indexes[0]]
+        show = dialog._library.find_show(item.show_id)
+        episode = show.find_episode(item.episode_guid) if show is not None else None
+        if episode is not None:
+            from quill.ui.podcasts.episode_transcribe import rows
+
+            transcription = rows(host, show, episode)
+    return transcription + [
         ("&Play Now", Row(lambda: group.play_selection(dialog), enabled=player)),
         ("Move &Up", Row(lambda: dialog._nudge(-1), enabled=single and block[0] > 0)),
         ("Move &Down", Row(lambda: dialog._nudge(1), enabled=single and block[-1] + 1 < size)),

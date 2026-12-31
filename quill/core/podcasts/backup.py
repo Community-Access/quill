@@ -36,6 +36,7 @@ from pathlib import Path
 
 from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
+from quill.core.podcasts import public_collection_library as guarded
 from quill.core.podcasts.restore_files import restore_files
 from quill.core.safe_archive import DecompressionBombError, check_zip_safety
 from quill.core.safe_paths import is_unsafe_relative
@@ -75,13 +76,14 @@ CAST_DATA_FILES: tuple[str, ...] = (
     "radio-listens.json",
     "media_bookmarks.json",
     "lineups.json",  # QUILL Lineups, shared with Quill Radio
+    guarded.FILENAME,  # Cast-only; never part of Radio or ordinary export.
 )
 
 BACKUP_SUFFIX = ".qcbackup"
 _MANIFEST_NAME = "quill-cast-backup.json"
 _DATA_PREFIX = "data/"
 _EPISODES_PREFIX = "episodes/"
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
 _APP_TAG = "quill-cast"
 
 
@@ -119,7 +121,7 @@ class BackupManifest:
     """The manifest inside a backup zip, and what :func:`read_manifest` returns
     for a preview before anything is overwritten."""
 
-    schema: int = _SCHEMA_VERSION
+    schema: int = 1  # ordinary backups remain readable by previous Cast builds
     app: str = _APP_TAG
     app_version: str = ""
     created: str = ""
@@ -157,7 +159,12 @@ class BackupManifest:
             if self.episodes
             else ""
         )
-        return f"This backup was made on {when} and holds {shows}{episodes}."
+        extra = (
+            " Includes guarded collection subscriptions and positions, not their audio files."
+            if guarded.FILENAME in self.data_files
+            else ""
+        )
+        return f"This backup was made on {when} and holds {shows}{episodes}.{extra}"
 
 
 def suggested_filename(*, stamp: str = "") -> str:
@@ -192,16 +199,27 @@ def create_backup(
     """
     data_dir = Path(data_dir)
     dest = Path(dest)
-    present = [name for name in CAST_DATA_FILES if (data_dir / name).is_file()]
+    present = [
+        name for name in CAST_DATA_FILES if name != guarded.FILENAME and (data_dir / name).is_file()
+    ]
+    guarded_payload = None
+    try:
+        guarded_snapshot = guarded.load(data_dir)
+        if guarded_snapshot.digest:
+            guarded_payload = guarded.backup_bytes(guarded_snapshot)
+            present.append(guarded.FILENAME)
+    except (OSError, guarded.GuardedLibraryError) as exc:
+        raise CastBackupError("Could not read the guarded subscriptions for backup.") from exc
 
     episode_files: list[tuple[Path, str]] = []
     if include_episodes and downloads_dir is not None and Path(downloads_dir).is_dir():
         root = Path(downloads_dir)
         for path in sorted(root.rglob("*")):
-            if path.is_file():
+            if path.is_file() and not _protected_library_location(data_dir, path):
                 episode_files.append((path, path.relative_to(root).as_posix()))
 
     manifest = BackupManifest(
+        schema=2 if guarded_payload is not None else 1,
         app_version=app_version,
         created=_now_iso(),
         data_files=present,
@@ -219,7 +237,11 @@ def create_backup(
         ):
             zf.writestr(_MANIFEST_NAME, manifest.to_json())
             for name in present:
-                zf.write(data_dir / name, _DATA_PREFIX + name)
+                if name == guarded.FILENAME:
+                    assert guarded_payload is not None
+                    zf.writestr(_DATA_PREFIX + name, guarded_payload)
+                else:
+                    zf.write(data_dir / name, _DATA_PREFIX + name)
             for path, relative in episode_files:
                 zf.write(path, _EPISODES_PREFIX + relative)
     except OSError as exc:
@@ -256,6 +278,7 @@ def _load_manifest(zf: zipfile.ZipFile) -> BackupManifest:
         raise CastBackupError(
             "This backup was made by a newer version of QUILL Cast and cannot be restored here."
         )
+    _validate_guarded_member(zf, schema, names)
     return BackupManifest(
         schema=schema,
         app=str(raw.get("app", "")),
@@ -264,6 +287,46 @@ def _load_manifest(zf: zipfile.ZipFile) -> BackupManifest:
         data_files=names,
         episodes=counts[1],
         shows=counts[0],
+    )
+
+
+def _validate_guarded_member(zf: zipfile.ZipFile, schema: int, names: list[str]) -> None:
+    member = _DATA_PREFIX + guarded.FILENAME
+    entries = [info for info in zf.infolist() if info.filename == member]
+    aliases = [
+        info
+        for info in zf.infolist()
+        if info.filename.replace("\\", "/").lstrip("/").casefold().startswith(_DATA_PREFIX)
+        and info.filename.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].strip().casefold()
+        == guarded.FILENAME.casefold()
+    ]
+    if schema == 1:
+        if aliases or guarded.FILENAME in names:
+            raise CastBackupError("A guarded subscription backup must use the guarded schema.")
+        return
+    if len(entries) != 1 or aliases != entries or names.count(guarded.FILENAME) != 1:
+        raise CastBackupError("The guarded subscription backup member is missing or ambiguous.")
+    entry = entries[0]
+    if entry.is_dir() or entry.file_size > guarded.MAX_BYTES:
+        raise CastBackupError("The guarded subscription backup exceeds its size budget.")
+    try:
+        with zf.open(entry) as stream:
+            guarded.validate_backup(stream.read(guarded.MAX_BYTES + 1))
+    except (OSError, ValueError, guarded.GuardedLibraryError) as exc:
+        raise CastBackupError("The guarded subscription backup cannot be read safely.") from exc
+
+
+def _protected_library_location(data_dir: Path, path: Path) -> bool:
+    base, resolved = data_dir.resolve(), path.resolve()
+    root = base / guarded.DOWNLOAD_DIR
+    return (
+        resolved in {base / name for name in CAST_DATA_FILES}
+        or resolved == root
+        or root in resolved.parents
+        or (
+            resolved.parent == base
+            and resolved.name.lstrip(".").casefold().startswith(guarded.FILENAME.casefold())
+        )
     )
 
 
@@ -322,7 +385,7 @@ def restore_backup(
     restored_episodes: list[str] = []
     try:
         with zipfile.ZipFile(Path(src)) as zf:
-            _load_manifest(zf)  # validate before writing anything
+            manifest = _load_manifest(zf)  # validate before writing anything
             try:
                 check_zip_safety(zf, max_total=_RESTORE_MAX_UNCOMPRESSED)
             except DecompressionBombError as exc:
@@ -335,19 +398,31 @@ def restore_backup(
                 if name.startswith(_DATA_PREFIX):
                     base = _safe_relative(name[len(_DATA_PREFIX) :])
                     if base in allowed:
-                        files.append((info, data_dir / base, True))
+                        target = (
+                            data_dir.resolve() if base == guarded.FILENAME else data_dir
+                        ) / base
+                        files.append((info, target, True))
                         restored_data.append(base)
                 elif name.startswith(_EPISODES_PREFIX) and downloads_dir is not None:
                     relative = _safe_relative(name[len(_EPISODES_PREFIX) :])
                     if not relative:
                         continue
-                    files.append((info, Path(downloads_dir) / relative, False))
+                    target = Path(downloads_dir) / relative
+                    if _protected_library_location(data_dir, target):
+                        raise CastBackupError(
+                            "An episode member collides with a protected library file."
+                        )
+                    files.append((info, target, False))
                     restored_episodes.append(relative)
-            restore_files(zf, files, write_bytes_atomic)
+            if guarded.FILENAME in restored_data and guarded.FILENAME in manifest.data_files:
+                with guarded.restore_guard(data_dir) as current:
+                    restore_files(zf, files, write_bytes_atomic, guarded_snapshot=current)
+            else:
+                restore_files(zf, files, write_bytes_atomic)
     except (ValueError, RuntimeError, EOFError) as exc:
         raise CastBackupError("This backup contains unreadable settings or episode data.") from exc
     except zipfile.BadZipFile as exc:
         raise CastBackupError("This file is not a valid QUILL Cast backup.") from exc
-    except OSError as exc:
+    except (OSError, guarded.GuardedLibraryError) as exc:
         raise CastBackupError(f"Could not restore the backup: {exc}") from exc
     return RestoreResult(tuple(restored_data), tuple(restored_episodes))

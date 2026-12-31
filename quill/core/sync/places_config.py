@@ -84,6 +84,12 @@ class PlacesConfig:
     #: a plain list of what somebody follows is readable by anybody who can
     #: see the folder, which sharing a place does not imply agreeing to.
     share_subscriptions: bool = False
+    #: Independent, public followed-collection sources only; explicit Sync Now.
+    share_collections: bool = False
+    #: Independent guarded membership metadata, never episode content; manual Sync Now.
+    share_guarded_memberships: bool = False
+    #: One-shot conflict choice in the Cast dialog, deliberately not serialized.
+    collection_conflicts_keep_local: bool = False
     #: What another device may change here when subscriptions are shared
     #: (ear.md 6.9). Defaults are the behaviour before these existed.
     #: "follow" or "suggest": a podcast followed elsewhere.
@@ -137,6 +143,19 @@ class PlacesConfig:
             return "Your place is not being carried between machines."
         if not self.remote_dir:
             return "Choose a folder both machines can see."
+        if (
+            (self.share_collections or self.share_guarded_memberships)
+            and not self.encrypted
+            and not self.interchange
+        ):
+            label = (
+                "Public Collections and guarded memberships"
+                if self.share_collections and self.share_guarded_memberships
+                else "Guarded memberships"
+                if self.share_guarded_memberships
+                else "Public Collections"
+            )
+            return f"{label} are ready to sync through {self.remote_dir}."
         if self.encrypted and not self.has_phrase:
             return "Enter or make a recovery phrase for that folder."
         if self.interchange and not self.encrypted:
@@ -161,6 +180,8 @@ class PlacesConfig:
             "device_id": self.device_id,
             "include_labels": self.include_labels,
             "share_subscriptions": self.share_subscriptions,
+            "share_collections": self.share_collections,
+            "share_guarded_memberships": self.share_guarded_memberships,
             "sub_follow_new": self.sub_follow_new,
             "sub_unfollows": self.sub_unfollows,
             "sync_folders": self.sync_folders,
@@ -186,6 +207,8 @@ class PlacesConfig:
             device_id=str(data.get("device_id", "")),
             include_labels=bool(data.get("include_labels", True)),
             share_subscriptions=bool(data.get("share_subscriptions", False)),
+            share_collections=data.get("share_collections") is True,
+            share_guarded_memberships=data.get("share_guarded_memberships") is True,
             sub_follow_new=str(data.get("sub_follow_new", "follow")),
             sub_unfollows=str(data.get("sub_unfollows", "remove")),
             sync_folders=bool(data.get("sync_folders", True)),

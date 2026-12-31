@@ -76,6 +76,7 @@ def cast_all_areas_bar(quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch):
         "quill.platform.windows.launch_heal.heal_in_background", lambda *_a, **_k: None
     )
     monkeypatch.setattr("quill.ui.podcasts.first_run_dialog.maybe_run_first_run", lambda h: False)
+    monkeypatch.setattr("quill.ui.podcasts.interface_profiles.offer_once", lambda _host: None)
     monkeypatch.setattr("quill.ui.sync_places_command.sync_at_launch", lambda h: False)
     monkeypatch.setattr(
         "quill.ui.data_folder_dialog.surface_data_folder_startup", lambda *_a, **_k: None

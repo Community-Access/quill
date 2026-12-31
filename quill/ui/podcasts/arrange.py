@@ -77,13 +77,14 @@ def _pin_title(host: Any, area: str) -> str:
     return "Pin to T&op"
 
 
-def append_menu(host: Any, menu: Any, area: str = "") -> None:
+def append_menu(host: Any, menu: Any, area: str = "", *, include_pins: bool = True) -> None:
     import wx
 
     # Row menus and their submenus must use the same menu factory.
     from quill.ui.podcasts.my_command_menu import append_pins
 
-    append_pins(host, menu, area)
+    if include_pins:
+        append_pins(host, menu, area)
     submenu = getattr(host, "_wx", wx).Menu()
     for command, title, key in COMMANDS:
         if area and command.endswith("_layout"):

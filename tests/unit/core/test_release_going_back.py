@@ -158,10 +158,31 @@ def test_no_copy_means_waiting_is_the_only_choice() -> None:
 def test_shared_files_stay_while_a_sibling_is_on_beta() -> None:
     channels = {"radio": ChannelState(channel="beta")}
     assert set(shared_formats_kept("cast", channels)) == {
+        "cast.library",
         "shared.media_bookmarks",
         "shared.listens",
     }
     assert shared_formats_kept("cast", {}) == ()
+
+
+def test_guarded_public_collection_data_blocks_older_cast_and_radio() -> None:
+    guarded = _ledger(cast_library=4, radio_favorites=2)
+    old_cast = _release("3.2.0", {"cast.library": 3})
+    old_radio = _release("4.0.1", {"radio.favorites": 2})
+    cast = downgrade_verdict(old_cast, [guarded], app_key="cast")
+    radio = downgrade_verdict(old_radio, [guarded], app_key="radio")
+    assert cast.kind == "unsafe" and cast.blockers == ("cast.library",)
+    assert radio.kind == "unsafe" and radio.blockers == ("cast.library",)
+    # Radio snapshots intentionally do not replace the podcast library.
+    assessed = assess_return(
+        "radio",
+        "4.1.0-beta.1",
+        _feed({"radio.favorites": 2}),
+        ChannelState(channel="beta"),
+        [guarded],
+        {},
+    )
+    assert "saved copy cannot replace" in assessed.verdict.reason
 
 
 # -- restoring the saved copy --------------------------------------------------------

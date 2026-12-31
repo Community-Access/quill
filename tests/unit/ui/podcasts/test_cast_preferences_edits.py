@@ -78,6 +78,37 @@ def test_save_uses_typed_speed_before_focus_leaves_the_box(window):
     assert window._result == ({}, {"speed": 1.25})
 
 
+def test_action_rows_are_searchable_but_never_saved(window):
+    run = Mock()
+    window._app_rows.append(
+        AppRow(
+            "interface_profile_switch",
+            "Switch Interface Profile...",
+            "Pick a listening interface",
+            "interface",
+            kind="action",
+            action=run,
+        )
+    )
+    index = [key for key, _label in SECTIONS].index("interface")
+    window._section.SetSelection.side_effect = lambda value: setattr(
+        window._section.GetSelection, "return_value", value
+    )
+    _visit(window, "opens")
+    target = next(
+        row
+        for row in window._settings_index()
+        if row.label == "Interface: Switch Interface Profile..."
+    )
+    button = target.reveal()
+    assert window._section.GetSelection() == index
+    assert button is window._wx.Button.return_value
+    button.Bind.call_args.args[1](None)
+    run.assert_called_once_with()
+    window._on_save(None)
+    assert window._result == ({}, {})
+
+
 def test_native_speed_box_does_not_round_the_existing_speed(wx_session_app):
     library = PodcastLibrary()
     library.settings.speed = 1.15

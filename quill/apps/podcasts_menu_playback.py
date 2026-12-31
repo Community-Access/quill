@@ -42,7 +42,7 @@ class CastPlaybackMenuMixin:
             bound.append((item_id, handler))
 
         def submenu(area: str, title: str, rows: tuple[tuple[str, Any], ...]) -> None:
-            if not app._cast_area_enabled(area):
+            if not app._cast_area_visible(area):
                 return  # off in Customize Features: no row, and no empty submenu
             sub = wx.Menu()
             for text, handler in rows:
@@ -95,7 +95,8 @@ class CastPlaybackMenuMixin:
             "P&revious Chapter\tCtrl+Alt+Left",
             lambda: app.podcast_previous_chapter(),
         )
-        app._append_queue_run_submenu(menu)  # Pla&y Queue Run (podcasts_routes.py)
+        if app._cast_area_visible("queue"):
+            app._append_queue_run_submenu(menu)  # Pla&y Queue Run (podcasts_routes.py)
         row(
             menu,
             "",

@@ -140,3 +140,18 @@ def test_restore_command_defaults_to_no_before_stopping_playback(copies, monkeyp
     assert frame._show_message_box.call_args.args[2] & wx.NO_DEFAULT
     stop.assert_not_called()
     frame._set_status.assert_not_called()
+
+
+def test_guarded_shared_library_restore_fails_closed_before_writes(copies):
+    before, after, archive = copies
+    ordinary = snapshot(after)
+    (before / "podcasts_library.json").write_text(
+        json.dumps({
+            "shows": [{"public_collection_only": True, "feed_url": "https://example.org/rss"}]
+        }),
+        encoding="utf-8",
+    )
+    backup.create_backup(before, archive)
+    with pytest.raises(backup.CastBackupError, match="guarded collection"):
+        backup.restore_backup(archive, after)
+    assert snapshot(after) == ordinary

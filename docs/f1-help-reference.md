@@ -772,7 +772,7 @@ Control coverage: 413 audited sites (413 helped).
 
 ## QUILL Cast
 
-Control coverage: 444 audited sites (444 helped).
+Control coverage: 452 audited sites (452 helped).
 
 ### Every window, and what it is for
 
@@ -810,6 +810,28 @@ Control coverage: 444 audited sites (444 helped).
 
 **Closing QUILL Cast.** What closing the window should do: exit, or keep playing with QUILL Cast tucked into the system tray. Cancel leaves everything as it was. Don't ask me again remembers your answer, and Preferences can set it back to asking.
 
+**Collection Action.** Open, refresh or stop following a collection. Subscriptions stay intact.
+
+**Collection Changes.** Read the additions, removals and renamed podcasts since the last reviewed publisher snapshot.
+
+**Collection Information.** Read the source, publisher, last successful refresh and item count.
+
+**Collection Name.** Name the collection without changing any podcast subscriptions.
+
+**Collection Podcast Action.** Preview a feed, copy its address, or export the OPML snapshot.
+
+**Collection Podcast Episodes.** Review episodes from a public collection podcast and refresh its public feed explicitly. Download and Play saves a verified MP3 before playing locally; Stop cancels pending work, and closing this window stops its player. Your collection positions stay separate from the ordinary Cast library and Play Queue.
+
+**Collection Podcast Information.** Read the listing and public source, not verified playback.
+
+**Collection Podcasts.** Review the publisher's current or last good podcast list, including its published folders.
+
+**Collection Search Results.** Select a listed public podcast to preview its feed. Preview does not follow or play it.
+
+**Collections.** Choose a saved podcast collection; opening refreshes only that list.
+
+**Confirm Podcasts to Follow.** Confirm the count of reviewed individual collection podcasts. No media is downloaded automatically and ordinary subscriptions are unchanged.
+
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
 **Convert from a Link.** The address of a file for Scribe for Documents to fetch, such as a link to a PDF. It must start with https:// or http:// and point straight at a file, not a web page or a page behind a sign-in.
@@ -834,6 +856,8 @@ Control coverage: 444 audited sites (444 helped).
 
 **Episode Filter Test.** One test inside an Episode Filter rule: what it looks at -- the title, the show notes, the people on the episode, its type, length, age, season or number -- how to compare, and the value. Words, wildcards and regular expressions all work on text.
 
+**Export Collection Snapshot.** Save the publisher's current OPML podcast list, not the personal podcasts you follow.
+
 **Export Layout.** Write a named layout file containing arrangement settings only.
 
 **Export Rules.** Save this lineup's rules to a file, to share or to use on another computer.
@@ -845,6 +869,8 @@ Control coverage: 444 audited sites (444 helped).
 **Feed Refresh Progress.** A background feed check: completed and total counts, active podcast names, and Stop Checks. Stop keeps feeds already updated and ignores late results; requests already running may finish their network timeout. Close hides this window; the Window menu brings it back.
 
 **Folder Settings.** Settings that apply to every show in one folder: how it is checked, how much is kept, and what happens when an episode finishes. A show with its own answer keeps it; the folder answers for the rest.
+
+**Follow Podcast Collection.** Enter a publisher's public OPML collection address to follow its changing list of podcasts.
 
 **Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
@@ -866,6 +892,8 @@ Control coverage: 444 audited sites (444 helped).
 
 **Listening Statistics.** A report of your listening: which shows, how many episodes, how long, and when. It reads your own local history and nothing leaves this computer.
 
+**Local Collection Play Queue.** Review downloaded collection episodes separately from the ordinary Play Queue. Play Selected or Play Next opens only verified local audio; a completed episode leaves this queue, but stopping or a failed playback keeps it. Move or remove rows yourself, and nothing downloads or advances automatically.
+
 **Mark All as Played.** Confirm marking every episode listed as played. It says how many rows this touches before it does anything, and it changes only the played mark -- no file is deleted.
 
 **Move QUILL Cast to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
@@ -875,6 +903,8 @@ Control coverage: 444 audited sites (444 helped).
 **Move to Folder.** Choose the folder to file into, or make a new one. Folders are yours to invent, and filing changes nothing about what is downloaded or played.
 
 **Move to Position.** Type the position to move to, counting from 1. The new position is said once the item is there.
+
+**My Collection Podcasts.** Choose an individually followed public collection podcast. This list stays separate from ordinary subscriptions and remains available when a publisher listing changes.
 
 **My Commands.** Choose which commands appear in your personal menu and arrange their order.
 
@@ -918,6 +948,8 @@ Control coverage: 444 audited sites (444 helped).
 
 **Progress Settings.** Choose this app's settings or set up your own cloud transcription account.
 
+**Publisher Artwork.** Review publisher-supplied podcast artwork and the publisher text, if present. The image loads only because you asked; Close returns without changing playback.
+
 **QUILL Cast.** One window: Find at the top, the Places list -- Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications, Podcasts -- and beside it the place you chose, with its show notes and the buttons below. The buttons name what they act on, the View menu reaches each place in one key, and F6 reaches the status bar. Nothing here needs an account, and nothing you listen to leaves this computer.
 
 **QUILL Cast Preferences.** Everything that is not about one podcast, in nine sections: when Cast opens, playing, fetching, the Inbox, the library, chapters, telling you, the window, and data. The shared defaults here are what every podcast follows until Settings for This Podcast says otherwise. Save writes only what you changed.
@@ -950,6 +982,8 @@ Control coverage: 444 audited sites (444 helped).
 
 **Review Feed Repairs.** The podcasts whose feeds stopped working, and where Cast found each show: the new address and how sure Cast is, or that it found nothing. The findings below the list say why, under a heading for each question. Enter updates the selected podcast, keeping everything you have heard and downloaded; Keep Old Address and Remind Me Later leave it alone; More Actions has the rest. Nothing changes until you choose, and these podcasts are not refreshed while they wait.
 
+**Review Podcasts to Follow.** Choose which public podcasts to follow in My Collection Podcasts. Review and confirm the selected count; ordinary subscriptions stay unchanged.
+
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
 **Save Filter in Places.** Name a shortcut to the current episode filter. Open it again to get an updated list.
@@ -965,6 +999,8 @@ Control coverage: 444 audited sites (444 helped).
 **Scribe Status.** Who is signed in to Scribe for Documents, the pages left, and every conversion on this computer, in one text field to arrow through or pan in braille. The first line is the most important fact; Account, Usage, Now converting, Waiting and Recent follow. Refresh reads your account again. Escape closes it.
 
 **Scribe for Documents Options.** One set of Scribe for Documents choices for the whole QUILL family: who is signed in and the pages left, Sign In or Sign Out, your account in the browser, the default formats, the download folder, whether results open by themselves, and Progress and results: a sound, speech, both or neither for a conversion starting, each stage, finishing, and failing or needing you, with a button to hear the success and the failure sound. OK saves; Cancel leaves things as they were.
+
+**Search Collections.** Find podcasts by title, publisher or folder in your last retrieved collection lists.
 
 **Search Everywhere.** One search across everything Cast knows: your shows, their episodes, show notes and transcripts. Each result says which show and which episode it came from, and Enter opens the row it names.
 
@@ -992,6 +1028,8 @@ Control coverage: 444 audited sites (444 helped).
 
 **Undo History.** The last ten things you can take back, newest first, each saying what undoing it brings back. Undo This One takes back the highlighted step alone and leaves the rest; Ctrl+Z always takes the newest.
 
+**Unfollow Collection Podcast.** Confirm removing just this collection podcast from My Collection Podcasts. Your ordinary subscriptions and previously saved local audio stay unchanged.
+
 **Update History: QUILL Cast.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
 **Watched Folder Settings.** How one watched folder behaves: its name in Personal Audio, whether Cast copies, moves or plays your files where they are, what a new file does when it arrives, what you hear, the shortest recording worth bringing in, its speed, and which kinds of audio file it takes.
@@ -1001,6 +1039,8 @@ Control coverage: 444 audited sites (444 helped).
 **Welcome to QUILL Cast.** One screen for a first launch: where you would like to land each time Cast opens, whether to hear a tip now and then, and Add Your First Podcast. Nothing here is a setting you can get wrong; Skip, or Escape, leaves at once, and Preferences changes where you land later.
 
 **What Was Left Out.** Everything a backup, a restore or a setup file left out, one row per item, each with the reason -- stored only in OneDrive, in use by another program, a path too long for Windows. Nothing listed here was deleted. What to do about it is under the list, and Copy List takes the whole thing with you.
+
+**What's New in Collections.** Review cached publisher additions, removals and name changes.
 
 **Why Is This Here.** Why one item is in the lineup -- the rule that found it, or your own hand -- and how long it will stay.
 
@@ -1096,6 +1136,10 @@ Control coverage: 444 audited sites (444 helped).
 - `skip_all`: Marks every suggestion Skip, so you can accept just a few.
 - `apply_btn`: Does every suggestion marked Accept, and nothing else.
 - `cancel`: Closes this window. Nothing changes.
+#### (module level) (`quill/ui/podcasts/artwork_preview.py`)
+
+- `detail`: Read the publisher's text, if supplied. QUILL does not invent a description.
+- `close`: Close the artwork preview and return to episode details. Playback is unchanged.
 #### (module level) (`quill/ui/podcasts/audiobook_collections_command.py`)
 
 - `add_button`: Adds the selected collection. You are asked first.
@@ -1142,6 +1186,15 @@ Control coverage: 444 audited sites (444 helped).
 - `exit_btn`: Quits QUILL Cast. Your position in the episode is saved, so it resumes where you left it.
 - `minimize_btn`: Keeps playing and downloading with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to QUILL Cast with everything as it was.
+#### CollectionEpisodesDialog (`quill/ui/podcasts/collection_episodes_dialog.py`)
+
+- `self.episodes`: Choose an episode. Enter downloads the selected public MP3 if needed, then plays its verified local file.
+- `self.notes`: Publisher's text and local listening position. Nothing is fetched by selecting a row.
+- `close`: Close this episode list and stop local playback or pending downloads.
+#### CollectionQueueDialog (`quill/ui/podcasts/collection_queue_dialog.py`)
+
+- `self.episodes`: Review the local-only queue in order. Enter plays the selected verified local episode. A finished episode is removed; stopping leaves it in the queue. No downloading.
+- `close`: Close this queue without starting an episode.
 #### ContentPane (`quill/ui/podcasts/content_pane.py`)
 
 - `self.book`: Shows the place you have chosen. Most places are a list of episodes, podcasts or playlists; the Podcasts place is a tree of your folders. The heading above says the place and how many items it holds.
@@ -1231,10 +1284,10 @@ Control coverage: 444 audited sites (444 helped).
 - `self._description`: The podcast's description in the publisher's own words, followed by what its recent episodes offer, such as chapters or transcripts. Read only; use the arrow keys to read it.
 - `self._episodes`: The podcast's most recent episodes. The box below describes the one you select. Where Play Episode is offered, Enter plays the selected episode without following the podcast.
 - `self._episode_description`: What the episode selected in Recent episodes is about, in the publisher's own words. Choose another episode to read its description.
-- `subscribe_btn`: Follows this podcast, so its new episodes arrive in your library, and closes this window.
 - `close_btn`: Closes this window without following the podcast.
 - `play`: Play the selected episode without following this podcast.
 - `queue`: Queue the selected episode without following this podcast.
+- `transcribe_btn`: Review the selected publisher episode for transcription, without following.
 #### FeedRepairWindow (`quill/ui/podcasts/feed_repair_window.py`)
 
 - `self._list`: Each podcast whose feed stopped working, with what Cast found: where the show moved and how sure Cast is, or that it found nothing. Enter updates the selected podcast to the suggested address. Shift+F10 opens everything else you can do. Nothing here changes until you choose, and these podcasts are not refreshed while they wait.
@@ -1278,7 +1331,7 @@ Control coverage: 444 audited sites (444 helped).
 
 - `self._now_playing_text`: What is playing, how far in, and the speed when it is not normal. Read only; arrow through it to check a title. Ctrl+T says it from anywhere.
 - `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere. Alt+Shift+L saves these Find words in Places.
-- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs.
+- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers Arrange. Alt+Up or Alt+Down moves a row. Alt+Home or Alt+End moves to the top or bottom. Alt+Shift+Home chooses a position. Ctrl+X picks up a row without removing it. On a sibling or a row in another folder, Ctrl+V drops after it and Ctrl+Shift+V drops before it. Escape cancels the pickup. Alt+Shift+End pins or unpins a podcast, folder or episode. Pinned rows move within their group. Ctrl+Z undoes an arrangement. Alt+Shift+L adds a podcast or folder to Places. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs. Collections holds followed publishers separately. Open a publisher to refresh its podcasts; Enter on a collection podcast previews it without playing or following.
 - `self._play_pause_btn`: Starts the selected podcast or episode when stopped, pauses current playback, or resumes it from the saved position when paused. The label names what it would play, pause or resume.
 - `self._stop_btn`: Stops the current episode. Enabled only while something is playing or paused; Play starts playback again. Ctrl+. stops from anywhere.
 - `self._favorite_toggle_btn`: Adds the playing podcast to Favorites, or removes it if already there. Disabled when there is no playing podcast.
@@ -1341,7 +1394,7 @@ Control coverage: 444 audited sites (444 helped).
 - `close`: Closes this window and returns to where you were.
 #### (module level) (`quill/ui/podcasts/now_playing_layout.py`)
 
-- `self._info`: Everything about what is playing, one fact a line: the episode, the chapter, the position and how far through, speed and volume, and where the chapters came from. Read it with the arrow keys; it does not change while you are in it.
+- `self._info`: Everything about what is playing, one fact a line: the episode, the chapter, the position and how far through, speed and volume, and where the chapters came from. A streamed episode may also show its buffer refill target. Read it with the arrow keys; it does not change while you are in it.
 - `self._slider`: Where you are in the episode. Left and Right move five seconds, Page Up and Page Down thirty, Home and End to the ends. The time beside it says minutes and seconds of the whole.
 - `self._speed`: Playback speed, for this show or for every podcast, as the Speed keys choose it: quarter steps from 0.25 to 5, then whole numbers up to your Fastest speed. Custom... takes a typed speed or a change such as x2 or +20%. The status bar and the keys change the same setting.
 - `self._volume`: Playback volume, from silent to full. Arrow keys change it; Home is 0 and End 100 percent.

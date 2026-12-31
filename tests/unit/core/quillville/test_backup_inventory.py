@@ -339,3 +339,57 @@ def test_the_restore_review_accepts_old_and_new_backups(
     assert new is not None
     assert "Mastodon: @me@example.social" in new.contents.sign_in_again
     assert any(name.endswith("open.wav") for name in new.contents.files)
+
+
+def test_guarded_cast_state_requires_its_own_backup(tmp_path, computer):
+    from quill.core.podcasts import public_collection_library as guarded
+    from quill.core.quillville.backup import BackupSource
+
+    _fill(computer)
+    base = computer["shared"]
+    private = base / guarded.FILENAME
+    private.write_bytes(b'{"private":"https://publisher.example.org/guarded.xml"}')
+    downloads = base / guarded.DOWNLOAD_DIR
+    downloads.mkdir()
+    (downloads / "guarded-audio.mp3").write_bytes(b"private media")
+    entries = {row.name: row for row in ENTRIES}
+    for name in (guarded.FILENAME, guarded.DOWNLOAD_DIR + "/"):
+        assert entries[name].app == "cast"
+        assert entries[name].decision == "app_backup"
+        assert entries[name] not in backed_up()
+    target = tmp_path / "family-with-guarded.zip"
+    result = backup_family_settings(target, stamped="now")
+    assert result.ok
+    assert "versioned Back Up command" in result.message
+    assert "download them again explicitly" in result.message
+    with zipfile.ZipFile(target) as archive:
+        assert not any(
+            guarded.FILENAME in name for name in archive.namelist() if name.startswith("apps/")
+        )
+        assert not any(
+            guarded.DOWNLOAD_DIR in name for name in archive.namelist() if name.startswith("apps/")
+        )
+        summary = archive.read(SUMMARY_NAME).decode()
+        assert "versioned Back Up command" in summary
+        assert "publisher.example.org" not in summary
+    # Even an explicit generic source or crafted family archive cannot turn
+    # the private sidecar into a generic restore path.
+    custom = [
+        BackupSource("cast", "Cast", base, (guarded.FILENAME, guarded.DOWNLOAD_DIR + "/"), "shared")
+    ]
+    custom_zip = tmp_path / "custom.zip"
+    assert backup_family_settings(custom_zip, stamped="now", sources=custom).files == 0
+    malicious = tmp_path / "misrouted.zip"
+    with zipfile.ZipFile(malicious, "w") as archive:
+        archive.writestr(
+            MANIFEST_NAME,
+            json.dumps({
+                "format": 1,
+                "kind": "quillville-family-settings",
+                "apps": [{"key": "cast", "name": "Cast", "files": [guarded.FILENAME]}],
+            }),
+        )
+        archive.writestr("apps/cast/" + guarded.FILENAME, b'{"overwrite":true}')
+    before = private.read_bytes()
+    result = restore_family_settings(malicious, sources=custom)
+    assert result.restored == 0 and private.read_bytes() == before

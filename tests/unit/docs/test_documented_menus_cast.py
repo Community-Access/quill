@@ -13,9 +13,9 @@ apart from the Window menu every peer window shares).
 
 **Simple and Advanced.** A new install opens with Simple menus
 (``quill.core.podcasts.menu_mode``), which leave out the rows a listener goes
-looking for once they know they exist; View > Advanced Features
-(Ctrl+Alt+Shift+G) builds them. That is a product decision, so the guide may
-teach an Advanced row -- but only on a line that says it is one, because the
+looking for once they know they exist; View > Interface Profiles
+(Ctrl+Alt+Shift+G), then Advanced, builds them. The guide may teach an
+Advanced row -- but only on a line that says it is one, because the
 row and its key are both absent until the switch is on. A claim that fails on
 the Simple bar, holds on the Advanced bar, and does not say "Advanced" where it
 is made is a finding. And since the guide promises that every Advanced command
@@ -180,6 +180,7 @@ def cast_menus(quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch):
         "quill.platform.windows.launch_heal.heal_in_background", lambda *_a, **_k: None
     )
     monkeypatch.setattr("quill.ui.podcasts.first_run_dialog.maybe_run_first_run", lambda h: False)
+    monkeypatch.setattr("quill.ui.podcasts.interface_profiles.offer_once", lambda _host: None)
     monkeypatch.setattr("quill.ui.sync_places_command.sync_at_launch", lambda h: False)
     monkeypatch.setattr(
         "quill.ui.data_folder_dialog.surface_data_folder_startup", lambda *_a, **_k: None
@@ -241,7 +242,8 @@ def _says_advanced(finding: str) -> bool:
 
 def test_a_new_install_opens_on_the_simple_menus(cast_menus) -> None:
     names = {" > ".join(item.path) for item in cast_menus.simple}
-    assert "&View > Advanced Feature&s" in names
+    assert "&View > Interface Profile&s..." in names
+    assert "&View > Customi&ze Interface Profiles..." in names
     assert "&Podcasts > &Back Up My Podcasts..." not in names
     assert len(cast_menus.advanced) > len(cast_menus.simple)
 

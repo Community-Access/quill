@@ -108,7 +108,7 @@
       "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
     },
     "cast.library": {
-      "current": 3,
+      "current": 4,
       "shape": {
         "dataclass:quill.core.podcasts.subscriptions:PodcastLibrary": {
           "quill.core.podcasts.filter_conditions:FilterCondition": {
@@ -139,7 +139,10 @@
             "notify_new_episodes": "bool",
             "tags": "NamespaceTags",
             "settings": "PodcastSettings | None",
-            "episodes": "list[PodcastEpisode]"
+            "episodes": "list[PodcastEpisode]",
+            "artwork_alt": "str",
+            "public_collection_only": "bool",
+            "public_collection_source_url": "str"
           },
           "quill.core.podcasts.models_episode:PodcastEpisode": {
             "guid": "str",
@@ -166,7 +169,9 @@
             "season": "int",
             "episode_number": "int",
             "episode_type": "str",
-            "tags": "NamespaceTags"
+            "tags": "NamespaceTags",
+            "artwork_url": "str",
+            "artwork_alt": "str"
           },
           "quill.core.podcasts.models_filters:EpisodeFilterConfiguration": {
             "enabled": "bool",

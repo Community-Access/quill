@@ -956,7 +956,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+Q | Process with Auphonic in Quill Converter... | `podcasts.process_with_auphonic` |
 | Alt+Shift+R | Read Transcript... | `podcasts.read_transcript` |
 | Alt+Shift+S | Save Transcript As... | `podcasts.save_transcript` |
-| Alt+Shift+T | Make a Transcript of This Episode... | `podcasts.make_transcript` |
+| Alt+Shift+T | Transcribe Episode... | `podcasts.make_transcript` |
 | Ctrl+Alt+2 | Podcasts: Now Playing window | `podcasts.now_playing` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+F1 | Podcasts: Tutorials... | `podcasts.tutorials` |

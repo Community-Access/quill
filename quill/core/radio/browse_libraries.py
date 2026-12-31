@@ -235,7 +235,16 @@ def _my_podcast_level(library: PodcastLibrary, folder_id: str | None) -> list[Br
         key=lambda s: (s.title or s.feed_url).casefold(),
     )
     nodes.extend(
-        folder(make_id("mypodcastshow", show.feed_url), show_label(show)) for show in shows
+        folder(
+            make_id("mypodcastshow", show.feed_url),
+            show_label(show)
+            + (
+                " (open and download in QUILL Cast)"
+                if getattr(show, "public_collection_only", False)
+                else ""
+            ),
+        )
+        for show in shows
     )
     return nodes
 
@@ -288,7 +297,11 @@ def _sync_subscribed_episodes(feed_url: str, fetched: list[PodcastEpisode]) -> N
     data_dir = app_data_dir()
     library = load_library(data_dir, strict=True)
     show = next((s for s in library.shows if s.feed_url == feed_url), None)
-    if show is None or not merge_episodes(show, fetched):
+    if (
+        show is None
+        or getattr(show, "public_collection_only", False)
+        or not merge_episodes(show, fetched)
+    ):
         return
     try:
         save_library(data_dir, library)
@@ -297,7 +310,11 @@ def _sync_subscribed_episodes(feed_url: str, fetched: list[PodcastEpisode]) -> N
         # to the latest version, once. An unfollow or replacement wins.
         latest = load_library(data_dir, strict=True)
         current = latest.find_show(show.id)
-        if current is None or current.feed_url != feed_url:
+        if (
+            current is None
+            or current.feed_url != feed_url
+            or getattr(current, "public_collection_only", False)
+        ):
             return
         if merge_episodes(current, fetched):
             save_library(data_dir, latest)
@@ -315,8 +332,12 @@ def _browse_my_podcast_show(args: list[str], *, safe_mode: bool) -> list[BrowseN
     from quill.core.paths import app_data_dir
     from quill.core.podcasts.feed_reader import fetch_and_parse_feed
     from quill.core.podcasts.radio_listens import feed_credentials
+    from quill.core.podcasts.subscriptions import load_library
     from quill.core.radio.history import load_history
 
+    saved = load_library(app_data_dir(), strict=True).find_show_by_feed_url(args[0])
+    if saved is not None and getattr(saved, "public_collection_only", False):
+        return []  # Radio cannot stream these guarded-download podcasts.
     limit = load_history(app_data_dir()).subscription_episode_limit
     # The same same-host credentials Quill Cast attaches: a private feed that
     # works there must list its episodes here, not read as broken.

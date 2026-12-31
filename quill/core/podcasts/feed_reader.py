@@ -1,13 +1,9 @@
 """Podcast RSS/Atom feed fetching and parsing.
 
-The network fetch and the parsing are deliberately two separate steps: QUILL
-fetches the raw feed bytes itself (:func:`_fetch_feed_bytes`, the one
-reviewed egress site -- see ``quill/tools/network_egress_audit.py``), then
-hands those bytes to ``feedparser`` for parsing only. ``feedparser`` can
-fetch a URL itself, but doing that would move the actual HTTP request outside
-QUILL's own audited code -- fetching first keeps QUILL in control of
-HTTPS-only enforcement, the timeout, and HTTP Basic auth for private feeds,
-and it is also the reviewed egress site GATE-9 requires.
+Fetch and parse separately: :func:`_fetch_feed_bytes` is the GATE-9
+reviewed egress site (``quill/tools/network_egress_audit.py``), enforcing
+transport, timeout and private-feed HTTP Basic auth. Hand only those raw
+bytes to ``feedparser``; it must not perform its own network requests.
 
 ``feedparser`` gives reliable access to `itunes:*` tags out of the box;
 Podcasting 2.0's `podcast:chapters` / `podcast:transcript` tags are newer and
@@ -40,6 +36,7 @@ from quill.core.error_codes import CodedError
 from quill.core.net import http_ssl_context
 from quill.core.net_retry import retry_transient
 from quill.core.podcasts import feed_auth, feed_problems, namespace_tags, transport
+from quill.core.podcasts.artwork import publisher_image
 from quill.core.podcasts.models import PodcastEpisode
 from quill.core.podcasts.namespace_tags import NamespaceTags
 from quill.stability.task_manager import CancelledError
@@ -149,6 +146,7 @@ class FeedInfo:
     #: The feed was bigger than Cast reads and was cut off, so its oldest
     #: episodes are missing from this read (check.md bug 13).
     truncated: bool = False
+    artwork_alt: str = ""
 
 
 @dataclass(slots=True)
@@ -465,6 +463,7 @@ def _entry_to_episode(entry: object, entry_xml: str) -> PodcastEpisode | None:
     duration = _parse_duration(getattr(entry, "itunes_duration", ""))
     description = str(getattr(entry, "summary", "") or getattr(entry, "description", ""))
     published = str(getattr(entry, "published", ""))
+    artwork_url, artwork_alt = publisher_image(entry)
     return PodcastEpisode(
         guid=guid,
         title=title,
@@ -481,6 +480,8 @@ def _entry_to_episode(entry: object, entry_xml: str) -> PodcastEpisode | None:
         episode_number=_parse_number(getattr(entry, "itunes_episode", "")),
         episode_type=str(getattr(entry, "itunes_episodetype", "") or "").strip().lower(),
         description=description,
+        artwork_url=artwork_url,
+        artwork_alt=artwork_alt,
         chapters_url=chapters_url,
         transcript_url=transcript_url,
         transcript_type=transcript_type,
@@ -516,8 +517,7 @@ def parse_feed(raw_bytes: bytes) -> FeedInfo:
     feed = getattr(parsed, "feed", None)
     title = clean_display_text(str(getattr(feed, "title", ""))) if feed is not None else ""
     homepage = str(getattr(feed, "link", "")) if feed is not None else ""
-    image = getattr(feed, "image", None) if feed is not None else None
-    artwork_url = str(image.get("href", "")) if isinstance(image, dict) else ""
+    artwork_url, artwork_alt = publisher_image(feed)
 
     raw_text = raw_bytes.decode("utf-8", errors="replace")
     fragments = _split_item_fragments(raw_text)
@@ -548,6 +548,7 @@ def parse_feed(raw_bytes: bytes) -> FeedInfo:
         title=title,
         homepage=homepage,
         artwork_url=artwork_url,
+        artwork_alt=artwork_alt,
         episodes=episodes,
         tags=channel_tags,
         hint_minutes=hint.minutes,

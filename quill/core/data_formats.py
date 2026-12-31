@@ -103,12 +103,16 @@ FORMATS: tuple[DataFormat, ...] = (
     ),
     DataFormat(
         "cast.library",
-        "cast",
+        "shared",
         ("podcasts_library.json",),
         "quill_data",
-        # Version 2 readers can drop Browse episode records and their queue slots.
-        3,
-        3,
+        # Version 3 added Browse episode records and their queue slots.
+        # Version 4 adds guarded public collection provenance and artwork.
+        # Older readers discard the guard and could make unsafe requests.
+        # Radio writes this same library; its downgrade must also be blocked.
+        4,
+        4,
+        writers=("cast", "radio"),
     ),
     DataFormat("cast.history", "cast", ("podcast_history.json",), "quill_data", 1, 1),
     # QUILL Transcribe's own settings (schema_version 1). A newer file is read

@@ -65,6 +65,8 @@ def episodes_to_auto_download(
     having this module recompute them, because the caller usually just built
     those sets for its own reasons.
     """
+    if getattr(show, "public_collection_only", False):
+        return []
     settings = library.effective_settings(show)
     # A metered connection holds automatic downloads, and only automatic ones:
     # this function *is* the automatic policy, so the guard belongs here rather
@@ -149,6 +151,8 @@ def download_when_queued(
     from quill.core.podcasts.show_policy import download_allowed_now
 
     settings = library.effective_settings(show)
+    if getattr(show, "public_collection_only", False):
+        return False
     if not settings.auto_download_queued or show.paused or show.is_local:
         return False
     if episode.downloaded_path or episode.mode_override == "stream":

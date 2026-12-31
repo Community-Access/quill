@@ -45,6 +45,7 @@ from quill.ui.podcasts.player_duration import EpisodeDuration
 from quill.ui.podcasts.player_spotify import PodcastSpotifyEngineMixin
 from quill.ui.podcasts.player_transport import PodcastTransportMixin
 from quill.ui.podcasts.player_volume import PodcastPlayerVolumeMixin
+from quill.ui.podcasts.public_collection_play import cancel as cancel_pending_collection_play
 
 if TYPE_CHECKING:
     from quill.ui.spotify.web_player import SpotifyWebEngine
@@ -149,24 +150,19 @@ class PodcastPlayerController(
         #: touching volume_percent, which the sleep timer restores -- boosting
         #: must never make "restore the volume" restore a boosted number.
         self._volume_boost = 1.0
-        #: Sound Enhancements (3-band EQ + compressor + Smart Speed): off by
-        #: default, so normal playback never spawns the ffmpeg relay. See
-        #: set_enhancement.
+        #: Effects default to off, so normal playback never spawns ffmpeg.
         self._enhance_relay = EnhanceRelay()
         self._eq_bass_db = 0.0
         self._eq_mid_db = 0.0
         self._eq_treble_db = 0.0
         self._compressor_enabled: bool | str = False  # or a level (compressor_levels)
         self._smart_speed_enabled = False
-        #: Stereo, mono or one ear only (see quill.core.audio.channel_mode).
         self._channel_mode = "stereo"
         #: The raw (unfiltered) source of whatever is loaded, so a seek or an
         #: enhancement change can restart the relay from the same episode.
         self._enhanced_source = ""
-        #: The engine's own position is relative to wherever the current
-        #: relay was started (an ffmpeg -ss offset), not the episode start.
+        #: The engine's position is relative to the relay's ffmpeg -ss offset.
         self._enhanced_offset_ms = 0
-        #: The saved output device applies to the very first episode.
         self._output_device = (output_device or "").strip()
         self._engine: AudioEngine | None = create_engine(
             parent,
@@ -174,6 +170,7 @@ class PodcastPlayerController(
             on_finished=self._on_finished,
             on_error=self._on_error,
             audio_device=self._output_device,
+            adaptive_stream_refill=True,
         )
         #: The mpv/wx stream engine stays the default; a spotify:episode: URI
         #: swaps ``self._engine`` to the Spotify Web Playback engine for the
@@ -237,6 +234,7 @@ class PodcastPlayerController(
         applied. ``auto_skip_intro_ms`` only applies to a fresh start
         (``resume_ms <= 0``) -- resuming a checkpointed position must never
         jump past where you actually left off."""
+        cancel_pending_collection_play(self)
         if self._before_play is not None:
             try:
                 self._before_play()
@@ -400,6 +398,7 @@ class PodcastPlayerController(
         return self._stream_engine
 
     def stop(self) -> None:
+        cancel_pending_collection_play(self)
         self._checkpoint_current(leaving=True)
         if self._engine is not None:
             self._engine.close()
@@ -460,6 +459,7 @@ class PodcastPlayerController(
         if getattr(self, "_closed", False):
             return
         self._closed = True
+        cancel_pending_collection_play(self)
         try:
             self._checkpoint_current(leaving=True)
         except Exception:  # noqa: BLE001 - never block app close

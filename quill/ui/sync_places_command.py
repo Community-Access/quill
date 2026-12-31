@@ -85,7 +85,9 @@ def sync_once(config: places_config.PlacesConfig, phrase: str) -> str:
     return _sync_once(config, phrase).summary
 
 
-def _sync_once(config: places_config.PlacesConfig, phrase: str) -> _SyncOutcome:
+def _sync_once(
+    config: places_config.PlacesConfig, phrase: str, *, include_collections: bool = False
+) -> _SyncOutcome:
     """One sync with separate signals for normal completion and recovery needed.
 
     The vault is opened (or created) first, so a mistyped phrase is caught
@@ -143,6 +145,29 @@ def _sync_once(config: places_config.PlacesConfig, phrase: str) -> _SyncOutcome:
                 problem = True
         said.append(report.summary())
         problem = problem or bool(report.problems)
+    if include_collections and config.enabled and config.share_collections:
+        from quill.core.sync.cast_collections_sync import sync_collections
+
+        summary, trouble = sync_collections(
+            app_data_dir(),
+            Path(config.remote_dir),
+            prefer_local=config.collection_conflicts_keep_local,
+        )
+        said.append(summary)
+        problem = problem or trouble
+    if include_collections and config.enabled and config.share_guarded_memberships:
+        from quill.ui.podcasts.collection_membership import enabled as membership_enabled
+
+        if membership_enabled():
+            from quill.core.sync.cast_guarded_membership_sync import sync_memberships
+
+            summary, trouble = sync_memberships(
+                app_data_dir(),
+                Path(config.remote_dir),
+                prefer_local=config.collection_conflicts_keep_local,
+            )
+            said.append(summary)
+            problem = problem or trouble
     if not said:
         return _SyncOutcome("Nothing is switched on to sync.")
     return _SyncOutcome(" ".join(said), problem=problem)
@@ -177,6 +202,7 @@ def open_sync_places(host: Any) -> None:
         prepare_sync=lambda cfg, phrase: _prepare_manual(host, cfg, phrase),
         announce=getattr(host, "_announce", None),
         show_modal_dialog=getattr(host, "_show_modal_dialog", None),
+        allow_collections=getattr(host, "_startup_app_id", None) == "cast",
     ).show()
 
 
@@ -189,14 +215,43 @@ def _prepare_manual(
 ) -> Callable[[], Callable[[], str]]:
     """Capture UI state now, do disk work in the worker and apply on the UI thread."""
 
+    from quill.ui.podcasts import collection_membership
+
+    cast = getattr(host, "_startup_app_id", None) == "cast"
+    guarded_requested = (
+        cast and config.share_guarded_memberships and collection_membership.enabled()
+    )
+    collections_requested = cast and config.share_collections
+
+    def reload_guarded() -> None:
+        if guarded_requested:
+            saved = collection_membership.snapshot(host)
+            if saved is not None:
+                collection_membership._refresh_tree(host, saved)
+
     def simple() -> Callable[[], str]:
-        outcome = sync_once(config, phrase)
-        return lambda: outcome
+        outcome = (
+            _sync_once(config, phrase, include_collections=True).summary
+            if collections_requested or guarded_requested
+            else sync_once(config, phrase)
+        )
+
+        def finish() -> str:
+            reload_guarded()
+            return outcome
+
+        return finish
 
     if getattr(host, "_startup_app_id", None) != "cast":
         return simple
     live = getattr(host, "_podcast_library", None)
-    if live is None or not config.interchange or config.encrypted or config.share_subscriptions:
+    if (
+        live is None
+        or not config.interchange
+        or config.encrypted
+        or config.share_subscriptions
+        or collections_requested
+    ):
         return simple
 
     from quill.core.podcasts.library_payload import serialize
@@ -221,7 +276,11 @@ def _prepare_manual(
                 return lambda: (
                     "The open podcast library has unsaved changes. Save them before syncing."
                 )
-            said = sync_once(config, phrase)
+            said = (
+                _sync_once(config, phrase, include_collections=True).summary
+                if guarded_requested
+                else sync_once(config, phrase)
+            )
             after = load_library(data_dir, strict=True)
         except Exception:
             return lambda: (
@@ -237,6 +296,7 @@ def _prepare_manual(
                 and not getattr(player, "episode_guid", None)
             ):
                 _apply_places(live, before, after)
+            reload_guarded()
             return said
 
         return finish

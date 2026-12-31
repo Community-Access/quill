@@ -68,7 +68,7 @@ def sanitize(raw: object) -> dict[str, Any]:
             ).to_dict()
         if result:
             views[scope] = result
-    return {
+    result = {
         "version": VERSION,
         "places": _places(raw.get("places")),
         "names": {k: v for k, v in _mapping(raw.get("names")).items() if isinstance(v, str)},
@@ -87,6 +87,20 @@ def sanitize(raw: object) -> dict[str, Any]:
         "launch": launch_place.view_at(launch_place.index_for(str(raw.get("launch", "")))),
         "menus": menu_mode.normalize_mode(raw.get("menus")),
     }
+    visibility = raw.get("interface_visibility")
+    if isinstance(visibility, dict):
+        from quill.core.podcasts.interface_profiles import ALL_VISIBLE
+        from quill.core.podcasts.profile_shortcuts import sanitize as sanitize_shortcuts
+
+        hidden = visibility.get("hidden_areas", [])
+        if not isinstance(hidden, list) or any(not isinstance(area, str) for area in hidden):
+            raise ValueError("Invalid profile visibility.")
+        result["interface_visibility"] = {
+            "hidden_areas": sorted(set(hidden) & ALL_VISIBLE),
+            "compact": bool(visibility.get("compact", False)),
+            "shortcuts": sanitize_shortcuts(visibility.get("shortcuts")),
+        }
+    return result
 
 
 def snapshot(library: Any, mode: str) -> dict[str, Any]:
