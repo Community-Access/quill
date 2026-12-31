@@ -251,6 +251,21 @@ href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <p>Quill Radio runs the same radio code as QUILL from the shared
 <code>quill</code> package, so features and fixes land in both at once;
 this repository carries only the wrapper, installer, icon, and docs.</p>
+<h2 id="402">[4.0.2]</h2>
+<ul>
+<li><strong>Identify This Song</strong> (Ctrl+K) now uses a correctly
+formatted sample of the playing buffer, validates that audio was
+captured, and distinguishes a genuinely short buffer from an extraction
+problem. It no longer asks you indefinitely to keep listening when
+extraction fails. The selected recognition service and its privacy rules
+are unchanged. (#5352)</li>
+<li><strong>Community Picks</strong> (Ctrl+Alt+0) keeps the bundled list
+available when a download or signature check fails, explains the reason
+in Recent Problems, and says if the bundled copy cannot be read. A
+verified fresh list is no longer labelled as bundled. Unsigned online
+picks are still refused; restoring the missing website signature
+requires a separate authorized publisher action. (#5353)</li>
+</ul>
 <h2 id="401">[4.0.1]</h2>
 <ul>
 <li><p><strong>Installs and updates are much faster.</strong> Quill

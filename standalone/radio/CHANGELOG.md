@@ -2,6 +2,20 @@
 
 All notable changes to Quill Radio are documented here. See `docs/release-notes-4.0.md` (Help > Release Notes, Shift+F1) for the fuller narrative version of the latest release.
 
+## [4.0.2]
+
+- **Identify This Song** (Ctrl+K) now uses a correctly formatted sample of
+  the playing buffer, validates that audio was captured, and distinguishes
+  a genuinely short buffer from an extraction problem. It no longer asks
+  you indefinitely to keep listening when extraction fails. The selected
+  recognition service and its privacy rules are unchanged. (#5352)
+- **Community Picks** (Ctrl+Alt+0) keeps the bundled list available when
+  a download or signature check fails, explains the reason in Recent
+  Problems, and says if the bundled copy cannot be read. A verified fresh
+  list is no longer labelled as bundled. Unsigned online picks are still
+  refused; restoring the missing website signature requires a separate
+  authorized publisher action. (#5353)
+
 ## [4.0.1]
 
 - **Installs and updates are much faster.** Quill Radio now lays down about

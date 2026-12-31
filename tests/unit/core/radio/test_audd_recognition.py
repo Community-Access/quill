@@ -36,7 +36,7 @@ def test_the_body_is_multipart_with_the_token_and_the_clip() -> None:
     body, content_type = audd.build_body("TOKEN", b"\x00\x01audio", boundary="B")
     assert content_type == "multipart/form-data; boundary=B"
     assert b'name="api_token"\r\n\r\nTOKEN\r\n' in body
-    assert b'name="file"; filename="sample"' in body
+    assert b'name="file"; filename="sample.wav"' in body
     assert b"\x00\x01audio\r\n--B--" in body
 
 
