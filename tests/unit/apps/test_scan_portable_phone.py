@@ -366,3 +366,28 @@ def test_standalone_launcher_dispatches_wpd_before_gui(monkeypatch):
     )
     assert launcher.main() == 0
     assert calls == ["wpd"]
+
+
+def test_refresh_preserves_only_exact_photo_identity_and_review_count(setup):
+    host, factory, dialog = choose_photos(setup)
+    first, second = factory.rows
+    dialog.photos.SetCheckedItems([0, 1])
+    dialog.sync()
+    assert "2 of 2 checked" in dialog.checked_summary.GetValue()
+    factory.rows = [Photo(second.device_id, second.object_id, second.name, 15), first]
+    dialog.list_photos()
+    host.run()
+    assert tuple(dialog.photos.GetCheckedItems()) == (1,)
+    assert "1 of 2 checked" in dialog.checked_summary.GetValue()
+    assert first.name in dialog.checked_summary.GetValue()
+
+
+def test_bulk_check_controls_are_review_only(setup):
+    host, factory, dialog = choose_photos(setup)
+    for index, expected in ((0, (0, 1)), (1, ()), (2, (0, 1))):
+        button = dialog.bulk[index]
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+        button.GetEventHandler().ProcessEvent(event)
+        assert tuple(dialog.photos.GetCheckedItems()) == expected
+    assert not host.tasks
+    assert not any(isinstance(call, tuple) and call[0] == "copy" for call in factory.calls)

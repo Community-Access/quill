@@ -8186,7 +8186,7 @@ forecast views. Active alerts open separately. F5 refreshes the
 weather.</li>
 </ul>
 <h2 id="quill-scan">QUILL Scan</h2>
-<p>Control coverage: 156 audited sites (156 helped).</p>
+<p>Control coverage: 170 audited sites (170 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>About QUILL Scan.</strong> Which version of QUILL Scan is
@@ -8203,6 +8203,9 @@ keeps it; Cancel leaves the copy unmade.</p>
 <p><strong>Ask AI Across Saved Sessions.</strong> The AI’s answer to
 your question about the sessions in your library, from their saved
 text.</p>
+<p><strong>Business Cards to Contacts (Experimental).</strong> Choose a
+card source, read and review the contacts, then explicitly export vCard
+files. Nothing is sent to AI or an address book.</p>
 <p><strong>Capture from camera.</strong> Take pages, or a picture of
 your face, with a camera connected to this computer. Choose the camera
 and what to capture; Scan guides you until the page is in view, then
@@ -8215,6 +8218,10 @@ answer says nothing about what the card says.</p>
 for Scan: its reading models, Tesseract, scanners and camera access, one
 fact to a line. Copy All puts it on the clipboard for a support
 message.</p>
+<p><strong>Choose business card image.</strong> Select a new photograph
+of one business card for review.</p>
+<p><strong>Choose contact export folder.</strong> Choose an existing
+folder for one file per reviewed contact.</p>
 <p><strong>Clean up image.</strong> Lighten, straighten or raise the
 contrast of the page’s picture so it reads better. Changes go to a
 working copy on this computer; the original scan is kept.</p>
@@ -8231,9 +8238,18 @@ Type puts back Scan’s own wording.</p>
 <p><strong>Diagnose blank page.</strong> Why Scan judged this page
 blank, from its measurements, and what to try next. You can copy or save
 the report, or read the page anyway.</p>
+<p><strong>Experimental Features.</strong> Enable or disable optional
+features that are still being tested. Business Cards to Contacts reads
+locally and requires review before saving.</p>
 <p><strong>Export as PDF.</strong> Choose what kind of PDF to make from
 your pages, such as searchable text over the picture or the pictures
 alone, then choose its file name.</p>
+<p><strong>Export page images.</strong> Choose pages by checking them
+and review the summary. Images are exported in their original order with
+the working image orientation.</p>
+<p><strong>Export page text.</strong> Check pages and review the
+selection. Export includes corrected text in original page order,
+retaining blank page positions.</p>
 <p><strong>Failed recognition jobs.</strong> Pages that background
 reading could not read after three tries. Retry queues a page again;
 Remove forgets the job and keeps the page.</p>
@@ -8290,6 +8306,11 @@ which languages they read.</p>
 <p><strong>QUILL Scan status.</strong> What Scan is doing now, which
 reading model is chosen, and which one read the current page. Copy Text
 puts the current page’s text on the clipboard.</p>
+<p><strong>Read card text.</strong> Compare the recognized text, field
+sources and uncertainty with your editable contacts.</p>
+<p><strong>Read selected pages.</strong> Check any pages to read
+locally, including non-contiguous completed pages. Retry text is held
+for review without replacing existing OCR or corrections.</p>
 <p><strong>Receive from phone.</strong> Send photos and files from your
 phone to Scan over your Wi-Fi. Open the address shown, or scan its QR
 code, in the phone’s browser, then take or choose pictures and send
@@ -8300,6 +8321,9 @@ this app offers you: Stable, the one we recommend; Beta, new features a
 few weeks early; or Dev, work in progress for testers. Arrowing through
 the choices only explains them – nothing changes until you choose
 Switch.</p>
+<p><strong>Rescan business card.</strong> Replace only the selected
+contact review image from a flatbed or a picture. The original Scan page
+and other contacts are unchanged.</p>
 <p><strong>Review AI quality check.</strong> Check the masked card
 picture before it goes to an AI for a quality check. Only the picture
 shown is sent, and only after you approve it; Cancel sends nothing.</p>
@@ -8317,6 +8341,8 @@ text it will carry. Cancel saves nothing.</p>
 <p><strong>Review table.</strong> Move through the table Scan found on
 this page one cell at a time, and correct a cell’s text. The row and
 column of the cell you are on are shown above it.</p>
+<p><strong>Save contacts.</strong> Choose a new vCard file. Existing
+files are never overwritten.</p>
 <p><strong>Save diagnostic files.</strong> Save the blank-page report
 and its measurements to a folder you choose, to send with a support
 message. The page picture is left out unless you check it; nothing is
@@ -8455,6 +8481,58 @@ see the screen.</li>
 guidance says.</li>
 <li><code>close</code>: Stop the camera and go back to Scan. Escape does
 the same.</li>
+</ul>
+<h4 id="scancards-quillappsscan_cardspy">ScanCards
+(<code>quill/apps/scan_cards.py</code>)</h4>
+<ul>
+<li><code>enable</code>: Off by default. Enable to use the experimental
+Page menu command. You can turn it off at any time; existing files are
+unaffected.</li>
+<li><code>source</code>: Use a selected photo or page, or acquire a new
+flatbed image.</li>
+<li><code>expected</code>: Tell Scan how many cards you placed so it can
+report a mismatch.</li>
+<li><code>single</code>: For a closely cropped single card only; bypass
+outline detection.</li>
+</ul>
+<h4 id="cardreviewdialog-quillappsscan_cards_reviewpy">CardReviewDialog
+(<code>quill/apps/scan_cards_review.py</code>)</h4>
+<ul>
+<li><code>self.approve</code>: Approve this card for export. Edits clear
+approval; review again.</li>
+<li><code>self.skip</code>: Exclude this card from export without
+deleting the image.</li>
+<li><code>self.stop_button</code>: Cancel rereading and retain previous
+contact fields.</li>
+<li><code>content</code>: Review the local OCR and field sources.
+Nothing is editable here.</li>
+</ul>
+<h4 id="module-level-quillappsscan_checked_rowspy">(module level)
+(<code>quill/apps/scan_checked_rows.py</code>)</h4>
+<ul>
+<li><code>summary</code>: Review the checked rows in their original
+order before continuing.</li>
+</ul>
+<h4 id="checkedrows-quillappsscan_checked_rowspy">CheckedRows
+(<code>quill/apps/scan_checked_rows.py</code>)</h4>
+<ul>
+<li><code>self</code>: Use arrow keys to move and Space to toggle the
+checked row.</li>
+</ul>
+<h4 id="module-level-quillappsscan_checked_rowspy-1">(module level)
+(<code>quill/apps/scan_checked_rows.py</code>)</h4>
+<ul>
+<li><code>button</code>: Change the checked rows only; no import,
+recognition or export starts.</li>
+</ul>
+<h4
+id="checkedpagesdialog-quillappsscan_checked_rowspy">CheckedPagesDialog
+(<code>quill/apps/scan_checked_rows.py</code>)</h4>
+<ul>
+<li><code>self.confirm</code>: Accept this reviewed selection. No other
+pages are included.</li>
+<li><code>cancel</code>: Close without changing pages or starting an
+operation.</li>
 </ul>
 <h4
 id="connectjobsdialog-quillappsscan_connect_dialogpy">ConnectJobsDialog

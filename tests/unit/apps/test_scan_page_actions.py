@@ -76,7 +76,10 @@ def modals(monkeypatch):
     """Answer every modal from a script of (kind, answer) and record what was shown."""
     import wx
 
-    from quill.apps import scan_page_actions, scan_pdf_export, scan_text_export
+    from quill.apps import scan_checked_rows, scan_page_actions, scan_pdf_export, scan_text_export
+
+    # The existing dialog scripts exercise the retained fallback chooser.
+    monkeypatch.setattr(scan_checked_rows, "native_checks_available", lambda: False)
 
     seen = SimpleNamespace(shown=[], boxes=[], answers={})
 
