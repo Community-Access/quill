@@ -21,6 +21,7 @@ renders having been run, which a checkout does not guarantee. Run
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -104,9 +105,30 @@ def test_the_index_links_to_every_page_that_was_synced() -> None:
     """A page nothing links to is a page nobody finds."""
     index = (_REPO_ROOT / "docs" / "site" / "docs.html").read_text(encoding="utf-8")
     unlinked = [
-        page.name for page, _source in sync.planned() if f'href="/docs/{page.name}"' not in index
+        page.name
+        for page, _source in sync.planned()
+        if page.name not in sync.UNRELEASED_PAGES and f'href="/docs/{page.name}"' not in index
     ]
     assert unlinked == [], "synced but not linked from docs.html: " + ", ".join(unlinked)
+
+
+def test_no_site_page_links_to_an_unreleased_version() -> None:
+    """Pages about a version nobody can download yet are not linked. Only those
+    pages themselves may link to each other."""
+    synced = {page.name for page, _source in sync.planned()}
+    assert synced >= sync.UNRELEASED_PAGES, "UNRELEASED_PAGES names a page that is not synced"
+    site = _REPO_ROOT / "docs" / "site"
+    linking = []
+    for page in sorted(site.rglob("*.html")):
+        if page.name in sync.UNRELEASED_PAGES:
+            continue
+        text = page.read_text(encoding="utf-8")
+        linking += [
+            f"{page.relative_to(site)} -> {name}"
+            for name in sorted(sync.UNRELEASED_PAGES)
+            if re.search(rf"""href=["'][^"']*{re.escape(name)}""", text)
+        ]
+    assert linking == [], "links to unreleased versions: " + ", ".join(linking)
 
 
 def test_an_unknown_app_key_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
