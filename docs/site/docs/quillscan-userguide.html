@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan user guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -3954,6 +3960,45 @@ transcription is a model’s reading and can be wrong or incomplete;
 compare it with the page. Your original image, the original local OCR
 and the session are unchanged unless you choose to replace the editor
 text.</p>
+<h2 id="business-cards-to-contacts-experimental">Business Cards to
+Contacts (Experimental)</h2>
+<p>This optional feature is off by default. Enable <strong>Scan &gt;
+Experimental Features</strong>, then choose <strong>Page &gt; Business
+Cards to Contacts (Experimental)</strong> (Ctrl+Alt+B). Capture a
+flatbed scan or choose a page already captured from a camera/file. Enter
+the expected number (1–10); separate cards on a plain contrasting
+background, leaving clear gaps and margins. For a tightly cropped single
+business-card photo, select Use entire image as one card.</p>
+<p>Scan detects approximate borders, rectifies each crop, reads all four
+orientations locally, and reports uncertainty or mismatches. Check the
+count, and rescan if cards are missing, touched, or clipped. QR contact
+values take precedence over OCR suggestions, but are still not verified;
+each card requires explicit approval. No AI requests, downloads or
+address-book writes occur. Choose an installed nongenerative local OCR
+engine. Windows OCR without confidence may leave orientation unsure.
+Existing Card sides are treated as sensitive; keep those separate from
+business-card capture. Do not scan IDs or payment cards with this
+workflow.</p>
+<p>In the review, Tab through editable contact fields. Page Up/Down
+moves between cards. Alt+R shows the recognized text, uncertainty and
+field provenance. Ctrl+Shift+R/L rotate the current card right/left and
+reread it; Undo restores the preceding reading and edits. Rescan this
+card captures one card or replaces only its review image with a new
+picture. Add back explicitly pairs a second image of the same business
+card; Select other side switches between the independently oriented
+sides. Review the combined suggestions again. Mark verified after
+reviewing all fields, or Skip this card. Ctrl+S exports one vCard 3.0 or
+4.0 file (or separate vCard 3.0 files). Existing files are never
+overwritten; if the destination does not support safe no-overwrite
+export, choose a local folder. Use your own contact application to
+import the saved file manually.</p>
+<p>This experimental feature does not guarantee correct orientation,
+detection, field accuracy, or compatibility with every contact importer.
+Direct imports and automatic AI cleanup are not enabled in this build.
+Existing sensitive Card sides cannot be used as business-card pairs. For
+feedback, choose Report a problem in the review or Help &gt; Report an
+issue; describe the behavior without including contact details or card
+images. QUILL does not send card data or your report automatically.</p>
 </main>
 </body>
 </html>

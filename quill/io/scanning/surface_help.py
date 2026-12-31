@@ -57,6 +57,24 @@ PURPOSES: dict[str, str] = {
         "threads reading uses, and how Braille files are laid out. None of these change "
         "or delete your originals."
     ),
+    "Experimental Features": (
+        "Enable or disable optional features that are still being tested. "
+        "Business Cards to Contacts reads locally and requires review before saving."
+    ),
+    "Business Cards to Contacts (Experimental)": (
+        "Choose a card source, read and review the contacts, then explicitly export vCard files. "
+        "Nothing is sent to AI or an address book."
+    ),
+    "Rescan business card": (
+        "Replace only the selected contact review image from a flatbed or a picture. "
+        "The original Scan page and other contacts are unchanged."
+    ),
+    "Choose business card image": "Select a new photograph of one business card for review.",
+    "Read card text": (
+        "Compare the recognized text, field sources and uncertainty with your editable contacts."
+    ),
+    "Save contacts": "Choose a new vCard file. Existing files are never overwritten.",
+    "Choose contact export folder": "Choose an existing folder for one file per reviewed contact.",
     # -- getting pages -----------------------------------------------------------
     "Capture from camera": (
         "Take pages, or a picture of your face, with a camera connected to this "

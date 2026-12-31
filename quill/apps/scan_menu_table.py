@@ -21,7 +21,9 @@ import wx
 
 from quill.apps.scan_about import show_about
 from quill.apps.scan_afterwards import open_label
+from quill.apps.scan_cards import ScanCards
 from quill.apps.scan_flatbeds import twain_switched
+from quill.apps.scan_menu_features import feature_rows
 from quill.io.scanning.options import ScanOptions
 from quill.ui import app_context_help, menu_palette
 
@@ -127,39 +129,12 @@ TOGGLE_SPEECH = {
 RAW_LABELS = ("Scan &without reading\tShift+F5", "Scan and &read once\tShift+F5")
 
 
-class ScanMenus:
+class ScanMenus(ScanCards):
     #: Defaults until the window loads its own (and for stand-in test windows).
     options = ScanOptions()
     options_path = None
 
-    def feature_rows(self):
-        """Every row the features offer, by key: (label, handler)."""
-        rows = [
-            *self.session_commands(),
-            *self.recovery_commands(),
-            *self.alt_text_commands(),
-            *self.revise_commands(),
-            *self.all_pages_commands(),
-            *self.scribe_file_commands(),
-            *self.tray.view_commands(),
-            *self.repeat_commands(),
-            *self.compare_commands(),
-            *self.inbox_commands(),
-            *self.book_commands(),
-            *self.proofread_commands(),
-            *self.afterwards_commands(),
-            *self.arrivals_commands(),
-            *self.describe_commands(),
-            *self.system_commands(),
-            *self.camera_commands(),
-            *self.phone_wifi_commands(),
-            *self.portable_phone_commands(),
-            *self.connect_commands(),
-            *self.diagnose_commands(),
-            *self.settings_commands(),
-            *self.failed_jobs_commands(),
-        ]
-        return {key: (label, action) for key, label, action in rows}
+    feature_rows = feature_rows
 
     def menu_table(self):
         """Every menu as ``(title, rows)``."""
@@ -349,6 +324,11 @@ class ScanMenus:
                             ("data_folder", "Data folde&r...", self.open_data_folder),
                         ],
                     ),
+                    (
+                        "experimental_cards",
+                        "E&xperimental Features...",
+                        self.configure_experimental_cards,
+                    ),
                     Sub(
                         "S&canners",
                         [
@@ -376,6 +356,11 @@ class ScanMenus:
                     ("copy_text", "&Copy page text\tCtrl+F8", self.context.copy_page_text),
                     row("page_info", "Page &information...\tAlt+Enter"),
                     ("mail_review", "Review &mail fields...", self.review_mail_fields),
+                    (
+                        "business_cards",
+                        "&Business Cards to Contacts (Experimental)...\tCtrl+Alt+B",
+                        self.business_cards,
+                    ),
                     (
                         "page_metadata",
                         "Edit page metadata and &bookmark...",

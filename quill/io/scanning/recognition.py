@@ -229,6 +229,27 @@ def recognize(image: Path, prefs: Preferences, cancel: Event, timeout: float = 9
     raise RecognitionError(f"Unknown OCR engine: {prefs.engine}")
 
 
+def recognize_card(image: Path, prefs: Preferences, cancel: Event) -> OcrResult:
+    """Private card OCR needs measured line confidence, not guessed orientation."""
+    engine = legacy_engine_id(prefs.engine)
+    if engine == DOCLING_ID:
+        raise RecognitionError("Choose a nongenerative local OCR model for business cards.")
+    if engine != TESSERACT_ID:
+        return recognize(image, prefs, cancel)
+    from quill.io.tesseract_ocr import _parse_tsv
+
+    args = _page_arguments(image, prefs)
+    stdout = _run_page([*args, "--psm", "6", "tsv"], cancel, 90, 4 * 1024 * 1024)
+    parsed = _parse_tsv(stdout.decode("utf-8", "replace"))
+    return OcrResult(
+        text=parsed.text,
+        engine=ENGINE_TESSERACT,
+        executable=args[0],
+        language=prefs.language,
+        lines=parsed.lines,
+    )
+
+
 def _recognize_tesseract(
     image: Path, prefs: Preferences, cancel: Event, timeout: float
 ) -> OcrResult:

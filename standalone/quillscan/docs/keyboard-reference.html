@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan keyboard reference</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -460,6 +466,11 @@ inversion and black and white.</td>
 <tr>
 <td>Ctrl+Shift+F12</td>
 <td>Revert to the original image, after asking.</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+B</td>
+<td>Business Cards to Contacts (Experimental), when enabled in Scan &gt;
+Experimental Features.</td>
 </tr>
 <tr>
 <td>Ctrl+Shift+B</td>
@@ -1320,6 +1331,43 @@ through Purpose, Nearby context, Description length, Suggest alt text,
 Alternative text (Alt+T), Save alternative text as, Copy picture with
 description (Alt+W) and Close. A suggestion arrives in the Alternative
 text box itself. Escape closes and keeps the text with the page.</p>
+<h2 id="business-cards-to-contacts-experimental-review">Business Cards
+to Contacts (Experimental) review</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page Up / Page Down</td>
+<td>Previous / next card.</td>
+</tr>
+<tr>
+<td>Alt+R</td>
+<td>Read recognized card text and evidence.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+R / Ctrl+Shift+L</td>
+<td>Turn current card right / left and reread locally.</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>Export the explicitly reviewed contacts.</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Cancel an active reading or close the review after
+confirmation.</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Help for the focused control.</td>
+</tr>
+</tbody>
+</table>
 </main>
 </body>
 </html>

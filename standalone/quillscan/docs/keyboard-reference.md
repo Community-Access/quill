@@ -55,6 +55,7 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | Ctrl+Shift+F | Replace the page's picture from a file. |
 | Alt+Shift+Z | Undo image change. |
 | Ctrl+Shift+F12 | Revert to the original image, after asking. |
+| Ctrl+Alt+B | Business Cards to Contacts (Experimental), when enabled in Scan > Experimental Features. |
 | Ctrl+Shift+B | Diagnose blank page: why Scan judged a page blank, and what to try. |
 | Shift+F12 | Repeat the last message. |
 | Escape | Stop a scan, recognition, queue or export that is running. |
@@ -387,3 +388,15 @@ Open the Read menu or command palette and choose **Try online OCR**. Use arrows 
 ## Alternative text review
 
 **Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Suggest alt text, Alternative text (Alt+T), Save alternative text as, Copy picture with description (Alt+W) and Close. A suggestion arrives in the Alternative text box itself. Escape closes and keeps the text with the page.
+
+
+## Business Cards to Contacts (Experimental) review
+
+| Key | Action |
+| --- | --- |
+| Page Up / Page Down | Previous / next card. |
+| Alt+R | Read recognized card text and evidence. |
+| Ctrl+Shift+R / Ctrl+Shift+L | Turn current card right / left and reread locally. |
+| Ctrl+S | Export the explicitly reviewed contacts. |
+| Escape | Cancel an active reading or close the review after confirmation. |
+| F1 | Help for the focused control. |
