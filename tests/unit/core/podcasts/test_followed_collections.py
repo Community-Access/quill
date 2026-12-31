@@ -103,6 +103,72 @@ def test_registry_does_not_lose_concurrent_changes(tmp_path):
     assert set(collections.load(tmp_path)) == set(rows)
 
 
+def test_registry_waits_for_slow_atomic_writer(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    first_saving = Event()
+    release_first = Event()
+    second_started = Event()
+    save = collections._save_registry
+    first = collections.Collection("News", URL)
+    second = collections.Collection("Music", "https://music.example.org/music.opml")
+
+    def slow_save(base, rows):
+        if rows == [first]:
+            first_saving.set()
+            assert release_first.wait(5), "test did not release the first writer"
+        save(base, rows)
+
+    def change_second():
+        second_started.set()
+        return collections.change(tmp_path, second)
+
+    monkeypatch.setattr(collections, "_save_registry", slow_save)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        one = pool.submit(collections.change, tmp_path, first)
+        try:
+            assert first_saving.wait(5)
+            two = pool.submit(change_second)
+            assert second_started.wait(5)
+            # Simulate a slow Windows atomic save (its replacement retries alone
+            # permit up to 200ms). The old 200ms total lock budget loses this edit.
+            with pytest.raises(TimeoutError):
+                two.result(timeout=0.35)
+            assert not two.done(), "the second writer timed out instead of waiting"
+        finally:
+            release_first.set()
+        assert one.result(timeout=5)
+        assert two.result(timeout=5)
+    assert set(collections.load(tmp_path)) == {first, second}
+
+
+def test_short_interactive_lock_timeout_is_fail_closed_and_retryable(tmp_path):
+    from quill.core.file_lock import serialized_write
+
+    first = collections.Collection("News", URL)
+    second = collections.Collection("Music", "https://music.example.org/music.opml")
+    assert collections.change(tmp_path, first)
+    path = tmp_path / collections.REGISTRY
+    before = path.read_bytes()
+    with serialized_write(path):
+        with pytest.raises(TimeoutError):
+            collections.change(tmp_path, second, lock_timeout_s=0.02)
+        with pytest.raises(TimeoutError):
+            collections.rename(tmp_path, first, "Renamed", lock_timeout_s=0.02)
+        with pytest.raises(TimeoutError):
+            collections.change(tmp_path, first, remove=True, lock_timeout_s=0.02)
+        assert path.read_bytes() == before
+
+    assert collections.change(tmp_path, second, lock_timeout_s=0.2)
+    assert collections.rename(tmp_path, first, "Renamed", lock_timeout_s=0.2)
+    assert set(row.url for row in collections.load(tmp_path)) == {first.url, second.url}
+    updated = next(row for row in collections.load(tmp_path) if row.url == first.url)
+    assert updated.custom_name == "Renamed"
+    assert collections.change(tmp_path, updated, remove=True, lock_timeout_s=0.2)
+    assert collections.load(tmp_path) == (second,)
+
+
 def test_publisher_metadata_retains_alias_and_never_owner_email(tmp_path, monkeypatch):
     body = (
         b'<opml version="2.0"><head><ownerName>Community Radio Co</ownerName>'
