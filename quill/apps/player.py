@@ -59,9 +59,7 @@ from quill.core.media.folder_book import open_folder_book
 from quill.core.media.player_playlist import track_item
 from quill.core.media.playlist_availability import payload_path, play_payload
 from quill.core.speech.chapter_io import format_timestamp
-from quill.ui.accessible_names import set_accessible_name
 from quill.ui.app_shell import AppShellFrame
-from quill.ui.dialog_contract import apply_listbox_activation
 from quill.ui.dpi import dip_size
 from quill.ui.media.note_cue_actions import NoteCuesMixin
 from quill.ui.media.winamp_classic import WinampClassicMixin
@@ -245,61 +243,9 @@ class QuillMediaPlayerFrame(
             "(the numbers). Ctrl+Tab moves between them; Escape goes back to the Deck."
         )
 
-        # Chapters page -- a tree so multi-level (DAISY) headings keep their
-        # hierarchy; flat MP3/M4B chapters render as a single level.
-        ch_page = wx.Panel(notebook)
-        ch_page.SetName("Chapters")
-        ch_sizer = wx.BoxSizer(wx.VERTICAL)
-        self._chapter_tree = wx.TreeCtrl(
-            ch_page,
-            name="Chapters",
-            style=wx.TR_HIDE_ROOT | wx.TR_HAS_BUTTONS | wx.TR_LINES_AT_ROOT | wx.TR_SINGLE,
-        )
-        set_accessible_name(self._chapter_tree, "Chapters")
-        set_spoken_name(self._chapter_tree, "Chapters")
-        self._chapter_tree.SetHelpText(
-            "The book's table of contents. Enter on a heading jumps playback "
-            "there -- a seek within the current file, or the right section "
-            "file of a multi-file book. DAISY books keep their heading "
-            "levels; flat MP3 or M4B chapters are a single level."
-        )
-        self._chapter_root = self._chapter_tree.AddRoot("Chapters")
-        self._chapter_tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, self._on_chapter_activate)
-        ch_sizer.Add(self._chapter_tree, 1, wx.EXPAND | wx.ALL, 6)
-        ch_page.SetSizer(ch_sizer)
-        notebook.AddPage(ch_page, "Chapters")
+        from quill.apps.player_navigation_pages import add_navigation_pages
 
-        # Bookmarks page.
-        bm_page = wx.Panel(notebook)
-        bm_page.SetName("Bookmarks")
-        bm_sizer = wx.BoxSizer(wx.VERTICAL)
-        self._bookmarks_list = wx.ListBox(bm_page, name="Bookmarks")
-        set_accessible_name(self._bookmarks_list, "Bookmarks")
-        set_spoken_name(self._bookmarks_list, "Bookmarks")
-        self._bookmarks_list.SetHelpText(
-            "Your bookmarks in this book, each with its note and position. "
-            "Enter jumps playback to the highlighted bookmark; a bookmark "
-            "with a note is read aloud when playback reaches it again."
-        )
-        apply_listbox_activation(self._bookmarks_list, self._on_bookmark_activate)
-        bm_sizer.Add(self._bookmarks_list, 1, wx.EXPAND | wx.ALL, 6)
-        bm_row = wx.BoxSizer(wx.HORIZONTAL)
-        self._add_bm_btn = wx.Button(bm_page, label="Add Book&mark")
-        self._add_bm_btn.SetHelpText(
-            "Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, "
-            "Ctrl+Shift+B) adds words to it."
-        )
-        self._remove_bm_btn = wx.Button(bm_page, label="Remove Boo&kmark")
-        self._remove_bm_btn.SetHelpText(
-            "Delete the highlighted bookmark from this book; the audio and your place stay."
-        )
-        self._add_bm_btn.Bind(wx.EVT_BUTTON, self._on_add_bookmark)
-        self._remove_bm_btn.Bind(wx.EVT_BUTTON, self._on_remove_bookmark)
-        bm_row.Add(self._add_bm_btn, 0, wx.RIGHT, 6)
-        bm_row.Add(self._remove_bm_btn, 0)
-        bm_sizer.Add(bm_row, 0, wx.ALL, 6)
-        bm_page.SetSizer(bm_sizer)
-        notebook.AddPage(bm_page, "Bookmarks")
+        add_navigation_pages(self, notebook, defer=self._classic_start_requested)
 
         # Audio (equalizer & effects) page -- a reusable, under-cap panel.
         from quill.ui.media.audio_dsp_panel import AudioDspPanel
@@ -350,6 +296,8 @@ class QuillMediaPlayerFrame(
 
     def _refresh_chapters(self) -> None:
         tree = self._chapter_tree
+        if tree is None:
+            return
         tree.DeleteChildren(self._chapter_root)
         # Map depth -> the most recent item at that depth, to nest children.
         parents: dict[int, Any] = {0: self._chapter_root}

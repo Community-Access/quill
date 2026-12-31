@@ -9,8 +9,8 @@ available in the headless development environment. No native speedup or
 screen-reader behavior is claimed without Windows results.
 
 The bounded cold-start candidate defers main Playlist presentation, Getting
-Started field, AI line, and Advanced read-only page. It keeps the existing
-PlayerPanel engine, Deck, chapter/bookmark state controls, DSP and effects,
+Started field, AI line, Chapter tree, Bookmark list/buttons, and Advanced read-only page. It keeps the existing
+PlayerPanel engine, Deck, chapter/bookmark models, DSP and effects,
 menus' command metadata, real session restoration, media keys, and timers
 ready. Classic Playlist and EQ surfaces construct widgets on demand; only
 lightweight guide imports are prewarmed on the GUI idle queue. No background
@@ -66,5 +66,5 @@ use the first focused usable control, not only constructor completion.
   effects setting, playback position, queue, selection, or logical focus is lost.
 - Safe Mode always restores normal view. Native startup preference is opt-in.
 - Deliberately unsupported or different: physical rename, visual skins/video,
-  implicit auto-load preset toggle, last-window hiding. Library stays in the persistent modeless cycle and
+  implicit creation of preset associations, last-window hiding. A is now explicit Classic-only opt-in for remembered setups. Library stays in the persistent modeless cycle and
   retains ordinary Tab and keyboard search behavior.

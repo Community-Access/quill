@@ -66,6 +66,7 @@ COMMANDS = (
     Command("Alt+Down", "down", "Move selected rows down.", PLAYLIST),
     Command("Alt+3", "row_info", "Show information for focused playlist row.", PLAYLIST),
     Command("N", "eq_toggle", "Toggle equalizer.", EQ),
+    Command("A", "eq_auto", "Toggle auto-load of explicitly remembered sound setups.", EQ),
     Command("S", "eq_presets", "Choose equalizer preset.", EQ),
     Command("Ctrl+S", "eq_presets", "Choose equalizer preset.", EQ),
     Command("Ctrl+Alt+S", "eq_presets", "Choose equalizer preset.", EQ),

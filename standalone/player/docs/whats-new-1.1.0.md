@@ -23,7 +23,9 @@ Playlist editor, Equalizer and Book Library. Alt+E, Alt+G and Alt+L open the
 auxiliary windows, and F1
 opens a searchable context-aware shortcut guide, and Ctrl+Alt+Shift+K restores
 the previous normal layout. The mode is off by default. Choose the optional
-Classic startup preference separately; native Windows performance verification
+Classic startup preference separately. A in the Classic Equalizer opts in to
+existing explicitly remembered sound settings. Main Chapter and Bookmark
+widgets are deferred as well; native Windows performance verification
 remains outstanding.
 
 ## Choose your Windows player

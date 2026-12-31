@@ -65,5 +65,5 @@ def test_search_respects_scope_and_current_metadata():
 
 def test_ordinary_unsupported_keys_not_claimed_as_classic():
     assert key_command("Ctrl+E", PLAYLIST) is None  # no physical rename
-    assert key_command("A", EQ) is None  # no implicit per-track preset auto-load
+    assert key_command("A", EQ).action == "eq_auto"  # explicit opt-in, no automatic association
     assert key_command("Alt+F4", DECK) is None  # OS close

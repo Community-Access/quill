@@ -7,7 +7,9 @@ installer and accessibility verification. The published stable release remains
 - Classic Keyboard Mode keeps the main Deck keyboard-only, with independently
   opened Playlist/Equalizer/Library, temporary menu, focus cycling, and searchable F1
   help. Startup opt-in defers nonessential widgets but preserves sound/session
-  initialization; Windows benchmarks and native screen-reader checks remain.
+  initialization; A opts in to automatic remembered sound, using explicit associations,
+  and navigation widgets are created only as needed. Windows benchmarks and native
+  screen-reader checks remain.
 - Restore the last local listening session paused by default; optionally resume
   playback at startup or choose a fresh window. Checkpoint the current track,
   position and ordered playlist.

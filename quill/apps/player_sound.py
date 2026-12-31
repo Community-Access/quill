@@ -237,10 +237,21 @@ class PlayerSoundMixin:
         return SoundMemory(app_data_dir() / FILE_NAME)
 
     def _sound_scopes(self) -> list[tuple[str, str]]:
-        return item_scopes(
-            str(getattr(self, "_book_key", "") or ""),
-            str(getattr(self, "_book_path", "") or ""),
-        )
+        key = str(getattr(self, "_book_key", "") or "")
+        path = str(getattr(self, "_book_path", "") or "")
+        if self._classic_sound_context() and not getattr(self, "_whole_book", False):
+            # Ordinary local playlist tracks have their own association even
+            # when the original book key or displayed title is shared.
+            from quill.core.media.player_playlist import item_path
+
+            playlist = getattr(self, "_playlist", [])
+            row = getattr(self, "_playlist_index", -1)
+            target = item_path(playlist[row]) if 0 <= row < len(playlist) else ""
+            if target and "://" in target:
+                key = path = target
+            elif path and "://" not in path:
+                key = path
+        return item_scopes(key, path)
 
     def _current_setup(self) -> SoundSetup:
         effects = replace(self._effects_panel.effects(), width=self._dsp_panel.width())
@@ -258,13 +269,49 @@ class PlayerSoundMixin:
         except Exception:  # noqa: BLE001 - a sound memory must never stop playback
             return
 
+    def _classic_sound_context(self) -> bool:
+        return bool(
+            getattr(self, "_classic_active", False)
+            or getattr(self, "_classic_start_requested", False)
+        )
+
+    def _sound_auto_allowed(self) -> bool:
+        """Normal mode keeps its original remembered-sound behavior."""
+        if not self._classic_sound_context():
+            return True
+        from quill.apps.player_transport import deck_pref
+
+        value = getattr(self, "_classic_auto_sound_session", None)
+        return value if isinstance(value, bool) else deck_pref("classic_auto_sound") == "on"
+
+    def _classic_toggle_auto_presets(self) -> None:
+        """A: explicit Classic opt-in; no setup is created without Remember Sound."""
+        from quill.apps.player_transport import save_deck_pref
+
+        enabled = not self._sound_auto_allowed()
+        self._classic_auto_sound_session = enabled
+        save_deck_pref("classic_auto_sound", "on" if enabled else "off")
+        if enabled:
+            try:
+                self._sound_item_changed()
+            except Exception:  # noqa: BLE001 - invalid stored sound must not stop playback
+                self._announce("Automatic sound is on, but the saved setup could not be loaded.")
+                return
+        self._announce(
+            "Automatic remembered sound " + ("on." if enabled else "off; current sound unchanged.")
+        )
+
     def _sound_item_changed(self) -> None:
         """Load the setup remembered for this item, saying so only when one loads;
         an item with none brings your usual setup back, silently."""
         if getattr(self, "_effects_panel", None) is None:
             return
         self._replaygain_cache = ("", True)  # a new file: read its tags again
-        found = self._sound_memory().remembered(self._sound_scopes())
+        found = (
+            self._sound_memory().remembered(self._sound_scopes())
+            if self._sound_auto_allowed()
+            else None
+        )
         if found is None:
             usual, self._sound_usual = self._sound_usual, None
             if self._sound_loaded_key is not None and usual is not None:
@@ -321,7 +368,8 @@ class PlayerSoundMixin:
         if self._sound_loaded_key is None:
             self._sound_usual = self._current_setup()
         memory.remember(key, self._current_setup())
-        self._sound_loaded_key = key
+        if self._sound_auto_allowed():
+            self._sound_loaded_key = key
         self._announce(f"Remembered for this {scope}.")
 
     # -- back to the defaults -----------------------------------------------------

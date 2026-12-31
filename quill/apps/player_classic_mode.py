@@ -203,9 +203,12 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
             "down": self._on_playlist_move_down,
             "row_info": self._on_row_file_info,
             "eq_presets": self._classic_eq_presets,
+            "eq_auto": self._classic_toggle_auto_presets,
         }
         if action in direct:
             direct[action]()
+            if action == "eq_auto":
+                self._classic_eq_update()
         elif action.startswith("eq_"):
             self._run_classic_action(action)
             self._classic_eq_update()
@@ -429,10 +432,26 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
         idx = contexts.index(context) if context in contexts else 0
         self._focus_classic_window(contexts[(idx + delta) % len(contexts)])
 
+    def _play_payload(self, payload, title, *, autoplay):
+        # Identical titles may be distinct tracks. The ordinary title subscriber
+        # does not fire when its text stays the same.
+        before = self._now_playing.GetValue()
+        ok = super()._play_payload(payload, title, autoplay=autoplay)
+        if ok and self._classic_sound_context() and before == title:
+            try:
+                self._sound_item_changed()
+            except Exception:  # noqa: BLE001 - sound-memory failure must never break playback
+                pass
+        return ok
+
     def _classic_eq_update(self):
         if EQ in self._classic_windows:
             control = self._classic_windows[EQ][1]
-            summary = self._dsp_panel.summary()
+            summary = self._dsp_panel.summary() + (
+                " Automatic remembered sound on."
+                if self._sound_auto_allowed()
+                else " Automatic remembered sound off."
+            )
             if control.GetCount():
                 if control.GetString(0) != summary:
                     control.SetString(0, summary)
@@ -469,8 +488,11 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
     def _classic_bookmarks(self):
         import wx
 
+        from quill.apps.player_navigation_pages import ensure_bookmark_list
         from quill.ui.dialog_contract import show_modal_dialog
 
+        ensure_bookmark_list(self)
+        self._refresh_bookmarks()
         source = self._bookmarks_list
         choices = source.GetStrings()
         if not choices:
@@ -496,6 +518,7 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
         """Only light imports on the GUI idle queue; do not construct widgets."""
         if not self._classic_active:
             return
+        from quill.core import settings_finder  # noqa: F401
         from quill.core.media import player_classic_commands  # noqa: F401
         from quill.ui.media import player_classic_guide  # noqa: F401
 
@@ -503,7 +526,12 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
         if not self._classic_start_requested:
             return
         from quill.apps import player_first_task
+        from quill.apps.player_navigation_pages import ensure_bookmark_list, ensure_chapter_tree
 
+        ensure_chapter_tree(self)
+        ensure_bookmark_list(self)
+        self._refresh_chapters()
+        self._refresh_bookmarks()
         root = self._main_panel.GetSizer()
         if getattr(self, "_playlist_view", None) is None:
             self._create_main_playlist(self._main_panel, root)

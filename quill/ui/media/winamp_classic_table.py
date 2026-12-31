@@ -525,7 +525,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "same",
         check=_k("N", "eq_toggle", context=EQUALIZER),
     ),
-    ClassicKey(_EQ, "A", "Equalizer auto-load", "Nothing", "none"),
+    ClassicKey(_EQ, "A", "Equalizer auto-load", "Nothing", "none", "Classic A opts in."),
     ClassicKey(
         _EQ,
         "S",

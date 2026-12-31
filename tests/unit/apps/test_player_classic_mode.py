@@ -30,6 +30,8 @@ def test_classic_startup_auxiliary_restore_and_time_to_usable(
         if start_classic:
             assert player._playlist_view is None
             assert player._advanced_panel is None
+            assert player._chapter_tree is None
+            assert player._bookmarks_list is None
             assert not getattr(player, "_ai_text", None)
         else:
             assert player.frame.GetMenuBar() is not None
@@ -117,6 +119,8 @@ def test_classic_startup_auxiliary_restore_and_time_to_usable(
         assert player._player is engine
         assert len(player._playlist) == 2
         assert player._playlist_view is not None
+        assert player._chapter_tree is not None
+        assert player._bookmarks_list is not None
         player._on_toggle_classic()
         player._leave_classic()
         assert player._player is engine

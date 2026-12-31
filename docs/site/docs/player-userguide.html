@@ -564,22 +564,28 @@ existing Playlist context menu remains available, including Mark Tracks
 when installed.</li>
 <li>Equalizer: 1–0 raises the ten bands, Q–P lowers them. Backquote
 raises boost, Tab or Shift+Backquote lowers it. N toggles the equalizer;
-S, Ctrl+S or Ctrl+Alt+S opens presets. These keys adjust actual settings
-shared with normal mode. Audio effects and other visual settings not
-offered by Classic can be accessed by deliberately restoring the normal
-layout.</li>
+S, Ctrl+S or Ctrl+Alt+S opens presets. A toggles automatic loading of
+explicitly remembered sound setups in Classic (off until opted in; saved
+for next Classic session). Use Sound Presets to choose a named setup,
+then Remember Sound Settings (Ctrl+Alt+Shift+E) to associate the
+snapshot with the current local track/book, show or folder. A never
+creates an association; turning it off keeps the current sound until the
+next item. These keys adjust actual settings shared with normal mode.
+Audio effects and other visual settings not offered by Classic can be
+accessed by deliberately restoring the normal layout.</li>
 <li>Classical Winamp skin, visualization, video, physical file rename
-and implicit automatic preset loading are intentionally not emulated.
-Ctrl+W remains QUILL’s tray command rather than Windowshade. Alt+W
-focuses Deck instead of hiding the last accessible surface. Normal-mode
-mappings remain unchanged, including the existing individual Winamp
-switch preferences.</li>
+and implicit creation of preset associations are intentionally not
+emulated. Ctrl+W remains QUILL’s tray command rather than Windowshade.
+Alt+W focuses Deck instead of hiding the last accessible surface.
+Normal-mode mappings remain unchanged, including the existing individual
+Winamp switch preferences.</li>
 </ul>
 <p>Classic startup keeps the playback engine, saved sound effects,
 session and necessary chapters/bookmarks state ready. It postpones the
-full Playlist widget, Getting Started field, AI line, and Advanced
-read-only page until needed. It does not promise a particular speedup:
-Windows timing and actual JAWS/NVDA acceptance are release gates.</p>
+full Playlist widget, Chapter tree, Bookmark controls, Getting Started
+field, AI line, and Advanced read-only page until needed. It does not
+promise a particular speedup: Windows timing and actual JAWS/NVDA
+acceptance are release gates.</p>
 <h2 id="3a-the-playlist">3a. The Playlist</h2>
 <p>The Playlist is the list of what plays, in order. Opening a file
 makes a Playlist of one; opening a folder or a book with several files
@@ -1914,7 +1920,7 @@ puts them back</td>
 <td>Equalizer auto-load</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
-<td></td>
+<td>Classic A opts in.</td>
 <td></td>
 </tr>
 <tr>

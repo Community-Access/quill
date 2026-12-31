@@ -305,18 +305,23 @@ Ctrl+Comma (QUILL) both open Preferences without restoring normal layout.
   Mark Tracks when installed.
 - Equalizer: 1–0 raises the ten bands, Q–P lowers them. Backquote raises
   boost, Tab or Shift+Backquote lowers it. N toggles the equalizer; S, Ctrl+S
-  or Ctrl+Alt+S opens presets. These keys adjust actual settings shared with
+  or Ctrl+Alt+S opens presets. A toggles automatic loading of explicitly
+  remembered sound setups in Classic (off until opted in; saved for next
+  Classic session). Use Sound Presets to choose a named setup, then Remember
+  Sound Settings (Ctrl+Alt+Shift+E) to associate the snapshot with the current
+  local track/book, show or folder. A never creates an association; turning it
+  off keeps the current sound until the next item. These keys adjust actual settings shared with
   normal mode. Audio effects and other visual settings not offered by Classic
   can be accessed by deliberately restoring the normal layout.
 - Classical Winamp skin, visualization, video, physical file rename and
-  implicit automatic preset loading are intentionally not emulated. Ctrl+W
+  implicit creation of preset associations are intentionally not emulated. Ctrl+W
   remains QUILL's tray command rather than Windowshade. Alt+W focuses Deck
   instead of hiding the last accessible surface. Normal-mode mappings remain
   unchanged, including the existing individual Winamp switch preferences.
 
 Classic startup keeps the playback engine, saved sound effects, session and
 necessary chapters/bookmarks state ready. It postpones the full Playlist
-widget, Getting Started field, AI line, and Advanced read-only page until
+widget, Chapter tree, Bookmark controls, Getting Started field, AI line, and Advanced read-only page until
 needed. It does not promise a particular speedup: Windows timing and actual
 JAWS/NVDA acceptance are release gates.
 
@@ -761,7 +766,7 @@ Winamp.
 | Equalizer | ` (backquote) | Raise the preamp | On the Audio page: Volume boost up a step (Shift+backquote, down) | Same | The Player's preamp is Volume boost. |  |
 | Equalizer | Tab | Lower the preamp | Move to the next control | Different | Tab moves focus in every Windows window (rule 1). | Cannot be switched: Tab must move focus for anyone on the keyboard. |
 | Equalizer | N | Turn the equalizer on or off | On the Audio page: the equalizer off, keeping the bands; N again puts them back | Same |  |  |
-| Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent |  |  |
+| Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent | Classic A opts in. |  |
 | Equalizer | S | Open the presets menu | Go to the equalizer preset | Same |  |  |
 | Equalizer | Ctrl+S | Load a preset | Save Playlist | Different | Ctrl+S is Microsoft's Save (rule 1). | Can be switched in Preferences > Winamp Keys |
 | Equalizer | Ctrl+F4 | Close (hide) the equalizer | Hide the tabs, from inside them | Same |  |  |
