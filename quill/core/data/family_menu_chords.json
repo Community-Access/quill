@@ -1141,6 +1141,7 @@
   ["a QuillVille app", "apps/scan_image_menu.py Undo image change", "Alt+Shift+Z"],
   ["a QuillVille app", "apps/scan_menu_table.py Add files...", "Ctrl+Shift+O"],
   ["a QuillVille app", "apps/scan_menu_table.py Back up family settings...", "Ctrl+Shift+F10"],
+  ["a QuillVille app", "apps/scan_menu_table.py Business Cards to Contacts (Experimental)...", "Ctrl+Alt+B"],
   ["a QuillVille app", "apps/scan_menu_table.py Capture from camera...", "Ctrl+Shift+C"],
   ["a QuillVille app", "apps/scan_menu_table.py Changelog...", "Alt+Shift+F12"],
   ["a QuillVille app", "apps/scan_menu_table.py Check for updates...", "Ctrl+Alt+U"],

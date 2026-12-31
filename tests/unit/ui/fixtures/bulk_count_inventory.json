@@ -44,6 +44,8 @@
   "quill/ui/podcasts/manager_downloads.py::ManagerDownloadsMixin._on_download_all_episodes": "counts-elsewhere",
   "quill/ui/podcasts/manager_downloads.py::ManagerDownloadsMixin._on_remove_all_episodes": "counts-elsewhere",
   "quill/ui/podcasts/manager_expired.py::ManagerExpiredMixin._on_restore_all_expired": "counted",
+  "quill/ui/podcasts/mark_episodes.py::choose.check_all": "counted",
+  "quill/ui/podcasts/mark_episodes.py::choose.clear_all": "counted",
   "quill/ui/podcasts/mark_played_confirm_dialog.py::confirm_mark_all_played": "no-announce",
   "quill/ui/podcasts/move_shows_dialog.py::MoveShowsDialog._select_all": "counts-elsewhere",
   "quill/ui/podcasts/notifications_window.py::NotificationsWindow._mark_all": "counted",

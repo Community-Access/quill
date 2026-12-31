@@ -54,6 +54,9 @@ jobs:
       - name: Exercise native Scribe consent and simulated conversion
         timeout-minutes: 5
         run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.scribe_smoke
+      - name: Exercise experimental business card review and local vCard export
+        timeout-minutes: 5
+        run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.cards_smoke
       - name: Verify no-replace share copy with hard links unavailable
         timeout-minutes: 5
         run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.share_copy_smoke

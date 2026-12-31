@@ -544,6 +544,30 @@ python scripts/promote_release.py --app quillscan --version 1.3.4+1 --to stable 
 
 ```
 
+## QUILL Scan 1.4.0 (development review)
+
+Owner selected 1.4.0 build 1 for the next Scan source version. It carries
+the proposed 1.3.4 quiet installer/update progress improvements and the
+checked-selection workflows. The previous 1.3.4 plan is retained for its
+notes but is superseded for this review candidate. Do not execute these
+release commands until the owner has approved the final integrated build
+and Windows CI, accessibility, device acceptance and signing are complete.
+The combined review includes the experimental Business Cards to Contacts
+work, off by default. Both checked selection and business-card workflows
+must pass integrated CI and packaged tests. The owner performs hands-on
+JAWS/NVDA review separately; hardware acceptance and experimental importer
+limitations remain distinct in the pending sign-off sheet
+`docs/qa/signoffs/quillscan-1.4.0.md`.
+
+```powershell
+python scripts/publish_release.py --app quillscan --version 1.4.0 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.4.0.md --dry-run
+python scripts/publish_release.py --app quillscan --version 1.4.0 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.4.0.md
+python scripts/promote_release.py --app quillscan --version 1.4.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillscan-1.4.0.md
+```
+
 ## The apps whose first What's New is written ahead of their release
 
 Every app's Help > What's New opens the page for its running version (RELEASE.md,

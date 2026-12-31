@@ -90,6 +90,26 @@ def test_every_enabled_page_and_table_state_has_a_registered_command(window):
     } <= window.commands.keys()
 
 
+def test_recovery_comparison_and_revision_are_in_their_real_menus(window):
+    from quill.apps import scan_context
+
+    bar = window.GetMenuBar()
+    file_menu = bar.GetMenu(0)
+    read_menu = bar.GetMenu(6)
+    export_menu = next(
+        item.GetSubMenu()
+        for item in file_menu.GetMenuItems()
+        if item.IsSubMenu() and item.GetItemLabelText() == "Export"
+    )
+    assert window.commands["recover"].GetMenu() is file_menu
+    assert window.commands["recovery_keep"].GetMenu() is export_menu
+    assert window.commands["all_pages"].GetMenu() is export_menu
+    assert window.commands["compare"].GetMenu() is read_menu
+    assert window.commands["revise"].GetMenu() is read_menu
+    assert "revise" in scan_context.PAGE
+    assert window.commands["revise"].GetMenu() is not bar.GetMenu(8)
+
+
 def test_startup_update_has_a_command_for_every_enabled_state(window):
     window.preview = SimpleNamespace(show_file=lambda *_args: None)
     window.context.refresh = lambda: None
