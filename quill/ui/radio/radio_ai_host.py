@@ -178,21 +178,18 @@ class RadioAiMixin(RadioAiFeaturesMixin, RadioWatchMixin, HostedAiMixin):
 
     # -- the menu -------------------------------------------------------------- #
 
-    def _radio_ai_ids(self) -> dict[str, Any]:
-        ids = getattr(self, "_radio_ai_menu_ids", None)
-        if ids is None:
-            import wx
-
-            ids = {cid: wx.NewIdRef() for cid, _label, _h in (ASK_ROW, *AI_ROWS)}
-            # Bound once on the frame. This dictionary owns the IDs across bar rebuilds.
-            self._radio_ai_menu_ids = ids
-        return ids
-
     def _append_radio_ai_rows(self, menu: Any) -> None:
         """Ask, then the AI submenu, at the top of the Community menu."""
         import wx
 
-        ids = self._radio_ai_ids()
+        # Each replacement bar owns its own IDs and frame bindings. The
+        # menu lifetime wrapper retires the detached generation, including
+        # its handlers. Reusing IDs with a once-bound flag would leave this
+        # AI submenu unbound after any settings or keymap menu rebuild.
+        from quill.ui.menu_lifetime import keep_ids
+
+        ids = {cid: wx.NewIdRef() for cid, _label, _h in (ASK_ROW, *AI_ROWS)}
+        keep_ids(self, ids.values())
         ask_id, label, _handler = ASK_ROW
         menu.Append(ids[ask_id], self._menu_label(label, ask_id))  # type: ignore[attr-defined]
         from quill.core.ai.ai_menu_layout import fill
@@ -205,9 +202,6 @@ class RadioAiMixin(RadioAiFeaturesMixin, RadioWatchMixin, HostedAiMixin):
         sub = wx.Menu()
         fill(sub, AI_ROWS, append, wx.Menu)  # the family's one AI menu shape
         menu.AppendSubMenu(sub, "A&I")
-        if getattr(self, "_radio_ai_wired", False):
-            return
-        self._radio_ai_wired = True
         for command_id, _label, handler_name in (ASK_ROW, *AI_ROWS):
             handler = getattr(self, handler_name)
             self.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), id=ids[command_id])  # type: ignore[attr-defined]

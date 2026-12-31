@@ -18,6 +18,8 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.clipboard_collector import (
     COLLECTED,
     COLLECTED_AND_SAVED,
@@ -63,6 +65,16 @@ class _Document:
     def set_text(self, text: str) -> None:
         self.text = text
         self.modified = True
+
+
+@pytest.fixture
+def ordinary_clipboard(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The text comes from our fake host, not the system clipboard. Use the
+    # matching synthetic privacy state too; the desktop may hold a private copy.
+    # Real privacy refusals are exercised in test_clipboard_collector_private.py.
+    from quill.ui import main_frame_clipboard_collector as collector
+
+    monkeypatch.setattr(collector, "_clipboard_is_private", lambda: False)
 
 
 class _Host(ClipboardCollectorMixin, WriteSafetyMixin):
@@ -121,6 +133,7 @@ def test_the_shared_rule_saves_only_a_named_document_with_the_setting_on() -> No
     assert collected_but_not_saved("Disk full.") == "Collected, but not saved. Disk full."
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_a_named_document_is_saved_after_every_clip_and_says_so_once(tmp_path: Path) -> None:
     host = _Host(tmp_path / "notes.md")
     host.collect("first")
@@ -130,6 +143,7 @@ def test_a_named_document_is_saved_after_every_clip_and_says_so_once(tmp_path: P
     assert host.document.modified is False
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_an_untitled_document_collects_and_is_never_saved() -> None:
     host = _Host(None)
     host.collect("clip")
@@ -139,6 +153,7 @@ def test_an_untitled_document_collects_and_is_never_saved() -> None:
     assert host.document.modified is True
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_the_setting_off_collects_without_saving(tmp_path: Path) -> None:
     host = _Host(tmp_path / "notes.md", saves=False)
     host.collect("clip")
@@ -146,6 +161,7 @@ def test_the_setting_off_collects_without_saving(tmp_path: Path) -> None:
     assert host.said == [COLLECTED]
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_a_failed_save_is_spoken_and_collecting_carries_on(tmp_path: Path) -> None:
     host = _Host(tmp_path / "notes.md")
     host.fail_with = OSError(errno.ENOSPC, "No space left on device")
@@ -159,6 +175,7 @@ def test_a_failed_save_is_spoken_and_collecting_carries_on(tmp_path: Path) -> No
     assert host.said[-1] == COLLECTED_AND_SAVED
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_a_file_another_program_changed_is_not_overwritten(tmp_path: Path) -> None:
     path = tmp_path / "notes.md"
     path.write_text("mine", encoding="utf-8")
@@ -172,6 +189,7 @@ def test_a_file_another_program_changed_is_not_overwritten(tmp_path: Path) -> No
     assert host.said == [collected_but_not_saved(disk_changed_reason("notes.md"))]
 
 
+@pytest.mark.usefixtures("ordinary_clipboard")
 def test_a_document_save_would_send_to_save_as_just_collects(tmp_path: Path) -> None:
     host = _Host(tmp_path / "scan.pdf")  # extracted text: Save would ask for a new name
     host.collect("clip")

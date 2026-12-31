@@ -21,6 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.core.radio.recognition_sample import CaptureStatus
 from quill.core.radio.timeshift import TimeshiftSession
 from quill.ui.radio.mpv_radio_engine import MpvRadioEngine
 
@@ -151,12 +152,25 @@ def test_the_sample_is_dumped_from_the_cache_not_a_new_connection() -> None:
     engine._loaded = True  # type: ignore[attr-defined]
     engine._mpv.doubles["time-pos"] = 500.0  # type: ignore[attr-defined]
 
-    assert engine.dump_recent_audio(60, "sample.bin") is True
+    assert engine.dump_recent_audio(60, "sample.mka") is CaptureStatus.READY
 
-    assert engine._mpv.commands == [("dump-cache", "440.000", "500.000", "sample.bin")]  # type: ignore[attr-defined]
+    assert engine._mpv.commands == [("dump-cache", "440.000", "500.000", "sample.mka")]  # type: ignore[attr-defined]
 
 
 def test_no_sample_when_nothing_is_loaded() -> None:
     engine = _engine()
-    assert engine.dump_recent_audio(60, "sample.bin") is False
+    assert engine.dump_recent_audio(60, "sample.mka") is CaptureStatus.SHORT
     assert engine._mpv.commands == []  # type: ignore[attr-defined]
+
+
+def test_capture_failure_does_not_look_like_a_short_buffer() -> None:
+    engine = _engine()
+    engine._loaded = True  # type: ignore[attr-defined]
+    assert engine.dump_recent_audio(60, "sample.mka") is CaptureStatus.FAILED
+    engine._mpv.doubles["time-pos"] = 500.0  # type: ignore[attr-defined]
+
+    def reject(*_args: Any) -> None:
+        raise OSError("muxer refused")
+
+    engine._mpv.command = reject  # type: ignore[method-assign]
+    assert engine.dump_recent_audio(60, "sample.mka") is CaptureStatus.FAILED

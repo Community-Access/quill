@@ -56,6 +56,7 @@ from quill.core.radio.mpv_stream_guard import (
     is_stream_location,
     stream_lavf_options,
 )
+from quill.core.radio.recognition_sample import MIN_SECONDS, CaptureStatus
 from quill.ui.audio.mpv_engine import _MpvClient, find_libmpv, mpv_speed
 from quill.ui.radio.mpv_video_mixin import VideoOutputMixin
 
@@ -275,26 +276,28 @@ class MpvRadioEngine(VideoOutputMixin):
         """Apply a new time-shift length; it takes effect at the next load."""
         self._timeshift.configure(minutes)
 
-    def dump_recent_audio(self, seconds: float, target: str) -> bool:
+    def dump_recent_audio(self, seconds: float, target: str) -> CaptureStatus:
         """Write the last *seconds* of what is playing to *target* from the cache.
 
         What song recognition listens to. Read from the buffer that is already
         playing -- never from a new connection, which on many stations would
         start with a pre-roll advert instead of the song (xradio2.md 6.1).
-        False when there is nothing to dump or mpv refused.
+        Distinguish a short buffer from a rejected capture command.
         """
         if not self._loaded:
-            return False
-        position = self._mpv.get_double("time-pos")
-        if position is None:
-            return False
-        start = max(0.0, position - max(1.0, seconds))
+            return CaptureStatus.SHORT
         try:
+            position = self._mpv.get_double("time-pos")
+            if position is None:
+                return CaptureStatus.FAILED
+            if position < MIN_SECONDS:
+                return CaptureStatus.SHORT
+            start = max(0.0, position - max(1.0, seconds))
             self._mpv.command("dump-cache", f"{start:.3f}", f"{position:.3f}", target)
-        except Exception:  # noqa: BLE001 - a failed dump is "no sample", never a crash
+        except Exception:  # noqa: BLE001 - failed capture must never crash playback
             _log.exception("mpv dump-cache failed")
-            return False
-        return True
+            return CaptureStatus.FAILED
+        return CaptureStatus.READY
 
     def behind_live_seconds(self) -> float | None:
         """How far behind the live edge playback currently is, or None when
