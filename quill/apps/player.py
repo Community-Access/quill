@@ -117,7 +117,8 @@ class QuillMediaPlayerFrame(
     """A standalone, tray-resident media player window."""
 
     def __init__(
-        self, *, safe_mode: bool = False, initial_paths: list[Path | str] | None = None
+        self, *, safe_mode: bool = False, initial_paths: list[Path | str] | None = None,
+        explorer_request: Any = None,
     ) -> None:
         self._init_app_shell(
             _TITLE, safe_mode=safe_mode, size=dip_size(None, 620, 520), app_id="player"
@@ -152,6 +153,9 @@ class QuillMediaPlayerFrame(
         from quill.apps import player_session
 
         player_session.register_preferences()
+        from quill.apps import player_explorer_prefs
+
+        player_explorer_prefs.register_preferences()
         self._session_forgotten = False
         self._build_menu_bar()
         self._build_main_panel()
@@ -172,7 +176,14 @@ class QuillMediaPlayerFrame(
         player_close.bind(self)  # and destroying the frame stops them too
         # A file path or an https address (player_address.py); a second launch
         # hands its own over through the same door.
-        if initial_paths:
+        if explorer_request is not None:
+            from quill.apps import player_explorer
+
+            if not explorer_request.action.startswith("play") and not safe_mode:
+                if player_session.startup_mode() != "fresh":
+                    player_session.restore_session(self, autoplay=False)
+            wx.CallAfter(player_explorer.accept, self, explorer_request)
+        elif initial_paths:
             self._open_launch_arguments(str(raw) for raw in initial_paths)
         elif not safe_mode and player_session.startup_mode() != "fresh":
             player_session.restore_session(self, autoplay=player_session.startup_mode() == "play")
@@ -528,6 +539,11 @@ class QuillMediaPlayerFrame(
         self._after_track_finished()
 
     def _play_payload(self, payload: tuple, title: str, *, autoplay: bool) -> bool:
+        from quill.apps.player_explorer import guard_payload
+
+        if not guard_payload(self, payload):
+            self._announce("Explorer audio is no longer a direct local file. Playback refused.")
+            return False
         self._save_resume()  # the file being left keeps its own place (FUX-01)
         payload, kept = self._abs_payload(payload)  # Audiobookshelf: the token, only here
         ok, said = play_payload(self._player, payload, title, autoplay=autoplay)
@@ -600,7 +616,18 @@ def main() -> int:
 
     safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
     start_in_tray = "--tray" in sys.argv
-    initial_paths: list[Path | str] = list(launch_arguments(sys.argv[1:]))  # https kept whole
+    from quill.core.media import player_explorer
+
+    try:
+        explorer_request = player_explorer.parse_args(sys.argv[1:])
+    except ValueError:
+        # A malformed explicit verb cannot fall through into ordinary playback.
+        return 2
+    initial_paths: list[Path | str] = (
+        [] if explorer_request else list(launch_arguments(sys.argv[1:]))
+    )
+    if explorer_request is not None:
+        start_in_tray = False
     from quill.core.ipc import (
         enqueue_open_request,
         release_primary_instance,
@@ -608,7 +635,13 @@ def main() -> int:
     )
 
     if not try_claim_primary_instance(slot=_IPC_SLOT):
-        hand_over(launch_arguments(sys.argv[1:]), enqueue_open_request, slot=_IPC_SLOT)
+        if explorer_request is not None:
+            enqueue_open_request(
+                player_explorer.encode(explorer_request),
+                action=player_explorer.IPC_ACTION, slot=_IPC_SLOT,
+            )
+        else:
+            hand_over(launch_arguments(sys.argv[1:]), enqueue_open_request, slot=_IPC_SLOT)
         return 0
 
     from quill.core import components
@@ -623,7 +656,9 @@ def main() -> int:
 
     enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
     app = wx.App()
-    frame = QuillMediaPlayerFrame(safe_mode=safe_mode, initial_paths=initial_paths)
+    frame = QuillMediaPlayerFrame(
+        safe_mode=safe_mode, initial_paths=initial_paths, explorer_request=explorer_request,
+    )
     frame._log_listener = log_listener
     if start_in_tray:
         frame.toggle_window_to_tray()

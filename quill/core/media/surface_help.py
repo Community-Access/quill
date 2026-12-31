@@ -41,6 +41,9 @@ from quill.core.control_help import (
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Preparing Explorer selection": (
+        "Player checks local audio without changing playback. Cancel leaves the playlist unchanged."
+    ),
     "Move to Position": (
         "Move the selected row to the top, bottom, or a numbered position. "
         "Escape leaves the order unchanged."
@@ -218,6 +221,11 @@ PURPOSES: dict[str, str] = {
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    (
+        "Choose audio from",
+        "Choose a specific playlist in the folder or use its audio files in natural order. "
+        "The choices are separate, and Cancel changes nothing.",
+    ),
     (
         "Help:",
         "This is the help window itself: the control you were on first, then "

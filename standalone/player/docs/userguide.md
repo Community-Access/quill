@@ -257,7 +257,7 @@ The installed QUILL Player appears in File Explorer's **Open with** and in
 Windows **Settings > Apps > Default apps** for audio files, audiobooks and
 supported playlists. The installer does not change your existing choices.
 
-Press **Ctrl+,** for Preferences, select General, then choose **Set as
+Press **Ctrl+,** for Preferences, select Windows Integration, then choose **Set as
 Default Media Player** (or search for that name in Find a setting). Press
 F1 for instructions. Windows opens Default apps, where you can find QUILL
 Player and choose it for each format. If Player isn't listed, install it:
@@ -266,6 +266,33 @@ rather than displaying video, so it does not register video file types.
 
 Opening a file or supported playlist from Explorer passes it to the running
 Player if it is already open. Windows passes one file per Open with command.
+
+### Explorer playback commands (Windows installed edition)
+
+Select one supported audio file, playlist or folder in File Explorer and press
+the Applications key (or Shift+F10). On Windows 11 choose Show more options.
+Play with QUILL Player replaces the playable list and starts it. Play Next
+inserts after the current track, and Add to QUILL Player Queue appends without
+interrupting or starting playback. With no listening session, queued tracks
+remain stopped. A cold queue request restores your last local session paused
+unless Startup is set to Start fresh. These commands do not change Default apps.
+
+Preferences (Ctrl+,) > Windows Integration lets you check the three default
+commands, enable Play or Queue Folder Including Subfolders, disable all, and
+reset. F1 describes each control. Native checkable lists require the verified
+wxPython 4.4 Windows toolkit; older builds retain accessible individual
+checkboxes. Choose Ask each time (default), Prefer folder audio, or Prefer one
+playlist for mixed folders. Multiple playlists always need an explicit choice.
+Folder audio is sorted naturally; a selected M3U, M3U8, PLS or XSPF preserves
+its declared local tracks and repeats. Remote, missing, nested-playlist and
+unsupported entries are omitted and counted. Hidden/system files and reparse
+points are not followed. Scans have size/depth limits and can be cancelled.
+No original file or playlist is edited by these commands.
+
+This source-review candidate uses the classic, single-item Explorer menu.
+Windows multi-selection requires a separate, verified COM batch handler; it is
+not claimed here. Portable, machine-wide installation, modern Windows 11
+menu placement and actual screen-reader/installer acceptance remain review gates.
 
 ## 3a. The Playlist
 

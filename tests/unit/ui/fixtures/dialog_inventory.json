@@ -106,6 +106,8 @@
   "quill/apps/player.py::QuillMediaPlayerFrame._prompt_text::wx.TextEntryDialog": "native",
   "quill/apps/player_bookmarks.py::PlayerBookmarksMixin._on_remove_all_bookmarks::wx.MessageDialog": "native",
   "quill/apps/player_deck.py::PlayerDeckMixin._on_open_location::wx.TextEntryDialog": "native",
+  "quill/apps/player_explorer.py::_folder_choice::wx.SingleChoiceDialog": "native",
+  "quill/apps/player_explorer.py::_scan_task::wx.ProgressDialog": "native",
   "quill/apps/player_playlist.py::PlayerPlaylistMixin._on_open_playlist::wx.FileDialog": "native",
   "quill/apps/player_playlist.py::PlayerPlaylistMixin._on_playlist_add_files::wx.FileDialog": "native",
   "quill/apps/player_playlist.py::PlayerPlaylistMixin._on_playlist_add_folder::wx.DirDialog": "native",
