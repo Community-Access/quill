@@ -149,6 +149,8 @@ class PlayerPluginsMixin(PlayerPluginFollowingMixin, PlayerPluginHostMixin):
         """ "" when plugins can run now, or the sentence that says why not."""
         if getattr(self, "_safe_mode", False):
             return "Plugins are off in Safe Mode."
+        if getattr(self._player, "_checked_plan", None) is not None:
+            return "Finish or cancel checked chapter playback before enabling Plugins."
         missing = plugins_available()
         if missing:
             return missing
@@ -315,6 +317,9 @@ class PlayerPluginsMixin(PlayerPluginFollowingMixin, PlayerPluginHostMixin):
         """Put the route in the panel's place of its libmpv engine (once)."""
         if self._plugin_route is not None:
             return self._plugin_route
+        if getattr(self._player, "_checked_plan", None) is not None:
+            self._announce("Finish or cancel checked chapter playback before starting Plugins.")
+            return None
         mpv = self._mpv_engine()
         if mpv is None:
             return None

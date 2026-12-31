@@ -71,6 +71,9 @@ def send_to_tray(app: Any) -> None:
     hide_all = getattr(windows, "hide_all", None)
     if callable(hide_all):
         hide_all()
+    if getattr(app, "_classic_active", False):
+        for context in tuple(app._classic_windows):
+            app._close_classic_window(context, focus=False)
     app.frame.Hide()
 
 
@@ -179,6 +182,9 @@ def _shutdown(app: Any) -> None:
             save_session(app)
     except Exception:  # noqa: BLE001 - closing must never be blocked by a save
         pass
+    dispose = getattr(app, "_classic_dispose", None)
+    if callable(dispose):
+        dispose()
     stop_player_clocks(app)
     app._remove_tray_icon()
 

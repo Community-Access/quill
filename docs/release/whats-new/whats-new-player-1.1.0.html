@@ -250,64 +250,59 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-player-110">What’s new in QUILL Player
 1.1.0</h1>
-<p>Development notes for the 1.1.0 review candidate, not an announcement
-that it has shipped.</p>
-<h2 id="come-back-to-the-same-place">Come back to the same place</h2>
-<p>Your local last listening session can now come back when Player
-starts. Preferences has a Startup page: restore paused (the default),
-restore and resume playback, or start fresh. The remembered track,
-playlist and time are kept across exit and periodic checkpoints. Use
-File &gt; Continue Listening to play it, or File &gt; Forget Last
-Session to clear only this checkpoint. Your individual listening
-positions and bookmarks stay.</p>
-<p>Opening a file explicitly takes priority. Player does not reconnect
-to remote streams or network paths automatically, and refuses an
-unavailable or changed track rather than opening the wrong file.</p>
-<h2 id="choose-your-windows-player">Choose your Windows player</h2>
-<p>The installed app registers supported audio and playlist extensions
-in Windows Default apps and Open with. In Preferences, Set as Default
-Media Player opens the Windows settings page. Choose QUILL Player for
-the types you want; no default changes until you select one. Portable
-copies do not register.</p>
-<h2 id="a-window-that-follows-the-update">A window that follows the
-update</h2>
-<p>When you choose Help &gt; Check for Updates (Ctrl+Alt+U), then
-<strong>Install and restart now</strong>, QUILL Player closes and a
-window titled “Updating QUILL Player” opens in its place. It says what
-is happening, such as “Waiting for QUILL Player to close”, “Installing
-the shared runtime: 40 percent” or “Finishing”, with a progress bar, and
-you hear each new step, at most every thirty seconds. The installer runs
-quietly, with no pages to answer.</p>
-<ul>
-<li><strong>Cancel</strong> stops the update before anything is changed,
-and the Player opens again as it was. It is offered only while stopping
-is safe; when it goes, you hear why.</li>
-<li><strong>Close</strong>, or Escape, closes only the window. The
-update keeps going.</li>
-</ul>
-<h2 id="it-says-how-it-went">It says how it went</h2>
-<p>When the update is done, the Player opens again by itself and says
-“Updated to 1.1.0.” If the new version cannot be installed or does not
-start, the Player goes back to the version you had and tells you what
-happened. An update that brings a new QuillVille Runtime makes Windows
-close the window part-way; the update carries on, and the Player still
-opens again.</p>
-<h2 id="also-in-this-update">Also in this update</h2>
-<ul>
-<li><strong>A quiet first install.</strong> When QuillVille installs
-QUILL Player for the first time, it puts an icon on your desktop and
-leaves out the documentation, which is always in Help and on the QUILL
-website. Running the installer yourself still shows every choice.</li>
-<li><strong>Prefer the installer’s pages?</strong> Turn on Show Each
-Installer’s Full Setup Window in QuillVille’s Options menu. The Player
-then shows the installer’s own pages when it updates.</li>
-</ul>
-<p><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) lists every
-change, and the <a
-href="https://www.quillforall.org/docs/player-userguide.html">QUILL
-Player user guide</a> teaches every feature. If you get stuck, Help &gt;
-Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to <a
-href="mailto:support@community-access.org">support@community-access.org</a>.</p>
+<p>Development review candidate, not a published update.</p>
+<h2 id="return-to-your-listening-session">Return to your listening
+session</h2>
+<p>Preferences has a Startup page: restore the last local session paused
+(default), resume playing, or start fresh. File &gt; Continue Listening
+and File &gt; Forget Last Session control the saved track, queue and
+time. Explicit file opening wins; remote or changed files do not reopen
+automatically. Bookmarks remain unchanged.</p>
+<h2 id="classic-keyboard-mode">Classic Keyboard Mode</h2>
+<p>View &gt; Classic Keyboard Mode (Ctrl+Alt+Shift+F6) offers the
+keyboard Deck and independent Playlist, Equalizer and Book Library
+(Alt+E, Alt+G, Alt+L). F1 opens searchable context-aware keys. Press the
+same shortcut to restore the normal layout. Classic and its startup
+preference are off by default. A in Classic Equalizer opts in to
+explicitly remembered sound settings. Windows timing verification is
+still pending.</p>
+<h2 id="explorer-and-windows-defaults">Explorer and Windows
+defaults</h2>
+<p>The installed edition offers Play, Play Next and Add to Queue for
+local audio, playlists and folders. Preferences has a Windows
+Integration page to choose commands. A queue with no loaded track
+returns stopped, regardless of autoplay. Optional Add to Playlist
+creates a new M3U8 or uses a safe local template, without changing
+originals or the active queue. Native batch selection remains
+developer-review-only. Set as Default Media Player opens Windows
+settings; only you choose associations. Portable copies do not
+register.</p>
+<h2 id="mark-and-relocate-tracks">Mark and relocate tracks</h2>
+<p>Playlist &gt; Mark Tracks (Ctrl+Alt+Shift+T) checks nonadjacent
+tracks, retains marks while filtering, and reviews count and duration.
+Save, play, queue copies, move, or remove playlist references, never
+files. Relocate Missing Tracks (Ctrl+Alt+Shift+O) reviews exact
+replacement paths, preserves order and duplicates and supports Undo.
+Remembered paths require matching audio identity.</p>
+<h2 id="play-checked-chapters">Play checked chapters</h2>
+<p>Ctrl+Alt+Shift+F5 chooses nonadjacent chapters in a local file.
+Finish the current chapter or start the checked set now. Playback pauses
+at the final boundary. Crossfade is held; Plugins must be off.</p>
+<h2 id="audio-output-recovery">Audio output recovery</h2>
+<p>In Preferences, the Sound and Effects page has Audio Output Recovery.
+Pause, wait for a chosen device or explicitly permit system default
+fallback; press Play yourself after recovery. Real-device verification
+remains pending.</p>
+<h2 id="easier-updates">Easier updates</h2>
+<p>Help &gt; Check for Updates (Ctrl+Alt+U) offers Install and restart
+now, with a progress window and spoken steps. Cancel stops only while
+safe. Close hides the window without stopping setup. A failed update
+rolls back. An optional QuillVille preference shows full installer
+pages; a quiet first install adds a desktop icon and leaves out local
+documentation.</p>
+<p>Help &gt; Changelog lists all changes. The <a
+href="https://www.quillforall.org/docs/player-userguide.html">user
+guide</a> explains the listening and setup workflows in detail.</p>
 </main>
 </body>
 </html>

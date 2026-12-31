@@ -1,0 +1,47 @@
+name: Player Explorer native review
+
+on:
+  pull_request:
+    paths:
+      - 'quill/native/player_explorer/**'
+      - 'scripts/build_player_explorer.py'
+      - 'scripts/test_player_explorer_native.py'
+      - 'scripts/manual_player_explorer_review.py'
+      - '.github/workflows/player-explorer-native.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  native-explorer-review:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Compile native helper and test harness
+        run: python scripts/build_player_explorer.py --out build/player-explorer-review --tests
+      - name: Real out-of-process COM activation and full batch acceptance
+        run: python scripts/test_player_explorer_native.py build/player-explorer-review/QuillPlayerExplorerTest.exe
+      - name: Record checksum and testing instructions
+        shell: pwsh
+        run: |
+          $dir = 'build/player-explorer-review'
+          Copy-Item quill/native/player_explorer/TESTING.txt $dir
+          Copy-Item scripts/test_player_explorer_native.py $dir
+          Copy-Item scripts/manual_player_explorer_review.py $dir
+          Get-ChildItem $dir -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content -Encoding ascii ($dir + '/SHA256SUMS.txt')
+          Get-Content ($dir + '/SHA256SUMS.txt')
+      - uses: actions/upload-artifact@v7
+        with:
+          name: player-explorer-native-review-${{ github.event.pull_request.head.sha }}
+          path: build/player-explorer-review/
+          if-no-files-found: error
+          retention-days: 14

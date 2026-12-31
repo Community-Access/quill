@@ -60,9 +60,39 @@ def startup_mode() -> str:
     return mode if mode in MODES else "paused"
 
 
+def _stopped_snapshot(host: Any) -> dict[str, Any] | None:
+    """A queue with no loaded track; never replace an in-flight active session."""
+    from quill.core.media.player_explorer import local_path
+    from quill.core.windows_media import PLAYER_AUDIO_TYPES
+
+    rows = host._playlist
+    if host._playlist_index != -1 or host._book_path is not None:
+        return None
+    if len(rows) > MAX_ROWS or (not rows and not getattr(host, "_queue_only_checkpoint", False)):
+        return None
+    saved = []
+    for title, payload in rows:
+        path = local_path(item_path((title, payload)))
+        if (
+            path is None
+            or not path.is_file()
+            or path.suffix.lower() not in PLAYER_AUDIO_TYPES
+            or payload[0] != "track"
+        ):
+            return None
+        offset = payload[1][1]
+        if type(offset) is not int or not 0 <= offset < 2**53:
+            return None
+        saved.append([str(title)[:1024], str(path), offset])
+    order = list(host._play_queue().order)
+    if any(type(row) is not int for row in order) or sorted(order) != list(range(len(saved))):
+        return None
+    return {"version": 2, "kind": "stopped_queue", "rows": saved, "order": order}
+
+
 def _snapshot(host: Any) -> dict[str, Any] | None:
     if not host._player.has_media():
-        return None
+        return _stopped_snapshot(host)
     rows = host._playlist
     index = host._playlist_index
     if not 0 < len(rows) <= MAX_ROWS:
@@ -108,16 +138,19 @@ def _snapshot(host: Any) -> dict[str, Any] | None:
     }
 
 
-def save_session(host: Any) -> None:
+def save_session(host: Any) -> bool:
     if getattr(host, "_safe_mode", False) or getattr(host, "_session_forgotten", False):
-        return
+        return False
     try:
         saved = _snapshot(host)
         if saved is not None:
             write_json_atomic(_path(), saved)
+            host._queue_only_checkpoint = saved["version"] == 2
+            return True
     except (ValueError, TypeError, OSError):
         # A removed drive or bad file must not prevent closing.
-        return
+        pass
+    return False
 
 
 def checkpoint_on_track_change(host: Any) -> None:
@@ -200,6 +233,59 @@ def _validate(raw: Any) -> tuple[list[Any], int, int, list[int], bool, Path | No
     return items, index, position, order, bool(raw.get("whole_book")), _local(raw.get("source"))
 
 
+def _restore_stopped_queue(host: Any, raw: dict[str, Any]) -> bool:
+    """Restore only the stopped queue, even if startup/Continue asks for autoplay."""
+    from quill.core.media.player_explorer import local_path
+    from quill.core.windows_media import PLAYER_AUDIO_TYPES
+
+    rows, order = raw.get("rows"), raw.get("order")
+    if (
+        raw.get("kind") != "stopped_queue"
+        or not isinstance(rows, list)
+        or len(rows) > MAX_ROWS
+        or not isinstance(order, list)
+        or len(order) != len(rows)
+        or any(type(row) is not int for row in order)
+        or sorted(order) != list(range(len(rows)))
+    ):
+        raise ValueError("invalid stopped queue")
+    items = []
+    for row in rows:
+        if not isinstance(row, list) or len(row) != 3:
+            raise ValueError("invalid queued item")
+        title, filename, offset = row
+        path = local_path(filename) if isinstance(filename, str) else None
+        if (
+            not isinstance(title, str)
+            or len(title) > 1024
+            or path is None
+            or not path.is_file()
+            or path.suffix.lower() not in PLAYER_AUDIO_TYPES
+            or type(offset) is not int
+            or not 0 <= offset < 2**53
+        ):
+            raise ValueError("a queued file is missing or unavailable")
+        items.append((title, ("track", (str(path), offset))))
+    if not items or host._player.has_media():
+        return False
+    host._book_path = None
+    host._book_key = ""
+    host._chapters = []
+    host._chapter_nodes = []
+    host._replace_playlist(items, whole_book=False, current=-1)
+    host._play_queue().order = order
+    host._explorer_local_paths = {item_path(item) for item in items}
+    host._continue_row = -1
+    host._session_forgotten = False
+    host._queue_only_checkpoint = True
+    host._now_playing.SetValue("")
+    host._sync_chapter_buttons()
+    host._refresh_chapters()
+    host._refresh_bookmarks()
+    host._set_status(f"Restored {len(items)} queued items, stopped. Choose a playlist row to play.")
+    return True
+
+
 def restore_session(host: Any, *, autoplay: bool = False) -> bool:
     if getattr(host, "_safe_mode", False):
         return False
@@ -210,6 +296,8 @@ def restore_session(host: Any, *, autoplay: bool = False) -> bool:
         if path.stat().st_size > 32 * 1024 * 1024:
             raise ValueError("session exceeds size limit")
         raw = read_json(path, None)
+        if isinstance(raw, dict) and raw.get("version") == 2:
+            return _restore_stopped_queue(host, raw)
         items, index, position, order, whole_book, source = _validate(raw)
     except (ValueError, OSError):
         host._set_status(
@@ -287,12 +375,26 @@ def build_page(_host: Any, page: Any, sizer: Any) -> Any:
     set_spoken_name(choice, "When Player starts")
     choice.SetHelpText(
         "Restore paused, resume playing automatically, or start fresh. "
-        "Only local files are restored."
+        "Only local files are restored. A saved queue with no loaded track always stays stopped."
     )
     choice.SetSelection(MODES.index(startup_mode()))
     sizer.Add(label, 0, wx.ALL, 8)
     sizer.Add(choice, 0, wx.EXPAND | wx.ALL, 8)
-    return lambda: save_deck_pref(KEY, MODES[choice.GetSelection()])
+    from quill.apps.player_transport import deck_pref
+
+    classic = wx.CheckBox(page, label="Start in Classic &Keyboard Mode")
+    classic.SetValue(deck_pref("classic_startup") == "on")
+    classic.SetHelpText(
+        "Opt in to the keyboard-only startup view. Ctrl+Alt+Shift+F6 restores normal layout. "
+        "Safe Mode always starts normally."
+    )
+    sizer.Add(classic, 0, wx.ALL, 8)
+
+    def save() -> None:
+        save_deck_pref(KEY, MODES[choice.GetSelection()])
+        save_deck_pref("classic_startup", "on" if classic.GetValue() else "off")
+
+    return save
 
 
 def register_preferences() -> None:

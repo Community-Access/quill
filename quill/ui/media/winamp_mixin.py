@@ -324,7 +324,9 @@ class MediaWinampKeysMixin(MediaWinampQueueMixin):
             self._say("play", "Playing from the start")
             return
         self._player.play()
-        self._say("play", "Playing")
+        recovery = getattr(self._player, "output_recovery", None)
+        if recovery is None or recovery.may_play():
+            self._say("play", "Playing")
 
     def _winamp_pause(self) -> None:
         """C: pause or unpause, and say which it was."""
@@ -333,7 +335,9 @@ class MediaWinampKeysMixin(MediaWinampQueueMixin):
             return
         was_playing = self._player.is_playing()
         self._player.toggle()
-        self._say("pause" if was_playing else "play", "Paused" if was_playing else "Playing")
+        recovery = getattr(self._player, "output_recovery", None)
+        if was_playing or recovery is None or recovery.may_play():
+            self._say("pause" if was_playing else "play", "Paused" if was_playing else "Playing")
 
     def _winamp_stop(self) -> None:
         """V: stop -- or fade out first, when Preferences says V fades too."""

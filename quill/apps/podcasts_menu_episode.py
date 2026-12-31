@@ -49,6 +49,14 @@ class CastEpisodeMenuMixin:
             return item_id
 
         row("transcripts", "Chapter &List...\tCtrl+Alt+L", lambda: app.open_podcast_chapter_list())
+        from quill.ui.media.checked_chapters_dialog import supported
+
+        if supported():
+            row(
+                "transcripts",
+                "Pla&y Checked Chapters...\tCtrl+Alt+Shift+F5",
+                lambda: app.open_podcast_checked_chapters(),
+            )
         menu.AppendSeparator()
         row(
             "notes",

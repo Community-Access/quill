@@ -150,6 +150,13 @@ class MediaPlayerMenuMixin:
                 self._order_ids["repeat"] = row_id
             self.frame.Bind(wx.EVT_MENU, lambda _e, a=action: self._run_winamp_action(a), id=row_id)
             self._keep_menu_ids(row_id)
+        from quill.ui.media.checked_chapters_dialog import supported
+
+        if supported():
+            checked_id = wx.NewIdRef()
+            play_menu.Append(checked_id, "Play Checke&d Chapters...\tCtrl+Alt+Shift+F5")
+            self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_checked_chapters(), id=checked_id)
+            self._keep_menu_ids(checked_id)
         # Jump to Time (Ctrl+J, Winamp's key) opened the same window as Go to
         # Position, so it is that row's second key now rather than a second
         # row that does the same thing (rule 5: an alias, not a move).
@@ -240,11 +247,13 @@ class MediaPlayerMenuMixin:
         add_files_id, add_folder_id, remove_id = (wx.NewIdRef() for _ in range(3))
         up_id, down_id, shuffle_list_id, undo_id, clear_id = (wx.NewIdRef() for _ in range(5))
         position_id = wx.NewIdRef()
+        mark_tracks_id = wx.NewIdRef()
         hidden_id = wx.NewIdRef()
         # Insert adds a directory in Winamp's playlist editor (and opens one
         # in its main window); there L adds files, and here Shift+Insert too.
         list_menu.Append(add_files_id, "&Add Files...\tShift+Insert")
         list_menu.Append(add_folder_id, "Add &Folder...\tInsert")
+        list_menu.Append(mark_tracks_id, "&Mark Tracks...\tCtrl+Alt+Shift+T")
         list_menu.Append(remove_id, "&Remove from Playlist\tDelete")
         list_menu.Append(up_id, "Move &Up\tAlt+Up")
         list_menu.Append(down_id, "Move &Down\tAlt+Down")
@@ -252,6 +261,17 @@ class MediaPlayerMenuMixin:
         list_menu.Append(position_id, "Move to &Position...\tCtrl+Alt+Shift+J")
         list_menu.Append(undo_id, "U&ndo\tCtrl+Z")
         list_menu.Append(clear_id, "&Clear Playlist\tCtrl+Shift+Delete")
+        list_menu.AppendSeparator()
+        relocation_ids = []
+        for label, handler in (
+            ("Relocate Missin&g Tracks...\tCtrl+Alt+Shift+O", self._on_relocate_tracks),
+            ("Relocate Remembered Fi&les...\tCtrl+Alt+Shift+F", self._on_relocate_remembered),
+        ):
+            ref = wx.NewIdRef()
+            list_menu.Append(ref, label)
+            self.frame.Bind(wx.EVT_MENU, handler, id=ref)
+            relocation_ids.append(ref)
+        self._keep_menu_ids(*relocation_ids)
         list_menu.AppendSeparator()
         sort_menu = wx.Menu()
         sort_ids = []
@@ -293,6 +313,7 @@ class MediaPlayerMenuMixin:
             up_id,
             down_id,
             position_id,
+            mark_tracks_id,
             hidden_id,
             *sort_ids,
         )
@@ -315,6 +336,10 @@ class MediaPlayerMenuMixin:
         view_menu.Append(time_id, "&Elapsed or Remaining Time\tT")
         view_menu.Append(mini_id, "Mini &Player\tCtrl+Shift+M")
         view_menu.AppendSeparator()
+        classic_id = wx.NewIdRef()
+        view_menu.Append(classic_id, "Classic &Keyboard Mode\tCtrl+Alt+Shift+F6")
+        self.frame.Bind(wx.EVT_MENU, self._on_toggle_classic, id=classic_id)
+        self._keep_menu_ids(classic_id)
         view_menu.AppendCheckItem(compact_id, "&Compact Mode\tCtrl+Alt+K")
         view_menu.AppendCheckItem(magical_id, "&Magical Mode\tCtrl+Shift+G")
         view_menu.AppendCheckItem(ontop_id, "Always &on Top\tCtrl+Shift+T")
@@ -387,6 +412,7 @@ class MediaPlayerMenuMixin:
             (device_id, lambda _e: self._choose_output_device()),
             (add_files_id, self._on_playlist_add_files),
             (add_folder_id, self._on_playlist_add_folder),
+            (mark_tracks_id, self._on_mark_tracks),
             (remove_id, self._on_playlist_remove),
             (up_id, self._on_playlist_move_up),
             (down_id, self._on_playlist_move_down),
@@ -508,7 +534,7 @@ class MediaPlayerMenuMixin:
 
     def _sync_order_menu(self) -> None:
         """Shuffle and Stop After Current show their check; Repeat says its mode."""
-        bar = self.frame.GetMenuBar()
+        bar = self.frame.GetMenuBar() or getattr(self, "_classic_menu", None)
         ids = getattr(self, "_order_ids", {})
         if bar is None or not ids:
             return

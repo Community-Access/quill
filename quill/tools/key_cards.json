@@ -126,6 +126,7 @@
           "Speed Down",
           "Next Chapter",
           "Previous Chapter",
+          "Play Checked Chapters",
           "podcasts.where_am_i",
           "podcasts.time_remaining"
         ]
@@ -236,7 +237,6 @@
           "Open Folder as Book",
           "Open DAISY Book",
           "Book Library",
-          "Open Location",
           "Continue Listening"
         ]
       },
@@ -249,8 +249,7 @@
           "Previous Track",
           "Next Track",
           "Jump to File",
-          "Shuffle",
-          "Play History"
+          "Shuffle"
         ]
       },
       {
@@ -271,6 +270,7 @@
           "Back to Where I Was",
           "Next Chapter",
           "Previous Chapter",
+          "Play Checked Chapters",
           "Add Bookmark",
           "Next Bookmark",
           "Previous Bookmark",
@@ -291,6 +291,7 @@
       {
         "title": "The window",
         "rows": [
+          "Classic Keyboard Mode",
           "Playlist",
           "Tabs (Chapters, Bookmarks and Audio)",
           "Braille Status Line"

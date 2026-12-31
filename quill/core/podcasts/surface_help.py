@@ -39,6 +39,7 @@ from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
 from quill.core.podcasts.arrange_help import PURPOSES as ARRANGE_PURPOSES
 from quill.core.podcasts.artwork import ARTWORK_PURPOSE
 from quill.core.podcasts.audiobook_collections import SURFACE_PURPOSES as AUDIOBOOK_PURPOSES
+from quill.core.podcasts.checked_chapters_help import CHECKED_CHAPTERS_PURPOSE
 from quill.core.public_collection_help import CAST_COLLECTION_PURPOSES
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 from quill.core.windows_dictation.surface_help import (
@@ -47,7 +48,13 @@ from quill.core.windows_dictation.surface_help import (
 )
 
 PURPOSES: dict[str, str] = {
+    "Play Checked Chapters": CHECKED_CHAPTERS_PURPOSE,
     "Publisher Artwork": ARTWORK_PURPOSE,
+    "Mark Episodes": (
+        "Check any episodes you want to act on, even ones that are not next to each other. "
+        "Filter without losing hidden checks, review the checked episodes, then choose "
+        "an action and Apply. Cancel leaves the original selection untouched."
+    ),
     **CAST_COLLECTION_PURPOSES,
     "Closing QUILL Cast": (
         "What closing the window should do: exit, or keep playing with QUILL "
@@ -109,8 +116,7 @@ PURPOSES: dict[str, str] = {
         "notice when you have done it. The contents list is grouped by track and "
         "remembers where you stopped; typing 'here' in the filter box narrows it "
         "to the tutorials about the window you came from. Follow me watches what "
-        "the app is doing -- never which key you pressed -- and moves you on by "
-        "itself."
+        "the app is doing -- never which key you pressed -- and moves you on by itself."
     ),
     "Podcasts": (
         "The Podcast Manager: every show you follow, the episodes in each, "
@@ -127,8 +133,7 @@ PURPOSES: dict[str, str] = {
     "Downloads": (
         "The download queue, and everything you can do to it. Finished rows "
         'stay until you clear them so "did that actually download?" always '
-        "has an answer, and Enter on a saved row opens the folder it landed "
-        "in."
+        "has an answer, and Enter on a saved row opens the folder it landed in."
     ),
     "Play Queue": (
         "What plays next, in order. Move a row up or down to change the "
@@ -137,8 +142,7 @@ PURPOSES: dict[str, str] = {
     ),
     "Listening Statistics": (
         "A report of your listening: which shows, how many episodes, how "
-        "long, and when. It reads your own local history and nothing leaves "
-        "this computer."
+        "long, and when. It reads your own local history and nothing leaves this computer."
     ),
     "Search Everywhere": (
         "One search across everything Cast knows: your shows, their "
@@ -196,8 +200,7 @@ PURPOSES: dict[str, str] = {
     "Podcast Settings": (
         "Every podcast setting in one place: how often feeds are checked, "
         "how many episodes are kept, where downloads land, what happens when "
-        "an episode finishes, and how rows are spoken. Each setting applies "
-        "the moment you save."
+        "an episode finishes, and how rows are spoken. Each setting applies the moment you save."
     ),
     "Quiet Hours": (
         "The window in which this app stops speaking on its own: check ticks, "
@@ -244,8 +247,7 @@ PURPOSES: dict[str, str] = {
         "Everything that has failed recently, in one list that outlives the "
         "announcement: feeds that could not be read, downloads that died, "
         "streams that dropped -- each with its reason and the time it "
-        "happened. Retry tries the highlighted row again; nothing here is "
-        "sent anywhere."
+        "happened. Retry tries the highlighted row again; nothing here is sent anywhere."
     ),
     "Notifications": (
         "What QUILL Cast told you while you were elsewhere, newest first: new "
@@ -302,8 +304,7 @@ PURPOSES: dict[str, str] = {
     ),
     "Move to Folder": (
         "Choose the folder to file into, or make a new one. Folders are "
-        "yours to invent, and filing changes nothing about what is "
-        "downloaded or played."
+        "yours to invent, and filing changes nothing about what is downloaded or played."
     ),
     "Copy to Folder": (
         "Choose another folder for the same subscription, or make a new folder. "
@@ -571,8 +572,7 @@ GENERIC_PURPOSE = (
 )
 
 # The Scribe for Documents windows, the same in every app (PRD 12), and Audiobooks.
-PURPOSES.update(SCRIBE_PURPOSES | AUDIOBOOK_PURPOSES)
-PURPOSES.update(TRANSCRIPTION_PURPOSES)
+PURPOSES.update(SCRIBE_PURPOSES | AUDIOBOOK_PURPOSES | TRANSCRIPTION_PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
 
 # The Progress window, titled "Progress - <app>" (transcription plan 6).

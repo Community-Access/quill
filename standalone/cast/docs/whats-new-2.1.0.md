@@ -1,39 +1,54 @@
-# What's new in QUILL Cast 2.1.0 — development review
+# What's new in QUILL Cast 2.1.0
 
-This is the source review candidate, **not a published update**. No feed, installer, signature or release has been changed.
+Source review candidate, not a published update.
 
 ## Choose your experience
 
-View > Interface Profiles (Ctrl+Alt+Shift+G) offers Simple, Standard, Advanced and your own named profiles. Simple includes chapter controls by default. Choose once on upgrade or keep your current experience. Switching presentation keeps your library, playback, automation, download and privacy choices. Customize visibility, layout and safe local profile keys.
-
-AI menu commands, including episode actions, remain responsive when switching profiles or rebuilding menus (#5375).
+View > Interface Profiles (Ctrl+Alt+Shift+G) offers Simple, Standard, Advanced
+and custom profiles. Simple includes ordinary chapters. Choose once on upgrade,
+keep the current experience, or switch, copy, reset and customize later.
+Library, playback, downloads and privacy stay unchanged. AI menu commands stay
+responsive when switching profiles.
 
 ## Collections
 
-In Podcasts, expand Collections. Follow a public publisher OPML link; review its publisher folders, additions and changes, Search Collections, Refresh All, Information, rename or remove the collection, or export the current publisher snapshot. The last good list remains available offline. Following a collection never follows or deletes all its podcasts. Review each individual or Follow All selection explicitly.
+Follow public publisher OPML links in Collections. Browse publisher folders,
+review additions, search, refresh all, inspect details, rename, remove or
+export snapshots. The last good list remains available offline. Explicitly
+review individual or Follow All selections; following a collection never
+automatically follows its podcasts.
 
-My Collection Podcasts retains guarded memberships separately from ordinary subscriptions. Open an episode and use **Download and Play** to explicitly acquire a verified public MP3 locally before playing, or Download to save it only. The local player supports pause, seek, volume, Stop and private listening position. Add only verified local copies to its separate manual queue. Play Next/Selected is explicit; no automatic download, next episode or direct streaming of guarded network media. Optional manual sync carries approved public collection metadata and pending memberships only; no media, positions, queue, permissions or automatic requests.
+My Collection Podcasts keeps guarded memberships separate. Download and Play
+explicitly verifies a public MP3 locally; Download saves it only. Queue verified
+copies for manual playback. No automatic downloads, auto-next or guarded direct
+streaming. Optional folder sync carries approved metadata and pending memberships,
+not media, positions, queue or permissions. Publisher artwork is available when
+provided. No network casting or Radio receiver rollout.
 
-Publisher artwork is available on explicit preview where supplied. No network casting, receiver tuning or Radio feature rollout is included.
+## Mark episodes and play checked chapters
+
+On Windows wxPython 4.4+, Mark Episodes checks nonadjacent rows in an ordinary
+episode list. Filtering retains marks; review and apply playlist, queue,
+download, file-copy or played-state actions. Guarded Collections stay separate.
+Older controls are unchanged.
+
+Ctrl+Alt+Shift+F5 chooses chapters of a fully downloaded supported episode.
+Finish the current chapter or start the checked set now. Playback pauses at
+the final checked chapter without advancing.
 
 ## Transcribe Episode
 
-Alt+Shift+T and episode context menus target the exact chosen episode. An ordinary eligible public episode may offer a reviewed download before transcription. Guarded Collection episodes require an already verified local copy. Nothing sends audio to a cloud provider without the existing reviewed transcription permissions and configured choice. Dismissing or cancelling does not start another job.
+Alt+Shift+T and episode menus target the exact episode. Eligible public episodes
+may offer reviewed download first; guarded Collections require a verified local
+copy. Existing reviewed AI and processing permissions apply, with no automatic
+job after cancellation.
 
-See Help > Release Notes for this candidate's review details. Native Windows screen-reader and real-device listening review remain required.
+## Easier updates
 
-## A window that follows the update
+Help > Check for Updates (Ctrl+Alt+U) offers Install and restart now, with
+progress and spoken steps. Cancel stops only while safe; Close hides the update
+window. Failure rolls back. A quiet QuillVille first install adds a desktop icon
+and leaves out local documentation. Choose Show Each Installer's Full Setup
+Window in QuillVille for installer pages.
 
-When you choose Help > Check for Updates (Ctrl+Alt+U), then **Install and restart now**, QUILL Cast closes and a window titled "Updating QUILL Cast" opens in its place. It says what is happening, such as "Waiting for QUILL Cast to close", "Installing the shared runtime: 40 percent" or "Finishing", with a progress bar, and you hear each new step, at most every thirty seconds. The installer runs quietly, with no pages.
-
-- **Cancel** stops the update before anything is changed, and Cast opens again as it was. It is offered only while stopping is safe; when it goes, you hear why.
-- **Close**, or Escape, closes only the window. The update keeps going.
-
-## It says how it went
-
-When the update is done, Cast opens again by itself and says "Updated to 2.1.0." If the new version cannot be installed or does not start, Cast goes back to the version you had and tells you what happened. An update that brings a new QuillVille Runtime makes Windows close the window part-way; the update carries on, and Cast still opens again.
-
-## Also in this update
-
-- **A quiet first install.** When QuillVille installs QUILL Cast for the first time, it puts an icon on your desktop and leaves out the documentation, which is always in Help and on the QUILL website. Running the installer yourself shows every choice.
-- **Prefer the installer's pages?** Turn on Show Each Installer's Full Setup Window in QuillVille's Options menu. Cast then shows the installer's own pages when it updates.
+Help > Release Notes has the complete review details.

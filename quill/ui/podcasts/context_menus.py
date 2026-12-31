@@ -198,6 +198,12 @@ def episode_row_menu(host: Any) -> None:
         else:
             append_menu(host, menu, "list")
     _append_selection_items(host, more, selected_count)
+    from quill.ui.podcasts import mark_episodes
+
+    if mark_episodes.available(wx):
+        mark = more.Append(wx.ID_ANY, "Mark Episodes...")
+        menu_owner = more
+        menu_owner.Bind(wx.EVT_MENU, lambda _e: mark_episodes.show(host), mark)
     # The transport pair and the download-state items act on the player and
     # the transfer, not on the episode, so they stay pinned above the
     # listener's order rather than inside it (as the Manager had them).

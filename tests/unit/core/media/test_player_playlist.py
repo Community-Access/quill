@@ -133,9 +133,10 @@ def test_an_m3u_reads_local_files_and_https_and_skips_the_rest(tmp_path: Path) -
         "https://example.org/live.mp3\nhttp://insecure.example/a.mp3\nmissing.mp3\n"
     )
     read = read_playlist_text(text, tmp_path / "list.m3u")
-    assert [i[0] for i in read.items] == ["My Song", "live.mp3"]
+    assert [i[0] for i in read.items] == ["My Song", "live.mp3", "missing"]
     assert item_path(read.items[0]) == str(song)
-    assert read.skipped == 2
+    assert item_path(read.items[2]) == str(tmp_path / "missing.mp3")
+    assert read.skipped == 1
 
 
 def test_a_saved_m3u8_reads_back_the_same(tmp_path: Path) -> None:

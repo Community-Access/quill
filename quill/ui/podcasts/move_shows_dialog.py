@@ -15,9 +15,8 @@ that happens perhaps twice in the life of a library. A plain
 handled well: arrows move, Shift+arrows extend, Ctrl+Space toggles, and each row
 is announced as selected or not without being asked.
 
-Checkboxes inside a list were rejected for the reason this codebase always
-rejects them: a checkbox in a list is a state a screen reader has to be asked
-for, where a selection is a place you land on.
+The validated Windows wxPython 4.4 checkable report list is available as a
+more direct picker; unverified platforms retain the existing extended list.
 
 The folder itself is chosen with the existing ``FolderPickerDialog``, unchanged.
 """
@@ -71,20 +70,37 @@ class MoveShowsDialog:
             10,
         )
         root.Add(wx.StaticText(self.dialog, label="&Podcasts:"), 0, wx.LEFT | wx.RIGHT, 10)
-        self._list = wx.ListBox(
-            self.dialog,
-            choices=[self._row_label(show) for show in self._shows],
-            style=wx.LB_EXTENDED,
-        )
-        self._list.SetName(
-            "Your podcasts. Arrow to move, Shift and arrow to extend the "
-            "selection, Ctrl and Space to add or remove one."
-        )
-        self._list.SetHelpText(
-            "Every podcast you follow. Select the ones to move: Shift with the "
-            "arrows extends the selection, and Ctrl+Space adds or removes the one "
-            "you are on. The line below says how many are selected."
-        )
+        from types import SimpleNamespace
+
+        from quill.ui.podcasts import mark_episodes
+
+        self._list = None
+        if mark_episodes.available(wx):
+            self._list = mark_episodes.show_picker(
+                self.dialog,
+                [SimpleNamespace(id=show.id, title=self._row_label(show)) for show in self._shows],
+                {preselect},
+                name="Podcasts to move",
+                help_text=(
+                    "Arrow to a podcast and press Space to check or clear it. Tab to the actions."
+                ),
+            )
+        self._native_checks = self._list is not None
+        if not self._native_checks:
+            self._list = wx.ListBox(
+                self.dialog,
+                choices=[self._row_label(show) for show in self._shows],
+                style=wx.LB_EXTENDED,
+            )
+            self._list.SetName(
+                "Your podcasts. Arrow to move, Shift and arrow to extend the "
+                "selection, Ctrl and Space to add or remove one."
+            )
+            self._list.SetHelpText(
+                "Every podcast you follow. Select the ones to move: Shift with the "
+                "arrows extends the selection, and Ctrl+Space adds or removes the one "
+                "you are on. The line below says how many are selected."
+            )
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 10)
 
         select_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -117,10 +133,14 @@ class MoveShowsDialog:
 
         all_btn.Bind(wx.EVT_BUTTON, lambda _e: self._select_all(True))
         none_btn.Bind(wx.EVT_BUTTON, lambda _e: self._select_all(False))
-        self._list.Bind(wx.EVT_LISTBOX, lambda _e: self._refresh_count())
+        if self._native_checks:
+            self._list.Bind(wx.EVT_LIST_ITEM_CHECKED, lambda _e: self._refresh_count())
+            self._list.Bind(wx.EVT_LIST_ITEM_UNCHECKED, lambda _e: self._refresh_count())
+        else:
+            self._list.Bind(wx.EVT_LISTBOX, lambda _e: self._refresh_count())
         self._ok_btn.Bind(wx.EVT_BUTTON, self._on_ok)
 
-        if preselect:
+        if preselect and not self._native_checks:
             for index, show in enumerate(self._shows):
                 if str(getattr(show, "id", "")) == preselect:
                     self._list.SetSelection(index)
@@ -134,18 +154,24 @@ class MoveShowsDialog:
         return f"{title}, in a folder" if folder_id else f"{title}, top level"
 
     def _select_all(self, wanted: bool) -> None:
-        for index in range(self._list.GetCount()):
-            if wanted:
+        for index in range(len(self._shows)):
+            if self._native_checks:
+                self._list.CheckItem(index, wanted)
+            elif wanted:
                 self._list.SetSelection(index)
             else:
                 self._list.Deselect(index)
         self._refresh_count()
 
     def _selected(self) -> list[Any]:
+        if self._native_checks:
+            return [
+                show for index, show in enumerate(self._shows) if self._list.IsItemChecked(index)
+            ]
         return [self._shows[index] for index in self._list.GetSelections()]
 
     def _refresh_count(self) -> None:
-        count = len(self._list.GetSelections())
+        count = len(self._selected())
         if count:
             self._count.SetLabel(f"{count} podcast{'' if count == 1 else 's'} selected.")
         else:

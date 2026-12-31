@@ -1,0 +1,61 @@
+QUILL Player Explorer native review candidate
+================================================
+
+This is an unsigned Windows x64 development artifact, not a QUILL release.
+
+QuillPlayerExplorer.exe is the production-shaped out-of-process COM server.
+QuillPlayerExplorerTest.exe is a separate synthetic-test executable. Its
+private test commands are not compiled into the server. No executable in
+this artifact is automatically installed or registered on your computer.
+
+The hosted test uses the real Windows COM local-server mechanism, the
+IExecuteCommand / IObjectWithSelection interface pair, and a real
+IShellItemArray with Unicode paths, spaces and repeated items. The test
+server captures a report in a disposable test folder, never launches Player
+and never touches your media. It refuses an oversized request and removes
+its temporary test-only CLSID. The artifact SHA256SUMS.txt identifies its
+exact binaries. The workflow log records the successful test.
+
+To test actual Explorer selection and screen-reader menus without installing Player:
+
+1. Extract the complete verified review artifact to one folder. Keep it there.
+2. In PowerShell or Command Prompt opened in that folder, run:
+   py -3 manual_player_explorer_review.py enable
+3. Select two or more of the supplied synthetic fixture files or folders in Explorer. Press Applications
+   or Shift+F10; on Windows 11 choose Show more options. Activate QUILL Player
+   native multi-select review. The test helper captures paths locally only.
+4. Run: py -3 manual_player_explorer_review.py show
+   This reads the count and ordered names to your screen reader. Rename the
+   report before another test; the helper deliberately never overwrites it.
+5. Run: py -3 manual_player_explorer_review.py disable
+   This removes only the verified test registration, leaving the local report.
+   Do not move the review folder before disabling. No elevation or default
+   application changes are involved.
+
+To test the actual Player playback/queue commands, a matching development Player installer with
+ExplorerBatch deliberately enabled is required. Do not register the helper
+against an older QUILL Player: it would not understand the batch commands.
+The normal installer remains on classic single-selection verbs until real
+Windows Explorer, JAWS/NVDA and installer upgrade/uninstall acceptance.
+
+Engineering design: Player-owned, current-user LocalServer32 COM classes
+with DelegateExecute and MultiSelectModel=Player. One selected-item array
+becomes one bounded quoted argument vector for the adjacent QuillPlayer.exe.
+No dynamic DLL runs in Explorer, no shell command or elevation occurs, and
+no list is truncated. The separate Player process validates the local paths
+and applies the action through its existing single-instance IPC. Virtual or
+invalid selection-array errors refuse the complete batch; ordinary unsafe or
+unsupported filesystem paths are left out by Player with accessible feedback.
+The native commandline limit is 30,000 UTF-16 units and at most 128 targets.
+
+Modern Windows 11 top-level menu placement is a separate optional packaging
+project requiring app identity and IExplorerCommand. The classic menu is
+available via Show more options and is the current integration target.
+
+References:
+https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-iexecutecommand
+https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-iobjectwithselection
+https://learn.microsoft.com/windows/win32/shell/shortcut-choose-method
+
+Never run an executable unless downloaded from the verified CI artifact and
+its SHA-256 matches the recorded manifest.

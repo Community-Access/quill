@@ -122,6 +122,8 @@ class PodcastSessionMixin:
         always -- this rides the same once-a-second poll as the statistics
         accumulator and must not become work the player does for nothing.
         """
+        if getattr(self._podcast_controller, "_checked_plan", None) is not None:
+            return  # checked playback has its own interval policy
         state = self._podcast_chapter_skip
         state.retarget(show_id, episode_guid)
         if not state.skipped:

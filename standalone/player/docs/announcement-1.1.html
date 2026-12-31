@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Player 1.1.0: pick up the story where you left it</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -250,6 +256,13 @@ on a cliffhanger, Player should be waiting at the same place when you
 come back. Its new startup choices let you return to the last local
 listening session paused, pick up playing automatically, or start
 fresh.</p>
+<p>Want the original Winamp keyboard feel? Optional Classic Keyboard
+Mode leaves only the Deck until you open an independent Playlist,
+Equalizer or Book Library. F1 brings up a searchable guide for the exact
+window you are using.</p>
+<p>Build a playlist from any selection of tracks without holding
+modifier keys. Mark Tracks lets you check, review and save, play, queue
+or rearrange those tracks.</p>
 <p>Windows users can choose the installed Player as their default for
 supported audio and playlist files. No settings are taken over. The
 choice belongs to you, just as it should.</p>

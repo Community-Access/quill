@@ -154,11 +154,10 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # Quill Radio download preferences: a root folder and four filing
     # switches. Additive and self-describing; a damaged file reads as the
     # defaults, which is where every install starts anyway.
-    # Where each remembered file was last seen on *this* machine. A cache in
-    # the strict sense: a stale entry is dropped on read, losing it costs a
-    # row in a list, and it is deliberately never synced.
+    # Local-only path hints: stale entries are dropped, never synced.
     "core/media/local_paths.py::remember": "cache",
     "core/media/local_paths.py::forget": "cache",
+    "core/media/local_paths.py::relocate_verified": "cache",  # updates reviewed hints
     # Where each app's main window opens. A marker in the strict sense: three
     # trivially-defaulted values per app, every one of them re-derived from the
     # window the moment it is closed, and losing the file costs one launch at a
