@@ -2,7 +2,9 @@
 
 Accessible, screen-reader-first internet radio for Windows, from the QUILL project by Community Access.
 
-Version 4.0.2 (development candidate; no installer released yet)
+Version 4.0.2
+
+Development candidate; no 4.0.2 installer has been released yet.
 
 In testing since November 2026. The published release is 3.0.4 (September 2026).
 
