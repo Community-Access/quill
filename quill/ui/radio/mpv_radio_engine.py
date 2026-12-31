@@ -391,19 +391,13 @@ class MpvRadioEngine(VideoOutputMixin):
             # end of every five-second segment into a half-minute stall
             # (stream_headers._NO_STREAMED_RECONNECT has the measurements).
             self._mpv.set_str("stream-lavf-o", stream_lavf_options(wants_streamed_reconnect(path)))
-            # And the same rule for the external audio track. Showing the
-            # picture for a YouTube video sets ``audio-files`` to that video's
-            # separate audio stream (YouTube serves the two apart) -- and
-            # ``audio-files`` is a client-wide OPTION, not a property of the
-            # loaded file, so it survived every later load. mpv then attached
-            # the previous video's audio to the new one and selected it, which
-            # is why playing a second saved video played the first one's sound
-            # ("I added a second video and it always seems to play the one
-            # played before it", 2026-08-23) -- and why, hours later when
-            # YouTube's addresses expire, it would have played nothing at all.
-            # Cleared here rather than when the picture is hidden: hiding the
-            # picture must not silence a video whose audio IS the external
-            # track. Same reasoning, and same line, as the referrer above.
+            # YouTube's separately served audio track sets a client-wide
+            # ``audio-files`` option, not a property of the current file.
+            # If retained across loads, mpv plays the previous video's audio,
+            # or nothing once its URL expires (reported 2026-08-23).
+            # Clear it here, not when hiding the picture: a video may still
+            # depend on that external audio. Like the referrer above, it
+            # must not carry into a different source.
             self._mpv.set_str("audio-files", "")
             # The time-shift folder is (re)made before every load: another
             # copy's start-up sweep may have removed it while it sat empty.
