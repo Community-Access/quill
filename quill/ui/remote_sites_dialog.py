@@ -175,7 +175,7 @@ class RemoteSitesDialog(wx.Dialog):
 
         # Site list (left)
         left_box = wx.StaticBoxSizer(wx.VERTICAL, panel, "Saved sites")
-        self._site_list = _SiteList(panel, load_sites())
+        self._site_list = _SiteList(left_box.GetStaticBox(), load_sites())
         self._site_list.SetName("Saved remote sites")
         left_box.Add(self._site_list, 1, wx.EXPAND | wx.ALL, 4)
         site_buttons = wx.BoxSizer(wx.HORIZONTAL)
@@ -202,7 +202,7 @@ class RemoteSitesDialog(wx.Dialog):
         self._path_text = wx.TextCtrl(right_box.GetStaticBox(), value="", style=wx.TE_READONLY)
         self._path_text.SetName("Current remote path")
         right_box.Add(self._path_text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
-        self._dir_list = _RemoteDirList(panel)
+        self._dir_list = _RemoteDirList(right_box.GetStaticBox())
         self._dir_list.SetName("Remote directory entries")
         right_box.Add(self._dir_list, 1, wx.EXPAND | wx.ALL, 4)
         # Entry field for the path to use on accept.
