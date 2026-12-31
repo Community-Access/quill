@@ -45,11 +45,14 @@ def test_pausing_update_offers_uses_only_the_protected_signing_job() -> None:
     assert "QUILL_FEED_SIGNING_KEY" not in str(workflow["jobs"]["preflight"])
 
 
-#: The secrets these workflows may name: Cast's Podcast Index credentials, plus
+#: The secrets these workflows may name: Cast's Podcast Index and Radio's
+#: last.fm credentials, plus
 #: the feed seed in protected signing jobs. No personal token: Dev builds are
 #: published to this repository with the workflow's own token.
 ALLOWED_SECRETS = {
     "QUILL_FEED_SIGNING_KEY",
+    "QUILL_LASTFM_API_KEY",
+    "QUILL_LASTFM_SHARED_SECRET",
     "QUILL_PODCAST_INDEX_KEY",
     "QUILL_PODCAST_INDEX_SECRET",
 }

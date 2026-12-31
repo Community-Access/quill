@@ -1,0 +1,4288 @@
+QUILL Braille and Speech Probe report
+Probe version 1.0.0, written 2026-12-05 23:29
+
+TESTER
+  Screen reader: JAWS
+  Screen reader version: 2027.2610.428
+  Braille display: APH/Humanware Mantis Q40
+  Display cells: 40
+  Display connection: Bluetooth
+  Braille output: Contracted
+  Braille mode: JAWS Structured
+  Flash messages: 2000 mS
+  Name or contact: (removed)
+  Test set: Full set (about an hour)
+
+COMPUTER
+  probe_version: 1.0.0
+  report_format: 1
+  windows: Windows-11-10.0.26300-SP0
+  python: 3.14.8
+  wxpython: 4.3.2 msw (phoenix) wxWidgets 3.3.4
+  frozen: True
+  readers_running:
+    JAWS: C:\Program Files\Freedom Scientific\JAWS\2027\jfw.exe (28.0.28.0)
+  display_scale_percent: 150
+  locale: None
+  bridges:
+    prism: Prism JAWS
+    accessible_output2: accessible_output2 Jaws
+
+SUMMARY
+  Steps shown: 104. Answered: 104. Problems: 51.
+  Problems, most important first to read:
+    T01 Single-line edit box -- braille: Showed something else (a name, a type, or a message)
+    T03 Password box -- braille: Showed something else (a name, a type, or a message)
+    T04 Single-line edit box that handles Enter -- braille: Right text, but the cursor is missing or in the wrong place
+    T05 Single-line edit box holding a very long value -- braille: Showed something else (a name, a type, or a message)
+    T06 Empty edit box with a hint -- braille: Right text, but the cursor is missing or in the wrong place
+    T07 Search box -- braille: Right text, but the cursor is missing or in the wrong place
+    T08 Number box with arrows -- braille: Right text, but the cursor is missing or in the wrong place
+    M04 Multi-line read-only box, RichEdit (Quill Weather today) -- braille: Correct only after I panned or pressed a routing key
+    M05 Multi-line edit box, RichEdit -- braille: Blank
+    M06 Multi-line read-only box, RichEdit with links -- braille: Blank
+    M07 Multi-line read-only box, RichEdit, no wrapping -- braille: Blank
+    M08 Multi-line edit box, RichEdit, no wrapping -- braille: Blank
+    M09 Multi-line read-only box, old RichEdit -- braille: Blank
+    M12 Multi-line read-only box, RichEdit, selection always shown -- braille: Blank
+    M14 Very long read-only text, plain -- speech: Silent
+    M15 Very long read-only text, RichEdit -- speech: Silent; braille: Blank
+    M17 Selecting text, RichEdit read-only box -- braille: Blank
+    M18 RichEdit edit box with formatted text -- braille: Correct only after I panned or pressed a routing key
+    M19 Reading continuously (say all) -- braille: Showed something else (a name, a type, or a message)
+    M20 Reading continuously (say all), RichEdit -- braille: Blank
+    D02 Text replaced while you read, RichEdit box -- braille: Blank
+    F01 A QUILL message while reading, plain box -- after message: The message stayed until I pressed an arrow key
+    F02 A QUILL message while reading, RichEdit box -- braille: Blank; after message: The message stayed until I pressed an arrow key
+    F03 A QUILL message four times while reading -- after message: The message stayed until I pressed an arrow key
+    F04 Prism bridge: speak and braille -- after message: The message stayed until I pressed an arrow key
+    F05 Prism bridge: braille only -- after message: The message stayed until I pressed an arrow key
+    F06 Prism bridge: speech only -- after message: The message never appeared on the display
+    F07 accessible_output2 bridge: speak and braille -- after message: The message stayed until I pressed an arrow key
+    F08 JAWS BrailleString, sent directly -- after message: The message stayed until I pressed an arrow key
+    F10 JAWS SayString, speech only -- after message: The message never appeared on the display
+    F12 A QUILL message while you are in a list -- after message: The message stayed until I pressed an arrow key
+    C05 Progress bar -- braille: Showed something else (a name, a type, or a message)
+    C08 Folder picker -- braille: Right text, but the cursor is missing or in the wrong place
+    C10 Text that cannot take focus -- speech: Wrong: it read something else; braille: Showed something else (a name, a type, or a message)
+    Q01 QUILL's editor as shipped (both braille fixes on) -- braille: Blank
+    Q02 QUILL's editor with both braille fixes off -- braille: Blank
+    Q03 QUILL's editor: no border, system-edit fix off -- braille: Blank
+    Q04 QUILL's editor: border, system-edit fix on -- braille: Blank
+    Q05 QUILL Lite's editor, plain text mode -- braille: Blank
+    Q06 QUILL Lite's editor, rich text mode -- braille: Blank
+    Q11 Family reading field, RichEdit -- braille: Blank
+    Q12 Family reading field with links -- braille: Blank
+    Q14 Quill Weather's report box, exactly as shipped -- braille: Blank
+    Q15 Quill Weather's report box with links -- braille: Blank
+    Q16 Quill Weather's report box plus the editor's braille fix -- braille: Blank
+    Q20 Field named only for screen readers -- braille: Right text, but the cursor is missing or in the wrong place
+    Q23 Slider that reads a time -- speech: Wrong: it read something else; braille: Showed something else (a name, a type, or a message)
+    Q40 QUILL's announcement engine alone, plain box -- after message: The message stayed until I pressed an arrow key
+    Q41 A QUILL message while reading Weather's report box -- braille: Blank; after message: The message stayed until I pressed an arrow key
+    Q42 A QUILL message while editing in QUILL's editor -- braille: Blank; after message: The message never appeared on the display
+    Q43 A QUILL Lite message while editing in Lite's editor -- braille: Blank; after message: The message stayed until I pressed an arrow key
+
+EVERY STEP
+
+== Single-line text ==
+
+T01  Single-line edit box
+  Control: wx.TextCtrl, no style flags (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Showed something else (a name, a type, or a message)
+  Notes: Braille cursor kept staying stuck on the words "Sample text" and not moving, even though speech was reading the actual text, i.e., "the quick brown fox,' etc. Even panning did not move the display.
+  Native: wx_class=TextCtrl, wx_style=0x00000000, wx_name=text, win32_class=Edit, win32_style=0x52010080, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=5, keys=31, nav_keys=26, caret_moves=24, last_position=6, last_line=1, selection_changes=0
+  Time on step: 223 seconds over 1 visit(s)
+
+T02  Single-line read-only box
+  Control: wx.TextCtrl TE_READONLY (EDIT)
+  Speech:  Not answered
+  Braille: Not answered
+  Notes: there was no sample text when tabbing, with either speech or braille.
+  Native: wx_class=TextCtrl, wx_style=0x00000010, wx_name=text, win32_class=Edit, win32_style=0x52010880, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=0, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 61 seconds over 1 visit(s)
+
+T03  Password box
+  Control: wx.TextCtrl TE_PASSWORD (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Showed something else (a name, a type, or a message)
+  Notes: I saw the stars, but nothing changed when i prwessed the letter A, and the cursor did not move at all. the cursor was stuck on the words "sample text."
+  Native: wx_class=TextCtrl, wx_style=0x00000800, wx_name=text, win32_class=Edit, win32_style=0x520100A0, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=3, keys=9, nav_keys=6, caret_moves=3, last_position=0, last_line=1, selection_changes=0
+  Time on step: 119 seconds over 1 visit(s)
+
+T04  Single-line edit box that handles Enter
+  Control: wx.TextCtrl TE_PROCESS_ENTER (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Right text, but the cursor is missing or in the wrong place
+  Notes: NOw that I think of it, the right text in these boxes is actually being displayed, but the cursor just stays stuck on "sample text" and jnever moves.
+  Native: wx_class=TextCtrl, wx_style=0x00000400, wx_name=text, win32_class=Edit, win32_style=0x52010080, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=10, nav_keys=8, caret_moves=7, last_position=63, last_line=1, selection_changes=0
+  Time on step: 84 seconds over 1 visit(s)
+
+T05  Single-line edit box holding a very long value
+  Control: wx.TextCtrl, 400 characters (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Showed something else (a name, a type, or a message)
+  Notes: In this case, I didn't see the "word one, word two,' etc. in braille. it just showed sample text and grp for group. Panning did nothing. It was stuck.
+  Native: wx_class=TextCtrl, wx_style=0x00000000, wx_name=text, win32_class=Edit, win32_style=0x52010080, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=35, nav_keys=29, caret_moves=25, last_position=410, last_line=1, selection_changes=0
+  Time on step: 109 seconds over 1 visit(s)
+
+T06  Empty edit box with a hint
+  Control: wx.TextCtrl with SetHint (EDIT, cue banner)
+  Speech:  Correct: it read what I moved to
+  Braille: Right text, but the cursor is missing or in the wrong place
+  Notes: I saw the "'abc when I typed it, and when I backspaced, the characters went away as I backspaced; however, the cursor stayed at the left-hand side where the label was.
+  Native: wx_class=TextCtrl, wx_style=0x00000000, wx_name=text, win32_class=Edit, win32_style=0x52010080, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=6, nav_keys=0, caret_moves=6, last_position=0, last_line=1, selection_changes=0
+  Time on step: 132 seconds over 1 visit(s)
+
+T07  Search box
+  Control: wx.SearchCtrl with a cancel button
+  Speech:  Correct: it read what I moved to
+  Braille: Right text, but the cursor is missing or in the wrong place
+  Notes: Again, braille cursor was at the beginning of the line and never moved.
+  Native: wx_class=SearchCtrl, wx_style=0x00080000, wx_name=searchCtrl, win32_class=wxWindowNR, win32_style=0x52010000, win32_exstyle=0x00010000, child_classes=Edit+wxWindowNR+wxWindowNR
+  Seen by the probe: focus_count=1, keys=12, nav_keys=10, caret_moves=6, last_position=4, last_line=-1, selection_changes=0
+  Time on step: 80 seconds over 1 visit(s)
+
+T08  Number box with arrows
+  Control: wx.SpinCtrl 0 to 100
+  Speech:  Correct: it read what I moved to
+  Braille: Right text, but the cursor is missing or in the wrong place
+  Notes: the new value was read, but the cursor stayed on the left.
+  Native: wx_class=SpinCtrl, wx_style=0x00204008, wx_name=wxSpinCtrl, win32_class=msctls_updown32, win32_style=0x500101A6, win32_exstyle=0x00000000, buddy_class=Edit
+  Seen by the probe: focus_count=4, keys=9, nav_keys=4, caret_moves=0, last_position=-1, last_line=-1, selection_changes=61
+  Time on step: 141 seconds over 1 visit(s)
+
+T09  Decimal number box with arrows
+  Control: wx.SpinCtrlDouble 0 to 10 step 0.5
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Notes: this time, the cursor stayed with the text as I arrowed and not at the left-hand side; however, I got the Windows error tone when I tried to type the number 7 in front of the number after pressing home. I was not able to type anything in that edit box.
+  Native: wx_class=SpinCtrlDouble, wx_style=0x00284000, wx_name=wxSpinCtrlDouble, win32_class=wxWindowNR, win32_style=0x52010000, win32_exstyle=0x00010000, child_classes=Edit+msctls_updown32
+  Seen by the probe: focus_count=4, keys=22, nav_keys=17, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 145 seconds over 1 visit(s)
+
+== Multi-line text ==
+
+M01  Multi-line edit box, plain
+  Control: TE_MULTILINE|TE_WORDWRAP (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x00000021, wx_name=text, win32_class=Edit, win32_style=0x52211044, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=7, keys=59, nav_keys=28, caret_moves=38, last_position=10, last_line=1, selection_changes=0
+  Time on step: 197 seconds over 1 visit(s)
+
+M02  Multi-line read-only box, plain (the family default)
+  Control: TE_MULTILINE|TE_READONLY|TE_WORDWRAP (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=5, keys=41, nav_keys=25, caret_moves=24, last_position=13, last_line=1, selection_changes=0
+  Time on step: 103 seconds over 1 visit(s)
+
+M03  Multi-line read-only box, plain, no wrapping
+  Control: TE_MULTILINE|TE_READONLY|TE_DONTWRAP|HSCROLL (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x40000030, wx_name=text, win32_class=Edit, win32_style=0x523118C4, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=21, nav_keys=17, caret_moves=17, last_position=14, last_line=1, selection_changes=0
+  Time on step: 52 seconds over 1 visit(s)
+
+M04  Multi-line read-only box, RichEdit (Quill Weather today)
+  Control: TE_MULTILINE|TE_READONLY|TE_RICH2|TE_WORDWRAP (RICHEDIT50W)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct only after I panned or pressed a routing key
+  Notes: If I panned, I then saw braille, but otherwise, the display was blank except for a blinking cursor. The minute I pressed an arrow key, the display went blank again.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=2, keys=34, nav_keys=28, caret_moves=28, last_position=14, last_line=1, selection_changes=0
+  Time on step: 138 seconds over 1 visit(s)
+
+M05  Multi-line edit box, RichEdit
+  Control: TE_MULTILINE|TE_RICH2|TE_WORDWRAP (RICHEDIT50W)
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: totally blank, even when panning. the cursor itself moved but no actual brailled text.
+  Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=2, keys=50, nav_keys=32, caret_moves=41, last_position=5, last_line=1, selection_changes=0
+  Time on step: 109 seconds over 1 visit(s)
+
+M06  Multi-line read-only box, RichEdit with links
+  Control: TE_MULTILINE|TE_READONLY|TE_RICH2|TE_WORDWRAP|TE_AUTO_URL
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: blank except for a blank cursor. I did get the link spoken but since the display was blank, I did not get it brailled.
+  Native: wx_class=TextCtrl, wx_style=0x000090B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=2, keys=50, nav_keys=43, caret_moves=43, last_position=744, last_line=14, selection_changes=0
+  Time on step: 110 seconds over 1 visit(s)
+
+M07  Multi-line read-only box, RichEdit, no wrapping
+  Control: TE_MULTILINE|TE_READONLY|TE_RICH2|TE_DONTWRAP|HSCROLL
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank again except for the cursor, which did move with the arrows.
+  Native: wx_class=TextCtrl, wx_style=0x400080B0, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x523138C4, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=20, nav_keys=16, caret_moves=16, last_position=10, last_line=1, selection_changes=0
+  Time on step: 49 seconds over 1 visit(s)
+
+M08  Multi-line edit box, RichEdit, no wrapping
+  Control: TE_MULTILINE|TE_RICH2|TE_DONTWRAP|HSCROLL
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank except for cursor. Panning didn't work either.
+  Native: wx_class=TextCtrl, wx_style=0x400080A0, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x523130C4, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=36, nav_keys=22, caret_moves=30, last_position=22, last_line=1, selection_changes=0
+  Time on step: 74 seconds over 1 visit(s)
+
+M09  Multi-line read-only box, old RichEdit
+  Control: TE_MULTILINE|TE_READONLY|TE_RICH|TE_WORDWRAP
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Again, just the cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000000B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52211844, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=24, nav_keys=18, caret_moves=16, last_position=10, last_line=1, selection_changes=0
+  Time on step: 43 seconds over 1 visit(s)
+
+M10  Multi-line read-only box, plain, no scroll bar
+  Control: TE_MULTILINE|TE_READONLY|TE_WORDWRAP|TE_NO_VSCROLL (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x00000033, wx_name=text, win32_class=Edit, win32_style=0x52011804, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=26, nav_keys=19, caret_moves=17, last_position=22, last_line=1, selection_changes=0
+  Time on step: 65 seconds over 1 visit(s)
+
+M11  Multi-line edit box where Tab types a tab
+  Control: TE_MULTILINE|TE_WORDWRAP|TE_PROCESS_TAB (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Notes: It worked, but the keystrokes given, control+tab and alt+S, did not exit the box for me.
+  Native: wx_class=TextCtrl, wx_style=0x00000061, wx_name=text, win32_class=Edit, win32_style=0x52211044, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=204, nav_keys=56, caret_moves=101, last_position=1446, last_line=30, selection_changes=0
+  Time on step: 314 seconds over 1 visit(s)
+
+M12  Multi-line read-only box, RichEdit, selection always shown
+  Control: TE_MULTILINE|TE_READONLY|TE_RICH2|TE_WORDWRAP|TE_NOHIDESEL
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Back to the blank display with only a cursor.
+  Native: wx_class=TextCtrl, wx_style=0x0000A0B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213944, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=24, nav_keys=18, caret_moves=16, last_position=10, last_line=1, selection_changes=0
+  Time on step: 48 seconds over 1 visit(s)
+
+M13  Multi-line read-only box, plain, best wrap
+  Control: TE_MULTILINE|TE_READONLY|TE_BESTWRAP (EDIT)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x00000030, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=22, nav_keys=17, caret_moves=16, last_position=10, last_line=1, selection_changes=0
+  Time on step: 31 seconds over 1 visit(s)
+
+M14  Very long read-only text, plain
+  Control: TE_MULTILINE|TE_READONLY|TE_WORDWRAP, 3000 lines (EDIT)
+  Speech:  Silent
+  Braille: Correct: right text, cursor in the right place
+  Notes: when doing the page-down, speech did not read as I pressed it. It did when I used the arrow keys. Braille kept up just fine.
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200, text_set_after_creation=147353
+  Seen by the probe: focus_count=3, keys=22, nav_keys=15, caret_moves=15, last_position=0, last_line=1, selection_changes=0
+  Time on step: 109 seconds over 1 visit(s)
+
+M15  Very long read-only text, RichEdit
+  Control: TE_MULTILINE|TE_READONLY|TE_RICH2|TE_WORDWRAP, 3000 lines
+  Speech:  Silent
+  Braille: Blank
+  Notes: Speech did not keep up with the page-down again, nad we had a blank braille display with just a cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000, text_set_after_creation=147353
+  Seen by the probe: focus_count=1, keys=17, nav_keys=14, caret_moves=14, last_position=0, last_line=1, selection_changes=0
+  Time on step: 83 seconds over 1 visit(s)
+
+M16  Selecting text, plain read-only box
+  Control: TE_MULTILINE|TE_READONLY|TE_WORDWRAP (EDIT), Shift+arrows
+  Speech:  Correct: it read what I moved to
+  Braille: Not answered
+  Notes: Right text, but the selection was not marked.
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=4, keys=62, nav_keys=44, caret_moves=40, last_position=92, last_line=3, selection_changes=0
+  Time on step: 146 seconds over 1 visit(s)
+
+M17  Selecting text, RichEdit read-only box
+  Control: TE_MULTILINE|TE_READONLY|TE_RICH2|TE_WORDWRAP, Shift+arrows
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank with just a cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=10, nav_keys=5, caret_moves=2, last_position=90, last_line=3, selection_changes=0
+  Time on step: 48 seconds over 1 visit(s)
+
+M18  RichEdit edit box with formatted text
+  Control: TE_MULTILINE|TE_RICH2|TE_WORDWRAP, line 3 bold, line 5 large
+  Speech:  Correct: it read what I moved to
+  Braille: Correct only after I panned or pressed a routing key
+  Notes: It was correct after panning, but also, even when panning, sometimes it read a different line than I was on.
+  Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000, formatting=line 3 bold, line 5 18 point
+  Seen by the probe: focus_count=1, keys=14, nav_keys=13, caret_moves=13, last_position=132, last_line=4, selection_changes=0
+  Time on step: 166 seconds over 1 visit(s)
+
+M19  Reading continuously (say all)
+  Control: TE_MULTILINE|TE_READONLY|TE_WORDWRAP (EDIT), say all
+  Speech:  Correct: it read what I moved to
+  Braille: Showed something else (a name, a type, or a message)
+  Notes: the braille display did not follow the speech and moved down to line 7, which was one line after I was going to stop. it stayed there, even when lines 2 and 3 were read.
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=42, nav_keys=38, caret_moves=38, last_position=262, last_line=6, selection_changes=0
+  Time on step: 89 seconds over 1 visit(s)
+
+M20  Reading continuously (say all), RichEdit
+  Control: TE_MULTILINE|TE_READONLY|TE_RICH2|TE_WORDWRAP, say all
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: blank with cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=39, nav_keys=37, caret_moves=37, last_position=274, last_line=7, selection_changes=0
+  Time on step: 36 seconds over 1 visit(s)
+
+== Text that changes while you read ==
+
+D01  Text replaced while you read, plain box
+  Control: EDIT read-only; SetValue then caret restored
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=4, keys=24, nav_keys=16, caret_moves=13, last_position=218, last_line=5, selection_changes=0
+    22:07:20 Change the text in 5 seconds
+    22:07:25 text replaced, caret kept
+  Time on step: 98 seconds over 1 visit(s)
+
+D02  Text replaced while you read, RichEdit box
+  Control: RICHEDIT50W read-only; SetValue then caret restored
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank with cursor. the cursor disappeared after I pressed the alt+C and waited 10 seconds. I assume this was when it updated. the speech did not tell me that the lines were updated until I did the down arrow and up arrow, which it did in the previous test.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=10, nav_keys=7, caret_moves=7, last_position=213, last_line=5, selection_changes=0
+    22:08:23 Change the text in 5 seconds
+    22:08:28 text replaced, caret kept
+  Time on step: 101 seconds over 1 visit(s)
+
+D03  A status line changes while you read
+  Control: wx.StaticText SetLabel while focus is in a plain read-only box
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=15, nav_keys=10, caret_moves=10, last_position=218, last_line=6, selection_changes=0
+    22:12:51 Change the status line in 5 seconds
+  Time on step: 83 seconds over 2 visit(s)
+
+D04  The status bar changes while you read
+  Control: wx.StatusBar SetStatusText while focus is in a plain read-only box
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Notes: Status bar changed but no braille or speech change.
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=8, nav_keys=5, caret_moves=5, last_position=218, last_line=6, selection_changes=0
+    22:13:39 Change the status bar in 5 seconds
+  Time on step: 56 seconds over 1 visit(s)
+
+== Messages and flash messages ==
+
+F01  A QUILL message while reading, plain box
+  Control: QUILL AnnouncementEngine.announce (speech and braille) over EDIT
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message stayed until I pressed an arrow key
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=3, keys=15, nav_keys=6, caret_moves=6, last_position=266, last_line=7, selection_changes=0
+    22:15:16 Send the message in 5 seconds
+    22:15:21 sent by QUILL engine (JAWS); error=None
+  Time on step: 112 seconds over 1 visit(s)
+
+F02  A QUILL message while reading, RichEdit box
+  Control: QUILL AnnouncementEngine.announce over RICHEDIT50W
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  After the message: The message stayed until I pressed an arrow key
+  Notes: When I pressed arrows, I got a blank display with a cursor. I did get the message displayed in braille, and when I pressed down arrow, it went back to the blank display with cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=9, nav_keys=6, caret_moves=6, last_position=260, last_line=7, selection_changes=0
+    22:16:30 Send the message in 5 seconds
+    22:16:35 sent by QUILL engine (JAWS); error=None
+  Time on step: 82 seconds over 1 visit(s)
+
+F03  A QUILL message four times while reading
+  Control: QUILL AnnouncementEngine.announce, 4 times 5 seconds apart, over EDIT
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message stayed until I pressed an arrow key
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=37, nav_keys=31, caret_moves=31, last_position=523, last_line=10, selection_changes=0
+    22:18:09 Send the message 4 times, 5 seconds apart
+    22:18:14 sent by QUILL engine (JAWS); error=None
+    22:18:19 sent by QUILL engine (JAWS); error=None
+    22:18:24 sent by QUILL engine (JAWS); error=None
+    22:18:29 sent by QUILL engine (JAWS); error=None
+    22:18:53 Send the message 4 times, 5 seconds apart
+    22:18:58 sent by QUILL engine (JAWS); error=None
+    22:19:03 sent by QUILL engine (JAWS); error=None
+    22:19:08 sent by QUILL engine (JAWS); error=None
+    22:19:13 sent by QUILL engine (JAWS); error=None
+  Time on step: 124 seconds over 1 visit(s)
+
+F04  Prism bridge: speak and braille
+  Control: Prism backend speak() then braille()
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message stayed until I pressed an arrow key
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=9, nav_keys=6, caret_moves=6, last_position=266, last_line=7, selection_changes=0
+    22:20:03 Send the message in 5 seconds
+    22:20:08 sent: speak() then braille() by Prism JAWS
+  Time on step: 59 seconds over 1 visit(s)
+
+F05  Prism bridge: braille only
+  Control: Prism backend braille() with no speech
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message stayed until I pressed an arrow key
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=3, keys=24, nav_keys=16, caret_moves=16, last_position=266, last_line=7, selection_changes=0
+    22:22:55 Send the message in 5 seconds
+    22:23:00 sent: braille() only by Prism JAWS
+  Time on step: 182 seconds over 1 visit(s)
+
+F06  Prism bridge: speech only
+  Control: Prism backend speak() with no braille
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message never appeared on the display
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=10, nav_keys=7, caret_moves=7, last_position=218, last_line=6, selection_changes=0
+    22:23:56 Send the message in 5 seconds
+    22:24:01 sent: speak() only by Prism JAWS
+  Time on step: 68 seconds over 1 visit(s)
+
+F07  accessible_output2 bridge: speak and braille
+  Control: accessible_output2 speak() then braille() (JAWS BrailleString, NVDA brailleMessage)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message stayed until I pressed an arrow key
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=9, nav_keys=6, caret_moves=6, last_position=266, last_line=7, selection_changes=0
+    22:25:00 Send the message in 5 seconds
+    22:25:05 sent: speak() then braille() by accessible_output2 Jaws
+  Time on step: 49 seconds over 1 visit(s)
+
+F08  JAWS BrailleString, sent directly
+  Control: FreedomSci.JawsApi RunFunction BrailleString
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message stayed until I pressed an arrow key
+  Notes: Interestingly, speech did not read the message.
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=9, nav_keys=6, caret_moves=6, last_position=266, last_line=7, selection_changes=0
+    22:25:55 Send the message in 5 seconds
+    22:26:00 sent: JAWS RunFunction BrailleString; returned True
+  Time on step: 64 seconds over 1 visit(s)
+
+F09  JAWS BrailleMessage (flash message), sent directly
+  Control: FreedomSci.JawsApi RunFunction BrailleMessage
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message appeared, then the display returned to my line by itself
+  Notes: this time braille work perfectly, but again, no message was read by speech.
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=8, nav_keys=5, caret_moves=5, last_position=218, last_line=6, selection_changes=0
+    22:26:55 Send the message in 5 seconds
+    22:27:00 sent: JAWS RunFunction BrailleMessage; returned True
+  Time on step: 55 seconds over 1 visit(s)
+
+F10  JAWS SayString, speech only
+  Control: FreedomSci.JawsApi SayString, no braille call
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message never appeared on the display
+  Notes: speech said the message this time, but nothing on the display, though it worked when I arrowed.
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=10, nav_keys=5, caret_moves=5, last_position=218, last_line=6, selection_changes=0
+    22:27:53 Send the message in 5 seconds
+    22:27:58 sent: JAWS SayString, no braille; returned True
+  Time on step: 59 seconds over 1 visit(s)
+
+F12  A QUILL message while you are in a list
+  Control: QUILL AnnouncementEngine.announce over wx.ListBox
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message stayed until I pressed an arrow key
+  Native: wx_class=ListBox, wx_style=0x00000020, wx_name=listBox, win32_class=ListBox, win32_style=0x52210181, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=4, keys=20, nav_keys=15, caret_moves=0, last_position=-1, last_line=-1, selection_changes=14
+    22:29:26 Send the message in 5 seconds
+    22:29:31 sent by QUILL engine (JAWS); error=None
+  Time on step: 91 seconds over 1 visit(s)
+
+== Lists, trees and drop-downs ==
+
+L01  List box, one row at a time
+  Control: wx.ListBox LB_SINGLE
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=ListBox, wx_style=0x00000020, wx_name=listBox, win32_class=ListBox, win32_style=0x52210181, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=3, keys=15, nav_keys=12, caret_moves=0, last_position=-1, last_line=-1, selection_changes=11
+  Time on step: 67 seconds over 1 visit(s)
+
+L02  List box, several rows can be selected
+  Control: wx.ListBox LB_EXTENDED
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Notes: when I used the control+space to select, speech nor braille gave any indication of them being selected.
+  Native: wx_class=ListBox, wx_style=0x00000080, wx_name=listBox, win32_class=ListBox, win32_style=0x52210981, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=3, keys=27, nav_keys=20, caret_moves=0, last_position=-1, last_line=-1, selection_changes=19
+  Time on step: 138 seconds over 1 visit(s)
+
+L03  List box with check boxes
+  Control: wx.CheckListBox
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=CheckListBox, wx_style=0x00000100, wx_name=listBox, win32_class=ListBox, win32_style=0x522101D1, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=15, nav_keys=11, caret_moves=0, last_position=-1, last_line=-1, selection_changes=11
+  Time on step: 62 seconds over 1 visit(s)
+
+L04  List with columns
+  Control: wx.ListCtrl LC_REPORT|LC_SINGLE_SEL (SysListView32)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Notes: Ciontrol+alt+right arrow did not work, but JAWS+control 1, 2, and 3 did.
+  Native: wx_class=ListCtrl, wx_style=0x00002020, wx_name=listCtrl, win32_class=SysListView32, win32_style=0x5231004D, win32_exstyle=0x00000000, child_classes=SysHeader32
+  Seen by the probe: focus_count=2, keys=41, nav_keys=19, caret_moves=0, last_position=-1, last_line=-1, selection_changes=10
+  Time on step: 118 seconds over 1 visit(s)
+
+L05  List with columns, several rows can be selected
+  Control: wx.ListCtrl LC_REPORT
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=ListCtrl, wx_style=0x00000020, wx_name=listCtrl, win32_class=SysListView32, win32_style=0x52310049, win32_exstyle=0x00000000, child_classes=SysHeader32
+  Seen by the probe: focus_count=2, keys=17, nav_keys=10, caret_moves=0, last_position=-1, last_line=-1, selection_changes=10
+  Time on step: 61 seconds over 1 visit(s)
+
+L06  List with columns, virtual
+  Control: wx.ListCtrl LC_REPORT|LC_SINGLE_SEL|LC_VIRTUAL
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Notes: When i pressed home, speech did not read the line for Austin, but braille displayed it. I could have been pressing down on my keys for home, as I need to press FN+left arrow on the mantis.
+  Native: wx_class=Virtual, wx_style=0x00002220, wx_name=listCtrl, win32_class=SysListView32, win32_style=0x5231104D, win32_exstyle=0x00000000, child_classes=SysHeader32
+  Seen by the probe: focus_count=1, keys=12, nav_keys=10, caret_moves=0, last_position=-1, last_line=-1, selection_changes=9
+  Time on step: 87 seconds over 1 visit(s)
+
+L07  List with columns, no header row
+  Control: wx.ListCtrl LC_REPORT|LC_SINGLE_SEL|LC_NO_HEADER
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Notes: this time, speech read everything correctly.
+  Native: wx_class=ListCtrl, wx_style=0x00002820, wx_name=listCtrl, win32_class=SysListView32, win32_style=0x5231404D, win32_exstyle=0x00000000, child_classes=SysHeader32
+  Seen by the probe: focus_count=1, keys=10, nav_keys=8, caret_moves=0, last_position=-1, last_line=-1, selection_changes=9
+  Time on step: 48 seconds over 1 visit(s)
+
+L08  List with columns and grid lines
+  Control: wx.ListCtrl LC_REPORT|LC_SINGLE_SEL|LC_HRULES|LC_VRULES
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=ListCtrl, wx_style=0x00002023, wx_name=listCtrl, win32_class=SysListView32, win32_style=0x5231004D, win32_exstyle=0x00000000, child_classes=SysHeader32
+  Seen by the probe: focus_count=1, keys=11, nav_keys=9, caret_moves=0, last_position=-1, last_line=-1, selection_changes=9
+  Time on step: 36 seconds over 1 visit(s)
+
+L09  Tree
+  Control: wx.TreeCtrl TR_DEFAULT_STYLE (SysTreeView32)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TreeCtrl, wx_style=0x0800201D, wx_name=treeCtrl, win32_class=SysTreeView32, win32_style=0x52011825, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=3, keys=12, nav_keys=10, caret_moves=0, last_position=-1, last_line=-1, selection_changes=6
+  Time on step: 63 seconds over 1 visit(s)
+
+L10  Tree with a hidden root
+  Control: wx.TreeCtrl TR_HIDE_ROOT|TR_HAS_BUTTONS|TR_LINES_AT_ROOT
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TreeCtrl, wx_style=0x08000809, wx_name=treeCtrl, win32_class=SysTreeView32, win32_style=0x52010827, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=9, nav_keys=8, caret_moves=0, last_position=-1, last_line=-1, selection_changes=5
+  Time on step: 40 seconds over 1 visit(s)
+
+L11  Drop-down list
+  Control: wx.Choice (ComboBox, drop-down list)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Choice, wx_style=0x00000000, wx_name=choice, win32_class=ComboBox, win32_style=0x56010203, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=3, keys=19, nav_keys=15, caret_moves=0, last_position=-1, last_line=-1, selection_changes=14
+  Time on step: 62 seconds over 1 visit(s)
+
+L12  Read-only combo box
+  Control: wx.ComboBox CB_READONLY
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=ComboBox, wx_style=0x00000010, wx_name=comboBox, win32_class=ComboBox, win32_style=0x56010243, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=10, nav_keys=9, caret_moves=0, last_position=-1, last_line=-1, selection_changes=9
+  Time on step: 34 seconds over 1 visit(s)
+
+L13  Combo box you can type in
+  Control: wx.ComboBox CB_DROPDOWN
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=ComboBox, wx_style=0x00000020, wx_name=comboBox, win32_class=ComboBox, win32_style=0x56010242, win32_exstyle=0x00000000, child_classes=Edit
+  Seen by the probe: focus_count=4, keys=34, nav_keys=21, caret_moves=11, last_position=3, last_line=-1, selection_changes=15
+  Time on step: 83 seconds over 1 visit(s)
+
+L14  List rows replaced while you are in the list
+  Control: wx.ListBox.Set() then SetSelection, while focused
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=ListBox, wx_style=0x00000020, wx_name=listBox, win32_class=ListBox, win32_style=0x52210181, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=9, nav_keys=6, caret_moves=0, last_position=-1, last_line=-1, selection_changes=6
+    22:45:41 Change every row in 5 seconds
+    22:45:46 list refilled with Set(), selection restored
+  Time on step: 66 seconds over 1 visit(s)
+
+== Buttons, check boxes and other controls ==
+
+C01  Check box
+  Control: wx.CheckBox
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=CheckBox, wx_style=0x00004000, wx_name=check, win32_class=Button, win32_style=0x52010002, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=2, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=2
+  Time on step: 19 seconds over 1 visit(s)
+
+C02  Radio buttons
+  Control: three wx.RadioButton, RB_GROUP
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=RadioButton, wx_style=0x00000004, wx_name=radioButton, win32_class=Button, win32_style=0x52030004, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=5, keys=1, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 34 seconds over 1 visit(s)
+
+C03  Button and toggle button
+  Control: wx.Button and wx.ToggleButton
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=3, keys=3, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 33 seconds over 1 visit(s)
+
+C04  Slider
+  Control: wx.Slider SL_HORIZONTAL 0 to 100
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Slider, wx_style=0x00000004, wx_name=slider, win32_class=msctls_trackbar32, win32_style=0x52010050, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=2, keys=9, nav_keys=8, caret_moves=0, last_position=-1, last_line=-1, selection_changes=8
+  Time on step: 40 seconds over 1 visit(s)
+
+C05  Progress bar
+  Control: wx.Gauge filled over 6 seconds
+  Speech:  Correct: it read what I moved to
+  Braille: Showed something else (a name, a type, or a message)
+  Notes: Speech said 10% after I pressed the "start the sample download" button; however, braille did not show me the progress bar.
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=3, keys=3, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 82 seconds over 1 visit(s)
+
+C06  Tabs
+  Control: wx.Notebook with three pages
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Notebook, wx_style=0x00080010, wx_name=notebook, win32_class=_wx_SysTabCtl32, win32_style=0x56010040, win32_exstyle=0x00010000, child_classes=wxWindowNR+Static+Edit+wxWindowNR+Static+Edit+msctls_updown32+wxWindowNR+Static+Edit
+  Seen by the probe: focus_count=2, keys=5, nav_keys=4, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 51 seconds over 1 visit(s)
+
+C07  Link
+  Control: wx.adv.HyperlinkCtrl
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=HyperlinkCtrl, wx_style=0x00200009, wx_name=hyperlink, win32_class=SysLink, win32_style=0x52010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 43 seconds over 1 visit(s)
+
+C08  Folder picker
+  Control: wx.DirPickerCtrl DIRP_USE_TEXTCTRL
+  Speech:  Correct: it read what I moved to
+  Braille: Right text, but the cursor is missing or in the wrong place
+  Notes: the text was there, but the cursor stayed on the left side, at the S in sample text.
+  Native: wx_class=DirPickerCtrl, wx_style=0x00280402, wx_name=dirpicker, win32_class=wxWindowNR, win32_style=0x52010000, win32_exstyle=0x00010000, child_classes=Edit+Button
+  Seen by the probe: focus_count=0, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 64 seconds over 1 visit(s)
+
+C09  Section that opens and closes
+  Control: wx.CollapsiblePane
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=CollapsiblePane, wx_style=0x00280000, wx_name=collapsiblePane, win32_class=wxWindowNR, win32_style=0x52010000, win32_exstyle=0x00010000, child_classes=wxWindowNR+wxWindowNR+Button
+  Seen by the probe: focus_count=0, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=2
+  Time on step: 56 seconds over 1 visit(s)
+
+C10  Text that cannot take focus
+  Control: wx.StaticText above a button (Static)
+  Speech:  Wrong: it read something else
+  Braille: Showed something else (a name, a type, or a message)
+  Notes: when I used JAWS cursor and up arrowed, JAWS just brailled and said S and got stuck there.
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=2, keys=1, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 114 seconds over 1 visit(s)
+
+== Menus, status bar and dialogs ==
+
+W01  Menu bar
+  Control: wx.MenuBar: check item, radio items, submenu, keys shown in labels
+  Speech:  Not answered
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 58 seconds over 1 visit(s)
+
+W02  Status bar
+  Control: wx.StatusBar with two fields
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=4, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 62 seconds over 1 visit(s)
+
+W03  Message box
+  Control: wx.MessageBox YES_NO, default No
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=4, keys=1, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 46 seconds over 1 visit(s)
+
+W04  Dialog
+  Control: wx.Dialog with an edit box, a check box, OK and Cancel
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=5, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 51 seconds over 1 visit(s)
+
+W05  Window title
+  Control: wx.Frame title, changed at every step
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=2, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 30 seconds over 1 visit(s)
+
+== QUILL: the document editor ==
+
+Q01  QUILL's editor as shipped (both braille fixes on)
+  Control: create_richedit_rtf TE_MULTILINE|BORDER_NONE, SES_EMULATESYSEDIT on, final-line fix
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: totally blank, and line 30 was not blank.
+  Native: wx_class=TextCtrl, wx_style=0x0020A0A0, wx_name=Document, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, emulate_system_edit=True, border=False
+  Seen by the probe: focus_count=5, keys=67, nav_keys=40, caret_moves=45, last_position=1524, last_line=33, selection_changes=0
+  Time on step: 122 seconds over 1 visit(s)
+
+Q02  QUILL's editor with both braille fixes off
+  Control: create_richedit_rtf TE_MULTILINE with a border, SES_EMULATESYSEDIT off
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: totally blank again.
+  Native: wx_class=TextCtrl, wx_style=0x0000A0A0, wx_name=Document, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, emulate_system_edit=False, border=True
+  Seen by the probe: focus_count=2, keys=66, nav_keys=50, caret_moves=53, last_position=91, last_line=3, selection_changes=0
+  Time on step: 95 seconds over 1 visit(s)
+
+Q03  QUILL's editor: no border, system-edit fix off
+  Control: create_richedit_rtf TE_MULTILINE|BORDER_NONE, SES_EMULATESYSEDIT off
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: totally blank. speech did say blank when I pressed control+end, both on this test and on the last one.
+  Native: wx_class=TextCtrl, wx_style=0x0020A0A0, wx_name=Document, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, emulate_system_edit=False, border=False
+  Seen by the probe: focus_count=1, keys=36, nav_keys=22, caret_moves=29, last_position=1524, last_line=33, selection_changes=0
+  Time on step: 75 seconds over 1 visit(s)
+
+Q04  QUILL's editor: border, system-edit fix on
+  Control: create_richedit_rtf TE_MULTILINE with a border, SES_EMULATESYSEDIT on
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank once again.
+  Native: wx_class=TextCtrl, wx_style=0x0000A0A0, wx_name=Document, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, emulate_system_edit=True, border=True
+  Seen by the probe: focus_count=1, keys=44, nav_keys=31, caret_moves=33, last_position=152, last_line=4, selection_changes=0
+  Time on step: 56 seconds over 1 visit(s)
+
+Q05  QUILL Lite's editor, plain text mode
+  Control: create_richedit_document TE_MULTILINE|TE_PROCESS_TAB, plain; no braille fixes
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank again, and again, control+tab and alt+s did not work for me. I had to use JAWS cursor to get me out of that edit box.
+  Native: wx_class=TextCtrl, wx_style=0x0000A0E0, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, mode=plain
+  Seen by the probe: focus_count=3, keys=104, nav_keys=28, caret_moves=53, last_position=94, last_line=4, selection_changes=0
+  Time on step: 275 seconds over 1 visit(s)
+
+Q06  QUILL Lite's editor, rich text mode
+  Control: create_richedit_document TE_MULTILINE|TE_PROCESS_TAB, rich; no braille fixes
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: totally blank again.
+  Native: wx_class=TextCtrl, wx_style=0x0000A0E0, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, mode=rich
+  Seen by the probe: focus_count=1, keys=41, nav_keys=22, caret_moves=30, last_position=61, last_line=2, selection_changes=0
+  Time on step: 77 seconds over 1 visit(s)
+
+== QUILL: reading boxes ==
+
+Q10  Family reading field, default
+  Control: read_only_text.reading_field() defaults (plain EDIT, wrapped, named)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=Weather report, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200, reading_field=defaults
+  Seen by the probe: focus_count=1, keys=27, nav_keys=20, caret_moves=18, last_position=15, last_line=1, selection_changes=0
+  Time on step: 55 seconds over 1 visit(s)
+
+Q11  Family reading field, RichEdit
+  Control: read_only_text.reading_field(rich=True)
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank except for a cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=Weather report, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000, reading_field=rich=True
+  Seen by the probe: focus_count=1, keys=21, nav_keys=17, caret_moves=17, last_position=15, last_line=1, selection_changes=0
+  Time on step: 30 seconds over 1 visit(s)
+
+Q12  Family reading field with links
+  Control: read_only_text.reading_field(urls=True)
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: blank except for cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000090B1, wx_name=Weather report, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000, reading_field=urls=True
+  Seen by the probe: focus_count=1, keys=22, nav_keys=18, caret_moves=18, last_position=14, last_line=1, selection_changes=0
+  Time on step: 27 seconds over 1 visit(s)
+
+Q13  Family reading field, no wrapping, fixed-pitch
+  Control: read_only_text.reading_field(wrap=False, monospace=True)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=TextCtrl, wx_style=0x40000030, wx_name=Weather report, win32_class=Edit, win32_style=0x523118C4, win32_exstyle=0x00000200, reading_field=wrap=False, monospace=True
+  Seen by the probe: focus_count=1, keys=25, nav_keys=18, caret_moves=16, last_position=12, last_line=1, selection_changes=0
+  Time on step: 29 seconds over 1 visit(s)
+
+Q14  Quill Weather's report box, exactly as shipped
+  Control: weather.reading_box.style + set_accessible_name (RichEdit, wrapped)
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank except for cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=Weather report, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000, emulate_system_edit=False
+  Seen by the probe: focus_count=1, keys=19, nav_keys=15, caret_moves=14, last_position=5, last_line=1, selection_changes=0
+  Time on step: 38 seconds over 1 visit(s)
+
+Q15  Quill Weather's report box with links
+  Control: weather.reading_box.style(links=True)
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Blank except for a cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000090B1, wx_name=Weather report, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000, emulate_system_edit=False
+  Seen by the probe: focus_count=1, keys=22, nav_keys=16, caret_moves=14, last_position=7, last_line=1, selection_changes=0
+  Time on step: 29 seconds over 1 visit(s)
+
+Q16  Quill Weather's report box plus the editor's braille fix
+  Control: weather.reading_box.style + EM_SETEDITSTYLE SES_EMULATESYSEDIT + final-line fix
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  Notes: Just a cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=Weather report, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000, final_line_fix=True, emulate_system_edit=True
+  Seen by the probe: focus_count=1, keys=18, nav_keys=14, caret_moves=14, last_position=7, last_line=1, selection_changes=0
+  Time on step: 23 seconds over 1 visit(s)
+
+== QUILL: names, groups and sliders ==
+
+Q20  Field named only for screen readers
+  Control: wx.TextCtrl + spoken_name.set_spoken_name, no visible label
+  Speech:  Correct: it read what I moved to
+  Braille: Right text, but the cursor is missing or in the wrong place
+  Notes: Cursor was way on the left of the line.
+  Native: wx_class=TextCtrl, wx_style=0x00000000, wx_name=text, win32_class=Edit, win32_style=0x52010080, win32_exstyle=0x00000200, set_spoken_name=True
+  Seen by the probe: focus_count=1, keys=12, nav_keys=12, caret_moves=11, last_position=6, last_line=1, selection_changes=0
+  Time on step: 47 seconds over 1 visit(s)
+
+Q21  Check boxes that announce their group
+  Control: wx.CheckBox x2 + accessible_group.describe_group
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=CheckBox, wx_style=0x00004000, wx_name=check, win32_class=Button, win32_style=0x52010002, win32_exstyle=0x00000000, describe_group=2
+  Seen by the probe: focus_count=2, keys=4, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=4
+  Time on step: 20 seconds over 1 visit(s)
+
+Q22  QUILL's radio group
+  Control: accessible_group.GroupedRadioBox (real radio buttons in a panel)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=GroupedRadioBox, wx_style=0x00080000, wx_name=radioBox, win32_class=wxWindowNR, win32_style=0x52000000, win32_exstyle=0x00010000, child_classes=Button+Button+Button+Button
+  Seen by the probe: focus_count=0, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 15 seconds over 1 visit(s)
+
+Q23  Slider that reads a time
+  Control: wx.Slider + time_slider_accessible.speak_time_value
+  Speech:  Wrong: it read something else
+  Braille: Showed something else (a name, a type, or a message)
+  Notes: both speech and braille said 16 percent, even when right arrowing. when i pressed page down, braille and speech said 26%.
+  Native: wx_class=Slider, wx_style=0x00000004, wx_name=slider, win32_class=msctls_trackbar32, win32_style=0x52010050, win32_exstyle=0x00000000, speak_time_value=True
+  Seen by the probe: focus_count=2, keys=11, nav_keys=10, caret_moves=0, last_position=-1, last_line=-1, selection_changes=10
+  Time on step: 74 seconds over 1 visit(s)
+
+Q24  Slider with QUILL's keys
+  Control: wx.Slider + slider_keys.bind_up_means_more (QUILL sets the value itself)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Slider, wx_style=0x00000004, wx_name=slider, win32_class=msctls_trackbar32, win32_style=0x52010050, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=1, keys=16, nav_keys=13, caret_moves=0, last_position=-1, last_line=-1, selection_changes=11
+  Time on step: 33 seconds over 1 visit(s)
+
+Q25  Status row made of cells
+  Control: wx.Button cells in a wx.Panel + status_bar_role.mark_as_status_bar/cell
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Button, wx_style=0x00200000, wx_name=button, win32_class=Button, win32_style=0x56018000, win32_exstyle=0x00000000, mark_as_status_bar=True, mark_as_status_cell=[True, True, True]
+  Seen by the probe: focus_count=5, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 24 seconds over 1 visit(s)
+
+Q26  Three-state check boxes
+  Control: workbench_check_group.CheckGroup (CHK_3STATE)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=CheckBox, wx_style=0x00003000, wx_name=check, win32_class=Button, win32_style=0x52010005, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=3, keys=7, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=7
+  Time on step: 30 seconds over 1 visit(s)
+
+== QUILL: lists and tables ==
+
+Q30  QUILL's virtual list with columns
+  Control: virtual_report_list.VirtualReportList (LC_REPORT|LC_VIRTUAL|LC_SINGLE_SEL)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=VirtualReportList, wx_style=0x00002220, wx_name=listCtrl, win32_class=SysListView32, win32_style=0x5231104D, win32_exstyle=0x00000000, child_classes=SysHeader32
+  Seen by the probe: focus_count=1, keys=10, nav_keys=9, caret_moves=0, last_position=-1, last_line=-1, selection_changes=9
+  Time on step: 24 seconds over 1 visit(s)
+
+Q31  Table Studio grid (QUILL speaks each cell itself)
+  Control: table_studio.TableListCtrl + ListGridAccessible; arrows are handled by QUILL
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: Not answered
+  Native: wx_class=TableListCtrl, wx_style=0x00042222, wx_name=Weather by city grid, win32_class=SysListView32, win32_style=0x5221104D, win32_exstyle=0x00000000, child_classes=SysHeader32
+  Seen by the probe: focus_count=2, keys=28, nav_keys=15, caret_moves=0, last_position=-1, last_line=-1, selection_changes=4
+    23:19:32 table said: Sky, clear | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:33 table said: Temperature, 61 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:35 table said: Sky, clear | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:36 table said: Place, Austin | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:36 table said: Boston | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:37 table said: Sky, snow showers | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:37 table said: Temperature, 28 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:38 table said: Sky, snow showers | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=False, failed={}
+    23:19:38 table said: Place, Boston | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:40 table said: Boston | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:42 table said: Temperature, 28 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:50 table said: 35 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:51 table said: 28 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:19:54 table said: 35 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+  Time on step: 53 seconds over 1 visit(s)
+
+Q32  List with QUILL's type-ahead
+  Control: wx.ListBox + dialog_contract.apply_listbox_activation
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: Not answered
+  Native: wx_class=ListBox, wx_style=0x00000020, wx_name=listBox, win32_class=ListBox, win32_style=0x52210181, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=4, keys=20, nav_keys=12, caret_moves=0, last_position=-1, last_line=-1, selection_changes=12
+  Time on step: 92 seconds over 1 visit(s)
+
+Q33  List refilled in place by QUILL
+  Control: wx.ListBox + list_stay_still.refill_listbox while focused
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=ListBox, wx_style=0x00000020, wx_name=listBox, win32_class=ListBox, win32_style=0x52210181, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=9, nav_keys=7, caret_moves=0, last_position=-1, last_line=-1, selection_changes=7
+    23:22:02 Change every row in 5 seconds
+    23:22:07 refill_listbox kept the row: True
+  Time on step: 38 seconds over 1 visit(s)
+
+Q34  Add and reorder list (Report Fields dialog)
+  Control: weather ReportFieldsDialog: Choice + Add, ListBox + Move Up/Down/Remove
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: Not answered
+  Native: wx_class=Button, wx_style=0x00000000, wx_name=button, win32_class=Button, win32_style=0x56010000, win32_exstyle=0x00000000
+  Seen by the probe: focus_count=2, keys=0, nav_keys=0, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+    23:22:37 dialog said: Entered Report Fields dialog | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:22:46 dialog said: Moved Wind gusts to 2 of 3. | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:22:54 dialog said: Moved Snowfall in the last 15 minutes to 2 of 3. | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:22:59 dialog said: Exited Report Fields dialog | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+    23:22:59 dialog returned ['precipitation', 'snowfall', 'wind_gusts_10m']
+  Time on step: 43 seconds over 1 visit(s)
+
+Q35  Spreadsheet-style grid
+  Control: wx.grid.Grid (used by the CSV editor)
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  Native: wx_class=Grid, wx_style=0x-3FFC0000, wx_name=grid, win32_class=wxWindowNR, win32_style=0x52300000, win32_exstyle=0x00000000, child_classes=wxWindowNR+wxWindowNR+wxWindowNR+wxWindowNR
+  Seen by the probe: focus_count=1, keys=35, nav_keys=6, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0
+  Time on step: 55 seconds over 1 visit(s)
+
+== QUILL: how the apps announce ==
+
+Q40  QUILL's announcement engine alone, plain box
+  Control: AnnouncementEngine.announce (inline braille) over EDIT
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message stayed until I pressed an arrow key
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=1, keys=12, nav_keys=9, caret_moves=9, last_position=135, last_line=4, selection_changes=0
+    23:24:20 Send the message in 5 seconds
+    23:24:25 sent by QUILL engine (JAWS); error=None
+  Time on step: 40 seconds over 1 visit(s)
+
+Q41  A QUILL message while reading Weather's report box
+  Control: AnnouncementService over weather.reading_box (RichEdit)
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  After the message: The message stayed until I pressed an arrow key
+  Notes: blank with cursor. The message appeared, and I had to press down arrow, but got back to blank display with cursor.
+  Native: wx_class=TextCtrl, wx_style=0x000080B1, wx_name=Weather report, win32_class=RICHEDIT50W, win32_style=0x52213844, win32_exstyle=0x00000000, emulate_system_edit=False
+  Seen by the probe: focus_count=1, keys=9, nav_keys=6, caret_moves=6, last_position=260, last_line=7, selection_changes=0
+    23:25:09 Send the message in 5 seconds
+    23:25:14 sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+  Time on step: 71 seconds over 1 visit(s)
+
+Q42  A QUILL message while editing in QUILL's editor
+  Control: AnnouncementService over create_richedit_rtf with both braille fixes
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  After the message: The message never appeared on the display
+  Notes: blank display with just cursor and no message.
+  Native: wx_class=TextCtrl, wx_style=0x0020A0A0, wx_name=Document, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, emulate_system_edit=True, border=False
+  Seen by the probe: focus_count=1, keys=10, nav_keys=7, caret_moves=7, last_position=213, last_line=6, selection_changes=0
+    23:26:07 Send the message in 5 seconds
+    23:26:12 sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}
+  Time on step: 48 seconds over 1 visit(s)
+
+Q43  A QUILL Lite message while editing in Lite's editor
+  Control: lite_voice.ScreenReaderVoice.speak over create_richedit_document
+  Speech:  Correct: it read what I moved to
+  Braille: Blank
+  After the message: The message stayed until I pressed an arrow key
+  Notes: Blank displayt with cursor. Message appeared. Had to press down arrow and then blank again.
+  Native: wx_class=TextCtrl, wx_style=0x0000A0E0, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, mode=plain
+  Seen by the probe: focus_count=1, keys=23, nav_keys=11, caret_moves=17, last_position=245, last_line=6, selection_changes=0
+    23:26:58 Send the message in 5 seconds
+    23:27:03 sent by QUILL Lite ScreenReaderVoice (JAWS)
+  Time on step: 74 seconds over 1 visit(s)
+
+Q44  A Windows notification (toast) while you read
+  Control: toast.show_toast (wx.adv.NotificationMessage) over EDIT
+  Speech:  Correct: it read what I moved to
+  Braille: Correct: right text, cursor in the right place
+  After the message: The message appeared, then the display returned to my line by itself
+  Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200
+  Seen by the probe: focus_count=2, keys=7, nav_keys=5, caret_moves=5, last_position=218, last_line=6, selection_changes=0
+    23:28:20 toast returned <wx._adv.NotificationMessage object at 0x0000026B4E9D7D10>
+  Time on step: 39 seconds over 1 visit(s)
+
+MACHINE-READABLE COPY (please leave this in when you send the report)
+-----BEGIN QUILL PROBE JSON-----
+{
+"format": 1,
+"version": "1.0.0",
+"written": "2026-12-05T23:29:00",
+"setup": {
+  "Screen reader": "JAWS",
+  "Screen reader version": "2027.2610.428",
+  "Braille display": "APH/Humanware Mantis Q40",
+  "Display cells": "40",
+  "Display connection": "Bluetooth",
+  "Braille output": "Contracted",
+  "Braille mode": "JAWS Structured",
+  "Flash messages": "2000 mS",
+  "Name or contact": "(removed)",
+  "Test set": "Full set (about an hour)"
+},
+"environment": {
+  "probe_version": "1.0.0",
+  "report_format": 1,
+  "windows": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.8",
+  "wxpython": "4.3.2 msw (phoenix) wxWidgets 3.3.4",
+  "frozen": true,
+  "readers_running": {
+   "JAWS": "C:\\Program Files\\Freedom Scientific\\JAWS\\2027\\jfw.exe (28.0.28.0)"
+  },
+  "display_scale_percent": 150,
+  "locale": null,
+  "bridges": {
+   "prism": "Prism JAWS",
+   "accessible_output2": "accessible_output2 Jaws"
+  }
+},
+"results": {
+  "T01": {
+   "title": "Single-line edit box",
+   "group": "Single-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Showed something else (a name, a type, or a message)",
+   "after": "Not answered",
+   "notes": "Braille cursor kept staying stuck on the words \"Sample text\" and not moving, even though speech was reading the actual text, i.e., \"the quick brown fox,' etc. Even panning did not move the display.",
+   "seconds": 223.3393176999998,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000000",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52010080",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 5,
+    "keys": 31,
+    "nav_keys": 26,
+    "caret_moves": 24,
+    "last_position": 6,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "T02": {
+   "title": "Single-line read-only box",
+   "group": "Single-line text",
+   "speech": "Not answered",
+   "braille": "Not answered",
+   "after": "Not answered",
+   "notes": "there was no sample text when tabbing, with either speech or braille.",
+   "seconds": 60.92268719999993,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000010",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52010880",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 0,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "T03": {
+   "title": "Password box",
+   "group": "Single-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Showed something else (a name, a type, or a message)",
+   "after": "Not answered",
+   "notes": "I saw the stars, but nothing changed when i prwessed the letter A, and the cursor did not move at all. the cursor was stuck on the words \"sample text.\"",
+   "seconds": 118.9652129999995,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000800",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x520100A0",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 9,
+    "nav_keys": 6,
+    "caret_moves": 3,
+    "last_position": 0,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "T04": {
+   "title": "Single-line edit box that handles Enter",
+   "group": "Single-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Right text, but the cursor is missing or in the wrong place",
+   "after": "Not answered",
+   "notes": "NOw that I think of it, the right text in these boxes is actually being displayed, but the cursor just stays stuck on \"sample text\" and jnever moves.",
+   "seconds": 83.52656510000088,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000400",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52010080",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 8,
+    "caret_moves": 7,
+    "last_position": 63,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "T05": {
+   "title": "Single-line edit box holding a very long value",
+   "group": "Single-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Showed something else (a name, a type, or a message)",
+   "after": "Not answered",
+   "notes": "In this case, I didn't see the \"word one, word two,' etc. in braille. it just showed sample text and grp for group. Panning did nothing. It was stuck.",
+   "seconds": 108.8208123000004,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000000",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52010080",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 35,
+    "nav_keys": 29,
+    "caret_moves": 25,
+    "last_position": 410,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "T06": {
+   "title": "Empty edit box with a hint",
+   "group": "Single-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Right text, but the cursor is missing or in the wrong place",
+   "after": "Not answered",
+   "notes": "I saw the \"'abc when I typed it, and when I backspaced, the characters went away as I backspaced; however, the cursor stayed at the left-hand side where the label was.",
+   "seconds": 131.92659880000065,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000000",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52010080",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 6,
+    "nav_keys": 0,
+    "caret_moves": 6,
+    "last_position": 0,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "T07": {
+   "title": "Search box",
+   "group": "Single-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Right text, but the cursor is missing or in the wrong place",
+   "after": "Not answered",
+   "notes": "Again, braille cursor was at the beginning of the line and never moved.",
+   "seconds": 79.52046790000168,
+   "visits": 1,
+   "native": {
+    "wx_class": "SearchCtrl",
+    "wx_style": "0x00080000",
+    "wx_name": "searchCtrl",
+    "win32_class": "wxWindowNR",
+    "win32_style": "0x52010000",
+    "win32_exstyle": "0x00010000",
+    "child_classes": "Edit+wxWindowNR+wxWindowNR"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 12,
+    "nav_keys": 10,
+    "caret_moves": 6,
+    "last_position": 4,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "T08": {
+   "title": "Number box with arrows",
+   "group": "Single-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Right text, but the cursor is missing or in the wrong place",
+   "after": "Not answered",
+   "notes": "the new value was read, but the cursor stayed on the left.",
+   "seconds": 140.5246468999976,
+   "visits": 1,
+   "native": {
+    "wx_class": "SpinCtrl",
+    "wx_style": "0x00204008",
+    "wx_name": "wxSpinCtrl",
+    "win32_class": "msctls_updown32",
+    "win32_style": "0x500101A6",
+    "win32_exstyle": "0x00000000",
+    "buddy_class": "Edit"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 9,
+    "nav_keys": 4,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 61,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "T09": {
+   "title": "Decimal number box with arrows",
+   "group": "Single-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "this time, the cursor stayed with the text as I arrowed and not at the left-hand side; however, I got the Windows error tone when I tried to type the number 7 in front of the number after pressing home. I was not able to type anything in that edit box.",
+   "seconds": 145.4032423000026,
+   "visits": 1,
+   "native": {
+    "wx_class": "SpinCtrlDouble",
+    "wx_style": "0x00284000",
+    "wx_name": "wxSpinCtrlDouble",
+    "win32_class": "wxWindowNR",
+    "win32_style": "0x52010000",
+    "win32_exstyle": "0x00010000",
+    "child_classes": "Edit+msctls_updown32"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 22,
+    "nav_keys": 17,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M01": {
+   "title": "Multi-line edit box, plain",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 196.70827669999926,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000021",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211044",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 7,
+    "keys": 59,
+    "nav_keys": 28,
+    "caret_moves": 38,
+    "last_position": 10,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M02": {
+   "title": "Multi-line read-only box, plain (the family default)",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 103.19309829999838,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 5,
+    "keys": 41,
+    "nav_keys": 25,
+    "caret_moves": 24,
+    "last_position": 13,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M03": {
+   "title": "Multi-line read-only box, plain, no wrapping",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 51.6509901999998,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x40000030",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x523118C4",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 21,
+    "nav_keys": 17,
+    "caret_moves": 17,
+    "last_position": 14,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M04": {
+   "title": "Multi-line read-only box, RichEdit (Quill Weather today)",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct only after I panned or pressed a routing key",
+   "after": "Not answered",
+   "notes": "If I panned, I then saw braille, but otherwise, the display was blank except for a blinking cursor. The minute I pressed an arrow key, the display went blank again.",
+   "seconds": 137.8285167000031,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 34,
+    "nav_keys": 28,
+    "caret_moves": 28,
+    "last_position": 14,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M05": {
+   "title": "Multi-line edit box, RichEdit",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "totally blank, even when panning. the cursor itself moved but no actual brailled text.",
+   "seconds": 108.9998792999977,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080A1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213044",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 50,
+    "nav_keys": 32,
+    "caret_moves": 41,
+    "last_position": 5,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M06": {
+   "title": "Multi-line read-only box, RichEdit with links",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "blank except for a blank cursor. I did get the link spoken but since the display was blank, I did not get it brailled.",
+   "seconds": 110.23069960000066,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000090B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 50,
+    "nav_keys": 43,
+    "caret_moves": 43,
+    "last_position": 744,
+    "last_line": 14,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M07": {
+   "title": "Multi-line read-only box, RichEdit, no wrapping",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank again except for the cursor, which did move with the arrows.",
+   "seconds": 48.873116599999776,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x400080B0",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x523138C4",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 20,
+    "nav_keys": 16,
+    "caret_moves": 16,
+    "last_position": 10,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M08": {
+   "title": "Multi-line edit box, RichEdit, no wrapping",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank except for cursor. Panning didn't work either.",
+   "seconds": 73.95867789999829,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x400080A0",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x523130C4",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 36,
+    "nav_keys": 22,
+    "caret_moves": 30,
+    "last_position": 22,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M09": {
+   "title": "Multi-line read-only box, old RichEdit",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Again, just the cursor.",
+   "seconds": 42.998602600000595,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000000B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 24,
+    "nav_keys": 18,
+    "caret_moves": 16,
+    "last_position": 10,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M10": {
+   "title": "Multi-line read-only box, plain, no scroll bar",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 65.11616130000039,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000033",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52011804",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 26,
+    "nav_keys": 19,
+    "caret_moves": 17,
+    "last_position": 22,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M11": {
+   "title": "Multi-line edit box where Tab types a tab",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "It worked, but the keystrokes given, control+tab and alt+S, did not exit the box for me.",
+   "seconds": 314.2886072000001,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000061",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211044",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 204,
+    "nav_keys": 56,
+    "caret_moves": 101,
+    "last_position": 1446,
+    "last_line": 30,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M12": {
+   "title": "Multi-line read-only box, RichEdit, selection always shown",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Back to the blank display with only a cursor.",
+   "seconds": 47.925707300000795,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0000A0B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213944",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 24,
+    "nav_keys": 18,
+    "caret_moves": 16,
+    "last_position": 10,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M13": {
+   "title": "Multi-line read-only box, plain, best wrap",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 30.99148140000034,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000030",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 22,
+    "nav_keys": 17,
+    "caret_moves": 16,
+    "last_position": 10,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M14": {
+   "title": "Very long read-only text, plain",
+   "group": "Multi-line text",
+   "speech": "Silent",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "when doing the page-down, speech did not read as I pressed it. It did when I used the arrow keys. Braille kept up just fine.",
+   "seconds": 108.82825120000052,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200",
+    "text_set_after_creation": 147353
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 22,
+    "nav_keys": 15,
+    "caret_moves": 15,
+    "last_position": 0,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M15": {
+   "title": "Very long read-only text, RichEdit",
+   "group": "Multi-line text",
+   "speech": "Silent",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Speech did not keep up with the page-down again, nad we had a blank braille display with just a cursor.",
+   "seconds": 82.82901100000163,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000",
+    "text_set_after_creation": 147353
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 17,
+    "nav_keys": 14,
+    "caret_moves": 14,
+    "last_position": 0,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M16": {
+   "title": "Selecting text, plain read-only box",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Not answered",
+   "after": "Not answered",
+   "notes": "Right text, but the selection was not marked.",
+   "seconds": 145.6457334000006,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 62,
+    "nav_keys": 44,
+    "caret_moves": 40,
+    "last_position": 92,
+    "last_line": 3,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M17": {
+   "title": "Selecting text, RichEdit read-only box",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank with just a cursor.",
+   "seconds": 47.94766620000155,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 5,
+    "caret_moves": 2,
+    "last_position": 90,
+    "last_line": 3,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M18": {
+   "title": "RichEdit edit box with formatted text",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct only after I panned or pressed a routing key",
+   "after": "Not answered",
+   "notes": "It was correct after panning, but also, even when panning, sometimes it read a different line than I was on.",
+   "seconds": 165.56916400000046,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080A1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213044",
+    "win32_exstyle": "0x00000000",
+    "formatting": "line 3 bold, line 5 18 point"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 14,
+    "nav_keys": 13,
+    "caret_moves": 13,
+    "last_position": 132,
+    "last_line": 4,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M19": {
+   "title": "Reading continuously (say all)",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Showed something else (a name, a type, or a message)",
+   "after": "Not answered",
+   "notes": "the braille display did not follow the speech and moved down to line 7, which was one line after I was going to stop. it stayed there, even when lines 2 and 3 were read.",
+   "seconds": 89.1755753000034,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 42,
+    "nav_keys": 38,
+    "caret_moves": 38,
+    "last_position": 262,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "M20": {
+   "title": "Reading continuously (say all), RichEdit",
+   "group": "Multi-line text",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "blank with cursor.",
+   "seconds": 36.44174550000025,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 39,
+    "nav_keys": 37,
+    "caret_moves": 37,
+    "last_position": 274,
+    "last_line": 7,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "D01": {
+   "title": "Text replaced while you read, plain box",
+   "group": "Text that changes while you read",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 98.48830089999683,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 24,
+    "nav_keys": 16,
+    "caret_moves": 13,
+    "last_position": 218,
+    "last_line": 5,
+    "selection_changes": 0,
+    "actions": [
+     "22:07:20 Change the text in 5 seconds",
+     "22:07:25 text replaced, caret kept"
+    ]
+   },
+   "build_error": ""
+  },
+  "D02": {
+   "title": "Text replaced while you read, RichEdit box",
+   "group": "Text that changes while you read",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank with cursor. the cursor disappeared after I pressed the alt+C and waited 10 seconds. I assume this was when it updated. the speech did not tell me that the lines were updated until I did the down arrow and up arrow, which it did in the previous test.",
+   "seconds": 101.0529600000009,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 7,
+    "caret_moves": 7,
+    "last_position": 213,
+    "last_line": 5,
+    "selection_changes": 0,
+    "actions": [
+     "22:08:23 Change the text in 5 seconds",
+     "22:08:28 text replaced, caret kept"
+    ]
+   },
+   "build_error": ""
+  },
+  "D03": {
+   "title": "A status line changes while you read",
+   "group": "Text that changes while you read",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 83.44945419999567,
+   "visits": 2,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 15,
+    "nav_keys": 10,
+    "caret_moves": 10,
+    "last_position": 218,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": [
+     "22:12:51 Change the status line in 5 seconds"
+    ]
+   },
+   "build_error": ""
+  },
+  "D04": {
+   "title": "The status bar changes while you read",
+   "group": "Text that changes while you read",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "Status bar changed but no braille or speech change.",
+   "seconds": 55.68314770000143,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 8,
+    "nav_keys": 5,
+    "caret_moves": 5,
+    "last_position": 218,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": [
+     "22:13:39 Change the status bar in 5 seconds"
+    ]
+   },
+   "build_error": ""
+  },
+  "F01": {
+   "title": "A QUILL message while reading, plain box",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "",
+   "seconds": 112.27165370000148,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 15,
+    "nav_keys": 6,
+    "caret_moves": 6,
+    "last_position": 266,
+    "last_line": 7,
+    "selection_changes": 0,
+    "actions": [
+     "22:15:16 Send the message in 5 seconds",
+     "22:15:21 sent by QUILL engine (JAWS); error=None"
+    ]
+   },
+   "build_error": ""
+  },
+  "F02": {
+   "title": "A QUILL message while reading, RichEdit box",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "When I pressed arrows, I got a blank display with a cursor. I did get the message displayed in braille, and when I pressed down arrow, it went back to the blank display with cursor.",
+   "seconds": 81.60864640000364,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 9,
+    "nav_keys": 6,
+    "caret_moves": 6,
+    "last_position": 260,
+    "last_line": 7,
+    "selection_changes": 0,
+    "actions": [
+     "22:16:30 Send the message in 5 seconds",
+     "22:16:35 sent by QUILL engine (JAWS); error=None"
+    ]
+   },
+   "build_error": ""
+  },
+  "F03": {
+   "title": "A QUILL message four times while reading",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "",
+   "seconds": 123.93311050000193,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 37,
+    "nav_keys": 31,
+    "caret_moves": 31,
+    "last_position": 523,
+    "last_line": 10,
+    "selection_changes": 0,
+    "actions": [
+     "22:18:09 Send the message 4 times, 5 seconds apart",
+     "22:18:14 sent by QUILL engine (JAWS); error=None",
+     "22:18:19 sent by QUILL engine (JAWS); error=None",
+     "22:18:24 sent by QUILL engine (JAWS); error=None",
+     "22:18:29 sent by QUILL engine (JAWS); error=None",
+     "22:18:53 Send the message 4 times, 5 seconds apart",
+     "22:18:58 sent by QUILL engine (JAWS); error=None",
+     "22:19:03 sent by QUILL engine (JAWS); error=None",
+     "22:19:08 sent by QUILL engine (JAWS); error=None",
+     "22:19:13 sent by QUILL engine (JAWS); error=None"
+    ]
+   },
+   "build_error": ""
+  },
+  "F04": {
+   "title": "Prism bridge: speak and braille",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "",
+   "seconds": 59.31898419999925,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 9,
+    "nav_keys": 6,
+    "caret_moves": 6,
+    "last_position": 266,
+    "last_line": 7,
+    "selection_changes": 0,
+    "actions": [
+     "22:20:03 Send the message in 5 seconds",
+     "22:20:08 sent: speak() then braille() by Prism JAWS"
+    ]
+   },
+   "build_error": ""
+  },
+  "F05": {
+   "title": "Prism bridge: braille only",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "",
+   "seconds": 182.1874075999949,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 24,
+    "nav_keys": 16,
+    "caret_moves": 16,
+    "last_position": 266,
+    "last_line": 7,
+    "selection_changes": 0,
+    "actions": [
+     "22:22:55 Send the message in 5 seconds",
+     "22:23:00 sent: braille() only by Prism JAWS"
+    ]
+   },
+   "build_error": ""
+  },
+  "F06": {
+   "title": "Prism bridge: speech only",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message never appeared on the display",
+   "notes": "",
+   "seconds": 68.48955690000003,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 7,
+    "caret_moves": 7,
+    "last_position": 218,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": [
+     "22:23:56 Send the message in 5 seconds",
+     "22:24:01 sent: speak() only by Prism JAWS"
+    ]
+   },
+   "build_error": ""
+  },
+  "F07": {
+   "title": "accessible_output2 bridge: speak and braille",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "",
+   "seconds": 49.11689520000073,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 9,
+    "nav_keys": 6,
+    "caret_moves": 6,
+    "last_position": 266,
+    "last_line": 7,
+    "selection_changes": 0,
+    "actions": [
+     "22:25:00 Send the message in 5 seconds",
+     "22:25:05 sent: speak() then braille() by accessible_output2 Jaws"
+    ]
+   },
+   "build_error": ""
+  },
+  "F08": {
+   "title": "JAWS BrailleString, sent directly",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "Interestingly, speech did not read the message.",
+   "seconds": 63.80519450000429,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 9,
+    "nav_keys": 6,
+    "caret_moves": 6,
+    "last_position": 266,
+    "last_line": 7,
+    "selection_changes": 0,
+    "actions": [
+     "22:25:55 Send the message in 5 seconds",
+     "22:26:00 sent: JAWS RunFunction BrailleString; returned True"
+    ]
+   },
+   "build_error": ""
+  },
+  "F09": {
+   "title": "JAWS BrailleMessage (flash message), sent directly",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message appeared, then the display returned to my line by itself",
+   "notes": "this time braille work perfectly, but again, no message was read by speech.",
+   "seconds": 55.36259319999954,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 8,
+    "nav_keys": 5,
+    "caret_moves": 5,
+    "last_position": 218,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": [
+     "22:26:55 Send the message in 5 seconds",
+     "22:27:00 sent: JAWS RunFunction BrailleMessage; returned True"
+    ]
+   },
+   "build_error": ""
+  },
+  "F10": {
+   "title": "JAWS SayString, speech only",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message never appeared on the display",
+   "notes": "speech said the message this time, but nothing on the display, though it worked when I arrowed.",
+   "seconds": 58.606511600002705,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 5,
+    "caret_moves": 5,
+    "last_position": 218,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": [
+     "22:27:53 Send the message in 5 seconds",
+     "22:27:58 sent: JAWS SayString, no braille; returned True"
+    ]
+   },
+   "build_error": ""
+  },
+  "F12": {
+   "title": "A QUILL message while you are in a list",
+   "group": "Messages and flash messages",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "",
+   "seconds": 90.74371470000187,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListBox",
+    "wx_style": "0x00000020",
+    "wx_name": "listBox",
+    "win32_class": "ListBox",
+    "win32_style": "0x52210181",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 20,
+    "nav_keys": 15,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 14,
+    "actions": [
+     "22:29:26 Send the message in 5 seconds",
+     "22:29:31 sent by QUILL engine (JAWS); error=None"
+    ]
+   },
+   "build_error": ""
+  },
+  "L01": {
+   "title": "List box, one row at a time",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 66.96807110000373,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListBox",
+    "wx_style": "0x00000020",
+    "wx_name": "listBox",
+    "win32_class": "ListBox",
+    "win32_style": "0x52210181",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 15,
+    "nav_keys": 12,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 11,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L02": {
+   "title": "List box, several rows can be selected",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "when I used the control+space to select, speech nor braille gave any indication of them being selected.",
+   "seconds": 137.50397599999997,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListBox",
+    "wx_style": "0x00000080",
+    "wx_name": "listBox",
+    "win32_class": "ListBox",
+    "win32_style": "0x52210981",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 27,
+    "nav_keys": 20,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 19,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L03": {
+   "title": "List box with check boxes",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 62.14542910000455,
+   "visits": 1,
+   "native": {
+    "wx_class": "CheckListBox",
+    "wx_style": "0x00000100",
+    "wx_name": "listBox",
+    "win32_class": "ListBox",
+    "win32_style": "0x522101D1",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 15,
+    "nav_keys": 11,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 11,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L04": {
+   "title": "List with columns",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "Ciontrol+alt+right arrow did not work, but JAWS+control 1, 2, and 3 did.",
+   "seconds": 117.84982830000081,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListCtrl",
+    "wx_style": "0x00002020",
+    "wx_name": "listCtrl",
+    "win32_class": "SysListView32",
+    "win32_style": "0x5231004D",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "SysHeader32"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 41,
+    "nav_keys": 19,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 10,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L05": {
+   "title": "List with columns, several rows can be selected",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 61.08034420000331,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListCtrl",
+    "wx_style": "0x00000020",
+    "wx_name": "listCtrl",
+    "win32_class": "SysListView32",
+    "win32_style": "0x52310049",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "SysHeader32"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 17,
+    "nav_keys": 10,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 10,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L06": {
+   "title": "List with columns, virtual",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "When i pressed home, speech did not read the line for Austin, but braille displayed it. I could have been pressing down on my keys for home, as I need to press FN+left arrow on the mantis.",
+   "seconds": 86.58244920000288,
+   "visits": 1,
+   "native": {
+    "wx_class": "Virtual",
+    "wx_style": "0x00002220",
+    "wx_name": "listCtrl",
+    "win32_class": "SysListView32",
+    "win32_style": "0x5231104D",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "SysHeader32"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 12,
+    "nav_keys": 10,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 9,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L07": {
+   "title": "List with columns, no header row",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "this time, speech read everything correctly.",
+   "seconds": 48.03718139999546,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListCtrl",
+    "wx_style": "0x00002820",
+    "wx_name": "listCtrl",
+    "win32_class": "SysListView32",
+    "win32_style": "0x5231404D",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "SysHeader32"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 8,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 9,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L08": {
+   "title": "List with columns and grid lines",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 36.22423159999744,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListCtrl",
+    "wx_style": "0x00002023",
+    "wx_name": "listCtrl",
+    "win32_class": "SysListView32",
+    "win32_style": "0x5231004D",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "SysHeader32"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 11,
+    "nav_keys": 9,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 9,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L09": {
+   "title": "Tree",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 62.81531279999763,
+   "visits": 1,
+   "native": {
+    "wx_class": "TreeCtrl",
+    "wx_style": "0x0800201D",
+    "wx_name": "treeCtrl",
+    "win32_class": "SysTreeView32",
+    "win32_style": "0x52011825",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 12,
+    "nav_keys": 10,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 6,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L10": {
+   "title": "Tree with a hidden root",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 39.92378460000327,
+   "visits": 1,
+   "native": {
+    "wx_class": "TreeCtrl",
+    "wx_style": "0x08000809",
+    "wx_name": "treeCtrl",
+    "win32_class": "SysTreeView32",
+    "win32_style": "0x52010827",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 9,
+    "nav_keys": 8,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 5,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L11": {
+   "title": "Drop-down list",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 61.858475900000485,
+   "visits": 1,
+   "native": {
+    "wx_class": "Choice",
+    "wx_style": "0x00000000",
+    "wx_name": "choice",
+    "win32_class": "ComboBox",
+    "win32_style": "0x56010203",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 19,
+    "nav_keys": 15,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 14,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L12": {
+   "title": "Read-only combo box",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 33.55542019999848,
+   "visits": 1,
+   "native": {
+    "wx_class": "ComboBox",
+    "wx_style": "0x00000010",
+    "wx_name": "comboBox",
+    "win32_class": "ComboBox",
+    "win32_style": "0x56010243",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 9,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 9,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L13": {
+   "title": "Combo box you can type in",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 82.5639302999989,
+   "visits": 1,
+   "native": {
+    "wx_class": "ComboBox",
+    "wx_style": "0x00000020",
+    "wx_name": "comboBox",
+    "win32_class": "ComboBox",
+    "win32_style": "0x56010242",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "Edit"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 34,
+    "nav_keys": 21,
+    "caret_moves": 11,
+    "last_position": 3,
+    "last_line": -1,
+    "selection_changes": 15,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "L14": {
+   "title": "List rows replaced while you are in the list",
+   "group": "Lists, trees and drop-downs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 66.16944560000411,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListBox",
+    "wx_style": "0x00000020",
+    "wx_name": "listBox",
+    "win32_class": "ListBox",
+    "win32_style": "0x52210181",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 9,
+    "nav_keys": 6,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 6,
+    "actions": [
+     "22:45:41 Change every row in 5 seconds",
+     "22:45:46 list refilled with Set(), selection restored"
+    ]
+   },
+   "build_error": ""
+  },
+  "C01": {
+   "title": "Check box",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 19.15663539999514,
+   "visits": 1,
+   "native": {
+    "wx_class": "CheckBox",
+    "wx_style": "0x00004000",
+    "wx_name": "check",
+    "win32_class": "Button",
+    "win32_style": "0x52010002",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 2,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 2,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C02": {
+   "title": "Radio buttons",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 33.679446299996926,
+   "visits": 1,
+   "native": {
+    "wx_class": "RadioButton",
+    "wx_style": "0x00000004",
+    "wx_name": "radioButton",
+    "win32_class": "Button",
+    "win32_style": "0x52030004",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 5,
+    "keys": 1,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C03": {
+   "title": "Button and toggle button",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 32.5200354999979,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 3,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C04": {
+   "title": "Slider",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 40.47956059999706,
+   "visits": 1,
+   "native": {
+    "wx_class": "Slider",
+    "wx_style": "0x00000004",
+    "wx_name": "slider",
+    "win32_class": "msctls_trackbar32",
+    "win32_style": "0x52010050",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 9,
+    "nav_keys": 8,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 8,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C05": {
+   "title": "Progress bar",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Showed something else (a name, a type, or a message)",
+   "after": "Not answered",
+   "notes": "Speech said 10% after I pressed the \"start the sample download\" button; however, braille did not show me the progress bar.",
+   "seconds": 82.26458329999878,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 3,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C06": {
+   "title": "Tabs",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 50.98947419999604,
+   "visits": 1,
+   "native": {
+    "wx_class": "Notebook",
+    "wx_style": "0x00080010",
+    "wx_name": "notebook",
+    "win32_class": "_wx_SysTabCtl32",
+    "win32_style": "0x56010040",
+    "win32_exstyle": "0x00010000",
+    "child_classes": "wxWindowNR+Static+Edit+wxWindowNR+Static+Edit+msctls_updown32+wxWindowNR+Static+Edit"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 5,
+    "nav_keys": 4,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C07": {
+   "title": "Link",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 42.507100199996785,
+   "visits": 1,
+   "native": {
+    "wx_class": "HyperlinkCtrl",
+    "wx_style": "0x00200009",
+    "wx_name": "hyperlink",
+    "win32_class": "SysLink",
+    "win32_style": "0x52010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C08": {
+   "title": "Folder picker",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Right text, but the cursor is missing or in the wrong place",
+   "after": "Not answered",
+   "notes": "the text was there, but the cursor stayed on the left side, at the S in sample text.",
+   "seconds": 63.63997159999417,
+   "visits": 1,
+   "native": {
+    "wx_class": "DirPickerCtrl",
+    "wx_style": "0x00280402",
+    "wx_name": "dirpicker",
+    "win32_class": "wxWindowNR",
+    "win32_style": "0x52010000",
+    "win32_exstyle": "0x00010000",
+    "child_classes": "Edit+Button"
+   },
+   "observed": {
+    "focus_count": 0,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C09": {
+   "title": "Section that opens and closes",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 55.99480459999904,
+   "visits": 1,
+   "native": {
+    "wx_class": "CollapsiblePane",
+    "wx_style": "0x00280000",
+    "wx_name": "collapsiblePane",
+    "win32_class": "wxWindowNR",
+    "win32_style": "0x52010000",
+    "win32_exstyle": "0x00010000",
+    "child_classes": "wxWindowNR+wxWindowNR+Button"
+   },
+   "observed": {
+    "focus_count": 0,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 2,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "C10": {
+   "title": "Text that cannot take focus",
+   "group": "Buttons, check boxes and other controls",
+   "speech": "Wrong: it read something else",
+   "braille": "Showed something else (a name, a type, or a message)",
+   "after": "Not answered",
+   "notes": "when I used JAWS cursor and up arrowed, JAWS just brailled and said S and got stuck there.",
+   "seconds": 114.24392889999581,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 1,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "W01": {
+   "title": "Menu bar",
+   "group": "Menus, status bar and dialogs",
+   "speech": "Not answered",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 58.340676100000564,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "W02": {
+   "title": "Status bar",
+   "group": "Menus, status bar and dialogs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 61.87704759999906,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "W03": {
+   "title": "Message box",
+   "group": "Menus, status bar and dialogs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 45.84403409999504,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 1,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "W04": {
+   "title": "Dialog",
+   "group": "Menus, status bar and dialogs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 51.30047049999848,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 5,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "W05": {
+   "title": "Window title",
+   "group": "Menus, status bar and dialogs",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 30.434666100001778,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q01": {
+   "title": "QUILL's editor as shipped (both braille fixes on)",
+   "group": "QUILL: the document editor",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "totally blank, and line 30 was not blank.",
+   "seconds": 121.77360249999765,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0020A0A0",
+    "wx_name": "Document",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213144",
+    "win32_exstyle": "0x00000000",
+    "surface_kind": "richedit_rtf",
+    "emulate_system_edit": true,
+    "border": false
+   },
+   "observed": {
+    "focus_count": 5,
+    "keys": 67,
+    "nav_keys": 40,
+    "caret_moves": 45,
+    "last_position": 1524,
+    "last_line": 33,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q02": {
+   "title": "QUILL's editor with both braille fixes off",
+   "group": "QUILL: the document editor",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "totally blank again.",
+   "seconds": 95.01123189999635,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0000A0A0",
+    "wx_name": "Document",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213144",
+    "win32_exstyle": "0x00000000",
+    "surface_kind": "richedit_rtf",
+    "emulate_system_edit": false,
+    "border": true
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 66,
+    "nav_keys": 50,
+    "caret_moves": 53,
+    "last_position": 91,
+    "last_line": 3,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q03": {
+   "title": "QUILL's editor: no border, system-edit fix off",
+   "group": "QUILL: the document editor",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "totally blank. speech did say blank when I pressed control+end, both on this test and on the last one.",
+   "seconds": 74.56180519999907,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0020A0A0",
+    "wx_name": "Document",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213144",
+    "win32_exstyle": "0x00000000",
+    "surface_kind": "richedit_rtf",
+    "emulate_system_edit": false,
+    "border": false
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 36,
+    "nav_keys": 22,
+    "caret_moves": 29,
+    "last_position": 1524,
+    "last_line": 33,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q04": {
+   "title": "QUILL's editor: border, system-edit fix on",
+   "group": "QUILL: the document editor",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank once again.",
+   "seconds": 55.92038890000549,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0000A0A0",
+    "wx_name": "Document",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213144",
+    "win32_exstyle": "0x00000000",
+    "surface_kind": "richedit_rtf",
+    "emulate_system_edit": true,
+    "border": true
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 44,
+    "nav_keys": 31,
+    "caret_moves": 33,
+    "last_position": 152,
+    "last_line": 4,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q05": {
+   "title": "QUILL Lite's editor, plain text mode",
+   "group": "QUILL: the document editor",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank again, and again, control+tab and alt+s did not work for me. I had to use JAWS cursor to get me out of that edit box.",
+   "seconds": 274.9532368999935,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0000A0E0",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213144",
+    "win32_exstyle": "0x00000000",
+    "surface_kind": "richedit_rtf",
+    "mode": "plain"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 104,
+    "nav_keys": 28,
+    "caret_moves": 53,
+    "last_position": 94,
+    "last_line": 4,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q06": {
+   "title": "QUILL Lite's editor, rich text mode",
+   "group": "QUILL: the document editor",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "totally blank again.",
+   "seconds": 76.59549420000258,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0000A0E0",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213144",
+    "win32_exstyle": "0x00000000",
+    "surface_kind": "richedit_rtf",
+    "mode": "rich"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 41,
+    "nav_keys": 22,
+    "caret_moves": 30,
+    "last_position": 61,
+    "last_line": 2,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q10": {
+   "title": "Family reading field, default",
+   "group": "QUILL: reading boxes",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 55.32582299999922,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "Weather report",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200",
+    "reading_field": "defaults"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 27,
+    "nav_keys": 20,
+    "caret_moves": 18,
+    "last_position": 15,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q11": {
+   "title": "Family reading field, RichEdit",
+   "group": "QUILL: reading boxes",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank except for a cursor.",
+   "seconds": 29.74247469999682,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "Weather report",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000",
+    "reading_field": "rich=True"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 21,
+    "nav_keys": 17,
+    "caret_moves": 17,
+    "last_position": 15,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q12": {
+   "title": "Family reading field with links",
+   "group": "QUILL: reading boxes",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "blank except for cursor.",
+   "seconds": 26.905223599998862,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000090B1",
+    "wx_name": "Weather report",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000",
+    "reading_field": "urls=True"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 22,
+    "nav_keys": 18,
+    "caret_moves": 18,
+    "last_position": 14,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q13": {
+   "title": "Family reading field, no wrapping, fixed-pitch",
+   "group": "QUILL: reading boxes",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 29.17240490000404,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x40000030",
+    "wx_name": "Weather report",
+    "win32_class": "Edit",
+    "win32_style": "0x523118C4",
+    "win32_exstyle": "0x00000200",
+    "reading_field": "wrap=False, monospace=True"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 25,
+    "nav_keys": 18,
+    "caret_moves": 16,
+    "last_position": 12,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q14": {
+   "title": "Quill Weather's report box, exactly as shipped",
+   "group": "QUILL: reading boxes",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank except for cursor.",
+   "seconds": 38.35434189999796,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "Weather report",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000",
+    "emulate_system_edit": false
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 19,
+    "nav_keys": 15,
+    "caret_moves": 14,
+    "last_position": 5,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q15": {
+   "title": "Quill Weather's report box with links",
+   "group": "QUILL: reading boxes",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Blank except for a cursor.",
+   "seconds": 29.030921099998523,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000090B1",
+    "wx_name": "Weather report",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000",
+    "emulate_system_edit": false
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 22,
+    "nav_keys": 16,
+    "caret_moves": 14,
+    "last_position": 7,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q16": {
+   "title": "Quill Weather's report box plus the editor's braille fix",
+   "group": "QUILL: reading boxes",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "Not answered",
+   "notes": "Just a cursor.",
+   "seconds": 23.05010360000597,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "Weather report",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000",
+    "final_line_fix": true,
+    "emulate_system_edit": true
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 18,
+    "nav_keys": 14,
+    "caret_moves": 14,
+    "last_position": 7,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q20": {
+   "title": "Field named only for screen readers",
+   "group": "QUILL: names, groups and sliders",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Right text, but the cursor is missing or in the wrong place",
+   "after": "Not answered",
+   "notes": "Cursor was way on the left of the line.",
+   "seconds": 47.08161410000321,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000000",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52010080",
+    "win32_exstyle": "0x00000200",
+    "set_spoken_name": true
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 12,
+    "nav_keys": 12,
+    "caret_moves": 11,
+    "last_position": 6,
+    "last_line": 1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q21": {
+   "title": "Check boxes that announce their group",
+   "group": "QUILL: names, groups and sliders",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 20.337465599994175,
+   "visits": 1,
+   "native": {
+    "wx_class": "CheckBox",
+    "wx_style": "0x00004000",
+    "wx_name": "check",
+    "win32_class": "Button",
+    "win32_style": "0x52010002",
+    "win32_exstyle": "0x00000000",
+    "describe_group": 2
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 4,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 4,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q22": {
+   "title": "QUILL's radio group",
+   "group": "QUILL: names, groups and sliders",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 15.18306639999355,
+   "visits": 1,
+   "native": {
+    "wx_class": "GroupedRadioBox",
+    "wx_style": "0x00080000",
+    "wx_name": "radioBox",
+    "win32_class": "wxWindowNR",
+    "win32_style": "0x52000000",
+    "win32_exstyle": "0x00010000",
+    "child_classes": "Button+Button+Button+Button"
+   },
+   "observed": {
+    "focus_count": 0,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q23": {
+   "title": "Slider that reads a time",
+   "group": "QUILL: names, groups and sliders",
+   "speech": "Wrong: it read something else",
+   "braille": "Showed something else (a name, a type, or a message)",
+   "after": "Not answered",
+   "notes": "both speech and braille said 16 percent, even when right arrowing. when i pressed page down, braille and speech said 26%.",
+   "seconds": 74.14318500000081,
+   "visits": 1,
+   "native": {
+    "wx_class": "Slider",
+    "wx_style": "0x00000004",
+    "wx_name": "slider",
+    "win32_class": "msctls_trackbar32",
+    "win32_style": "0x52010050",
+    "win32_exstyle": "0x00000000",
+    "speak_time_value": true
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 11,
+    "nav_keys": 10,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 10,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q24": {
+   "title": "Slider with QUILL's keys",
+   "group": "QUILL: names, groups and sliders",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 32.58389339999849,
+   "visits": 1,
+   "native": {
+    "wx_class": "Slider",
+    "wx_style": "0x00000004",
+    "wx_name": "slider",
+    "win32_class": "msctls_trackbar32",
+    "win32_style": "0x52010050",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 16,
+    "nav_keys": 13,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 11,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q25": {
+   "title": "Status row made of cells",
+   "group": "QUILL: names, groups and sliders",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 23.755481899999722,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00200000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56018000",
+    "win32_exstyle": "0x00000000",
+    "mark_as_status_bar": true,
+    "mark_as_status_cell": [
+     true,
+     true,
+     true
+    ]
+   },
+   "observed": {
+    "focus_count": 5,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q26": {
+   "title": "Three-state check boxes",
+   "group": "QUILL: names, groups and sliders",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 29.504512100000284,
+   "visits": 1,
+   "native": {
+    "wx_class": "CheckBox",
+    "wx_style": "0x00003000",
+    "wx_name": "check",
+    "win32_class": "Button",
+    "win32_style": "0x52010005",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 3,
+    "keys": 7,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 7,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q30": {
+   "title": "QUILL's virtual list with columns",
+   "group": "QUILL: lists and tables",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 24.488793999997142,
+   "visits": 1,
+   "native": {
+    "wx_class": "VirtualReportList",
+    "wx_style": "0x00002220",
+    "wx_name": "listCtrl",
+    "win32_class": "SysListView32",
+    "win32_style": "0x5231104D",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "SysHeader32"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 9,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 9,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q31": {
+   "title": "Table Studio grid (QUILL speaks each cell itself)",
+   "group": "QUILL: lists and tables",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 53.1711168000038,
+   "visits": 1,
+   "native": {
+    "wx_class": "TableListCtrl",
+    "wx_style": "0x00042222",
+    "wx_name": "Weather by city grid",
+    "win32_class": "SysListView32",
+    "win32_style": "0x5221104D",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "SysHeader32"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 28,
+    "nav_keys": 15,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 4,
+    "actions": [
+     "23:19:32 table said: Sky, clear | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:33 table said: Temperature, 61 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:35 table said: Sky, clear | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:36 table said: Place, Austin | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:36 table said: Boston | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:37 table said: Sky, snow showers | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:37 table said: Temperature, 28 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:38 table said: Sky, snow showers | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=False, failed={}",
+     "23:19:38 table said: Place, Boston | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:40 table said: Boston | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:42 table said: Temperature, 28 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:50 table said: 35 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:51 table said: 28 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:19:54 table said: 35 degrees | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}"
+    ]
+   },
+   "build_error": ""
+  },
+  "Q32": {
+   "title": "List with QUILL's type-ahead",
+   "group": "QUILL: lists and tables",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 91.54730710000149,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListBox",
+    "wx_style": "0x00000020",
+    "wx_name": "listBox",
+    "win32_class": "ListBox",
+    "win32_style": "0x52210181",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 4,
+    "keys": 20,
+    "nav_keys": 12,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 12,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q33": {
+   "title": "List refilled in place by QUILL",
+   "group": "QUILL: lists and tables",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 38.11675770000147,
+   "visits": 1,
+   "native": {
+    "wx_class": "ListBox",
+    "wx_style": "0x00000020",
+    "wx_name": "listBox",
+    "win32_class": "ListBox",
+    "win32_style": "0x52210181",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 9,
+    "nav_keys": 7,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 7,
+    "actions": [
+     "23:22:02 Change every row in 5 seconds",
+     "23:22:07 refill_listbox kept the row: True"
+    ]
+   },
+   "build_error": ""
+  },
+  "Q34": {
+   "title": "Add and reorder list (Report Fields dialog)",
+   "group": "QUILL: lists and tables",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 43.007338999996136,
+   "visits": 1,
+   "native": {
+    "wx_class": "Button",
+    "wx_style": "0x00000000",
+    "wx_name": "button",
+    "win32_class": "Button",
+    "win32_style": "0x56010000",
+    "win32_exstyle": "0x00000000"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 0,
+    "nav_keys": 0,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": [
+     "23:22:37 dialog said: Entered Report Fields dialog | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:22:46 dialog said: Moved Wind gusts to 2 of 3. | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:22:54 dialog said: Moved Snowfall in the last 15 minutes to 2 of 3. | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:22:59 dialog said: Exited Report Fields dialog | sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}",
+     "23:22:59 dialog returned ['precipitation', 'snowfall', 'wind_gusts_10m']"
+    ]
+   },
+   "build_error": ""
+  },
+  "Q35": {
+   "title": "Spreadsheet-style grid",
+   "group": "QUILL: lists and tables",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "Not answered",
+   "notes": "",
+   "seconds": 54.79216109999834,
+   "visits": 1,
+   "native": {
+    "wx_class": "Grid",
+    "wx_style": "0x-3FFC0000",
+    "wx_name": "grid",
+    "win32_class": "wxWindowNR",
+    "win32_style": "0x52300000",
+    "win32_exstyle": "0x00000000",
+    "child_classes": "wxWindowNR+wxWindowNR+wxWindowNR+wxWindowNR"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 35,
+    "nav_keys": 6,
+    "caret_moves": 0,
+    "last_position": -1,
+    "last_line": -1,
+    "selection_changes": 0,
+    "actions": []
+   },
+   "build_error": ""
+  },
+  "Q40": {
+   "title": "QUILL's announcement engine alone, plain box",
+   "group": "QUILL: how the apps announce",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "",
+   "seconds": 40.071978100000706,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 12,
+    "nav_keys": 9,
+    "caret_moves": 9,
+    "last_position": 135,
+    "last_line": 4,
+    "selection_changes": 0,
+    "actions": [
+     "23:24:20 Send the message in 5 seconds",
+     "23:24:25 sent by QUILL engine (JAWS); error=None"
+    ]
+   },
+   "build_error": ""
+  },
+  "Q41": {
+   "title": "A QUILL message while reading Weather's report box",
+   "group": "QUILL: how the apps announce",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "blank with cursor. The message appeared, and I had to press down arrow, but got back to blank display with cursor.",
+   "seconds": 70.95851410000614,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x000080B1",
+    "wx_name": "Weather report",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213844",
+    "win32_exstyle": "0x00000000",
+    "emulate_system_edit": false
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 9,
+    "nav_keys": 6,
+    "caret_moves": 6,
+    "last_position": 260,
+    "last_line": 7,
+    "selection_changes": 0,
+    "actions": [
+     "23:25:09 Send the message in 5 seconds",
+     "23:25:14 sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}"
+    ]
+   },
+   "build_error": ""
+  },
+  "Q42": {
+   "title": "A QUILL message while editing in QUILL's editor",
+   "group": "QUILL: how the apps announce",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "The message never appeared on the display",
+   "notes": "blank display with just cursor and no message.",
+   "seconds": 47.713637700006075,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0020A0A0",
+    "wx_name": "Document",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213144",
+    "win32_exstyle": "0x00000000",
+    "surface_kind": "richedit_rtf",
+    "emulate_system_edit": true,
+    "border": false
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 10,
+    "nav_keys": 7,
+    "caret_moves": 7,
+    "last_position": 213,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": [
+     "23:26:07 Send the message in 5 seconds",
+     "23:26:12 sent by QUILL AnnouncementService (JAWS): spoke=True, brailled=True, failed={}"
+    ]
+   },
+   "build_error": ""
+  },
+  "Q43": {
+   "title": "A QUILL Lite message while editing in Lite's editor",
+   "group": "QUILL: how the apps announce",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Blank",
+   "after": "The message stayed until I pressed an arrow key",
+   "notes": "Blank displayt with cursor. Message appeared. Had to press down arrow and then blank again.",
+   "seconds": 74.25106780000351,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x0000A0E0",
+    "wx_name": "text",
+    "win32_class": "RICHEDIT50W",
+    "win32_style": "0x52213144",
+    "win32_exstyle": "0x00000000",
+    "surface_kind": "richedit_rtf",
+    "mode": "plain"
+   },
+   "observed": {
+    "focus_count": 1,
+    "keys": 23,
+    "nav_keys": 11,
+    "caret_moves": 17,
+    "last_position": 245,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": [
+     "23:26:58 Send the message in 5 seconds",
+     "23:27:03 sent by QUILL Lite ScreenReaderVoice (JAWS)"
+    ]
+   },
+   "build_error": ""
+  },
+  "Q44": {
+   "title": "A Windows notification (toast) while you read",
+   "group": "QUILL: how the apps announce",
+   "speech": "Correct: it read what I moved to",
+   "braille": "Correct: right text, cursor in the right place",
+   "after": "The message appeared, then the display returned to my line by itself",
+   "notes": "",
+   "seconds": 39.032616399999824,
+   "visits": 1,
+   "native": {
+    "wx_class": "TextCtrl",
+    "wx_style": "0x00000031",
+    "wx_name": "text",
+    "win32_class": "Edit",
+    "win32_style": "0x52211844",
+    "win32_exstyle": "0x00000200"
+   },
+   "observed": {
+    "focus_count": 2,
+    "keys": 7,
+    "nav_keys": 5,
+    "caret_moves": 5,
+    "last_position": 218,
+    "last_line": 6,
+    "selection_changes": 0,
+    "actions": [
+     "23:28:20 toast returned <wx._adv.NotificationMessage object at 0x0000026B4E9D7D10>"
+    ]
+   },
+   "build_error": ""
+  }
+}
+}
+-----END QUILL PROBE JSON-----

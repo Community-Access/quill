@@ -15,6 +15,12 @@ Cast** for the build you are running.
   changing subscription, listening, download, sync or privacy settings. Simple
   includes ordinary chapter navigation and Chapter List by default; specialist
   chapter analysis stays under More Actions.
+- **An interrupted download carries on where it stopped, on more podcasts.**
+  Some podcast servers send nothing that proves an episode is still the same
+  file, and those downloads started again from zero after every dropped
+  connection. Cast now asks for the last part it already has again, and
+  carries on only when the size and those bytes match. An episode that changed
+  still starts over.
 - **AI commands stay responsive.** Fixed AI menu commands, including Cast
   episode actions, becoming unresponsive after switching interface profiles or
   rebuilding menus (#5375).

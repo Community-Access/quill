@@ -698,7 +698,11 @@ treated as "couldn't check" on every computer, so an expired list stops every
 update. Every publish or promotion refreshes it. Between releases,
 `publish_release.py`, `promote_release.py`, `feed_tool.py verify` and
 `platform_report` (the release-feeds row) warn once any list is within 14 days
-of expiring. To refresh one without a release:
+of expiring. The weekly `feed-expiry` workflow looks further ahead: it opens an
+issue 45 days before the first date. It holds no key and signs nothing. To
+refresh every list, run `release-feeds` with `refresh_all` checked, approve
+`release-feed-signing`, and merge the pull request it opens. To refresh one
+without a release:
 
 ```powershell
 python scripts/feed_tool.py refresh --app radio

@@ -168,6 +168,9 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
           QUILL_PODCAST_INDEX_KEY: ${{ secrets.QUILL_PODCAST_INDEX_KEY }}
           QUILL_PODCAST_INDEX_SECRET: ${{ secrets.QUILL_PODCAST_INDEX_SECRET }}
+          # Empty until the last.fm pair is added; a listener then needs their own.
+          QUILL_LASTFM_API_KEY: ${{ secrets.QUILL_LASTFM_API_KEY }}
+          QUILL_LASTFM_SHARED_SECRET: ${{ secrets.QUILL_LASTFM_SHARED_SECRET }}
         run: |
           $version = $env:VERSION
           python scripts/fetch_build_deps.py

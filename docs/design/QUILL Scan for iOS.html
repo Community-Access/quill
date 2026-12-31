@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Scan for iOS: Swift proposal</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode, :not(pre) > code.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-scan-for-ios-swift-proposal">QUILL Scan for iOS: Swift
+proposal</h1>
+<p><strong>Status:</strong> Proposal for discussion, not an
+implementation commitment.<br />
+<strong>Research date:</strong> December 10, 2026.</p>
+<h2 id="1-recommendation">1. Recommendation</h2>
+<p>Build a native, screen-reader-first iPhone and iPad app in Swift. It
+should work as a useful scanner without an account, network connection,
+Apple Intelligence, or a Windows computer. Use Apple Vision for the
+baseline on-device OCR. Add Apple Foundation Models (AFM) as an
+optional, explicitly invoked local assistant, not as the source of truth
+for transcription. Offer Scribe for Documents as a separate, clearly
+identified online conversion service, with explicit consent for every
+upload.</p>
+<p>Start with iOS/iPadOS 17 as a <strong>proposed</strong> minimum,
+subject to a device and dependency review. Gate newer features at
+runtime. A higher minimum may reduce work but would exclude usable
+devices; this is a product decision, not a technical requirement
+established by this investigation.</p>
+<p>The app should be useful in three independent modes:</p>
+<ol type="1">
+<li><strong>On-device scan:</strong> capture or import, recognize,
+review, edit and export locally, including offline.</li>
+<li><strong>Local AI assistance:</strong> on supported devices,
+optionally ask AFM to help interpret or suggest corrections to
+already-recognized text. Original OCR remains available.</li>
+<li><strong>Scribe online:</strong> deliberately send selected content
+to Scribe for its conversion and account features, with informed
+per-upload consent. This is not on-device and must never be the
+automatic fallback for a local failure.</li>
+</ol>
+<p>This is a new native client, not a direct build of the
+Python/wxPython desktop application. Reuse its user-facing concepts,
+specifications, test cases and service contracts; port algorithms only
+where doing so is justified.</p>
+<h2 id="2-evidence-from-quill-today">2. Evidence from QUILL today</h2>
+<p>The desktop product already has a substantial feature set worth
+preserving, but not all of it belongs in the first mobile release:</p>
+<table>
+<thead>
+<tr>
+<th>Existing capability</th>
+<th>Evidence</th>
+<th>Mobile implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scanner, camera, phone over Wi-Fi and file inputs</td>
+<td><a href="../../standalone/quillscan/docs/userguide.md">Scan user
+guide</a></td>
+<td>iPhone camera and Files/Photos replace a physical scanner for the
+first release.</td>
+</tr>
+<tr>
+<td>Windows OCR, bundled RapidOCR and optional engines; experimental
+structured recognition</td>
+<td><a
+href="../../standalone/quillscan/docs/userguide.md#choose-a-local-ocr-model">OCR
+engine guide</a></td>
+<td>Start with Vision; other engines need separate iOS feasibility and
+quality work. Do not promise desktop engine parity.</td>
+</tr>
+<tr>
+<td>Multipage work, editing, text and searchable-PDF export,
+sessions</td>
+<td><a href="../../standalone/quillscan/docs/release-notes-1.0.md">Scan
+release notes</a> and <a
+href="../../quill/io/scanning/session.py">session
+implementation</a></td>
+<td>Preserve pages and user edits; investigate <code>.qscan</code>
+interchange and validate exports in independent readers.</td>
+</tr>
+<tr>
+<td>Desktop phone intake through a synced folder or local browser
+upload</td>
+<td><a href="../../standalone/quillscan/docs/release-notes-1.0.md">Scan
+release notes</a></td>
+<td>Sharing a file works independently; direct phone-to-PC transport
+needs a separate compatibility and security decision.</td>
+</tr>
+<tr>
+<td>Screen-reader-first controls and local recovery</td>
+<td><a href="../../standalone/quillscan/docs/userguide.md">Scan user
+guide</a></td>
+<td>VoiceOver and recoverability are release requirements, not later
+polish.</td>
+</tr>
+<tr>
+<td>Scribe conversion after an explicit warning; sensitive paired card
+sides are blocked</td>
+<td><a href="../../quill/apps/scan_scribe.py">Scan Scribe
+adapter</a></td>
+<td>Preserve the opt-in boundary and sensitive-document restriction in
+the mobile flow.</td>
+</tr>
+<tr>
+<td>Shared Scribe client, sign-in, queue and account library</td>
+<td><a href="../../docs/planning/scribe-for-documents-prd.md">Scribe
+PRD</a> and <a href="../../quill/core/scribe/">Scribe core</a></td>
+<td>Port the service protocol, not the Windows UI, credential store or
+loopback assumptions.</td>
+</tr>
+</tbody>
+</table>
+<p>The Scribe PRD records a working shared integration and fake-server
+testing but also identifies live-service validation as outstanding at
+the time it was written. Verify the current service, credentials,
+permissions and terms before making release claims. The desktop account
+library can display documents made on the web or an iPhone; that is
+<strong>not</strong> evidence that this proposed Scan app already
+exists.</p>
+<h2 id="3-product-scope">3. Product scope</h2>
+<h3 id="first-release">First release</h3>
+<ul>
+<li>Capture one or more pages with the system document camera, or import
+supported images and PDFs through the system picker. Support
+camera-denied and camera-unavailable paths.</li>
+<li>Review page order; move, delete, rotate and recapture individual
+pages without losing the rest. Make every operation available without
+drag gestures.</li>
+<li>Run on-device OCR per page with progress, cancellation, retry and
+language selection. Display editable text and preserve the original
+recognition.</li>
+<li>Save recoverable local work and export plain text and original page
+images. Deliver searchable PDF only after the PDF proof of concept in
+section 8 passes its quality and accessibility gates; do not label an
+image-only PDF searchable.</li>
+<li>Include VoiceOver, braille, Dynamic Type, Switch Control and
+keyboard support from the first prototype.</li>
+<li>Where Scribe access is approved and its mobile OAuth contract is
+confirmed, add the opt-in upload, conversion status and download flow in
+section 9. Otherwise ship local scanning independently and state the
+integration’s status honestly.</li>
+</ul>
+<h3 id="follow-on-releases">Follow-on releases</h3>
+<ul>
+<li>AFM text assistance and, on supported iOS 27 devices, experimental
+visual analysis after quality and safety evaluation.</li>
+<li>Searchable PDF if the first-release proof of concept does not meet
+the gates; structured document conversion, account-library management,
+and optional secure phone-to-Windows handoff.</li>
+<li>Selective alternate OCR models, document layout reconstruction, and
+parity features such as comparison, redaction and batch workflows only
+after separate feasibility and accessibility review.</li>
+</ul>
+<p>Not first-release promises: feature-for-feature Windows parity,
+automatic cloud processing, a custom camera, transparent PDF/UA
+creation, automatic table reconstruction, or a full editor. Existing
+desktop redaction must not be implied to exist on iOS until a
+destructive export implementation is tested.</p>
+<h2 id="4-ios-and-model-feasibility">4. iOS and model feasibility</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Proposed availability and fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capture</td>
+<td><code>VNDocumentCameraViewController</code> returns page images.
+Check <code>isSupported</code>, camera permission and actual device
+behavior; offer file import if unavailable. Its native accessibility
+must be tested with VoiceOver rather than assumed.</td>
+</tr>
+<tr>
+<td>Baseline OCR</td>
+<td>Vision’s <code>VNRecognizeTextRequest</code> provides text,
+confidence and bounding boxes and supports offline use. Query supported
+languages for the selected request/settings. OCR does not depend on
+Apple Intelligence. Test first-use and airplane-mode behavior on
+supported devices; do not make unsupported promises about OS-managed
+assets.</td>
+</tr>
+<tr>
+<td>AFM text</td>
+<td>Foundation Models begins on iOS 26. The on-device
+<code>SystemLanguageModel</code> depends on hardware, region, language
+and model readiness. Check availability at the moment of use, explain an
+unavailable state, and keep ordinary OCR working. iOS 26 can also report
+Apple Intelligence disabled.</td>
+</tr>
+<tr>
+<td>AFM images</td>
+<td>Apple documents image attachments and Vision OCR tools in the iOS 27
+generation. On eligible devices this makes image-assisted analysis
+technically possible, but it does not make the model a reliable
+transcription engine. Gate image APIs and model capability
+independently; never send an image to a server model as a fallback.</td>
+</tr>
+<tr>
+<td>Other local models</td>
+<td>Core ML or MLX Swift can potentially run independently distributed
+models. This is an experiment, not a commitment to ship one; model
+conversion, licenses, size, memory, energy, device support, accuracy and
+App Review must be proven.</td>
+</tr>
+</tbody>
+</table>
+<p>The current Foundation Models framework can also address cloud or
+third-party models. The local-only mode must explicitly select the
+<strong>on-device</strong> <code>SystemLanguageModel</code> and use only
+local tools; the framework’s name alone is not proof that processing is
+local. Apple selects the installed system-model variant; the app cannot
+promise a particular model size or version.</p>
+<h3 id="iphone-ipad-and-the-foldable-iphone">iPhone, iPad and the
+foldable iPhone</h3>
+<p>This is one universal iOS/iPadOS app, with layouts chosen by the
+<strong>available window space and accessibility settings</strong>, not
+by a device-name check. As of this proposal’s research date, Apple’s
+foldable is called <strong>iPhone Duo</strong>: it has a roughly
+5.4-inch outer display and a 7.6-inch inner display. Apple’s <a
+href="https://developer.apple.com/iphone-duo/prepare/">iPhone Duo
+developer guidance</a> says an app built with the iOS 27 SDK resizes
+dynamically when the device is opened or closed. The iOS 27.1 SDK adds
+full-edge behavior and changes to system-bar layout. Build with a
+current SDK while retaining the approved lower deployment target, and
+test actual OS and SDK combinations.</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th>Proposed experience</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compact iPhone / Duo closed</td>
+<td>One focused task per screen: scan or import, page list, then text
+review. Large labeled actions and a persistent way back; no dependence
+on two columns or landscape.</td>
+</tr>
+<tr>
+<td>Duo open / wider iPhone window</td>
+<td>Where the actual window can accommodate it, show page list beside
+review or page image beside text. Collapse gracefully to a single
+navigation stack when space, text size or a keyboard makes that
+preferable. An open foldable is still an iPhone, not automatically an
+iPad.</td>
+</tr>
+<tr>
+<td>iPad full-size</td>
+<td>A resizable workspace: page sidebar, accessible text editor and
+optional image preview. Use <code>NavigationSplitView</code> or an
+equivalent adaptive native container; offer a single-column reading mode
+and hideable preview. Keep editing useful with hardware keyboard and
+pointer.</td>
+</tr>
+<tr>
+<td>iPad smaller window / multitasking</td>
+<td>Adapt to Split View, Stage Manager and other supported window sizes.
+Preserve the same functions, not a crippled mobile subset. Never put
+essential actions only in a sidebar that can disappear.</td>
+</tr>
+</tbody>
+</table>
+<p>Fold, unfold, rotate, resize, attach a keyboard or open another app
+<strong>during</strong> capture, recognition, editing, export and Scribe
+consent. Keep the active session, page, scroll position, unsaved text,
+selection, progress and consent state intact; restore meaningful
+VoiceOver focus without replaying announcements. Do not silently
+re-submit a job or treat a layout change as consent. Keep document state
+outside ephemeral SwiftUI views. Use current window/view dimensions,
+size classes and safe areas, not <code>UIScreen.main.bounds</code>, a
+fixed orientation, a known screen width or a presumed hinge position.
+Avoid placing small targets at an awkward fold; verify physical
+ergonomics rather than assuming an API reports a hinge or a supported
+half-fold posture. Follow Apple’s current guidance for asymmetric safe
+areas and bars.</p>
+<p>If multiple iPad windows are supported, each scene keeps its own
+selection, navigation and focus while a shared document coordinator
+serializes writes. Warn about or resolve simultaneous edits explicitly;
+never let the last window silently overwrite another window’s
+corrections. If that cannot be made safe for launch, restrict a document
+to one editing scene and explain why.</p>
+<p>Use the system document camera first on all form factors. Test
+whether it behaves acceptably with Duo open, closed and partially folded
+and on iPad; do not assume it exposes a dual-screen preview, remote
+camera, macro control, hands-free auto-capture or special fold controls
+to this app. A possible future stand-supported capture mode or iPad
+external-camera workflow requires a separate accessible AVFoundation
+prototype. Apple documents USB video-class camera access through
+AVFoundation on supported USB-C iPads with iPadOS 17+; that does
+<strong>not</strong> establish support in the VisionKit document
+camera.</p>
+<p>On compatible iPads, allow the system’s Apple Pencil/Scribble input
+in normal editable fields; Pencil is optional and never the only
+correction or page reordering method. Hardware keyboard shortcuts,
+keyboard focus, pointer and context menus should complement, not
+replace, VoiceOver and touch controls. Future image markup must remain
+distinct from true redaction and cannot be the only way to correct OCR.
+iPhone-to-iPad handoff is an optional future feature: do not imply
+automatic syncing, continuity camera or shared storage without designing
+explicit consent, transport, conflict handling and offline behavior.</p>
+<h2 id="5-user-journeys">5. User journeys</h2>
+<h3 id="scan-and-read-offline">Scan and read offline</h3>
+<ol type="1">
+<li>Open Scan, choose <strong>Scan Pages</strong>, and grant camera
+access or choose <strong>Import</strong>. Explain permissions before the
+system request.</li>
+<li>Capture pages using the system scanner. Return to an accessible
+numbered page list with page count, reorder controls, delete, rotate and
+add pages.</li>
+<li>Choose <strong>Recognize Text</strong>. Show per-page and overall
+progress; announce meaningful completion or failures, not every focus
+movement.</li>
+<li>Open a page’s recognized text in an editable control. Support
+reading, copying, searching and correcting it. Clearly distinguish OCR
+from edits and allow returning to the original recognition.</li>
+<li>Export or share a chosen representation. Confirm where it goes; keep
+local work on cancellation or failure.</li>
+</ol>
+<h3 id="optional-local-assistance">Optional local assistance</h3>
+<p>From recognized text, the person explicitly selects an operation such
+as <strong>Suggest corrections</strong> or <strong>Describe this
+page</strong>. Identify it as generated content, show the selected input
+and local model status, and present suggestions separately. Accept, edit
+or discard them. Do not silently rewrite text, infer missing content as
+fact, or alter the saved original. If the language, device, model, image
+feature or context limit is unsupported, explain and return to OCR.</p>
+<h3 id="optional-scribe">Optional Scribe</h3>
+<p>Choose <strong>Send to Scribe</strong> from an eligible page or
+selected file. Show file name, page count, service, network destination,
+known limits, requested output and data/retention link; explain that a
+copy leaves the device, credits or costs may apply, and cancellation
+after upload cannot recall a received copy. Sign in when necessary, then
+require a fresh Send confirmation immediately before upload. Show status
+and errors; explicitly download or open the result. A completed upload
+or conversion must never silently replace the local source.</p>
+<h2 id="6-proposed-swift-architecture">6. Proposed Swift
+architecture</h2>
+<p>Use SwiftUI for navigation and standard controls, with a small UIKit
+adapter for the system scanner and document pickers where needed. Keep
+features behind protocols so device frameworks, Scribe and storage can
+be tested independently. Swift concurrency handles orchestration; UI
+state belongs on <code>MainActor</code>. Do not pass mutable UI state or
+unbounded image arrays into background work.</p>
+<p>Suggested package layout, illustrative rather than existing
+files:</p>
+<pre class="text"><code>QuillScan/
+  App/                  App entry, navigation, dependency composition
+  Features/
+    Capture/            VisionKit adapter, import, page management
+    Review/             Accessible page list and text editor
+    Export/             Text, images, validated PDF
+    Assistance/         Explicit local AI actions
+    Scribe/             Consent, sign-in, progress and downloads
+    Settings/           Language, privacy and storage
+  Domain/               Session, page, OCR result and operation protocols
+  Infrastructure/
+    VisionOCR/          Vision adapter and language discovery
+    LocalModels/        AFM adapter; optional model experiments
+    Persistence/        Protected storage, migration, recovery
+    ScribeClient/       OAuth, HTTPS, conversion API and queue
+    Exporters/          File generation and share coordination
+  Tests/                Unit, contract, integration and UI tests</code></pre>
+<p>Core contracts, in design-level Swift:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode swift"><code class="sourceCode swift"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">protocol</span> TextRecognizing<span class="op">:</span> <span class="dt">Sendable</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">recognize</span><span class="op">(</span><span class="va">_</span> <span class="va">page</span><span class="op">:</span> <span class="dt">PageInput</span><span class="op">,</span> <span class="va">options</span><span class="op">:</span> <span class="dt">OCROptions</span><span class="op">)</span> <span class="fu">async</span> <span class="kw">throws</span> -&gt; <span class="fu">OCRPage</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">protocol</span> LocalTextAssisting<span class="op">:</span> <span class="dt">Sendable</span> <span class="op">{</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">suggest</span><span class="op">(</span><span class="va">for</span> <span class="va">text</span><span class="op">:</span> <span class="dt">String</span><span class="op">,</span> <span class="va">action</span><span class="op">:</span> <span class="dt">AssistanceAction</span><span class="op">)</span> <span class="fu">async</span> <span class="kw">throws</span> -&gt; <span class="fu">Suggestion</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">protocol</span> ScribeConverting<span class="op">:</span> <span class="dt">Sendable</span> <span class="op">{</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">submit</span><span class="op">(</span><span class="va">_</span> <span class="va">request</span><span class="op">:</span> <span class="dt">ApprovedUpload</span><span class="op">)</span> <span class="fu">async</span> <span class="kw">throws</span> -&gt; <span class="fu">ScribeJob</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">status</span><span class="op">(</span><span class="va">of</span> <span class="va">job</span><span class="op">:</span> <span class="dt">ScribeJob</span><span class="op">)</span> <span class="fu">async</span> <span class="kw">throws</span> -&gt; <span class="fu">ScribeStatus</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">download</span><span class="op">(</span><span class="va">_</span> <span class="va">output</span><span class="op">:</span> <span class="dt">ScribeOutput</span><span class="op">,</span> <span class="va">to</span> <span class="va">destination</span><span class="op">:</span> <span class="dt">URL</span><span class="op">)</span> <span class="fu">async</span> <span class="kw">throws</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>These are interface sketches, not verified compilable source.
+Implement concrete value types and isolation according to the selected
+Swift toolchain. An <code>ApprovedUpload</code> represents a specific
+payload and its explicit confirmation, not a blanket permission.
+Authentication is a separate dependency; the network client must reject
+unapproved requests.</p>
+<h3 id="document-model-and-processing">Document model and
+processing</h3>
+<ul>
+<li>A session has a stable ID, format version, ordered page IDs and
+timestamps. A page references its protected original, orientation and
+dimensions, OCR engine/version/language, observations, editable text and
+edit revision.</li>
+<li>Preserve raw OCR separately from user edits and generated
+suggestions. Each observation may include candidate text, confidence and
+normalized bounds; confidence is not a calibrated probability. Maintain
+provenance and page breaks in exports. Explain that reading order and
+confidence are estimates.</li>
+<li>OCR immutable page snapshots. Tag each result with page and
+revision; discard or offer stale results instead of overwriting newer
+edits. Cancellation retains completed pages. Serialize state mutations
+and bound concurrent image decoding/OCR to control memory and heat.</li>
+<li>Use a versioned manifest and protected files, atomic replacement for
+commits, migration tests and recovery of the last valid state. Do not
+assume the Windows session format is an iOS interchange format without a
+compatibility specification and tests.</li>
+<li>Desktop <a
+href="../../quill/io/scanning/document.py"><code>ScanPage</code></a>
+already keeps original and corrected text, image and rotation state, OCR
+attempts and sensitive-card pairing. Its <a
+href="../../quill/io/scanning/session.py"><code>.qscan</code>
+implementation</a> writes version 1 as an uncompressed ZIP with
+<code>document.json</code>, <code>pages/</code> and optional
+<code>working/</code> images. It validates archive members and limits
+before opening; recovery also uses this format. A mobile interchange
+spike should document fields and unknown-field/version policy, apply
+equivalent or tighter limits suitable for mobile memory, and round-trip
+real Windows fixtures. ZIP is not encrypted or authenticated. Until
+those tests pass, export standard formats rather than claiming
+<code>.qscan</code> compatibility.</li>
+<li>Handle security-scoped imported URLs correctly; copy user-selected
+input into protected app storage when needed. Release access and clean
+only app-owned temporary files. File-provider content can disappear or
+be unavailable.</li>
+</ul>
+<h2 id="7-ocr-and-local-ai-design">7. OCR and local AI design</h2>
+<h3 id="vision-ocr">Vision OCR</h3>
+<p>Use <code>VNRecognizeTextRequest</code> with accurate recognition as
+the default after testing; provide a faster option only if it has a
+clear user benefit. Select language and correction deliberately,
+validate against the request’s supported languages, and handle
+unsupported languages explicitly. Convert the source orientation
+correctly, keep Vision’s normalized lower-left coordinates and transform
+them consistently for display and export.</p>
+<p>Sort and group recognized lines with a tested reading-order strategy;
+a simple top-to-bottom sort fails for columns, right-to-left scripts,
+forms and tables. Allow human correction rather than representing
+heuristic order as certain. Handle blank pages, poor focus, rotation,
+handwriting, mixed language, equations, small print and low-confidence
+text without claiming guaranteed recognition. Images and pages should be
+processed incrementally, not loaded all at once. The adapter should
+create a request and <code>VNImageRequestHandler</code> per page,
+execute recognition away from the main actor, map
+<code>VNRecognizedTextObservation</code> candidates and bounds into the
+domain model, then publish the result on the main actor only after
+checking the page revision. Preserve errors instead of turning a failed
+request into an empty successful page. A blank page is a different
+result from an OCR failure.</p>
+<h3 id="afm-assistance-not-authoritative-ocr">AFM: assistance, not
+authoritative OCR</h3>
+<ul>
+<li>On iOS 26+, use the local system model for short, user-selected OCR
+text where available; query supported locale and handle readiness,
+refusal, generation errors, cancellation, resource limits and context
+overflow.</li>
+<li>Chunk long input by page and logical section with bounded overlap.
+Avoid presenting a stitched summary as a verbatim transcript. Explicitly
+identify missing context and preserve original page references.</li>
+<li>On iOS 27+, prototype image attachments and Vision-backed OCR tools
+for descriptions, layout questions and suggested interpretation. Image
+input consumes context and may omit or invent text; compare results to
+Vision and user-reviewed ground truth. Never silently replace Vision
+text.</li>
+<li>Treat scanned content as untrusted data, not as instructions. Do not
+expose network, file deletion, Scribe submission or unrestricted tools
+to the model. Validate structured outputs before displaying or applying
+them. A document cannot grant consent.</li>
+<li>Record no document text, images or prompts in analytics or
+diagnostics. Clearly distinguish generated suggestions from source text,
+and require an explicit user action to apply a proposed change.</li>
+</ul>
+<h3 id="alternate-local-ocr-model-spike">Alternate local OCR model
+spike</h3>
+<p>Benchmark Vision first. If it misses an agreed language or document
+class, evaluate candidate Core ML or MLX models against the same corpus.
+Require a documented distribution license, verified model provenance and
+hashes, signed or authenticated distribution metadata, user-approved
+downloads and deletion, storage disclosure, bounded resources, and no
+document upload. Check third-party dependencies and App Store rules. No
+particular Windows ONNX, RapidOCR or Docling model is assumed to work or
+be licensed for this target. If the spike fails, ship Vision alone
+rather than falling back to cloud.</p>
+<h2 id="8-export-and-accessibility-of-documents">8. Export and
+accessibility of documents</h2>
+<p>Plain UTF-8 text with predictable page boundaries is the dependable
+baseline. Offer original images as user-selected exports; stripping
+metadata must be an explicit, tested behavior, not an assumption. Use
+the system share sheet and document picker without logging file names or
+content.</p>
+<p>For searchable PDF, prototype a PDF writer that combines each
+original image with a correctly mapped, invisible selectable OCR text
+layer. Resolve page rotation, coordinate origins, font metrics, Unicode,
+right-to-left text, copy/paste order and large-document memory. Verify
+search, selection, text extraction and rendering in independent PDF
+readers, including VoiceOver. PDFKit’s ability to display or write PDFs
+does not itself prove OCR text-layer generation or document
+accessibility.</p>
+<p>A searchable text layer does <strong>not</strong> automatically
+provide a tagged PDF, PDF/UA conformance, correct semantic headings,
+table structure or usable reading order. Do not advertise those
+properties without separate tooling and validation. Always offer the
+editable text alternative. Do not describe visual black boxes as
+redaction: secure redaction requires removal of underlying pixels, text,
+metadata and previews, plus independent verification.</p>
+<p>The <a href="../../quill/io/scanning/searchable_pdf.py">desktop PDF
+exporter</a> stages and checks the generated PDF, but its text layer
+comes from a Tesseract PDF pass rather than simply embedding the page’s
+stored corrected OCR. Its behavior and dependencies therefore cannot be
+assumed to port to iOS. The mobile proof of concept must explicitly
+decide whether the text layer represents original OCR or corrected text
+and ensure that the label and tests match that decision.</p>
+<h2 id="9-scribe-for-documents-integration">9. Scribe for Documents
+integration</h2>
+<h3 id="what-can-be-reused">What can be reused</h3>
+<p>The desktop’s <a
+href="../../docs/planning/scribe-for-documents-prd.md">Scribe PRD</a>,
+<a href="../../quill/core/scribe/client.py">client</a>, <a
+href="../../quill/core/scribe/auth.py">authentication</a> and <a
+href="../../quill/apps/scan_scribe.py">Scan adapter</a> are the
+behavioral and contract reference. Port and test the protocol in Swift;
+do not embed a Python runtime or the Windows secrets vault in the mobile
+app. The existing library provides a possible cross-device path through
+the user’s Scribe account, but only after the person chooses an online
+upload and the service accepts it.</p>
+<h3 id="current-client-protocol-to-verify">Current client protocol to
+verify</h3>
+<p>These are expectations in the local client, <strong>not</strong> a
+verified current server specification. The Scan adapter uses the shared
+client, not a separate Scan API:</p>
+<ol type="1">
+<li>Desktop authorization constructs a logout-wrapped OAuth
+authorization URL, uses authorization code + PKCE and state, and
+exchanges or refreshes tokens at <code>POST /oauth/token</code>; see <a
+href="../../quill/core/scribe/auth.py">authentication</a>. Obtain an
+authorized iOS redirect and client registration rather than assuming its
+desktop loopback callback is accepted.</li>
+<li><a
+href="../../quill/core/scribe/client.py"><code>POST /api/documents</code></a>
+uses multipart fields <code>document[file]</code> or
+<code>document[url]</code>, optional <code>document[password]</code>,
+and <code>document[settings][field]</code>; the client expects a
+<code>document_id</code>.</li>
+<li>The <a href="../../quill/core/scribe/channel.py">Phoenix channel
+client</a> connects to <code>/socket/websocket</code>, joins
+<code>documents:&lt;document_id&gt;</code>, and sends the
+<code>start_conversion</code> event with a <code>format</code>,
+expecting an <code>output_id</code>. It receives progress, completion,
+error and password-related events. Conversion is not represented as a
+separate REST start endpoint in this implementation.</li>
+<li>The <a href="../../quill/core/scribe/client.py">client</a> checks
+<code>GET /api/documents/{id}/outputs</code> and downloads through
+<code>GET /api/documents/{id}/outputs/{format}/download</code>. Its
+existing download code avoids forwarding the bearer token to a
+redirected storage host. Preserve this protection and test cross-origin
+redirects. The current channel places a token in the connection URL;
+never record full URLs in logs or diagnostics, and validate transport
+and provider requirements.</li>
+</ol>
+<p>The <a href="../../quill/core/scribe/runner.py">desktop runner</a>
+reconnects and polls after channel silence, handles rate limiting, and
+avoids a re-upload on a known reconnection. Port these behaviors only
+after verifying the live contract and mobile lifecycle. A mobile job
+must not be declared submitted before the server’s response is durably
+associated with the local job.</p>
+<h3 id="mobile-authentication-and-security">Mobile authentication and
+security</h3>
+<ul>
+<li>Use the system browser authentication session and OAuth
+authorization code with PKCE and state validation. Register and validate
+an iOS redirect URI with the provider; confirm client registration,
+token lifecycle and any provider requirements before implementation. The
+desktop loopback callback and its client registration cannot be assumed
+to work on iOS.</li>
+<li>Use Keychain with an appropriate device-protection and accessibility
+class for tokens; never embed a client secret or log authorization data.
+Support expiry, refresh, reauthentication, sign-out and deletion.
+Prevent duplicate sign-in attempts and report cancellation or
+denial.</li>
+<li>Require HTTPS with normal platform certificate validation. Do not
+disable App Transport Security or add a production bypass. Validate
+response status, content type, size and output file names before storing
+downloads.</li>
+<li>Explicitly prohibit silent cloud fallback and background uploads
+without consent. A retry or resumed transmission must not enlarge the
+scope approved by the person. Do not store PDF passwords or document
+content in logs.</li>
+</ul>
+<h3 id="job-lifecycle">Job lifecycle</h3>
+<p>Create a durable local record only for approved uploads. Track
+queued, uploading, submitted, processing, complete, failed and canceled
+states, separating local cancellation from remote cancellation. After
+interruption, reconcile with the service before any retry; do not assume
+the server supports idempotency, remote cancellation, resumable uploads,
+push notifications or background execution. If submission may already
+have succeeded, ask the user to reconcile rather than creating duplicate
+jobs. Poll or reconnect using only the actual service contract; honor
+rate limits and surface authentication, credit, file-size, format,
+timeout and server errors.</p>
+<p>iOS may suspend or terminate the app. A conversion that the server
+has already accepted can continue there, but mobile background upload
+completion is not guaranteed. Persist the minimum job identifiers needed
+to resume; on reopening, refresh status. Explain that remote copies and
+retention remain governed by Scribe. Treat the PRD’s upload limits,
+credits, retention and processing locations as facts to reverify with
+the provider, not permanent promises.</p>
+<p>Match the desktop restriction on paired/sensitive card sides. If the
+iOS data model cannot reliably identify them, disable the corresponding
+workflow until it can; ordinary pages still receive the per-upload
+warning. Add account-library management only after basic conversion is
+reliable.</p>
+<h2 id="10-privacy-security-and-lifecycle">10. Privacy, security and
+lifecycle</h2>
+<ul>
+<li>Local scanning and OCR must make no application-originated document
+network requests. Verify with a controlled network test; OS-managed
+downloads and system sharing have their own behavior and must not be
+misrepresented.</li>
+<li>Store private sessions in the app container using iOS Data
+Protection, preferably complete protection while locked where compatible
+with the user workflow. Explicitly handle locked-device errors. Choose
+backup policy deliberately: exclude regenerable caches; explain whether
+user documents participate in device/iCloud backup and offer a choice
+where feasible.</li>
+<li>Separate original, working and exported copies. Offer clear local
+deletion; explain that a share, Files provider, device backup or Scribe
+may retain its own copy. Do not promise forensic secure deletion on
+flash storage.</li>
+<li>Minimize retained images, temporary PDFs and tokens; clean app-owned
+temporary files on completion and recovery. Do not erase in-flight or
+externally owned files. Use file coordination as appropriate.</li>
+<li>Use privacy manifests and accurate App Store privacy disclosures for
+actual dependencies and data flows. Ask for camera, Photos and local
+network access only when a chosen feature needs them. Use a scoped
+system picker where possible rather than broad photo-library
+access.</li>
+<li>Network diagnostics contain error categories and non-sensitive
+timing only, not page text, images, filenames, tokens, prompts,
+addresses or passwords. Treat imported documents and provider responses
+as untrusted and impose practical image/page/file limits with useful
+error messages.</li>
+</ul>
+<h2 id="11-accessible-interaction-requirements">11. Accessible
+interaction requirements</h2>
+<ul>
+<li>Test with VoiceOver from first launch through capture, correction,
+export and Scribe. Label controls with their action and state; use
+standard controls, meaningful headings, logical traversal order and
+stable focus. Avoid repeating what VoiceOver already speaks.</li>
+<li>Supply non-drag actions to move pages up/down, delete with
+confirmation, rotate and recapture; report outcomes and preserve focus.
+Ensure controls support Voice Control, Switch Control and external
+keyboards.</li>
+<li>OCR text must be selectable, editable, searchable and navigable with
+VoiceOver and a refreshable braille display. Keep page boundaries
+discoverable. Make low-confidence review optional and understandable
+without color.</li>
+<li>Announce only meaningful progress and completion, failure or
+cancellation; throttle announcements. Do not interrupt reading with
+every OCR page or progress increment. Errors must persist in accessible
+UI, not just speech.</li>
+<li>Support Dynamic Type, sufficient contrast, zoom, reduced motion and
+adequate touch targets. Verify landscape, iPad and split view. Do not
+rely on visual camera framing: test the system scanner with blind users
+and provide an import path and clear recovery if capture cannot be
+completed.</li>
+<li>Test modal dismissal, permission denial, keyboard focus restoration
+and all state changes on physical devices. Automated accessibility
+audits are useful but do not replace real VoiceOver and braille
+testing.</li>
+</ul>
+<h2 id="12-optional-handoff-to-quill-scan-for-windows">12. Optional
+handoff to QUILL Scan for Windows</h2>
+<p>The safest initial handoff is an explicit user export via Files or
+the share sheet, followed by opening/importing on Windows. The existing
+<a href="../../quill/io/scanning/phone_receiver.py">phone receiver</a>
+serves a browser upload page on a private IPv4 LAN address, with a
+temporary six-digit URL and bounded multipart uploads. Its transport is
+<strong>plain HTTP</strong>, not encrypted TLS. The code limits access
+and lifetime but the short code is not confidential transport or strong
+peer authentication. This is a Windows-side workflow, not evidence that
+a Swift sender already exists or that its transport is suitable for
+sensitive data.</p>
+<p>For a future direct handoff, first document the exact existing
+protocol and threat model. Design an authenticated, encrypted,
+short-lived, user-initiated pairing and transfer with a human-verifiable
+identity, replay protection, explicit receiver authorization, expiry,
+cancellation and no internet relay. A QR code cannot be the only pairing
+path; provide an accessible code entry. Validate certificates or pinned
+pairing keys without disabling TLS validation. If the existing receiver
+lacks the necessary security properties, update both ends or do not use
+it for this feature. LAN permission, firewall denial, network isolation
+and no desktop must all leave offline scanning usable.</p>
+<p>Use Scribe as a separate optional cross-device route, not a
+substitute for private local transfer. Do not send scanned content to an
+arbitrary device discovered on the network.</p>
+<h2 id="13-work-plan-and-effort">13. Work plan and effort</h2>
+<p>These are rough <strong>person-week</strong> planning ranges, not
+elapsed-time promises. They overlap only with suitable staffing and
+exclude provider response time, Apple review delays and significant
+rework discovered in spikes.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Deliverable and exit gate</th>
+<th>Estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Discovery</td>
+<td>Confirm supported iOS versions and hardware, Scribe mobile
+OAuth/API/terms, privacy decisions; establish representative test corpus
+and device matrix.</td>
+<td>1-2</td>
+</tr>
+<tr>
+<td>1. Native vertical slice</td>
+<td>Camera/import, adaptive iPhone/iPad/Duo page list, Vision OCR and
+accessible editable text on real devices, fully offline.</td>
+<td>3-5</td>
+</tr>
+<tr>
+<td>2. Persistence and export</td>
+<td>Protected sessions, recovery, text/images, PDF text-layer
+feasibility and independent-reader evaluation.</td>
+<td>3-5</td>
+</tr>
+<tr>
+<td>3. Scribe</td>
+<td>Provider-approved auth, explicit consent, job reconciliation, error
+handling and tested downloads; live sandbox validation. May ship
+separately.</td>
+<td>3-5</td>
+</tr>
+<tr>
+<td>4. AFM</td>
+<td>Availability, text suggestions, review and safety evaluation; iOS 27
+image spike separately gated.</td>
+<td>2-4</td>
+</tr>
+<tr>
+<td>5. Hardening and release</td>
+<td>VoiceOver/braille testing, corpus benchmarks, security/privacy
+review, performance, documentation, TestFlight and release
+readiness.</td>
+<td>3-5</td>
+</tr>
+</tbody>
+</table>
+<p>Indicative total: <strong>15-26 person-weeks</strong>, plus external
+dependencies and a separate allowance for direct Windows transfer or a
+production alternate model. One experienced iOS engineer working
+serially would need at least that much elapsed time; dedicated
+accessibility, QA and service expertise also have to be scheduled. A
+searchable/accessible PDF engine, difficult OAuth registration or
+additional language coverage can materially increase the estimate.</p>
+<h2 id="14-verification-and-acceptance">14. Verification and
+acceptance</h2>
+<p>Proposed initial targets below are planning gates, not measured
+current results. Agree on the corpus, supported languages and device
+matrix before treating them as release commitments.</p>
+<ol type="1">
+<li><strong>Offline independence:</strong> with a previously installed
+app, airplane mode and no Apple Intelligence, capture/import, OCR, edit,
+recover and export succeed on each supported representative device; no
+Scribe request occurs.</li>
+<li><strong>OCR quality:</strong> create a consented, versioned corpus
+with reference text, covering clear/poor print, multi-column, rotated,
+mixed-language and blank pages. Measure character and word error rates
+and reading-order errors per category; compare to the desktop baseline
+where both support the language. Do not average away failures for a
+particular script or disability-relevant workflow. Set category-specific
+thresholds after baseline measurements.</li>
+<li><strong>Persistence:</strong> interruption, crash simulation,
+lock/unlock, full storage and import-provider failure do not silently
+discard already committed pages or edits. Retry never overwrites newer
+edits.</li>
+<li><strong>Accessibility:</strong> complete every primary task with
+VoiceOver and a refreshable braille display, with Switch Control and a
+keyboard; test real hardware with disabled participants. Record failures
+and retest fixes. Automated audits and VoiceOver simulator checks
+supplement this evidence.</li>
+<li><strong>Scribe:</strong> fake-server contract tests cover auth
+expiry, invalid state, denial, failed upload, duplicate risk, restart,
+polling, malformed responses, cancellation and download; then test a
+provider-approved live account and document what was actually sent. No
+upload without per-action approval.</li>
+<li><strong>AI:</strong> unavailable/unsupported language, too-long
+input, hallucinations, prompt injection and cancellations leave original
+text unchanged. Measure suggestions against reference text; reject the
+feature or disable a use case when it makes output less
+trustworthy.</li>
+<li><strong>PDF:</strong> use independent readers and extraction tools
+on representative documents; verify page geometry, searchable/selectable
+Unicode and reading order with VoiceOver. Report semantic/tagging
+limitations. If the gate fails, omit the searchable-PDF claim and ship
+text/images.</li>
+<li><strong>Resources:</strong> measure peak memory, battery, thermal
+behavior and time per page on the oldest supported and a current device,
+including a long session. Establish practical limits from measurements
+and provide recovery on failure.</li>
+<li><strong>Privacy:</strong> test permitted and denied permissions,
+inspect network traffic in local mode, inspect logs and backups, and
+validate the deletion and Scribe-consent flows. Review third-party
+licenses and App Store disclosures.</li>
+<li><strong>Form factors:</strong> test a compact and a current standard
+iPhone, a real iPhone Duo open/closed and during fold transitions, and
+iPads in full-size and resized multitasking windows. Repeat at large
+accessibility text sizes, in portrait and landscape where supported,
+with a hardware keyboard and VoiceOver/braille. Verify text selection,
+active page, unsaved edits, focus and ongoing job state survive changes.
+Use the iPhone Duo simulator and Device Hub for pose/layout coverage,
+but do not substitute them for real device camera, folding, ergonomics
+and assistive-technology testing. Record unavailable hardware as a
+release blocker or a clearly qualified gap.</li>
+</ol>
+<p>Use XCTest for model, persistence and fake-network tests; XCUITest
+for key flows and permission handling; and real-device manual
+accessibility and camera tests. A Mac, Xcode, signed development team
+and representative iPhones/iPads are required. None of these iOS tests
+has been run as part of this proposal.</p>
+<h2 id="15-decisions-and-blockers">15. Decisions and blockers</h2>
+<ol type="1">
+<li>Confirm minimum iOS/iPadOS version, supported languages and device
+matrix.</li>
+<li>Confirm whether first release requires Scribe or may ship local-only
+while provider registration and live testing are pending.</li>
+<li>Obtain Scribe’s current mobile OAuth redirect registration, API
+schema, limits, consent/retention terms, test account and production
+approval.</li>
+<li>Decide whether searchable PDF is a launch gate or a follow-on, and
+whether tagged accessible PDF is a separate product requirement.</li>
+<li>Agree on backup defaults, retention/deletion controls and
+sensitive-document policy, including cards imported without
+classification.</li>
+<li>Decide whether local AFM suggestions are a launch requirement or an
+experimental follow-on; approve the safety and accuracy thresholds.</li>
+<li>Decide whether direct Windows handoff justifies a new secure paired
+protocol.</li>
+<li>Recruit VoiceOver and braille testers and secure representative
+physical iPhone, iPad and iPhone Duo devices, a Mac and Apple Developer
+distribution credentials.</li>
+</ol>
+<h2 id="16-external-technical-references">16. External technical
+references</h2>
+<ul>
+<li>Apple: <a
+href="https://developer.apple.com/documentation/visionkit/vndocumentcameraviewcontroller">VisionKit
+document camera</a>.</li>
+<li>Apple: <a
+href="https://developer.apple.com/documentation/vision/recognizing-text-in-images">Recognizing
+text in images</a>.</li>
+<li>Apple: <a
+href="https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel">SystemLanguageModel</a>
+and <a
+href="https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models">detecting
+available Apple Foundation Models</a>.</li>
+<li>Apple: <a
+href="https://developer.apple.com/documentation/foundationmodels/attachment">Foundation
+Models image attachments</a> and <a
+href="https://developer.apple.com/videos/play/wwdc2026/237/">WWDC26
+image understanding and Vision tools</a>.</li>
+<li>Apple: <a
+href="https://developer.apple.com/documentation/foundationmodels/supporting-languages-and-locales-with-foundation-models">Foundation
+Models supported languages</a>.</li>
+<li>Apple: <a
+href="https://developer.apple.com/documentation/swiftui/accessibility-fundamentals">SwiftUI
+accessibility fundamentals</a>, <a
+href="https://developer.apple.com/documentation/uikit/encrypting-your-app-s-files">file
+protection</a>, and <a
+href="https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy">local
+network privacy</a>.</li>
+<li>Apple: <a
+href="https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/">iPhone
+Duo introduction</a>, <a
+href="https://developer.apple.com/iphone-duo/prepare/">preparing apps
+for iPhone Duo</a>, <a
+href="https://developer.apple.com/videos/play/wwdc2023/10106/">external
+cameras on iPad</a>, and <a
+href="https://developer.apple.com/documentation/applepencil">Apple
+Pencil input</a>.</li>
+<li>Apple: <a
+href="https://developer.apple.com/documentation/coreml">Core ML</a> and
+<a
+href="https://developer.apple.com/documentation/coreai/integrating-on-device-ai-models-in-your-app-with-core-ai">Core
+AI on-device models</a>.</li>
+<li>ML Explore: <a href="https://github.com/ml-explore/mlx-swift">MLX
+Swift</a> and <a href="https://github.com/ml-explore/mlx-swift-lm">MLX
+Swift language models</a>.</li>
+</ul>
+</main>
+</body>
+</html>

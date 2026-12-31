@@ -265,3 +265,29 @@ def test_spelling_navigation_still_works_while_locked(lite_window, lite_data, tm
     win = _guarded(lite_window, tmp_path, SPELL_DOC, 0)
     assert win.refuse_while_read_only("cmd_next_misspelling") is False
     assert win.refuse_while_read_only("cmd_previous_misspelling") is False
+
+
+@pytest.mark.parametrize("label", ["Undo", "Redo", "Cut", "Paste", "Delete"])
+def test_the_context_menus_edit_rows_are_refused_while_locked(
+    lite_window, lite_data, tmp_path, label
+) -> None:
+    import wx
+
+    win = _guarded(lite_window, tmp_path, SPELL_DOC, 0)
+    win.control.SetSelection(0, 5)
+    rows: dict[int, object] = {}
+
+    class _Menu:
+        def Append(self, _id: int, _label: str) -> object:  # noqa: N802
+            return type("Item", (), {"Enable": lambda self, _on: None})()
+
+        def AppendSeparator(self) -> None:  # noqa: N802
+            pass
+
+        def Bind(self, _event: object, handler: object, *, id: int) -> None:  # noqa: A002, N802
+            rows[id] = handler
+
+    win._append_edit_section(_Menu())
+    rows[getattr(wx, f"ID_{label.upper()}")](None)  # type: ignore[operator]
+
+    _assert_refused_and_untouched(win, SPELL_DOC)

@@ -829,3 +829,107 @@ def test_download_front_changes_worker_order_without_resuming_paused(tmp_path, m
         assert queue.get("hold").status == "paused"
     finally:
         queue.shutdown()
+
+
+# -- resuming from a server with no strong validator (2026-12-31) -----------------
+
+
+class _Server:
+    """Holds one episode; answers ranges, and sends the headers it is given."""
+
+    def __init__(self, body: bytes, **headers: str) -> None:
+        self.body = body
+        self.headers = {name.replace("_", "-"): value for name, value in headers.items()}
+        self.asked: list[dict[str, str]] = []
+        self.sent = 0
+
+    def __call__(self, request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        asked = dict(request.headers)  # type: ignore[attr-defined]
+        self.asked.append(asked)
+        start = int(asked.get("Range", "bytes=0-")[6:-1])
+        data = self.body[start:]
+        self.sent += len(data)
+        status = 206 if "Range" in asked else 200
+        reply = _Exact(data, status=status)
+        reply.headers.update(self.headers)
+        if status == 206:
+            reply.headers["Content-Range"] = f"bytes {start}-{len(self.body) - 1}/{len(self.body)}"
+        return reply
+
+
+class _Exact(_FakeResponse):
+    """Honours the size asked for, as a real response does."""
+
+    def __init__(self, data: bytes, *, status: int) -> None:
+        super().__init__([], status=status, content_length=len(data))
+        self._data = data
+
+    def read(self, size: int = -1) -> bytes:
+        chunk, self._data = self._data[:size], self._data[size:]
+        return chunk
+
+
+EPISODE = bytes(range(256)) * 200
+
+
+def _partial(dest: Path, kept: bytes, sidecar: str) -> None:
+    dest.with_name("e.mp3.part").write_bytes(kept)
+    dest.with_name("e.mp3.part.meta").write_text(sidecar, encoding="utf-8")
+
+
+@pytest.mark.parametrize("etag", ["", 'W/"v1"'])
+def test_a_download_with_no_strong_validator_resumes_where_it_stopped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, etag: str
+) -> None:
+    dest = tmp_path / "e.mp3"
+    cut = _Cut([EPISODE[:40000]], length=len(EPISODE), etag=etag)
+    with pytest.raises(DownloadError):
+        _go(dest, monkeypatch, lambda *a, **k: cut)
+    server = _Server(EPISODE, **({"ETag": etag} if etag else {}))
+    assert _go(dest, monkeypatch, server) == "completed"
+    assert dest.read_bytes() == EPISODE
+    assert "If-range" not in server.asked[0]  # a weak tag there means a full resend
+    assert len(server.asked) == 1
+    assert server.sent < len(EPISODE) - 20000
+
+
+def test_a_weak_etag_gives_way_to_last_modified(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "e.mp3"
+    cut = _Cut([b"abc"], length=10, etag='W/"v1"')
+    cut.headers["Last-Modified"] = "Tue, 01 Dec 2026 10:00:00 GMT"
+    with pytest.raises(DownloadError):
+        _go(dest, monkeypatch, lambda *a, **k: cut)
+    meta = dest.with_name("e.mp3.part.meta")
+    assert meta.read_text(encoding="utf-8") == "Tue, 01 Dec 2026 10:00:00 GMT"
+
+
+@pytest.mark.parametrize(
+    ("sidecar", "episode"),
+    [
+        (f"total={len(EPISODE)}\n", EPISODE[::-1]),  # same size, other bytes
+        (f"total={len(EPISODE)}\n", EPISODE + b"advert"),  # another size
+        (f'total={len(EPISODE)}\nW/"old"', EPISODE),  # another tag
+    ],
+)
+def test_a_changed_episode_is_never_joined_to_the_old_partial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sidecar: str, episode: bytes
+) -> None:
+    dest = tmp_path / "e.mp3"
+    _partial(dest, EPISODE[:40000], sidecar)
+    server = _Server(episode, ETag='W/"new"')
+    assert _go(dest, monkeypatch, server) == "completed"
+    assert dest.read_bytes() == episode
+    assert ["Range" in asked for asked in server.asked] == [True, False]
+
+
+def test_an_old_sidecar_with_a_weak_etag_starts_over(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "e.mp3"
+    _partial(dest, b"yesterday", 'W/"v1"')
+    server = _Server(b"today")
+    assert _go(dest, monkeypatch, server) == "completed"
+    assert "Range" not in server.asked[0]
+    assert dest.read_bytes() == b"today"
