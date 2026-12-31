@@ -1,0 +1,22 @@
+﻿2026-12-24 11:24:22.575   Log opened. (Time zone: UTC-07:00)
+2026-12-24 11:24:22.575   Setup version: Inno Setup version 7.1.0 (64-bit)
+2026-12-24 11:24:22.575   Original Setup EXE: C:\Users\Someone\AppData\Local\Temp\QuillVille\Quill-Weather-Setup-Shared-3.2.0.exe
+2026-12-24 11:24:22.575   Setup command line: /SL5="$2ED2A88,294338294,1334272,C:\Users\Someone\AppData\Local\Temp\QuillVille\Quill-Weather-Setup-Shared-3.2.0.exe" 
+2026-12-24 11:24:22.575   Compatibility mode: Yes (DetectorsAppHealth)
+2026-12-24 11:24:22.575   Windows version: 10.0.26300
+2026-12-24 11:24:22.575   Windows architecture: x64 (64-bit)
+2026-12-24 11:24:22.575   Machine types supported by system: x86 x64
+2026-12-24 11:24:22.575   User privileges: None
+2026-12-24 11:24:22.602   Administrative install mode: No
+2026-12-24 11:24:22.602   Install mode root key: HKEY_CURRENT_USER
+2026-12-24 11:24:22.602   64-bit install mode: Yes
+2026-12-24 11:24:22.602   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-24 11:24:22.605   Created temporary directory: C:\Users\Someone\AppData\Local\Temp\is-7MU7R7XSXE.tmp
+2026-12-24 11:24:40.642   Extracting temporary file: C:\Users\Someone\AppData\Local\Temp\is-7MU7R7XSXE.tmp\quillville-runtime.json
+2026-12-24 11:24:40.932   Found 89 files to register with RestartManager.
+2026-12-24 11:24:40.932   Calling RestartManager's RmGetList.
+2026-12-24 11:24:43.346   RmGetList finished successfully.
+2026-12-24 11:24:43.346   RestartManager found an application using one of our files: QuillVilleRuntime.exe
+2026-12-24 11:24:43.346   Can use RestartManager to avoid reboot? Yes (0)
+2026-12-24 11:24:47.921   Starting the installation process.
+2026-12-24 11:24:47.953   Shutting down applications using our files. (forced)

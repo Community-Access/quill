@@ -146,6 +146,8 @@ _ROW_LABELS: tuple[tuple[str, str], ...] = (
     ("Read &Status Bar", "quillville.read_status_bar"),
     ("Check for Updates &Automatically", "quillville.check_automatically"),
     ("&Install Updates Automatically", "quillville.install_automatically"),
+    # Off by default: every setup runs quietly and QuillVille says what it does.
+    ("Show Each Installer's Full &Setup Window", "quillville.show_setup_window"),
     ("Start QuillVille with &Windows", "quillville.start_with_windows"),
     # The welcome's two defaults (qv.md 1a), changeable here later.
     ("Install New Apps as &Portable", "quillville.default_portable"),
@@ -276,6 +278,11 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
             "quillville.install_automatically",
             host._settings.install_automatically,
             host.set_install_automatically,
+        ),
+        (
+            "quillville.show_setup_window",
+            host.show_setup_window_enabled(),
+            host.set_show_setup_window,
         ),
         (
             "quillville.default_portable",

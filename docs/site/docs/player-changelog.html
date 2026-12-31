@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -266,6 +272,26 @@ not reopened automatically.</li>
 file types in Windows Default apps and Open with, without taking over
 choices. Preferences offers Set as Default Media Player to open Windows
 settings. The portable edition does not register itself.</li>
+<li><strong>Safer decoding for plugins.</strong> The PyAV library that
+reads files for VST3 plugins moves from 19.0.1 to 19.0.2. Its makers
+withdrew 19.0.1 because some audio with an unusual channel layout could
+corrupt memory.</li>
+<li><strong>Install and restart now says what it is doing.</strong>
+QUILL Player closes and a small window titled “Updating QUILL Player”
+follows the update in words and with a progress bar: waiting for QUILL
+Player to close, preparing, closing programs, installing the shared
+runtime or QUILL Player with its percentage, finishing. Each new step is
+spoken at most every thirty seconds. Cancel stops the update before
+anything is changed and is offered only while that is safe; when it
+goes, one sentence says why. Close, or Escape, closes only the window
+and never stops the update. When it is done, the Player opens again and
+says “Updated to 1.1.0.”; a failed update goes back to the version you
+had, as before, and says so. The installer runs quietly unless
+QuillVille’s Options, Show Each Installer’s Full Setup Window, is
+on.</li>
+<li><strong>The installer reports its progress, and a quiet first
+install from QuillVille gives you a desktop icon and leaves out the
+documentation.</strong></li>
 </ul>
 <h2 id="100">1.0.0</h2>
 <ul>

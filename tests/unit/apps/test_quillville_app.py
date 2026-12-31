@@ -216,7 +216,7 @@ class World:
             assert sha == _DIGEST
             self.downloads.append(url.rsplit("/", 1)[-1])
 
-        def run(path: Path) -> int | None:
+        def run(path: Path, _how: object = None) -> int | None:
             self.installed.append(path)
             return self.installer_code
 
@@ -588,7 +588,7 @@ def test_a_failed_installer_is_said_and_the_row_is_not_left_working(
     harness.modal_answers = [wx.ID_OK]
     _select(frame, "radio")
     frame.cmd_update_app()
-    assert harness.said[-1] == "The Quill Radio installer stopped before it finished (code 1)."
+    assert harness.said[-1] == "Quill Radio 3.1.0 could not be updated: its setup could not start."
     assert frame._working == {}
     assert frame.selected_row().status.state.label == "Update available"
 

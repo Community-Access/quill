@@ -4,6 +4,7 @@ from dataclasses import replace
 from decimal import Decimal
 from threading import Event
 from unittest.mock import Mock
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -248,8 +249,9 @@ def test_uber_pinned_origin_tls_and_real_guest_handshake_with_fake_socket(monkey
     assert conn.frames == 1
     assert sock.send.call_args_list[0].args == ("SET auth t=kiwi p=#",)
     connect.assert_called_once_with(("8.8.8.8", 443), timeout=15.0)
-    assert transport.call_args.args[0].startswith("wss://uber.example.org/")
-    assert transport.call_args.args[0].endswith("/SND")
+    opened = urlsplit(transport.call_args.args[0])
+    assert (opened.scheme, opened.hostname) == ("wss", "uber.example.org")
+    assert opened.path.endswith("/SND")
     assert transport.call_args.kwargs["server_hostname"] == "uber.example.org"
     assert transport.call_args.kwargs["sock"] is pinned
     assert transport.call_args.kwargs["proxy"] is None

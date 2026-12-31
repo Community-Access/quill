@@ -18,19 +18,30 @@ understand what is happening?"
   result, and a gauge beside it for anyone who can see it. The first box has
   the focus when the window opens; a row added later never takes it. A
   repaint keeps the caret where the reader left it.
-* **One button.** Cancel (no access key: Escape is Cancel) closes the window
-  and stops every download still running in it: the partial file is deleted
-  and each says "Download cancelled." An installer already started is
-  Windows' and keeps going -- the window only stops downloads. When everything
-  has finished the button says Close. A cancel names the app: "QUILL Scan
-  1.3.0: download cancelled. Nothing was installed."
+* **The install, after the download (QuillVille 1.2.0).** Every setup now runs
+  quietly (``quill.core.updater.setup_progress``), so the same row goes on to
+  say what it is doing: "Preparing to install", "Closing programs that use the
+  files being replaced", "Installing the shared runtime", "Installing Quill
+  Radio: 60 percent" (an installer built with ``progress-report.isi``; an
+  older one says the stage without a percentage), "Finishing", and then one
+  sentence for how it ended.
+* **One button, named for what it does.** Cancel (no access key: Escape is
+  Cancel) closes the window and stops every download still running in it: the
+  partial file is deleted and each says "Download cancelled." It is offered
+  only while something is still downloading, the one part that can always be
+  stopped safely. Once every download has finished -- an install still running,
+  or everything done -- the button says Close and only closes the window: an
+  install keeps going, and QuillVille says how it ended. A cancel names the
+  app: "QUILL Scan 1.3.0: download cancelled. Nothing was installed."
 * **Speech only when it is not read already** (GATE-13, GATE-12). While the
   window has the focus, the box is kept current and the reader reads it there.
   In QuillVille's main window, a quarter at a time, or every thirty seconds on
   a slow line; in another program, nothing until the result
   (:class:`quill.core.quillville.download_progress.DownloadClock`), through the
-  announcement service, so braille has it too. The result is one sentence at
-  the end, as before ("QUILL Scan 1.3.0 is installed.").
+  announcement service, so braille has it too. A setup's stage change is said
+  the same way, at most every thirty seconds
+  (:class:`quill.core.updater.setup_progress.StageSpeech`). The result is one
+  sentence at the end, always, as before ("QUILL Scan 1.3.0 is installed.").
 * **Threads.** The download runs on the task manager; the worker computes the
   line and hands it over with ``wx.CallAfter`` at most four times a second.
 """
@@ -50,6 +61,7 @@ from quill.core.quillville.download_progress import (
     DownloadClock,
     Tick,
 )
+from quill.core.updater.setup_progress import SetupState, StageSpeech
 from quill.ui.dpi import dip_size
 
 __all__ = [
@@ -63,27 +75,32 @@ __all__ = [
 _PAD = 8
 
 _STATUS_HELP = (
-    "What this download is doing now, in words: how much has arrived and about how "
-    "long is left, then checking the download, then starting the installer or "
-    "installing, and at the end whether it worked. It changes as the download goes; "
-    "read it again with the arrow keys."
+    "What this download and install are doing now, in words: how much has arrived and "
+    "about how long is left, then checking the download, then what the installer is "
+    "doing, such as installing the shared runtime or installing the app, and at the "
+    "end whether it worked. It changes as it goes; read it again with the arrow keys."
 )
-_GAUGE_HELP = "How far this download has got, as a bar."
+_GAUGE_HELP = "How far this download, and then its install, has got, as a bar."
 _CANCEL_HELP = (
     "Stops every download still running in this window and deletes what had arrived, "
     "then closes it. Escape does the same. An installer that has already started is "
     "not stopped. Once every download has finished, this button says Close."
 )
-_CLOSE_HELP = "Closes this window. Every download in it has finished."
+_CLOSE_HELP = (
+    "Closes this window. Every download in it has finished. An install still running "
+    "keeps going, and QuillVille says how it ended."
+)
 
 
-def window_title(names: list[str], *, finished: bool = False) -> str:
-    """The window's title: the one download, or how many; "finished" once all are."""
+def window_title(names: list[str], *, finished: bool = False, installing: bool = False) -> str:
+    """The window's title: the one download, or how many; "Installing" once every
+    download is in and a setup runs; "finished" once all are."""
+    what = names[0] if len(names) == 1 else f"{len(names)} apps"
     if finished:
-        return f"Finished downloading {names[0] if len(names) == 1 else f'{len(names)} apps'}"
-    if len(names) == 1:
-        return f"Downloading {names[0]}"
-    return f"Downloading {len(names)} apps"
+        return f"Finished downloading {what}"
+    if installing:
+        return f"Installing {what}"
+    return f"Downloading {what}"
 
 
 def cancelled_sentence(name: str) -> str:
@@ -105,6 +122,7 @@ class _Row:
     #: Still downloading: the only part Cancel can stop.
     downloading: bool = True
     finished: bool = False
+    speech: StageSpeech | None = None
 
 
 class DownloadWindow(wx.Frame):
@@ -170,13 +188,16 @@ class DownloadWindow(wx.Frame):
     def _relabel(self) -> None:
         names = [row.name for row in self.rows.values()]
         done = all(row.finished for row in self.rows.values())
-        title = window_title(names, finished=done)
+        downloading = any(row.downloading and not row.finished for row in self.rows.values())
+        title = window_title(names, finished=done, installing=not done and not downloading)
         if self.GetTitle() != title:
             self.SetTitle(title)  # the reader says a new title itself (GATE-13)
-        label = "Close" if done else "Cancel"
+        # Cancel only while a download can still be stopped; then Close, which never
+        # stops an install (owner, 2026-12-29: offer Cancel where it is safe).
+        label = "Cancel" if downloading else "Close"
         if self.button.GetLabel() != label:
             self.button.SetLabel(label)
-            self.button.SetHelpText(_CLOSE_HELP if done else _CANCEL_HELP)
+            self.button.SetHelpText(_CANCEL_HELP if downloading else _CLOSE_HELP)
 
     def show_tick(self, key: str, tick: Tick) -> None:
         row = self.rows.get(key)
@@ -195,6 +216,22 @@ class DownloadWindow(wx.Frame):
         row.downloading = False
         row.gauge.SetValue(100)
         _set(row.status, PHASE_WORDS.get(step, step))
+        self._relabel()
+
+    def show_setup(self, key: str, state: SetupState) -> str:
+        """Where *key*'s setup has got; returns the line, for speech."""
+        row = self.rows.get(key)
+        if row is None or row.finished:
+            return ""
+        row.downloading = False
+        line = state.line(row.name)
+        _set(row.status, line)
+        if state.percent >= 0:
+            row.gauge.SetValue(min(100, state.percent))
+        else:
+            row.gauge.Pulse()
+        self._relabel()
+        return line
 
     def show_result(self, key: str, sentence: str, *, ok: bool) -> None:
         row = self.rows.get(key)
@@ -298,14 +335,15 @@ class QuillVilleProgressMixin:
         *,
         portable: bool,
         status_progress: Callable[[int, int], None],
-    ) -> tuple[Callable[[int, int], None], Callable[[str], None]]:
-        """A worker's progress and phase callbacks for *key*, wired to the window.
+    ) -> tuple[Callable[[int, int], None], Callable[[str], None], Callable[[SetupState], None]]:
+        """A worker's progress, phase and setup callbacks for *key*, wired to the window.
 
-        Built on the UI thread; the two callables run on the worker.
+        Built on the UI thread; the three callables run on the worker.
         """
         window = self._window_for_downloads()
         row = window.add(key, name)
         clock = DownloadClock(name, what="the portable copy" if portable else "the installer")
+        row.speech = StageSpeech(name)
         cancel = row.cancel
 
         def progress(done: int, total: int) -> None:
@@ -321,7 +359,21 @@ class QuillVilleProgressMixin:
         def phase(step: str) -> None:
             wx.CallAfter(self._show_phase, key, step)
 
-        return progress, phase
+        def setup(state: SetupState) -> None:
+            wx.CallAfter(self._show_setup, key, state)
+
+        return progress, phase, setup
+
+    def _show_setup(self, key: str, state: SetupState) -> None:
+        window = self._download_window
+        if window is None:
+            return
+        line = window.show_setup(key, state)
+        row = window.rows.get(key)
+        if line and row is not None and row.speech is not None:
+            spoken = row.speech.hear(line)
+            if spoken:
+                self._say_progress(spoken)
 
     def _show_tick(self, key: str, tick: Tick) -> None:
         window = self._download_window

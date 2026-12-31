@@ -32,6 +32,8 @@ import pytest
 
 from quill.core.self_update import build_apply_update_script
 from quill.core.updater import apply
+from quill.core.updater.update_watch import status_words
+from quill.core.updater.update_window_start import UpdateFiles, update_files
 from tests.unit.native import compiled_harness as ch
 
 pytestmark = [
@@ -389,3 +391,75 @@ def test_portable_profile_appearing_after_staging_aborts_the_swap(rig: Rig, suff
         "install_failed": True,
         "failed_version": "2.0.0",
     }
+
+
+# -- the update window's files (owner, 2026-12-29) -------------------------------------
+
+
+def _windowed(rig: Rig, script_kwargs: dict[str, object]) -> UpdateFiles:
+    files = update_files(rig.updates, setup_log=rig.updates / "setup-2.0.0.log", quiet=True)
+    script_kwargs["window"] = files
+    return files
+
+
+def test_the_helper_tells_the_window_each_step_and_passes_the_progress_file(
+    rig: Rig, fakeproc: Path
+) -> None:
+    rig.copy(rig.install, "1.0.0", starts=True, data=False)
+    new = rig.tmp / "payload-2.json"
+    new.write_text(rig.behaviour("2.0.0", starts=True), encoding="utf-8")
+    setup = ch.fake(
+        fakeproc,
+        rig.updates / "Quill-Radio-Setup-Shared-2.0.0.exe",
+        copy=(new, rig.install / "behaviour.json"),
+    )
+    kwargs: dict[str, object] = {"mode": "installer", "setup_exe": setup, "channel": "beta"}
+    files = _windowed(rig, kwargs)
+    assert rig.run(rig.script(**kwargs), expect_launches=1) == ["2.0.0"]
+    assert status_words(files.status) == [
+        "waiting",
+        "exited",
+        "installing",
+        "installed 0",
+        "relaunched",
+        "healthy",
+        "done",
+    ]
+    (call,) = ch.calls(setup)
+    assert f'/PROGRESSFILE="{files.progress}"' in call
+    assert "/VERYSILENT" in call
+
+
+def test_a_cancel_before_the_setup_starts_changes_nothing_and_reopens_the_app(
+    rig: Rig, fakeproc: Path
+) -> None:
+    rig.copy(rig.install, "1.0.0", starts=True, data=False)
+    setup = ch.fake(fakeproc, rig.updates / "Quill-Radio-Setup-Shared-2.0.0.exe")
+    kwargs: dict[str, object] = {"mode": "installer", "setup_exe": setup}
+    files = _windowed(rig, kwargs)
+    files.cancel.write_text("cancel\n", encoding="ascii")
+    assert rig.run(rig.script(**kwargs), expect_launches=1) == ["1.0.0"]
+    assert ch.calls(setup) == []  # the setup never ran
+    assert rig.result_data() == {"version": "1.0.0", "cancelled": True, "failed_version": "2.0.0"}
+    assert status_words(files.status)[-2:] == ["cancelled", "done"]
+    assert not files.cancel.exists()
+
+
+def test_a_setup_that_stopped_for_the_cancel_is_a_cancel_not_a_failure(
+    rig: Rig, fakeproc: Path
+) -> None:
+    """The cancel arrived while the setup was preparing: it stops with code 7."""
+    rig.copy(rig.install, "1.0.0", starts=True, data=False)
+    kwargs: dict[str, object] = {"mode": "installer"}
+    files = _windowed(rig, kwargs)
+    asked = rig.tmp / "asked.txt"
+    asked.write_text("cancel\n", encoding="ascii")
+    kwargs["setup_exe"] = ch.fake(
+        fakeproc,
+        rig.updates / "Quill-Radio-Setup-Shared-2.0.0.exe",
+        exit=7,
+        copy=(asked, files.cancel),
+    )
+    assert rig.run(rig.script(**kwargs), expect_launches=1) == ["1.0.0"]
+    assert rig.result_data()["cancelled"] is True
+    assert status_words(files.status)[-3:] == ["installed 7", "cancelled", "done"]

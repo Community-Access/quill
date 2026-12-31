@@ -1,0 +1,112 @@
+[Code]
+// -- what a quiet setup is doing, for whoever started it ----------------------
+//
+// QuillVille and every app's own Check for Updates run this setup quietly
+// (/VERYSILENT; owner decision 2026-12-29), so nobody sees its pages, and they
+// say what it is doing instead (quill/core/updater/setup_progress.py). Given
+//   /PROGRESSFILE="<path>"
+// this writes the setup's stage and percentage to that file whenever either
+// changes -- at most once per whole percent while files are copied, which is
+// several times a second -- as three lines:
+//   stage=preparing|installing|finishing|done
+//   percent=<0 to 100, or -1>
+//   cancel=yes|no
+// The file is written beside itself and moved over the old one in one step
+// (MoveFileExW with MOVEFILE_REPLACE_EXISTING), so a reader never sees half
+// of it. Without /PROGRESSFILE nothing is written and nothing changes: a
+// person running the setup by hand meets the same wizard as before.
+//
+// Cancelling, only while it changes nothing. "cancel=yes" means no file has
+// been replaced and no program closed yet. If "<path>.cancel" exists when the
+// setup reaches the Preparing to Install step, the setup stops there (exit
+// code 7, "PrepareToInstall failed: ..." in its log) before Restart Manager
+// closes anything or a file is copied. From "installing" on, "cancel=no".
+//
+// Included by desktop-and-launch.isi, which every family installer includes,
+// so each installer picks this up with its next build
+// (tests/unit/structure/test_progress_report.py). Older installers have none
+// of it, and the family falls back to reading their log.
+//
+// Comments here must be Pascal comments: this text is inside a Code section.
+
+const
+  FamilyMoveFileReplaceExisting = 1;
+
+var
+  FamilyProgressStage: String;
+  FamilyProgressPercent: Integer;
+  FamilyProgressCancel: Boolean;
+
+function FamilyMoveFileEx(Existing, New: String; Flags: Cardinal): Boolean;
+  external 'MoveFileExW@kernel32.dll stdcall';
+
+function FamilyProgressPath(): String;
+begin
+  Result := ExpandConstant('{param:PROGRESSFILE|}');
+end;
+
+// Writes the three lines when anything in them changed. Never stops Setup.
+procedure FamilyReportProgress(Stage: String; Percent: Integer; Cancel: Boolean);
+var
+  Target, Scratch, Body: String;
+begin
+  Target := FamilyProgressPath();
+  if Target = '' then
+    exit;
+  if (Stage = FamilyProgressStage) and (Percent = FamilyProgressPercent) and
+     (Cancel = FamilyProgressCancel) then
+    exit;
+  FamilyProgressStage := Stage;
+  FamilyProgressPercent := Percent;
+  FamilyProgressCancel := Cancel;
+  Body := 'stage=' + Stage + #13#10 + 'percent=' + IntToStr(Percent) + #13#10;
+  if Cancel then
+    Body := Body + 'cancel=yes' + #13#10
+  else
+    Body := Body + 'cancel=no' + #13#10;
+  Scratch := Target + '.tmp';
+  if SaveStringToFile(Scratch, Body, False) then
+    FamilyMoveFileEx(Scratch, Target, FamilyMoveFileReplaceExisting);
+end;
+
+// The cancel request whoever started this setup may have left beside the file.
+function FamilyCancelAsked(): Boolean;
+begin
+  Result := (FamilyProgressPath() <> '') and FileExists(FamilyProgressPath() + '.cancel');
+end;
+
+<event('InitializeWizard')>
+procedure InitializeWizard_FamilyProgress;
+begin
+  FamilyProgressPercent := -2;
+  FamilyReportProgress('preparing', -1, True);
+end;
+
+<event('PrepareToInstall')>
+function PrepareToInstall_FamilyProgress(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if FamilyCancelAsked() then
+  begin
+    Result := 'Cancelled before anything was changed.';
+    FamilyReportProgress('done', -1, False);
+  end;
+end;
+
+<event('CurStepChanged')>
+procedure CurStepChanged_FamilyProgress(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    FamilyReportProgress('installing', 0, False)
+  else if CurStep = ssPostInstall then
+    FamilyReportProgress('finishing', 100, False)
+  else if CurStep = ssDone then
+    FamilyReportProgress('done', 100, False);
+end;
+
+<event('CurInstallProgressChanged')>
+procedure CurInstallProgressChanged_FamilyProgress(CurProgress, MaxProgress: Integer);
+begin
+  if MaxProgress > 0 then
+    FamilyReportProgress('installing', Trunc(CurProgress * 100.0 / MaxProgress), False);
+end;

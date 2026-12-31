@@ -331,6 +331,29 @@ class QuillVilleToolsMixin:
             else "QuillVille will ask before installing updates."
         )
 
+    def show_setup_window_enabled(self) -> bool:
+        """Options > Show Each Installer's Full Setup Window: the family's preference."""
+        return bool(self._services.action_env.show_setup_window())  # type: ignore[attr-defined]
+
+    def set_show_setup_window(self, enabled: bool) -> None:
+        """Options > Show Each Installer's Full Setup Window (off: every setup runs quietly).
+
+        One preference for the family (:mod:`quill.core.install_preferences`):
+        each app's own Check for Updates follows it too.
+        """
+        from quill.core.install_preferences import set_show_setup_window
+
+        try:
+            set_show_setup_window(enabled)
+        except OSError as error:
+            self._announce(f"The setting could not be saved: {error}")  # type: ignore[attr-defined]
+            return
+        self._announce(  # type: ignore[attr-defined]
+            "Each installer will show its full setup window, and come to the front."
+            if enabled
+            else "Each installer will run quietly, and QuillVille will say what it is doing."
+        )
+
     def launch_at_startup_available(self) -> bool:
         try:
             from quill.platform.windows import quillville_startup

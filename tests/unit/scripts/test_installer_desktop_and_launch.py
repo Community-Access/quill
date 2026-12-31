@@ -195,7 +195,11 @@ def test_fragment_wording_is_the_family_wording() -> None:
 
 def test_desktop_icon_is_off_on_a_first_install_and_remembered_on_an_upgrade() -> None:
     text = _fragment()
-    assert "DesktopIconCheck.Checked := FamilyHadIcon;" in text
+    # A quiet first install from QuillVille passes /DESKTOPICON=yes (owner, 2026-12-29).
+    assert (
+        "DesktopIconCheck.Checked := FamilyHadIcon or\n"
+        "      (Lowercase(ExpandConstant('{param:DESKTOPICON|no}')) = 'yes');"
+    ) in text
     assert "FamilyHadIcon := FamilyHadDesktopIcon();" in text
     assert "{userdesktop}\\{#AppName}.lnk" in text
     assert "{commondesktop}\\{#AppName}.lnk" in text
@@ -248,5 +252,6 @@ def test_fragment_is_a_code_section_with_pascal_comments_only() -> None:
 
 def test_updaters_install_silently_so_the_installer_never_launches() -> None:
     """The silent rule is what stops a second launch; the updaters rely on it."""
-    for path in ("quill/core/self_update.py", "quill/core/updater/apply_script.py"):
-        assert "'/VERYSILENT'" in _text(REPO / path), path
+    # The script's setup line moved to apply_script.setup_block (2026-12-29).
+    assert "'/VERYSILENT'" in _text(REPO / "quill/core/updater/apply_script.py")
+    assert "setup_block(" in _text(REPO / "quill/core/self_update.py")

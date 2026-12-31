@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QuillVille Changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -247,6 +253,38 @@
 The release notes (<code>release-notes-1.1.md</code> and
 <code>release-notes-1.0.md</code>) tell the same story as a narrative;
 this file is the itemized list.</p>
+<h2 id="120">1.2.0</h2>
+<ul>
+<li><strong>Installers run quietly, and QuillVille says what each one is
+doing.</strong> Install, Update and Repair run the app’s installer with
+no setup pages to answer. The download window’s line carries on after
+the download: “Preparing to install”, “Closing programs that use the
+files being replaced”, “Installing the shared runtime”, “Installing
+QUILL Scan: 60 percent”, “Finishing”, then the result. Each new step is
+spoken at most every thirty seconds while QuillVille’s main window is in
+front.</li>
+<li><strong>A first install gives you a desktop icon and leaves out the
+documentation.</strong> An update keeps the choices you made
+before.</li>
+<li><strong>A failure says why, and where the log is.</strong> For
+example “QUILL Cast 2.1.0 could not be updated: a file it needed to
+replace was in use. Close QUILL Cast and try again. The setup’s log is
+…”. A setup that stops at an error puts back what it had changed, and is
+no longer described as cancelled.</li>
+<li><strong>Cancel only while it is safe.</strong> Cancel stops
+downloads. Once every download is in, the button says Close: it closes
+the window and leaves the installer running.</li>
+<li><strong>Options, Show Each Installer’s Full Setup Window
+(Ctrl+Shift+J)</strong>, off to begin with, shows each installer’s own
+pages instead, brought to the front. The other QUILL apps follow it when
+they update themselves.</li>
+<li><strong>Install and restart now has a window of its own.</strong>
+When QuillVille, or any QUILL app on the shared runtime, updates itself,
+a small window titled “Updating” follows the update after the app
+closes, offers Cancel while nothing has been changed yet, and closes
+with Close or Escape without stopping the update. The app opens again
+and says “Updated to” its new version.</li>
+</ul>
 <h2 id="111">1.1.1</h2>
 <h3 id="build-2-2026-12-28">Build 2 (2026-12-28)</h3>
 <ul>

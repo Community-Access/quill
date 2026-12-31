@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from quill.core.app_version import write_marker
+from quill.core.quillville import setup_run
 from quill.core.quillville.catalog import AppEntry
 from quill.core.quillville.fetch import (
     AppRelease,
@@ -43,6 +44,7 @@ from quill.core.quillville.fetch import (
     find_release_for_version,
     latest_release,
 )
+from quill.core.quillville.install_handoff import SetupRun
 from quill.core.quillville.install_trust import (
     Verifier,
     default_publisher_for,
@@ -57,6 +59,7 @@ from quill.core.quillville.local import (
     portable_home,
     portable_homes,
 )
+from quill.core.updater.setup_progress import SetupState
 
 __all__ = [
     "ActionEnvironment",
@@ -81,6 +84,7 @@ __all__ = [
 Progress = Callable[[int, int], None]
 #: ``phase(step)``: "verify", then "run" or "unpack" (``download_progress.PHASE_WORDS``).
 Phase = Callable[[str], None]
+SetupReport = Callable[[SetupState], None]
 
 _UNINSTALLER_RE = re.compile(r"^unins\d*\.exe$", re.IGNORECASE)
 _BARE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]*$")
@@ -114,13 +118,6 @@ def _extract(archive: Path, destination: Path) -> None:
     from quill.core.updates import extract_portable_update
 
     extract_portable_update(archive, destination)
-
-
-def _run_installer(path: Path) -> int | None:
-    """Run an installer outside QuillVille's job and wait (:mod:`.install_handoff`)."""
-    from quill.core.quillville.install_handoff import run_installer_outside_job
-
-    return run_installer_outside_job(path)
 
 
 def _spawn(argv: Sequence[str], cwd: Path | None) -> None:
@@ -162,7 +159,9 @@ class ActionEnvironment:
 
     download: Callable[[str, Path, Progress | None, str], None] = _download
     extract: Callable[[Path, Path], None] = _extract
-    run_installer: Callable[[Path], int | None] = _run_installer
+    run_installer: Callable[[Path, SetupRun], int | None] = setup_run.run_installer
+    #: Options, Show Each Installer's Full Setup Window (the family's preference).
+    show_setup_window: Callable[[], bool] = setup_run.wants_wizard
     spawn: Callable[[Sequence[str], Path | None], None] = _spawn
     remove_tree: Callable[[Path], None] = _remove_tree
     write_version_marker: Callable[[Path, str], None] = write_marker  # its own zip has none
@@ -233,8 +232,12 @@ def install_app(
     progress: Progress | None = None,
     action: str = "install",
     phase: Phase | None = None,
+    on_setup: SetupReport | None = None,
 ) -> ActionResult:
-    """Download *release*, check its digest and signer, then run or unpack it. Never raises."""
+    """Download *release*, check its digest and signer, then run (:mod:`.setup_run`) or unpack it.
+
+    Never raises. *on_setup* hears where a running setup has got.
+    """
     from quill.core.quillville.download_progress import CANCELLED_SENTENCE, DownloadCancelled
 
     env = env or default_action_environment()
@@ -290,7 +293,7 @@ def install_app(
                 installed_dir=str(folder),
             )
         step("run")
-        code = env.run_installer(local_file)
+        code, sentence = setup_run.run_setup(env, app, release, local_file, action, verb, on_setup)
         if code is None:
             return ActionResult(
                 True,
@@ -301,15 +304,8 @@ def install_app(
             )
         _quietly(env.unlink, local_file)
         if code == 0:
-            return ActionResult(True, action, app.key, f"{app.name} {release.version} is {verb}.")
-        if code in (2, 5):  # Inno: cancelled before, or by the person during, the install
-            return _fail(action, app, f"The {app.name} installer was cancelled.", f"exit {code}")
-        return _fail(
-            action,
-            app,
-            f"The {app.name} installer stopped before it finished (code {code}).",
-            f"exit {code}",
-        )
+            return ActionResult(True, action, app.key, sentence)
+        return _fail(action, app, sentence, f"exit {code}")
     except Exception as exc:  # noqa: BLE001 - an action never crashes the window
         return _fail(action, app, f"{app.name} could not be {verb}: {exc}", repr(exc))
 
@@ -338,6 +334,7 @@ def update_app(
     progress: Progress | None = None,
     confirmed_close: bool = False,
     phase: Phase | None = None,
+    on_setup: SetupReport | None = None,
 ) -> ActionResult:
     """Install a newer *release*; while *app* is open, ask first (``needs_confirmation``).
 
@@ -355,7 +352,14 @@ def update_app(
     if local.running is True and release.kind == "portable":
         return _fail("update", app, f"Close {app.name}, then update it.")
     return install_app(
-        app, release, local_env=local_env, env=env, progress=progress, action="update", phase=phase
+        app,
+        release,
+        local_env=local_env,
+        env=env,
+        progress=progress,
+        action="update",
+        phase=phase,
+        on_setup=on_setup,
     )
 
 
@@ -368,6 +372,7 @@ def repair_app(
     env: ActionEnvironment | None = None,
     progress: Progress | None = None,
     phase: Phase | None = None,
+    on_setup: SetupReport | None = None,
 ) -> ActionResult:
     """Reinstall the version that is installed (section 6, Repair)."""
     if local.kind not in ("installed", "registered", "portable"):
@@ -383,7 +388,14 @@ def repair_app(
             "found, so it cannot be repaired. Update it instead.",
         )
     return install_app(
-        app, release, local_env=local_env, env=env, progress=progress, action="repair", phase=phase
+        app,
+        release,
+        local_env=local_env,
+        env=env,
+        progress=progress,
+        action="repair",
+        phase=phase,
+        on_setup=on_setup,
     )
 
 

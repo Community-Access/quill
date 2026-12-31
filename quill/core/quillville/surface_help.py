@@ -100,12 +100,24 @@ _DOWNLOAD_PURPOSE = (
     "Escape, stops every download still going and deletes what had arrived."
 )
 
+_UPDATE_PURPOSE = (
+    "What an app's update is doing after the app closed for it: one line saying what "
+    "is happening, and a bar beside it. Cancel stops the update before anything is "
+    "changed, and is offered only while that is safe. Close, or Escape, closes this "
+    "window only: the update keeps going, and the app opens again by itself and says "
+    "how it went."
+)
+
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     # The download window (quill/apps/quillville_progress.py): "Downloading QUILL
     # Scan 1.3.0", "Downloading 2 apps", then "Finished downloading ...".
     ("Downloading", _DOWNLOAD_PURPOSE),
     ("Finished downloading", _DOWNLOAD_PURPOSE),
+    # The update window (quill/apps/quillville_update_window.py): "Updating Quill
+    # Radio", then "Finished updating Quill Radio".
+    ("Updating ", _UPDATE_PURPOSE),
+    ("Finished updating ", _UPDATE_PURPOSE),
     # The window itself, while its title says how many notifications are new
     # ("QuillVille, 2 new notifications", quill/apps/quillville_messages.py).
     ("QuillVille, ", PURPOSES["QuillVille"]),
