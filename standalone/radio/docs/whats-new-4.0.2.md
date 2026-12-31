@@ -22,3 +22,9 @@ repair or update suggestion.
 Online Community Picks remain signature-checked; the missing website signature
 must be restored separately by the authorized publisher. Unsigned lists are
 never accepted.
+
+## Community menu AI commands
+
+Ask (Ctrl+Shift+8), Which AI Am I Using (Ctrl+F8), and Choose Your AI
+(Ctrl+Shift+F8) continue to work after Radio rebuilds its menus, such as
+after changing settings or keyboard shortcuts.
