@@ -155,13 +155,42 @@ def test_word_report_has_spelling_meanings_and_synonyms() -> None:
     assert words, "the offline thesaurus gives happy synonyms"
 
 
-def test_a_misspelled_word_is_said_with_suggestions() -> None:
+def test_a_misspelled_word_is_said_with_suggestions(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core import spellcheck
     from quill.core.inkwell_tools.word_info import word_report
 
+    class NativeDictionary:
+        def check(self, word: str) -> bool:
+            return word in {"receive", "relieve", "reverie"}
+
+        def suggest(self, _word: str) -> list[str]:
+            return ["receive", "relieve", "reverie"]
+
+    # Native dictionaries vary by installed language/provider and version; the
+    # presentation contract should not depend on any machine's vocabulary.
+    monkeypatch.setattr(spellcheck, "_try_enchant", lambda: NativeDictionary())
     report = word_report("recieve", dictionary=set())
     assert not report.known
     assert any(h == "Spelling" for h, _t in report.rows)
     assert ("Not in the dictionary", "Did you mean receive, relieve, reverie?") in report.rows
+
+
+def test_the_bundled_dictionary_still_suggests_receive(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core import spellcheck
+    from quill.core.inkwell_tools.word_info import word_report
+
+    # Also exercise the actual bundled corpus rather than a fixture, with the
+    # optional native provider deliberately absent. Don't pin all its suggestions:
+    # the correct spelling must remain prominent as the vocabulary evolves.
+    monkeypatch.setattr(spellcheck, "_try_enchant", lambda: None)
+    report = word_report("recieve", dictionary=set())
+    assert not report.known
+    message = dict(report.rows)["Not in the dictionary"]
+    assert message.startswith("Did you mean ") and message.endswith("?")
+    candidates = message.removeprefix("Did you mean ").removesuffix("?").split(", ")
+    assert "receive" in candidates[:3]
+    assert 1 <= len(candidates) <= 5
+    assert len(set(candidates)) == len(candidates)
 
 
 # -- the Inkwell key (IW-CMD-1) ------------------------------------------------ #
