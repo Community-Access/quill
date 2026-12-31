@@ -10,10 +10,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
-from xml.etree.ElementTree import ParseError
 
 from quill.core.media.player_playlist import Item, track_item
 from quill.core.radio.natural_order import natural_key
+from quill.core.safe_xml import ParseError, UnsafeXMLError, fromstring
 from quill.core.windows_media import PLAYER_AUDIO_TYPES, PLAYER_PLAYLIST_TYPES
 
 ACTIONS = ("play", "next", "queue", "play-tree", "queue-tree", "playlist")
@@ -234,7 +234,8 @@ def _references(text: str, suffix: str) -> list[tuple[str, str]]:
                 title = ""
         return result
     if suffix == ".pls":
-        files, titles = {}, {}
+        files: dict[int, str] = {}
+        titles: dict[int, str] = {}
         for raw in text.splitlines():
             match = re.fullmatch(r"(File|Title)(\d+)\s*=\s*(.*)", raw.strip(), re.I)
             if match:
@@ -242,9 +243,7 @@ def _references(text: str, suffix: str) -> list[tuple[str, str]]:
                 (files if kind.lower() == "file" else titles)[int(number)] = value
         return [(files[index], titles.get(index, "")) for index in sorted(files)]
     if suffix == ".xspf":
-        from defusedxml import ElementTree
-
-        root = ElementTree.fromstring(text)
+        root = fromstring(text)
         result = []
         for track in root.findall(".//{http://xspf.org/ns/0/}track"):
             locations = track.findall("{http://xspf.org/ns/0/}location")
@@ -266,7 +265,7 @@ def playlist(path: Path, cancelled: Any) -> tuple[list[Item], int]:
             return [], 1
         text = data.decode("utf-8-sig", errors="strict")
         references = _references(text, safe.suffix.lower())
-    except (OSError, UnicodeError, ValueError, ParseError):
+    except (OSError, UnicodeError, ValueError, ParseError, UnsafeXMLError):
         return [], 1
     items, skipped = [], 0
     if len(references) > MAX_ROWS:
@@ -300,20 +299,20 @@ def playlist(path: Path, cancelled: Any) -> tuple[list[Item], int]:
             # from the already verified playlist parent; reject embedded parent
             # components that could otherwise normalize through a link.
             parent = safe.parent
-            parts = list(target.parts)
-            while parts and parts[0] == "..":
+            components = list(target.parts)
+            while components and components[0] == "..":
                 parent = parent.parent
-                parts.pop(0)
-            target = parent.joinpath(*parts)
+                components.pop(0)
+            target = parent.joinpath(*components)
         # Reject nested playlists, unsupported audio and every remote or unsafe local path.
-        target = local_path(str(target))
+        verified_target = local_path(str(target))
         if (
-            target is None
-            or target.suffix.lower() not in PLAYER_AUDIO_TYPES
-            or not target.is_file()
+            verified_target is None
+            or verified_target.suffix.lower() not in PLAYER_AUDIO_TYPES
+            or not verified_target.is_file()
         ):
             skipped += 1
             continue
-        item = track_item(target)
+        item = track_item(verified_target)
         items.append((title or item[0], item[1]))
     return items, skipped

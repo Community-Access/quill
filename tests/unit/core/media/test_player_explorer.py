@@ -4,10 +4,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from quill.core.media import player_explorer as model
-from quill.core.media.player_playlist import item_path, track_item
 
 from quill.apps import player_explorer as ui
+from quill.core.media import player_explorer as model
+from quill.core.media.player_playlist import item_path, track_item
 from quill.platform.windows import player_explorer as registration
 
 
@@ -68,6 +68,24 @@ def test_playlist_order_repeats_local_only(tmp_path, suffix):
     items, skipped = model.playlist(playlist, lambda: False)
     assert [item_path(x) for x in items] == [str(two), str(one), str(two)]
     assert skipped == 2
+
+
+@pytest.mark.parametrize("preferred_parser", [True, False])
+def test_xspf_refuses_entity_expansion(tmp_path, monkeypatch, preferred_parser):
+    from quill.core import safe_xml
+
+    if not preferred_parser:
+        monkeypatch.setattr(safe_xml, "_HAVE_DEFUSED", False)
+    make(tmp_path, "song.mp3")
+    playlist = tmp_path / "entity.xspf"
+    playlist.write_text(
+        '<!DOCTYPE playlist [<!ENTITY trackname "song.mp3">]>'
+        '<playlist xmlns="http://xspf.org/ns/0/"><trackList>'
+        "<track><location>&trackname;</location></track>"
+        "</trackList></playlist>",
+        encoding="utf-8",
+    )
+    assert model.playlist(playlist, lambda: False) == ([], 1)
 
 
 def test_network_links_and_nested_playlist_are_rejected(tmp_path):
