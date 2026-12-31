@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from time import monotonic
+from typing import Literal, Protocol, Self
 
 
 @dataclass(frozen=True)
@@ -14,12 +15,28 @@ class Interval:
     end: int
 
 
-def intervals(chapters: Iterable, duration: int) -> tuple[Interval, ...]:
+class ChapterTiming(Protocol):
+    """The read-only timing fields shared by Cast and Player chapter records."""
+
+    @property
+    def title(self) -> str: ...
+
+    @property
+    def start_ms(self) -> int: ...
+
+    @property
+    def end_ms(self) -> int | None: ...
+
+
+PlanAction = tuple[Literal["stop", "wait", "failed"], None] | tuple[Literal["seek"], int]
+
+
+def intervals(chapters: Iterable[ChapterTiming], duration: int) -> tuple[Interval, ...]:
     """Use only ordered, non-overlapping, bounded, positive intervals."""
     rows = list(chapters)
     if duration <= 0 or not rows:
         raise ValueError("The chapter timing is not available.")
-    result = []
+    result: list[Interval] = []
     for i, row in enumerate(rows):
         start = row.start_ms
         next_start = rows[i + 1].start_ms if i + 1 < len(rows) else duration
@@ -43,7 +60,14 @@ class Plan:
     finish_current: bool = False
 
     @classmethod
-    def build(cls, rows, checks, position, *, finish_current):
+    def build(
+        cls,
+        rows: Sequence[Interval],
+        checks: Collection[int],
+        position: int,
+        *,
+        finish_current: bool,
+    ) -> Self:
         selected = tuple(row for i, row in enumerate(rows) if i in checks)
         current = next((row for row in rows if row.start <= position < row.end), None)
         if finish_current:
@@ -52,7 +76,7 @@ class Plan:
                 selected = (current, *selected)
         return cls(selected, finish_current=finish_current)
 
-    def begin(self, position):
+    def begin(self, position: int) -> PlanAction:
         if not self.segments:
             return ("stop", None)
         first = self.segments[0]
@@ -62,11 +86,11 @@ class Plan:
         self.seek_started = monotonic()
         return ("seek", first.start)
 
-    def paused(self):
+    def paused(self) -> None:
         if self.waiting_for is not None:
             self.seek_started = monotonic()
 
-    def tick(self, position):
+    def tick(self, position: int) -> PlanAction:
         if not self.segments:
             return ("stop", None)
         if self.waiting_for is not None:
