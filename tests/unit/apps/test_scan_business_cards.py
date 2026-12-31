@@ -19,7 +19,7 @@ from quill.io.scanning.recognition import Preferences  # noqa: E402
 
 def test_entry_is_off_by_default():
     spoken = []
-    standin = SimpleNamespace(options=ScanOptions(), say=spoken.append)
+    standin = SimpleNamespace(options=ScanOptions(), busy=False, say=spoken.append)
     ScanCards.business_cards(standin)
     assert "Enable Business Cards" in spoken[0]
 
