@@ -106,6 +106,36 @@ def test_community_opens_on_ask_then_the_ai_submenu_on_radios_own_keys(radio) ->
     assert radio.commands.get("radio.describe_video") is not None
 
 
+def test_native_community_ai_menu_and_accelerator_dispatch_after_rebuild(radio) -> None:
+    calls = []
+    radio._ai_app_ask = lambda: calls.append("ask")
+    radio._ai_open_choose = lambda: calls.append("choose")
+    radio._ai_service().which_ai_later = lambda say: say("Which AI test response.")
+
+    def rows(menu):
+        for item in menu.GetMenuItems():
+            yield item
+            child = item.GetSubMenu()
+            if child is not None:
+                yield from rows(child)
+
+    for _ in range(3):
+        radio._build_menu_bar()
+        menu_items = {item.GetItemLabel(): item.GetId() for item in rows(_community(radio))}
+        # A menu choice and its accelerator dispatch the same native menu event.
+        for label in (
+            "&Ask...\tCtrl+Shift+8",
+            "&Choose Your AI...\tCtrl+Shift+F8",
+            "&Which AI Am I Using\tCtrl+F8",
+        ):
+            radio._ai_which_pressed_at = None
+            event = wx.CommandEvent(wx.wxEVT_MENU, menu_items[label])
+            assert radio.frame.ProcessEvent(event)
+    assert calls == ["ask", "choose"] * 3
+    assert radio.said.count("Which AI test response.") == 3
+    assert radio.sent == []
+
+
 def test_an_existing_chatgpt_sign_in_stays_in_use_after_the_upgrade(radio) -> None:
     assert radio._radio_history.ai_connection == ""
     assert radio._ai_service().connection == "chatgpt"

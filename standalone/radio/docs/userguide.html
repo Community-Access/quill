@@ -2582,9 +2582,13 @@ jingle will not match. Try again a minute into the song.</li>
 <li>It listens to what you are already hearing, from Quill Radio’s own
 buffer, so it never hears the advert some stations play to every new
 listener.</li>
-<li>It needs the mpv playback engine and a minute of the station in the
+<li>It needs the mpv playback engine and enough of the station in the
 buffer. Just after you tune in, it asks you to try again in half a
-minute.</li>
+minute. It uses up to a minute from the cache (twenty seconds with
+AudD). FFmpeg prepares and checks a short audio sample locally. If Radio
+says it could not capture playable audio, rather than asking you to
+wait, check View &gt; Audio Health for FFmpeg and try another station or
+restart playback.</li>
 <li>What is sent is your key and a fingerprint, a summary of the sound
 that cannot be played back. No audio leaves your computer. Nothing is
 sent until you press Ctrl+K, and nothing at all in Safe Mode.</li>
@@ -8766,8 +8770,11 @@ leave without adding anything.</li>
 <p>Good to know: the list is fetched fresh each time, and checked to
 make sure it really came from Community Access. If it cannot be fetched,
 or the check fails, Quill Radio uses the copy that came with it instead,
-and notes why in Recent Problems. Anything already in your library tells
-you so, rather than being added twice.</p>
+and notes why in Recent Problems. A missing signature cannot authorize
+online picks. If even the bundled copy is unavailable, Quill Radio
+explains that and suggests updating or repairing the installation.
+Anything already in your library tells you so, rather than being added
+twice.</p>
 <h3 id="add-an-audiobook-collection-step-by-step">Add an Audiobook
 Collection, step by step</h3>
 <p>An audiobook collection is a set of free audiobooks, such as

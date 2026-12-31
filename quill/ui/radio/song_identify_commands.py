@@ -18,6 +18,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from quill.core.radio.recognition_sample import CaptureStatus, prepare_sample
+
 #: ``(command id, palette title)``.
 COMMAND_ID = "radio.identify_song"
 PALETTE_TITLE = "Internet Radio: Identify This Song"
@@ -90,10 +92,19 @@ def identify_song(host: Any) -> None:
     except OSError:
         host._announce("Song recognition could not make a place to keep the sample.")
         return
-    sample = folder / "sample"
-    if not engine.dump_recent_audio(song_recognition.sample_seconds(service), str(sample)):
+    # mpv chooses the muxer from the filename extension. Matroska accepts
+    # the audio codecs commonly used by radio streams; an extensionless
+    # filename fails before the recognition backend is even contacted.
+    sample = folder / "sample.mka"
+    seconds = song_recognition.sample_seconds(service)
+    status = engine.dump_recent_audio(seconds, str(sample))
+    if status is not CaptureStatus.READY:
         shutil.rmtree(folder, ignore_errors=True)
-        host._announce(song_recognition.NOT_ENOUGH_AUDIO)
+        host._announce(
+            song_recognition.NOT_ENOUGH_AUDIO
+            if status is CaptureStatus.SHORT
+            else song_recognition.CAPTURE_FAILED
+        )
         return
     start_worker(host, task_manager, sample, folder)
 
@@ -108,11 +119,30 @@ def start_worker(host: Any, task_manager: Any, sample: Path, folder: Path) -> No
     safe_mode = bool(getattr(host, "_safe_mode", False))
     host._announce(song_recognition.LISTENING)
 
-    def _work(**_kwargs: Any) -> Any:
+    def _work(**kwargs: Any) -> Any:
         try:
+            token = kwargs.get("cancellation_token")
+            if token is not None:
+                token.raise_if_cancelled()
+            wav = folder / "sample.wav"
+            status = prepare_sample(
+                sample,
+                wav,
+                song_recognition.sample_seconds(
+                    song_recognition.SERVICE_AUDD if use_audd else song_recognition.SERVICE_ACOUSTID
+                ),
+            )
+            if status is not CaptureStatus.READY:
+                return song_recognition.Recognition(
+                    song_recognition.NOT_ENOUGH_AUDIO
+                    if status is CaptureStatus.SHORT
+                    else song_recognition.CAPTURE_FAILED
+                )
+            if token is not None:
+                token.raise_if_cancelled()
             if use_audd:
-                return song_recognition.recognise_with_audd(sample, token=key, safe_mode=safe_mode)
-            return song_recognition.recognise(sample, key=key, fpcalc=fpcalc, safe_mode=safe_mode)
+                return song_recognition.recognise_with_audd(wav, token=key, safe_mode=safe_mode)
+            return song_recognition.recognise(wav, key=key, fpcalc=fpcalc, safe_mode=safe_mode)
         finally:
             shutil.rmtree(folder, ignore_errors=True)
 
@@ -122,4 +152,16 @@ def start_worker(host: Any, task_manager: Any, sample: Path, folder: Path) -> No
     def _failed(_op: str, _error: BaseException) -> None:
         host._wx.CallAfter(host._announce, song_recognition.DID_NOT_FINISH)
 
-    task_manager.submit("radio-identify-song", _work, on_success=_ok, on_failure=_failed)
+    try:
+        task = task_manager.submit("radio-identify-song", _work, on_success=_ok, on_failure=_failed)
+        # If cancelled before the executor starts, _work's finally never runs.
+        future = getattr(task, "future", None)
+        if future is not None:
+            future.add_done_callback(
+                lambda completed: (
+                    shutil.rmtree(folder, ignore_errors=True) if completed.cancelled() else None
+                )
+            )
+    except Exception:  # noqa: BLE001 - submission failure must clean up the private sample
+        shutil.rmtree(folder, ignore_errors=True)
+        host._announce(song_recognition.DID_NOT_FINISH)

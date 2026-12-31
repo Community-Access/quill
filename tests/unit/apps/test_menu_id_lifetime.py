@@ -470,6 +470,65 @@ def test_replacing_complete_bar_releases_only_the_old_generation(pool, build):
     assert calls == ["test.command"]
 
 
+def test_radio_ai_commands_keep_their_bindings_across_full_bar_rebuilds(pool):
+    host = radio_bar(pool)
+    calls = []
+    commands = (
+        ("radio.ask_quill_radio", "cmd_ai_chat_key"),
+        ("tools.hosted_ai_which", "cmd_ai_which"),
+        ("tools.hosted_ai_choose", "cmd_ai_choose"),
+    )
+    for command, handler in commands:
+        setattr(host, handler, lambda command=command: calls.append(command))
+
+    registered = {}
+    host.commands.try_register = lambda command, _label, handler, binding=None, **_kw: (
+        registered.update({command: (handler, binding)})
+    )
+    host._register_radio_ai_commands()
+    assert [registered[command][1] for command, _ in commands] == [
+        "Ctrl+Shift+8",
+        "Ctrl+F8",
+        "Ctrl+Shift+F8",
+    ]
+
+    labels = {
+        "radio.ask_quill_radio": "&Ask...\tCtrl+Shift+8",
+        "tools.hosted_ai_which": "&Which AI Am I Using\tCtrl+F8",
+        "tools.hosted_ai_choose": "&Choose Your AI...\tCtrl+Shift+F8",
+    }
+
+    def all_rows(menu):
+        yield from menu.rows
+        for child in menu.children:
+            yield from all_rows(child)
+
+    previous = set()
+    for _ in range(4):
+        host._build_menu_bar()
+        rows = {
+            row.GetItemLabel(): row.GetId()
+            for _, menu in host.frame.bar.entries
+            for row in all_rows(menu)
+        }
+        current = set()
+        for command, _handler in commands:
+            key = rows[labels[command]]
+            current.add(key)
+            handlers = host.frame.handlers[wx.EVT_MENU, key]
+            assert len(handlers) == 1
+            handlers[0](None)  # same wx event for a menu selection or accelerator
+        assert not previous & current
+        assert all((wx.EVT_MENU, key) not in host.frame.handlers for key in previous)
+        previous = current
+        pool.check(host.frame)
+    # The registry is independent of menu-bar generations and keeps each
+    # keyboard/palette handler as well.
+    for command, _ in commands:
+        registered[command][0]()
+    assert calls == [command for command, _ in commands] * 5
+
+
 def test_popup_error_destroys_menu_and_releases_reservations(pool):
     host = inkwell(pool)
 

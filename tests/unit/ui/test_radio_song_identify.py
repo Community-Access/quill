@@ -15,6 +15,7 @@ import pytest
 
 from quill.apps import radio_preferences_listening as listening
 from quill.core.radio import acoustid, chromaprint, song_recognition
+from quill.core.radio.recognition_sample import CaptureStatus
 from quill.ui.radio import song_identify_commands as identify
 
 
@@ -24,11 +25,11 @@ class _Engine:
         self.dumped: list[tuple[float, str]] = []
         self.timeshift: list[int | None] = []
 
-    def dump_recent_audio(self, seconds: float, target: str) -> bool:
+    def dump_recent_audio(self, seconds: float, target: str) -> CaptureStatus:
         self.dumped.append((seconds, target))
         if self.dumps:
             Path(target).write_bytes(b"audio")
-        return self.dumps
+        return CaptureStatus.READY if self.dumps else CaptureStatus.SHORT
 
     def configure_timeshift(self, minutes: int | None) -> None:
         self.timeshift.append(minutes)
@@ -72,6 +73,16 @@ class _Host:
 
     def _announce(self, text: str) -> None:
         self.said.append(text)
+
+
+@pytest.fixture(autouse=True)
+def fake_decoder(monkeypatch: pytest.MonkeyPatch) -> None:
+    def decode(source: Path, output: Path, _seconds: int) -> CaptureStatus:
+        assert source.suffix == ".mka"
+        output.write_bytes(source.read_bytes())
+        return CaptureStatus.READY
+
+    monkeypatch.setattr(identify, "prepare_sample", decode)
 
 
 @pytest.fixture
@@ -138,6 +149,7 @@ def test_the_answer_is_spoken_and_the_sample_is_deleted(ready: dict[str, Any]) -
     ]
     assert engine.dumped[0][0] == song_recognition.SAMPLE_SECONDS
     sample = ready["samples"][0]
+    assert sample.suffix == ".wav"
     assert not sample.exists() and not sample.parent.exists(), "no sample outlives the lookup"
     assert ready["kwargs"]["key"] == "KEY"
 
@@ -232,3 +244,100 @@ def test_a_pasted_key_goes_to_the_credential_store(monkeypatch: pytest.MonkeyPat
     said = listening.apply(app, 2, "  abc123  ")
     assert saved == ["abc123"]
     assert said == "AcoustID key saved."
+
+
+def test_capture_failure_is_not_a_wait_message(
+    ready: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    engine = _Engine()
+    monkeypatch.setattr(engine, "dump_recent_audio", lambda *_: CaptureStatus.FAILED)
+    host = _Host(_Controller(engine))
+    identify.identify_song(host)
+    assert host.said == [song_recognition.CAPTURE_FAILED]
+    assert ready["samples"] == []
+
+
+def test_unplayable_cache_never_reaches_service(
+    ready: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(identify, "prepare_sample", lambda *_: CaptureStatus.FAILED)
+    engine = _Engine()
+    host = _Host(_Controller(engine))
+    identify.identify_song(host)
+    assert host.said == [song_recognition.LISTENING, song_recognition.CAPTURE_FAILED]
+    assert ready["samples"] == []
+    assert not Path(engine.dumped[0][1]).parent.exists()
+
+
+def test_command_decodes_a_real_cache_sample_without_network(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, ready: dict[str, Any]
+) -> None:
+    from quill.core.radio.recognition_sample import prepare_sample
+    from quill.core.speech.ffmpeg import find_ffmpeg
+    from quill.stability.safe_subprocess import run_subprocess_safely
+
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        pytest.skip("FFmpeg unavailable")
+    source = tmp_path / "synthetic.mka"
+    assert (
+        run_subprocess_safely([
+            ffmpeg,
+            "-nostdin",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=12",
+            "-c:a",
+            "aac",
+            str(source),
+        ]).returncode
+        == 0
+    )
+    engine = _Engine()
+
+    def dump(_seconds: float, target: str) -> CaptureStatus:
+        assert Path(target).suffix == ".mka"
+        Path(target).write_bytes(source.read_bytes())
+        return CaptureStatus.READY
+
+    monkeypatch.setattr(engine, "dump_recent_audio", dump)
+    monkeypatch.setattr(identify, "prepare_sample", prepare_sample)
+    host = _Host(_Controller(engine))
+    identify.identify_song(host)
+    assert host.said[-1] == "Best guess: Song by Artist, 90 percent sure."
+    assert ready["samples"][0].suffix == ".wav"
+    assert not ready["samples"][0].parent.exists()
+
+
+def test_cancel_before_worker_cleans_up_sample(ready: dict[str, Any]) -> None:
+    from concurrent.futures import Future
+    from types import SimpleNamespace
+
+    engine = _Engine()
+    host = _Host(_Controller(engine))
+    future: Future[Any] = Future()
+    host._task_manager = SimpleNamespace(  # type: ignore[assignment]
+        submit=lambda *_args, **_kwargs: SimpleNamespace(future=future)
+    )
+    identify.identify_song(host)
+    assert Path(engine.dumped[0][1]).is_file()
+    assert future.cancel()
+    assert not Path(engine.dumped[0][1]).parent.exists()
+    assert ready["samples"] == []
+
+
+def test_submit_failure_cleans_up_sample(ready: dict[str, Any]) -> None:
+    engine = _Engine()
+    host = _Host(_Controller(engine))
+
+    def reject(*_args: Any, **_kwargs: Any) -> None:
+        raise RuntimeError("executor stopped")
+
+    host._task_manager.submit = reject  # type: ignore[method-assign]
+    identify.identify_song(host)
+    assert host.said[-1] == song_recognition.DID_NOT_FINISH
+    assert not Path(engine.dumped[0][1]).parent.exists()
+    assert ready["samples"] == []
