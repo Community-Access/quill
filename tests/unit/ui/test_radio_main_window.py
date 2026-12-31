@@ -177,4 +177,4 @@ def test_the_player_panel_offers_the_same_action_through_one_handler() -> None:
     ).read_text(encoding="utf-8")
     assert "_on_favorite_toggle" in panel
     assert "def _refresh_favorite_button" in panel
-    assert "button.Enable(station is not None)" in panel
+    assert "enabled=can_favorite(station)" in panel

@@ -906,6 +906,29 @@ def _no_real_speech_sound_or_message_boxes() -> None:
     real_output_guard.install()
 
 
+@pytest.fixture(autouse=True, scope="session")
+def _no_real_update_window() -> Iterator[list[list[str]]]:
+    """No test opens the real update window (quill.apps.quillville_update_window).
+
+    ``begin_self_update`` starts it as a program of its own when the running
+    interpreter is a plain ``python.exe`` -- which, under pytest, it always is.
+    The command lines are kept here instead; a test that wants to see them
+    patches ``update_window_start._launch`` itself.
+    """
+    from quill.core.updater import update_window_start
+
+    started: list[list[str]] = []
+    real = update_window_start._launch
+
+    def record(argv: list[str], _cwd: object) -> bool:
+        started.append(list(argv))
+        return False
+
+    update_window_start._launch = record  # type: ignore[assignment]
+    yield started
+    update_window_start._launch = real  # type: ignore[assignment]
+
+
 @pytest.fixture(autouse=True)
 def _real_outputs_only_for_machine_global(
     request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch

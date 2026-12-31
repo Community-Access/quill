@@ -55,13 +55,13 @@ RADIO_EGRESS: dict[str, str] = {
         "Safe Mode."
     ),
     "io/radio_receivers.py::_get_json": (
-        "QUILL Radio receiver discovery (#4922): two explicit directory fetches "
-        "for FM-DX (servers.fmdx.org/api/) and AetherSDR's public KiwiSDR "
-        "directory (cdn.aethersdr.com/kiwi.json). Reached only when the listener "
-        "opens or refreshes Radio Receivers; no automatic polling or playback "
-        "starts. Requests no account credentials or receiver session data, and "
-        "only one bounded 2 MB JSON response is retained per provider. HTTPS "
-        "redirects are not followed. Results are cached for review and partial "
+        "QUILL Radio receiver discovery (#4922, #5338): four explicit directory fetches "
+        "for FM-DX (servers.fmdx.org/api/), AetherSDR KiwiSDR (cdn.aethersdr.com/kiwi.json), "
+        "UberSDR (instances.ubersdr.org/api/instances), and PhantomSDR "
+        "(phantomsdr.duckdns.org/api/v1/all). Only when the listener opens or "
+        "refreshes Radio Receivers; no polling or playback "
+        "starts. No credentials/session data; one bounded 2 MB JSON reply per provider. "
+        "No HTTPS redirects. Results are cached for review and partial "
         "provider failures remain visible. Safe Mode disables the directory UI "
         "and no fetch is started."
     ),

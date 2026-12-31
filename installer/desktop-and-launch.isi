@@ -19,6 +19,10 @@
 //   (/SILENT or /VERYSILENT: QUILL's and every app's updater) therefore
 //   never creates an icon nobody asked for and never removes one somebody
 //   kept. The uninstaller removes it, as it removes every [Icons] entry.
+//   /DESKTOPICON=yes checks it from the start: QuillVille passes it on a
+//   first install, which it runs quietly with the owner's defaults
+//   (2026-12-29: "Desktop icon, no to documentation"), so the icon is made
+//   without a page anybody has to find. An update never passes it.
 //
 //   "Launch <app> now" -- on the Finished page, checked (Inno's default for a
 //   postinstall entry). Never offered or run in a silent install, which is
@@ -83,7 +87,8 @@ begin
     DesktopIconCheck.Top := ScaleY(8);
     DesktopIconCheck.Width := FamilyTasks.SurfaceWidth;
     DesktopIconCheck.Caption := 'Create a &desktop icon';
-    DesktopIconCheck.Checked := FamilyHadIcon;
+    DesktopIconCheck.Checked := FamilyHadIcon or
+      (Lowercase(ExpandConstant('{param:DESKTOPICON|no}')) = 'yes');
   end;
   Result := FamilyTasks;
 end;
@@ -153,3 +158,5 @@ begin
   if (CurStep = ssPostInstall) and FamilyHadIcon and not WantsDesktopIcon() then
     DeleteFile(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
 end;
+
+#include "progress-report.isi"

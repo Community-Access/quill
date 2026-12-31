@@ -8,7 +8,9 @@ documented in docs/code-signing.md.
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -256,3 +258,62 @@ def test_sign_paths_skips_an_explicit_vendor_signed_file(
     monkeypatch.setattr(cs, "sign_files", lambda files, config: signed.extend(files) or files)
     assert cs.sign_paths([exe], label="t") == []
     assert signed == []
+
+
+# -- which Azure login signs ---------------------------------------------------
+
+
+@pytest.fixture
+def fake_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setattr(cs.Path, "home", lambda: home)
+    monkeypatch.delenv("AZURE_CONFIG_DIR", raising=False)
+    return home
+
+
+def _sign_in(folder: Path) -> Path:
+    folder.mkdir()
+    (folder / "azureProfile.json").write_text("{}", encoding="utf-8")
+    return folder
+
+
+def test_signing_login_is_the_normal_one_without_a_signing_folder(fake_home: Path) -> None:
+    assert cs.signing_login_dir() is None
+    assert "AZURE_CONFIG_DIR" not in cs._signing_env()
+    # A folder nobody has signed in to must not hide a working normal login.
+    (fake_home / ".azure-signing").mkdir()
+    assert cs.signing_login_dir() is None
+
+
+def test_signing_login_folder_is_used_when_signed_in(fake_home: Path) -> None:
+    login = _sign_in(fake_home / ".azure-signing")
+    assert cs.signing_login_dir() == login
+
+
+def test_azure_config_dir_wins_over_the_signing_folder(
+    monkeypatch: pytest.MonkeyPatch, fake_home: Path, tmp_path: Path
+) -> None:
+    _sign_in(fake_home / ".azure-signing")
+    monkeypatch.setenv("AZURE_CONFIG_DIR", str(tmp_path / "chosen"))
+    assert cs.signing_login_dir() == tmp_path / "chosen"
+    assert cs._signing_env()["AZURE_CONFIG_DIR"] == str(tmp_path / "chosen")
+
+
+def test_signtool_and_az_both_get_the_signing_login(
+    monkeypatch: pytest.MonkeyPatch, fake_home: Path, tmp_path: Path
+) -> None:
+    login = _sign_in(fake_home / ".azure-signing")
+    seen: list[str | None] = []
+
+    def fake_run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        seen.append(kwargs["env"].get("AZURE_CONFIG_DIR"))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(cs.subprocess, "run", fake_run)
+    monkeypatch.setattr(cs.shutil, "which", lambda name: name)
+    exe = tmp_path / "app.exe"
+    exe.write_text("x", encoding="utf-8")
+    cs.sign_files([exe], _fake_config(tmp_path))
+    assert cs.azure_credential_available()
+    assert seen == [str(login), str(login)]

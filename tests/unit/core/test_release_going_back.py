@@ -166,13 +166,13 @@ def test_shared_files_stay_while_a_sibling_is_on_beta() -> None:
 
 
 def test_guarded_public_collection_data_blocks_older_cast_and_radio() -> None:
-    guarded = _ledger(cast_library=4, radio_favorites=2)
+    guarded = _ledger(cast_library=4, radio_favorites=3)
     old_cast = _release("3.2.0", {"cast.library": 3})
     old_radio = _release("4.0.1", {"radio.favorites": 2})
     cast = downgrade_verdict(old_cast, [guarded], app_key="cast")
     radio = downgrade_verdict(old_radio, [guarded], app_key="radio")
     assert cast.kind == "unsafe" and cast.blockers == ("cast.library",)
-    assert radio.kind == "unsafe" and radio.blockers == ("cast.library",)
+    assert radio.kind == "unsafe" and set(radio.blockers) == {"cast.library", "radio.favorites"}
     # Radio snapshots intentionally do not replace the podcast library.
     assessed = assess_return(
         "radio",
@@ -275,7 +275,7 @@ def test_a_good_update_keeps_the_new_installer_and_ages_out_the_old(tmp_path: Pa
     report = apply.confirm_started(
         updates, app_key="radio", app_name="Quill Radio", version="3.3.0", now=NOW, history_path=log
     )
-    assert report.installed == "3.3.0" and not report.notice
+    assert report.installed == "3.3.0" and report.notice == "Updated to 3.3.0."
     assert apply.started_marker(updates, "3.3.0").is_file()
     assert apply.rollback_setup_for(updates, "3.3.0") == updates / "rollback" / "Setup-3.3.0.exe"
     assert old_setup.is_file()

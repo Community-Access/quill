@@ -64,7 +64,7 @@ class _LiveExtras:
     def on_load(self) -> None:
         self.loads += 1
 
-    def on_poll(self, *, stalled: bool, was_stalled: bool) -> None:
+    def on_poll(self, *, stalled: bool, was_stalled: bool, paused: bool = False) -> None:
         pass
 
 

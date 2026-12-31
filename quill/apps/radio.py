@@ -39,7 +39,7 @@ from quill.ui.spoken_name import set_spoken_name
 _TITLE = "Quill Radio"
 from quill.core.app_version import describe_version, installed_version  # noqa: E402
 
-_VERSION = "4.0.2"
+_VERSION = "4.1.0"
 _BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 #: Two downloads since 3.0.0 (installer, portable zip): Check for Updates asks "portable,
@@ -526,9 +526,14 @@ class RadioAppFrame(
         radio_favorite_toggle.refresh(self)
 
     def _on_favorite_toggle(self) -> None:
+        from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
         station = self._radio_controller.state.station
         if station is None:
             self._announce("Nothing is playing to favorite.")
+            return
+        if is_guarded_session(station) or is_followed_row(station):
+            self._announce("Follow the playlist itself to keep this public station collection.")
             return
         key = station.station_uuid or station.stream_url
         if self._radio_favorites.contains(station):
@@ -565,6 +570,10 @@ class RadioAppFrame(
         favorite = self._selected_favorite()
         if favorite is None:
             self._announce("No station selected. Add favorites from Browse Stations.")
+            return
+        from quill.ui.radio.followed_playlist_commands import open_if_followed
+
+        if open_if_followed(self, favorite):
             return
         if self._favorite_is_playing(favorite):
             # Already the thing playing: pause or resume it rather than loading

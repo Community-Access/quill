@@ -6,8 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Quill Radio runs the same radio code as QUILL from the shared `quill` package, so features and fixes land in both at once; this repository carries only the wrapper, installer, icon, and docs.
 
-## [4.0.2]
+## [4.1.0]
 
+There was no public 4.0.2; its fixes are part of this version.
+
+- **Follow Online Playlist** (Station menu, Alt+Shift+Y) keeps a whole public
+  station list as one favorite. Opening it refreshes the list and says what
+  was added, removed or renamed; when the source does not answer, the last
+  good list stays. Its stations play guarded: MP3, AAC or audio-only HLS from
+  public addresses, with no recording, song recognition, scheduling or
+  automatic reconnection.
+- **Sync Public Radio Library** (Station menu, Ctrl+Alt+F12) shares favorite
+  stations, followed playlists, saved playlist stations, receivers or receiver
+  presets between computers, one category at a time, through a folder you
+  choose. You review every change; nothing syncs in the background, and
+  private addresses stay on this computer.
+- **Radio Receivers** (Ctrl+Alt+Shift+F7) also finds UberSDR and PhantomSDR
+  receivers and reads their owners' notes. Listening and tuning is on the
+  receiver's website; where an operator permits it, one confirmed listening
+  session can be opened by hand. Radio does not confirm the frequency.
+- **Repair Stream**, in a favorite's context menu, finds a new address for a
+  station that moved, and keeps its name, order and pin.
+- **Show Artwork**, in a podcast episode's context menu, shows the publisher's
+  picture and text when you ask for it.
+- **Audio Health** (Ctrl+Alt+Shift+M) says the buffer target in use, and
+  repeated gaps in the sound raise it.
 - **Identify This Song** (Ctrl+K) now uses a correctly formatted sample of
   the playing buffer, validates that audio was captured, and distinguishes
   a genuinely short buffer from an extraction problem. It no longer asks
@@ -23,6 +46,19 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
   menus. Ask (Ctrl+Shift+8), Which AI Am I Using (Ctrl+F8), and Choose
   Your AI (Ctrl+Shift+F8) no longer silently return to the main window
   after a menu rebuild. (#5359)
+- **Install and restart now says what it is doing.** Quill Radio closes and a small
+  window titled "Updating Quill Radio" follows the update in words and with a
+  progress bar: waiting for Quill Radio to close, preparing, closing programs,
+  installing the shared runtime or Quill Radio with its percentage, finishing.
+  Each new step is spoken at most every thirty seconds. Cancel stops the
+  update before anything is changed and is offered only while that is safe;
+  when it goes, one sentence says why. Close, or Escape, closes only the
+  window and never stops the update. When it is done, Quill Radio opens again and
+  says "Updated to 4.1.0."; a failed update goes back to the version you
+  had, as before, and says so. The installer runs quietly unless
+  QuillVille's Options, Show Each Installer's Full Setup Window, is on.
+- **The installer reports its progress, and a quiet first install from
+  QuillVille gives you a desktop icon and leaves out the documentation.**
 
 ## [4.0.1]
 

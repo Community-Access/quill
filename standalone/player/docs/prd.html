@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Player — Product Requirements Document (PRD)</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -210,7 +216,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -1350,7 +1356,7 @@ and a plain warning are the mitigations.</li>
 <code>-m quill.core.media.plugin_host.helper</code>. No new program file
 is shipped, and the external-engine allowlist is not widened, because
 the helper never goes through it.</li>
-<li>The shared runtime carries pedalboard 0.9.26 and PyAV 19.0.1. That
+<li>The shared runtime carries pedalboard 0.9.26 and PyAV 19.0.2. That
 adds about 76 MB to every app, measured at 75.1 MB in
 <code>_internal</code>, so plugins work with no extra download.</li>
 <li>In the first version, Player switched back to libmpv, at the heard
@@ -1409,7 +1415,7 @@ All three stay inside the helper, so the plugins stay in the sound.</p>
 <ul>
 <li><strong>Speed.</strong> The helper stretches the time and keeps the
 pitch with FFmpeg’s <code>atempo</code>, on the end of the same filter
-graph as Player’s effects. PyAV 19.0.1’s FFmpeg has <code>atempo</code>
+graph as Player’s effects. PyAV 19.0.2’s FFmpeg has <code>atempo</code>
 and no <code>rubberband</code> or <code>scaletempo</code>, so nothing
 new is shipped. One <code>atempo</code> blends well only between half
 and double speed, so a bigger change is a chain of steps: 5 times is 2,

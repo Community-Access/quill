@@ -40,11 +40,19 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from quill.core.updater.update_window_start import UpdateFiles
 
 __all__ = [
+    "cancel_check_lines",
+    "cancelled_lines",
     "health_lines",
+    "status_line",
     "install_failed_lines",
     "installer_lines",
+    "setup_block",
     "ps_single_quoted",
     "result_json",
     "still_open_lines",
@@ -88,6 +96,88 @@ def installer_lines(setup: Path, args: Sequence[str], *, label: str) -> list[str
         f"set {INSTALL_RC}=%ERRORLEVEL%",
         f'echo [apply] {label} exit code %{INSTALL_RC}% >>"%LOG%" 2>&1',
     ]
+
+
+def setup_block(
+    setup_exe: Path, *, channel: str, setup_log: Path | None, window: UpdateFiles | None
+) -> list[str]:
+    """Run the update's setup and keep its code; on a failure, go to ``:installfailed``.
+
+    Quiet unless the person asked for each setup's full window
+    (:mod:`quill.core.install_preferences`). ``channel`` becomes
+    ``/CHANNEL=<channel>``; ``setup_log`` ``/LOG="<path>"``; the window's
+    progress file ``/PROGRESSFILE="<path>"`` (``installer/progress-report.isi``).
+    """
+    quiet = window is None or window.quiet
+    args = ["'/VERYSILENT'", "'/SUPPRESSMSGBOXES'", "'/NORESTART'"][0 if quiet else 2 :]
+    if channel:
+        args.append(f"'/CHANNEL={channel}'")
+    # /LOG="<path>" with real quotes round the path, built by PowerShell from
+    # [char]34: a doubled "" inside the batch line's own quotes lost the closing
+    # quote on its way through powershell.exe (found running it, 2026-10-15),
+    # which only worked while /LOG was the last argument.
+    progress = window.progress if window is not None else None
+    for switch, path in (("LOG", setup_log), ("PROGRESSFILE", progress)):
+        if path is not None:
+            args.append(f"('/{switch}='+[char]34+{ps_single_quoted(path)}+[char]34)")
+    status = window.status if window is not None else None
+    return [
+        *installer_lines(setup_exe, args, label="the installer"),
+        *status_line(status, f"installed %{INSTALL_RC}%"),
+        # A failed install is not health-checked: the old version is still
+        # there, and waiting two minutes for the new one to start would end in
+        # "undoing" an update that never happened (:installfailed).
+        f'if not "%{INSTALL_RC}%"=="0" goto :installfailed',
+    ]
+
+
+def status_line(status_file: Path | None, word: str) -> list[str]:
+    """Append *word* to the update window's status file (:mod:`.update_watch`).
+
+    The redirection comes first: ``echo installed 0>>file`` would read ``0>>``
+    as a redirection of handle 0 and lose the code.
+    """
+    if status_file is None:
+        return []
+    return [f'>>"{status_file}" echo {word}']
+
+
+def cancel_check_lines(cancel_file: Path | None) -> list[str]:
+    """Before anything is changed: the window's Cancel asked to stop, so stop here."""
+    if cancel_file is None:
+        return []
+    return [f'if exist "{cancel_file}" goto :cancelled']
+
+
+def cancelled_lines(
+    *,
+    cancel_file: Path | None,
+    status_file: Path | None,
+    result_file: Path | None,
+    from_version: str,
+    to_version: str,
+    relaunch: str,
+) -> list[str]:
+    """The ``:cancelled`` branch: nothing was changed; say so and start the app again."""
+    if cancel_file is None:
+        return []
+    lines = [
+        f"goto {APPLY_END}",
+        ":cancelled",
+        f"echo [apply] cancelled before anything was changed; {to_version or 'the update'} "
+        'was not installed >>"%LOG%" 2>&1',
+        f'del "{cancel_file}" >NUL 2>&1',
+    ]
+    if result_file is not None:
+        lines.append(
+            result_json(
+                result_file, version=from_version, failed_version=to_version, kind="cancelled"
+            )
+        )
+    lines += status_line(status_file, "cancelled")
+    if relaunch:
+        lines.append(relaunch)
+    return lines
 
 
 def staging_cleanup_lines(source_dir: Path) -> list[str]:
@@ -141,7 +231,12 @@ APPLY_END = ":applyend"
 
 
 def still_open_lines(
-    wait_limit_seconds: int, *, result_file: Path | None, from_version: str, to_version: str
+    wait_limit_seconds: int,
+    *,
+    result_file: Path | None,
+    from_version: str,
+    to_version: str,
+    status_file: Path | None = None,
 ) -> list[str]:
     """Keep waiting up to *wait_limit_seconds*; then give up and change nothing (#3964).
 
@@ -164,18 +259,26 @@ def still_open_lines(
                 result_file, version=from_version, failed_version=to_version, kind="still_open"
             )
         )
-    return [*lines, f"goto {APPLY_END}"]
+    return [*lines, *status_line(status_file, "still_open"), f"goto {APPLY_END}"]
 
 
 def install_failed_lines(
-    *, result_file: Path | None, from_version: str, to_version: str, relaunch: str
+    *,
+    result_file: Path | None,
+    from_version: str,
+    to_version: str,
+    relaunch: str,
+    status_file: Path | None = None,
+    cancel_file: Path | None = None,
 ) -> list[str]:
     """The ``:installfailed`` branch: the installer did not finish, so the old
     version is still installed. Say so in the log and to the app, start it again
-    (when *relaunch* is a ``start`` line), and skip the health check."""
+    (when *relaunch* is a ``start`` line), and skip the health check. A setup
+    that stopped because the update window's Cancel asked it to is a cancel."""
     lines = [
         "goto :installdone",
         ":installfailed",
+        *cancel_check_lines(cancel_file),
         f"echo [apply] the update to {to_version or 'the new version'} was not installed; "
         'the version you had is unchanged >>"%LOG%" 2>&1',
     ]
@@ -185,6 +288,7 @@ def install_failed_lines(
                 result_file, version=from_version, failed_version=to_version, kind="install_failed"
             )
         )
+    lines += status_line(status_file, "install_failed")
     if relaunch:
         lines.append(relaunch)
     return [*lines, ":installdone"]
@@ -257,6 +361,7 @@ def health_lines(
     rollback_setup: Path | None = None,
     setup_args: Sequence[str] = (),
     wait_seconds: int = 120,
+    status_file: Path | None = None,
 ) -> list[str]:
     """Wait for *marker*; undo the update when it never appears.
 
@@ -300,6 +405,7 @@ def health_lines(
             f'rmdir /S /Q "{failed}" >>"%LOG%" 2>&1',
             f'echo [apply] went back to {from_version} >>"%LOG%" 2>&1',
             result,
+            *status_line(status_file, "rolled_back"),
             relaunch,
             "goto :healthdone",
             ":undodataback",
@@ -319,15 +425,18 @@ def health_lines(
             f'if not "%{INSTALL_RC}%"=="0" goto :cannotundo',
             f'echo [apply] reinstalled {from_version} >>"%LOG%" 2>&1',
             result,
+            *status_line(status_file, "rolled_back"),
             relaunch,
             "goto :healthdone",
         ]
     lines += [
         ":cannotundo",
         'echo [apply] could not go back; leaving it as it is >>"%LOG%" 2>&1',
+        *status_line(status_file, "cannot_undo"),
         "goto :healthdone",
         ":healthy",
         f'echo [apply] {to_version} started >>"%LOG%" 2>&1',
+        *status_line(status_file, "healthy"),
         ":healthdone",
     ]
     return lines

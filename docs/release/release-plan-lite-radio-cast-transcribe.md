@@ -482,7 +482,7 @@ update. The following commands document the deferred release procedure only;
 do not run them until required CI, native Windows keyboard and screen-reader
 acceptance, installer and playback checks, signing and the owner's explicit
 release approval are complete. Do not change the existing stable feed before
-those gates. This candidate does not release Radio 4.1.
+those gates. Radio 4.1.0 has its own section.
 
 ```powershell
 python scripts/publish_release.py --app cast --version 2.1.0 --build 1 --channel beta `
@@ -506,6 +506,41 @@ python scripts/publish_release.py --app quillscan --version 1.3.3 --build 1 --ch
     --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.3.md
 python scripts/promote_release.py --app quillscan --version 1.3.3+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-quillscan-1.3.3.md
+```
+
+## Quiet installs: QuillVille 1.2.0, Weather 3.2.5, Scan 1.3.4
+
+Every setup now runs quietly and says what it is doing (owner, 2026-12-29):
+QuillVille runs each installer quietly and follows it in its download window,
+every family installer reports its stage and percentage
+(`installer/progress-report.isi`), and each app's Install and restart now
+opens a small window that follows the update. The versions are approved; the
+version constants, builds and sign-off sheets are still to do. Each is build 1.
+Radio, Cast and Player carry the same change in 4.1.0, 2.1.0 and 1.1.0, which have
+their own sections.
+
+```powershell
+python scripts/publish_release.py --app quillville --version 1.2.0 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.2.0.md --dry-run
+python scripts/publish_release.py --app quillville --version 1.2.0 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.2.0.md
+python scripts/promote_release.py --app quillville --version 1.2.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillville-1.2.0.md
+
+python scripts/publish_release.py --app weather --version 3.2.5 --build 1 --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md --dry-run
+python scripts/publish_release.py --app weather --version 3.2.5 --build 1 --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md
+python scripts/promote_release.py --app weather --version 3.2.5+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md
+
+python scripts/publish_release.py --app quillscan --version 1.3.4 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.4.md --dry-run
+python scripts/publish_release.py --app quillscan --version 1.3.4 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.4.md
+python scripts/promote_release.py --app quillscan --version 1.3.4+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillscan-1.3.4.md
+
 ```
 
 ## The apps whose first What's New is written ahead of their release
@@ -596,7 +631,7 @@ python scripts/promote_release.py --app quill --version 1.0.0 --to stable `
 | Website and announcement (Step 8) | to do | to do | to do | to do |
 
 
-## Quill Radio 4.0.2 (source-only review candidate)
+## Quill Radio 4.1.0 (source-only review candidate)
 
 Do not run release commands until the source is merged, all required CI passes,
 the installed and portable builds are tested with assistive technology and real
@@ -605,10 +640,10 @@ the release owner expressly authorizes publication. The existing published feeds
 and links remain unchanged. The following are deferred reviewer examples only:
 
 ```powershell
-python scripts/publish_release.py --app radio --version 4.0.2 --build 1 --channel beta `
-    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md --dry-run
-python scripts/publish_release.py --app radio --version 4.0.2 --build 1 --channel beta `
-    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md
-python scripts/promote_release.py --app radio --version 4.0.2+1 --to stable `
-    --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md
+python scripts/publish_release.py --app radio --version 4.1.0 --build 1 --channel beta `
+    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.1.0.md --dry-run
+python scripts/publish_release.py --app radio --version 4.1.0 --build 1 --channel beta `
+    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.1.0.md
+python scripts/promote_release.py --app radio --version 4.1.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-radio-4.1.0.md
 ```

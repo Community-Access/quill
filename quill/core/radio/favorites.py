@@ -82,6 +82,8 @@ class FavoriteStation:
     #: Your own tags ("Detroit Tigers, MLB"), searched with everything else and
     #: kept here so they travel with the favorite (quill.core.radio.station_tags).
     user_tags: tuple[str, ...] = ()
+    #: Stable identity assigned only by reviewed portable sync, independent of playback key.
+    portable_id: str = ""
 
     @property
     def key(self) -> str:
@@ -166,7 +168,15 @@ class RadioFavoritesStore:
 
     def contains(self, station: RadioStation) -> bool:
         key = station.station_uuid or station.stream_url
-        return self.find(key) is not None
+        if self.find(key) is not None:
+            return True
+        # Reviewed repair can retain the original public URL as a stable
+        # key. A fresh import of its new address must not add a duplicate.
+        return bool(station.stream_url) and any(
+            favorite.station.station_uuid.startswith(("http://", "https://"))
+            and favorite.station.stream_url == station.stream_url
+            for favorite in self.favorites
+        )
 
     def add(self, station: RadioStation, *, folder: str = "", custom: bool = False) -> bool:
         """Add *station*; False (and no change) when it is already here.
@@ -175,6 +185,10 @@ class RadioFavoritesStore:
         ``None`` either way, so callers announced "Added X to Favorites"
         whether or not anything had been.
         """
+        from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+        if is_guarded_session(station) or (station.stream_url and is_followed_row(station)):
+            return False
         if self.contains(station):
             return False
         self.favorites.append(FavoriteStation(station=station, folder=folder, custom=custom))

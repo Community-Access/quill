@@ -83,6 +83,10 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     # free (rule 9: a key, not a short one).
     "quillville.default_portable": "Ctrl+Shift+K",
     "quillville.default_beta": "Ctrl+Shift+Y",
+    # Options > Show Each Installer's Full Setup Window (2026-12-29): every setup
+    # runs quietly unless this is on. Rare, so a key and not a short one (rule 9):
+    # J, a letter still free (S would be Save As, which QuillVille does not have).
+    "quillville.show_setup_window": "Ctrl+Shift+J",
     "quillville.user_guide": "Ctrl+F1",
     # Help > Key Card (#2217): the key it has in every app of the family.
     "quillville.key_card": "Alt+Shift+/",

@@ -377,6 +377,26 @@ def _confirm(
             ),
         )
         _clear(updates)
+    elif result.get("cancelled") and _same(result.get("version"), version):
+        # Cancel in the update window, before anything was changed (2026-12-29).
+        failed = str(result.get("failed_version") or pending.get("to") or "")
+        history.record(
+            app_key,
+            "failed",
+            from_version=version,
+            to_version=failed,
+            detail=f"The update to {failed} was cancelled before anything was changed.",
+            path=history_path,
+            now=moment,
+        )
+        report = StartReport(
+            install_failed=failed,
+            notice=(
+                f"Update cancelled. {app_name} is still {_shown(version)}, and nothing was "
+                "changed. Choose Check for Updates when you want it."
+            ),
+        )
+        _clear(updates)
     elif pending and _same(pending.get("to"), version):
         _promote_kept(updates, pending, moment)
         history.record(
@@ -387,7 +407,8 @@ def _confirm(
             path=history_path,
             now=moment,
         )
-        report = StartReport(installed=version)
+        # Said once the app is back, quiet install or not (owner, 2026-12-29).
+        report = StartReport(installed=version, notice=f"Updated to {_shown(version)}.")
         _clear(updates, keep_marker=True)
     _forget_stale(updates, version)
     _age_out(updates, moment)

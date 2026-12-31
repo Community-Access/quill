@@ -144,14 +144,14 @@ def export_folder(host: Any, folder: str, *, store: Any) -> bool:
     """
     import wx
 
-    from quill.core.radio.playlist_export import export_m3u, playlist_url, skipped_streams
+    from quill.core.radio.playlist_export import export_m3u, portable_favorites, skipped_streams
     from quill.core.storage import write_text_atomic
 
     announce = getattr(host, "_announce", None) or (lambda _m: None)
     if store is None:
         return False
     favorites = list(folder_actions.stations_in_folder(store, folder))
-    playable = [row for row in favorites if playlist_url(row.station.stream_url)]
+    playable = portable_favorites(favorites)
     if not playable:
         announce("There is nothing to export in that folder.")
         return False

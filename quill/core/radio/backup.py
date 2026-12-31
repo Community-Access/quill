@@ -485,6 +485,15 @@ def restore_backup(
                 check_zip_safety(zf, max_total=_RESTORE_MAX_UNCOMPRESSED)
             except DecompressionBombError as exc:
                 raise RadioBackupError(f"The backup was refused: {exc}") from exc
+            if "podcasts_library.json" in allowed:
+                from quill.core.podcasts.public_collection_release import require_shared_payload
+
+                for info in zf.infolist():
+                    if info.filename == _DATA_PREFIX + "podcasts_library.json":
+                        try:
+                            require_shared_payload(json.loads(zf.read(info)))
+                        except ValueError as exc:
+                            raise RadioBackupError(str(exc)) from exc
             incomplete = set(manifest.incomplete)
             data_dir.mkdir(parents=True, exist_ok=True)
             for info in zf.infolist():

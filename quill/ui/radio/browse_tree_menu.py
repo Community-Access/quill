@@ -12,11 +12,8 @@ a followed channel and a Yorkshire oldies station as the same object -- and a
 podcast found while browsing can finally be *subscribed to*, which is the one
 thing the old menu could not do at all.
 
-The menu is assembled per row rather than shown-and-greyed, with one exception
-that matters: a row that cannot be downloaded simply has no *Download...* item,
-but asking for one another way still says why. A missing item and a refusal are
-different messages and both are needed -- an item that is always present and
-usually disabled teaches people to stop reading the menu.
+Menus offer only applicable verbs; a row that cannot download has no
+*Download...* item, but asking for it another way still says why.
 """
 
 from __future__ import annotations
@@ -42,7 +39,7 @@ if TYPE_CHECKING:
 
 
 def _handlers(dialog: Any, node: Any, data: dict, kind: str, args: list[str]) -> dict:
-    """Action id -> what to run. Only ids that appear get used."""
+    """Action id -> handler; only visible ids get used."""
     station = data.get("station")
     host = getattr(dialog, "_download_host", dialog)
     from quill.ui.radio import download_command, station_website_button
@@ -59,9 +56,7 @@ def _handlers(dialog: Any, node: Any, data: dict, kind: str, args: list[str]) ->
     }
     if station is not None:
         handlers[row_actions.PAUSE] = dialog._controller.toggle_play_pause
-        # Stop is its own item on a downloaded row, so it must stop rather
-        # than toggle: _play_selected would start playback on a stopped row
-        # that is offering Stop only because the file is local.
+        # Explicit Stop must not toggle a stopped downloaded row back to play.
         handlers[row_actions.STOP] = lambda: downloads.stop_playback(dialog, station)
         handlers[row_actions.REMOVE_DOWNLOAD] = lambda: downloads.remove_download(
             dialog, node, station
@@ -120,6 +115,12 @@ def _handlers(dialog: Any, node: Any, data: dict, kind: str, args: list[str]) ->
     from quill.ui.radio import browse_show_notes
 
     handlers[row_actions.VIEW_SHOW_NOTES] = lambda: browse_show_notes.view(dialog, station)
+    if station is not None and getattr(station, "artwork", None) is not None:
+        from quill.ui.podcasts.artwork_preview import show_artwork
+
+        handlers[row_actions.VIEW_ARTWORK] = lambda: show_artwork(
+            dialog, dialog._win, station.artwork
+        )
     handlers.update(yt_menu.add_handlers(dialog))
     handlers.update(yt_menu.channel_handlers(dialog, node, args, station))
     # The subscription-library verbs (folders, OPML, Mark All as Played) live
@@ -308,8 +309,7 @@ def show_for_event(dialog: Any, event: Any) -> None:
         # than a second Set (7.1).
         has_reminder=_has_reminder(station),
     )
-    # The listener's own order (Quick Actions). It can only reorder what this
-    # row already offers, never add an action the row cannot perform.
+    # Quick Actions reorders existing row verbs, never adds unsupported ones.
     from quill.ui.radio.quick_actions_command import order_row_actions
 
     context = "node" if dialog._is_folder_data(data) else "station"

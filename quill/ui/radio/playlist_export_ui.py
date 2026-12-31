@@ -21,15 +21,15 @@ def export_favorites_to_playlist(frame: Any) -> None:
     """Write the listener's favorite stations to an M3U playlist they choose."""
     import wx
 
-    from quill.core.radio.playlist_export import export_m3u, playlist_url, skipped_streams
+    from quill.core.radio.playlist_export import export_m3u, portable_favorites, skipped_streams
     from quill.core.storage import write_text_atomic
 
     store = frame._radio_favorites
     favorites = store.favorites_in_display_order()
-    playable = [f for f in favorites if playlist_url(f.station.stream_url)]
+    playable = portable_favorites(favorites)
     if not playable:
         frame._show_message_box(
-            "No favorite stations have a usable stream address to export.",
+            "No favorites have a portable public stream address to export.",
             "Export Favorites",
             wx.OK | wx.ICON_INFORMATION,
         )
@@ -59,7 +59,8 @@ def export_favorites_to_playlist(frame: Any) -> None:
         frame,
         "Export Playlist",
         written_result(f"Exported {len(playable)} {plural}", destination)
-        + skipped_streams(len(favorites) - len(playable)),
+        + skipped_streams(len(favorites) - len(playable))
+        + " Public addresses only; playback not verified.",
         path=destination,
     )
 
@@ -70,6 +71,7 @@ def export_victor_playlist(frame: Any) -> None:
 
     from quill.core.radio.playlist_export import (
         export_xspf,
+        portable_favorites,
         selected_victor_favorites,
         victor_export_rows,
     )
@@ -77,7 +79,7 @@ def export_victor_playlist(frame: Any) -> None:
     from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
     from quill.ui.outcome_report import report_outcome
 
-    rows = victor_export_rows(frame._radio_favorites.favorites_in_display_order())
+    rows = victor_export_rows(frame._radio_favorites.favorites_in_display_order(), public_only=True)
     if not rows:
         frame._announce("There are no favorites to export.")
         return
@@ -97,7 +99,7 @@ def export_victor_playlist(frame: Any) -> None:
         dialog.SetSelections([index for index, row in enumerate(rows) if row.available])
         if show_modal_dialog(dialog, "Export for Victor Reader Stream") != wx.ID_OK:
             return
-        selected = selected_victor_favorites(rows, dialog.GetSelections())
+        selected = portable_favorites(selected_victor_favorites(rows, dialog.GetSelections()))
     if not selected:
         frame._announce("No exportable stations were selected. No file was written.")
         return

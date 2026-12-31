@@ -178,3 +178,23 @@ def test_restore_writes_state_files_atomically(tmp_path: Path, monkeypatch) -> N
         restore_backup(good, live)
     # The live file was never truncated.
     assert (live / "radio_favorites.json").read_text(encoding="utf-8") == '{"old": true}'
+
+
+def test_guarded_library_backup_restore_refuses_before_any_write(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    _seed(source)
+    (source / "podcasts_library.json").write_text(
+        '{"shows":[{"public_collection_only":true,"feed_url":"https://example.org/rss"}]}',
+        encoding="utf-8",
+    )
+    archive = tmp_path / "guarded.qrbackup"
+    create_backup(source, archive)
+    destination = tmp_path / "destination"
+    destination.mkdir()
+    saved = destination / "radio_history.json"
+    saved.write_bytes(b'{"present":true}')
+    with pytest.raises(RadioBackupError, match="guarded collection"):
+        restore_backup(archive, destination)
+    assert saved.read_bytes() == b'{"present":true}'
+    assert not (destination / "podcasts_library.json").exists()

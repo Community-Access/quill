@@ -6,6 +6,7 @@ from typing import Any
 
 from quill.core.live_moment import close_moment, create_moment, save_live_moment
 from quill.core.paths import app_data_dir
+from quill.core.radio.public_audio_session import is_capability_url
 
 
 def mark_live_moment(host: Any) -> bool:
@@ -24,6 +25,9 @@ def mark_live_moment(host: Any) -> bool:
                 getattr(state, "station", None).name if getattr(state, "station", None) else ""
             )
             stream_url = str(getattr(getattr(state, "station", None), "stream_url", "") or "")
+        if is_capability_url(stream_url):
+            host._announce("Live moments are unavailable for guarded playlist playback.")
+            return False
         controller = getattr(host, "_radio_controller", None)
         position = 0
         try:

@@ -226,6 +226,10 @@ def row_tunes(row: DialRow | None) -> bool:
     if row.source in ON_DEMAND_SOURCES:
         return False
     station = row.station
+    from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+    if is_followed_row(station) or is_guarded_session(station):
+        return False
     if station.is_recording or not station.stream_url:
         return False
     url = station.stream_url.strip().lower()

@@ -539,17 +539,9 @@ class FavoritesManagerDialog:
         )
 
     def _on_play(self) -> None:
-        favorite = self._selected_favorite()
-        if favorite is None:
-            return
-        # One button, honest label: while this station plays it reads Stop.
-        if self._is_favorite_playing(favorite):
-            self._controller.stop()
-            self._announce("Radio stopped.")
-        else:
-            self._controller.play_station(favorite.station)
-            self._announce(f"Playing {favorite.display_label}.")
-        self._on_selection_changed()
+        from quill.ui.radio.followed_playlist_commands import play_manager_selection
+
+        play_manager_selection(self)
 
     def _cursor_args(self) -> dict:
         """What favorites_delete needs in order to say where the cursor lands."""

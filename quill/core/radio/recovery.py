@@ -148,7 +148,9 @@ def _recover_from_streamtheworld(station: RadioStation) -> RadioStation | None:
 def _recover_from_directory(station: RadioStation, *, safe_mode: bool) -> RadioStation | None:
     """Strategy B: re-fetch the station's current URL from RadioBrowser."""
     uuid = station.station_uuid.strip()
-    if not uuid:
+    # Repaired URL-keyed favorites keep their old public address as a local ID.
+    # Never send that address to RadioBrowser as a directory UUID.
+    if not uuid or uuid.startswith(("http://", "https://")):
         return None
     from quill.core.radio import radio_browser
 
