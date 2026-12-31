@@ -10,6 +10,7 @@ Design: docs/design/community-picks.md.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from quill.core.community_picks import Catalogue, load_bundled
@@ -75,33 +76,44 @@ def open_picks(host: Any) -> None:
     tasks = getattr(host, "_task_manager", None)
     safe = bool(getattr(host, "_safe_mode", False))
 
-    def _work(**_kwargs: Any) -> Catalogue:
+    def fallback(reason: str = "") -> tuple[Catalogue, str]:
+        return load_bundled(), reason
+
+    def _work(**_kwargs: Any) -> tuple[Catalogue, str]:
         if safe:
-            return load_bundled()
+            return fallback("Safe Mode prevents online Community Picks updates.")
         import json
 
         try:
             raw = _fetch(PICKS_URL)
+        except CommunityPicksError:
+            return fallback("Could not download the Community Picks list.")
+        try:
             signature = _fetch(PICKS_SIGNATURE_URL)
         except CommunityPicksError:
-            # The bundled copy is why this is a degraded experience rather than
-            # an error message: the picker still works, it is just not fresh.
-            return load_bundled()
+            return fallback("Could not download the Community Picks signature.")
         trusted, why = verify(raw, signature)
         if not trusted:
-            # Fail closed. An unsigned or altered catalogue is exactly the file
-            # somebody would substitute to point listeners somewhere else, and
-            # the bundled copy means refusing costs a stale list, not a dead
-            # window. Recorded so it is findable an hour later, not just spoken.
-            _report_problem(host, f"The Community Picks list was not used: {why}.")
-            return load_bundled()
+            return fallback(f"The Community Picks list was not used: {why}.")
         try:
             fetched = parse(json.loads(raw.decode("utf-8", "replace")), app="radio")
         except (CommunityPicksError, ValueError):
-            return load_bundled()
-        return fetched if not fetched.is_empty else load_bundled()
+            return fallback("The downloaded Community Picks list could not be read.")
+        if fetched.is_empty:
+            return fallback("The downloaded Community Picks list contains no supported entries.")
+        return replace(fetched, bundled=False), ""
 
-    def _done(_op: str, catalogue: Any) -> None:
+    def _done(_op: str, result: tuple[Catalogue, str]) -> None:
+        catalogue, reason = result
+        if reason:
+            _report_problem(host, reason)
+        if catalogue.is_empty and catalogue.bundled:
+            host._announce(
+                "Community Picks is unavailable. The list that came with the app "
+                "could not be read or contains no entries. Try updating or repairing "
+                "QUILL Radio."
+            )
+            return
         _offer(host, catalogue)
 
     if tasks is None:
@@ -111,8 +123,10 @@ def open_picks(host: Any) -> None:
     tasks.submit(
         "radio-community-picks",
         _work,
-        on_success=lambda op, catalogue: host._wx.CallAfter(_done, op, catalogue),
-        on_failure=lambda op, _e: host._wx.CallAfter(_done, op, load_bundled()),
+        on_success=lambda op, result: host._wx.CallAfter(_done, op, result),
+        on_failure=lambda op, _e: host._wx.CallAfter(
+            _done, op, fallback("The Community Picks update could not be completed.")
+        ),
     )
 
 

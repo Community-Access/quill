@@ -575,3 +575,21 @@ python scripts/promote_release.py --app quill --version 1.0.0 --to stable `
 | 7 days on Beta (Step 6) | to do | to do | to do | to do |
 | Stable (Step 7) | to do | to do | to do | to do |
 | Website and announcement (Step 8) | to do | to do | to do | to do |
+
+
+## Quill Radio 4.0.2 (source-only review candidate)
+
+Do not run release commands until the source is merged, all required CI passes,
+the installed and portable builds are tested with assistive technology and real
+playback, the Community Picks publisher signature is restored and verified, and
+the release owner expressly authorizes publication. The existing published feeds
+and links remain unchanged. The following are deferred reviewer examples only:
+
+```powershell
+python scripts/publish_release.py --app radio --version 4.0.2 --build 1 --channel beta `
+    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md --dry-run
+python scripts/publish_release.py --app radio --version 4.0.2 --build 1 --channel beta `
+    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md
+python scripts/promote_release.py --app radio --version 4.0.2+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-radio-4.0.2.md
+```

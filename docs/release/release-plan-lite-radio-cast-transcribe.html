@@ -975,6 +975,21 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb19
 </tr>
 </tbody>
 </table>
+<h2 id="quill-radio-402-source-only-review-candidate">Quill Radio 4.0.2
+(source-only review candidate)</h2>
+<p>Do not run release commands until the source is merged, all required
+CI passes, the installed and portable builds are tested with assistive
+technology and real playback, the Community Picks publisher signature is
+restored and verified, and the release owner expressly authorizes
+publication. The existing published feeds and links remain unchanged.
+The following are deferred reviewer examples only:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">2</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.2</span><span class="op">.</span><span class="fu">md</span> <span class="op">--</span>dry-run</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">2</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.2</span><span class="op">.</span><span class="fu">md</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">2</span><span class="op">+</span><span class="dv">1</span> <span class="op">--</span>to stable `</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.2</span><span class="op">.</span><span class="fu">md</span></span></code></pre></div>
 </main>
 </body>
 </html>
