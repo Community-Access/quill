@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+from quill.core.error_codes import CodedError
 from quill.core.media.player_playlist import Item, track_item
 from quill.core.radio.natural_order import natural_key
 from quill.core.safe_xml import ParseError, UnsafeXMLError, fromstring
@@ -27,8 +28,11 @@ MAX_PLAYLIST_BYTES = 1_000_000
 MAX_DEPTH = 12
 
 
-class SelectionLimitError(ValueError):
+class SelectionLimitError(CodedError, ValueError):
     """The bounded selection exceeded a known local limit."""
+
+    code = "QUILL-PLAYER-EXPLORER-LIMIT"
+    user_hint = "Choose fewer files, smaller folders, or a shorter playlist and try again."
 
 
 @dataclass(frozen=True, slots=True)

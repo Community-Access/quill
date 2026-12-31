@@ -610,9 +610,37 @@ class QuillMediaPlayerFrame(
 
 
 def main() -> int:
-    from quill.apps.player_launch import launch
+    import os
+    import sys
 
-    return launch(QuillMediaPlayerFrame, slot=_IPC_SLOT, optional_components=OPTIONAL_COMPONENTS)
+    from quill.apps import player_launch
+    from quill.core import components
+    from quill.core.data_location import apply_pending_at_launch
+    from quill.core.ipc import release_primary_instance
+    from quill.core.paths import app_data_dir
+    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+    from quill.stability.logging_config import configure_logging
+    from quill.stability.safe_mode import should_enable_safe_mode
+
+    apply_pending_at_launch()
+    safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
+    launch = player_launch.prepare(slot=_IPC_SLOT)
+    if isinstance(launch, int):
+        return launch
+    log_listener = None
+    try:
+        components.register_running_app("player", OPTIONAL_COMPONENTS)
+        log_listener = configure_logging(app_data_dir() / "logs")
+        enable_dpi_awareness()
+        app = wx.App()
+        player_launch.run(
+            app, QuillMediaPlayerFrame, launch, safe_mode=safe_mode, log_listener=log_listener
+        )
+    finally:
+        release_primary_instance(slot=_IPC_SLOT)
+        if log_listener is not None:
+            log_listener.stop()
+    return 0
 
 
 def _daisy_left_out(count: int) -> str:

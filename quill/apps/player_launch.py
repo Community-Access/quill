@@ -2,25 +2,27 @@
 
 from __future__ import annotations
 
-import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import wx
 
 from quill.apps.player_address import hand_over, launch_arguments
+from quill.core.media import player_explorer
 
 
-def launch(frame_factory: Any, *, slot: str, optional_components: tuple[str, ...]) -> int:
-    from quill.core.data_location import apply_pending_at_launch
+@dataclass(frozen=True)
+class LaunchRequest:
+    start_in_tray: bool
+    initial_paths: list[Path | str]
+    explorer_request: player_explorer.Request | None
 
-    apply_pending_at_launch()  # queued Data Folder move, before any data read
-    from quill.stability.safe_mode import should_enable_safe_mode
 
-    safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
+def prepare(*, slot: str) -> LaunchRequest | int:
+    """Validate and claim the primary instance, or hand off and return an exit code."""
     start_in_tray = "--tray" in sys.argv
-    from quill.core.media import player_explorer
 
     try:
         explorer_request = player_explorer.parse_args(sys.argv[1:])
@@ -34,7 +36,6 @@ def launch(frame_factory: Any, *, slot: str, optional_components: tuple[str, ...
         start_in_tray = False
     from quill.core.ipc import (
         enqueue_open_request,
-        release_primary_instance,
         try_claim_primary_instance,
     )
 
@@ -49,33 +50,22 @@ def launch(frame_factory: Any, *, slot: str, optional_components: tuple[str, ...
             hand_over(launch_arguments(sys.argv[1:]), enqueue_open_request, slot=slot)
         return 0
 
-    from quill.core import components
+    return LaunchRequest(start_in_tray, initial_paths, explorer_request)
 
-    components.register_running_app("player", optional_components)
 
-    from quill.core.paths import app_data_dir
-    from quill.stability.logging_config import configure_logging
-
-    log_listener = configure_logging(app_data_dir() / "logs")
-    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
-
-    enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
-    app = wx.App()
+def run(
+    app: Any, frame_factory: Any, launch: LaunchRequest, *, safe_mode: bool, log_listener: Any
+) -> None:
     frame = frame_factory(
         safe_mode=safe_mode,
-        initial_paths=initial_paths,
-        explorer_request=explorer_request,
+        initial_paths=launch.initial_paths,
+        explorer_request=launch.explorer_request,
     )
     frame._log_listener = log_listener
-    if start_in_tray:
+    if launch.start_in_tray:
         frame.toggle_window_to_tray()
     else:
         frame.frame.Show()
         frame.frame.Raise()
         wx.CallAfter(frame._focus_initial_control)
-    try:
-        app.MainLoop()
-    finally:
-        release_primary_instance(slot=slot)
-        log_listener.stop()
-    return 0
+    app.MainLoop()

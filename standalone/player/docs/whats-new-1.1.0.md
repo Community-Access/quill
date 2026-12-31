@@ -18,6 +18,11 @@ track rather than opening the wrong file.
 
 ## Queue files or make a new playlist from Explorer
 
+The installed Player offers Play, Play Next and Add to Queue from Explorer's
+context menu for local audio, playlists and folders. Preferences > Windows
+Integration lets you choose the commands. Native multi-selection remains
+a developer review feature, not a normal installer option.
+
 A stopped Explorer queue is now remembered even when no track has been
 loaded. Opening QUILL Player restores that queue stopped, regardless of the
 autoplay setting. Choose a row to play it.

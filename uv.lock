@@ -6153,8 +6153,8 @@ requires-dist = [
     { name = "winrt-windows-storage-streams", marker = "sys_platform == 'win32' and extra == 'runtime'", specifier = "~=4!10.0.28000.2705" },
     { name = "wx-accessible-webview", marker = "extra == 'runtime'", specifier = ">=0.2.0" },
     { name = "wx-accessible-webview", marker = "extra == 'ui'", specifier = ">=0.2.0" },
-    { name = "wxpython", marker = "extra == 'runtime'", specifier = "==4.3.2" },
-    { name = "wxpython", marker = "extra == 'ui'", specifier = "==4.3.2" },
+    { name = "wxpython", marker = "extra == 'runtime'", specifier = "==4.4.0" },
+    { name = "wxpython", marker = "extra == 'ui'", specifier = "==4.4.0" },
     { name = "yt-dlp", marker = "extra == 'runtime'", specifier = ">=2026.8.19" },
     { name = "yt-dlp", marker = "extra == 'youtube'", specifier = ">=2026.8.19" },
     { name = "yt-dlp-ejs", marker = "extra == 'runtime'", specifier = "==0.8.0" },
@@ -7094,23 +7094,23 @@ wheels = [
 
 [[package]]
 name = "wxpython"
-version = "4.3.2"
+version = "4.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0b/a7/da0cde189c0764e33ddb9f326005596956855de90d889a8025d517396ab6/wxpython-4.3.2.tar.gz", hash = "sha256:5531baa9344488a15081a6b2eaeb67af047d12a814cf657c082360ccc37204fb", size = 65858455, upload-time = "2026-10-13T22:52:48.462Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1d/2c/d37d8283387cf3a288300b7c5e2e84e754e4c6a91b6ff221591b5497baac/wxpython-4.4.0.tar.gz", hash = "sha256:0495b4b2cbcf575c3e623ad8953118521a8df7a4e277111055936a331b0a5983", size = 57518032, upload-time = "2026-12-15T03:58:41.128Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/ad/3ae59c7a1bc8a42d1be1891d029871933b04e35668e5636e23094c84d425/wxpython-4.3.2-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:2c60d38f3d4ee79b753805a66aa62cbde721f8a12aea20747508500e41939751", size = 20364802, upload-time = "2026-10-13T22:48:37.748Z" },
-    { url = "https://files.pythonhosted.org/packages/35/92/fe5f32a1fe3e449cf26035c68e212897391a1ce86721e2aa0a222771f3d1/wxpython-4.3.2-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:f333fb08b738721ecc8ed69d2aea296875a9ff2991febcc8c06c0b8236f48067", size = 19079177, upload-time = "2026-10-13T22:48:41.696Z" },
-    { url = "https://files.pythonhosted.org/packages/75/e4/2c9ff9a45b5f6d5ad17c4d4995bdba63e827db891496d3c3cdcd7b78be59/wxpython-4.3.2-cp314-cp314-win32.whl", hash = "sha256:71db87ca19d0c629f407431387044d56d227d62335d21f9c1ecd38a1000ebda9", size = 17155979, upload-time = "2026-10-16T00:49:27.44Z" },
-    { url = "https://files.pythonhosted.org/packages/06/29/b381fe93b9d8fa9d431f3eb6bd18706f3eac1cf2cab41ac05d81bdc185b2/wxpython-4.3.2-cp314-cp314-win_amd64.whl", hash = "sha256:03c20c625acd9bc97f1fbe12db8ba74c35a20306c1ae04480d4c4c2af62ca499", size = 19663848, upload-time = "2026-10-13T22:46:50.129Z" },
-    { url = "https://files.pythonhosted.org/packages/36/cb/1205b96a2c73a6422f4e0963ad05b1e143d68d2829742115b8cd18869475/wxpython-4.3.2-cp314-cp314-win_arm64.whl", hash = "sha256:8ef1bca30118e11926f3e19d5fab9f9720b795bf674cf5482989bca5399fc736", size = 17479249, upload-time = "2026-10-13T22:46:53.427Z" },
-    { url = "https://files.pythonhosted.org/packages/e0/65/d02fff9a60e660bf2052ddb0093acbb81ae2b6e0f44f31553bac339e8b83/wxpython-4.3.2-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:93eb66ade8a8da17009cd48b336ac3900c892047a051b8bdbc97a686a1fe7f4a", size = 20365407, upload-time = "2026-10-13T22:48:45.232Z" },
-    { url = "https://files.pythonhosted.org/packages/6b/3b/bb8ce39e582d88d5a489421199420d3fa19c525fe425c8ef962bd28aec24/wxpython-4.3.2-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:5ce08b7086957d5d70abcf36544427be2b92003181811ea8737d428aa3c321d4", size = 19098302, upload-time = "2026-10-13T22:48:48.999Z" },
-    { url = "https://files.pythonhosted.org/packages/23/48/80610d2a4666a18a00d135fd6507519e4c09dbe22107f4b048936de90bec/wxpython-4.3.2-cp315-cp315-win32.whl", hash = "sha256:ee020117de744d57c125cad214debfc1fe91fec659b9a259676a948c004d1637", size = 17157207, upload-time = "2026-10-16T00:49:30.976Z" },
-    { url = "https://files.pythonhosted.org/packages/23/1b/021cca42b0e35df1b686a65aefc4f8a4575b14053a1181188ce70ca2e570/wxpython-4.3.2-cp315-cp315-win_amd64.whl", hash = "sha256:e9c5bedb76ca280cfc568d657e0daadfbb9a0151022db5e430bcddd291f39069", size = 19665207, upload-time = "2026-10-13T22:46:57.088Z" },
-    { url = "https://files.pythonhosted.org/packages/c7/d4/5ae91a15db8131479f7630902a71b1ecee9f8003692a098783a993889772/wxpython-4.3.2-cp315-cp315-win_arm64.whl", hash = "sha256:7d9be0748e5c10fae1db10ee910fa594e6d5db1fac406c008f566e13ea89e92c", size = 17477984, upload-time = "2026-10-13T22:47:03.079Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/be/ef861a11ac3d08dbff79026afaaa9d3c6363676c603c84611cb806de82ef/wxpython-4.4.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:b741941d0e37577e7f25c82e49faf3d43b021c14319ecf8d455bcc8de2c4833a", size = 20117463, upload-time = "2026-12-15T03:58:16.084Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/db/efc06e2e9491b8343f0069074e2cc6a02422b091888dcc47cdfce7078434/wxpython-4.4.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:e39ba4b009616b737a1a519581267ba96bb82608c09bd4166f76458a0b5b1705", size = 19034577, upload-time = "2026-12-15T03:58:18.462Z" },
+    { url = "https://files.pythonhosted.org/packages/de/c8/b7bbe257b8ce2d368948504abad8fe4b4c69f310c6ac06748e5b41f8467e/wxpython-4.4.0-cp314-cp314-manylinux_2_39_x86_64.whl", hash = "sha256:27a2089d4d5a2933cc6e85c37e22a9090d93c6ab3f9a63fba654d046ee0c9481", size = 25736707, upload-time = "2026-12-15T03:58:20.883Z" },
+    { url = "https://files.pythonhosted.org/packages/12/96/d528d3834482efa1b7516f8f777a07f7560f6dc5985bf1ba927573ae4552/wxpython-4.4.0-cp314-cp314-win_amd64.whl", hash = "sha256:93712657b16c30dd1bce639ce5b2a5ac6e4914d808a42bea78c60b4c184d9316", size = 20005030, upload-time = "2026-12-15T03:58:23.442Z" },
+    { url = "https://files.pythonhosted.org/packages/18/72/01450177933f636d13146d246b4cd9aa964f45fc7b874d569d3e8ea564bf/wxpython-4.4.0-cp314-cp314-win_arm64.whl", hash = "sha256:14dc54a5f32bc1e8ff527a8b83b243c5118f23f49dcc0e0ab17afe3bfdefdd88", size = 18805341, upload-time = "2026-12-15T03:58:25.839Z" },
+    { url = "https://files.pythonhosted.org/packages/75/6e/eafe5ace110c52b9c8b877d0f0d8f2f27f8b6707febd893aecf3ebb9ac01/wxpython-4.4.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:a58ee9f19f6a19c4e93606e83f52066c0c797a20d4ccc22a492454dcfe034196", size = 20117710, upload-time = "2026-12-15T03:58:28.112Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/12/82ea2e2d3c9d2e81c33c40e043055d58ac951d42603b6af5c20a42cba0ae/wxpython-4.4.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:63ee31e34eea5ff8db8b5c589134884761b980da73bda9917f286ee1c6133b28", size = 19053498, upload-time = "2026-12-15T03:58:30.758Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/47/78e33ad264569d2525f207a8d671dc8eb566fd1726153b596f7e801fd837/wxpython-4.4.0-cp315-cp315-manylinux_2_39_x86_64.whl", hash = "sha256:237fac99d7143970d6e20edd5533c44c1beec2d348544fb20b2aaef2b942ffc6", size = 25596169, upload-time = "2026-12-15T03:58:33.339Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/3a/5c09af1072f5b7a5a48cf28e62dd9e9ddd6a642c5b5c7beaed6ebde8aece/wxpython-4.4.0-cp315-cp315-win_amd64.whl", hash = "sha256:edf28919685952a1ef100e73d27c9f3875443a49de76a654207524560307d797", size = 20005099, upload-time = "2026-12-15T03:58:35.617Z" },
+    { url = "https://files.pythonhosted.org/packages/79/dc/817c2819389d590b1b51a540323060e35defd712882d0403f11c3d88f6ca/wxpython-4.4.0-cp315-cp315-win_arm64.whl", hash = "sha256:d176c5c40edb5cf9840c853754bcf62624c71625c26a8909c62083bbdfb48522", size = 18806919, upload-time = "2026-12-15T03:58:38.155Z" },
 ]
 
 [[package]]

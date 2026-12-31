@@ -281,3 +281,14 @@ def test_leading_parent_relative_playlist_references(tmp_path):
     items, skipped = model.playlist(path, lambda: False)
     assert [item_path(x) for x in items] == [str(media)]
     assert skipped == 1
+
+
+def test_selection_limit_preserves_value_error_and_support_code():
+    from quill.core.error_codes import CodedError
+
+    error = model.SelectionLimitError("Selection exceeds the item limit")
+    assert isinstance(error, ValueError)
+    assert isinstance(error, CodedError)
+    assert error.code == "QUILL-PLAYER-EXPLORER-LIMIT"
+    assert "item limit" in error.user_message()
+    assert "Choose fewer files" in error.user_message()
