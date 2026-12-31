@@ -158,7 +158,10 @@ class TypingSuggestionsDialog(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self._rows = list(suggestions)
-        self._propose, self._make, self._refuse, self._not_here = propose, make, refuse, not_here
+        self._propose = propose
+        self._make = make
+        self._refuse = refuse
+        self._not_here = not_here
         gap = dip(self, 8)
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(

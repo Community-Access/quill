@@ -34,6 +34,9 @@ docs/site/updates/v2/** text eol=lf
 # the .sig covers the exact LF bytes, and the JSON carries accented letters and emoji.
 docs/site/libraries/** text eol=lf
 
+# The library reference generator also compares exact LF bytes on every platform.
+standalone/inkwell/docs/inkwell-community-libraries.md text eol=lf
+
 # The VS Code Signals sound pack ships Microsoft's LICENSE.txt and its SOURCES.json
 # exactly as recorded (a SHA-256 test checks them), so no checkout may convert
 # their line endings.

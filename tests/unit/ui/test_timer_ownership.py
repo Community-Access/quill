@@ -142,6 +142,7 @@ def test_the_player_saves_its_place_and_stops_its_clocks_on_close() -> None:
             calls.append(f"stop {self.name}")
 
     app = SimpleNamespace(
+        frame=SimpleNamespace(),
         _save_resume=lambda: calls.append("save"),
         _release_app_hotkeys=lambda: calls.append("release hotkeys"),
         _tray_icon=SimpleNamespace(
