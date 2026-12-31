@@ -253,3 +253,35 @@ def test_a_forked_urllib3_fails_the_preflight_with_the_fix(
     assert "uninstall" not in problem
     (fake / ".u3f_sync").unlink()
     assert urllib3_fork_problem() is None
+
+
+def test_wx_pin_matches_requirements_lock_and_installed_runtime() -> None:
+    """Catch a release with an unintended wx version or inconsistent pin."""
+    from packaging.requirements import Requirement
+
+    wx_pin = next(Requirement(spec) for spec in _optional()["ui"] if spec.startswith("wxPython"))
+    expected = next(iter(wx_pin.specifier))
+    assert expected.operator == "=="
+    requirement = next(
+        Requirement(line)
+        for line in Path("requirements.txt").read_text(encoding="utf-8").splitlines()
+        if line.startswith("wxPython")
+    )
+    assert requirement.specifier == wx_pin.specifier
+    lock = tomllib.loads(Path("uv.lock").read_text(encoding="utf-8"))
+    locked = next(package for package in lock["package"] if package["name"] == "wxpython")
+    assert locked["version"] == expected.version
+    # Keep the lock for every supported 64-bit desktop platform on 3.14.
+    wheels = [wheel["url"] for wheel in locked["wheels"]]
+    for suffix in (
+        "win_amd64.whl",
+        "win_arm64.whl",
+        "macosx_10_15_x86_64.whl",
+        "macosx_11_0_arm64.whl",
+    ):
+        assert any("cp314-cp314-" in wheel and wheel.endswith(suffix) for wheel in wheels), suffix
+    wx = pytest.importorskip("wx")
+    assert wx.__version__ == expected.version
+    if expected.version == "4.4.0":
+        assert "wxWidgets 3.4.0" in wx.version()
+    assert hasattr(wx.Window, "SetAccessibleName")
