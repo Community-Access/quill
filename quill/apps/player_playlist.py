@@ -550,7 +550,7 @@ class PlayerPlaylistMixin(PlayerMarkTracksMixin, PlayerPlaylistArrangementMixin)
         menu = wx.Menu()
         entries = (
             ("&Play\tEnter", lambda: self._play_row(rows[0])),
-            ("&Mark Tracks...", self._on_mark_tracks),
+            ("&Mark Tracks...\tCtrl+Alt+Shift+T", self._on_mark_tracks),
             ("File &Info...\tAlt+3", self._on_row_file_info),
             ("Show in &Folder", lambda: self._show_row_in_folder(rows[0])),
             ("Move to &Position...", self._on_playlist_move_position),

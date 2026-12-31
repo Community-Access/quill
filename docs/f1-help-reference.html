@@ -4033,7 +4033,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 102 audited sites (102 helped).</p>
+<p>Control coverage: 110 audited sites (110 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4118,6 +4118,10 @@ jump without asking.</p>
 <p><strong>Jump to File.</strong> Type any part of a track’s title and
 the first track that matches starts playing. It searches the Playlist,
 nothing on disk.</p>
+<p><strong>Mark Tracks.</strong> Choose non-adjacent playlist tracks
+with Space, review the checked summary, then choose an action. Filter
+changes visibility, not marks. Apply carries out the explicit action;
+Cancel changes nothing. Files are never deleted.</p>
 <p><strong>Mini Player.</strong> A small always-on-top window carrying
 just the transport – Play/Pause and the chapter moves – so the book
 stays in reach while you work somewhere else. It drives the same
@@ -4320,6 +4324,21 @@ it.</li>
 plain text, ready to paste into a document or a support message.</li>
 <li><code>close_btn</code>: Close the report. It changes nothing; reopen
 it any time for the current state.</li>
+</ul>
+<h4
+id="marktracksdialog-quilluimediaplayer_mark_trackspy">MarkTracksDialog
+(<code>quill/ui/media/player_mark_tracks.py</code>)</h4>
+<ul>
+<li><code>self.search</code>: Type part of a title. Hidden marks are
+retained.</li>
+<li><code>self.summary</code>: Review checked tracks and total known
+time. Includes hidden marks.</li>
+<li><code>self.action</code>: Choose what to do with all checked tracks.
+No action until Apply.</li>
+<li><code>self.apply</code>: Perform the chosen action for the checked
+tracks.</li>
+<li><code>cancel</code>: Close without applying marks or changing the
+playlist.</li>
 </ul>
 <h4 id="playlistview-quilluimediaplaylist_viewpy">PlaylistView
 (<code>quill/ui/media/playlist_view.py</code>)</h4>

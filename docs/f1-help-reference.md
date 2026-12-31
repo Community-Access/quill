@@ -1652,7 +1652,7 @@ Control coverage: 452 audited sites (452 helped).
 
 ## QUILL Player
 
-Control coverage: 102 audited sites (102 helped).
+Control coverage: 110 audited sites (110 helped).
 
 ### Every window, and what it is for
 
@@ -1691,6 +1691,8 @@ Control coverage: 102 audited sites (102 helped).
 **Jump By.** Move by an amount from where you are, rather than to a time: +5:00 goes five minutes on, -30 thirty seconds back, and back 2:30 or forward 1:00:00 work too. Alt+J repeats the last jump without asking.
 
 **Jump to File.** Type any part of a track's title and the first track that matches starts playing. It searches the Playlist, nothing on disk.
+
+**Mark Tracks.** Choose non-adjacent playlist tracks with Space, review the checked summary, then choose an action. Filter changes visibility, not marks. Apply carries out the explicit action; Cancel changes nothing. Files are never deleted.
 
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
 
@@ -1780,6 +1782,13 @@ Control coverage: 102 audited sites (102 helped).
 - `self._field`: The report as read-only text: review it line by line with the arrow keys, select any part, or Copy the whole of it.
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
+#### MarkTracksDialog (`quill/ui/media/player_mark_tracks.py`)
+
+- `self.search`: Type part of a title. Hidden marks are retained.
+- `self.summary`: Review checked tracks and total known time. Includes hidden marks.
+- `self.action`: Choose what to do with all checked tracks. No action until Apply.
+- `self.apply`: Perform the chosen action for the checked tracks.
+- `cancel`: Close without applying marks or changing the playlist.
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
 
 - `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Undo (Ctrl+Z) puts it back; Alt+Up and Alt+Down move it; L or Shift+Insert adds files, and Shift+L or Insert a folder, as in Winamp. The Winamp letters work here too: X to play, B for the next track, R for repeat and S for shuffle. Escape goes back to the Deck, and Alt+E hides or shows the playlist.

@@ -282,8 +282,8 @@ bring it back.
 
 ### Mark Tracks
 
-Choose **Playlist > Mark Tracks...** or Mark Tracks from the Playlist context
-menu. It opens a separate selection window, so ordinary Winamp keys are
+Choose **Playlist > Mark Tracks...** (Ctrl+Alt+Shift+T) or Mark Tracks from the
+Playlist context menu. It opens a separate selection window, so ordinary Winamp keys are
 unchanged. Tab to Tracks and use the arrow keys and Space to mark any combination
 of tracks. The new native checkable list is used on wxPython 4.4 or newer;
 earlier builds use standard multiple selection, with selected tracks counted as

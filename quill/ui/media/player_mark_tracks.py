@@ -34,16 +34,20 @@ class MarkTracksDialog(wx.Dialog):
         set_accessible_name(self.search, "Filter tracks")
         self.search.SetHelpText("Type part of a title. Hidden marks are retained.")
         root.Add(self.search, 0, wx.EXPAND | wx.ALL, 5)
-        root.Add(wx.StaticText(self, label="&Tracks:"), 0, wx.ALL, 5)
         self.native = wx.VERSION[:2] >= (4, 4)
         if self.native:
+            tracks_label = wx.StaticText(self, label="&Tracks:")
+            root.Add(tracks_label, 0, wx.ALL, 5)
             view = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name="Tracks")
             view.InsertColumn(0, "Track")
             view.InsertColumn(1, "Duration")
             self.native = bool(view.EnableCheckBoxes())
             if not self.native:
                 view.Destroy()
+                root.Detach(tracks_label)
+                tracks_label.Destroy()
         if not self.native:
+            root.Add(wx.StaticText(self, label="Tracks:"), 0, wx.ALL, 5)
             view = wx.ListBox(self, style=wx.LB_MULTIPLE, name="Tracks")
         self.tracks = view
         set_accessible_name(view, "Tracks")
@@ -59,7 +63,7 @@ class MarkTracksDialog(wx.Dialog):
 
         tools = wx.BoxSizer(wx.HORIZONTAL)
         for label, opcode, help_text in (
-            ("Check &All", "all", "Checks every track, including filtered-out tracks."),
+            ("Chec&k All", "all", "Checks every track, including filtered-out tracks."),
             ("C&lear All", "clear", "Unchecks every track, including filtered-out tracks."),
             ("&Invert Checks", "invert", "Reverses all marks, including filtered-out tracks."),
         ):

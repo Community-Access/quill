@@ -246,7 +246,7 @@ class MediaPlayerMenuMixin:
         # in its main window); there L adds files, and here Shift+Insert too.
         list_menu.Append(add_files_id, "&Add Files...\tShift+Insert")
         list_menu.Append(add_folder_id, "Add &Folder...\tInsert")
-        list_menu.Append(mark_tracks_id, "&Mark Tracks...")
+        list_menu.Append(mark_tracks_id, "&Mark Tracks...\tCtrl+Alt+Shift+T")
         list_menu.Append(remove_id, "&Remove from Playlist\tDelete")
         list_menu.Append(up_id, "Move &Up\tAlt+Up")
         list_menu.Append(down_id, "Move &Down\tAlt+Down")
