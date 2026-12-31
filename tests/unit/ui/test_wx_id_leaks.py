@@ -75,11 +75,25 @@ def _steady(step: Callable[[], None], rounds: int = _ROUNDS) -> int:
 
 
 def test_the_pool_counter_counts(wx_session_app: Any) -> None:
-    before = free_ids()
-    held = [wx.NewIdRef() for _ in range(7)]
-    assert before - free_ids() == 7
-    del held
-    assert free_ids() == before
+    # Other tests share this wx app. Drain deferred window destruction and
+    # collect unreachable wrappers before measuring its process-wide ID pool.
+    # Reserving ~30,000 refs in free_ids() can otherwise trigger cyclic GC
+    # partway through these exact measurements and release unrelated IDs.
+    gc_was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        _settle()
+        gc.collect()
+        _settle()
+        gc.collect()
+        before = free_ids()
+        held = [wx.NewIdRef() for _ in range(7)]
+        assert before - free_ids() == 7
+        del held
+        assert free_ids() == before
+    finally:
+        if gc_was_enabled:
+            gc.enable()
 
 
 def test_set_menu_bar_alone_strands_the_old_bar_and_replace_does_not(wx_session_app: Any) -> None:
