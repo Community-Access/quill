@@ -11,7 +11,6 @@ import os
 import sys
 import webbrowser
 from pathlib import Path
-from typing import Any
 
 import wx
 
@@ -31,6 +30,7 @@ from quill.ui.dpi import dip_size
 from quill.ui.github_accounts_flow import GitHubAccountsFlow, GitHubAccountsHost
 from quill.ui.github_dialogs import GitHubConsentDialog
 from quill.ui.github_workbench_window import open_github_workbench
+from quill.ui.hosted_ai_app_adapter import AppAiMixin
 from quill.ui.hosted_ai_commands import HostedAiMixin
 from quill.ui.palette import CommandPaletteDialog
 
@@ -54,8 +54,13 @@ REQUIRED_COMPONENTS: tuple[str, ...] = ()
 OPTIONAL_COMPONENTS: tuple[str, ...] = ()
 
 
-class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
+class QuillGitHubFrame(AppShellFrame, AppAiMixin):
     """The standalone Quill GitHub app shell."""
+
+    _AI_APP = "quillgithub"
+    _AI_AGENT_NAME = "Quill GitHub"
+    #: This app has a document, so an answer can go into it.
+    _insert_below = HostedAiMixin._insert_below
 
     def __init__(self, *, safe_mode: bool = False) -> None:
         self._init_app_shell(
@@ -366,14 +371,8 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
             on_failure=lambda _op, exc: self._announce(str(exc)),
         )
 
-    def _ai_parent(self) -> wx.Frame:
-        return self.frame
-
     def _ai_control(self) -> wx.TextCtrl:
         return self.control
-
-    def _ai_host(self) -> Any:
-        return self
 
     def _ai_switch_route(self) -> str:
         return "AI menu, Choose Your AI"

@@ -22,6 +22,7 @@ from quill.ui import wordpress_press_word
 from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
 from quill.ui.forms_commands import FormsCommands
+from quill.ui.hosted_ai_app_adapter import AppAiMixin
 from quill.ui.hosted_ai_commands import HostedAiMixin
 from quill.ui.palette import CommandPaletteDialog
 from quill.ui.wordpress_commands import WordPressCommands
@@ -185,8 +186,13 @@ class QuillPressHost:
         return start_wx_repeating(self._app.frame, seconds, callback)
 
 
-class QuillPressFrame(AppShellFrame, HostedAiMixin):
+class QuillPressFrame(AppShellFrame, AppAiMixin):
     """The standalone QuillPress editor and WordPress command shell."""
+
+    _AI_APP = "quillpress"
+    _AI_AGENT_NAME = "QuillPress"
+    #: This app has a document, so an answer can go into it.
+    _insert_below = HostedAiMixin._insert_below
 
     def __init__(self, *, safe_mode: bool = False) -> None:
         self._init_app_shell(
@@ -545,14 +551,8 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
     def exit_app(self) -> None:
         self.frame.Close(force=True)
 
-    def _ai_parent(self) -> wx.Frame:
-        return self.frame
-
     def _ai_control(self) -> wx.TextCtrl:
         return self.control
-
-    def _ai_host(self) -> Any:
-        return self
 
     def _ai_switch_route(self) -> str:
         return "AI menu, Choose Your AI"

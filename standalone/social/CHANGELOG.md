@@ -6,6 +6,8 @@ semantic versioning once it reaches a stable release.
 
 ## Unreleased
 
+- **The AI menu works.** Ask, Describe a Picture, Which AI Am I Using and Choose Your AI failed because Social had nowhere to keep its AI choice. It now keeps its own.
+
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Alt+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

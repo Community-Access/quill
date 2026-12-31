@@ -206,7 +206,6 @@ def test_explicit_native_query_and_selection_defers_navigation(
     text = SimpleNamespace(SetMaxLength=lambda _: None, SetHelpText=lambda _: None)
     query = SimpleNamespace(
         GetValue=lambda: "needle",
-        GetTextCtrl=lambda: text,
         SetHelpText=help_texts.append,
         Destroy=lambda: closed.append("query"),
     )
@@ -216,6 +215,7 @@ def test_explicit_native_query_and_selection_defers_navigation(
         Destroy=lambda: closed.append("choice"),
     )
     monkeypatch.setattr(wx, "TextEntryDialog", lambda *_: query)
+    monkeypatch.setattr(search, "text_entry_field", lambda _dialog: text)
     monkeypatch.setattr(wx, "SingleChoiceDialog", lambda *_: choice)
     monkeypatch.setattr(search, "apply_modal_ids", lambda *_a, **_k: None)
     monkeypatch.setattr(search, "show_modal_dialog", lambda *_: wx.ID_OK)

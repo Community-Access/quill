@@ -7,6 +7,13 @@
 - **The context menu respects Read-Only Guard.** In QUILL Lite, Undo, Redo and Delete in the context menu could still change a guarded document. Now those rows, and Cut and Paste, say "Document is read-only" and change nothing. QUILL's context menu says the same for Undo, Redo, Cut and Paste. In QUILL Lite, Paste there now pastes plain text into a plain text document, as Ctrl+V does.
 - **Messages no longer hold a JAWS braille display.** A message shows for the flash time set in JAWS, then the line you were reading comes back by itself. Before, it stayed until you pressed a key.
 
+### More menu commands open again (2026-12-31)
+
+- **Watch Folder Queue opens.** Tools > Watch Folder > Watch Folder Queue... failed before its window was shown.
+- **Look Up Word finds the word at the cursor.** Tools > Writing and Language > Look Up Word... failed whenever there was a word to look up.
+- **Three agent windows open.** Find Messages in Open Agent Tasks..., editing a queued message, and typing your own answer to an agent's question failed the same way.
+- **The AI menu works in Quill GitHub and QuillPress.** Ask About This Document... and Choose Your AI... now open. Each app keeps its own AI choice.
+
 ### Carry My Place and Remote windows open again (2026-12-31)
 
 - **The window opens again.** Carry My Place Between Machines... failed before its window opened. QUILL and QUILL Cast share the window, so both are fixed. Places and settings already saved are not changed.

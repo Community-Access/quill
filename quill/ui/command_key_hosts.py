@@ -345,7 +345,7 @@ def _radio_host(frame: Any) -> WxCommandKeyHost:
 
     host = WxCommandKeyHost(
         wx=wx,
-        parent=frame,
+        parent=frame.frame,
         app="radio",
         registry=frame.commands,
         show_modal=frame._show_modal_dialog,
