@@ -285,7 +285,7 @@ classic Deck/Playlist/Equalizer/Library windows. Ctrl+F4 or Escape closes an
 auxiliary and returns to Deck; the last reachable Deck never hides itself.
 Alt+L opens or closes the independent Book Library, with ordinary Tab
 navigation and direct search input. The search and its results stay open when
-you cycle to another classic window. Ctrl+Alt+Shift+X opens **Play Checked
+you cycle to another classic window. Ctrl+Alt+Shift+F5 opens **Play Checked
 Chapters** when that feature is installed; its dialog retains normal Tab,
 returns to Deck, and does not expand the full layout.
 

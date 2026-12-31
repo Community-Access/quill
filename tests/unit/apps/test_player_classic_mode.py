@@ -300,3 +300,32 @@ def test_remove_missing_reference_uses_native_message_box_values(tmp_path, answe
     host = Host()
     host._classic_remove_missing()
     assert host.removed == ([0] if accepted else [])
+
+
+def test_classic_chapter_key_dispatches_to_checked_picker_in_each_context():
+    from types import SimpleNamespace
+
+    from quill.apps.player_classic_mode import PlayerClassicModeMixin
+    from quill.core.media.player_classic_commands import DECK, EQ, LIBRARY, PLAYLIST
+
+    entry = wx.AcceleratorEntry()
+    assert entry.FromString("Ctrl+Alt+Shift+F5")
+    assert entry.GetKeyCode() == wx.WXK_F5
+    for context in (DECK, EQ, LIBRARY, PLAYLIST):
+        calls = []
+        host = SimpleNamespace(
+            _classic_active=True,
+            _classic_context=lambda scope=context: scope,
+            _run_classic_mode=lambda action, scope, received=calls: received.append((
+                action,
+                scope,
+            )),
+        )
+        event = SimpleNamespace(
+            GetKeyCode=lambda: wx.WXK_F5,
+            ControlDown=lambda: True,
+            AltDown=lambda: True,
+            ShiftDown=lambda: True,
+        )
+        PlayerClassicModeMixin._on_winamp_char_hook(host, event)
+        assert calls == [("chapters", context)]

@@ -45,7 +45,7 @@ def test_all_twenty_band_keys_and_alt_toggles():
         ("Alt+G", "equalizer"),
         ("Alt+L", "library"),
         ("Alt+W", "deck"),
-        ("Ctrl+Alt+Shift+X", "chapters"),
+        ("Ctrl+Alt+Shift+F5", "chapters"),
     ):
         assert key_command(key, DECK).action == action
 
@@ -84,3 +84,39 @@ def test_recovery_chord_is_not_a_player_or_system_wide_binding():
     assert [row.where for row in rows if canonical_binding(row.chord) == key] == [
         "apps/player_menus.py Classic Keyboard Mode"
     ]
+
+
+def test_checked_chapter_shortcut_is_shared_and_reservations_stay_intact():
+    from quill.core.app_keymaps import APP_KEYMAPS
+    from quill.core.family_chords import (
+        DEFAULT_GLOBAL_HOTKEYS,
+        SHOW_HIDE_DEFAULTS,
+        every_default_chord,
+    )
+    from quill.core.keymap_query import canonical_binding
+
+    checked = "Ctrl+Alt+Shift+F5"
+    for context in (DECK, PLAYLIST, EQ, "Library"):
+        assert key_command(checked, context).action == "chapters"
+        assert key_command("Ctrl+Alt+Shift+X", context) is None
+        rows = guide_rows(context, False, checked)
+        assert len(rows) == 1 and rows[0].action == "chapters"
+    # The existing chapter picker itself must not advertise a nested picker.
+    assert not guide_rows("Chapters", False, checked)
+    assert any(row.action == "chapters" for row in guide_rows("Chapters", True, checked))
+    assert canonical_binding(checked) not in {
+        canonical_binding(value) for value in (DEFAULT_GLOBAL_HOTKEYS | SHOW_HIDE_DEFAULTS).values()
+    }
+    assert canonical_binding(checked) not in {
+        canonical_binding(value)
+        for app in ("player", "cast")
+        for value in APP_KEYMAPS[app].values()
+    }
+    # The other review branch owns the menu rows. On integration only its
+    # checked-chapter rows may claim the same shortcut as this Classic guide.
+    assert all(
+        "Play Checked Chapters" in row.where
+        for row in every_default_chord()
+        if row.app in {"QUILL Cast", "QUILL Player", "a QuillVille app"}
+        and canonical_binding(row.chord) == canonical_binding(checked)
+    )

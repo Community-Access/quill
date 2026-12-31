@@ -24,7 +24,7 @@ COMMANDS = (
     Command("Alt+E", "playlist", "Open or close Playlist editor."),
     Command("Alt+G", "equalizer", "Open or close Equalizer."),
     Command("Alt+L", "library", "Open Book Library."),
-    Command("Ctrl+Alt+Shift+X", "chapters", "Open the checked chapter picker, when installed."),
+    Command("Ctrl+Alt+Shift+F5", "chapters", "Open the checked chapter picker, when installed."),
     Command("Ctrl+Tab", "cycle", "Cycle forwards through open classic windows."),
     Command("Ctrl+Shift+Tab", "cycle_back", "Cycle backwards through open classic windows."),
     Command("Ctrl+F4", "close_aux", "Close auxiliary window and return to Deck."),
