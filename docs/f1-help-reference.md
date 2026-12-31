@@ -25,7 +25,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 413 audited sites (413 helped).
+Control coverage: 418 audited sites (418 helped).
 
 ### Every window, and what it is for
 
@@ -54,6 +54,8 @@ Control coverage: 413 audited sites (413 helped).
 **Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
 
 **Audiobookshelf Servers.** The Audiobookshelf servers this computer is connected to, shared by Quill Radio and Quill Player. Add another, sign in to one again, or remove one; nothing on the server itself changes.
+
+**Bridge receive mode.** Choose the operator-permitted mode for this one guest listening session. Radio does not send subsequent tune commands.
 
 **Browse Sources.** Choose which sources appear in the Browse Stations tree. A source that is off is not merely hidden -- it is never contacted at all.
 
@@ -89,11 +91,17 @@ Control coverage: 413 audited sites (413 helped).
 
 **Edit Station Tags.** Your own words for a station, so a search finds it by them: a team it carries, a show you like, anything. Type them in Your tags, separated by commas, and press Enter. The directory's own tags are listed below, read-only, because they are searched too. Empty the box to remove your tags; Escape leaves everything as it was.
 
+**Export Playlist Snapshot.** Save a snapshot of the current public station list without changing your favorites.
+
 **Export Rules.** Save this lineup's rules to a file, to share or to use on another computer.
 
 **Find Streams from a Website.** Point Quill Radio at a web page you know carries a stream, and it scans the page for playable stream links. Useful for the station whose website plays fine in a browser but appears in no directory. In the list, Shift and the arrow keys or Ctrl+A select several, Ctrl+F finds a stream, and the Applications key opens a menu to sort, filter, copy links, or add them all to Favorites. The address box remembers the last ten sites that found a live stream; Clear Recent Searches... in the Station menu forgets them. Reopen Last Results shows the streams from your last scan again, as you left them, without scanning or playing anything; Alt+Shift+O plays a random stream from the rows shown.
 
 **Find something to listen to.** The second first-run screen: the two doors to stations -- Browse Stations for wandering by category, Find Stations for searching by name -- and the button that opens Browse right now.
+
+**Follow Online Playlist.** Keep a changing public playlist as one favorite. Enter its public address and name.
+
+**Followed Playlist Stations.** Review the latest or cached list. Select a station for guarded play or its address.
 
 **Go To.** Every place in Quill Radio, one keystroke away: a numbered list of destinations that never renumbers itself. Press an entry's number to go there -- open or not, it opens or comes to the front. Go To Settings chooses what is listed and in what order.
 
@@ -108,6 +116,8 @@ Control coverage: 413 audited sites (413 helped).
 **Import Rules.** Open a lineup rules file; a new lineup with those rules is made.
 
 **Import Stations.** Bring stations in from a playlist file -- M3U, PLS -- or another player's export. What arrives lands in your favorites; nothing already there is touched.
+
+**Initial bridge frequency.** Enter the initial frequency the operator permits you to request. It does not confirm what is actually received.
 
 **Internet Radio.** Field-based station search across every enabled directory at once. Type a name, narrow by country, language or genre, and play or save what comes back. Browse Stations (Ctrl+B) is the wandering counterpart; this window is for when you can already name what you want.
 
@@ -141,7 +151,17 @@ Control coverage: 413 audited sites (413 helped).
 
 **New from an Example.** Ready-made lineups, each showing a different way rules keep items. The one you choose becomes yours; change its rules as you like.
 
+**Operator-confirmed Kiwi bridge.** Confirm the operator-published guest bridge and permitted initial frequency. Native listening cannot verify tuning.
+
 **Player.** The whole transport in one small window: what is playing, where you are in it, and buttons for play, stop, skipping, speed, chapters and volume. Ctrl+Shift+G opens it from anywhere -- or brings it to the front if it is already open -- and Escape puts you back where you came from.
+
+**Playlist Action.** Play guarded MP3/AAC or compatible audio-only HLS, save a guarded station, read its information, copy an address, or export a snapshot.
+
+**Playlist Name.** Name your followed playlist. Rename it later without changing its source.
+
+**Playlist Station Information.** Read the public station and its Found on playlist address. Follow that playlist if needed.
+
+**Publisher Artwork.** Review publisher-supplied podcast artwork and the publisher text, if present. The image loads only because you asked; Close returns without changing playback.
 
 **Quiet Hours.** The window in which this app stops speaking on its own: check ticks, new-episode notices, download notices. Feeds are still checked and downloads still run -- only the announcements wait -- and anything you press a key for still answers. The window is shared with the other Quill listening apps.
 
@@ -155,7 +175,7 @@ Control coverage: 413 audited sites (413 helped).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, Open Receiver Website lets you choose a different profile if its operator allows it; changing the profile may interrupt other listeners. Return to Radio and reconnect.
+**Radio Receivers.** Browse remote radio receivers by place, country, call sign or name, and see how each can be reached. Nothing plays until you ask: Listen plays an FM-DX, KiwiSDR or OpenWebRX receiver inside Radio after you confirm the connection, and Up and Down in the Frequency box then tune it. Preview reviews a tuning change without touching the audio, Apply makes it, and Save Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, Open Receiver Website lets you choose a different profile if its operator allows it; changing the profile may interrupt other listeners. UberSDR and PhantomSDR directory rows open their websites; only an explicitly approved manual Kiwi bridge can listen natively, and Radio cannot confirm or change its frequency.
 
 **Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
@@ -178,6 +198,8 @@ Control coverage: 413 audited sites (413 helped).
 **Resume Recording.** Quill Radio closed while this recording was still being written -- a crash, a shutdown, a log-off. The message says which recording, how much it recorded and where that is kept. Resume records the remaining time on the same station as a separate file; Skip records nothing more. Neither deletes what was recorded. Don't ask me again remembers the answer; Preferences can change it.
 
 **Resume Recordings.** Quill Radio closed while these recordings were still being written. The list gives each one's station, start, how much it recorded and how much is left. Resume All records the remaining time of each as a separate file; Skip All records nothing more. Neither deletes what was recorded.
+
+**Review Replacement Stream.** Review a public replacement stream address and confirm before changing the saved station.
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
@@ -204,6 +226,8 @@ Control coverage: 413 audited sites (413 helped).
 **Station Details.** Search stations by name, call sign, frequency, slogan or place, and read what the signed station pack knows about each one, with where each fact came from. Each result says why it matched. Read only; nothing here changes your favorites.
 
 **Suggest a Station or Podcast.** Tell us about something worth adding to the Community Picks list. It goes by email to support@community-access.org, where a person at Community Access reads it: press Send Suggestion and your own mail program opens with it written, then press Send there. No account and no website. It is checked first, so a missing address or something already on the list is caught here. With no mail program, the whole suggestion goes on your clipboard to paste into any email. Nothing is sent at all in Safe Mode.
+
+**Sync Public Radio Library.** Choose a public library category and shared folder, review each change and apply only what you approve. Private addresses and receiver permissions stay here.
 
 **Test.** One test of a rule: a field, a comparison and a value. A number test never matches an item that does not say, so a podcast with no length is never 'at most 10 minutes'.
 
@@ -385,6 +409,11 @@ Control coverage: 413 audited sites (413 helped).
 #### (module level) (`quill/ui/radio/import_stations_dialog.py`)
 
 - `combo`: Where the imported stations land in your favorites: pick an existing folder, or type a new name to create one.
+#### (module level) (`quill/ui/radio/library_sync_command.py`)
+
+- `field`: Read each proposed change, including address, alias and folder. A conflict states which edit would win. Cancel to review the changes on the other device before trying again.
+- `apply`: Apply this reviewed category to Radio and write the shared device file.
+- `cancel`: Make no changes to your library or the shared folder.
 #### LinkFinderDialog (`quill/ui/radio/link_finder_dialog.py`)
 
 - `self._scan_btn`: Fetches the web page whose address you typed and lists every stream link found on it.
@@ -444,12 +473,12 @@ Control coverage: 413 audited sites (413 helped).
 - `self._apply_tune`: Apply a previously previewed tuning change after permission confirmation.
 - `self._save_preset`: Save the previewed frequency, mode and filter as a named receiver preset.
 - `self._refresh`: Refresh public receiver directories.
-- `self._manual`: Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name.
+- `self._manual`: Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, KiwiSDR, OpenWebRX, WebSDR, UberSDR or PhantomSDR receiver, then give its address and a name.
 - `self._website`: Open the highlighted receiver website in the default browser. For OpenWebRX, use its own profile controls only with operator permission.
 - `close_button`: Close the receiver browser. Playback is not changed.
 #### ListenControls (`quill/ui/radio/receiver_listen_controls.py`)
 
-- `self.listen`: Play the highlighted FM-DX, KiwiSDR or OpenWebRX receiver inside Radio. You are asked before the first connection. Then Up and Down in the Frequency box tune it.
+- `self.listen`: Play the highlighted FM-DX, KiwiSDR or OpenWebRX receiver inside Radio, or one explicitly operator-confirmed Phantom bridge. You are asked before connecting. Up and Down tune a supported dial; a manual bridge cannot confirm frequency.
 - `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 
@@ -478,6 +507,10 @@ Control coverage: 413 audited sites (413 helped).
 - `self._remember_check`: Check this to make the button you press now the answer every time, without this question. Preferences can turn the question back on.
 - `resume_btn`: Starts every interrupted recording again, each for the time it had left. What was already captured is kept as it is.
 - `skip_btn`: Leaves all of these recordings unfinished. Nothing more is recorded, and every part already captured is kept.
+#### (module level) (`quill/ui/radio/saved_receiver_commands.py`)
+
+- `save`: Save the highlighted public HTTPS receiver address for future listening and optional sync.
+- `forget`: Remove the selected saved receiver identity. Does not interrupt playback or delete presets.
 #### ScheduleRecordingDialog (`quill/ui/radio/schedule_recording_dialog.py`)
 
 - `self._list`: Every recording you have scheduled, with its station and when it runs. Highlight one to edit, duplicate, disable or remove it; Delete removes it and Shift+F10 lists the rest.
@@ -2950,7 +2983,7 @@ Control coverage: 49 audited sites (49 helped).
 
 ## QuillVille
 
-Control coverage: 35 audited sites (35 helped).
+Control coverage: 39 audited sites (39 helped).
 
 ### Every window, and what it is for
 
@@ -2994,6 +3027,8 @@ Control coverage: 35 audited sites (35 helped).
 
 **Windows titled "Finished downloading...".** What each download QuillVille is doing, in words: one line per app, saying how much has arrived and about how long is left, then checking the download and starting the installer, and at the end the result, with a bar beside it. QuillVille's main window stays usable; Alt+Tab goes between them. Cancel, or Escape, stops every download still going and deletes what had arrived.
 
+**Windows titled "Finished updating ...".** What an app's update is doing after the app closed for it: one line saying what is happening, and a bar beside it. Cancel stops the update before anything is changed, and is offered only while that is safe. Close, or Escape, closes this window only: the update keeps going, and the app opens again by itself and says how it went.
+
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "QuillVille, ...".** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the new releases of the apps QuillVille offers, and the Notifications page the family's messages. F6 reaches the status bar.
@@ -3003,6 +3038,8 @@ Control coverage: 35 audited sites (35 helped).
 **Windows titled "Update ...".** Whether to update this app, with what the update changes: every version newer than the one on this computer, newest first. Update downloads and installs it; Cancel, or Escape, changes nothing. Copy puts the notes on the clipboard.
 
 **Windows titled "Update Notes for ...".** What changed in this app in every version newer than the one on this computer, newest first, each under a line naming the version and when it was released, to read with the arrow keys. Copy puts them on the clipboard.
+
+**Windows titled "Updating ...".** What an app's update is doing after the app closed for it: one line saying what is happening, and a bar beside it. Cancel stops the update before anything is changed, and is offered only while that is safe. Close, or Escape, closes this window only: the update keeps going, and the app opens again by itself and says how it went.
 
 ### Every authored control help sentence
 
@@ -3024,6 +3061,9 @@ Control coverage: 35 audited sites (35 helped).
 #### TextReportDialog (`quill/apps/quillville_tools.py`)
 
 - `copy_button`: Copy the whole report to the clipboard.
+#### UpdateWindow (`quill/apps/quillville_update_window.py`)
+
+- `panel`: One app's update, after the app closed for it: a line saying what is happening and a bar beside it.
 #### QuillVilleViewMixin (`quill/apps/quillville_view.py`)
 
 - `self._notebook`: QuillVille's three pages. Apps lists every QUILL app and what you can do with each; What's New lists the new releases of the apps QuillVille offers; Notifications has the family's messages. Left and Right move between the pages here, Ctrl+Tab moves between them from inside a page, the View menu goes straight to each, and Tab goes into the page.

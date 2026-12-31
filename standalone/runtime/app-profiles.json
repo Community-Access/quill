@@ -193,6 +193,19 @@
         "The family's front door: lists, installs, opens and updates every other app. Downloads and runs their installers; no media, no documents, no engines."
       ]
     },
+    "quillville-update-window": {
+      "name": "QuillVille update window",
+      "entry": "quill/apps/quillville_update_window.py",
+      "standalone": null,
+      "components": [],
+      "optional_components": [],
+      "layers": [],
+      "notes": [
+        "Not an app to install: the small window each app starts just before it",
+        "closes for its own update, to say what the update is doing. It reads",
+        "status files and shows one line, one bar and two buttons."
+      ]
+    },
     "quilllite": {
       "name": "QuillLite",
       "entry": "quill/apps/lite.py",

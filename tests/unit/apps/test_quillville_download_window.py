@@ -225,7 +225,7 @@ def test_a_failed_installer_is_said_in_plain_words(make_frame, world, harness) -
     world.installer_code = 1
     frame = make_frame(world)
     _install_studio(frame)
-    sentence = "The QUILL Studio installer stopped before it finished (code 1)."
+    sentence = "QUILL Studio 2.0.0 could not be installed: its setup could not start."
     assert frame._download_window.rows["studio"].status.GetValue() == sentence
     assert frame._download_window.rows["studio"].gauge.GetValue() == 0
     assert harness.said[-1] == sentence
@@ -278,3 +278,73 @@ def test_two_downloads_share_the_window_one_row_each(make_frame, world) -> None:
     assert window.button.GetLabel() == "Cancel"
     assert window.cancel_downloads() == 2
     assert all(row.cancel.is_set() for row in window.rows.values())
+
+
+def test_a_quiet_setup_shows_its_stages_and_cancel_becomes_close(make_frame, world) -> None:
+    """Once the download is in, the row follows the setup; stopping it is not offered."""
+    from quill.core.updater.setup_progress import APP, RUNTIME, SetupState
+
+    frame = make_frame(world)
+    window = frame._window_for_downloads()
+    window.add("studio", "QUILL Studio 2.0.0")
+    assert window.button.GetLabel() == "Cancel"
+    line = window.show_setup("studio", SetupState(RUNTIME, 30))
+    assert line == "Installing the shared runtime: 30 percent"
+    row = window.rows["studio"]
+    assert row.status.GetValue() == line and row.gauge.GetValue() == 30
+    assert window.GetTitle() == "Installing QUILL Studio 2.0.0"
+    assert window.button.GetLabel() == "Close"  # an install is never stopped half-way
+    assert window.button.GetHelpText()
+    window.show_setup("studio", SetupState(APP, 80))
+    assert row.status.GetValue() == "Installing QUILL Studio 2.0.0: 80 percent"
+    assert window.cancel_downloads() == 0  # Close, or Escape, leaves the setup running
+
+
+def test_setup_stages_are_said_at_most_every_thirty_seconds(
+    make_frame, world, harness, monkeypatch
+) -> None:
+    from quill.core.updater.setup_progress import APP, FINISHING, PREPARING, SetupState
+
+    frame = make_frame(world)
+    from quill.core.updater.setup_progress import StageSpeech
+
+    window = frame._window_for_downloads()
+    window.add("studio", "QUILL Studio 2.0.0")
+    monkeypatch.setattr(type(frame), "_main_window_active", lambda _self: True)
+    monkeypatch.setattr(type(window), "has_focus_here", lambda _self: False)
+    now = [1000.0]
+    window.rows["studio"].speech = StageSpeech("QUILL Studio 2.0.0", clock=lambda: now[0])
+    harness.said.clear()
+    frame._show_setup("studio", SetupState(PREPARING))
+    now[0] += 3
+    frame._show_setup("studio", SetupState(APP, 10))
+    now[0] += 40
+    frame._show_setup("studio", SetupState(FINISHING, 100))
+    assert harness.said == [
+        "QUILL Studio 2.0.0: Preparing to install.",
+        "QUILL Studio 2.0.0: Finishing.",
+    ]
+
+
+def test_the_options_preference_turns_on_the_full_setup_window(
+    make_frame, world, harness, tmp_path, monkeypatch
+) -> None:
+    """Off by default (owner, 2026-12-29); on, every setup shows its wizard, in front."""
+    from quill.core import install_preferences
+    from quill.core.quillville import setup_run
+
+    monkeypatch.setenv("QUILL_FAMILY_DIR", str(tmp_path / "family"))
+    frame = make_frame(world)
+    frame._services.action_env = replace(
+        frame._services.action_env, show_setup_window=setup_run.wants_wizard
+    )
+    assert frame.show_setup_window_enabled() is False
+    harness.said.clear()
+    frame.set_show_setup_window(True)
+    assert install_preferences.show_setup_window() is True
+    assert frame.show_setup_window_enabled() is True
+    assert harness.said == [
+        "Each installer will show its full setup window, and come to the front."
+    ]
+    frame.set_show_setup_window(False)
+    assert frame.show_setup_window_enabled() is False

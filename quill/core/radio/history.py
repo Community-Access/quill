@@ -453,6 +453,10 @@ class RadioHistory:
 
     def record(self, station: RadioStation) -> None:
         """Note that *station* just played; it moves to the front."""
+        from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+        if is_followed_row(station) or is_guarded_session(station):
+            return  # a guarded address is never a reusable history entry
         key = station.station_uuid or station.stream_url
         self.stations = [s for s in self.stations if (s.station_uuid or s.stream_url) != key]
         self.stations.insert(0, station)

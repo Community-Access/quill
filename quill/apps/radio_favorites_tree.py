@@ -186,6 +186,13 @@ class RadioFavoritesTreeMixin(RadioFavoritesArrangeMixin):
             )
         marked_key = getattr(self, "_marked_favorite_key", None)
         marked = self._radio_favorites.find(marked_key) if marked_key else None
+        from quill.core.radio.followed_playlists import source_url
+
+        if source_url(favorite.station):
+            return (
+                "This is a followed station playlist. Enter refreshes and opens it; "
+                "your individual station favorites are unchanged. Shift+F10 opens its actions."
+            )
         return words.station_situation(
             held=state,
             marked_label=marked.display_label if marked is not None else "",
@@ -319,6 +326,20 @@ class RadioFavoritesTreeMixin(RadioFavoritesArrangeMixin):
                 ("&Remove...\tDelete", self._on_tree_remove),
                 ("New Fold&er...\tCtrl+Shift+E", self._on_new_folder),
             ]
+            from quill.ui.radio import followed_playlist_commands as followed
+
+            if followed.lists.source_url(favorite.station):
+                entries[0] = ("&Open Playlist", self._on_play_stop_context)
+                entries.append(("Refresh Playlist", self._on_play_stop_context))
+            elif favorite.station.playlist_source_url:
+                entries.append((
+                    "Follow Source Playlist...",
+                    lambda: followed.follow(self, source=favorite.station.playlist_source_url),
+                ))
+            if favorite.station.stream_url and not favorite.station.is_recording:
+                from quill.ui.radio.portable_repair_commands import repair
+
+                entries.append(("Repair Stream...", lambda: repair(self, favorite)))
             # Mark-and-Move (#1190): pick a station up once, then drop it above
             # or below any destination in one step -- no Alt+Shift+Up/Down 30
             # times. Mirrors the Favorites Manager's Mark for Move. "Mar&k",
@@ -398,6 +419,10 @@ class RadioFavoritesTreeMixin(RadioFavoritesArrangeMixin):
         favorite = self._selected_favorite()
         if favorite is None:
             return
+        from quill.ui.radio.followed_playlist_commands import open_if_followed
+
+        if open_if_followed(self, favorite):
+            return
         state = self._radio_controller.state
         if (
             state.station is not None
@@ -410,26 +435,9 @@ class RadioFavoritesTreeMixin(RadioFavoritesArrangeMixin):
             self._announce(f"Playing {favorite.display_label}.")
 
     def _on_favorite_details(self) -> None:
-        """Show the selected favorite's details (name, source, stream, format,
-        country) in the same reviewable, copyable window the search results use,
-        so a listener can arrow through them and copy -- reachable per favorite."""
-        favorite = self._selected_favorite()
-        if favorite is None:
-            self._announce("Select a station to see its details.")
-            return
-        from quill.core.radio.station_tags import details_with_tags
-        from quill.ui.radio.now_playing_dialog import NowPlayingDialog
+        from quill.ui.radio.favorites_details import show_station_information
 
-        NowPlayingDialog(
-            self.frame,
-            details_with_tags(favorite.station.details_text, favorite.user_tags),
-            self._show_modal_dialog,
-            self._copy_to_clipboard,
-            self._announce,
-            title=f"Details: {favorite.display_name}",
-            transport_host=self,
-            windows=getattr(self, "_windows", None),
-        ).show()
+        show_station_information(self, self._selected_favorite())
 
     def _on_favorite_add_to_lineup(self) -> None:
         """Add to Lineup... on the selected favorite (a station or a saved place)."""

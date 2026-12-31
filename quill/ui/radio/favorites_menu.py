@@ -92,6 +92,24 @@ def entries_for(dialog: Any) -> list[tuple[str, Callable[[], None]]]:
         if dialog._marked_key is not None:
             entries.insert(5, ("Move &Above", lambda: dialog._on_move_marked(True)))
             entries.insert(6, ("Move Be&low", lambda: dialog._on_move_marked(False)))
+        from quill.core.radio.followed_playlists import source_url
+        from quill.core.radio.guarded_favorites import addresses
+
+        favorite = dialog._selected_favorite()
+        if favorite is not None and (pair := addresses(favorite.station)) is not None:
+            host = _folder_host(dialog)
+            from quill.core.radio.guarded_favorites import playable
+            from quill.ui.radio.followed_playlist_commands import information
+
+            if (station := playable(favorite.station, label=favorite.display_label)) is not None:
+                entries.insert(1, ("Station Information...", lambda: information(host, station)))
+            if not any(source_url(row.station) == pair[0] for row in dialog._store.favorites):
+                from quill.ui.radio.followed_playlist_commands import follow
+
+                entries.append((
+                    "Add Playlist to Favorites...",
+                    lambda: follow(host, source=pair[0]),
+                ))
         # A system-wide key for this station (xradio2 4.9): standalone Quill
         # Radio only, where the keys are registered (favorite_hotkeys_ui).
         host = _folder_host(dialog)

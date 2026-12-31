@@ -127,12 +127,15 @@ _PROTOCOL_WHITELIST = "http,https,tcp,tls,crypto,hls,httpproxy,udp,rtp,rtsp,rtmp
 
 def is_recording_address(value: str) -> bool:
     """Accept direct station addresses. FFmpeg also needs internal protocols for HLS."""
+    from quill.core.radio.public_audio_session import is_capability_url
+
     if (
         not isinstance(value, str)
         or not value
         or value != value.strip()
         or "\\" in value
         or not value.isprintable()
+        or is_capability_url(value)
     ):
         return False
     try:

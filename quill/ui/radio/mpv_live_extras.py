@@ -82,6 +82,8 @@ class LiveExtras:
         self._title = title
         self.marks = SongMarks()
         self.cushion = cushion.CushionPolicy() if clock is None else cushion.CushionPolicy(clock)
+        self.applied_refill: float | None = None
+        self._awaiting_clean = False
         self._ticks = 0
         self._last_title = ""
         #: Streams loaded so far: a save planned against one buffer checks it
@@ -115,11 +117,23 @@ class LiveExtras:
         self._last_title = ""
         self._ticks = 0
         self.cushion.reset()
+        self._awaiting_clean = True
         self._set_cushion(cushion.NORMAL_SECONDS)
 
-    def on_poll(self, *, stalled: bool, was_stalled: bool) -> None:
+    def interrupt(self) -> None:
+        """Wait for actual playback before counting another network underrun."""
+        self._awaiting_clean = True
+        self.cushion.interrupt()
+
+    def on_poll(self, *, stalled: bool, was_stalled: bool, paused: bool = False) -> None:
         """One engine poll tick while a stream is loaded."""
-        if stalled and not was_stalled:
+        if paused:
+            self.interrupt()
+        elif self._awaiting_clean:
+            if not stalled:
+                self._awaiting_clean = False
+                self.cushion.stall_ended()
+        elif stalled and not was_stalled:
             self._set_cushion(self.cushion.stall_started())
         elif was_stalled and not stalled:
             self.cushion.stall_ended()
@@ -134,7 +148,10 @@ class LiveExtras:
             return
         status = self._mpv.set_str("cache-pause-wait", cushion.mpv_value(seconds))
         if isinstance(status, int) and status < 0:
+            self.applied_refill = None
             _log.warning("mpv refused cache-pause-wait=%s (status %s)", seconds, status)
+        else:
+            self.applied_refill = seconds
 
     def _check_title(self) -> None:
         title = self._title()
@@ -161,6 +178,7 @@ class LiveExtras:
     def seek_to(self, position: float) -> bool:
         try:
             self._mpv.command("seek", f"{max(0.0, position):.3f}", "absolute")
+            self.interrupt()
         except Exception:  # noqa: BLE001 - a failed seek must not crash playback
             _log.exception("mpv song seek failed")
             return False

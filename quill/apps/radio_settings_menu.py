@@ -61,6 +61,9 @@ def build_settings_items(app: Any, station_menu: Any, wx: Any) -> tuple[Any, ...
     )
     app.frame.Bind(wx.EVT_MENU, lambda _e: abs_radio.open_servers(app), id=abs_id)
     app._keep_menu_ids(abs_id)
+    from quill.ui.radio.library_sync_command import append_menu_item
+
+    append_menu_item(app, station_menu, wx)
     return (sources_id, browse_sources_id, update_catalog_id)
 
 

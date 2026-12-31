@@ -42,7 +42,7 @@ def _origin(value: object) -> str:
 
 def _row(item: RemoteReceiver) -> dict[str, str] | None:
     address = _origin(item.address)
-    if not address or not item.name:
+    if item.bridge_initial is not None or not address or not item.name:
         return None
     return {
         "address": address,

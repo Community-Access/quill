@@ -21,12 +21,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
 
 def state_of(host: Any) -> tuple[bool, bool]:
     """``(something is playing, and it is already a favorite)``. Never raises."""
     controller = getattr(host, "_radio_controller", None)
     station = getattr(getattr(controller, "state", None), "station", None)
-    if station is None:
+    if station is None or is_guarded_session(station) or is_followed_row(station):
         return False, False
     favorites = getattr(host, "_radio_favorites", None)
     try:

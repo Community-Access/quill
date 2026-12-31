@@ -120,6 +120,23 @@ def test_no_fpcalc_says_so_and_nothing_crashes(monkeypatch: pytest.MonkeyPatch) 
     assert engine.dumped == [], "no audio is touched before the tools are there"
 
 
+@pytest.mark.parametrize("source", ["guarded", "followed", "capability"])
+def test_guarded_playlist_recognition_never_captures(ready: dict[str, Any], source: str) -> None:
+    from quill.core.radio.models import RadioStation
+    from quill.core.radio.public_audio_session import SOURCE
+
+    engine = _Engine()
+    station = {
+        "guarded": RadioStation("Guarded", "", source=SOURCE),
+        "followed": RadioStation("Followed", "", source="Followed playlist"),
+        "capability": RadioStation("Capability", "http://127.0.0.1:1234/" + "a" * 43 + "/stream"),
+    }[source]
+    host = _Host(_Controller(engine, station=station))
+    identify.identify_song(host)
+    assert host.said == ["Song recognition is not available for guarded playlist playback."]
+    assert engine.dumped == [] and ready["samples"] == []
+
+
 def test_nothing_playing(ready: dict[str, Any]) -> None:
     host = _Host(_Controller(_Engine(), station=None))
     identify.identify_song(host)

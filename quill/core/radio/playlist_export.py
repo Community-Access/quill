@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 from xml.sax.saxutils import escape, quoteattr
 
 from quill.core.radio.favorites import FavoriteStation, is_place
@@ -31,6 +31,96 @@ def playlist_url(value: str) -> str:
     if _INVALID_TEXT.search(url) or any(c.isspace() for c in url):
         return ""
     return url
+
+
+# Export is an explicit, local file operation, not a remote sync or fetch.
+# These names identify ordinary station selectors, not accounts or signatures.
+# Unknown query fields remain excluded rather than guessing which are secrets.
+_PUBLIC_SELECTOR_KEYS = frozenset({
+    "station",
+    "stationid",
+    "stationcallsign",
+    "stid",
+    "style",
+    "channel",
+    "stream",
+    "mount",
+    "mp",
+    "format",
+    "fmt",
+    "codec",
+    "bitrate",
+    "quality",
+    "type",
+    "edition",
+    "version",
+    "id",
+})
+_SELECTOR_VALUE = re.compile(r"[a-zA-Z0-9._ /+-]{1,128}\Z")
+
+
+def public_export_address(value: str) -> str:
+    """Known public station selection parameters survive an explicit local export.
+
+    No DNS or provider requests occur. The exact original URL survives; public
+    collection and sync policies remain stricter and never use this helper.
+    """
+    from quill.core import net_public
+
+    url = playlist_url(value)
+    if not url:
+        return ""
+    try:
+        parts = net_public.check_url(url)
+        if parts.fragment:
+            return ""
+        if parts.query:
+            fields = parse_qsl(
+                parts.query, keep_blank_values=True, strict_parsing=True, max_num_fields=16
+            )
+            if not fields or any(
+                key.casefold() not in _PUBLIC_SELECTOR_KEYS or not _SELECTOR_VALUE.fullmatch(val)
+                for key, val in fields
+            ):
+                return ""
+    except (OSError, ValueError):
+        return ""
+    return url
+
+
+def portable_favorites(favorites: Iterable[FavoriteStation]) -> list[FavoriteStation]:
+    """A public export may not carry credentials, temporary query tokens, or private links."""
+    from dataclasses import replace
+
+    from quill.core.public_collection import portable_address as public_station_address
+    from quill.core.radio.models import is_retired_somafm_station
+    from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+    result = []
+    for item in favorites:
+        station = item.station
+        if (
+            is_place(station)
+            or station.is_recording
+            or is_followed_row(station)
+            or is_guarded_session(station)
+            or not public_export_address(station.stream_url)
+            or is_retired_somafm_station(
+                stream_url=station.stream_url, homepage=station.homepage, source=station.source
+            )
+        ):
+            continue
+        result.append(
+            replace(
+                item,
+                station=replace(
+                    station,
+                    homepage=public_station_address(station.homepage),
+                    favicon=public_station_address(station.favicon),
+                ),
+            )
+        )
+    return result
 
 
 def skipped_streams(count: int) -> str:
@@ -143,7 +233,9 @@ class VictorExportRow:
     description: str
 
 
-def victor_export_rows(favorites: Iterable[FavoriteStation]) -> list[VictorExportRow]:
+def victor_export_rows(
+    favorites: Iterable[FavoriteStation], *, public_only: bool = False
+) -> list[VictorExportRow]:
     """Describe candidates without contacting the addresses or claiming they play."""
     rows: list[VictorExportRow] = []
     seen: set[str] = set()
@@ -158,6 +250,8 @@ def victor_export_rows(favorites: Iterable[FavoriteStation]) -> list[VictorExpor
             reason = "recording, not an Internet Radio station"
         elif not url:
             reason = "no usable address"
+        elif public_only and not portable_favorites([favorite]):
+            reason = "not a portable public stream address"
         else:
             try:
                 parts = urlsplit(url)

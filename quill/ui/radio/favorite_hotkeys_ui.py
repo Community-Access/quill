@@ -100,6 +100,10 @@ def play_favorite_by_key(app: Any, key: str) -> None:
     if favorite is None:
         app._announce("That favorite is no longer in your favorites.")
         return
+    from quill.ui.radio.followed_playlist_commands import open_if_followed
+
+    if open_if_followed(app, favorite):
+        return
     app._radio_controller.play_station(favorite.station)
     app._announce(f"Playing {favorite.display_label}.")
 

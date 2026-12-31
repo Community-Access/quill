@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 from typing import TYPE_CHECKING
 
 from quill.core.arrange_presentation import NamedView, Presentation, ViewCollection
@@ -93,6 +94,12 @@ def _parse_favorites(raw: object) -> RadioFavoritesStore:
                 optilab_exact_live=bool(entry.get("optilab_exact_live", False)),
                 timeshift_minutes=normalise_station_minutes(entry.get("timeshift_minutes", -1)),
                 user_tags=tags_from_json(entry.get("user_tags")),
+                portable_id=(
+                    entry["portable_id"]
+                    if isinstance(entry.get("portable_id"), str)
+                    and re.fullmatch(r"[a-f0-9]{64}", entry["portable_id"])
+                    else ""
+                ),
             )
         )
     return store
@@ -127,6 +134,7 @@ def _payload(store: RadioFavoritesStore) -> dict:
                 "optilab_exact_live": favorite.optilab_exact_live,
                 "timeshift_minutes": favorite.timeshift_minutes,
                 "user_tags": list(favorite.user_tags),
+                **({"portable_id": favorite.portable_id} if favorite.portable_id else {}),
             }
             for favorite in store.favorites
         ],

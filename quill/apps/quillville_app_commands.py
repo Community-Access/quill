@@ -125,6 +125,7 @@ class QuillVilleAppCommandsMixin:
         values = {
             "quillville.check_automatically": settings.check_automatically,
             "quillville.install_automatically": settings.install_automatically,
+            "quillville.show_setup_window": self.show_setup_window_enabled(),  # type: ignore[attr-defined]
             "quillville.default_portable": self.new_apps_portable(),
             "quillville.default_beta": settings.default_channel == "beta",
         }

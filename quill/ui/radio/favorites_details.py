@@ -94,6 +94,13 @@ def describe(favorite: Any) -> str:
     if station is None:
         return ""
     body = str(getattr(station, "details_text", "") or "").strip()
+    from quill.core.radio.guarded_favorites import addresses
+
+    if (pair := addresses(station)) is not None:
+        body += (
+            f"\nFound on playlist: {pair[0]}\nGuarded station address: {pair[1]}"
+            "\nPlain MP3/AAC playback only."
+        )
     from quill.core.radio.station_tags import details_with_tags
 
     body = details_with_tags(body, tuple(getattr(favorite, "user_tags", ()) or ()))
@@ -173,3 +180,30 @@ def edit_tags(dialog: Any) -> None:
     host = SimpleNamespace(frame=dialog.dialog, _announce=dialog._announce, _store=dialog._store)
     if station_tags_dialog.edit_station_tags(host, favorite.station):
         refresh(dialog)
+
+
+def show_station_information(host: Any, favorite: Any) -> None:
+    """Actual Radio context-menu Details; expose source collection without generic play."""
+    if favorite is None:
+        host._announce("Select a station to see its details.")
+        return
+    from quill.core.radio.guarded_favorites import playable
+    from quill.ui.radio.followed_playlist_commands import information
+
+    station = playable(favorite.station, label=favorite.display_label) or favorite.station
+    if station.playlist_source_url:
+        information(host, station)
+        return
+    from quill.core.radio.station_tags import details_with_tags
+    from quill.ui.radio.now_playing_dialog import NowPlayingDialog
+
+    NowPlayingDialog(
+        host.frame,
+        details_with_tags(station.details_text, favorite.user_tags),
+        host._show_modal_dialog,
+        host._copy_to_clipboard,
+        host._announce,
+        title=f"Details: {favorite.display_label}",
+        transport_host=host,
+        windows=getattr(host, "_windows", None),
+    ).show()

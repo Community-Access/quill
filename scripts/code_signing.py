@@ -91,6 +91,11 @@ TRUSTED_SIGNING_CLIENT_URL = (
 )
 TRUSTED_SIGNING_CLIENT_SHA256 = "3bfcf1e0a3cb42af1692f0a8ed45c15de070c2de86f28a59b2795d904d8a920f"
 
+# A separate Azure CLI login for signing, under the user's home folder. See
+# signing_login_dir().
+AZURE_CONFIG_ENV = "AZURE_CONFIG_DIR"
+SIGNING_LOGIN_DIR_NAME = ".azure-signing"
+
 # File types worth signing when signing a whole tree. Authenticode applies to PE
 # binaries; catalogs and scripts are out of scope here.
 DEFAULT_SIGN_PATTERNS = ("*.exe", "*.dll")
@@ -369,6 +374,29 @@ def ensure_dlib(*, force: bool = False) -> Path:
     return dlib
 
 
+def signing_login_dir() -> Path | None:
+    """The Azure CLI profile that signs, or None for the CLI's normal one.
+
+    ``AZURE_CONFIG_DIR`` wins when it is set. Otherwise ``~/.azure-signing`` is
+    used if someone has signed in to it, so the signing account can stay apart
+    from the everyday ``az login``, which may be a different account.
+    """
+    override = os.environ.get(AZURE_CONFIG_ENV, "").strip()
+    if override:
+        return Path(override)
+    candidate = Path.home() / SIGNING_LOGIN_DIR_NAME
+    return candidate if (candidate / "azureProfile.json").is_file() else None
+
+
+def _signing_env() -> dict[str, str]:
+    """The environment for ``az`` and ``signtool``, pointed at the signing login."""
+    env = dict(os.environ)
+    login = signing_login_dir()
+    if login is not None:
+        env[AZURE_CONFIG_ENV] = str(login)
+    return env
+
+
 def azure_credential_available() -> bool:
     """Best-effort check that an Azure credential is present (``az account show``).
 
@@ -385,6 +413,7 @@ def azure_credential_available() -> bool:
             capture_output=True,
             timeout=30,
             check=False,
+            env=_signing_env(),
         )
     except (OSError, subprocess.SubprocessError):
         return False
@@ -504,7 +533,9 @@ def sign_files(files: Iterable[Path], config: SigningConfig, *, batch: int = 50)
     for start in range(0, len(resolved), batch):
         chunk = resolved[start : start + batch]
         command = _sign_command(config, chunk)
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            command, capture_output=True, text=True, check=False, env=_signing_env()
+        )
         if result.returncode != 0:
             raise SigningError(
                 "signtool sign failed (exit "
@@ -794,6 +825,7 @@ def _cmd_doctor(_: argparse.Namespace) -> int:
     print(f"  metadata.json  : {meta} {'OK' if meta.is_file() else 'MISSING'}")
     print(f"  signing dlib   : {dlib if dlib.is_file() else 'not staged (run ensure-dlib)'}")
     print(f"  az credential  : {az_state}")
+    print(f"  az login folder: {signing_login_dir() or 'default (~/.azure)'}")
     print(f"  QUILL_SIGN     : {'on' if signing_requested() else 'off'}")
     print(f"  QUILL_SIGN_REQUIRED: {'on' if signing_required() else 'off'}")
     ready = bool(signtool) and meta.is_file()

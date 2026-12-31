@@ -40,6 +40,39 @@ def test_round_trip_and_missing_file(tmp_path: Path) -> None:
     assert loaded.last_station is not None and loaded.last_station.name == "keep"
 
 
+def test_guarded_playlist_provenance_never_becomes_recent_or_resume(tmp_path: Path) -> None:
+    import json
+
+    from quill.core.radio.public_audio_session import SOURCE
+
+    ordinary = _station("ordinary")
+    followed = RadioStation(
+        "Followed row",
+        "https://radio.example.org/live",
+        playlist_source_url="https://publisher.example.org/list.m3u",
+    )
+    relay = RadioStation("Session", "http://127.0.0.1/temporary/stream", source=SOURCE)
+    history = RadioHistory(resume_on_launch=True)
+    for station in (ordinary, followed, relay):
+        history.record(station)
+    assert history.stations == [ordinary]
+    # Defense in depth: even a caller bypassing record cannot serialize the
+    # followed row or temporary playback capability.
+    history.stations.extend([followed, relay])
+    save_history(tmp_path, history)
+    path = tmp_path / "radio_history.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    assert [row["name"] for row in raw["stations"]] == ["ordinary"]
+    assert load_history(tmp_path).last_station.name == "ordinary"
+    # A staged dev record with malformed provenance must not lose its guard
+    # when the station parser drops its invalid source URL.
+    malformed = followed.to_dict()
+    malformed["playlist_source_url"] = "http://localhost/private"
+    raw["stations"] = [followed.to_dict(), malformed, ordinary.to_dict()]
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    assert load_history(tmp_path).stations == [ordinary]
+
+
 def test_website_overrides_round_trip_and_reject_invalid_addresses(tmp_path: Path) -> None:
     save_history(
         tmp_path,

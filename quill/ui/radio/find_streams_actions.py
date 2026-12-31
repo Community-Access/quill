@@ -30,7 +30,7 @@ from quill.core.radio import find_streams_view as view
 from quill.core.radio.favorites import FavoriteStation
 from quill.core.radio.models import RadioStation
 from quill.core.radio.page_links import PageStreamCandidate
-from quill.core.radio.playlist_export import EXPORT_FORMATS, playlist_url, skipped_streams
+from quill.core.radio.playlist_export import EXPORT_FORMATS, public_export_address, skipped_streams
 from quill.core.sound_events import SoundEvent
 from quill.core.storage import write_text_atomic
 
@@ -161,7 +161,7 @@ def save_as_playlist(
     from quill.ui.dialog_contract import show_modal_dialog
 
     requested = len(candidates)
-    candidates = [c for c in candidates if playlist_url(c.url)]
+    candidates = [c for c in candidates if public_export_address(c.url)]
     if not candidates:
         return Outcome("No usable stream addresses to save.")
     wildcard = "|".join(f"{label} (*.{ext})|*.{ext}" for label, ext, _writer in EXPORT_FORMATS)

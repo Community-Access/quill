@@ -82,12 +82,12 @@ class QuillVilleActionsMixin:
         self,
         row: AppRow,
         action: str,
-        work: Callable[[Callable[[int, int], None], Callable[[str], None]], ActionResult],
+        work: Callable[[Callable[[int, int], None], Callable[[str], None], Any], ActionResult],
         *,
         after: Callable[[ActionResult], bool] | None = None,
         download: tuple[str, bool] | None = None,
     ) -> bool:
-        """Run *work* (given progress and phase callbacks) on the task manager; say its end.
+        """Run *work* (given progress, phase and setup callbacks) on the task manager; say its end.
 
         *after* may take the result over and return True to say nothing more.
         *download*, ("QUILL Scan 1.3.0", portable?), opens the download window.
@@ -101,14 +101,15 @@ class QuillVilleActionsMixin:
         self._set_status(f"{gerund.capitalize()} {row.app.name}...")  # type: ignore[attr-defined]
         progress = self._progress(row, gerund)  # type: ignore[attr-defined]
         phase: Callable[[str], None] = no_phase
+        setup: Any = None
         if download is not None:
             name, portable = download
-            progress, phase = self._download_reporters(  # type: ignore[attr-defined]
+            progress, phase, setup = self._download_reporters(  # type: ignore[attr-defined]
                 row.key, name, portable=portable, status_progress=progress
             )
 
         def job(**_kw: Any) -> ActionResult:
-            return work(progress, phase)
+            return work(progress, phase, setup)
 
         def done(_name: str, result: ActionResult) -> None:
             self._working.pop(row.key, None)  # type: ignore[attr-defined]
@@ -243,8 +244,14 @@ class QuillVilleActionsMixin:
         self._run(
             row,
             "install",
-            lambda progress, phase: install_app(
-                row.app, release, local_env=env, env=recording, progress=progress, phase=phase
+            lambda progress, phase, setup: install_app(
+                row.app,
+                release,
+                local_env=env,
+                env=recording,
+                progress=progress,
+                phase=phase,
+                on_setup=setup,
             ),
             after=offer_installer,
             download=(f"{row.app.name} {release.version}", release.kind == "portable"),
@@ -335,7 +342,7 @@ class QuillVilleActionsMixin:
         self._run(
             row,
             "update",
-            lambda progress, phase: update_app(
+            lambda progress, phase, setup: update_app(
                 row.app,
                 release,
                 row.local,
@@ -344,6 +351,7 @@ class QuillVilleActionsMixin:
                 progress=progress,
                 confirmed_close=confirmed_close,
                 phase=phase,
+                on_setup=setup,
             ),
             after=ask_first,
             # An open app is asked about before anything downloads: no window yet.
@@ -392,7 +400,7 @@ class QuillVilleActionsMixin:
         self._run(
             row,
             "repair",
-            lambda progress, phase: repair_app(
+            lambda progress, phase, setup: repair_app(
                 row.app,
                 releases,
                 row.local,
@@ -400,6 +408,7 @@ class QuillVilleActionsMixin:
                 env=recording,
                 progress=progress,
                 phase=phase,
+                on_setup=setup,
             ),
             download=(
                 f"{row.app.name} {row.local.version}".strip(),
@@ -437,7 +446,7 @@ class QuillVilleActionsMixin:
         self._run(
             row,
             "uninstall",
-            lambda _progress, _phase: uninstall_app(
+            lambda _progress, _phase, _setup: uninstall_app(
                 row.app,
                 row.local,
                 local_env=env,

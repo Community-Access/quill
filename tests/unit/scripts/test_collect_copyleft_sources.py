@@ -295,3 +295,17 @@ def test_a_pip_checksum_mismatch_keeps_the_good_archive(
 
     assert (folder / _NAME).read_bytes() == _GOOD
     assert _names(folder) == [_NAME]
+
+
+def test_the_pyav_pin_is_not_a_withdrawn_release() -> None:
+    """18.1.0, 19.0.0 and 19.0.1 were withdrawn for memory corruption in audio decoding."""
+    import tomllib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    groups = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "optional-dependencies"
+    ]
+    pins = [line for line in groups["player-plugins"] if line.startswith("av==")]
+    assert len(pins) == 1
+    assert pins[0].removeprefix("av==") not in {"18.1.0", "19.0.0", "19.0.1"}

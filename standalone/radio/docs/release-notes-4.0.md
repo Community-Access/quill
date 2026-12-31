@@ -17,10 +17,10 @@ the questions that come next. Who is this? What was that song? Did anything
 happen while I was busy? Can I play my own music here too? These notes tell
 the whole story, one task at a time.
 
-## 4.0.2 maintenance candidate
+## What 4.1.0 adds
 
-The source is prepared for testing, not a public release. See
-Help > What's New in 4.0.2 for the three repairs: Identify This
+See Help > What's New in 4.1.0 for online playlists you can follow, syncing
+your public library, more radio receivers, and three repairs: Identify This
 Song validates the captured buffer sample and explains capture failures;
 Community Picks keeps its bundled fallback and explains download and signature
 failures; Community menu AI commands remain available after Radio rebuilds

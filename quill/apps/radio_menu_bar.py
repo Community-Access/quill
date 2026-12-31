@@ -146,9 +146,9 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         new_folder_id = wx.NewIdRef()
         station_menu.Append(new_folder_id, "New F&older...\tCtrl+Shift+E")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_new_folder(), id=new_folder_id)
-        import_id = wx.NewIdRef()
-        station_menu.Append(import_id, "Im&port Stations from Playlist...\tCtrl+I")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.import_stations_from_playlist(), id=import_id)
+        from quill.ui.radio.followed_playlist_commands import add_playlist_items
+
+        import_id = add_playlist_items(self, station_menu, wx)
         # #1249: export favorites to an M3U playlist. Thin wiring lives in
         # playlist_export_ui (radio.py is at budget).
         from quill.ui.radio.playlist_export_ui import (
