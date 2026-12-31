@@ -19,7 +19,8 @@ track rather than opening the wrong file.
 ## An optional Classic keyboard interface
 
 View > Classic Keyboard Mode offers the main keyboard Deck, an independent
-Playlist editor and Equalizer. Alt+E and Alt+G open the auxiliary windows, F1
+Playlist editor, Equalizer and Book Library. Alt+E, Alt+G and Alt+L open the
+auxiliary windows, and F1
 opens a searchable context-aware shortcut guide, and Ctrl+Alt+Shift+K restores
 the previous normal layout. The mode is off by default. Choose the optional
 Classic startup preference separately; native Windows performance verification

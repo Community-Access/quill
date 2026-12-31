@@ -40,7 +40,7 @@ p95 and peak working set for:
 - First F1 and Ctrl+F1 (typed search, matching current context, Escape back).
 - First Ctrl+P/Ctrl+Comma Preferences (category keyboard focus, Cancel back).
 - First Alt+E/Alt+G (playlist and real EQ ready, audio unaffected).
-- First Alt+L Library popup (search field focused; no network search performed).
+- First Alt+L independent Library window (search field focused; no network search performed).
 - First normal expansion (Ctrl+Alt+Shift+K) and first Advanced tab, then repeat.
 - Normal startup regression (same app build, no opt-in).
 
@@ -66,5 +66,5 @@ use the first focused usable control, not only constructor completion.
   effects setting, playback position, queue, selection, or logical focus is lost.
 - Safe Mode always restores normal view. Native startup preference is opt-in.
 - Deliberately unsupported or different: physical rename, visual skins/video,
-  implicit auto-load preset toggle, last-window hiding; Library is a modal
-  view with ordinary Tab behavior, not another persistent Deck cycle member.
+  implicit auto-load preset toggle, last-window hiding. Library stays in the persistent modeless cycle and
+  retains ordinary Tab and keyboard search behavior.

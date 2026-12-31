@@ -281,10 +281,11 @@ start in Classic; Safe Mode always starts normally.
 The Deck keeps Winamp playback keys, arrows, numeric pad, time and volume.
 Alt+W or Ctrl+Alt+P focuses it. Alt+E toggles an independent Playlist editor;
 Alt+G toggles an independent Equalizer. Ctrl+Tab and Ctrl+Shift+Tab cycle visible
-classic Deck/Playlist/Equalizer windows. Ctrl+F4 or Escape closes an auxiliary
-and returns to Deck; the last reachable Deck never hides itself. Alt+L opens
-the Book Library as a temporary native dialog, with its normal Tab navigation;
-Alt+L again, Ctrl+F4 or Escape closes it. Ctrl+Alt+Shift+X opens **Play Checked
+classic Deck/Playlist/Equalizer/Library windows. Ctrl+F4 or Escape closes an
+auxiliary and returns to Deck; the last reachable Deck never hides itself.
+Alt+L opens or closes the independent Book Library, with ordinary Tab
+navigation and direct search input. The search and its results stay open when
+you cycle to another classic window. Ctrl+Alt+Shift+X opens **Play Checked
 Chapters** when that feature is installed; its dialog retains normal Tab,
 returns to Deck, and does not expand the full layout.
 

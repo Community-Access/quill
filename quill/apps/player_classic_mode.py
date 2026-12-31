@@ -13,6 +13,7 @@ from quill.apps.player_classic_menu import PlayerClassicMenuMixin
 from quill.core.media.player_classic_commands import (
     DECK,
     EQ,
+    LIBRARY,
     PLAYLIST,
     RECOVERY,
     key_command,
@@ -124,12 +125,16 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
 
         focused = wx.Window.FindFocus()
         for context, (window, _control) in self._classic_windows.items():
-            if focused is not None and (focused is window or window.IsDescendant(focused)):
-                return context
+            try:
+                if focused is not None and (focused is window or window.IsDescendant(focused)):
+                    return context
+            except RuntimeError:
+                continue
         return DECK
 
     def _focus_deck(self):
         if self._classic_active:
+            self._remember_classic_focus()
             self.frame.Show()
             self.frame.Iconize(False)
             self.frame.Raise()
@@ -144,6 +149,9 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
         context = self._classic_context()
         key = event_key(event, wx)
         command = key_command(key, context)
+        if context == LIBRARY and command is None:
+            event.Skip()  # ordinary typing, Tab and list navigation belong to Library
+            return
         if command:
             self._run_classic_mode(command.action, context)
             return
@@ -163,7 +171,7 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
             "deck": self._focus_deck,
             "playlist": lambda: self._toggle_classic_window(PLAYLIST),
             "equalizer": lambda: self._toggle_classic_window(EQ),
-            "library": lambda: self._classic_open_library(context),
+            "library": self._classic_open_library,
             "chapters": self._classic_chapters,
             "cycle": lambda: self._cycle_classic(context, 1),
             "cycle_back": lambda: self._cycle_classic(context, -1),
@@ -248,16 +256,54 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
             super()._on_toggle_compact(event)
 
     def _classic_open_preferences(self, context):
+        self._remember_classic_focus()
         self._classic_preferences()
         if self._classic_active and context in self._classic_windows:
             self._focus_classic_window(context)
 
-    def _classic_open_library(self, context):
-        self._on_open_library(None)
-        if self._classic_active and context in self._classic_windows:
-            self._focus_classic_window(context)
-        elif self._classic_active:
-            self._focus_deck()
+    def _on_open_library(self, event=None):
+        if self._classic_active:
+            self._classic_open_library()
+        else:
+            super()._on_open_library(event)
+
+    def _classic_open_library(self):
+        """Create the actual book catalog as a persistent independent Classic window."""
+        import wx
+
+        from quill.apps.player_playlist_view import create_library_dialog
+        from quill.ui.dialog_contract import show_modeless_surface
+
+        if LIBRARY in self._classic_windows:
+            if self._classic_context() == LIBRARY:
+                self._close_classic_window(LIBRARY)
+            else:
+                self._focus_classic_window(LIBRARY)
+            return
+
+        def play(book):
+            # The user's explicit Play action is the only path to playback.
+            self._close_classic_window(LIBRARY)
+            self._open_librivox_book(book)
+
+        dialog = create_library_dialog(
+            self, modeless_play=play, modeless_close=lambda: self._close_classic_window(LIBRARY)
+        )
+        dialog._quill_classic_help = lambda: self._classic_help(LIBRARY, parent=dialog)
+        self._classic_windows[LIBRARY] = (dialog, dialog._query)
+        show_modeless_surface(dialog, "Book Library", announce=self._announce)
+        dialog.Bind(wx.EVT_CHAR_HOOK, self._on_winamp_char_hook)
+        dialog._query.SetFocus()
+
+    def _classic_dispose(self):
+        if not self._classic_active:
+            return
+        for context in tuple(self._classic_windows):
+            self._close_classic_window(context, focus=False)
+        self._classic_active = False
+        bar, self._classic_menu = self._classic_menu, None
+        if bar is not None:
+            bar.Destroy()
 
     def _classic_minimize(self):
         for window, _ in self._classic_windows.values():
@@ -332,10 +378,24 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
             self._classic_eq_update()
         self._focus_classic_window(context)
 
+    def _remember_classic_focus(self):
+        import wx
+
+        source = self._classic_context()
+        focused = wx.Window.FindFocus()
+        if source in self._classic_windows and focused is not None:
+            window, _control = self._classic_windows[source]
+            try:
+                if window.IsDescendant(focused) and focused.AcceptsFocusFromKeyboard():
+                    self._classic_windows[source] = (window, focused)
+            except RuntimeError:
+                pass
+
     def _focus_classic_window(self, context):
         if context == DECK:
             self._focus_deck()
             return
+        self._remember_classic_focus()
         window, control = self._classic_windows[context]
         window.Show()
         window.Iconize(False)
@@ -350,6 +410,8 @@ class PlayerClassicModeMixin(PlayerClassicActionsMixin, PlayerClassicMenuMixin):
         entry = self._classic_windows.pop(context, None)
         if entry is not None:
             window, _control = entry
+            if context == LIBRARY:
+                window.retire()
             if context == PLAYLIST:
                 selected = self._selected_rows()
                 self._playlist_view = self._classic_main_playlist

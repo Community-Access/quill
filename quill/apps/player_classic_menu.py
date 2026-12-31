@@ -114,6 +114,7 @@ class PlayerClassicMenuMixin:
             menu.Destroy()
 
     def _classic_help(self, context, *, all_contexts=False, parent=None):
+        self._remember_classic_focus()
         from quill.ui.media.player_classic_guide import ClassicGuideDialog
         from quill.ui.media.winamp_classic_table import CLASSIC_KEYS
 

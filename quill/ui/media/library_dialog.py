@@ -40,9 +40,14 @@ class LibraryDialog(wx.Dialog):
         search_fn: SearchFn,
         views: ViewCollection | None = None,
         save_views: Callable[[ViewCollection], bool] | None = None,
+        modeless_play: Callable[[LibriVoxBook], None] | None = None,
+        modeless_close: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(parent, title="Book Library")
         self._search_fn = search_fn
+        self._modeless_play = modeless_play
+        self._modeless_close = modeless_close
+        self._retired = False
         self._books: list[LibriVoxBook] = []
         self._all_books: list[LibriVoxBook] = []
         self._views = views
@@ -84,7 +89,7 @@ class LibraryDialog(wx.Dialog):
             "the Play button opens the highlighted book in the player, "
             "streamed section by section."
         )
-        apply_listbox_activation(self._results, lambda _c: self.EndModal(wx.ID_OK))
+        apply_listbox_activation(self._results, self._activate_book)
         outer.Add(self._results, 1, wx.EXPAND | wx.ALL, 8)
         if self._views is not None:
             arrange = wx.Button(self, label="&Arrange...")
@@ -105,6 +110,27 @@ class LibraryDialog(wx.Dialog):
         apply_modal_ids(
             self, affirmative_id=wx.ID_OK, affirmative_label="&Play", cancel_id=wx.ID_CANCEL
         )
+        if self._modeless_play is not None:
+            self.Bind(wx.EVT_BUTTON, self._activate_book, id=wx.ID_OK)
+            self.Bind(wx.EVT_BUTTON, self._close_modeless, id=wx.ID_CANCEL)
+            self.Bind(wx.EVT_CLOSE, self._close_modeless)
+
+    def _activate_book(self, _event=None) -> None:
+        if self._modeless_play is None:
+            self.EndModal(wx.ID_OK)
+            return
+        book = self.selected_book()
+        if book is not None and not self._retired:
+            self._modeless_play(book)
+
+    def retire(self) -> None:
+        """Invalidate pending search delivery before destroying a modeless view."""
+        self._retired = True
+        self._latest.issue()
+
+    def _close_modeless(self, _event=None) -> None:
+        if self._modeless_close is not None and not self._retired:
+            self._modeless_close()
 
     def _reset_results(self) -> None:
         """Emptying the search field empties the results list (search_reset.py)."""
@@ -138,7 +164,7 @@ class LibraryDialog(wx.Dialog):
 
     def _alive(self) -> bool:
         try:
-            return not self.IsBeingDeleted()
+            return not self._retired and not self.IsBeingDeleted()
         except RuntimeError:
             return False
 
@@ -181,7 +207,7 @@ class LibraryDialog(wx.Dialog):
             )
             self._results.SetSelection(index)
             self._status.SetLabel(f"{len(self._books)} result(s). Choose one and press Play.")
-            if focus:
+            if focus and (self._modeless_play is None or self.IsActive()):
                 self._results.SetFocus()
         elif self._all_books:
             self._status.SetLabel("All results hidden. Arrange can reveal them.")

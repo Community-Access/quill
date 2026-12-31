@@ -182,6 +182,9 @@ def _shutdown(app: Any) -> None:
             save_session(app)
     except Exception:  # noqa: BLE001 - closing must never be blocked by a save
         pass
+    dispose = getattr(app, "_classic_dispose", None)
+    if callable(dispose):
+        dispose()
     stop_player_clocks(app)
     app._remove_tray_icon()
 

@@ -5,7 +5,7 @@ installer and accessibility verification. The published stable release remains
 1.0.0. These are source-review notes, not a download announcement.
 
 - Classic Keyboard Mode keeps the main Deck keyboard-only, with independently
-  opened Playlist/Equalizer, temporary menu, focus cycling, and searchable F1
+  opened Playlist/Equalizer/Library, temporary menu, focus cycling, and searchable F1
   help. Startup opt-in defers nonessential widgets but preserves sound/session
   initialization; Windows benchmarks and native screen-reader checks remain.
 - Restore the last local listening session paused by default; optionally resume

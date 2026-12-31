@@ -111,7 +111,7 @@ def guide_rows(
             "preferences",
         }
         if context == LIBRARY:
-            modal_actions.add("library")
+            modal_actions.update(("library", "minimize", "chapters", "bookmark"))
         if not all_contexts:
             rows = [c for c in COMMANDS if c.context == ALL and c.action in modal_actions]
         rows.extend((
