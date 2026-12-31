@@ -65,7 +65,7 @@ APPS: tuple[AppConfig, ...] = (
         "QUILL Cast",
         "quill.core.podcasts.surface_help",
         ("quill/ui/podcasts", "quill/ui/lineups"),
-        ("quill/apps/podcasts*.py",),
+        ("quill/apps/podcasts*.py", "quill/ui/media/checked_chapters_dialog.py"),
         "cast_help_inventory.json",
     ),
     AppConfig(

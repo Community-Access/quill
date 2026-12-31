@@ -7,6 +7,7 @@ import wx
 from quill.core.media.checked_chapters import Interval
 from quill.core.speech.chapter_io import format_timestamp
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
+from quill.ui.dpi import dip, dip_size
 
 
 def supported() -> bool:
@@ -17,7 +18,7 @@ class CheckedChaptersDialog(wx.Dialog):
     """Choose any chapter; does not change playback until an action is picked."""
 
     def __init__(self, parent, rows: tuple[Interval, ...], *, playing: bool, active: bool):
-        super().__init__(parent, title="Play Checked Chapters", size=(620, 490))
+        super().__init__(parent, title="Play Checked Chapters", size=dip_size(parent, 620, 490))
         from quill.ui.app_context_help import install
 
         install(self, wx)
@@ -36,7 +37,7 @@ class CheckedChaptersDialog(wx.Dialog):
                 else "Check the chapters to play, then choose Start Checked Chapters Now."
             ),
         )
-        explanation.Wrap(550)
+        explanation.Wrap(dip(self, 550))
         root.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
         root.Add(wx.StaticText(self, label="&Chapters:"), 0, wx.EXPAND | wx.ALL, 8)
         self.list = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
@@ -53,9 +54,9 @@ class CheckedChaptersDialog(wx.Dialog):
             self.list.SetItem(i, 1, format_timestamp(row.start))
             self.list.SetItem(i, 2, format_timestamp(row.end))
             self.list.CheckItem(i, True)
-        self.list.SetColumnWidth(0, 330)
-        self.list.SetColumnWidth(1, 100)
-        self.list.SetColumnWidth(2, 100)
+        self.list.SetColumnWidth(0, dip(self.list, 330))
+        self.list.SetColumnWidth(1, dip(self.list, 100))
+        self.list.SetColumnWidth(2, dip(self.list, 100))
         self.list.Focus(0)
         self.list.Select(0)
         root.Add(self.list, 1, wx.EXPAND | wx.ALL, 8)
@@ -103,7 +104,7 @@ class CheckedChaptersDialog(wx.Dialog):
         default.SetDefault()
         apply_modal_ids(self, affirmative_id=default.GetId(), cancel_id=wx.ID_CANCEL)
         self.SetMinSize(root.GetMinSize())
-        self.SetSize((max(620, root.GetMinSize().GetWidth()), 490))
+        self.SetSize(wx.Size(max(dip(self, 620), root.GetMinSize().GetWidth()), dip(self, 490)))
         self.list.Bind(wx.EVT_LIST_ITEM_CHECKED, self._changed)
         self.list.Bind(wx.EVT_LIST_ITEM_UNCHECKED, self._changed)
         self.list.Bind(wx.EVT_KEY_DOWN, self._key)

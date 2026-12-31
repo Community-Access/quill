@@ -1651,6 +1651,16 @@ Control coverage: 459 audited sites (459 helped).
 - `self._lineups`: Your lineups, with how many items each holds and how long it plays. Enter plays the lineup; Tab moves to the Show filter, then its items. Alt+Enter edits its rules, F2 renames, Delete deletes it after asking, and Alt+Shift+Up and Down move it.
 - `self._show`: Show only some kinds of item. Moving items while a kind is hidden moves them among the items you can see.
 - `self._items`: Rules add items, and each rule says when its items go: when they stop matching, when you have finished them, after some days, or never. Moving an item changes the order but not how long it stays. Keep (Ctrl+K) holds an item whatever the rules say. Delete puts it in Removed Items, and no rule brings it back. Enter plays from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down move it. Arrange offers pins, hidden items, display names and named views without changing playback.
+#### CheckedChaptersDialog (`quill/ui/media/checked_chapters_dialog.py`)
+
+- `self`: Choose chapters to play. Use arrows to move and Space to check or uncheck.
+- `self.list`: Arrow through chapters; Space toggles the focused chapter.
+- `self.summary`: Number of checked chapters, updated when checks change.
+- `self.finish`: Finish the chapter currently playing, then play only later checked chapters.
+- `self.start`: Immediately start the first checked chapter, including earlier chapters.
+- `cancel`: Close this window without changing playback or its existing plan.
+- `button`: Change checks without moving or playing any chapter.
+- `end_plan`: End the listening plan and continue normal playback.
 
 ## QUILL Player
 
