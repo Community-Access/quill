@@ -70,7 +70,19 @@ It:
 The dlib authenticates with the ambient Azure credential (`DefaultAzureCredential`):
 
 - **Dev box:** `az login` once. `python scripts\code_signing.py doctor` reports
-  whether a credential is visible.
+  whether a credential is visible, and which login folder it came from. It does
+  not check that the account may sign.
+- **Dev box whose everyday Azure login is a different account:** sign in to a
+  separate folder, and the signer uses it by itself from then on:
+
+  ```powershell
+  $env:AZURE_CONFIG_DIR = "$env:USERPROFILE\.azure-signing"
+  az login --tenant <directory ID of the signing account>
+  ```
+
+  The order is `AZURE_CONFIG_DIR` if it is set, then `~\.azure-signing` if
+  someone has signed in there, then the normal `az login`. The folder holds
+  login tokens, so never copy or sync it.
 - **CI:** no workflow in this repository has an Azure credential today, so
   every build made in GitHub Actions is unsigned. A CI signer would need a
   workload identity or service principal (an `AZURE_*` environment credential
