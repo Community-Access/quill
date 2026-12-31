@@ -737,6 +737,8 @@ target-version = "py313"
 # must not be linted or format-checked.
 extend-exclude = [
     "build",
+    # The 2026 braille and speech probe, kept as it was for historical context.
+    "tools/braille_probe",
     # Standalone-product build tooling (Radio/Cast/Audio Studio wrappers:
     # launcher, PyInstaller spec, installer, docs). Packaging shells that
     # bundle the quill package into per-product exes -- not first-party source.
