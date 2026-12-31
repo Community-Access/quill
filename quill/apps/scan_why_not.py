@@ -18,6 +18,10 @@ from quill.io.scanning.session import MAX_PAGES
 
 BUSY = "Scan is still working. Press Escape to stop it, or wait until it finishes."
 FALLBACK = "That is not available right now."
+BUSINESS_CARDS_OFF = (
+    "Enable Business Cards to Contacts in Scan, Experimental Features first; "
+    "recognition and review stay on this computer."
+)
 #: Said wherever F5 or a scanner row finds no scanner: files need none, and a
 #: listener who only ever pressed F5 would not otherwise learn that.
 WITHOUT_SCANNER = (
@@ -63,6 +67,10 @@ NO_BLANK = (
 #: name -> (is met, the sentence when it is not)
 CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
     "blank": (lambda w: w.blank_target() is not None, _message(NO_BLANK)),
+    "business_cards_opt_in": (
+        lambda w: bool(w.options.experimental_business_cards),
+        _message(BUSINESS_CARDS_OFF),
+    ),
     "page": (lambda w: w.current is not None, _message(NO_PAGE)),
     "pages": (lambda w: bool(w.pages), _message(NO_PAGE)),
     "two_pages": (
@@ -285,7 +293,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "import_images": ("room",),
     "folder_documents": (),
     "diagnose_blank": ("blank",),
-    "ocr_chosen": ("pages", "waiting"),
+    "ocr_chosen": ("pages",),  # explicitly chosen pages may include completed readings
     "ocr_all": ("pages", "waiting"),
     "inbox_review": ("pages",),
     "failed_jobs": (),  # says itself when there is no queue to read
@@ -319,6 +327,10 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "watch_folders": (),
     "scanner_profiles": (),
     "scan_settings": (),
+    "experimental_cards": (),  # idle is enough to change this opt-in
+    # The handler checks the chosen source and local OCR engine; a page is not
+    # required when the listener chooses to scan a new flatbed image.
+    "business_cards": ("business_cards_opt_in",),
     "data_folder": (),  # the shared dialog checks and explains the selected folder
     # Help
     "help": (),

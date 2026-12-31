@@ -7,6 +7,7 @@ from threading import Event
 import wx
 from PIL import Image, ImageOps
 
+from quill.apps.scan_why_not import BUSINESS_CARDS_OFF
 from quill.io.scanning import start_flatbed
 from quill.io.scanning.card_workflow import process_cards
 from quill.io.scanning.models import DOCLING_ID, legacy_engine_id
@@ -25,6 +26,13 @@ DESCRIPTION = (
 
 
 class ScanCards:
+    def card_states(self):
+        """The opt-in dialog is available while idle; source choice happens in the command."""
+        return {
+            "experimental_cards": not self.busy,
+            "business_cards": not self.busy and self.options.experimental_business_cards,
+        }
+
     def cards_finished(self, message):
         self.handle = None
         self.ocr_cancel = None
@@ -58,11 +66,11 @@ class ScanCards:
                     self.say("Experimental features saved.")
 
     def business_cards(self):
-        if not self.options.experimental_business_cards:
-            self.say("Enable Business Cards to Contacts in Scan, Experimental Features first.")
-            return
         if self.busy:
             self.say("Finish the current operation first.")
+            return
+        if not self.options.experimental_business_cards:
+            self.say(BUSINESS_CARDS_OFF)
             return
         prefs = replace(self.ocr, threads=self.options.ocr_threads)
         if legacy_engine_id(prefs.engine) == DOCLING_ID or not engine_available(prefs):

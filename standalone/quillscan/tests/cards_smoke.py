@@ -29,6 +29,7 @@ class CardReviewSmoke(unittest.TestCase):
         frame.Show()
         try:
             frame.options = ScanOptions()
+            frame.update()
             said = []
             with patch.object(frame, "say", side_effect=said.append):
                 frame.ProcessCommand(frame.commands["business_cards"].GetId())
@@ -36,6 +37,7 @@ class CardReviewSmoke(unittest.TestCase):
             # Exercise the actual opt-in command and the accessible source/count dialog.
             # The scanner entry is intercepted: no physical device is opened.
             frame.options = replace(frame.options, experimental_business_cards=True)
+            frame.update()
             frame.ocr = Preferences()
 
             def choose_source_and_count(dialog, _title):
