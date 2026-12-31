@@ -3885,7 +3885,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 101 audited sites (101 helped).</p>
+<p>Control coverage: 102 audited sites (102 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4005,7 +4005,9 @@ for the volume. Tab goes to the Playlist, then the transport buttons,
 then three pages – Chapters, Bookmarks, and the Audio equalizer. Open a
 file, a folder, a web address, a DAISY book, or a free LibriVox title;
 your place is saved as you listen, so a book resumes where you left it.
-Nothing here needs an account, and playback stays on this computer.</p>
+Preferences &gt; Startup chooses whether the last local session opens
+paused, plays, or starts fresh. Nothing here needs an account, and
+playback stays on this computer.</p>
 <p><strong>Quick Actions.</strong> Decide what pressing Enter on a row
 does, and the order of the row’s right-click menu. The first action in
 each list is the default and the whole list is rearranged by position –
@@ -4015,6 +4017,9 @@ every list as it was.</p>
 your place in the book, with nothing from further on. It is made from
 the book’s own text or a transcript of at most five minutes, made on
 this computer. Copy puts it on the clipboard.</p>
+<p><strong>Set as Default Media Player.</strong> Open Windows Default
+apps to select QUILL Player for supported media types. Windows, not
+Player, changes your choice. The installed app must be registered.</p>
 <p><strong>Show and Hide Key.</strong> Choose one key that shows and
 hides the player from any program. Type it, for example with Ctrl, Alt
 and Shift held, or leave the box empty for no key. A key another
@@ -4304,6 +4309,12 @@ again.</li>
 with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_sessionpy">(module level)
+(<code>quill/apps/player_session.py</code>)</h4>
+<ul>
+<li><code>choice</code>: Restore paused, resume playing automatically,
+or start fresh. Only local files are restored.</li>
 </ul>
 <h4 id="module-level-quillappsplayer_speech_prefspy">(module level)
 (<code>quill/apps/player_speech_prefs.py</code>)</h4>
