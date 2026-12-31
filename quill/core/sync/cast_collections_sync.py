@@ -144,7 +144,7 @@ def sync_collections(
             return "The chosen collection sync folder is unavailable.", True
         stat_before = chosen.stat()
         target = lockable_path(base, base / collections.REGISTRY)
-        with serialized_write(target, timeout_s=0.2):
+        with serialized_write(target):
             local = _read_registry(base)
         device = device_identity(base)
         local_rows = _collect(local)
@@ -175,7 +175,7 @@ def sync_collections(
         if (stat_before.st_dev, stat_before.st_ino) != (stat_now.st_dev, stat_now.st_ino):
             return "The collection sync folder was replaced. Choose it again.", True
         claim_device_identity(base, device)
-        with serialized_write(target, timeout_s=0.2):
+        with serialized_write(target):
             if _read_registry(base) != local:
                 return "Your followed collections changed during sync. Try Sync Now again.", True
             if plan.local_changes():

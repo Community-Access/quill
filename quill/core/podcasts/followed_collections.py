@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from quill.core import http_client, net_public
 from quill.core.display_text import clean_display_text
 from quill.core.error_codes import CodedError
-from quill.core.file_lock import serialized_write
+from quill.core.file_lock import DEFAULT_LOCK_TIMEOUT_S, serialized_write
 from quill.core.podcasts.opml import decode_opml_bytes, parse_opml
 from quill.core.public_collection import (
     MAX_BYTES,
@@ -178,13 +178,19 @@ def load(base: Path) -> tuple[Collection, ...]:
         ) from error
 
 
-def change(base: Path, row: Collection, *, remove: bool = False) -> bool:
+def change(
+    base: Path,
+    row: Collection,
+    *,
+    remove: bool = False,
+    lock_timeout_s: float = DEFAULT_LOCK_TIMEOUT_S,
+) -> bool:
     """Re-read before modifying; refuse corrupted data, duplicate IDs or oversize stores."""
     if not row.name.strip() or len(row.name) > 200 or not portable_address(row.url):
         raise CollectionError(
             "Use a name and a public OPML address without credentials or a query."
         )
-    with serialized_write(lockable_path(base, base / REGISTRY), timeout_s=0.2):
+    with serialized_write(lockable_path(base, base / REGISTRY), timeout_s=lock_timeout_s):
         return _change_locked(base, row, remove=remove)
 
 
@@ -229,11 +235,17 @@ def _save_registry(base: Path, rows: list[Collection]) -> None:
     write_json_atomic(base / REGISTRY, payload, base=base)
 
 
-def rename(base: Path, expected: Collection, alias: str) -> bool:
+def rename(
+    base: Path,
+    expected: Collection,
+    alias: str,
+    *,
+    lock_timeout_s: float = DEFAULT_LOCK_TIMEOUT_S,
+) -> bool:
     alias = " ".join(clean_display_text(alias).split())
     if len(alias) > 200:
         raise CollectionError("The collection name is too long.")
-    with serialized_write(lockable_path(base, base / REGISTRY), timeout_s=0.2):
+    with serialized_write(lockable_path(base, base / REGISTRY), timeout_s=lock_timeout_s):
         rows = list(load(base))
         if expected not in rows:
             return False
@@ -245,7 +257,7 @@ def rename(base: Path, expected: Collection, alias: str) -> bool:
 
 def update_metadata(base: Path, url: str, snapshot: Snapshot) -> None:
     """Refresh publisher metadata without touching aliases, folders, pins or order."""
-    with serialized_write(lockable_path(base, base / REGISTRY), timeout_s=0.2):
+    with serialized_write(lockable_path(base, base / REGISTRY)):
         rows = list(load(base))
         for index, row in enumerate(rows):
             if row.url == url:

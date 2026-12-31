@@ -11,6 +11,9 @@ from quill.ui import collection_surface as life
 from quill.ui.podcasts import collection_membership as membership
 
 FOLLOW_BATCH_LIMIT = 20
+# These explicit edits run on the UI thread; report contention instead of
+# waiting for the longer bounded core/worker lock budget.
+_UI_LOCK_TIMEOUT_S = 0.2
 
 
 def add_collection_items(host: Any, menu: Any, wx: Any) -> None:
@@ -101,7 +104,10 @@ def follow(host: Any) -> None:
             title=snapshot.title,
         )
         try:
-            changed = collections.change(app_data_dir(), row)
+            changed = collections.change(app_data_dir(), row, lock_timeout_s=_UI_LOCK_TIMEOUT_S)
+        except TimeoutError:
+            host._announce("Collections are busy. Nothing was changed. Try following again.")
+            return
         except (OSError, collections.CollectionError):
             host._announce("Could not save the collection. Nothing was changed.")
             return
@@ -121,7 +127,10 @@ def rename_collection(host: Any, row: collections.Collection) -> None:
     if alias is None or not life.alive(host):
         return
     try:
-        changed = collections.rename(app_data_dir(), row, alias)
+        changed = collections.rename(app_data_dir(), row, alias, lock_timeout_s=_UI_LOCK_TIMEOUT_S)
+    except TimeoutError:
+        host._announce("Collections are busy. Nothing was changed. Try renaming again.")
+        return
     except (OSError, collections.CollectionError):
         changed = False
     if changed:
@@ -142,12 +151,14 @@ def remove_collection(host: Any, row: collections.Collection) -> None:
         return
     try:
         if row in collections.load(app_data_dir()) and collections.change(
-            app_data_dir(), row, remove=True
+            app_data_dir(), row, remove=True, lock_timeout_s=_UI_LOCK_TIMEOUT_S
         ):
             _reload(host)
             host._announce(
                 "Stopped following the collection. The podcasts you follow stay unchanged."
             )
+    except TimeoutError:
+        host._announce("Collections are busy. Nothing was changed. Try removing again.")
     except (OSError, collections.CollectionError):
         host._announce("Could not remove the collection.")
 
