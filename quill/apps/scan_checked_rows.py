@@ -142,6 +142,7 @@ class CheckedPagesDialog(wx.Dialog):
         intro = wx.StaticText(self, label=message)
         intro.Wrap(dip_size(self, 500, 1).width)
         root.Add(intro, 0, wx.ALL, 8)
+        root.Add(wx.StaticText(self, label="&Pages:"), 0, wx.LEFT, 8)
         self.rows = CheckedRows(self, "Pages")
         self.rows.Set(labels)
         root.Add(self.rows, 1, wx.EXPAND | wx.ALL, 8)

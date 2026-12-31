@@ -8186,7 +8186,7 @@ forecast views. Active alerts open separately. F5 refreshes the
 weather.</li>
 </ul>
 <h2 id="quill-scan">QUILL Scan</h2>
-<p>Control coverage: 156 audited sites (156 helped).</p>
+<p>Control coverage: 160 audited sites (160 helped).</p>
 <h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>About QUILL Scan.</strong> Which version of QUILL Scan is
@@ -8234,6 +8234,12 @@ the report, or read the page anyway.</p>
 <p><strong>Export as PDF.</strong> Choose what kind of PDF to make from
 your pages, such as searchable text over the picture or the pictures
 alone, then choose its file name.</p>
+<p><strong>Export page images.</strong> Choose pages by checking them
+and review the summary. Images are exported in their original order with
+the working image orientation.</p>
+<p><strong>Export page text.</strong> Check pages and review the
+selection. Export includes corrected text in original page order,
+retaining blank page positions.</p>
 <p><strong>Failed recognition jobs.</strong> Pages that background
 reading could not read after three tries. Retry queues a page again;
 Remove forgets the job and keeps the page.</p>
@@ -8290,6 +8296,9 @@ which languages they read.</p>
 <p><strong>QUILL Scan status.</strong> What Scan is doing now, which
 reading model is chosen, and which one read the current page. Copy Text
 puts the current page’s text on the clipboard.</p>
+<p><strong>Read selected pages.</strong> Check any pages to read
+locally, including non-contiguous completed pages. Retry text is held
+for review without replacing existing OCR or corrections.</p>
 <p><strong>Receive from phone.</strong> Send photos and files from your
 phone to Scan over your Wi-Fi. Open the address shown, or scan its QR
 code, in the phone’s browser, then take or choose pictures and send
@@ -8455,6 +8464,33 @@ see the screen.</li>
 guidance says.</li>
 <li><code>close</code>: Stop the camera and go back to Scan. Escape does
 the same.</li>
+</ul>
+<h4 id="module-level-quillappsscan_checked_rowspy">(module level)
+(<code>quill/apps/scan_checked_rows.py</code>)</h4>
+<ul>
+<li><code>summary</code>: Review the checked rows in their original
+order before continuing.</li>
+</ul>
+<h4 id="checkedrows-quillappsscan_checked_rowspy">CheckedRows
+(<code>quill/apps/scan_checked_rows.py</code>)</h4>
+<ul>
+<li><code>self</code>: Use arrow keys to move and Space to toggle the
+checked row.</li>
+</ul>
+<h4 id="module-level-quillappsscan_checked_rowspy-1">(module level)
+(<code>quill/apps/scan_checked_rows.py</code>)</h4>
+<ul>
+<li><code>button</code>: Change the checked rows only; no import,
+recognition or export starts.</li>
+</ul>
+<h4
+id="checkedpagesdialog-quillappsscan_checked_rowspy">CheckedPagesDialog
+(<code>quill/apps/scan_checked_rows.py</code>)</h4>
+<ul>
+<li><code>self.confirm</code>: Accept this reviewed selection. No other
+pages are included.</li>
+<li><code>cancel</code>: Close without changing pages or starting an
+operation.</li>
 </ul>
 <h4
 id="connectjobsdialog-quillappsscan_connect_dialogpy">ConnectJobsDialog

@@ -221,6 +221,9 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         "changelog": "CHANGELOG.html",
         "announcement": "announcement.html",
         "keyboard-reference": "keyboard-reference.html",
+        # Review copies for 1.4 remain distinct from the published 1.3 links.
+        "release-notes-1.4": "release-notes-1.4.html",
+        "announcement-1.4": "announcement-1.4.html",
     },
     "quilltasks": {
         "userguide": "userguide.html",

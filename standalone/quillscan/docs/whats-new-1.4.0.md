@@ -1,0 +1,29 @@
+# What's new in QUILL Scan 1.4.0
+
+## Mark just what you want
+
+When Windows is running the validated wxPython 4.4 or newer runtime, you can
+check photos to import or pages to read, reread or export. Tab into the list,
+move with the arrows, and use Space to check or uncheck any combination.
+Check All, Clear Checks and Invert Checks work across the list. Review the
+read-only summary and confirm before anything starts. Earlier runtimes keep
+their established chooser.
+
+## Read again without losing your work
+
+Batch > Read selected pages now accepts explicitly chosen completed pages.
+A retry is held for your review; your original OCR and current edited text
+are not overwritten. Read all waiting pages and the background queue keep
+their usual waiting-page behavior. Exported selected pages keep original
+document order and existing image or corrected-text rules.
+
+Connected-phone photo import retains checks only for exactly matching photo
+metadata when refreshed. Newly offered photos are unchecked and need an
+explicit import. Phone originals are never changed. The normal copy limit
+and local copy retention rules still apply.
+
+## Updates
+
+The planned quiet installer and accessible update-progress improvements
+carry into this 1.4.0 development candidate. No stable release is announced
+by this review document.

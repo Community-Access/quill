@@ -179,3 +179,18 @@ def test_build_environment_installs_what_the_picture_code_imports():
     needed = _top_level_third_party("quill/io/picture_clean_copy.py")
     assert "regex" in needed  # the import that broke it, still in the chain
     assert {name for name in needed if name.lower() not in installed} == set()
+
+
+def test_scan_version_identity_and_versioned_notes_agree():
+    from quill.apps.scan_version import BUILD as build_number
+    from quill.apps.scan_version import VERSION
+
+    app = ROOT / "standalone" / "quillscan"
+    installer = (app / "installer" / "quill-scan.iss").read_text(encoding="utf-8")
+    assert f'#define ScanVersion "{VERSION}"' in installer
+    assert f'#define ScanBuild "{build_number}"' in installer
+    readme = (app / "README.md").read_text(encoding="utf-8")
+    assert f"QUILL Scan {VERSION}" in readme
+    local = app / "docs" / f"whats-new-{VERSION}.md"
+    canonical = ROOT / "docs" / "release" / "whats-new" / f"whats-new-quillscan-{VERSION}.md"
+    assert local.read_bytes() == canonical.read_bytes()

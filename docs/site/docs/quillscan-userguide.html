@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan user guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -3298,6 +3304,18 @@ avoid duplicate partial pages. Review any retained pages, then use
 again, choose the phone folder again; pictures already present are
 baselined rather than imported. Scan reports an unavailable folder or
 settings-write failure.</p>
+<h3 id="checked-selections">Checked selections</h3>
+<p>For connected-phone photo import and selected page image or text
+exports, check only the intended rows. The Windows wxPython 4.4 native
+checked list supports arrow navigation, Space toggling, Check all, Clear
+checks, Invert checks and a reviewable selected-items summary. Older
+Windows installations retain their existing list/chooser behavior. Photo
+bulk actions only change checks: review the summary and choose Import
+selected explicitly, within the existing 20-photo/200 MB limit. Refresh
+retains checks only for exactly matching photo metadata on the same
+device; monitoring offers new items unchecked. Text exports use
+corrected text, image exports use the working image, and non-contiguous
+selections retain original page order.</p>
 <h3 id="connected-phone-photos">Connected phone photos</h3>
 <p>The Phone folder picker above watches ordinary folders, not the
 portable-device view Windows may show for an iPhone. <strong>Scan &gt;
@@ -3429,10 +3447,16 @@ Scan appends them after captured pages without changing source
 files.</li>
 <li>Choose <strong>Read selected pages</strong> or <strong>Read all
 waiting pages</strong>. In the selection dialog, use the platform’s
-multiple-selection keys and confirm the pages before starting. Both
-commands use the configured local OCR engine. Completed pages are
-skipped. For a deliberate second attempt on a completed page, use
-<strong>Read this page again</strong> and review the replacement.</li>
+multiple-selection keys and confirm the pages before starting. On
+Windows with wxPython 4.4 or newer, Tab into the native checked list;
+arrows move, Space toggles non-contiguous pages, and Check all, Clear
+checks and Invert checks alter the selection. Tab to the read-only
+summary to review before continuing. Both commands use the configured
+local OCR engine. <strong>Read all waiting pages</strong> skips
+completed pages. <strong>Read selected pages</strong> can explicitly
+retry completed or corrected pages without replacing original OCR or
+editor text; inspect the held retry text with <strong>Review retry
+text</strong> on the relevant page.</li>
 <li>You can stay in recognized text and read or correct it while the
 worker processes one page at a time. With JAWS or another screen reader,
 use <strong>F9</strong> to request current status. Scan announces the

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Scan keyboard reference</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -1176,13 +1182,21 @@ Alt+O.</td>
 waiting pages</strong>, <strong>Review batch pages</strong> and
 <strong>Failed recognition jobs</strong>. In Failed recognition jobs,
 Alt+J moves to the list, Alt+R or Enter retries the selected job, Alt+M
-or Delete removes it, and Escape closes the window. Ctrl+Shift+O also
-accepts TXT, Markdown and <code>.qscan</code>. <strong>Save folder as
-separate documents</strong> saves one <code>.qscan</code> per file in a
-folder, and <strong>Watch folders (preview)</strong> stages files from
-folders you choose. Escape stops the current queue. Enter in page review
-jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the
-session after the queue finishes; Ctrl+O reopens it.</p>
+or Delete removes it, and Escape closes the window.</p>
+<p>On Windows with wxPython 4.4 or newer, in the checked page or photo
+list, Tab moves among the list, bulk actions and the read-only summary;
+Up and Down move through rows; Space checks or unchecks the focused row.
+Check all, Clear checks and Invert checks modify selections without
+starting work. Review the summary, then choose Continue with checked
+pages, or Import selected for phone photos. Escape cancels the page
+selection. Older installations retain the existing native chooser.</p>
+<p>Ctrl+Shift+O also accepts TXT, Markdown and <code>.qscan</code>.
+<strong>Save folder as separate documents</strong> saves one
+<code>.qscan</code> per file in a folder, and <strong>Watch folders
+(preview)</strong> stages files from folders you choose. Escape stops
+the current queue. Enter in page review jumps to the selected editor. F9
+reports status. Ctrl+Shift+S saves the session after the queue finishes;
+Ctrl+O reopens it.</p>
 <h2 id="book-find-and-feeder">Book, Find and feeder</h2>
 <ul>
 <li><strong>Ctrl+Shift+F5</strong> captures one page using the saved

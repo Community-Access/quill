@@ -3361,7 +3361,7 @@ Control coverage: 148 audited sites (148 helped).
 
 ## QUILL Scan
 
-Control coverage: 156 audited sites (156 helped).
+Control coverage: 160 audited sites (160 helped).
 
 ### Every window, and what it is for
 
@@ -3393,6 +3393,10 @@ Control coverage: 156 audited sites (156 helped).
 
 **Export as PDF.** Choose what kind of PDF to make from your pages, such as searchable text over the picture or the pictures alone, then choose its file name.
 
+**Export page images.** Choose pages by checking them and review the summary. Images are exported in their original order with the working image orientation.
+
+**Export page text.** Check pages and review the selection. Export includes corrected text in original page order, retaining blank page positions.
+
 **Failed recognition jobs.** Pages that background reading could not read after three tries. Retry queues a page again; Remove forgets the job and keeps the page.
 
 **Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
@@ -3422,6 +3426,8 @@ Control coverage: 156 audited sites (156 helped).
 **QUILL Scan Preferences.** Choose the OCR model that reads your pages, and set up or remove the optional ones. Reading stays on this computer, and nothing downloads until you choose Set Up Model. The Tesseract and Docling settings below say where those engines are and which languages they read.
 
 **QUILL Scan status.** What Scan is doing now, which reading model is chosen, and which one read the current page. Copy Text puts the current page's text on the clipboard.
+
+**Read selected pages.** Check any pages to read locally, including non-contiguous completed pages. Retry text is held for review without replacing existing OCR or corrections.
 
 **Receive from phone.** Send photos and files from your phone to Scan over your Wi-Fi. Open the address shown, or scan its QR code, in the phone's browser, then take or choose pictures and send them. They arrive as pages here; the code changes each time this window opens.
 
@@ -3506,6 +3512,19 @@ Control coverage: 156 audited sites (156 helped).
 - `self.preview`: What the camera sees, for anyone who can see the screen.
 - `self.capture_button`: Take the picture now, whatever the guidance says.
 - `close`: Stop the camera and go back to Scan. Escape does the same.
+#### (module level) (`quill/apps/scan_checked_rows.py`)
+
+- `summary`: Review the checked rows in their original order before continuing.
+#### CheckedRows (`quill/apps/scan_checked_rows.py`)
+
+- `self`: Use arrow keys to move and Space to toggle the checked row.
+#### (module level) (`quill/apps/scan_checked_rows.py`)
+
+- `button`: Change the checked rows only; no import, recognition or export starts.
+#### CheckedPagesDialog (`quill/apps/scan_checked_rows.py`)
+
+- `self.confirm`: Accept this reviewed selection. No other pages are included.
+- `cancel`: Close without changing pages or starting an operation.
 #### ConnectJobsDialog (`quill/apps/scan_connect_dialog.py`)
 
 - `self.sign`: Sign in opens your web browser at Perspective Connect; sign in there and come back. Sign out forgets this computer's sign-in. Your sign-in is kept in Windows protected storage.

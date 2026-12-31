@@ -1,5 +1,24 @@
 # QUILL Scan changelog
 
+## 1.4.0 (development source; not released)
+
+- **Choose precisely which pages and phone photos to work with.** On Windows
+  with wxPython 4.4 or newer, the native checked list lets you select
+  non-contiguous rows with Space, Check All, Clear Checks and Invert Checks.
+  Review the selected-items summary before continuing. The established
+  chooser remains on earlier runtimes.
+- **Read selected pages again without losing your corrections.** Explicitly
+  checked completed pages can be recognized again; results are held as retry
+  text for review, and original OCR and current corrected text stay intact.
+  The automatic waiting queue is unchanged.
+- **Export just the pages you need**, in original document order, retaining
+  existing corrected text and working image export rules. Connected-phone
+  import keeps only exact matching checks after a refresh, leaves new offers
+  unchecked, and never modifies phone originals.
+- Includes the planned quiet installer and update progress improvements
+  described in 1.3.4; the 1.4.0 review candidate supersedes that proposed
+  standalone version.
+
 ## 1.3.4
 
 - **Install and restart now says what it is doing.** QUILL Scan closes and a small
