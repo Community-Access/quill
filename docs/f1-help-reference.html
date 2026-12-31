@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -141,34 +162,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -4050,6 +4044,10 @@ never does. Type in Your message and send it with Enter, or
 Control+Enter if you chose that; the reply is read aloud and added to
 the conversation above. Quick questions holds Remind me who this
 character is and a few more.</p>
+<p><strong>Audio Output Recovery.</strong> Choose what Player does if
+your selected audio output is unavailable. Pause keeps your place, Wait
+tries the same device when it returns, and System Default permits a
+different output. Press Play yourself to continue.</p>
 <p><strong>Audiobookshelf Library.</strong> Your Audiobookshelf server’s
 books, as a tree: open a library, then a book. Its first row resumes
 where you left off, on any device; the rows after it start at a chapter.
@@ -4457,6 +4455,13 @@ again.</li>
 with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_output_recoverypy">(module level)
+(<code>quill/apps/player_output_recovery.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Choose Pause, Wait for the selected device, or
+explicitly permit the system default as a fallback. Recovery never
+starts playback on its own.</li>
 </ul>
 <h4 id="module-level-quillappsplayer_sessionpy">(module level)
 (<code>quill/apps/player_session.py</code>)</h4>

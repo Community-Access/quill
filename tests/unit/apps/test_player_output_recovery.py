@@ -159,3 +159,56 @@ def test_pause_failure_never_requests_fallback():
     route.observe({"speakers"}, default_available=True)
     assert len(engine.requests) == 1 and not route.may_play()
     assert any("Could not pause playback safely" in message for message in messages)
+
+
+def test_recovery_choice_uses_current_modal_help_and_explicit_selection(monkeypatch):
+    from types import SimpleNamespace
+
+    import wx
+
+    from quill.apps import player_output_recovery as module
+    from quill.ui import dialog_contract, modal_stack
+    from quill.ui.media import output_device_apps
+
+    parent = object()
+    frame = object()
+    heard, saves, help_texts, dialogs, defaults = [], [], [], [], []
+
+    class Dialog:
+        def __init__(self, actual_parent, _prompt, title, choices):
+            assert actual_parent is parent and title == "Audio Output Recovery"
+            assert len(choices) == 3
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            pass
+
+        def SetHelpText(self, message):
+            help_texts.append(message)
+
+        def SetSelection(self, index):
+            defaults.append(index)
+
+        def ShowModal(self):
+            return wx.ID_OK
+
+        def GetSelection(self):
+            return 1
+
+    monkeypatch.setattr(wx, "SingleChoiceDialog", Dialog)
+    monkeypatch.setattr(
+        modal_stack, "parent_window", lambda actual: parent if actual is frame else None
+    )
+    monkeypatch.setattr(dialog_contract, "_install_context_help", dialogs.append)
+    monkeypatch.setattr(module, "saved_policy", lambda: "pause")
+    monkeypatch.setattr(output_device_apps, "save_device_pref", lambda *args: saves.append(args))
+    guard = SimpleNamespace(policy="pause")
+    host = SimpleNamespace(
+        frame=frame, _player=SimpleNamespace(output_recovery=guard), _announce=heard.append
+    )
+    module.choose_policy(host)
+    assert defaults == [0] and dialogs and "never starts playback" in help_texts[0]
+    assert guard.policy == "wait" and saves[-1][-1] == "wait"
+    assert "Wait for the selected device" in heard[-1]

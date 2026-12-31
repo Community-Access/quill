@@ -70,6 +70,11 @@ PURPOSES: dict[str, str] = {
         "chooses whether the last local session opens paused, plays, or starts fresh. Nothing here "
         "needs an account, and playback stays on this computer."
     ),
+    "Audio Output Recovery": (
+        "Choose what Player does if your selected audio output is unavailable. "
+        "Pause keeps your place, Wait tries the same device when it returns, and "
+        "System Default permits a different output. Press Play yourself to continue."
+    ),
     "Set as Default Media Player": (
         "Open Windows Default apps to select QUILL Player for supported media types. "
         "Windows, not Player, changes your choice. The installed app must be registered."

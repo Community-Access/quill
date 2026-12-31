@@ -28,19 +28,26 @@ def saved_policy() -> str:
 def choose_policy(host: Any) -> None:
     import wx
 
+    from quill.ui.dialog_contract import _install_context_help
     from quill.ui.media.output_device_apps import MEDIA_PLAYER_PREFS, save_device_pref
+    from quill.ui.modal_stack import parent_window
 
     labels = [
         "Pause and let me choose or retry the output",
         "Wait for the selected device, then let me press Play",
         "Use the system default if available, then let me press Play",
     ]
-    with wx.SingleChoiceDialog(
-        host.frame,
+    with wx.SingleChoiceDialog(  # dialog_button_contract: exempt
+        parent_window(host.frame),
         "When the selected output device becomes unavailable, what should Player do?",
         "Audio Output Recovery",
         labels,
     ) as dialog:
+        dialog.SetHelpText(
+            "Choose Pause, Wait for the selected device, or explicitly permit the system "
+            "default as a fallback. Recovery never starts playback on its own."
+        )
+        _install_context_help(dialog)
         dialog.SetSelection(POLICIES.index(saved_policy()))
         if dialog.ShowModal() != wx.ID_OK:
             return

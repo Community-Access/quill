@@ -1662,6 +1662,8 @@ Control coverage: 102 audited sites (102 helped).
 
 **Ask.** A conversation about the book you are listening to, on whichever AI is in use: the book's title, the chapter, your place in it and the list of chapters go with every message, and the audio never does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Remind me who this character is and a few more.
 
+**Audio Output Recovery.** Choose what Player does if your selected audio output is unavailable. Pause keeps your place, Wait tries the same device when it returns, and System Default permits a different output. Press Play yourself to continue.
+
 **Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
 
 **Audiobookshelf Servers.** The Audiobookshelf servers this computer is connected to, shared by Quill Radio and Quill Player. Add another, sign in to one again, or remove one; nothing on the server itself changes.
@@ -1835,6 +1837,9 @@ Control coverage: 102 audited sites (102 helped).
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.
+#### (module level) (`quill/apps/player_output_recovery.py`)
+
+- `dialog`: Choose Pause, Wait for the selected device, or explicitly permit the system default as a fallback. Recovery never starts playback on its own.
 #### (module level) (`quill/apps/player_session.py`)
 
 - `choice`: Restore paused, resume playing automatically, or start fresh. Only local files are restored.
