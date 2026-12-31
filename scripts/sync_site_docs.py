@@ -232,6 +232,18 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     },
 }
 
+#: Synced pages about versions nobody can download yet. The site must not link to
+#: them (owner decision, 2026-12-31). When a version is released, take its pages
+#: out of this set and add their cards to ``docs/site/docs.html``; the test
+#: fails until both are done.
+UNRELEASED_PAGES: frozenset[str] = frozenset({
+    "player-release-notes-1.1.html",
+    "player-announcement-1.1.html",
+    "player-tutorials-1.1.html",
+    "quillscan-release-notes-1.4.html",
+    "quillscan-announcement-1.4.html",
+})
+
 #: app key -> the folder under ``standalone/`` holding its docs, where the two
 #: names differ. Only here so a rename is one line rather than a search.
 _DOC_DIRS: dict[str, str] = {}
