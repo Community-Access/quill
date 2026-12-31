@@ -68,6 +68,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # qc.md X-03/X-05: small, "version": 1 stamped; unreadable reads as nothing on.
     "core/settings_recipes.py::save_state": "marker",
     "core/family_preferences.py::_write": "marker",
+    "core/install_preferences.py::set_show_setup_window": "marker",  # one on/off choice
     # Release channels (plan 6.2, 5.1): which channel each app is on, one small
     # version-stamped file for the family; unknown keys are carried forward and
     # an unreadable file reads as everything on Stable. The format ledger is the

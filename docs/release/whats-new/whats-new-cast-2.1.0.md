@@ -24,7 +24,7 @@ See Help > Release Notes for this candidate's review details. Native Windows scr
 
 ## A window that follows the update
 
-When you choose Help > Check for Updates (Ctrl+Alt+U), then **Install and restart now**, QUILL Cast closes and a window titled "Updating QUILL Cast" opens in its place. It says what is happening, such as "Waiting for QUILL Cast to close", "Installing the shared runtime: 40 percent" or "Finishing", with a progress bar, and you hear each new step, at most every thirty seconds. The installer runs quietly, with no pages to answer.
+When you choose Help > Check for Updates (Ctrl+Alt+U), then **Install and restart now**, QUILL Cast closes and a window titled "Updating QUILL Cast" opens in its place. It says what is happening, such as "Waiting for QUILL Cast to close", "Installing the shared runtime: 40 percent" or "Finishing", with a progress bar, and you hear each new step, at most every thirty seconds. The installer runs quietly, with no pages.
 
 - **Cancel** stops the update before anything is changed, and Cast opens again as it was. It is offered only while stopping is safe; when it goes, you hear why.
 - **Close**, or Escape, closes only the window. The update keeps going.
@@ -35,5 +35,5 @@ When the update is done, Cast opens again by itself and says "Updated to 2.1.0."
 
 ## Also in this update
 
-- **A quiet first install.** When QuillVille installs QUILL Cast for the first time, it puts an icon on your desktop and leaves out the documentation, which is always in Help and on the QUILL website. Running the installer yourself still shows every choice.
+- **A quiet first install.** When QuillVille installs QUILL Cast for the first time, it puts an icon on your desktop and leaves out the documentation, which is always in Help and on the QUILL website. Running the installer yourself shows every choice.
 - **Prefer the installer's pages?** Turn on Show Each Installer's Full Setup Window in QuillVille's Options menu. Cast then shows the installer's own pages when it updates.
