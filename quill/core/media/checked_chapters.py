@@ -7,6 +7,10 @@ from dataclasses import dataclass
 from time import monotonic
 from typing import Literal, Protocol, Self
 
+# The menu literals are audited separately; tests keep Cast, Player and the
+# direct keyboard dispatch on the same chapter command.
+CHECKED_CHAPTERS_KEY = "Ctrl+Alt+Shift+F5"
+
 
 @dataclass(frozen=True)
 class Interval:

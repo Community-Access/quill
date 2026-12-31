@@ -969,7 +969,7 @@ Control coverage: 459 audited sites (459 helped).
 
 **Places.** The order of the places in the main window, and which of them it shows. Up and Down move a place, Hide and Show take it out of the list or put it back, Rename gives it your own name, and Reset restores the shipped order. Hiding a place never removes what is in it.
 
-**Play Checked Chapters.** Choose any chapters of your downloaded episode. Finish the current chapter or start immediately from the first checked chapter. The listening plan pauses at the last checked chapter without advancing the queue.
+**Play Checked Chapters.** Open with Ctrl+Alt+Shift+F5. Choose any chapters of your downloaded episode. Finish the current chapter or start immediately from the first checked chapter. The listening plan pauses at the last checked chapter without advancing the queue.
 
 **Play Queue.** What plays next, in order. Move a row up or down to change the order, remove one you have changed your mind about, and Enter plays the highlighted episode now without losing the rest of the queue.
 
@@ -1710,7 +1710,7 @@ Control coverage: 109 audited sites (109 helped).
 
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
 
-**Play Checked Chapters.** Choose any chapters of a local audio file, then finish your current chapter or play the checked chapters from the first. The listening plan ends after the final checked chapter and does not change the audio.
+**Play Checked Chapters.** Open with Ctrl+Alt+Shift+F5. Choose any chapters of a local audio file, then finish your current chapter or play the checked chapters from the first. The listening plan ends after the final checked chapter and does not change the audio.
 
 **Play History.** The last 50 items you played, newest first, each with when it last played. Enter, or Play, opens the item again at the place it was left; Delete, or Remove, takes one row off, and Clear History empties the list. A file that has moved or been deleted is said, not skipped.
 

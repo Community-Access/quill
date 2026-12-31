@@ -835,7 +835,7 @@ for every Quill app.
 
 ### Play Checked Chapters
 
-On wxPython 4.4 or later, press **Ctrl+Alt+Shift+X** from the Deck or
+On wxPython 4.4 or later, press **Ctrl+Alt+Shift+F5** from the Deck or
 choose **Play > Play Checked Chapters...** to open a temporary window for
 a chaptered local audio file. Move with Up and Down and toggle checks with
 Space. The count, Check All, Clear All and Invert Checks help choose

@@ -159,3 +159,47 @@ def test_player_classic_picker_configures_temporary_dialog_then_restores_deck(
     monkeypatch.setattr(player_checked_chapters, "choose", choose)
     player_checked_chapters.open_picker(host)
     assert events == [("dialog", "Chapters"), "Deck"]
+
+
+def test_player_checked_chapters_direct_key_and_old_key_fallthrough(monkeypatch):
+    import wx
+
+    from quill.apps.player_transport import PlayerTransportMixin
+    from quill.core.media.checked_chapters import CHECKED_CHAPTERS_KEY
+    from quill.ui.media import checked_chapters_dialog
+
+    entry = wx.AcceleratorEntry()
+    assert entry.FromString(CHECKED_CHAPTERS_KEY)
+    assert entry.GetKeyCode() == wx.WXK_F5
+    assert entry.GetFlags() == wx.ACCEL_CTRL | wx.ACCEL_ALT | wx.ACCEL_SHIFT
+
+    class Tail:
+        def _on_winamp_char_hook(self, event):
+            self.calls.append("normal")
+
+    class Host(PlayerTransportMixin, Tail):
+        def __init__(self):
+            self.calls = []
+
+        def _open_checked_chapters(self):
+            self.calls.append("chapters")
+
+        def _window_transport_key(self, *args):
+            return None
+
+    def event(code, shift=True):
+        return SimpleNamespace(
+            GetKeyCode=lambda: code,
+            ControlDown=lambda: True,
+            AltDown=lambda: True,
+            ShiftDown=lambda: shift,
+        )
+
+    monkeypatch.setattr(checked_chapters_dialog, "supported", lambda: True)
+    host = Host()
+    host._on_winamp_char_hook(event(wx.WXK_F5))
+    host._on_winamp_char_hook(event(ord("X")))
+    host._on_winamp_char_hook(event(wx.WXK_F5, shift=False))
+    monkeypatch.setattr(checked_chapters_dialog, "supported", lambda: False)
+    host._on_winamp_char_hook(event(wx.WXK_F5))
+    assert host.calls == ["chapters", "normal", "normal", "normal"]

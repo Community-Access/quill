@@ -52,7 +52,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Alt+Left** | Back to Where I Was |
 | **Ctrl+Alt+Right** | Next Chapter |
 | **Ctrl+Alt+Left** | Previous Chapter |
-| **Ctrl+Alt+Shift+X** | Play Checked Chapters |
+| **Ctrl+Alt+Shift+F5** | Play Checked Chapters |
 | **Ctrl+B** | Add Bookmark |
 | **F2** | Next Bookmark |
 | **Shift+F2** | Previous Bookmark |

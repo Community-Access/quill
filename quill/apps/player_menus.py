@@ -154,7 +154,7 @@ class MediaPlayerMenuMixin:
 
         if supported():
             checked_id = wx.NewIdRef()
-            play_menu.Append(checked_id, "Play Checke&d Chapters...\tCtrl+Alt+Shift+X")
+            play_menu.Append(checked_id, "Play Checke&d Chapters...\tCtrl+Alt+Shift+F5")
             self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_checked_chapters(), id=checked_id)
             self._keep_menu_ids(checked_id)
         # Jump to Time (Ctrl+J, Winamp's key) opened the same window as Go to

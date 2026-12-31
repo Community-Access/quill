@@ -44,3 +44,36 @@ def test_unknown_end_inferred_only_from_valid_bound():
 def test_poll_crosses_short_skipped_gap_and_replays_checked_start():
     plan = Plan.build(ROWS, {0, 2}, 10, finish_current=True)
     assert plan.tick(2200) == ("seek", 2000)
+
+
+def test_checked_chapter_key_is_unique_in_both_apps_and_not_system_wide():
+    from quill.core.family_chords import (
+        DEFAULT_GLOBAL_HOTKEYS,
+        SHOW_HIDE_DEFAULTS,
+        every_default_chord,
+    )
+    from quill.core.keymap_query import canonical_binding
+    from quill.core.media.checked_chapters import CHECKED_CHAPTERS_KEY
+
+    key = canonical_binding(CHECKED_CHAPTERS_KEY)
+    defaults = every_default_chord()
+    assert key not in {
+        canonical_binding(value) for value in (DEFAULT_GLOBAL_HOTKEYS | SHOW_HIDE_DEFAULTS).values()
+    }
+    rows = [
+        (row.app, row.where)
+        for row in defaults
+        if row.app in {"QUILL Cast", "QUILL Player", "a QuillVille app"}
+        and canonical_binding(row.chord) == key
+    ]
+    assert sorted(rows) == [
+        ("QUILL Cast", "apps/podcasts_menu_episode.py Play Checked Chapters..."),
+        ("QUILL Player", "apps/player_menus.py Play Checked Chapters..."),
+    ]
+    # Export My Setup retains its existing shortcut in Cast.
+    assert any(
+        row.app == "QUILL Cast"
+        and row.where == "cast app.export_setup"
+        and canonical_binding(row.chord) == canonical_binding("Ctrl+Alt+Shift+X")
+        for row in defaults
+    )

@@ -54,7 +54,7 @@ class CastEpisodeMenuMixin:
         if supported():
             row(
                 "transcripts",
-                "Pla&y Checked Chapters...\tCtrl+Alt+Shift+X",
+                "Pla&y Checked Chapters...\tCtrl+Alt+Shift+F5",
                 lambda: app.open_podcast_checked_chapters(),
             )
         menu.AppendSeparator()

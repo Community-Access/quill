@@ -159,7 +159,7 @@ class PlayerTransportMixin:
 
         code = event.GetKeyCode()
         ctrl, shift, alt = bool(event.ControlDown()), bool(event.ShiftDown()), bool(event.AltDown())
-        if ctrl and alt and shift and code == ord("X"):
+        if ctrl and alt and shift and code == wx.WXK_F5:
             from quill.ui.media.checked_chapters_dialog import supported
 
             if supported():

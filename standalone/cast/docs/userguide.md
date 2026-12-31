@@ -1172,7 +1172,7 @@ where the ad break ends, scanning is better.
 
 #### Play Checked Chapters
 
-On wxPython 4.4 or later, press **Ctrl+Alt+Shift+X** or choose
+On wxPython 4.4 or later, press **Ctrl+Alt+Shift+F5** or choose
 **Episode > Play Checked Chapters...** when a fully downloaded episode is
 playing or paused. Use Up and Down and Space to toggle any combination,
 with Check All, Clear All, Invert Checks and a checked count.
