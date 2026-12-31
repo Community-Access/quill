@@ -1352,6 +1352,10 @@ Add files** to retry. To watch that filename again, choose the phone folder
 again; pictures already present are baselined rather than imported. Scan reports
 an unavailable folder or settings-write failure.
 
+### Checked selections
+
+For connected-phone photo import and selected page image or text exports, check only the intended rows. The Windows wxPython 4.4 native checked list supports arrow navigation, Space toggling, Check all, Clear checks, Invert checks and a reviewable selected-items summary. Older Windows installations retain their existing list/chooser behavior. Photo bulk actions only change checks: review the summary and choose Import selected explicitly, within the existing 20-photo/200 MB limit. Refresh retains checks only for exactly matching photo metadata on the same device; monitoring offers new items unchecked. Text exports use corrected text, image exports use the working image, and non-contiguous selections retain original page order.
+
 ### Connected phone photos
 
 The Phone folder picker above watches ordinary folders, not the portable-device
@@ -1464,7 +1468,7 @@ Some phones can act as the computer's webcam (for example, Phone Link on Windows
    `.qscan` pages keep images, corrected text, OCR attempts and metadata.
    Password-protected PDFs prompt for a password used only for that import.
    Scan appends them after captured pages without changing source files.
-2. Choose **Read selected pages** or **Read all waiting pages**. In the selection dialog, use the platform’s multiple-selection keys and confirm the pages before starting. Both commands use the configured local OCR engine. Completed pages are skipped. For a deliberate second attempt on a completed page, use **Read this page again** and review the replacement.
+2. Choose **Read selected pages** or **Read all waiting pages**. In the selection dialog, use the platform's multiple-selection keys and confirm the pages before starting. On Windows with wxPython 4.4 or newer, Tab into the native checked list; arrows move, Space toggles non-contiguous pages, and Check all, Clear checks and Invert checks alter the selection. Tab to the read-only summary to review before continuing. Both commands use the configured local OCR engine. **Read all waiting pages** skips completed pages. **Read selected pages** can explicitly retry completed or corrected pages without replacing original OCR or editor text; inspect the held retry text with **Review retry text** on the relevant page.
 3. You can stay in recognized text and read or correct it while the worker processes one page at a time. With JAWS or another screen reader, use **F9** to request current status. Scan announces the batch start and end. Escape stops pending OCR. A running engine call may take time to return. Finished pages and your corrections are retained.
 4. Choose **Review batch pages**. Each row identifies a page and the available evidence: waiting, ready, empty or sparse OCR, uniform pixels, an applied source orientation tag, or an error. Press Enter on a row to move to that page and focus its editor. Use **Check this page**, working rotation and OCR retry to investigate. A rotated tag records how the image was displayed; it cannot prove the text is upright. A uniformly lit or sparsely recognized page can be intentional. Review never deletes it.
 5. After the batch ends, use **Ctrl+Shift+S** to save a scan session. Reopen with **Ctrl+O** and run the batch command to resume waiting or failed pages. Save before closing. An interrupted process can lose changes made after the last explicit save.

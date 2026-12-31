@@ -69,6 +69,18 @@ PURPOSES: dict[str, str] = {
         "and send them. They arrive as pages here; the code changes each time this "
         "window opens."
     ),
+    "Read selected pages": (
+        "Check any pages to read locally, including non-contiguous completed pages. "
+        "Retry text is held for review without replacing existing OCR or corrections."
+    ),
+    "Export page images": (
+        "Choose pages by checking them and review the summary. Images are exported "
+        "in their original order with the working image orientation."
+    ),
+    "Export page text": (
+        "Check pages and review the selection. Export includes corrected text "
+        "in original page order, retaining blank page positions."
+    ),
     "Connected phone photos": (
         "Import photos from a phone connected to this computer by cable. Unlock the "
         "phone and allow access, find the device, then check the photos you want. "

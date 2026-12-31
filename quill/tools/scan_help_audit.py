@@ -50,6 +50,10 @@ _SCAN_GLOBS: tuple[str, ...] = ("quill/apps/scan*.py",)
 #: Surface constructions whose titles the scan cannot resolve, with the
 #: reason they are fine. Keyed ``<module>::<qualname>``.
 TITLE_EXEMPT: dict[str, str] = {
+    "quill/apps/scan_checked_rows.py::CheckedPagesDialog.__init__": (
+        "Read selected pages, Export page images and Export page text are caller "
+        "titles, all in the Scan help catalogue."
+    ),
     "quill/apps/scan_arrivals.py::PageInformationDialog.__init__": (
         "titled 'Page <n> information' or by its caller ('Check this PC'); both resolve "
         "in the catalogue, the first through its 'Page ' prefix"

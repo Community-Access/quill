@@ -93,3 +93,35 @@ def test_a_sensitive_card_side_is_never_decoded_in_a_batch(tmp_path, monkeypatch
     window.pages[0].pair_id = "card-1"
     window.batch_ocr(choose=False)
     assert window.pages[0].corrected == "Dear Sam"
+
+
+def test_explicit_noncontiguous_batch_retry_preserves_existing_text(tmp_path, monkeypatch):
+    monkeypatch.setattr(scan_inbox, "read_codes", lambda _picture: ())
+    monkeypatch.setattr(scan_inbox, "select_pages", lambda *_a, **_kw: (0, 2))
+    window = Window(tmp_path, count=3)
+    first, middle, last = window.pages
+    first.recognize("Old OCR")
+    first.corrected, first.edited = "My corrections", True
+    last.recognize("Last raw")
+    last.corrected = "Last corrected"
+    window.batch_ocr(choose=True)
+    assert first.original == "Old OCR"
+    assert first.corrected == "My corrections"
+    assert first.candidate == "Dear Sam"
+    assert last.original == "Last raw"
+    assert last.corrected == "Last corrected"
+    assert last.candidate == "Dear Sam"
+    assert not middle.attempted and middle.candidate is None
+
+
+def test_explicit_batch_refuses_changed_snapshot(tmp_path, monkeypatch):
+    window = Window(tmp_path, count=3)
+
+    def choose(*_args, **_kwargs):
+        window.pages.reverse()
+        return (0, 2)
+
+    monkeypatch.setattr(scan_inbox, "select_pages", choose)
+    window.batch_ocr(choose=True)
+    assert all(not page.attempted for page in window.pages)
+    assert window.said[-1] == "The pages changed. Select pages again."

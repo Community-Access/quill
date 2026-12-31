@@ -301,6 +301,15 @@ selected pages**, **Read all waiting pages**, **Review batch pages** and
 **Failed recognition jobs**. In Failed recognition jobs, Alt+J moves to the list,
 Alt+R or Enter retries the selected job, Alt+M or Delete removes it, and Escape
 closes the window.
+
+On Windows with wxPython 4.4 or newer, in the checked page or photo list,
+Tab moves among the list, bulk actions and the read-only summary; Up and Down
+move through rows; Space checks or unchecks the focused row. Check all,
+Clear checks and Invert checks modify selections without starting work.
+Review the summary, then choose Continue with checked pages, or Import selected
+for phone photos. Escape cancels the page selection. Older installations retain
+the existing native chooser.
+
 Ctrl+Shift+O also accepts TXT, Markdown and `.qscan`. **Save folder as separate
 documents** saves one `.qscan` per file in a folder, and **Watch folders
 (preview)** stages files from folders you choose. Escape stops the current queue. Enter in page review jumps to the
