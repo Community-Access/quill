@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <shobjidl.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <objbase.h>
 #include <array>
 #include <atomic>
@@ -59,6 +60,13 @@ HRESULT launch(const wchar_t* action,const Paths& paths) {
  if(exe.size()<3 || exe[1]!=L':' || exe[2]!=L'\\') return E_ACCESSDENIED;
  UINT drive=GetDriveTypeW(exe.substr(0,3).c_str());
  if(drive!=DRIVE_FIXED && drive!=DRIVE_REMOVABLE) return E_ACCESSDENIED;
+ // Reject any reparse-point parent before probing the next component.
+ for(size_t boundary=exe.find(L'\\',3);boundary!=std::wstring::npos;
+     boundary=exe.find(L'\\',boundary+1)){
+   DWORD parent=GetFileAttributesW(exe.substr(0,boundary).c_str());
+   if(parent==INVALID_FILE_ATTRIBUTES || !(parent&FILE_ATTRIBUTE_DIRECTORY) ||
+      (parent&FILE_ATTRIBUTE_REPARSE_POINT))return E_ACCESSDENIED;
+ }
  DWORD attr=GetFileAttributesW(exe.c_str());
  if(attr==INVALID_FILE_ATTRIBUTES || (attr & (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)))
    return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);

@@ -1,4 +1,5 @@
 """Build the isolated Player Explorer COM local server, Windows only."""
+
 from __future__ import annotations
 
 import argparse
@@ -26,13 +27,27 @@ def build(out: Path, *, tests: bool = False) -> Path:
     with tempfile.TemporaryDirectory(prefix="quill-player-explorer-") as folder:
         target = Path(folder) / "build"
         subprocess.run(
-            [cmake, "-S", str(SOURCE), "-B", str(target), "-G", msvc_generator(),
-             "-A", "x64", f"-DBUILD_TESTING={'ON' if tests else 'OFF'}"],
-            env=env, timeout=600, check=True,
+            [
+                cmake,
+                "-S",
+                str(SOURCE),
+                "-B",
+                str(target),
+                "-G",
+                msvc_generator(),
+                "-A",
+                "x64",
+                f"-DBUILD_TESTING={'ON' if tests else 'OFF'}",
+            ],
+            env=env,
+            timeout=600,
+            check=True,
         )
         subprocess.run(
             [cmake, "--build", str(target), "--config", "Release"],
-            env=env, timeout=600, check=True,
+            env=env,
+            timeout=600,
+            check=True,
         )
         out.mkdir(parents=True, exist_ok=True)
         names = ["QuillPlayerExplorer.exe"]

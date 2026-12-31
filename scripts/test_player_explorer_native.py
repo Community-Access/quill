@@ -1,4 +1,5 @@
 """Windows-hosted native Explorer synthetic COM acceptance (no Player launch)."""
+
 from __future__ import annotations
 
 import argparse
@@ -58,8 +59,10 @@ def run(exe: Path) -> None:
                 winreg.DeleteKey(winreg.HKEY_CURRENT_USER, TEST_CLSID + r"\LocalServer32")
             with contextlib.suppress(FileNotFoundError):
                 winreg.DeleteKey(winreg.HKEY_CURRENT_USER, TEST_CLSID)
-    print("PASS: real Shell array, Unicode/space quoting, repeat and order, one COM activation, "
-          "duplicate Execute suppression, oversized rejection, cleanup")
+    print(
+        "PASS: real Shell array, Unicode/space quoting, repeat and order, one COM activation, "
+        "duplicate Execute suppression, oversized rejection, cleanup"
+    )
 
 
 def main() -> int:

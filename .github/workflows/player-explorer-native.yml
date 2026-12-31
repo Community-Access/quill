@@ -6,6 +6,7 @@ on:
       - 'quill/native/player_explorer/**'
       - 'scripts/build_player_explorer.py'
       - 'scripts/test_player_explorer_native.py'
+      - 'scripts/manual_player_explorer_review.py'
       - '.github/workflows/player-explorer-native.yml'
 
 permissions:
@@ -32,6 +33,7 @@ jobs:
           $dir = 'build/player-explorer-review'
           Copy-Item quill/native/player_explorer/TESTING.txt $dir
           Copy-Item scripts/test_player_explorer_native.py $dir
+          Copy-Item scripts/manual_player_explorer_review.py $dir
           Get-ChildItem $dir -File | Sort-Object Name | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($_.Name)"

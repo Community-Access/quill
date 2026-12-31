@@ -16,7 +16,23 @@ and never touches your media. It refuses an oversized request and removes
 its temporary test-only CLSID. The artifact SHA256SUMS.txt identifies its
 exact binaries. The workflow log records the successful test.
 
-For a real test in Explorer, a matching development Player installer with
+To test actual Explorer selection and screen-reader menus without installing Player:
+
+1. Extract the complete verified review artifact to one folder. Keep it there.
+2. In PowerShell or Command Prompt opened in that folder, run:
+   py -3 manual_player_explorer_review.py enable
+3. Select two or more of the supplied synthetic fixture files or folders in Explorer. Press Applications
+   or Shift+F10; on Windows 11 choose Show more options. Activate QUILL Player
+   native multi-select review. The test helper captures paths locally only.
+4. Run: py -3 manual_player_explorer_review.py show
+   This reads the count and ordered names to your screen reader. Rename the
+   report before another test; the helper deliberately never overwrites it.
+5. Run: py -3 manual_player_explorer_review.py disable
+   This removes only the verified test registration, leaving the local report.
+   Do not move the review folder before disabling. No elevation or default
+   application changes are involved.
+
+To test the actual Player playback/queue commands, a matching development Player installer with
 ExplorerBatch deliberately enabled is required. Do not register the helper
 against an older QUILL Player: it would not understand the batch commands.
 The normal installer remains on classic single-selection verbs until real
