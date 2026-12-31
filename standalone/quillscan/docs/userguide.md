@@ -424,6 +424,31 @@ Use Alt to reach the menu bar. **File** starts a new session, saves text, export
 
 **Help > Check for updates** reads the QUILL family's signed list of QUILL Scan releases to find out whether a newer version exists. If one does, it shows what changed and offers to download it; the download is checked against the size and SHA-256 the list gives before Scan offers to install it and restart. An installed copy is offered the installer, a portable copy the portable ZIP. Nothing is downloaded until you say so. **Help > Release Channel...** (Alt+H, then R) is the same window as in every QUILL app: it says whether you are offered Stable releases only, or Beta or Dev builds too, and lets you change that. QuillVille, the QUILL family's app store, can also install QUILL Scan and keep it up to date. **Help > Report an issue** opens the QUILL support form: choose what kind of problem it is, describe it, and Scan writes the whole message, with your Scan and Windows versions, into your own mail program, addressed to support@community-access.org; nothing is sent until you press Send there. **Help > Email support** opens a blank message to the same address, for anything you would rather say in your own words. The address and the subject are put on the clipboard first, so if no mail program opens you can paste them into any email.
 
+When you choose **Install and restart now**, QUILL Scan closes and a small window
+opens in its place, titled "Updating QUILL Scan". It says what the update is doing,
+for example "Waiting for QUILL Scan to close", "Installing the shared runtime: 40
+percent" or "Finishing", with a progress bar beside it, and you hear each new
+step, at most every thirty seconds. The installer runs quietly, with no pages
+to answer.
+
+- **Cancel** stops the update before anything is changed, and Scan opens
+  again as it was. It is there only while stopping is safe. Once the update is
+  replacing files it is turned off, and you hear why: stopping part-way could
+  leave Scan broken.
+- **Close**, or Escape, closes only that window. The update keeps going.
+
+When it is done, Scan opens again by itself and says, for example,
+"Updated to 1.3.4." If the new version cannot be installed or does not start,
+Scan goes back to the version you had and tells you what happened; nothing
+of yours is changed. An update that brings a new QuillVille Runtime makes
+Windows close the small window part-way. The update carries on, and Scan
+still opens again when it is done.
+
+If you would rather answer the installer's own pages, turn on **Show Each
+Installer's Full Setup Window** in QuillVille's Options menu. A portable copy
+updates without this window: Scan closes, its folder is swapped for the new
+one, and it opens again.
+
 Press **Ctrl+Shift+P** to search menu commands. Type part of a name, move into the matching list and press Enter to execute. Escape closes the palette. A command that cannot run right now says so in the list. **F1** opens help for the focused control, and **Ctrl+F1** opens this guide. **F9** gives a readable status summary including scanner, settings, acquisition or recognition state, current page and page count.
 
 The HTML guide opens locally in your browser. Use heading navigation or Ctrl+F to find a topic. The packaged docs folder also contains EPUB editions for offline reading.

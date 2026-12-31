@@ -2950,7 +2950,7 @@ Control coverage: 49 audited sites (49 helped).
 
 ## QuillVille
 
-Control coverage: 35 audited sites (35 helped).
+Control coverage: 39 audited sites (39 helped).
 
 ### Every window, and what it is for
 
@@ -2994,6 +2994,8 @@ Control coverage: 35 audited sites (35 helped).
 
 **Windows titled "Finished downloading...".** What each download QuillVille is doing, in words: one line per app, saying how much has arrived and about how long is left, then checking the download and starting the installer, and at the end the result, with a bar beside it. QuillVille's main window stays usable; Alt+Tab goes between them. Cancel, or Escape, stops every download still going and deletes what had arrived.
 
+**Windows titled "Finished updating ...".** What an app's update is doing after the app closed for it: one line saying what is happening, and a bar beside it. Cancel stops the update before anything is changed, and is offered only while that is safe. Close, or Escape, closes this window only: the update keeps going, and the app opens again by itself and says how it went.
+
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "QuillVille, ...".** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the new releases of the apps QuillVille offers, and the Notifications page the family's messages. F6 reaches the status bar.
@@ -3003,6 +3005,8 @@ Control coverage: 35 audited sites (35 helped).
 **Windows titled "Update ...".** Whether to update this app, with what the update changes: every version newer than the one on this computer, newest first. Update downloads and installs it; Cancel, or Escape, changes nothing. Copy puts the notes on the clipboard.
 
 **Windows titled "Update Notes for ...".** What changed in this app in every version newer than the one on this computer, newest first, each under a line naming the version and when it was released, to read with the arrow keys. Copy puts them on the clipboard.
+
+**Windows titled "Updating ...".** What an app's update is doing after the app closed for it: one line saying what is happening, and a bar beside it. Cancel stops the update before anything is changed, and is offered only while that is safe. Close, or Escape, closes this window only: the update keeps going, and the app opens again by itself and says how it went.
 
 ### Every authored control help sentence
 
@@ -3024,6 +3028,9 @@ Control coverage: 35 audited sites (35 helped).
 #### TextReportDialog (`quill/apps/quillville_tools.py`)
 
 - `copy_button`: Copy the whole report to the clipboard.
+#### UpdateWindow (`quill/apps/quillville_update_window.py`)
+
+- `panel`: One app's update, after the app closed for it: a line saying what is happening and a bar beside it.
 #### QuillVilleViewMixin (`quill/apps/quillville_view.py`)
 
 - `self._notebook`: QuillVille's three pages. Apps lists every QUILL app and what you can do with each; What's New lists the new releases of the apps QuillVille offers; Notifications has the family's messages. Left and Right move between the pages here, Ctrl+Tab moves between them from inside a page, the View menu goes straight to each, and Tab goes into the page.

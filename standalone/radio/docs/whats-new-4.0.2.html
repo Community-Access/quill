@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in Quill Radio 4.0.2</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -267,6 +273,39 @@ Unsigned lists are never accepted.</p>
 <p>Ask (Ctrl+Shift+8), Which AI Am I Using (Ctrl+F8), and Choose Your AI
 (Ctrl+Shift+F8) continue to work after Radio rebuilds its menus, such as
 after changing settings or keyboard shortcuts.</p>
+<h2 id="a-window-that-follows-the-update">A window that follows the
+update</h2>
+<p>When you choose Help &gt; Check for Updates (Ctrl+Alt+U), then
+<strong>Install and restart now</strong>, Quill Radio closes and a
+window titled “Updating Quill Radio” opens in its place. It says what is
+happening, such as “Waiting for Quill Radio to close”, “Installing the
+shared runtime: 40 percent” or “Finishing”, with a progress bar, and you
+hear each new step, at most every thirty seconds. The installer runs
+quietly, with no pages to answer.</p>
+<ul>
+<li><strong>Cancel</strong> stops the update before anything is changed,
+and Quill Radio opens again as it was. It is offered only while stopping
+is safe; when it goes, you hear why.</li>
+<li><strong>Close</strong>, or Escape, closes only the window. The
+update keeps going.</li>
+</ul>
+<h2 id="it-says-how-it-went">It says how it went</h2>
+<p>When the update is done, Quill Radio opens again by itself and says
+“Updated to 4.0.2.” If the new version cannot be installed or does not
+start, Quill Radio goes back to the version you had and tells you what
+happened. An update that brings a new QuillVille Runtime makes Windows
+close the window part-way; the update carries on, and Quill Radio still
+opens again.</p>
+<h2 id="also-in-this-update">Also in this update</h2>
+<ul>
+<li><strong>A quiet first install.</strong> When QuillVille installs
+Quill Radio for the first time, it puts an icon on your desktop and
+leaves out the documentation, which is always in Help and on the QUILL
+website. Running the installer yourself still shows every choice.</li>
+<li><strong>Prefer the installer’s pages?</strong> Turn on Show Each
+Installer’s Full Setup Window in QuillVille’s Options menu. Quill Radio
+then shows the installer’s own pages when it updates.</li>
+</ul>
 </main>
 </body>
 </html>

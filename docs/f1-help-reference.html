@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -7170,7 +7176,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 35 audited sites (35 helped).</p>
+<p>Control coverage: 39 audited sites (39 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -7258,6 +7264,12 @@ and starting the installer, and at the end the result, with a bar beside
 it. QuillVille’s main window stays usable; Alt+Tab goes between them.
 Cancel, or Escape, stops every download still going and deletes what had
 arrived.</p>
+<p><strong>Windows titled “Finished updating …”.</strong> What an app’s
+update is doing after the app closed for it: one line saying what is
+happening, and a bar beside it. Cancel stops the update before anything
+is changed, and is offered only while that is safe. Close, or Escape,
+closes this window only: the update keeps going, and the app opens again
+by itself and says how it went.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -7279,6 +7291,12 @@ or Escape, changes nothing. Copy puts the notes on the clipboard.</p>
 this app in every version newer than the one on this computer, newest
 first, each under a line naming the version and when it was released, to
 read with the arrow keys. Copy puts them on the clipboard.</p>
+<p><strong>Windows titled “Updating …”.</strong> What an app’s update is
+doing after the app closed for it: one line saying what is happening,
+and a bar beside it. Cancel stops the update before anything is changed,
+and is offered only while that is safe. Close, or Escape, closes this
+window only: the update keeps going, and the app opens again by itself
+and says how it went.</p>
 <h3 id="every-authored-control-help-sentence-6">Every authored control
 help sentence</h3>
 <h4
@@ -7331,6 +7349,12 @@ Escape does the same.</li>
 <ul>
 <li><code>copy_button</code>: Copy the whole report to the
 clipboard.</li>
+</ul>
+<h4 id="updatewindow-quillappsquillville_update_windowpy">UpdateWindow
+(<code>quill/apps/quillville_update_window.py</code>)</h4>
+<ul>
+<li><code>panel</code>: One app’s update, after the app closed for it: a
+line saying what is happening and a bar beside it.</li>
 </ul>
 <h4
 id="quillvilleviewmixin-quillappsquillville_viewpy">QuillVilleViewMixin

@@ -49,6 +49,33 @@ reads as checked or not checked:
 After that, open **QUILL Player** from the Start Menu, or from the desktop
 icon if you chose one.
 
+### When QUILL Player updates itself
+
+When you choose **Install and restart now**, QUILL Player closes and a small window
+opens in its place, titled "Updating QUILL Player". It says what the update is doing,
+for example "Waiting for QUILL Player to close", "Installing the shared runtime: 40
+percent" or "Finishing", with a progress bar beside it, and you hear each new
+step, at most every thirty seconds. The installer runs quietly, with no pages
+to answer.
+
+- **Cancel** stops the update before anything is changed, and the Player opens
+  again as it was. It is there only while stopping is safe. Once the update is
+  replacing files it is turned off, and you hear why: stopping part-way could
+  leave the Player broken.
+- **Close**, or Escape, closes only that window. The update keeps going.
+
+When it is done, the Player opens again by itself and says, for example,
+"Updated to 1.1.0." If the new version cannot be installed or does not start,
+the Player goes back to the version you had and tells you what happened; nothing
+of yours is changed. An update that brings a new QuillVille Runtime makes
+Windows close the small window part-way. The update carries on, and the Player
+still opens again when it is done.
+
+If you would rather answer the installer's own pages, turn on **Show Each
+Installer's Full Setup Window** in QuillVille's Options menu. A portable copy
+updates without this window: the Player closes, its folder is swapped for the new
+one, and it opens again.
+
 ### First run
 
 Until you open something, the player opens with focus on a line called

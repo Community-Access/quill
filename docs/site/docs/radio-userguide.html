@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Radio User Guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -9732,6 +9738,32 @@ by itself.</li>
 or <strong>Close</strong> (Escape) to leave it.</li>
 </ul></li>
 </ol>
+<p>When you choose <strong>Install and restart now</strong>, Quill Radio
+closes and a small window opens in its place, titled “Updating Quill
+Radio”. It says what the update is doing, for example “Waiting for Quill
+Radio to close”, “Installing the shared runtime: 40 percent” or
+“Finishing”, with a progress bar beside it, and you hear each new step,
+at most every thirty seconds. The installer runs quietly, with no pages
+to answer.</p>
+<ul>
+<li><strong>Cancel</strong> stops the update before anything is changed,
+and Quill Radio opens again as it was. It is there only while stopping
+is safe. Once the update is replacing files it is turned off, and you
+hear why: stopping part-way could leave Quill Radio broken.</li>
+<li><strong>Close</strong>, or Escape, closes only that window. The
+update keeps going.</li>
+</ul>
+<p>When it is done, Quill Radio opens again by itself and says, for
+example, “Updated to 4.0.2.” If the new version cannot be installed or
+does not start, Quill Radio goes back to the version you had and tells
+you what happened; nothing of yours is changed. An update that brings a
+new QuillVille Runtime makes Windows close the small window part-way.
+The update carries on, and Quill Radio still opens again when it is
+done.</p>
+<p>If you would rather answer the installer’s own pages, turn on
+<strong>Show Each Installer’s Full Setup Window</strong> in QuillVille’s
+Options menu. A portable copy updates without this window: Quill Radio
+closes, its folder is swapped for the new one, and it opens again.</p>
 <p>Check the file name before installing. An installed copy uses
 <code>Quill-Radio-Setup-Shared-&lt;version&gt;.exe</code>. A portable
 copy uses <code>Quill-Radio-Portable-&lt;version&gt;.zip</code>. If the

@@ -1,0 +1,166 @@
+﻿2026-12-24 15:50:16.084   Log opened. (Time zone: UTC-07:00)
+2026-12-24 15:50:16.084   Setup version: Inno Setup version 7.1.0 (64-bit)
+2026-12-24 15:50:16.084   Original Setup EXE: C:\Users\Someone\AppData\Local\Temp\QuillVille\Quill-Weather-Setup-Shared-3.2.0.exe
+2026-12-24 15:50:16.084   Setup command line: /SL5="$16D43F8,294338294,1334272,C:\Users\Someone\AppData\Local\Temp\QuillVille\Quill-Weather-Setup-Shared-3.2.0.exe" 
+2026-12-24 15:50:16.084   Windows version: 10.0.26300
+2026-12-24 15:50:16.084   Windows architecture: x64 (64-bit)
+2026-12-24 15:50:16.084   Machine types supported by system: x86 x64
+2026-12-24 15:50:16.084   User privileges: None
+2026-12-24 15:50:16.110   Administrative install mode: No
+2026-12-24 15:50:16.110   Install mode root key: HKEY_CURRENT_USER
+2026-12-24 15:50:16.110   64-bit install mode: Yes
+2026-12-24 15:50:16.110   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-24 15:50:16.113   Created temporary directory: C:\Users\Someone\AppData\Local\Temp\is-K3BP9QEFRW.tmp
+2026-12-24 15:50:28.311   Extracting temporary file: C:\Users\Someone\AppData\Local\Temp\is-K3BP9QEFRW.tmp\quillville-runtime.json
+2026-12-24 15:50:28.560   Found 89 files to register with RestartManager.
+2026-12-24 15:50:28.560   Calling RestartManager's RmGetList.
+2026-12-24 15:50:30.772   RmGetList finished successfully.
+2026-12-24 15:50:30.772   RestartManager found an application using one of our files: QuillVilleRuntime.exe
+2026-12-24 15:50:30.772   Can use RestartManager to avoid reboot? Yes (0)
+2026-12-24 15:50:32.972   Starting the installation process.
+2026-12-24 15:50:32.982   Shutting down applications using our files. (forced)
+2026-12-24 15:50:35.236   Creating directory: \\?\C:\Users\Someone\AppData\Local\Programs\Quill Weather
+2026-12-24 15:50:35.236   Directory for uninstall files: C:\Users\Someone\AppData\Local\Programs\Quill Weather
+2026-12-24 15:50:35.238   Creating new uninstall log: C:\Users\Someone\AppData\Local\Programs\Quill Weather\unins000.dat
+2026-12-24 15:50:35.244   -- File entry --
+2026-12-24 15:50:35.244   Dest filename: C:\Users\Someone\AppData\Local\Programs\Quill Weather\unins000.exe
+2026-12-24 15:50:35.252   Time stamp of our file: 2026-12-24T22:50:15.794Z
+2026-12-24 15:50:35.252   Installing the file.
+2026-12-24 15:50:35.271   Successfully installed the file.
+2026-12-24 15:50:35.273   -- File entry --
+2026-12-24 15:50:35.273   Dest filename: \\?\C:\Users\Someone\AppData\Local\Programs\Quill Weather\THIRD-PARTY-NOTICES.txt
+2026-12-24 15:50:35.273   Time stamp of our file: 2026-12-24T13:56:40.000Z
+2026-12-24 15:50:35.274   Installing the file.
+2026-12-24 15:50:35.282   Successfully installed the file.
+2026-12-24 15:50:35.283   -- File entry --
+2026-12-24 15:50:35.283   Dest filename: \\?\C:\Users\Someone\AppData\Local\Programs\Quill Weather\LICENSE.txt
+2026-12-24 15:50:35.284   Time stamp of our file: 2026-12-24T13:56:40.000Z
+2026-12-24 15:50:35.284   Installing the file.
+2026-12-24 15:50:35.286   Successfully installed the file.
+2026-12-24 15:50:35.288   -- File entry --
+2026-12-24 15:50:35.288   Dest filename: \\?\C:\Users\Someone\AppData\Local\Programs\Quill Weather\quill-weather.ico
+2026-12-24 15:50:35.289   Time stamp of our file: 2026-12-24T13:56:40.000Z
+2026-12-24 15:50:35.289   Installing the file.
+2026-12-24 15:50:35.292   Successfully installed the file.
+2026-12-24 15:50:35.293   -- File entry --
+2026-12-24 15:50:35.293   Dest filename: \\?\C:\Users\Someone\AppData\Local\Programs\Quill Weather\QuillWeather.exe
+2026-12-24 15:50:35.293   Time stamp of our file: 2026-12-24T14:41:36.000Z
+2026-12-24 15:50:35.293   Installing the file.
+2026-12-24 15:50:35.298   Successfully installed the file.
+2026-12-24 15:50:35.299   -- File entry --
+2026-12-24 15:50:35.299   Dest filename: \\?\C:\Users\Someone\AppData\Local\Programs\Quill Weather\docs\announcement-3.1.html
+2026-12-24 15:50:35.299   Time stamp of our file: 2026-12-24T14:05:48.000Z
+2026-12-24 15:50:35.299   Installing the file.
+2026-12-24 15:50:35.300   Creating directory: \\?\C:\Users\Someone\AppData\Local\Programs\Quill Weather\docs
+2026-12-24 15:50:35.304   Successfully installed the file.
+2026-12-24 15:50:35.408   -- File entry --
+2026-12-24 15:50:35.409   Dest filename: \\?\C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\quillville-runtime.json
+2026-12-24 15:50:35.409   Time stamp of our file: 2026-12-24T14:21:04.000Z
+2026-12-24 15:50:35.409   Dest file exists.
+2026-12-24 15:50:35.409   Time stamp of existing file: 2026-12-24T22:49:50.652Z
+2026-12-24 15:50:35.409   Installing the file.
+2026-12-24 15:50:35.411   Successfully installed the file.
+2026-12-24 15:50:35.411   -- File entry --
+2026-12-24 15:50:35.411   Dest filename: \\?\C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\QuillVilleRuntime.exe
+2026-12-24 15:50:35.411   Time stamp of our file: 2026-12-24T14:34:14.000Z
+2026-12-24 15:50:35.411   Dest file exists.
+2026-12-24 15:50:35.411   Time stamp of existing file: 2026-12-24T22:28:42.000Z
+2026-12-24 15:50:35.411   Installing the file.
+2026-12-24 15:50:36.168   Successfully installed the file.
+2026-12-24 15:50:36.168   -- File entry --
+2026-12-24 15:50:36.168   Dest filename: \\?\C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\_internal\base_library.zip
+2026-12-24 15:50:36.168   Time stamp of our file: 2026-12-24T14:13:32.000Z
+2026-12-24 15:50:36.168   Dest file exists.
+2026-12-24 15:50:36.168   Time stamp of existing file: 2026-12-24T22:12:30.000Z
+2026-12-24 15:50:36.168   Installing the file.
+2026-12-24 15:50:36.199   Successfully installed the file.
+2026-12-24 15:50:36.199   -- File entry --
+2026-12-24 15:50:36.199   Dest filename: \\?\C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\_internal\libcrypto-3.dll
+2026-12-24 15:50:36.199   Time stamp of our file: 2026-12-24T14:28:26.000Z
+2026-12-24 15:50:36.199   Dest file exists.
+2026-12-24 15:50:36.199   Time stamp of existing file: 2026-12-24T22:23:38.000Z
+2026-12-24 15:50:36.199   Installing the file.
+2026-12-24 15:50:36.294   Successfully installed the file.
+2026-12-24 15:50:36.294   -- File entry --
+2026-12-24 15:50:36.294   Dest filename: \\?\C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\_internal\libde265-0-da04b6b2448c39c0b7f218769dedb2f1.dll
+2026-12-24 15:50:36.294   Time stamp of our file: 2026-12-24T14:28:32.000Z
+2026-12-24 15:50:36.294   Dest file exists.
+2026-12-24 15:50:36.294   Time stamp of existing file: 2026-12-24T22:23:42.000Z
+2026-12-24 15:50:36.294   Installing the file.
+2026-12-24 15:50:36.310   Successfully installed the file.
+2026-12-24 15:50:36.310   -- File entry --
+2026-12-24 15:50:36.310   Dest filename: \\?\C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\_internal\libffi-8.dll
+2026-12-24 15:50:36.310   Time stamp of our file: 2026-12-24T14:28:40.000Z
+2026-12-24 15:50:36.310   Dest file exists.
+2026-12-24 15:50:36.310   Time stamp of existing file: 2026-12-24T22:23:48.000Z
+2026-12-24 15:50:36.310   Installing the file.
+2026-12-24 15:50:36.325   Successfully installed the file.
+2026-12-24 15:51:25.661   -- Icon entry --
+2026-12-24 15:51:25.661   Dest filename: C:\Users\Someone\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Quill Weather\Quill Weather.lnk
+2026-12-24 15:51:25.661   Creating directory: C:\Users\Someone\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Quill Weather
+2026-12-24 15:51:25.661   Creating the icon.
+2026-12-24 15:51:25.757   Successfully created the icon.
+2026-12-24 15:51:25.773   -- Icon entry --
+2026-12-24 15:51:25.773   Dest filename: C:\Users\Someone\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Quill Weather\Quill Weather User Guide.lnk
+2026-12-24 15:51:25.773   Creating the icon.
+2026-12-24 15:51:25.773   Successfully created the icon.
+2026-12-24 15:51:25.788   -- Icon entry --
+2026-12-24 15:51:25.788   Dest filename: C:\Users\Someone\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Quill Weather\Uninstall Quill Weather.lnk
+2026-12-24 15:51:25.788   Creating the icon.
+2026-12-24 15:51:25.788   Successfully created the icon.
+2026-12-24 15:51:25.810   -- INI entry --
+2026-12-24 15:51:25.810   Dest filename: C:\Users\Someone\AppData\Local\Programs\Quill Weather\quill-app-version.ini
+2026-12-24 15:51:25.810   Section: app
+2026-12-24 15:51:25.810   Entry: version
+2026-12-24 15:51:25.810   Value: 3.2.0
+2026-12-24 15:51:25.810   Updating the .INI file.
+2026-12-24 15:51:25.812   Successfully updated the .INI file.
+2026-12-24 15:51:25.812   -- INI entry --
+2026-12-24 15:51:25.812   Dest filename: C:\Users\Someone\AppData\Local\Programs\Quill Weather\quill-app-version.ini
+2026-12-24 15:51:25.812   Section: app
+2026-12-24 15:51:25.812   Entry: version_build
+2026-12-24 15:51:25.812   Value: 3.2.0+1
+2026-12-24 15:51:25.812   Updating the .INI file.
+2026-12-24 15:51:25.814   Successfully updated the .INI file.
+2026-12-24 15:51:25.814   -- INI entry --
+2026-12-24 15:51:25.814   Dest filename: C:\Users\Someone\AppData\Local\Programs\Quill Weather\quill-app-version.ini
+2026-12-24 15:51:25.814   Section: runtime
+2026-12-24 15:51:25.814   Entry: slot
+2026-12-24 15:51:25.814   Value: 3.14
+2026-12-24 15:51:25.814   Updating the .INI file.
+2026-12-24 15:51:25.820   Successfully updated the .INI file.
+2026-12-24 15:51:25.820   -- INI entry --
+2026-12-24 15:51:25.820   Dest filename: C:\Users\Someone\AppData\Local\Programs\Quill Weather\quill-app-version.ini
+2026-12-24 15:51:25.820   Section: app
+2026-12-24 15:51:25.820   Entry: channel
+2026-12-24 15:51:25.820   Value: stable
+2026-12-24 15:51:25.820   Updating the .INI file.
+2026-12-24 15:51:25.820   Successfully updated the .INI file.
+2026-12-24 15:51:25.820   Saving uninstall information.
+2026-12-24 15:51:25.820   Writing uninstaller messages: C:\Users\Someone\AppData\Local\Programs\Quill Weather\unins000.msg
+2026-12-24 15:51:25.820   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B0C2E14-9A3D-4F6B-B1E2-8C5D3A9F0E21}}_is1
+2026-12-24 15:51:25.820   Writing uninstall key values.
+2026-12-24 15:51:25.836   Detected previous administrative 64-bit install? No
+2026-12-24 15:51:25.836   Detected previous administrative 32-bit install? No
+2026-12-24 15:51:25.847   Installation process succeeded.
+2026-12-24 15:51:25.851   -- Run entry --
+2026-12-24 15:51:25.851   Run as: Current user
+2026-12-24 15:51:25.851   Type: Exec
+2026-12-24 15:51:25.851   Filename: C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\QuillVilleRuntime.exe
+2026-12-24 15:51:25.851   Parameters: -m quill.core.runtime_cli register weather 3.14
+2026-12-24 15:51:26.806   Process exit code: 0
+2026-12-24 15:51:26.807   -- Run entry --
+2026-12-24 15:51:26.807   Run as: Current user
+2026-12-24 15:51:26.807   Type: Exec
+2026-12-24 15:51:26.807   Filename: C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\QuillVilleRuntime.exe
+2026-12-24 15:51:26.807   Parameters: -m quill.core.runtime_cli reclaim-old-slots 3.14
+2026-12-24 15:51:28.521   Process exit code: 0
+2026-12-24 15:51:28.521   -- Run entry --
+2026-12-24 15:51:28.521   Run as: Current user
+2026-12-24 15:51:28.521   Type: Exec
+2026-12-24 15:51:28.521   Filename: C:\Users\Someone\AppData\Local\QuillVille\Runtime\3.14\QuillVilleRuntime.exe
+2026-12-24 15:51:28.521   Parameters: -m quill.core.runtime_cli heal-launch-entries "C:\Users\Someone\AppData\Local\Programs\Quill Weather"
+2026-12-24 15:51:29.396   Process exit code: 0
+2026-12-24 15:51:29.398   Need to restart Windows? No
+2026-12-24 15:51:30.232   Deinitializing Setup.
+2026-12-24 15:51:30.270   Log closed.

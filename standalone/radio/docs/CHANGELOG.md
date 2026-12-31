@@ -23,6 +23,19 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
   menus. Ask (Ctrl+Shift+8), Which AI Am I Using (Ctrl+F8), and Choose
   Your AI (Ctrl+Shift+F8) no longer silently return to the main window
   after a menu rebuild. (#5359)
+- **Install and restart now says what it is doing.** Quill Radio closes and a small
+  window titled "Updating Quill Radio" follows the update in words and with a
+  progress bar: waiting for Quill Radio to close, preparing, closing programs,
+  installing the shared runtime or Quill Radio with its percentage, finishing.
+  Each new step is spoken at most every thirty seconds. Cancel stops the
+  update before anything is changed and is offered only while that is safe;
+  when it goes, one sentence says why. Close, or Escape, closes only the
+  window and never stops the update. When it is done, Quill Radio opens again and
+  says "Updated to 4.0.2."; a failed update goes back to the version you
+  had, as before, and says so. The installer runs quietly unless
+  QuillVille's Options, Show Each Installer's Full Setup Window, is on.
+- **The installer reports its progress, and a quiet first install from
+  QuillVille gives you a desktop icon and leaves out the documentation.**
 
 ## [4.0.1]
 

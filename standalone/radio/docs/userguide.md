@@ -8193,6 +8193,31 @@ without a new version number, it is a newer build, and Check for Updates offers 
    - **Open folder**, to find the downloaded file yourself, or **Close**
      (Escape) to leave it.
 
+When you choose **Install and restart now**, Quill Radio closes and a small window
+opens in its place, titled "Updating Quill Radio". It says what the update is doing,
+for example "Waiting for Quill Radio to close", "Installing the shared runtime: 40
+percent" or "Finishing", with a progress bar beside it, and you hear each new
+step, at most every thirty seconds. The installer runs quietly, with no pages
+to answer.
+
+- **Cancel** stops the update before anything is changed, and Quill Radio opens
+  again as it was. It is there only while stopping is safe. Once the update is
+  replacing files it is turned off, and you hear why: stopping part-way could
+  leave Quill Radio broken.
+- **Close**, or Escape, closes only that window. The update keeps going.
+
+When it is done, Quill Radio opens again by itself and says, for example,
+"Updated to 4.0.2." If the new version cannot be installed or does not start,
+Quill Radio goes back to the version you had and tells you what happened; nothing
+of yours is changed. An update that brings a new QuillVille Runtime makes
+Windows close the small window part-way. The update carries on, and Quill Radio
+still opens again when it is done.
+
+If you would rather answer the installer's own pages, turn on **Show Each
+Installer's Full Setup Window** in QuillVille's Options menu. A portable copy
+updates without this window: Quill Radio closes, its folder is swapped for the new
+one, and it opens again.
+
 Check the file name before installing. An installed copy uses
 `Quill-Radio-Setup-Shared-<version>.exe`. A portable copy uses
 `Quill-Radio-Portable-<version>.zip`. If the offered file is for the wrong
