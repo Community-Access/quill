@@ -99,28 +99,31 @@ class GitHubBranchActionsMixin:
         if self._view != VIEW_BRANCHES:
             self._announce("Compare Branches works in the Branches view.")
             return
+        # Choose from the branches that exist rather than typing names, so a
+        # typo or a repository whose default is not "main" cannot send a
+        # comparison against nothing (#4689 row 63).
+        branches = [row for row in self._rows if isinstance(row, GitHubBranch)]
+        names = [branch.name for branch in branches]
+        if len(names) < 2:
+            self._announce("Compare Branches needs at least two branches in the list.")
+            return
         selected = self._selected_indices()
         default_head = ""
         if len(selected) == 1 and isinstance(self._rows[selected[0]], GitHubBranch):
             default_head = self._rows[selected[0]].name
-        with wx.TextEntryDialog(
-            self.dialog, "Base branch:", "Compare Branches", value="main"
-        ) as dlg:
-            if self._show_modal(dlg, "Compare Branches") != wx.ID_OK:
-                return
-            base = dlg.GetValue().strip()
-        if not base:
+        default_base = next((b.default_branch for b in branches if b.default_branch), "")
+        if default_base not in names or default_base == default_head:
+            default_base = next((n for n in names if n != default_head), names[0])
+        base = self._choose_branch("Base branch:", names, default_base)
+        if base is None:
             return
-        with wx.TextEntryDialog(
-            self.dialog,
+        heads = [name for name in names if name != base]
+        head = self._choose_branch(
             "Compare against (head branch):",
-            "Compare Branches",
-            value=default_head,
-        ) as dlg:
-            if self._show_modal(dlg, "Compare Branches") != wx.ID_OK:
-                return
-            head = dlg.GetValue().strip()
-        if not head:
+            heads,
+            default_head if default_head in heads else heads[0],
+        )
+        if head is None:
             return
         self._set_status(f"Comparing {base}...{head}...")
         repo = self._repo
@@ -136,6 +139,18 @@ class GitHubBranchActionsMixin:
         threading.Thread(  # GATE-40-OK: two-branch comparison fetch.
             target=worker, daemon=True
         ).start()
+
+    def _choose_branch(self, prompt: str, names: list[str], preselect: str) -> str | None:
+        wx = self._wx
+        dlg = wx.SingleChoiceDialog(self.dialog, prompt, "Compare Branches", names)
+        try:
+            dlg.SetSelection(names.index(preselect) if preselect in names else 0)
+            if self._show_modal(dlg, "Compare Branches") != wx.ID_OK:
+                return None
+            index = dlg.GetSelection()
+        finally:
+            dlg.Destroy()
+        return names[index] if 0 <= index < len(names) else None
 
     def _show_compare_dialog(self, comparison: GitHubBranchComparison) -> None:
         from quill.ui.github_compare_branches_dialog import GitHubCompareBranchesDialog
@@ -172,6 +187,7 @@ class GitHubBranchActionsMixin:
             return
         self._set_status(f"Deleting {model.name}...")
         branch_name = model.name
+        repo = self._repo  # the confirmed repository, even if the box changes meanwhile
 
         def worker() -> None:
             wx = self._wx
@@ -179,7 +195,7 @@ class GitHubBranchActionsMixin:
 
             provider = GitHubRepoAdminProvider(self._provider.token or "")
             try:
-                provider.delete_branch(self._repo, branch_name)
+                provider.delete_branch(repo, branch_name)
             except GitHubRepoAdminError as exc:
                 wx.CallAfter(self._set_status, f"Error: {exc}")
                 return

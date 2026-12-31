@@ -146,15 +146,24 @@ class GitHubWorkbenchCodeScanningMixin:
             return Path(box.GetPath())
 
     def _do_upload_sarif(self, ref: Any, _row: object) -> None:
-        from quill.core.github.code_scanning_tools import sarif_status, upload_sarif
+        from quill.ui.github_workbench_default_branch import ask_branch_from_default
 
         path = self._pick_sarif()
         if path is None:
             return
-        branch = self._ask_text("Upload SARIF File", "Results are for which branch?", value="main")
-        if not branch:
-            return
-        api, repo = self.github_api(), ref.instance
+        repo = ref.instance
+        ask_branch_from_default(
+            self,
+            repo,
+            "Upload SARIF File",
+            "Results are for which branch?",
+            lambda branch: self._send_sarif(repo, path, branch),
+        )
+
+    def _send_sarif(self, repo: str, path: Path, branch: str) -> None:
+        from quill.core.github.code_scanning_tools import sarif_status, upload_sarif
+
+        api = self.github_api()
 
         def sent(result: Any) -> None:
             said, upload = result

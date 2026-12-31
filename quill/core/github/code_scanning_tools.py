@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import base64
 import gzip
+import io
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -148,14 +149,29 @@ def instances(api: GitHubApi, repo: str, number: int) -> list[str]:
     return [_place(raw) for raw in data or () if isinstance(raw, Mapping)]
 
 
+_CHUNK = 1024 * 1024
+
+
 def _encoded(path: Path) -> str:
-    packed = gzip.compress(path.read_bytes())
-    if len(packed) > SARIF_LIMIT:
-        raise CodeScanningError(
-            f"{path.name} is {len(packed) // (1024 * 1024)} MB once compressed; GitHub takes "
-            "at most 10 MB. Split the results into smaller files."
-        )
-    return base64.b64encode(packed).decode("ascii")
+    """*path* gzipped and base64-encoded, read a chunk at a time.
+
+    Reading the whole file first held all of it in memory before the size was
+    known (#4689 row 22); now the compressed size is checked as it grows, so
+    no more than GitHub's 10 MB (plus one chunk) is ever held.
+    """
+    packed = io.BytesIO()
+    too_big = CodeScanningError(
+        f"{path.name} is more than 10 MB once compressed; GitHub takes at most 10 MB. "
+        "Split the results into smaller files."
+    )
+    with path.open("rb") as source, gzip.GzipFile(fileobj=packed, mode="wb") as zipped:
+        while chunk := source.read(_CHUNK):
+            zipped.write(chunk)
+            if packed.tell() > SARIF_LIMIT:
+                raise too_big
+    if packed.tell() > SARIF_LIMIT:
+        raise too_big
+    return base64.b64encode(packed.getvalue()).decode("ascii")
 
 
 def _head(api: GitHubApi, repo: str, branch: str) -> str:
@@ -173,10 +189,11 @@ def upload_sarif(api: GitHubApi, repo: str, path: Path, branch: str) -> tuple[st
     """Upload *path*'s results against *branch*'s newest commit: (sentence, upload id)."""
     if not path.is_file():
         raise CodeScanningError(f"{path.name} is not a file QUILL can read.")
+    sarif = _encoded(path)  # refuse an oversized file before asking GitHub anything
     body = {
         "commit_sha": _head(api, repo, branch),
         "ref": f"refs/heads/{branch}",
-        "sarif": _encoded(path),
+        "sarif": sarif,
         "tool_name": path.stem,
     }
     try:

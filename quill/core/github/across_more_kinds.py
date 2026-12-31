@@ -5,7 +5,8 @@ one repository as :class:`~quill.core.github.across_by_name.Copy` rows, which
 :func:`quill.core.github.across_by_name.survey` gathers by name like labels:
 
 - **Tags** by name, each with the commit it points at ("v3.2.0: in 4 of 4
-  repositories, 4 different commits"). GitHub lists the newest 100 here.
+  repositories, 4 different commits"). Every page is read; past
+  a thousand the repository is listed as could not be read.
 - **Branches** by name, with whether each is the default and protected, and
   how many open pull requests are based on it (what a rename retargets).
 - **Environments** by name: wait timer, required reviewers, whether a person
@@ -30,12 +31,14 @@ from collections.abc import Mapping
 from typing import Any
 
 from quill.core.github.across_by_name import Copy
+from quill.core.github.across_paging import read_all
 
 __all__ = ["environment_props", "hook_props", "read_copies", "variable_value"]
 
 
-def _get(api: Any, path: str, query: Mapping[str, str] | None = None) -> Any:
-    return api.rest("GET", path, query=dict(query or {"per_page": "100"})).data
+def _all(api: Any, path: str, query: Mapping[str, str] | None = None, key: str = "") -> Any:
+    """Every page of *path* (#4689 row 19): a 101st entry is not "missing"."""
+    return read_all(api, path, query, key=key)
 
 
 def _entries(data: Any, key: str = "") -> list[Mapping[str, Any]]:
@@ -46,7 +49,7 @@ def _entries(data: Any, key: str = "") -> list[Mapping[str, Any]]:
 
 def _tags(api: Any, repo: str) -> list[Copy]:
     found = []
-    for entry in _entries(_get(api, f"/repos/{repo}/tags")):
+    for entry in _entries(_all(api, f"/repos/{repo}/tags")):
         commit = entry.get("commit")
         sha = str(commit.get("sha") or "") if isinstance(commit, Mapping) else ""
         name = str(entry.get("name") or "")
@@ -57,12 +60,12 @@ def _tags(api: Any, repo: str) -> list[Copy]:
 
 def _branches(api: Any, repo: str, default_branch: str) -> list[Copy]:
     based: dict[str, int] = {}
-    for pull in _entries(_get(api, f"/repos/{repo}/pulls", {"state": "open", "per_page": "100"})):
+    for pull in _entries(_all(api, f"/repos/{repo}/pulls", {"state": "open"})):
         base = pull.get("base")
         ref = str(base.get("ref") or "") if isinstance(base, Mapping) else ""
         based[ref] = based.get(ref, 0) + 1
     found = []
-    for entry in _entries(_get(api, f"/repos/{repo}/branches")):
+    for entry in _entries(_all(api, f"/repos/{repo}/branches")):
         name = str(entry.get("name") or "")
         if not name:
             continue
@@ -108,7 +111,7 @@ def environment_props(
 
 def _environments(api: Any, repo: str) -> list[Copy]:
     found = []
-    for entry in _entries(_get(api, f"/repos/{repo}/environments"), "environments"):
+    for entry in _entries(_all(api, f"/repos/{repo}/environments", key="environments")):
         name = str(entry.get("name") or "")
         if name:
             props, extra = environment_props(entry)
@@ -118,7 +121,7 @@ def _environments(api: Any, repo: str) -> list[Copy]:
 
 def _secrets(api: Any, repo: str) -> list[Copy]:
     found = []
-    for entry in _entries(_get(api, f"/repos/{repo}/actions/secrets"), "secrets"):
+    for entry in _entries(_all(api, f"/repos/{repo}/actions/secrets", key="secrets")):
         name = str(entry.get("name") or "")
         if name:
             changed = (("updated", str(entry.get("updated_at") or "")[:10]),)
@@ -132,7 +135,7 @@ def variable_value(entry: Mapping[str, Any]) -> tuple[tuple[str, str], ...]:
 
 def _variables(api: Any, repo: str) -> list[Copy]:
     found = []
-    for entry in _entries(_get(api, f"/repos/{repo}/actions/variables"), "variables"):
+    for entry in _entries(_all(api, f"/repos/{repo}/actions/variables", key="variables")):
         name = str(entry.get("name") or "")
         if name:
             found.append(Copy(repo, name, variable_value(entry), name))
@@ -153,7 +156,7 @@ def hook_props(entry: Mapping[str, Any]) -> tuple[tuple[str, str], ...]:
 
 def _webhooks(api: Any, repo: str) -> list[Copy]:
     found = []
-    for entry in _entries(_get(api, f"/repos/{repo}/hooks")):
+    for entry in _entries(_all(api, f"/repos/{repo}/hooks")):
         config = entry.get("config")
         url = str(config.get("url") or "") if isinstance(config, Mapping) else ""
         if url:
@@ -165,7 +168,7 @@ def _deploy_keys(api: Any, repo: str) -> list[Copy]:
     from quill.core.github.account_keys import fingerprint
 
     found = []
-    for entry in _entries(_get(api, f"/repos/{repo}/keys")):
+    for entry in _entries(_all(api, f"/repos/{repo}/keys")):
         title = str(entry.get("title") or "")
         if title:
             key = str(entry.get("key") or "")
@@ -179,7 +182,9 @@ def _deploy_keys(api: Any, repo: str) -> list[Copy]:
 
 def _autolinks(api: Any, repo: str) -> list[Copy]:
     found = []
-    for entry in _entries(_get(api, f"/repos/{repo}/autolinks")):
+    # GitHub answers every autolink at once; this endpoint takes no page.
+    answer = api.rest("GET", f"/repos/{repo}/autolinks").data
+    for entry in _entries(answer):
         prefix = str(entry.get("key_prefix") or "")
         if prefix:
             props = (

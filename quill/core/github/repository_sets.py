@@ -183,7 +183,8 @@ class RepositorySets:
             return f"There is no set called {old}."
         if not target:
             return "A set needs a name."
-        if target != old and target.casefold() in {n.casefold() for n in self.sets}:
+        others = {n.casefold() for n in self.sets if n != old}  # "work" to "Work" is a rename
+        if target != old and target.casefold() in others:
             return f"There is already a set called {target}."
         self.sets = {target if k == old else k: v for k, v in self.sets.items()}
         if old in self.filters:

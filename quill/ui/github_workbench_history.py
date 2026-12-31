@@ -146,17 +146,35 @@ class GitHubWorkbenchHistoryMixin:
             return
         api = self.github_api()
 
-        def done(outcome: SaveOutcome) -> None:
+        def work() -> SaveOutcome | Exception:
+            # A failure comes back as a value so the change stays on the redo
+            # stack instead of being lost with the error (#4689 row 73).
+            try:
+                return redo(api, sheet, entry.ident, entry.as_changes())
+            except Exception as exc:  # noqa: BLE001 - said, and Redo can try again
+                return exc
+
+        def done(outcome: SaveOutcome | Exception) -> None:
+            if isinstance(outcome, Exception):
+                stack.append(index)
+                self._say(f"Could not redo {entry.target}: {outcome}. Redo can try again.")
+                return
             if outcome.conflicts:
                 stack.append(index)
                 self._say(sentence(entry.target, outcome) + " Redo needs the older value back.")
                 return
-            if outcome.done:
-                log.mark_undone(index, False)
-            self._say("Redone. " + sentence(entry.target, outcome))
+            if not outcome.done:
+                stack.append(index)
+                self._say(
+                    "Nothing was redone. "
+                    + sentence(entry.target, outcome)
+                    + " Redo can try again."
+                )
+                return
+            log.mark_undone(index, False)
+            lead = "Redone. " if outcome.ok else "Partly redone. "
+            self._say(lead + sentence(entry.target, outcome))
             if self.frame is not None:
                 self.frame.reload()
 
-        self._background(
-            "redo the change", lambda: redo(api, sheet, entry.ident, entry.as_changes()), done
-        )
+        self._background("redo the change", work, done)

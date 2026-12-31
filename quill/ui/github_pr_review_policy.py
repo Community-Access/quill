@@ -73,7 +73,15 @@ class GitHubPullReviewPolicyMixin:
             )
             return
         updated = replace(state, merge_policy=policy, merge_queue_state=queue_state)
-        self._refresh_ready(updated, self._threads, self._diff)
+        # Keep the one-line summary, and let this check say its own result
+        # instead of a second "Review loaded" (#4689 row 67).
+        self._refresh_ready(
+            updated,
+            self._threads,
+            self._diff,
+            getattr(self, "_summary_info", None),
+            announce=False,
+        )
         self._status.SetLabel(
             f"Merge policy checked for pull request head {expected_sha[:12] or 'unknown'}; "
             "refresh the review to recheck after new commits."

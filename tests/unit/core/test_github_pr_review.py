@@ -374,6 +374,23 @@ def test_fetch_review_state_includes_legacy_commit_status_contexts() -> None:
     assert "All legacy checks passed" in state.checks[0].summary
 
 
+def test_review_checks_keep_only_the_newest_status_per_context() -> None:
+    """#4689 row 27: an old failure listed beside the newer success for one context."""
+
+    def status(state: str, at: str) -> SimpleNamespace:
+        return SimpleNamespace(
+            context="legacy-ci", state=state, target_url="", description=state, updated_at=at
+        )
+
+    newest_first = [status("success", "2026-12-02T00:00:00Z"), status("failure", "2026-12-01")]
+    client, _repo = _client(_full_pull(), statuses=newest_first)
+    state = client.fetch_review_state("o/r", 7)
+    assert [(c.name, c.conclusion) for c in state.checks] == [("legacy-ci", "success")]
+    client, _repo = _client(_full_pull(), statuses=list(reversed(newest_first)))
+    state = client.fetch_review_state("o/r", 7)
+    assert [(c.name, c.conclusion) for c in state.checks] == [("legacy-ci", "success")]
+
+
 def test_policy_readiness_checks_legacy_status_contexts() -> None:
     status = SimpleNamespace(
         context="legacy-ci",
@@ -488,6 +505,25 @@ def test_non_success_check_cannot_be_reported_as_ready(conclusion: str) -> None:
         "One or more check runs are pending or not successful; "
         "GitHub determines which checks are required."
     )
+
+
+@pytest.mark.parametrize("conclusion", ["skipped", "neutral", "SKIPPED"])
+def test_skipped_and_neutral_checks_do_not_block_readiness(conclusion: str) -> None:
+    """#4689 row 31: anything but "success" was counted as unsuccessful."""
+    checks = (
+        GitHubCheckRun("CI", "completed", "success"),
+        GitHubCheckRun("Docs", "completed", conclusion),
+    )
+    unknown = "One or more check runs are pending or not successful"
+    assert not _state(checks=checks).merge_readiness.startswith(unknown)
+    policy = GitHubMergePolicy(
+        base_branch="main",
+        branch_protection_available=True,
+        branch_protection_enabled=True,
+        required_checks=("Docs",),
+    )
+    said = _state(merge_policy=policy, checks=checks).merge_readiness
+    assert said.startswith("GitHub reports no merge conflict;"), said
 
 
 def test_pending_check_cannot_be_reported_as_ready() -> None:

@@ -115,13 +115,33 @@ def _sha_of(api: GitHubApi, repo: str, path: str, branch: str) -> str:
     return str((data or {}).get("sha") or "") if isinstance(data, dict) else ""
 
 
-def find_practice(api: GitHubApi, login: str) -> str:
-    """``login/quill-practice`` when it exists, else ``""``."""
+def _practice_data(api: GitHubApi, login: str) -> dict[str, object]:
     try:
         data = api.rest("GET", f"/repos/{login}/{PRACTICE_NAME}").data
     except Exception:  # noqa: BLE001 - 404 is "not made yet"
-        return ""
-    return str((data or {}).get("full_name") or "") if isinstance(data, dict) else ""
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def find_practice(api: GitHubApi, login: str) -> str:
+    """``login/quill-practice`` when it exists, else ``""``."""
+    return str(_practice_data(api, login).get("full_name") or "")
+
+
+def _made_by_quill(data: dict[str, object], login: str) -> bool:
+    """QUILL's mark: its own description, private, owned by *login*, not a fork.
+
+    A name is not proof (#4689 row 28): anyone can have a repository called
+    quill-practice, and Delete It must never take one QUILL did not make.
+    """
+    owner = data.get("owner")
+    owner_login = str(owner.get("login") or "") if isinstance(owner, dict) else ""
+    return (
+        str(data.get("description") or "").strip() == _MARK
+        and data.get("private") is True
+        and not data.get("fork")
+        and owner_login.casefold() == login.casefold()
+    )
 
 
 def create_practice(
@@ -196,9 +216,16 @@ def delete_practice(api: GitHubApi, login: str) -> str:
     """Delete ``login/quill-practice``; returns the sentence to say."""
     from quill.core.github.rest_transport import GitHubRestError
 
-    repo = find_practice(api, login)
+    data = _practice_data(api, login)
+    repo = str(data.get("full_name") or "")
     if not repo:
         return f"There is no {PRACTICE_NAME} repository in {login} to delete."
+    if not _made_by_quill(data, login):
+        raise PracticeError(
+            f"{repo} has the practice name, but not the description QUILL gives the "
+            "repository it makes, so QUILL will not delete it. If it is yours to delete, "
+            "delete it on GitHub, from the repository's Settings."
+        )
     try:
         api.rest("DELETE", f"/repos/{repo}")
     except GitHubRestError as exc:

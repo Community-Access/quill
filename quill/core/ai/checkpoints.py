@@ -50,6 +50,19 @@ MAX_COPY_BYTES = 5 * 1024 * 1024
 MAX_FILES = 5000
 
 Snapshot = dict[str, str]  # project-relative path -> sha256 of its bytes
+#: The prefix of a snapshot entry for a file too large to copy. It records
+#: that the file existed (and its size and time, so a change is still seen),
+#: which is what stops Undo mistaking it for a file the turn created and
+#: deleting it (#4689 row 14).
+LARGE_PREFIX = "large:"
+
+
+def _large_marker(size: int, mtime_ns: int) -> str:
+    return f"{LARGE_PREFIX}{size}:{mtime_ns}"
+
+
+def _is_large(entry: str | None) -> bool:
+    return entry is not None and entry.startswith(LARGE_PREFIX)
 
 
 class CheckpointError(CodedError):
@@ -120,7 +133,7 @@ class CheckpointStore:
         except OSError:
             return None
         if stat.st_size > MAX_COPY_BYTES:
-            return None
+            return _large_marker(stat.st_size, stat.st_mtime_ns)
         cached = self._hash_cache.get(rel)
         if cached and cached[0] == stat.st_mtime_ns and cached[1] == stat.st_size:
             return cached[2]
@@ -236,9 +249,15 @@ class CheckpointStore:
             )
         restored: list[str] = []
         removed: list[str] = []
+        kept: list[str] = []
         for rel in changed:
             path = self._project.resolve(rel)
             digest = turn.before.get(rel)
+            if _is_large(digest):
+                # It existed and was too large to copy: never delete it, and
+                # there is no copy to put back, so leave it and say so.
+                kept.append(rel)
+                continue
             if digest is None:
                 path.unlink(missing_ok=True)
                 removed.append(rel)
@@ -248,25 +267,34 @@ class CheckpointStore:
         self._hash_cache.clear()
         self._save(turns[:-1])
         return UndoReport(
-            True, _undo_sentence(turn.number, restored, removed), tuple(restored), tuple(removed)
+            True,
+            _undo_sentence(turn.number, restored, removed, kept),
+            tuple(restored),
+            tuple(removed),
         )
 
     def before_text(self, turn: TurnRecord, rel: str) -> str:
         """A file as it was before *turn*, for the comparison the refusal offers."""
         digest = turn.before.get(rel)
-        if digest is None:
+        if digest is None or _is_large(digest):
             return ""
         return (self._objects / digest).read_bytes().decode("utf-8", errors="replace")
 
     @staticmethod
     def _current_hash(path: Path) -> str | None:
+        """The file's snapshot entry now, in the same form :meth:`_hash` records."""
         try:
+            stat = path.stat()
+            if stat.st_size > MAX_COPY_BYTES:
+                return _large_marker(stat.st_size, stat.st_mtime_ns)
             return hashlib.sha256(path.read_bytes()).hexdigest()
         except OSError:
             return None
 
 
-def _undo_sentence(number: int, restored: list[str], removed: list[str]) -> str:
+def _undo_sentence(
+    number: int, restored: list[str], removed: list[str], kept: list[str] | None = None
+) -> str:
     parts: list[str] = []
     if restored:
         names = " and ".join(restored) if len(restored) <= 2 else f"{len(restored)} files"
@@ -276,5 +304,9 @@ def _undo_sentence(number: int, restored: list[str], removed: list[str]) -> str:
     if removed:
         names = " and ".join(removed) if len(removed) <= 2 else f"{len(removed)} new files"
         parts.append(f"removed {names}")
+    if kept:
+        names = " and ".join(kept) if len(kept) <= 2 else f"{len(kept)} files"
+        state = "it is" if len(kept) == 1 else "they are"
+        parts.append(f"left {names} as {state}: too large to keep a copy of")
     body = "; ".join(parts) if parts else "nothing needed changing"
     return f"Undid turn {number}. {body[0].upper()}{body[1:]}."

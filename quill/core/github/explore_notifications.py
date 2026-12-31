@@ -39,6 +39,12 @@ class ExploreNotificationsMixin:
         self._last_modified: dict[str, str] = {}
         self.notifications_loaded_at = ""
         self.inbox_rules_note = ""
+        # What inbox rules already sent this session (#4689 row 23): a thread
+        # is changed once per update, so a refresh, or a 304 that replays the
+        # cached inbox, never writes again; a refused id is not retried on
+        # every redraw.
+        self._rules_sent: set[tuple[str, str]] = set()
+        self._rules_refused: set[str] = set()
 
     def notification_wait_seconds(self, include_read: bool) -> int:
         """Seconds until GitHub's poll interval allows another check of this query."""
@@ -70,21 +76,38 @@ class ExploreNotificationsMixin:
         if not rules or not self._provider.is_authenticated:
             return notes
         run = apply_rules(rules, notes)
-        failed, done = 0, set()
+        version = {n.id: (n.id, n.updated_at) for n in notes}
+        failed, held, done = 0, 0, set()
+
+        def due(note_id: str) -> bool:
+            nonlocal held
+            if note_id in self._rules_refused:
+                held += 1
+                return False
+            return version.get(note_id, (note_id, "")) not in self._rules_sent
+
         for note_id in run.done:
+            if not due(note_id):
+                continue
+            self._rules_sent.add(version.get(note_id, (note_id, "")))
             try:
                 self._provider.mark_notification_done(note_id)
             except Exception:  # noqa: BLE001 - one refusal must not stop the rest
                 failed += 1
+                self._rules_refused.add(note_id)
                 continue
             self._forget(note_id)
             done.add(note_id)
         read = set()
         for note_id in run.read:
+            if not due(note_id):
+                continue
+            self._rules_sent.add(version.get(note_id, (note_id, "")))
             try:
                 self._provider.mark_notification_read(note_id)
             except Exception:  # noqa: BLE001
                 failed += 1
+                self._rules_refused.add(note_id)
                 continue
             self._mark_cached_read(note_id)
             read.add(note_id)
@@ -92,6 +115,8 @@ class ExploreNotificationsMixin:
         kept += [n for n in notes if n.id in run.done and n.id not in done]
         said = RuleRun(done=sorted(done), read=sorted(read), to_top=run.to_top).sentence
         could_not = f"{failed} could not be changed on GitHub." if failed else ""
+        if held:
+            could_not += f" {held} refused earlier {'is' if held == 1 else 'are'} not retried."
         self.inbox_rules_note = f"{said} {could_not}".strip()
         return kept
 

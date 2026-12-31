@@ -27,6 +27,7 @@ from typing import Any
 
 from quill.core.github import rulesets as ruleset_words
 from quill.core.github.items_errors import GitHubItemsError
+from quill.core.github.provider_gates import require_write
 from quill.core.github.rest_transport import (
     GitHubRestError,
     RestResponse,
@@ -135,11 +136,7 @@ class GitHubOrgAdmin:
         return response.data
 
     def _write(self, action: str) -> None:
-        if not self._token:
-            raise GitHubItemsError(
-                f"To {action} you need a signed-in GitHub account; "
-                "the anonymous viewer is read-only."
-            )
+        require_write(self._token, action)  # token, Dry Run and Safe Mode (#4689 row 7)
 
     @staticmethod
     def _org(org: str) -> str:

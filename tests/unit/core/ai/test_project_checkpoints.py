@@ -139,3 +139,36 @@ def test_any_mix_of_accepted_changes_undoes_byte_for_byte(tmp_path: Path, seed: 
     if not undo.ok:
         assert undo.sentence == "There is no agent turn to undo in this project."
     assert _tree(root) == before
+
+
+def test_undo_never_deletes_a_file_that_was_too_large_to_copy(setup) -> None:
+    # #4689 row 14: a file over the copy limit had no "before" entry, so a turn
+    # that shrank it looked like one that created it, and Undo deleted it.
+    from quill.core.ai import checkpoints
+
+    project, store = setup
+    big = project.root / "big.txt"
+    big.write_bytes(b"x" * (checkpoints.MAX_COPY_BYTES + 1))
+    store.ensure_turn()
+    big.write_bytes(b"small now\n")
+    store.close_turn()
+    report = store.undo_last()
+    assert report.ok, report.sentence
+    assert big.exists() and big.read_bytes() == b"small now\n"
+    assert "big.txt" not in report.removed
+    assert "too large" in report.sentence
+
+
+def test_an_untouched_large_file_is_not_called_edited_since(setup) -> None:
+    from quill.core.ai import checkpoints
+
+    project, store = setup
+    (project.root / "big.txt").write_bytes(b"x" * (checkpoints.MAX_COPY_BYTES + 1))
+    changes = ChangeSet()
+    changes.propose_edit("a.py", "a = 1\n", "a = 2\n")
+    store.ensure_turn()
+    assert changes.apply(project.resolve).ok
+    store.close_turn()
+    report = store.undo_last()
+    assert report.ok, report.sentence
+    assert (project.root / "a.py").read_text(encoding="utf-8") == "a = 1\n"

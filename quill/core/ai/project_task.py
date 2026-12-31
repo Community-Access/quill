@@ -393,7 +393,11 @@ class ProjectTaskRunner:
 
         def handler(args: dict[str, Any]) -> Any:
             self._steps += 1
-            if self._steps == MAX_STEPS + 1 and not self.ui.keep_going(MAX_STEPS):
+            done = self._steps - 1
+            # Ask at every boundary (after 40, 80, ...), not only the first:
+            # one yes is consent for the next 40 steps, not for the rest
+            # (#4689 row 16).
+            if done and done % MAX_STEPS == 0 and not self.ui.keep_going(done):
                 self.cancel()
                 return "The person stopped the task here. End your turn."
             return inner(args)

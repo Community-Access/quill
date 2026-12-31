@@ -11,7 +11,7 @@ says so inside the line instead of hiding the whole repository.
 Reads, per repository, through the Workbench's one
 :class:`~quill.core.github.workbench_api.GitHubApi`: ``GET /repos/{r}``, the
 default branch's head (``GET /repos/{r}/commits/{branch}``), its combined
-status (``.../commits/{sha}/status``), open pull requests
+status (``.../commits/{sha}/status``) and check runs (``.../check-runs``), open pull requests
 (``GET /repos/{r}/pulls``), the latest release (``.../releases/latest``) and
 open Dependabot alerts (``.../dependabot/alerts``). All are rows the
 Workbench already covers; nothing new leaves the machine.
@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.github.across import why_failed
+from quill.core.github.run_actions import combine_check_status
 
 __all__ = ["FleetRow", "read_fleet"]
 
@@ -86,20 +87,38 @@ def _data(api: Any, path: str, query: Mapping[str, str] | None = None) -> Any:
 
 
 def _checks(api: Any, repo: str, sha: str) -> str:
+    """Legacy statuses *and* check runs (Actions), folded into one word.
+
+    Reading only the combined status said "no status checks reported" for
+    every repository whose checks are GitHub Actions, which report as check
+    runs and never appear there (#4689 row 18).
+    """
+    errors: list[str] = []
     try:
-        data = _data(api, f"/repos/{repo}/commits/{sha}/status")
+        status = _data(api, f"/repos/{repo}/commits/{sha}/status")
     except Exception as exc:  # noqa: BLE001 - a part, not the repository
-        return f"checks could not be read, {why_failed(exc)}"
-    state = str(data.get("state") or "") if isinstance(data, Mapping) else ""
-    total = int(data.get("total_count") or 0) if isinstance(data, Mapping) else 0
-    if not total:
-        return "no status checks reported"
-    return {
-        "success": "checks passing",
-        "failure": "checks failing",
-        "error": "checks erroring",
-        "pending": "checks pending",
-    }.get(state, f"checks {state or 'unknown'}")
+        status, errors = None, [why_failed(exc)]
+    try:
+        runs = _data(api, f"/repos/{repo}/commits/{sha}/check-runs", {"per_page": str(_PAGE)})
+    except Exception as exc:  # noqa: BLE001
+        runs = None
+        errors.append(why_failed(exc))
+    if isinstance(status, Mapping) and not isinstance(status.get("statuses"), list):
+        # A combined status without its list still says how it stands overall.
+        total = int(status.get("total_count") or 0)
+        state = str(status.get("state") or "")
+        listed = [{"context": "combined status", "state": state}] if total else []
+        status = {**status, "statuses": listed}
+    combined = combine_check_status(sha, dict(status) if status else None, runs)
+    if not combined.checks:
+        if errors:
+            return f"checks could not be read, {errors[0]}"
+        return "no checks reported"
+    states = {check.state for check in combined.checks}
+    word = "failing" if "fail" in states else "pending" if "pending" in states else "passing"
+    if errors:
+        return f"checks {word} so far, some could not be read, {errors[0]}"
+    return f"checks {word}"
 
 
 def _pulls(api: Any, repo: str) -> str:

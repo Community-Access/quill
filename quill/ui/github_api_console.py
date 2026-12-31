@@ -237,10 +237,16 @@ class GitHubApiConsole:
             return reply.data if reply.data is not None else {"status": reply.status}
 
         def done(answer: Any) -> None:
-            self.show_answer(answer)
             target = "GraphQL" if method == "GRAPHQL" else f"{method} {bare}"
+            # The write already happened on GitHub: its Change History entry
+            # must not depend on the window still being open (#4689 row 58).
             if writes:
                 self._record(method, target)
+            try:
+                self.show_answer(answer)
+            except RuntimeError:  # the console closed while the call was out
+                self.provider._say(f"{target}: answered after the console closed.")
+                return
             self.provider._say(f"{target}: answered.")
 
         def failed(error: BaseException) -> None:

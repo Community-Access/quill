@@ -277,9 +277,10 @@ class Survey:
 
 
 def _list(api: Any, path: str, query: Mapping[str, str] | None = None) -> list[Any]:
-    answer = api.rest("GET", path, query=dict(query or {"per_page": "100"}))
-    data = answer.data
-    return data if isinstance(data, list) else []
+    """Every page (#4689 row 19): the 101st label is not "missing" from its repository."""
+    from quill.core.github.across_paging import read_all
+
+    return read_all(api, path, query)
 
 
 def _label_copies(api: Any, repo: str) -> list[Copy]:
@@ -297,8 +298,7 @@ def _label_copies(api: Any, repo: str) -> list[Copy]:
 
 def _milestone_copies(api: Any, repo: str) -> list[Copy]:
     found = []
-    query = {"state": "all", "per_page": "100"}
-    for entry in _list(api, f"/repos/{repo}/milestones", query):
+    for entry in _list(api, f"/repos/{repo}/milestones", {"state": "all"}):
         if isinstance(entry, Mapping) and entry.get("title"):
             props = (
                 ("due_on", str(entry.get("due_on") or "")[:10]),

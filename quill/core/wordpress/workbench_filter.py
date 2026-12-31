@@ -129,28 +129,45 @@ def params_for(
 
 
 def resolve_terms(api: WordPressApi) -> Resolver:
-    """A resolver that finds terms by slug, then by name, on *api*'s site."""
+    """A resolver that finds terms by exact slug, then by exact name, on *api*'s site.
+
+    Never the first fuzzy search hit (#4689 row 47): a search for "News" also
+    finds "Old News", so only a term whose name or slug *is* the text counts,
+    two such terms are refused as ambiguous, and digits are an id only when no
+    term is called that.
+    """
 
     def resolve(base: str, values: list[str]) -> list[str]:
         known = tx.cached_taxonomies(api) or {}
         route = next((t.route for t in known.values() if t.rest_base == base), f"wp/v2/{base}")
-        ids: list[str] = []
-        for text in values:
-            if text.isdigit():
-                ids.append(text)
-                continue
-            try:
-                found = api.get(route, slug=text, _fields="id") or api.get(
-                    route, search=text, _fields="id"
-                )
-            except WordPressApiError:
-                found = []
-            if not isinstance(found, list) or not found or not isinstance(found[0], dict):
-                raise wq.QueryError(f"There is no {base} called {text} on this site.")
-            ids.append(str(found[0].get("id", 0)))
-        return ids
+        return [_exact_term(api, route, base, text) for text in values]
 
     return resolve
+
+
+def _exact_term(api: WordPressApi, route: str, base: str, text: str) -> str:
+    from html import unescape
+
+    want = text.strip().casefold()
+    try:
+        found = api.get(route, slug=text, _fields="id,name,slug") or api.get(
+            route, search=text, _fields="id,name,slug", per_page=100
+        )
+    except WordPressApiError:
+        found = []
+    rows = [r for r in found if isinstance(r, dict)] if isinstance(found, list) else []
+    exact = {
+        str(r.get("id", 0))
+        for r in rows
+        if want in (str(r.get("slug", "")).casefold(), unescape(str(r.get("name", ""))).casefold())
+    }
+    if len(exact) > 1:
+        raise wq.QueryError(f"More than one {base} is called {text}; give its id instead.")
+    if exact:
+        return exact.pop()
+    if text.isdigit():
+        return text
+    raise wq.QueryError(f"There is no {base} called {text} on this site.")
 
 
 def local_matches(row: WbRow, conditions: Sequence[Condition]) -> bool:

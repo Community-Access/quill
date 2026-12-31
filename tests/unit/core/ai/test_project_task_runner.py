@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,7 @@ from quill.core.ai.approvals import ApprovalChoice
 from quill.core.ai.change_set import ChangeSet
 from quill.core.ai.harness import HarnessCapabilities, HarnessResult
 from quill.core.ai.project import Project
-from quill.core.ai.project_task import ProjectTaskRunner
+from quill.core.ai.project_task import MAX_STEPS, ProjectTaskRunner
 from quill.core.ai.project_tools import (
     COACH_TOOL_NAMES,
     apply_search_replace,
@@ -355,3 +356,43 @@ def test_gate_project_review_no_tool_writes_files(name: str) -> None:
                 ), f"{name} line {node.lineno} opens a file for writing"
             if attr in ("write_text_atomic", "write_bytes_atomic"):
                 assert name == "project_task.py", f"{name} writes through the atomic writer"
+
+
+class _CountingUi(_Ui):
+    def __init__(self) -> None:
+        super().__init__()
+        self.asked_at: list[int] = []
+
+    def keep_going(self, steps: int) -> bool:
+        self.asked_at.append(steps)
+        return True
+
+
+@dataclass
+class _StubTool:
+    handler: Any
+
+
+def test_the_step_budget_is_asked_again_at_every_boundary(project: Project, tmp_path: Path) -> None:
+    # #4689 row 16: one "Continue?" after 40 steps used to let the task run
+    # unbounded; consent now covers the next 40 steps only.
+    ui = _CountingUi()
+    runner, _harness = _runner(project, [], ui, tmp_path)
+    counted = runner._counted(_StubTool(handler=lambda _args: "ok"))  # type: ignore[arg-type]
+    for _ in range(MAX_STEPS * 3 + 1):
+        assert counted.handler({}) == "ok"
+    assert ui.asked_at == [MAX_STEPS, MAX_STEPS * 2, MAX_STEPS * 3]
+
+
+def test_declining_at_a_later_boundary_stops_the_task(project: Project, tmp_path: Path) -> None:
+    class _SecondNo(_CountingUi):
+        def keep_going(self, steps: int) -> bool:
+            super().keep_going(steps)
+            return len(self.asked_at) < 2
+
+    ui = _SecondNo()
+    runner, _harness = _runner(project, [], ui, tmp_path)
+    counted = runner._counted(_StubTool(handler=lambda _args: "ok"))  # type: ignore[arg-type]
+    answers = [counted.handler({}) for _ in range(MAX_STEPS * 2 + 1)]
+    assert answers[-1].startswith("The person stopped the task")
+    assert answers.count("ok") == MAX_STEPS * 2

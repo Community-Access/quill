@@ -194,6 +194,8 @@ class _RunAccess(Protocol):
 
     def _require_write_access(self, action: str) -> None: ...
 
+    def _require_sign_in(self, action: str) -> None: ...
+
 
 def _call(
     action: str, call: Callable[[], RestResponse], *, expect: tuple[int, ...]
@@ -248,7 +250,7 @@ class GitHubRunActionsMixin:
     def fetch_pending_deployments(
         self: _RunAccess, full_name: str, run_id: int
     ) -> tuple[PendingDeployment, ...]:
-        self._require_write_access("read pending deployments")
+        self._require_sign_in("read pending deployments")
         path = f"{repo_path(full_name)}/actions/runs/{_positive(run_id, 'run')}/pending_deployments"
         response = _call(
             "load pending deployments",

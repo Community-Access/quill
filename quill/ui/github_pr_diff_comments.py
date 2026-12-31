@@ -470,6 +470,7 @@ class GitHubPullDiffCommentsMixin:
             style=self._line_style,
             body=body,
             can_post_now=not self._posting,
+            can_add_to_review=self._diff is self._whole_diff,
             announce_cb=self._announce,
             provider=self._provider,
             repository=self._repo,
@@ -478,6 +479,11 @@ class GitHubPullDiffCommentsMixin:
             return
         if choice.action == POST_NOW:
             self._post_line_comment(anchor, choice.body)
+            return
+        if self._diff is not self._whole_diff:
+            # A review is anchored to the pull request's latest revision; lines
+            # read in one commit belong to that commit (#4689 row 66).
+            self._announce("Only comments on the whole pull request can join your review.")
             return
         added = self._pending_store.add(
             self._repo, self._diff.number, anchor, choice.body, self._diff.head_sha

@@ -28,11 +28,10 @@ from urllib.parse import quote
 
 from quill.core.error_codes import CodedError
 from quill.core.github.permissions import ViewerContext, WriteTier, check
-from quill.core.github.sheet_outcome import SaveOutcome, sentence
+from quill.core.github.sheet_outcome import SaveOutcome, inverse, sentence
 from quill.core.github.sheet_values import as_sent
 from quill.core.github.workbench_api import GitHubApi, fill_path
 from quill.core.workbench.properties import (
-    MIXED,
     FieldChange,
     ListDelta,
     SheetSpec,
@@ -558,8 +557,11 @@ def save(
                 if change.key in request.keys:
                     outcome.failed.append((change, reason or "no reason was given"))
     failed_keys = {change.key for change, _reason in outcome.failed}
-    after = load(api, sheet, sheet.ident_after(ident, pending)).values
-    outcome.after = after
+    after: dict[str, Value] | None = None
+    try:  # #4689 row 1: a failed re-read must not turn an accepted write into a failure
+        after = load(api, sheet, sheet.ident_after(ident, pending)).values
+    except Exception as exc:  # noqa: BLE001 - the write stands; only its proof is missing
+        outcome.unconfirmed = (str(exc.args[0]) if exc.args else str(exc)) or "no reason"
     for change in pending:
         if change.key in failed_keys:
             continue
@@ -570,31 +572,16 @@ def save(
         write = sheet.write_for(change.key)
         if change.key in sheet.secret_fields:
             outcome.done.append(FieldChange(change.key, change.label, None, "(set)"))
+            continue
+        if after is None:  # GitHub accepted it; unread, so the sheet keeps what was sent
+            took, outcome.after[change.key] = True, intended
         elif write is not None and is_set(write):
-            if _set_took(change.before, intended, after.get(change.key)):
-                outcome.done.append(FieldChange(change.key, change.label, change.before, intended))
-            else:
-                outcome.not_taken.append(change)
-        elif _same(intended, after.get(change.key)):
+            took = _set_took(change.before, intended, after.get(change.key))
+        else:
+            took = _same(intended, after.get(change.key))
+        if took:
             outcome.done.append(FieldChange(change.key, change.label, change.before, intended))
         else:
             outcome.not_taken.append(change)
+    outcome.after = outcome.after if after is None else after
     return outcome
-
-
-def inverse(sheet: SheetDef, done: Sequence[FieldChange]) -> tuple[list[FieldChange], list[str]]:
-    """The changes that put *done* back, and the labels GitHub cannot reverse."""
-    back: list[FieldChange] = []
-    cannot: list[str] = []
-    for change in done:
-        write = sheet.write_for(change.key)
-        if write is None or not write.undo:
-            cannot.append(change.label)
-            continue
-        before = change.before
-        if before is MIXED or isinstance(before, ListDelta):
-            cannot.append(change.label)
-            continue
-        restored: Value = before if isinstance(before, (str, int, bool, tuple)) else None
-        back.append(FieldChange(change.key, change.label, change.after, restored))
-    return back, cannot

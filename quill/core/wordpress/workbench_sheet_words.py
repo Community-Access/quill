@@ -62,7 +62,11 @@ _ID_AT_END = re.compile(r"\((\d+)\)\s*$")
 
 
 def term_ids(values: Sequence[str], names: Mapping[str, int]) -> tuple[list[int], list[str]]:
-    """Ids for "News (12)", "12" or "News"; and the names that match nothing."""
+    """Ids for "News (12)", "12" or "News"; and the names that match nothing.
+
+    A term's own name wins over reading digits as an id (#4689 row 55): a tag
+    called "2024" or "Top (5)" is that tag, never term 2024 or term 5.
+    """
     ids: list[int] = []
     unknown: list[str] = []
     folded = {name.casefold(): ident for name, ident in names.items()}
@@ -71,12 +75,12 @@ def term_ids(values: Sequence[str], names: Mapping[str, int]) -> tuple[list[int]
         if not text:
             continue
         match = _ID_AT_END.search(text)
-        if match:
+        if text.casefold() in folded:
+            ids.append(folded[text.casefold()])
+        elif match:
             ids.append(int(match.group(1)))
         elif text.isdigit():
             ids.append(int(text))
-        elif text.casefold() in folded:
-            ids.append(folded[text.casefold()])
         else:
             unknown.append(text)
     return ids, unknown

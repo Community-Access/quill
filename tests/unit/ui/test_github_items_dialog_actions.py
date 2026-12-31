@@ -676,6 +676,22 @@ def test_edit_current_comment(dlg, monkeypatch: pytest.MonkeyPatch) -> None:
     assert dlg._provider.edited_comments == [("owner/repo", 42, "typo here")]
 
 
+def test_edit_comment_is_multiline_and_keeps_line_breaks(dlg, monkeypatch) -> None:
+    """#4689 row 61: a comment is paragraphs; a one-line box flattened them."""
+    dlg._comments = [{"id": "42", "author": "me", "body": "one\n\ntwo"}]
+    dlg._current_comment = 0
+    styles: list[int] = []
+
+    def entry(*_a: Any, **k: Any) -> _FakeTextEntry:
+        styles.append(k.get("style", 0))
+        return _FakeTextEntry("one\n\ntwo, fixed")
+
+    monkeypatch.setattr(wx, "TextEntryDialog", entry)
+    dlg._edit_current_comment()
+    assert styles and styles[0] & wx.TE_MULTILINE
+    assert dlg._provider.edited_comments == [("owner/repo", 42, "one\n\ntwo, fixed")]
+
+
 def test_edit_without_a_navigated_comment(dlg) -> None:
     dlg._comments = []
     dlg._current_comment = -1

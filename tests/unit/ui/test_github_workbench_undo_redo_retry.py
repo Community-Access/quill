@@ -124,3 +124,30 @@ def test_retry_failed_reads_each_failed_row_again_and_finishes_it(bench, monkeyp
     after = len([c for c in api.calls if c[:2] == ("GET", "/repos/owner/repo/issues/2")])
     assert after == reads + 2, "the retry read the row afresh, saved it, then read it again"
     assert retries[1] is None, "nothing left to retry"
+
+
+def test_a_failed_redo_keeps_its_place_and_can_try_again(bench, monkeypatch) -> None:
+    """#4689 row 73: Redo popped its stack entry before the write ran, so a
+    redo GitHub refused was said as "Redone." and could never be tried again."""
+    _add_bug(bench, monkeypatch)
+    api = bench.provider.api
+    bench.list.SetFocus()
+    bench.run("github.workbench.undo_change")
+    answer = api.on_write
+    broken = {"on": True}
+
+    def flaky(method: str, path: str, body: Any) -> None:
+        if broken["on"] and method == "POST":
+            raise GitHubRestError("Server Error", status=502)
+        answer(method, path, body)
+
+    api.on_write = flaky
+    bench.run("github.workbench.redo_change")
+    assert not any(text.startswith("Redone.") for text in bench.said)
+    assert "Redo can try again." in bench.said[-1]
+    assert ChangeLog.load().entries[-1].undone, "nothing was redone"
+    broken["on"] = False
+    bench.run("github.workbench.redo_change")
+    assert api.writes()[-1] == ("POST", "/repos/owner/repo/issues/1/labels", {"labels": ["bug"]})
+    assert bench.said[-1].startswith("Redone.")
+    assert not ChangeLog.load().entries[-1].undone

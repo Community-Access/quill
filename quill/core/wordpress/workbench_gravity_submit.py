@@ -166,17 +166,47 @@ def _answer(payload: Any, problem: str = "") -> SubmitAnswer:
     )
 
 
+def _newest_entries(api: Any, form_id: str, size: int = 1) -> list[Mapping[str, Any]]:
+    """The form's newest *size* entries, newest first ([] if they cannot be read)."""
+    params = {"sorting[key]": "id", "sorting[direction]": "DESC", "paging[page_size]": size}
+    if size == 1:
+        params["_field_ids"] = "id"
+    try:
+        found = api.get(f"{NS}/forms/{form_id}/entries", **params)
+    except WordPressApiError:
+        return []
+    rows = found.get("entries") if isinstance(found, Mapping) else found
+    return [r for r in rows if isinstance(r, Mapping)] if isinstance(rows, list) else []
+
+
+def _entry_id(entry: Mapping[str, Any]) -> int:
+    text = str(entry.get("id", "") or "")
+    return int(text) if text.isdigit() else 0
+
+
 def _newest_entry(api: Any, form_id: str) -> int:
     """The form's newest entry id, or 0 (none, or the entries cannot be read)."""
-    params = {"sorting[key]": "id", "sorting[direction]": "DESC", "paging[page_size]": 1}
-    try:
-        found = api.get(f"{NS}/forms/{form_id}/entries", **params, _field_ids="id")
-    except WordPressApiError:
-        return 0
-    rows = found.get("entries") if isinstance(found, Mapping) else found
-    first = rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], Mapping) else {}
-    text = str(first.get("id", "") or "")
-    return int(text) if text.isdigit() else 0
+    found = _newest_entries(api, form_id)
+    return _entry_id(found[0]) if found else 0
+
+
+def _holds(entry: Mapping[str, Any], values: Mapping[str, str]) -> bool:
+    """Whether *entry* carries the test's answers: every worded answer as sent, one at least.
+
+    Answers without a letter (a date, a phone number) may come back reformatted,
+    so they neither prove nor refute; a name or an email address must match.
+    """
+    matched = False
+    for name, sent in values.items():
+        sent = sent.strip()
+        stored = str(entry.get(name.removeprefix("input_").replace("_", "."), "") or "").strip()
+        if not sent:
+            continue
+        if stored == sent:
+            matched = True
+        elif any(ch.isalpha() for ch in sent):
+            return False
+    return matched
 
 
 def submit(
@@ -186,8 +216,8 @@ def submit(
 
     Gravity Forms' submissions route does not say which entry it made (3.2.3.1 on
     the test site answers ``is_valid`` and the confirmation, no ``entry_id``), so a
-    real submission reads the form's newest entry before and after: the new one is
-    the entry Ctrl+Z moves to the Trash.
+    real submission reads the form's newest entry before, and the entries after: the
+    one new entry holding these answers is the entry Ctrl+Z moves to the Trash.
     """
     route = f"{NS}/forms/{form_id}/submissions" + ("/validation" if validate_only else "")
     before = 0 if validate_only else _newest_entry(api, form_id)
@@ -201,8 +231,14 @@ def submit(
         raise
     if validate_only or not answer.valid or answer.entry_id:
         return answer
-    after = _newest_entry(api, form_id)
-    return replace(answer, entry_id=str(after)) if after > before else answer
+    # Only an entry made since, holding the test's own answers, and only if exactly
+    # one does: a visitor's entry in between is never the one Ctrl+Z trashes (#4689 row 52).
+    mine = [
+        _entry_id(e)
+        for e in _newest_entries(api, form_id, 20)
+        if _entry_id(e) > before and _holds(e, values)
+    ]
+    return replace(answer, entry_id=str(mine[0])) if len(mine) == 1 else answer
 
 
 def is_practice_site(url: str, name: str = "") -> bool:

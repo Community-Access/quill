@@ -92,6 +92,24 @@ def test_star_lists_checks_the_ones_it_is_on_and_sends_the_choice(monkeypatch: A
     assert window.said[0] == "o/r is now on: Tools I use."
 
 
+def test_star_lists_passes_the_lists_it_showed_so_a_partial_list_is_guarded(
+    monkeypatch: Any,
+) -> None:
+    """#4689 row 38: the chooser hands set_lists_for every list it showed."""
+    seen: list[Any] = []
+
+    def fake_set(_api: Any, _repo: str, _chosen: Any, lists_read: Any = ()) -> str:
+        seen.append(list(lists_read))
+        return "done"
+
+    monkeypatch.setattr("quill.ui.dialog_contract.show_modal_dialog", lambda *_a: 5100)
+    monkeypatch.setattr("quill.core.github.star_lists.set_lists_for", fake_set)
+    _Dialog.selected = [1]
+    window = _Window()
+    window._do_star_lists(None, ROW)
+    assert seen and len(seen[0]) >= 2
+
+
 def test_rename_or_delete_works_on_the_rows_list() -> None:
     window = _Window(picks=[3])
     window._do_edit_star_list(None, ROW)

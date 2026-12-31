@@ -28,6 +28,7 @@ import io
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from quill.core.github.github_names import checked_name
 from quill.core.github.permissions import REPO_ROLES, WriteTier
 
 __all__ = [
@@ -96,10 +97,14 @@ def _api_role(role: str) -> str:
 
 
 def plan_add(scope: str, ident: Mapping[str, str], who: str, kind: str, role: str) -> AccessChange:
-    """Add a person or team with a role, to a repository, organization or team."""
-    name = who.strip().lstrip("@")
+    """Add a person or team with a role, to a repository, organization or team.
+
+    Raises :class:`~quill.core.github.github_names.GitHubNameError` for a typed
+    name that is not a login, team slug or ``owner/name`` (#4689 row 6).
+    """
+    name = checked_name(who, kind if kind in ("team", "repository") else "person")
     if scope == "repository":
-        repo = ident["repo"]
+        repo = checked_name(ident["repo"], "repository")
         if kind == "team":
             org = repo.split("/", 1)[0]
             return AccessChange(
@@ -177,7 +182,8 @@ def plan_change(scope: str, ident: Mapping[str, str], row: AccessRow, role: str)
 
 
 def plan_remove(scope: str, ident: Mapping[str, str], row: AccessRow) -> AccessChange:
-    """Remove a row: tier 3 when it is an admin or owner, or an outside collaborator (18.4)."""
+    """Remove a row: tier 3 for an admin, owner or maintainer, an outside collaborator, or
+    anyone leaving an organization (18.4); tier 2 otherwise."""
     where = ident.get("repo") or ident.get("team") or ident.get("org", "")
     if scope == "organization" and row.role == OUTSIDE:
         return AccessChange(
@@ -189,7 +195,10 @@ def plan_remove(scope: str, ident: Mapping[str, str], row: AccessRow) -> AccessC
         )
     added = plan_add(scope, ident, row.name, row.kind, row.role or "read")
     method, path, _body = added.undo or ("DELETE", added.path, None)
-    heavy = row.role in ("admin", "owner", "maintainer")
+    # #4689 row 8: leaving an organization takes every team and repository it gave.
+    heavy = row.role in ("admin", "owner", "maintainer") or (
+        scope == "organization" and row.kind != "invited"
+    )
     return AccessChange(
         method,
         path,

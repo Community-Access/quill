@@ -109,7 +109,16 @@ class WorkbenchOptionsDialog:
         unpin.Bind(wx.EVT_BUTTON, lambda _e: self._drop(self.pinned))
         sizer.Add(unpin, 0, wx.LEFT, 6)
         sizer.Add(wx.StaticText(panel, label="Fa&vorites:"), 0, wx.LEFT | wx.TOP, 6)
-        favorites = [f.title or f.url for f in self._saved.favorites] if self._saved else []
+        # Rows are kept by each favorite's own key, not its title: two items
+        # with one title are two rows, and removing one keeps the other
+        # (#4689 row 74). A shared title says which repository each is in.
+        kept = list(self._saved.favorites) if self._saved else []
+        titles = [f.title or f.url for f in kept]
+        favorites = [
+            f"{title} ({f.repo} {f.item_type})" if titles.count(title) > 1 else title
+            for title, f in zip(titles, kept, strict=True)
+        ]
+        self._favorite_keys = [f.key for f in kept]
         self.favorites = wx.ListBox(panel, choices=favorites)
         self.favorites.SetHelpText("Items kept under Repositories, Favorites, in the tree.")
         sizer.Add(self.favorites, 1, wx.EXPAND | wx.ALL, 6)
@@ -131,7 +140,7 @@ class WorkbenchOptionsDialog:
         sizer.Add(forget, 0, wx.ALL, 6)
         clear = wx.Button(panel, label="Clear &Your Favorites")
         clear.SetHelpText("Empty Favorites on this computer when you press OK.")
-        clear.Bind(wx.EVT_BUTTON, lambda _e: self.favorites.Clear())
+        clear.Bind(wx.EVT_BUTTON, lambda _e: self._clear_favorites())
         sizer.Add(clear, 0, wx.ALL, 6)
 
     @staticmethod
@@ -149,6 +158,12 @@ class WorkbenchOptionsDialog:
         index = box.GetSelection()
         if index != self._wx.NOT_FOUND:
             box.Delete(index)
+            if box is self.favorites and 0 <= index < len(self._favorite_keys):
+                del self._favorite_keys[index]
+
+    def _clear_favorites(self) -> None:
+        self.favorites.Clear()
+        self._favorite_keys = []
 
     # -- reading ----------------------------------------------------------------
 
@@ -167,9 +182,9 @@ class WorkbenchOptionsDialog:
         if saved is None:
             return
         kept_pins = set(self.pinned.GetStrings())
-        kept_titles = list(self.favorites.GetStrings())
+        kept_keys = set(self._favorite_keys)
         saved.pinned = [repo for repo in saved.pinned if repo in kept_pins]
-        saved.favorites = [f for f in saved.favorites if (f.title or f.url) in kept_titles]
+        saved.favorites = [f for f in saved.favorites if f.key in kept_keys]
         saved.save()
 
     def show(self) -> bool:

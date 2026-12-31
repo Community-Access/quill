@@ -342,6 +342,8 @@ def _body(kind: str, raw: Mapping[str, Any]) -> dict[str, Any]:
     for field_name in _ITEM_FIELDS:
         if field_name in raw:
             body[field_name] = raw[field_name]
+    if raw.get("status") == "future" and raw.get("date"):
+        body["date"] = raw["date"]  # a scheduled post needs its time back (#4689 row 4)
     return body
 
 
@@ -359,6 +361,12 @@ def restore_plan(api: WordPressApi, snapshot: Path) -> list[RestoreLine]:
             int(r.get("id", 0) or 0): r
             for r in api.iter_collection(route, params, per_page=100, max_pages=1000)
         }
+        if kind in ("post", "page", "pattern"):
+            # "any" leaves the Trash out: a post trashed since is put back from
+            # there, never made again beside itself (#4689 row 4).
+            trashed = {**params, "status": "trash"}
+            for r in api.iter_collection(route, trashed, per_page=100, max_pages=1000):
+                now.setdefault(int(r.get("id", 0) or 0), r)
         for raw in saved:
             if not isinstance(raw, dict):
                 continue

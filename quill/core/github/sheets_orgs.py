@@ -18,7 +18,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from quill.core.github.permissions import WriteTier
-from quill.core.github.sheet_engine import Read, SheetDef
+from quill.core.github.sheet_engine import Ident, Read, SheetDef, Write
 from quill.core.github.sheet_fields import dig, ed, lst, page, patch, ro, toggle, when
 from quill.core.github.sheets_teams import team_privacy
 from quill.core.github.sheets_you import FOLLOW_ORGANIZATION, ORG_YOU_READ, sponsoring_field
@@ -90,15 +90,35 @@ def _names(values: Mapping[str, Value], key: str) -> tuple[str, ...]:
     return tuple(str(name) for name in found) if isinstance(found, tuple) else ()
 
 
+#: One page of the two-factor-off list. A full page may have more behind it.
+_TWO_FACTOR_PAGE = 100
+
+
+def _two_factor_off(data: Mapping[str, Any]) -> dict[str, Value]:
+    """The members with two-factor off, and whether that list may go on past this page."""
+    found: dict[str, Value] = _items("no_two_factor", _login)(data)
+    rows = found["no_two_factor"]
+    found["two_factor_partial"] = isinstance(rows, tuple) and len(rows) >= _TWO_FACTOR_PAGE
+    return found
+
+
 def _people(values: Mapping[str, Value]) -> dict[str, Value]:
     """Members with their role and two-factor, outside collaborators by name (Access rows)."""
     owners = {o.casefold() for o in _names(values, "owner_logins")}
     hidden = bool(values.get("two_factor_hidden"))
+    partial = bool(values.get("two_factor_partial"))
     off = {o.casefold() for o in _names(values, "no_two_factor")}
 
     def member(login: str) -> str:
         role = "owner" if login.casefold() in owners else "member"
-        factor = "not shown to you" if hidden else ("off" if login.casefold() in off else "on")
+        if hidden:
+            factor = "not shown to you"
+        elif login.casefold() in off:
+            factor = "off"
+        else:
+            # Past a full first page of the two-factor-off list, "not on it"
+            # proves nothing: say so rather than claim it is on.
+            factor = "not known" if partial else "on"
         return f"{login}, person, {role}, direct, two-factor {factor}"
 
     members = tuple(member(m) for m in _names(values, "member_logins"))
@@ -111,6 +131,18 @@ def _people(values: Mapping[str, Value]) -> dict[str, Value]:
 
 def _public(_data: Mapping[str, Any]) -> dict[str, Value]:
     return {"public_member": True}
+
+
+def _allowed_actions(value: Value, _c: Mapping[str, object], ident: Ident) -> dict[str, object]:
+    """The organization PUT needs ``enabled_repositories``: send the loaded one.
+
+    Changing which repositories may run Actions is its own PUT, sent after
+    this one, so that change still wins when both are saved together.
+    """
+    return {
+        "enabled_repositories": ident.get("actions_repositories") or "all",
+        "allowed_actions": str(value or "all"),
+    }
 
 
 def _actions(data: Mapping[str, Any]) -> dict[str, Value]:
@@ -262,10 +294,10 @@ ORGANIZATION = SheetDef(
         ),
         Read(
             _ORG + "/members",
-            _items("no_two_factor", _login),
+            _two_factor_off,
             optional=True,
             fallback={"two_factor_hidden": True},
-            query=lambda _i: {"filter": "2fa_disabled", "per_page": "100"},
+            query=lambda _i: {"filter": "2fa_disabled", "per_page": str(_TWO_FACTOR_PAGE)},
         ),
         Read(
             _ORG + "/teams",
@@ -324,12 +356,16 @@ ORGANIZATION = SheetDef(
         **{key: patch(_ORG, _OWNER, _A) for key, _label in _PRIVILEGES},
         "following": FOLLOW_ORGANIZATION,
         "public_member": toggle(_ORG + "/public_members/{me}", "org:member", _O),
-        "actions_repositories": patch(
-            _ORG + "/actions/permissions", _OWNER, _A, "enabled_repositories", method="PUT"
+        # Its own request, after the grouped Allowed actions PUT (see _allowed_actions).
+        "actions_repositories": Write(
+            _ORG + "/actions/permissions", _OWNER, _A, "PUT", "put", "enabled_repositories"
         ),
-        "allowed_actions": patch(_ORG + "/actions/permissions", _OWNER, _A, method="PUT"),
+        "allowed_actions": patch(
+            _ORG + "/actions/permissions", _OWNER, _A, encode=_allowed_actions, method="PUT"
+        ),
     },
     title=lambda ident: ident["org"],
     url=lambda ident: f"https://github.com/{ident['org']}",
     derive=_people,
+    adopt=("node_id", "actions_repositories"),
 )

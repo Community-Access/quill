@@ -85,6 +85,26 @@ def test_a_sarif_file_is_gzipped_and_sent_against_the_branch_head(tmp_path: Path
     assert tools.sarif_status(api, "o/r", "up-1").startswith("GitHub has processed the upload")
 
 
+def test_an_oversized_sarif_is_refused_without_reading_it_whole(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4689 row 22: the whole file was read into memory before the size check."""
+    import os
+
+    sarif = tmp_path / "huge.sarif"
+    sarif.write_bytes(os.urandom(3 * 1024 * 1024))  # random bytes do not compress
+
+    def whole_read(_self: Path) -> bytes:
+        raise AssertionError("read_bytes loads the whole file")
+
+    monkeypatch.setattr(Path, "read_bytes", whole_read)
+    monkeypatch.setattr(tools, "SARIF_LIMIT", 1024 * 1024)
+    api = Api({})
+    with pytest.raises(tools.CodeScanningError, match="more than 10 MB"):
+        tools.upload_sarif(api, "o/r", sarif, "main")
+    assert api.sent == []
+
+
 def test_a_failed_upload_says_why_and_refusals_are_plain(tmp_path: Path) -> None:
     api = Api({
         "GET /repos/o/r/code-scanning/sarifs/u": {

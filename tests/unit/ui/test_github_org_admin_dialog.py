@@ -110,3 +110,46 @@ def test_rulesets_window_reads_enforces_and_deletes_only_with_the_name(wx_sessio
         assert api.calls[-1] == ("delete", "acme", RULES)
     finally:
         win.dialog.Destroy()
+
+
+def test_a_selection_made_while_busy_is_read_not_dropped(
+    wx_session_app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4689 row 65: choosing another role or ruleset while a read was out
+    said "Wait for the last change" and dropped the read, so the lists showed
+    the previous item's holders or details under the new selection."""
+    queued: list[tuple[Any, Any]] = []
+
+    def run(self: Any, _doing: str, work: Any, done: Any) -> None:
+        self._busy = True
+        queued.append((work, done))
+
+    monkeypatch.setattr(mod._OrgWindow, "_run", run)
+    other = Role(9, "all_repo_read")
+    api, said = _Api(), []
+    asked: list[str] = []
+    api.holders = lambda _org, role: (  # type: ignore[method-assign]
+        asked.append(role.name) or [Holder("person", f"for-{role.name}")]
+    )
+    win = mod.OrgRolesDialog(None, api, org="acme", roles=[ROLE, other], announce_cb=said.append)
+
+    def finish() -> None:
+        work, done = queued.pop(0)
+        win._done(work(), done)
+
+    try:
+        while queued:  # anything the window read when it opened
+            finish()
+        asked.clear()
+        win._role_list.SetSelection(0)
+        win.load_holders()
+        win._role_list.SetSelection(1)
+        win.load_holders()  # busy: remembered, not refused
+        assert not any("Wait" in s for s in said)
+        finish()  # the first role's answer arrives after the selection moved
+        finish()  # the remembered read of the role now chosen
+        assert win._holder_list.GetStrings() == ["Person: for-all_repo_read"]
+        assert asked == ["all_repo_write", "all_repo_read"]
+        assert queued == []
+    finally:
+        win.dialog.Destroy()

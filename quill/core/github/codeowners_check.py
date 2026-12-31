@@ -31,6 +31,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from quill.core.github.github_names import name_problem
 from quill.core.github.template_files import parse_codeowners
 
 __all__ = ["OwnerResult", "check_owners", "github_lookups", "summary"]
@@ -94,6 +95,11 @@ def check_owners(
                 )
             continue
         name = owner[1:]
+        org, slash, slug = name.partition("/")
+        if name_problem(org) or (slash and name_problem(slug, "team")):  # #4689 row 6
+            said = f"{owner} ({where}) is not a GitHub account or @organization/team name."
+            results.append(OwnerResult(owner, line, "problem", said))
+            continue
         try:
             if "/" in name:
                 org, slug = name.split("/", 1)

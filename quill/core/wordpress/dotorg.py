@@ -29,6 +29,7 @@ No sign-in, no cookie and no site address is ever sent. Wx-free.
 
 from __future__ import annotations
 
+import http.client
 import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -101,7 +102,8 @@ def _get(url: str, opener: Opener | None, *, answer_404: bool = False) -> Any:
             except (ValueError, OSError):
                 return {}
         raise DotorgError(f"WordPress.org answered {exc.code}.") from None
-    except (URLError, TimeoutError, OSError) as exc:
+    except (URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
+        # A reply cut short is an HTTPException, not an OSError (#4689 row 4, was #2637).
         reason = getattr(exc, "reason", exc)
         raise DotorgError(f"Could not reach WordPress.org ({reason}).") from None
     try:

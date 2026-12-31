@@ -127,6 +127,12 @@ class ObservedUseTracker:
         self._path = path
         self._lock = threading.Lock()
         self._loaded: dict[str, dict[str, AccountUse]] = {}
+        # Snapshots are numbered in the lock and written in order under a
+        # second lock, so a slow thread's older snapshot can never land after
+        # a newer one and erase what it recorded (#4689 row 25).
+        self._write_lock = threading.Lock()
+        self._taken = 0
+        self._written = 0
 
     def _file(self) -> Path:
         return self._path or (app_data_dir() / FILENAME)
@@ -157,10 +163,16 @@ class ObservedUseTracker:
                 return
             use.since = use.since or time.time()
             snapshot = {name: one.as_json() for name, one in sorted(accounts.items())}
-        try:
-            write_json_atomic(where, {"schema_version": 1, "accounts": snapshot})
-        except OSError:
-            pass  # a record that cannot be written must never break a request
+            self._taken += 1
+            number = self._taken
+        with self._write_lock:
+            if number < self._written:
+                return  # a newer snapshot, which holds this change too, is already saved
+            try:
+                write_json_atomic(where, {"schema_version": 1, "accounts": snapshot})
+            except OSError:
+                return  # a record that cannot be written must never break a request
+            self._written = number
 
     def observe_reply(
         self, token: str | None, method: str, path: str, status: int, headers: object

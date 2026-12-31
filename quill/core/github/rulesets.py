@@ -24,10 +24,14 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from quill.core.error_codes import CodedError
+
 __all__ = [
+    "ADDABLE_RULES",
     "BYPASS_ROLES",
     "MERGE_METHODS",
     "RULES",
+    "RulesetError",
     "bypass_others",
     "bypass_roles",
     "bypass_words",
@@ -68,6 +72,29 @@ RULES: tuple[tuple[str, str], ...] = (
     ("copilot_code_review", "request a Copilot code review"),
 )
 _WORDS = dict(RULES)
+#: The rule types QUILL can turn on: they take no settings, or QUILL has a box
+#: for every setting GitHub requires. The others (a merge queue, code scanning,
+#: the patterns, file limits, deployments, workflows) are read and kept when
+#: GitHub sent them, but turning one on here would send a rule GitHub refuses.
+ADDABLE_RULES: frozenset[str] = frozenset({
+    "creation",
+    "update",
+    "deletion",
+    "required_linear_history",
+    "required_signatures",
+    "pull_request",
+    "required_status_checks",
+    "non_fast_forward",
+    "copilot_code_review",
+})
+
+
+class RulesetError(CodedError):
+    """A ruleset edit QUILL cannot send whole; the message says why."""
+
+    code = "QUILL-GITHUB-RULESET-UNSUPPORTED-RULE"
+
+
 _TYPES = {words: key for key, words in RULES}
 MERGE_METHODS: tuple[str, ...] = ("merge", "squash", "rebase")
 _ROLE_IDS = {1: "read", 2: "maintainers", 3: "triage", 4: "writers", 5: "admins"}
@@ -445,6 +472,14 @@ def ruleset_body(raw: Mapping[str, Any], edits: Mapping[str, object]) -> dict[st
     if "rules" in edits and isinstance(edits["rules"], tuple):
         wanted = [_TYPES.get(str(words), str(words)) for words in edits["rules"]]
         rules = {kind: rule for kind, rule in rules.items() if kind in wanted}
+        missing = [kind for kind in wanted if kind not in rules and kind not in ADDABLE_RULES]
+        if missing:
+            words = ", ".join(_WORDS.get(kind, kind) for kind in missing)
+            raise RulesetError(
+                f"QUILL cannot turn on {words}: GitHub needs settings for "
+                f"{'it' if len(missing) == 1 else 'them'} that this sheet has no boxes for. "
+                "Add it on GitHub; QUILL keeps it from then on."
+            )
         for kind in wanted:  # in the order checked, so the same edit sends the same body
             if kind not in rules:
                 rules[kind] = _default_rule(kind)

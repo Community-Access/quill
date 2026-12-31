@@ -24,6 +24,9 @@ class _Provider(GitHubRunActionsMixin):
         if not self._token:
             raise GitHubItemsError(f"To {action} you need a signed-in GitHub account.")
 
+    # A read needs an account only (#4689 row 5): the same check, without Dry Run.
+    _require_sign_in = _require_write_access
+
 
 class _Api:
     def __init__(self) -> None:

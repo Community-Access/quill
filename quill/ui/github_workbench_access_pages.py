@@ -28,6 +28,7 @@ from quill.core.github.access import (
     plan_change,
     plan_remove,
 )
+from quill.core.github.github_names import GitHubNameError
 from quill.core.github.permissions import REPO_ROLES, WriteTier
 from quill.ui.github_workbench_invitations import GitHubWorkbenchInvitationsMixin
 
@@ -118,7 +119,11 @@ class GitHubWorkbenchAccessPagesMixin(GitHubWorkbenchInvitationsMixin):
         top = _MANAGERS.get(scope, frozenset({"admin", "owner"}))
         guard: Callable[[Any], str] | None = None
         if verb == "add":
-            change = self._planned_add(scope, key, ident, rows, me)
+            try:
+                change = self._planned_add(scope, key, ident, rows, me)
+            except GitHubNameError as exc:  # a typed name is never put in a path (#4689)
+                self._say(exc.args[0])
+                return
             if change is None:
                 return
             name = change.path.rsplit("/", 1)[-1]

@@ -99,9 +99,28 @@ def load_media(ctx: SiteContext, which: str, query: Mapping[str, object]) -> lis
         params["parent"] = 0
     if which == "no_alt":
         params["media_type"] = "image"
-    rows = [media_row(r, ctx.name) for r in _collect(ctx.api, "wp/v2/media", params)]
-    if which == "no_alt":
-        rows = [row for row in rows if not row.raw.get("alt_text")]
+        return _no_alt(ctx, params)
+    return [media_row(r, ctx.name) for r in _collect(ctx.api, "wp/v2/media", params)]
+
+
+def _no_alt(ctx: SiteContext, params: Mapping[str, object]) -> list[WbRow]:
+    """Pictures without alt text, read past the usual pages until a full list is found.
+
+    Filtering the first three hundred pictures hid every one further back and
+    never said so (#4689 row 53). This reads on until it has a full list's
+    worth (so the window's "first 300 shown" note is true) or the site has no
+    more, up to :data:`~quill.core.wordpress.workbench_listing.ALL_PAGES`.
+    """
+    from quill.core.wordpress.workbench_listing import ALL_PAGES
+
+    want = pages_for(MAX_PAGES) * PER_PAGE
+    rows: list[WbRow] = []
+    found = ctx.api.iter_collection("wp/v2/media", params, per_page=PER_PAGE, max_pages=ALL_PAGES)
+    for raw in found:
+        if not raw.get("alt_text"):
+            rows.append(media_row(raw, ctx.name))
+            if len(rows) >= want:
+                break
     return rows
 
 

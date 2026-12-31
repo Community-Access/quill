@@ -18,6 +18,8 @@ class GitHubPullReviewRenderMixin:
         threads: tuple[GitHubReviewThread, ...],
         diff: GitHubPullDiff | None = None,
         summary: PullSummary | None = None,
+        *,
+        announce: bool = True,
     ) -> None:
         if not dialog_alive(self.dialog):
             return
@@ -56,6 +58,8 @@ class GitHubPullReviewRenderMixin:
         self._since_check.Enable(self._client.can_write)
         self._recheck_since_filter()
         said = first_sentence or state.merge_readiness
+        if not announce:  # a re-render: the caller says what changed (#4689 row 67)
+            return
         if state.data_warnings:
             self._status.SetLabel("Review data is incomplete. See the summary for details.")
             self._announce(

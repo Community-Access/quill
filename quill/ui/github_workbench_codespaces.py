@@ -178,13 +178,21 @@ class GitHubWorkbenchCodespacesMixin:
     # -- making one ------------------------------------------------------------------------
 
     def _do_codespace_new(self, ref: Any, _row: object) -> None:
-        from quill.core.github.codespaces import create, new_choices
+        from quill.ui.github_workbench_default_branch import ask_branch_from_default
 
         repo = ref.instance
         title = f"New Codespace: {repo}"
-        branch = self._ask_text(title, "Make it on which branch?", value="main")
-        if not branch:
-            return
+        ask_branch_from_default(
+            self,
+            repo,
+            title,
+            "Make it on which branch?",
+            lambda branch: self._codespace_on(repo, title, branch),
+        )
+
+    def _codespace_on(self, repo: str, title: str, branch: str) -> None:
+        from quill.core.github.codespaces import create, new_choices
+
         api = self.github_api()
 
         def chosen(found: Any) -> None:

@@ -46,6 +46,7 @@ class GitHubLineCommentDialog:
         style: str,
         body: str = "",
         can_post_now: bool = True,
+        can_add_to_review: bool = True,
         announce_cb: Callable[[str], None] | None = None,
         provider: object = None,
         repository: str = "",
@@ -56,6 +57,7 @@ class GitHubLineCommentDialog:
         self._lines = tuple(lines)
         self._announce = announce_cb or (lambda _message: None)
         self._result: LineCommentChoice | None = None
+        self._can_add = can_add_to_review
         self._provider, self._repository = provider, repository
         where = anchor.describe()
         self.dialog = wx.Dialog(
@@ -108,6 +110,15 @@ class GitHubLineCommentDialog:
         self._post_btn = wx.Button(panel, wx.ID_ANY, label="&Post Now")
         self._post_btn.SetHelpText("Post this one comment to GitHub now, outside a review.")
         self._post_btn.Enable(can_post_now)
+        if not can_add_to_review:
+            # One commit's lines are numbered against that commit, not the pull
+            # request's latest revision a review is anchored to (#4689 row 66).
+            self._add_btn.Enable(False)
+            self._post_btn.SetDefault()
+            self._status.SetLabel(
+                "You are reading one commit. Post this comment now on that commit, or "
+                "comment from the whole pull request to add it to your review."
+            )
         cancel_btn = wx.Button(panel, wx.ID_CANCEL, label="Cancel")
         cancel_btn.SetHelpText("Close without keeping this comment.")
         self._window_btn = wx.Button(panel, wx.ID_ANY, label="Comment &Window...")
@@ -170,6 +181,8 @@ class GitHubLineCommentDialog:
         self._body.SetInsertionPoint(start)
 
     def _finish(self, action: str) -> None:
+        if action == ADD_TO_REVIEW and not self._can_add:
+            return
         body = self._body.GetValue().strip()
         if not body:
             self._say("Write a comment first.")

@@ -47,25 +47,59 @@ def _shaped(api: Any, name: str, wanted: Mapping[str, Any]) -> Any:
     return _mutate(api, name, wanted)
 
 
+_PARTS = {
+    "views": ("views", 50, "id name number layout"),
+    "fields": ("fields", 50, "... on ProjectV2FieldCommon { id name dataType }"),
+    "drafts": ("items", 100, "id content { __typename ... on DraftIssue { id title } }"),
+    "items": (
+        "items",
+        100,
+        "id isArchived content { __typename ... on DraftIssue { title }"
+        " ... on Issue { title number } ... on PullRequest { title number } }",
+    ),
+    "updates": ("statusUpdates", 20, "id status body createdAt"),
+    "workflows": ("workflows", 50, "id name enabled"),
+}
+_PAGES = 20
+"""Pages a picker reads: past the first page of 100 items (#4689 row 29)."""
+
+
 def _part(api: Any, ctx: dict[str, str], part: str) -> list[Mapping[str, Any]]:
-    queries = {
-        "views": "views(first: 50) { nodes { id name number layout } }",
-        "fields": "fields(first: 50) { nodes { ... on ProjectV2FieldCommon "
-        "{ id name dataType } } }",
-        "drafts": "items(first: 100) { nodes { id content { __typename ... on DraftIssue "
-        "{ id title } } } }",
-        "items": "items(first: 100) { nodes { id isArchived content { __typename "
-        "... on DraftIssue { title }"
-        " ... on Issue { title number } ... on PullRequest { title number } } } }",
-        "updates": "statusUpdates(first: 20) { nodes { id status body createdAt } }",
-        "workflows": "workflows(first: 50) { nodes { id name enabled } }",
-    }
-    data = gql(api, "query($id: ID!) { node(id: $id) { ... on ProjectV2 { " + queries[part]
-               + " } } }", {"id": ctx["key"]})  # fmt: skip
-    found = (data.get("node") or {}).get("views" if part == "views" else
-             "fields" if part == "fields" else "statusUpdates" if part == "updates" else
-             "workflows" if part == "workflows" else "items") or {}  # fmt: skip
-    return [n for n in found.get("nodes") or () if isinstance(n, Mapping)]
+    """Every node of one of the Project's lists, following GitHub's pages.
+
+    One page used to stand for the whole list, so the 101st item could not be
+    picked and nothing said so. Past :data:`_PAGES` the picker refuses with a
+    sentence rather than offer a list that looks complete.
+    """
+    connection, first, fields = _PARTS[part]
+    out: list[Mapping[str, Any]] = []
+    after = ""
+    for _page in range(_PAGES):
+        args = f"first: {first}" + (", after: $after" if after else "")
+        selection = (
+            f"{connection}({args}) {{ nodes {{ {fields} }} pageInfo {{ hasNextPage endCursor }} }}"
+        )
+        declared = "$id: ID!, $after: String" if after else "$id: ID!"
+        variables: dict[str, Any] = {"id": ctx["key"], **({"after": after} if after else {})}
+        data = gql(
+            api,
+            f"query({declared}) {{ node(id: $id) {{ ... on ProjectV2 {{ {selection} }} }} }}",
+            variables,
+        )
+        found = (data.get("node") or {}).get(connection) or {}
+        out.extend(n for n in found.get("nodes") or () if isinstance(n, Mapping))
+        info = found.get("pageInfo") or {}
+        after = (
+            str(info.get("endCursor") or "")
+            if isinstance(info, Mapping) and info.get("hasNextPage")
+            else ""
+        )
+        if not after:
+            return out
+    raise QuickError(
+        f"This Project has more than {_PAGES * first} of these, more than QUILL lists. "
+        "Use Open on GitHub and make the change in the Project there."
+    )
 
 
 def _views(api: Any, ctx: dict[str, str]) -> list[tuple[str, str]]:

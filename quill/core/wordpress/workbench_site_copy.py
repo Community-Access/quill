@@ -92,8 +92,9 @@ def rewrite_links(text: str, source_url: str, target_url: str) -> str:
     rest = source.split("://", 1)[-1]
     for scheme in ("https", "http"):
         plain = f"{scheme}://{rest}"
-        text = text.replace(plain, target)
-        text = text.replace(plain.replace("/", "\\/"), target.replace("/", "\\/"))
+        for old, new in ((plain, target), (plain.replace("/", "\\/"), target.replace("/", "\\/"))):
+            # The whole address only, not example.community or /blog2 (#4689 row 56).
+            text = re.sub(re.escape(old) + r"(?![\w.~%:@+-])", new.replace("\\", "\\\\"), text)
     return text
 
 
@@ -482,9 +483,10 @@ def _copy_one(
         if featured and ids.get(featured):
             body["featured_media"] = ids[featured]
         for base in ("categories", "tags"):
-            listed = raw.get(base)
-            if isinstance(listed, list) and listed:
-                body[base] = _term_ids_by_name(source, target, f"wp/v2/{base}", listed)
+            listed = raw.get(base) if isinstance(raw.get(base), list) else []
+            there = _term_ids_by_name(source, target, f"wp/v2/{base}", listed) if listed else []
+            if there:  # none matched there: the target keeps its own (#4689 row 4)
+                body[base] = there
     elif line.kind == "term":
         body = {"name": str(raw.get("name", "")), "description": str(raw.get("description") or "")}
         if line.action == "create":  # an earlier line may have made it: reuse, never fail
@@ -494,8 +496,9 @@ def _copy_one(
         body = {
             "title": _title(raw),
             "content": rewrite_links(_content(raw), source_url, target_url),
-            "status": "publish",
         }
+        if line.action == "create":  # a replace keeps the target's status (#4689 row 4)
+            body["status"] = "publish"
     elif line.kind == "menu":
         body = {"name": str(raw.get("name", "")), "description": str(raw.get("description", ""))}
     elif line.kind == "gravity_form":

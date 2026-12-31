@@ -465,7 +465,10 @@ def _check_one(token: str, ctx: ViewerContext) -> str:
         return f"GitHub says you may not do this here ({value} is false)."
     if kind == "self":
         return "" if ctx.is_self else "Only the account's own person can change this."
-    return ""
+    if kind == "local":
+        return ""
+    # #4689 row 2: a requirement QUILL cannot read refuses rather than allows.
+    return f"QUILL does not know what this needs ({token}), so it was not done."
 
 
 def check(requirement: str, ctx: ViewerContext, tier: WriteTier | None = None) -> str:

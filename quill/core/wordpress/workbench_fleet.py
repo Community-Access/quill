@@ -35,6 +35,7 @@ _BACKUP = re.compile(r"backup|updraft|vaultpress|wpvivid|duplicator|blogvault", 
 _SECURITY = re.compile(r"wordfence|security|sucuri|solid|defender|all-in-one-wp", re.I)
 _RANK = {"good": 0, "recommended": 1, "critical": 2}
 _WORDS = {"good": "good", "recommended": "should be improved", "critical": "critical"}
+_PAGE = 100
 
 
 def _health(api: WordPressApi, namespaces: Iterable[str]) -> str:
@@ -66,15 +67,17 @@ def fleet_fact(
 ) -> dict[str, Any]:
     """What one site says for the Fleet, each aspect in its state."""
     spaces = list(namespaces)
+    # One page is read; a full page is labelled as a floor, never shown as exact (#4689 row 48).
     waiting = sum(
         1
         for _c in api.iter_collection(
-            "wp/v2/comments", {"status": "hold", "_fields": "id"}, max_pages=1
+            "wp/v2/comments", {"status": "hold", "_fields": "id"}, per_page=_PAGE, max_pages=1
         )
     )
     return {
         "version": version,
         "waiting": waiting,
+        "waiting_more": waiting >= _PAGE,
         "health": _health(api, spaces),
         "backups": _plugin_state(spaces, _BACKUP, "backups"),
         "security": _plugin_state(spaces, _SECURITY, "security"),
@@ -119,7 +122,8 @@ def fleet_rows(
         else:
             parts = [f"WordPress {fact.get('version') or 'version not said'}"]
             if fact.get("waiting") is not None:
-                parts.append(f"{fact['waiting']} comments waiting")
+                more = " or more" if fact.get("waiting_more") else ""
+                parts.append(f"{fact['waiting']}{more} comments waiting")
             if fact.get("stale"):
                 read = _ago(float(fact.get("read_at") or when), when)
                 parts.insert(0, f"stale, as read {read}; not answering now: {fact['stale']}")

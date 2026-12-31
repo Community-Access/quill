@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from quill.core.ai.change_set import ChangeKind, ChangeSet, ChangeSetError
+from quill.core.ai.change_set import ChangeKind, ChangeSet, ChangeSetError, FileChange
 from quill.core.ai.code_diff import describe_file, describe_hunk, numbered_lines, token_changes
 from quill.core.ai.project import Project
 
@@ -168,3 +168,47 @@ def test_code_mode_words() -> None:
     ]
     created = ChangeSet().propose_create("n.py", "a = 1\nb = 2\n")
     assert describe_file(created).heading.startswith("New file n.py, 2 lines.")
+
+
+def test_edit_is_refused_when_the_file_changed_since_it_was_proposed(
+    project: Project,
+) -> None:
+    # #4689 row 12: the edit is the whole file rebuilt from its recorded base,
+    # so writing it over a file the person has typed in since loses their text.
+    changes = ChangeSet()
+    _two_hunk_edit(changes)
+    typed = ORIGINAL + "# the person's own line\n"
+    (project.root / "cli.py").write_text(typed, encoding="utf-8")
+    report = changes.apply(project.resolve)
+    assert not report.ok and "changed since" in report.error
+    assert (project.root / "cli.py").read_text(encoding="utf-8") == typed
+
+
+def test_edit_still_applies_to_an_unchanged_crlf_file(project: Project) -> None:
+    changes = ChangeSet()
+    original = (project.root / "crlf.txt").read_text(encoding="utf-8")
+    changes.propose_edit("crlf.txt", original, original.replace("two", "TWO"))
+    assert changes.apply(project.resolve).ok
+
+
+def test_two_renames_to_one_destination_are_refused_when_proposed(project: Project) -> None:
+    # #4689 row 13: the second rename silently replaced the first file.
+    changes = ChangeSet()
+    changes.propose_rename("old.py", "same.py")
+    with pytest.raises(ChangeSetError):
+        changes.propose_rename("crlf.txt", "same.py")
+    with pytest.raises(ChangeSetError):
+        changes.propose_rename("cli.py", "SAME.py")
+
+
+def test_two_renames_to_one_destination_are_refused_when_applied(project: Project) -> None:
+    changes = ChangeSet()
+    changes.propose_rename("old.py", "same.py")
+    # A hand-built set gets past propose_rename; apply must still refuse it.
+    changes._files["crlf.txt"] = FileChange(
+        path="crlf.txt", kind=ChangeKind.RENAME, new_path="same.py"
+    )
+    report = changes.apply(project.resolve)
+    assert not report.ok and "Two renames" in report.error
+    assert (project.root / "old.py").exists() and (project.root / "crlf.txt").exists()
+    assert not (project.root / "same.py").exists()

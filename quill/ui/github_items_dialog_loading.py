@@ -43,27 +43,37 @@ class GitHubItemsLoadingMixin:
         self, repo: str, view: str, show: str, state: str, limit: int, token: object | None = None
     ) -> None:
         wx = self._wx
+        reference_error: str | None = None
         try:
-            rows = self._load_reference_rows(
-                repo,
-                view,
-                self._fetch(repo, view, show, state, limit),
-            )
+            rows = self._fetch(repo, view, show, state, limit)
         except Exception as exc:  # noqa: BLE001 - report only for the current list
-            error = str(exc)
+            error: str | None = str(exc)
             rows = []
         else:
             error = None
+            # A pasted reference that does not resolve must not take the list
+            # down with it, nor fail again on every Refresh (#4689 row 64).
+            try:
+                rows = self._load_reference_rows(repo, view, rows)
+            except Exception as exc:  # noqa: BLE001 - reported, list still shown
+                reference_error = str(exc)
 
         def finish() -> None:
             if getattr(self, "_closed", False) or token is not getattr(self, "_load_token", None):
                 return
             if token is not None and (repo != self._repo or view != self._view):
                 return
+            if error is not None or reference_error is not None:
+                self._initial_reference = None
             if error is not None:
                 self._on_load_error(error)
-            else:
-                self._on_rows_loaded(rows, view)
+                return
+            self._on_rows_loaded(rows, view)
+            if reference_error is not None:
+                self._set_status(
+                    f"Could not open the pasted reference: {reference_error}. "
+                    "Showing the whole list instead."
+                )
 
         wx.CallAfter(finish)
 

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.github.items_errors import GitHubItemsError
+from quill.core.github.provider_gates import require_write
 from quill.core.github.rest_transport import (
     GitHubRestError,
     RestResponse,
@@ -113,11 +114,7 @@ class GitHubIssueHousekeeping:
         self._token = token
 
     def _require_write_access(self, action: str) -> None:
-        if not self._token:
-            raise GitHubItemsError(
-                f"To {action} you need a signed-in GitHub account; "
-                "the anonymous viewer is read-only."
-            )
+        require_write(self._token, action)  # token, Dry Run and Safe Mode (#4689 row 7)
 
     def _graphql(self, action: str, query: str, variables: dict[str, object]) -> dict[str, Any]:
         reply = _call(

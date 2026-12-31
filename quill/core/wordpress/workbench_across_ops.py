@@ -202,6 +202,15 @@ def revoke_plan(
 # -- Make Them the Same --------------------------------------------------------------
 
 
+#: Settings that name one site rather than describe how sites behave: copying
+#: them would give a site another's title, address or email, or point it at a
+#: page or category id that means something else there (#4689 row 45).
+SITE_LOCAL_SETTINGS = frozenset({
+    "title", "description", "url", "email", "site_logo", "site_icon",
+    "page_on_front", "page_for_posts", "default_category",
+})  # fmt: skip
+
+
 def _term_route(name: str) -> str:
     return "wp/v2/categories" if name.endswith("(category)") else "wp/v2/tags"
 
@@ -248,6 +257,8 @@ def _edit_for(
         mine_value = None if mine is None else mine.get("value")
         if mine is None:
             return "this site's WordPress does not have the setting"
+        if name in SITE_LOCAL_SETTINGS:  # #4689 row 45
+            return "it is this site's own (its name, address, email or a page or term id)"
         return Edit(
             site,
             "wp/v2/settings",

@@ -214,6 +214,7 @@ def _fetch_discussion(api: GitHubApi, repository: str, number: int) -> ThreadDoc
     raw_comments = node.get("comments")
     connection: dict[str, Any] = raw_comments if isinstance(raw_comments, dict) else {}
     comments = [c for c in connection.get("nodes") or () if isinstance(c, dict)]
+    replies_cut = 0
     for comment in comments:
         entries.append(
             ThreadEntry(
@@ -226,7 +227,11 @@ def _fetch_discussion(api: GitHubApi, repository: str, number: int) -> ThreadDoc
         )
         raw_replies = comment.get("replies")
         replies: dict[str, Any] = raw_replies if isinstance(raw_replies, dict) else {}
-        for reply in replies.get("nodes") or ():
+        reply_nodes = list(replies.get("nodes") or ())
+        reply_total = replies.get("totalCount")
+        if isinstance(reply_total, int) and reply_total > len(reply_nodes):
+            replies_cut += reply_total - len(reply_nodes)
+        for reply in reply_nodes:
             if isinstance(reply, dict):
                 entries.append(
                     ThreadEntry(
@@ -242,6 +247,12 @@ def _fetch_discussion(api: GitHubApi, repository: str, number: int) -> ThreadDoc
     total = connection.get("totalCount")
     if isinstance(total, int) and total > len(comments):
         warnings.append(f"Only the first {len(comments)} of {total} comments are here.")
+    if replies_cut:
+        warnings.append(
+            f"{replies_cut} repl{'y is' if replies_cut == 1 else 'ies are'} not here: "
+            "only the first 100 replies to each comment are read. "
+            "Open the discussion on GitHub to read the rest."
+        )
     return ThreadDocument(
         "discussion",
         repository,

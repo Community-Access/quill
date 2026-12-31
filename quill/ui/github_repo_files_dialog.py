@@ -265,7 +265,15 @@ class GitHubRepoFilesDialog:
                 return
             self._tree.DeleteChildren(item)
             if error:
-                self._say(f"Could not open {path or 'the top folder'}: {error}")
+                # Keep the placeholder so expanding the folder again retries;
+                # without it the folder looked empty for good (#4689 row 69).
+                if path:
+                    self._tree.AppendItem(item, _PLACEHOLDER)
+                    self._tree.Collapse(item)
+                    retry = "Expand it again to retry."
+                else:
+                    retry = "Press Go to retry."
+                self._say(f"Could not open {path or 'the top folder'}: {error}. {retry}")
                 return
             entries = result if isinstance(result, list) else []
             for entry in entries:

@@ -75,6 +75,17 @@ def test_sets_are_named_chosen_renamed_filtered_and_deleted(tmp_path) -> None:
     assert again.delete("Family") and again.current_name == "Docs sites"
 
 
+def test_a_set_can_be_renamed_to_a_different_case_of_its_own_name(tmp_path) -> None:
+    """#4689 row 30: the collision check counted the set's own old name."""
+    sets = RepositorySets.load("octo", data_dir=tmp_path)
+    sets.set_repositories("docs sites", ["a/one"])
+    sets.set_repositories("Work", ["a/two"])
+    assert sets.rename("docs sites", "Docs Sites") == ""
+    assert "Docs Sites" in sets.sets and "docs sites" not in sets.sets
+    assert sets.repositories("Docs Sites") == ["a/one"]
+    assert sets.rename("Docs Sites", "work").startswith("There is already")
+
+
 def test_a_version_one_file_still_loads(tmp_path) -> None:
     sets = RepositorySets.load("octo", data_dir=tmp_path)
     sets.path.write_text(json.dumps({"version": 1, "sets": {"Work": ["a/one"]}}), "utf-8")
@@ -193,6 +204,47 @@ def test_labels_by_name_show_variants_missing_and_unread() -> None:
     assert find_uses_query("labels", "bug", ["a/one"]) == 'label:"bug" repo:a/one'
 
 
+def test_by_name_reads_every_page_so_the_101st_is_not_missing() -> None:
+    """#4689 row 19: one page of 100 listed the 101st label as missing."""
+
+    def labels(names: list[str]) -> Any:
+        def answer(query: dict[str, str]) -> list[dict[str, str]]:
+            page, size = int(query.get("page", "1")), int(query["per_page"])
+            chunk = names[(page - 1) * size : page * size]
+            return [{"name": n, "color": "000000", "description": ""} for n in chunk]
+
+        return answer
+
+    many = [f"label{i:03}" for i in range(150)]
+    api = FakeApi({
+        ("GET", "/repos/a/one"): _repo(),
+        ("GET", "/repos/a/two"): _repo(),
+        ("GET", "/repos/a/one/labels"): labels(many),
+        ("GET", "/repos/a/two/labels"): labels(["label120"]),
+        ("GET", "/repos/a/one/tags"): labels(many),
+        ("GET", "/repos/a/two/tags"): labels(["label120"]),
+    })
+    row = survey(api, "labels", ["a/one", "a/two"]).row("label120")
+    assert row is not None and row.missing == ()
+    row = survey(api, "tags", ["a/one", "a/two"]).row("label120")
+    assert row is not None and row.missing == ()
+
+
+def test_by_name_refuses_to_call_a_too_long_list_missing() -> None:
+    endless = [{"name": "x", "color": "000000", "description": ""}] * 100
+    api = FakeApi({
+        ("GET", "/repos/a/one"): _repo(),
+        ("GET", "/repos/a/two"): _repo(),
+        ("GET", "/repos/a/one/labels"): endless,
+        ("GET", "/repos/a/two/labels"): [{"name": "y", "color": "0", "description": ""}],
+    })
+    found = survey(api, "labels", ["a/one", "a/two"])
+    row = found.row("y")
+    assert row is not None and row.missing == ()
+    assert [repo for repo, _why in row.unread] == ["a/one"]
+    assert "too many to compare" in row.unread[0][1]
+
+
 def test_a_change_previews_permission_and_conflict_then_reports_each_repository() -> None:
     api = _label_api()
     found = survey(api, "labels", ["a/one", "a/two", "a/ro"])
@@ -301,7 +353,15 @@ def test_the_fleet_names_its_revision_and_keeps_failed_repositories() -> None:
             "sha": "3f2a9c1aaaa",
             "commit": {"committer": {"date": "2026-11-12T10:00:00Z"}},
         },
-        ("GET", "/repos/a/one/commits/3f2a9c1aaaa/status"): {"state": "success", "total_count": 2},
+        ("GET", "/repos/a/one/commits/3f2a9c1aaaa/status"): {
+            "state": "success",
+            "total_count": 1,
+            "statuses": [{"context": "ci/legacy", "state": "success"}],
+        },
+        ("GET", "/repos/a/one/commits/3f2a9c1aaaa/check-runs"): {
+            "total_count": 0,
+            "check_runs": [],
+        },
         ("GET", "/repos/a/one/pulls"): [{}, {}, {}, {}],
         ("GET", "/repos/a/one/releases/latest"): {"tag_name": "3.2.0"},
         ("GET", "/repos/a/one/dependabot/alerts"): RuntimeError(
@@ -315,6 +375,47 @@ def test_the_fleet_names_its_revision_and_keeps_failed_repositories() -> None:
         "latest release 3.2.0, Dependabot alerts are off; read at 2026-11-13 12:00 UTC"
     )
     assert gone.failed and "not found, or no access" in gone.sentence()
+
+
+def _fleet_api(status: Any, runs: Any) -> FakeApi:
+    return FakeApi({
+        ("GET", "/repos/a/one"): _repo(),
+        ("GET", "/repos/a/one/commits/main"): {"sha": "abc1234def", "commit": {}},
+        ("GET", "/repos/a/one/commits/abc1234def/status"): status,
+        ("GET", "/repos/a/one/commits/abc1234def/check-runs"): runs,
+        ("GET", "/repos/a/one/pulls"): [],
+        ("GET", "/repos/a/one/releases/latest"): {"tag_name": "1.0"},
+        ("GET", "/repos/a/one/dependabot/alerts"): [],
+    })
+
+
+def test_the_fleet_counts_actions_check_runs_not_only_legacy_statuses() -> None:
+    """#4689 row 18: Actions report as check runs, never in the combined status."""
+    no_statuses = {"state": "pending", "total_count": 0, "statuses": []}
+    passing = {"check_runs": [{"name": "build", "status": "completed", "conclusion": "success"}]}
+    failing = {
+        "check_runs": [
+            {"name": "build", "status": "completed", "conclusion": "success"},
+            {"name": "test", "status": "completed", "conclusion": "failure"},
+        ]
+    }
+    running = {"check_runs": [{"name": "build", "status": "in_progress", "conclusion": None}]}
+    (row,) = read_fleet(_fleet_api(no_statuses, passing), ["a/one"], read_at="now")
+    assert row.checks == "checks passing"
+    (row,) = read_fleet(_fleet_api(no_statuses, failing), ["a/one"], read_at="now")
+    assert row.checks == "checks failing"
+    (row,) = read_fleet(_fleet_api(no_statuses, running), ["a/one"], read_at="now")
+    assert row.checks == "checks pending"
+    (row,) = read_fleet(_fleet_api(no_statuses, {"check_runs": []}), ["a/one"], read_at="now")
+    assert row.checks == "no checks reported"
+
+
+def test_the_fleet_does_not_claim_no_checks_when_check_runs_cannot_be_read() -> None:
+    no_statuses = {"state": "pending", "total_count": 0, "statuses": []}
+    (row,) = read_fleet(
+        _fleet_api(no_statuses, RuntimeError("403 Forbidden")), ["a/one"], read_at="now"
+    )
+    assert row.checks.startswith("checks could not be read")
 
 
 # -- rule 8 for the across commands --------------------------------------------------------

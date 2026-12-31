@@ -10,6 +10,14 @@ from quill.core.github.merge_policy import GitHubMergePolicy, GitHubPullQueueSta
 if TYPE_CHECKING:
     from quill.core.github.pr_review import GitHubCheckRun, GitHubReview
 
+_SATISFIED = frozenset({"success", "neutral", "skipped"})
+"""Conclusions GitHub counts as passing a required check (#4689 row 31)."""
+
+
+def _satisfied(check: GitHubCheckRun) -> bool:
+    """Completed and passing: a skipped or neutral check does not block a merge."""
+    return check.status == "completed" and check.conclusion.casefold() in _SATISFIED
+
 
 @dataclass(frozen=True, slots=True)
 class GitHubPullReviewState:
@@ -123,10 +131,7 @@ class GitHubPullReviewState:
         if (
             self.merge_policy is None
             and self.checks
-            and any(
-                check.status != "completed" or check.conclusion != "success"
-                for check in self.checks
-            )
+            and any(not _satisfied(check) for check in self.checks)
         ):
             return (
                 "One or more check runs are pending or not successful; "
@@ -159,10 +164,7 @@ class GitHubPullReviewState:
                 unsuccessful = [
                     name
                     for name, checks in observed.items()
-                    if any(
-                        check.status != "completed" or check.conclusion != "success"
-                        for check in checks
-                    )
+                    if any(not _satisfied(check) for check in checks)
                 ]
                 if unsuccessful:
                     return "Required checks need attention: " + ", ".join(unsuccessful) + "."

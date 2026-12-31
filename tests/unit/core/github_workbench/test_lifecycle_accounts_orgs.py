@@ -154,12 +154,16 @@ def test_showing_your_membership_and_actions_permissions_are_their_own_requests(
         FieldChange("allowed_actions", "Allowed actions", "all", "local_only"),
         FieldChange("actions_repositories", "Repositories that may use Actions", "all", "none"),
     ]
-    sent = {(r.method, r.path): r.body for r in plan(ORGANIZATION, IDENT, changed)}
+    found = plan(ORGANIZATION, IDENT, changed)
+    sent = {(r.method, r.path): r.body for r in found}
     assert ("PUT", "/orgs/acme/public_members/jeff") in sent
-    assert sent[("PUT", "/orgs/acme/actions/permissions")] == {
-        "allowed_actions": "local_only",
-        "enabled_repositories": "none",
-    }
+    # GitHub's PUT needs enabled_repositories: Allowed actions carries the
+    # loaded value, and the repositories change is its own PUT, sent last.
+    actions = [r.body for r in found if r.path == "/orgs/acme/actions/permissions"]
+    assert actions == [
+        {"enabled_repositories": "all", "allowed_actions": "local_only"},
+        {"enabled_repositories": "none"},
+    ]
     hide = plan(ORGANIZATION, IDENT, [FieldChange("public_member", "Show", True, False)])
     assert [(r.method, r.path) for r in hide] == [("DELETE", "/orgs/acme/public_members/jeff")]
 

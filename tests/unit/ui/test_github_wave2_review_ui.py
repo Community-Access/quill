@@ -19,7 +19,7 @@ from quill.core.github.pr_review import (
 )
 from quill.core.github.pr_summary import PullSummary
 from quill.core.github.timeline import TimelineEntry, TimelineResult
-from quill.ui.github_line_comment_dialog import ADD_TO_REVIEW, LineCommentChoice
+from quill.ui.github_line_comment_dialog import ADD_TO_REVIEW, POST_NOW, LineCommentChoice
 from quill.ui.github_pr_diff_dialog import GitHubPullDiffDialog
 from quill.ui.github_pr_review_dialog import GitHubPullReviewDialog
 from quill.ui.github_timeline_dialog import GitHubTimelineDialog
@@ -493,3 +493,53 @@ def test_a_commit_with_no_files_clears_the_previous_files_patch(diff_dialog) -> 
     assert "no files" in diff_dialog._detail.GetValue()
     assert not diff_dialog._comment_line_btn.IsEnabled()
     assert not diff_dialog._comment_lines_btn.IsEnabled()
+
+
+def test_a_comment_in_commit_view_is_posted_on_its_commit_never_pended(
+    diff_dialog, monkeypatch
+) -> None:
+    """#4689 row 66: a line comment written while reading one commit was
+    stamped with that commit and added to the review, which then refused it as
+    "written on an older revision" (or, on the head commit, anchored lines
+    numbered against the commit's parent to the pull request's base). Lines
+    read in one commit now belong to that commit: Post Now sends them with its
+    SHA, and Add to Review is not offered."""
+    from quill.ui.github_line_comment_dialog import GitHubLineCommentDialog
+
+    monkeypatch.setattr("quill.ui.github_pr_diff_comments.threading.Thread", _SyncThread)
+    only = (GitHubPullFile("src/a.py", "modified", 1, 0, patch=PATCH),)
+    one = GitHubPullDiff(7, "x", "commit ppp", "p" * 40, "commit ccccccc", "c" * 40, only)
+    diff_dialog._switch_diff(one, "Commit ccccccc.")
+    diff_dialog._patch_list.SetSelection(3)
+    seen: dict[str, Any] = {}
+    action = [ADD_TO_REVIEW, POST_NOW]
+
+    class _Composer:
+        def __init__(self, _parent, **kwargs):
+            seen.update(kwargs)
+
+        def show(self):
+            return LineCommentChoice(action.pop(0), "Typo.")
+
+    monkeypatch.setattr("quill.ui.github_line_comment_dialog.GitHubLineCommentDialog", _Composer)
+    diff_dialog._comment_on_line(None)
+    assert seen["can_add_to_review"] is False
+    assert not diff_dialog._pending_store.pending("owner/repo", 7)
+    diff_dialog._comment_on_line(None)
+    assert diff_dialog.provider.posted[-1][-1] == "c" * 40
+
+    real = GitHubLineCommentDialog(
+        diff_dialog.dialog,
+        anchor=LineCommentAnchor("src/a.py", 2),
+        lines=(),
+        style="words",
+        can_add_to_review=False,
+    )
+    try:
+        assert not real._add_btn.IsEnabled()
+        assert "one commit" in real._status.GetLabel()
+        real._body.SetValue("Typo.")
+        real._finish(ADD_TO_REVIEW)
+        assert real._result is None
+    finally:
+        real.dialog.Destroy()

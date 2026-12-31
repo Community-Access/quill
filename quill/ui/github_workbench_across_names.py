@@ -549,8 +549,9 @@ class GitHubWorkbenchAcrossNamesMixin(
             log = self.change_log()  # type: ignore[attr-defined]
             account = self.account_name()  # type: ignore[attr-defined]
             for result in results:
+                # A failed step with a log changed some items first (#4689 row 9): kept too.
                 entries = [] if result.log is None else [result.log, *result.more]
-                for entry in entries if result.ok else ():
+                for entry in entries:
                     log.record(
                         account=account,
                         kind=entry.kind,

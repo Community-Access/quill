@@ -157,6 +157,8 @@ def dump_funding(values: dict[str, str]) -> str:
             continue
         if key in _LISTS:
             parts = [part.strip() for part in value.split(",") if part.strip()]
+            if not parts:
+                continue  # only separators: nothing to write
             data[key] = parts if len(parts) > 1 or key == "custom" else parts[0]
         else:
             data[key] = value
@@ -249,7 +251,16 @@ def _pattern_regex(pattern: str) -> re.Pattern[str]:
             out += re.escape(body[index])
             index += 1
     prefix = "^" if anchored else "^(?:.*/)?"
-    suffix = "/.*$" if directory else "(?:/.*)?$"
+    last = body.rsplit("/", 1)[-1]
+    if directory:
+        suffix = "/.*$"
+    elif last != "**" and ("*" in last or "?" in last):
+        # A wildcard in the last segment names files at that level only:
+        # GitHub documents ``docs/*`` as matching docs/a.md and not
+        # docs/guides/b.md.
+        suffix = "$"
+    else:
+        suffix = "(?:/.*)?$"
     return re.compile(prefix + out + suffix)
 
 

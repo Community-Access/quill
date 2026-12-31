@@ -295,7 +295,26 @@ def _batchable(api: WordPressApi) -> bool:
 def run_batch(
     api: WordPressApi, rows: Sequence[WbRow], bodies: Sequence[Mapping[str, Any]]
 ) -> list[BatchResult]:
-    """One body per row through ``batch/v1``, else one request at a time; a result each."""
+    """One body per row through ``batch/v1``, else one request at a time; a result each.
+
+    A row changed on the site since it was read is not sent (#4689 row 46): see
+    :func:`~quill.core.wordpress.workbench_batch_stale.split_stale`, which also
+    lets this batch's own Undo through and stops it for a row edited after.
+    """
+    from quill.core.wordpress.workbench_batch_stale import remember_written, split_stale
+
+    stale, send_rows, send_bodies = split_stale(api, rows, bodies)
+    by_row = {id(r.row): r for r in stale + _send_batch(api, send_rows, send_bodies)}
+    results = [by_row[id(row)] for row in rows]  # in the rows' own order: callers index them
+    remember_written(results)
+    return results
+
+
+def _send_batch(
+    api: WordPressApi, rows: Sequence[WbRow], bodies: Sequence[Mapping[str, Any]]
+) -> list[BatchResult]:
+    if not rows:
+        return []
     requests = [
         {"method": "POST", "path": f"/{row.route}", "body": dict(body)}
         for row, body in zip(rows, bodies, strict=True)

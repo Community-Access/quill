@@ -85,17 +85,42 @@ def _discussion(api: Any, ctx: dict[str, str]) -> str:
     return node_id(api, "discussion", ctx)
 
 
+_COMMENT_PAGES = 20
+
+
 def _comments(api: Any, ctx: dict[str, str]) -> list[tuple[str, str]]:
+    """The discussion's comments, every page (#4689 row 29): the 51st is pickable too."""
     owner, _s, name = ctx["repo"].partition("/")
-    query = (
-        "query($o: String!, $n: String!, $x: Int!) { repository(owner: $o, name: $n) { "
-        "discussion(number: $x) { comments(first: 50) { nodes { id body viewerCanUpdate "
-        "viewerCanDelete author { login } } } } } }"
-    )
-    data = gql(api, query, {"o": owner, "n": name, "x": int(ctx["key"])})
-    nodes = (((data.get("repository") or {}).get("discussion") or {}).get("comments") or {}).get(
-        "nodes"
-    ) or []
+    nodes: list[Any] = []
+    after = ""
+    for _page in range(_COMMENT_PAGES):
+        args = "first: 50" + (", after: $a" if after else "")
+        query = (
+            "query($o: String!, $n: String!, $x: Int!"
+            + (", $a: String" if after else "")
+            + ") { repository(owner: $o, name: $n) { "
+            f"discussion(number: $x) {{ comments({args}) {{ nodes {{ id body viewerCanUpdate "
+            "viewerCanDelete author { login } } pageInfo { hasNextPage endCursor } } } } }"
+        )
+        variables: dict[str, Any] = {"o": owner, "n": name, "x": int(ctx["key"])}
+        if after:
+            variables["a"] = after
+        data = gql(api, query, variables)
+        found = ((data.get("repository") or {}).get("discussion") or {}).get("comments") or {}
+        nodes.extend(found.get("nodes") or [])
+        info = found.get("pageInfo") or {}
+        after = (
+            str(info.get("endCursor") or "")
+            if isinstance(info, Mapping) and info.get("hasNextPage")
+            else ""
+        )
+        if not after:
+            break
+    else:
+        raise QuickError(
+            "This discussion has more comments than QUILL lists. Use Open on GitHub and "
+            "change the comment there."
+        )
     want = "viewerCanUpdate" if ctx.get("_want") != "delete" else "viewerCanDelete"
     return [
         (f"{(c.get('author') or {}).get('login')}: {str(c.get('body') or '')[:60]}", str(c["id"]))

@@ -249,6 +249,8 @@ class _TriageAccess(Protocol):
 
     def _require_write_access(self, action: str) -> None: ...
 
+    def _require_sign_in(self, action: str) -> None: ...
+
 
 def _rest(action: str, call: Callable[[], RestResponse]) -> RestResponse:
     try:
@@ -267,7 +269,7 @@ class GitHubNotificationTriageMixin:
         limit: int = 50,
         if_modified_since: str = "",
     ) -> NotificationInbox:
-        self._require_write_access("read notifications")
+        self._require_sign_in("read notifications")
         token = self._token or ""
         try:
             return fetch_notification_inbox(

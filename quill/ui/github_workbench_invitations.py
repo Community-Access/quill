@@ -19,6 +19,7 @@ from quill.core.github.access_invitations import (
     plan_cancel_invitation,
     plan_invitation_role,
 )
+from quill.core.github.github_names import GitHubNameError
 from quill.core.github.permissions import REPO_ROLES
 
 __all__ = ["GitHubWorkbenchInvitationsMixin"]
@@ -42,7 +43,12 @@ class GitHubWorkbenchInvitationsMixin:
                 return
             index = self._choose("Add", f"Role for {who}:", roles)
             if index >= 0:
-                self._run_changes([plan_add(scope, ident, who, "person", roles[index])], title)
+                try:
+                    change = plan_add(scope, ident, who, "person", roles[index])
+                except GitHubNameError as exc:  # #4689 row 6: never a typed name in a path
+                    self._say(exc.args[0])
+                    return
+                self._run_changes([change], title)
             return
         who = parse_row(row).name
         if not who:

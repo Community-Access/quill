@@ -1603,7 +1603,8 @@
     "PUT",
     "/orgs/acme/actions/permissions",
     {
-     "allowed_actions": "local_only"
+     "allowed_actions": "local_only",
+     "enabled_repositories": "all"
     }
    ]
   ]

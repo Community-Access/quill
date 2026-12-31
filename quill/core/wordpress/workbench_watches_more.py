@@ -222,6 +222,8 @@ def _certificate(site: str, api: Any, state: Any, ctx: WatchContext) -> list[str
     try:
         expiry = ctx.cert_reader(*target)
     except CertificateError as exc:
+        if not exc.untrusted:  # a passing failure gives the day's look back (#4689 row 57)
+            _slot(state, "period").pop(f"{site}:certificate", None)
         if not exc.untrusted or first or warned.get(site) == _UNTRUSTED:
             return []
         warned[site] = _UNTRUSTED

@@ -48,7 +48,7 @@ class QueryApi(FakeGitHubApi):
 
 
 def _q(query: Mapping[str, str]) -> str:
-    return "&".join(f"{k}={v}" for k, v in sorted(query.items()) if k not in ("per_page",))
+    return "&".join(f"{k}={v}" for k, v in sorted(query.items()) if k not in ("per_page", "page"))
 
 
 # ---------------------------------------------------------------------------

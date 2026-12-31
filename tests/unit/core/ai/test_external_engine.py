@@ -307,3 +307,41 @@ def test_default_runner_reads_utf8_and_survives_undefined_cp1252_bytes():
     code, out, _err = _default_runner([sys.executable, "-c", script], "", 30.0)
     assert code == 0
     assert "café" in out  # decoded as UTF-8, not mojibake; no UnicodeDecodeError
+
+
+# #4689 row 15: POSIX shlex treated each Windows backslash as an escape, so a
+# typed path came back without its separators, and Settings showed a saved
+# command with its quotes dropped, so pressing Apply again split the path.
+_WINDOWS_COMMAND = r'"C:\Program Files\nodejs\node.exe" C:\engines\run.js --port 4'
+
+
+def test_split_command_keeps_windows_backslashes_and_quoted_spaces():
+    assert ee.split_command(_WINDOWS_COMMAND, windows=True) == (
+        r"C:\Program Files\nodejs\node.exe",
+        r"C:\engines\run.js",
+        "--port",
+        "4",
+    )
+
+
+@pytest.mark.parametrize("windows", [True, False])
+def test_format_command_round_trips_through_split(windows):
+    command = (r"C:\Program Files\nodejs\node.exe", r"C:\my engines\run.js", "--flag")
+    if not windows:
+        command = ("/opt/my tools/node", "/srv/run it.js", "--flag")
+    line = ee.format_command(command, windows=windows)
+    assert ee.split_command(line, windows=windows) == command
+    assert ee.EngineConfig("x", command=command).command_line() == ee.format_command(command)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows command-line parsing")
+def test_configure_engine_saves_a_windows_path_intact(tmp_path):
+    node = tmp_path / "Program Files" / "node.exe"
+    node.parent.mkdir()
+    node.write_bytes(b"")
+    config = ee.configure_engine(
+        "helper", rf'"{node}" C:\engines\run.js', which=lambda _: str(node)
+    )
+    assert config.command == (str(node), r"C:\engines\run.js")
+    again = ee.configure_engine("helper", config.command_line(), which=lambda _: str(node))
+    assert again.command == config.command

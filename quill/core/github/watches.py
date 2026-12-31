@@ -287,6 +287,34 @@ def _login(row: Mapping[str, Any]) -> str:
     return str(user.get("login", "")) if isinstance(user, dict) else ""
 
 
+def _run_attempt(row: Mapping[str, Any]) -> int:
+    try:
+        return int(row.get("run_attempt") or 1)
+    except (TypeError, ValueError):
+        return 1
+
+
+def _run_marker(row: Mapping[str, Any]) -> str:
+    """A re-run keeps its run id, so the attempt is part of the marker.
+
+    The first attempt keeps the bare id so markers saved before this change
+    still match and nothing is announced twice.
+    """
+    run_id = str(row.get("id", ""))
+    attempt = _run_attempt(row)
+    return f"{run_id}#{attempt}" if run_id and attempt > 1 else run_id
+
+
+def _run_sentence(row: Mapping[str, Any], repo: str) -> str:
+    attempt = _run_attempt(row)
+    rerun = f" (re-run, attempt {attempt})" if attempt > 1 else ""
+    return (
+        f"{row.get('name') or 'A workflow'}{rerun} finished on "
+        f"{row.get('head_branch') or repo}: "
+        f"{str(row.get('conclusion') or 'done').replace('_', ' ')}, in {repo}."
+    )
+
+
 def _found(api: GitHubApi, watch: Watch) -> list[tuple[str, str]]:
     """(marker, sentence) for everything the watch can see now, oldest first."""
     repo = watch.repository
@@ -295,14 +323,7 @@ def _found(api: GitHubApi, watch: Watch) -> list[tuple[str, str]]:
         if watch.branch:
             query["branch"] = watch.branch
         rows = _rest_list(api, f"/repos/{repo}/actions/runs", query)
-        return [
-            (
-                str(r.get("id", "")),
-                f"{r.get('name') or 'A workflow'} finished on {r.get('head_branch') or repo}: "
-                f"{str(r.get('conclusion') or 'done').replace('_', ' ')}, in {repo}.",
-            )
-            for r in reversed(rows)
-        ]
+        return [(_run_marker(r), _run_sentence(r, repo)) for r in reversed(rows)]
     if watch.kind == "release":
         rows = _rest_list(api, f"/repos/{repo}/releases", {"per_page": "10"})
         return [

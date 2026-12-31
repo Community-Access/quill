@@ -41,9 +41,29 @@ def viewer_login(api: GitHubApi) -> str:
     return str(data.get("login") or "") if isinstance(data, dict) else ""
 
 
+_PAGES = 10
+"""Pages of 100 read for one list: a thousand people."""
+
+
+def _logins_read(api: GitHubApi, path: str, **query: str) -> tuple[list[str], bool]:
+    """Every login on *path*, page by page, and whether the whole list was read.
+
+    One page of 100 used to stand for the whole list: a member past it was
+    shown "two-factor on" because they were not on the first page of the
+    two-factor-off list (#4689 row 26).
+    """
+    found: list[str] = []
+    for page in range(1, _PAGES + 1):
+        data = api.rest("GET", path, query={**query, "per_page": "100", "page": str(page)}).data
+        rows = [str(r.get("login") or "") for r in data or () if isinstance(r, dict)]
+        found.extend(rows)
+        if len(rows) < 100:
+            return found, True
+    return found, False
+
+
 def _logins(api: GitHubApi, path: str, **query: str) -> list[str]:
-    data = api.rest("GET", path, query={"per_page": "100", **query}).data
-    return [str(r.get("login") or "") for r in data or () if isinstance(r, dict)]
+    return _logins_read(api, path, **query)[0]
 
 
 def owner_logins(api: GitHubApi, org: str) -> list[str]:
@@ -52,13 +72,18 @@ def owner_logins(api: GitHubApi, org: str) -> list[str]:
 
 
 def two_factor_off(api: GitHubApi, org: str) -> list[str] | None:
-    """Members without two-factor sign-in, or ``None`` when GitHub shows that only to owners."""
+    """Members without two-factor sign-in, or ``None`` when it is not known for everyone.
+
+    ``None`` when GitHub shows it only to owners, and when the list is longer
+    than QUILL reads: someone missing from a cut list is not known to have it on.
+    """
     try:
-        return _logins(api, f"/orgs/{org}/members", filter="2fa_disabled")
+        found, complete = _logins_read(api, f"/orgs/{org}/members", filter="2fa_disabled")
     except GitHubRestError as exc:
         if exc.status in (403, 404, 422):
             return None
         raise
+    return found if complete else None
 
 
 def _same(a: str, b: str) -> bool:
@@ -117,20 +142,42 @@ def team_repo_problem(api: GitHubApi, org: str, team: str, repo: str) -> str:
 
 def member_rows(api: GitHubApi, org: str, warnings: list[str]) -> list[ExploreRow]:
     """The organization's members, each with their role and two-factor state, as sentences."""
-    members = _logins(api, f"/orgs/{org}/members")
+    members, complete = _logins_read(api, f"/orgs/{org}/members")
     owners = {o.casefold() for o in owner_logins(api, org)}
-    off = two_factor_off(api, org)
-    if off is None:
+    try:
+        off_read = _logins_read(api, f"/orgs/{org}/members", filter="2fa_disabled")
+    except GitHubRestError as exc:
+        if exc.status not in (403, 404, 422):
+            raise
+        off_read = None
+    off: set[str] | None = None
+    unknown: set[str] = set()
+    if off_read is None:
         warnings.append("Two-factor sign-in is shown only to the organization's owners.")
+    elif not off_read[1]:
+        warnings.append(
+            "More members have two-factor sign-in off than QUILL reads, so it says "
+            "two-factor not known for anyone it could not confirm."
+        )
+        unknown = {login.casefold() for login in off_read[0]}
+    else:
+        off = {login.casefold() for login in off_read[0]}
     page = f"https://github.com/orgs/{org}/people"
     rows = []
     for login in members:
         role = "owner" if login.casefold() in owners else "member"
-        factor = "" if off is None else (", two-factor off" if login in off else ", two-factor on")
+        if off is not None:
+            factor = ", two-factor off" if login.casefold() in off else ", two-factor on"
+        elif off_read is not None and not off_read[1]:
+            factor = ", two-factor off" if login.casefold() in unknown else ", two-factor not known"
+        else:
+            factor = ""
         label = f"{login}, {role}{factor}."
         rows.append(
             ExploreRow(label, f"{label}\n{page}", page, org, "resource", f"org_members:{login}")
         )
-    if len(members) == 100:
-        warnings.append("Showing the first 100 members; GitHub's people page lists the rest.")
+    if not complete:
+        warnings.append(
+            f"Showing the first {len(members)} members; GitHub's people page lists the rest."
+        )
     return rows

@@ -28,6 +28,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.github.access import bulk_plan, matrix_csv, matrix_rows, view_as_role
+from quill.core.github.github_names import GitHubNameError
 from quill.core.github.permissions import REPO_ROLES
 
 __all__ = ["ROLE_TOOLS", "GitHubWorkbenchRolesMixin"]
@@ -203,7 +204,11 @@ class GitHubWorkbenchRolesMixin:
         if not targets:
             return
         kind = kinds[kind_index]
-        changes = bulk_plan("repository", who, kind, role, targets)
+        try:
+            changes = bulk_plan("repository", who, kind, role, targets)
+        except GitHubNameError as exc:  # #4689 row 6: never a typed name in a path
+            self._say(exc.args[0])
+            return
         api = self.github_api()  # type: ignore[attr-defined]
 
         def read() -> tuple[list[Any], list[str]]:

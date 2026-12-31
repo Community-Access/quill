@@ -163,12 +163,52 @@ def find_operation(method: str, path: str, operations: Iterable[Operation]) -> O
     return best
 
 
+def _top_level_words(text: str) -> list[str]:
+    """The words of a GraphQL document outside every selection set, comment and string.
+
+    Operation keywords (``query``, ``mutation``, ``fragment``) live only there,
+    so a mutation after a fragment or a ``#`` comment is still found (#4689
+    row 20); a field or argument named ``mutation`` inside braces is not one.
+    """
+    words: list[str] = []
+    depth, i, n = 0, 0, len(text)
+    word = ""
+    while i < n:
+        ch = text[i]
+        if ch.isalnum() or ch in "_$":
+            word += ch
+            i += 1
+            continue
+        if word:
+            if depth == 0:
+                words.append(word.lower())
+            word = ""
+        if ch == "#":
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+            continue
+        if ch == '"':
+            block = text.startswith('"""', i)
+            close = '"""' if block else '"'
+            j = i + len(close)
+            while j < n and not text.startswith(close, j):
+                j += 2 if text[j] == "\\" and not block else 1
+            i = j + len(close)
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+        i += 1
+    if word and depth == 0:
+        words.append(word.lower())
+    return words
+
+
 def is_write(method: str, text: str = "") -> bool:
     """A REST method other than GET, or a GraphQL document holding a mutation."""
     if method.upper() == "GRAPHQL":
-        return "mutation" in text.lower().split("{", 1)[0] or text.lstrip().lower().startswith(
-            "mutation"
-        )
+        return "mutation" in _top_level_words(text)
     return method.upper() != "GET"
 
 

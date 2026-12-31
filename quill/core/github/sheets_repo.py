@@ -195,8 +195,14 @@ def _security_encode(key: str) -> Any:
     return encode
 
 
-def _allowed(value: Value, _c: Mapping[str, object], _i: Ident) -> dict[str, object]:
-    return {"enabled": True, "allowed_actions": str(value or "all")}
+def _allowed(value: Value, _c: Mapping[str, object], ident: Ident) -> dict[str, object]:
+    """GitHub's PUT needs ``enabled``: send the loaded state, never a forced True.
+
+    When Actions enabled is changed in the same save it is its own PUT, sent
+    after this one, so the deliberate change still wins.
+    """
+    enabled = ident.get("actions_enabled", "True") != "False"
+    return {"enabled": enabled, "allowed_actions": str(value or "all")}
 
 
 def _limit_encode(value: Value, _c: Mapping[str, object], _i: Ident) -> dict[str, object]:
@@ -510,8 +516,10 @@ REPOSITORY = SheetDef(
         "interaction_limit": Write(
             _REPO + "/interaction-limits", _ADMIN, _A, "PUT", "put", encode=_limit_encode
         ),
-        "actions_enabled": patch(
-            _REPO + "/actions/permissions", _ADMIN, _A, "enabled", method="PUT"
+        # A request of its own, after the grouped Allowed actions PUT, so the
+        # loaded "enabled" that PUT carries never undoes a change made here.
+        "actions_enabled": Write(
+            _REPO + "/actions/permissions", _ADMIN, _A, "PUT", "put", "enabled"
         ),
         "allowed_actions": patch(
             _REPO + "/actions/permissions", _ADMIN, _A, encode=_allowed, method="PUT"
@@ -538,6 +546,7 @@ REPOSITORY = SheetDef(
     title=lambda ident: ident["repo"],
     url=lambda ident: f"https://github.com/{ident['repo']}",
     renames=("name", "repo"),
+    adopt=("node_id", "actions_enabled"),
 )
 
 #: The repository's people in the access matrix's words (Phase 10 reads them).

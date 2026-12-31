@@ -25,7 +25,7 @@ from __future__ import annotations
 import difflib
 import os
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -265,6 +265,8 @@ class ChangeSet:
     def propose_rename(self, path: str, new_path: str, reason: str = "") -> FileChange:
         if path in self._files or new_path in self._files:
             raise ChangeSetError(f"{path} already has a change proposed.")
+        if _rename_claiming(self._files.values(), new_path) is not None:
+            raise ChangeSetError(f"Another rename already moves a file to {new_path}.")
         change = FileChange(path=path, kind=ChangeKind.RENAME, new_path=new_path, reason=reason)
         self._files[path] = change
         return change
@@ -304,6 +306,11 @@ class ChangeSet:
                     continue
                 target = resolve(change.path)
                 if change.kind is ChangeKind.EDIT:
+                    if not _still_matches(target, change.original):
+                        raise ChangeSetError(
+                            f"{change.path} changed since this edit was proposed, "
+                            "so it was not written."
+                        )
                     staged.append((target, change.result_text().replace("\n", change.newline)))
                     written.append(change.path)
                 elif change.kind is ChangeKind.CREATE:
@@ -318,6 +325,8 @@ class ChangeSet:
                     destination = resolve(change.new_path)
                     if destination.exists():
                         raise ChangeSetError(f"{change.new_path} already exists.")
+                    if any(_same_file(destination, other) for _s, other in renames):
+                        raise ChangeSetError(f"Two renames both move a file to {change.new_path}.")
                     renames.append((target, destination))
                     renamed.append((change.path, change.new_path))
         except (ChangeSetError, CodedError, OSError) as error:
@@ -336,6 +345,36 @@ class ChangeSet:
         for change in self._files.values():
             parts.append(_outcome_for(change))
         return " ".join(parts) if parts else "There were no changes to review."
+
+
+def _rename_claiming(changes: Iterable[FileChange], new_path: str) -> FileChange | None:
+    """The staged rename that already moves a file to *new_path*, if any."""
+    wanted = new_path.replace("\\", "/").casefold()
+    for change in changes:
+        if change.kind is not ChangeKind.RENAME:
+            continue
+        if change.new_path.replace("\\", "/").casefold() == wanted:
+            return change
+    return None
+
+
+def _same_file(first: Path, second: Path) -> bool:
+    """Whether two resolved paths name one file (case-blind, as Windows is)."""
+    return os.path.normcase(str(first)) == os.path.normcase(str(second))
+
+
+def _still_matches(target: Path, original: str) -> bool:
+    """Whether *target* still holds *original*, the text the edit was made against.
+
+    An edit replaces the whole file with ``original`` plus the accepted hunks,
+    so writing it over a file that has changed since would silently discard
+    whatever changed it (the person's own typing, another tool) -- #4689 row 12.
+    """
+    try:
+        current = target.read_text("utf-8")  # as Project.read_text read it
+    except (OSError, UnicodeDecodeError):
+        return False
+    return current.replace("\r\n", "\n") == original
 
 
 def _outcome_for(change: FileChange) -> str:

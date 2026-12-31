@@ -413,12 +413,12 @@ def test_validation_messages_survive_a_400_and_a_submission_names_its_entry() ->
 def test_a_submission_without_an_entry_id_finds_the_entry_it_made() -> None:
     # Live (Gravity Forms 3.2.3.1): the submissions route answers is_valid and the
     # confirmation but no entry_id, so the newest entry is read before and after.
-    newest = iter(["7", "8"])
+    newest = iter([[{"id": "7"}], [{"id": "8", "1": "Ann"}, {"id": "7", "1": "Bo"}]])
 
     class _Gf:
         def get(self, route: str, **params: Any) -> Any:
             assert route == "gf/v2/forms/1/entries" and params["sorting[direction]"] == "DESC"
-            return {"total_count": 1, "entries": [{"id": next(newest)}]}
+            return {"total_count": 1, "entries": next(newest)}
 
         def post(self, route: str, body: Any = None, **params: Any) -> Any:
             return {"is_valid": True, "confirmation_message": "Thanks!", "is_spam": False}

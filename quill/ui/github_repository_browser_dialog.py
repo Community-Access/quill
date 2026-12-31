@@ -274,9 +274,11 @@ class GitHubRepositoryBrowserDialog:
         idx = self._list.GetFirstSelected()
         if 0 <= idx < len(self._nodes):
             node = self._nodes[idx]
+            # A folder's page is /tree/; /blob/ is a file's (#4689 row 71).
+            kind = "tree" if node.kind == "dir" else "blob"
             url = (
                 f"https://github.com/{self._repository.full_name}"
-                f"/blob/{self._current_ref}/{node.path}"
+                f"/{kind}/{self._current_ref}/{node.path}"
             )
         else:
             url = self._repository.html_url
@@ -375,9 +377,12 @@ class GitHubRepositoryBrowserDialog:
         display_path = "/" + path if path else "/"
         self._path_label.SetLabel(f"Path: {display_path}")
         self._set_status(f"Loading {display_path}...")
+        # Only the newest folder/ref request may fill the list: a slow answer
+        # for a folder or branch the user already left is dropped (#4689 row 70).
+        self._dir_request = getattr(self, "_dir_request", 0) + 1
         threading.Thread(  # GATE-40-OK: directory listing worker; bounded by API page size.
             target=self._load_dir_worker,
-            args=(self._repository, path, self._current_ref),
+            args=(self._repository, path, self._current_ref, self._dir_request),
             daemon=True,
         ).start()
 
@@ -386,16 +391,27 @@ class GitHubRepositoryBrowserDialog:
         repo: RemoteRepository,
         path: str,
         ref: str,
+        request: int = 0,
     ) -> None:
         wx = self._wx
         try:
             nodes = self._provider.list_directory(repo, path, ref)
-            wx.CallAfter(self._on_dir_loaded, nodes, path)
+            wx.CallAfter(self._on_dir_loaded, nodes, path, request)
         except Exception as exc:  # noqa: BLE001
-            wx.CallAfter(self._on_load_error, str(exc))
+            wx.CallAfter(self._on_dir_error, str(exc), request)
 
-    def _on_dir_loaded(self, nodes: list[RemoteNode], path: str) -> None:
+    def _dir_is_stale(self, request: int) -> bool:
+        return bool(request) and request != getattr(self, "_dir_request", 0)
+
+    def _on_dir_error(self, message: str, request: int = 0) -> None:
+        if self._dir_is_stale(request):
+            return
+        self._on_load_error(message)
+
+    def _on_dir_loaded(self, nodes: list[RemoteNode], path: str, request: int = 0) -> None:
         if not dialog_alive(self.dialog):  # #1353
+            return
+        if self._dir_is_stale(request):
             return
         self._nodes = nodes
         self._list.DeleteAllItems()

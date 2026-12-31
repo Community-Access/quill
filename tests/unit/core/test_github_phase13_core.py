@@ -289,6 +289,16 @@ def test_risk_words_cover_unknown_writes_and_graphql() -> None:
     assert confirmation_word("patch") == "PATCH"
 
 
+def test_a_mutation_after_a_fragment_or_comment_is_still_a_write() -> None:
+    """#4689 row 20: only the text before the first brace was searched."""
+    after_fragment = "fragment F on Repository { id }\nmutation { addStar(input: {}) { x } }"
+    assert is_write("GRAPHQL", after_fragment)
+    assert is_write("GRAPHQL", "# read { only }\nmutation { addStar(input: {}) { x } }")
+    assert is_write("GRAPHQL", "query A { viewer { login } } mutation B { x }")
+    assert not is_write("GRAPHQL", "query { mutation: viewer { login } }")
+    assert not is_write("GRAPHQL", 'query($q: String = "mutation {") { search(query: $q) }')
+
+
 def test_bodies_read_as_json_or_name_value_lines() -> None:
     assert parse_body('{"title": "x"}') == {"title": "x"}
     assert parse_body("title=Hello\nlocked=true\ncount=3") == {

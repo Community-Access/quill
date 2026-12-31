@@ -222,8 +222,10 @@ class _Scan:
             problem = "too large to build here; edit its source"
         elif read and self.read_count < _MAX_FILES:
             self.read_count += 1
-            raw = getattr(entry, "decoded_content", None)
             try:
+                # Inside the try: on a lazy ContentFile, reading this
+                # attribute is itself a request that can fail.
+                raw = getattr(entry, "decoded_content", None)
                 if raw is None:
                     text, _sha = read_entry_text(self.repo, path)
                 else:

@@ -145,6 +145,22 @@ def _map_commit_status(row: Any) -> GitHubCheckRun:
     )
 
 
+def _latest_per_context(rows: Any) -> list[Any]:
+    """The newest status for each context (#4689 row 27).
+
+    GitHub keeps every status ever posted for a commit; a context that failed
+    and then passed lists both, and the old failure is not the answer.
+    """
+
+    def when(row: Any) -> str:
+        return _text(getattr(row, "updated_at", "") or getattr(row, "created_at", "") or "")
+
+    newest: dict[str, Any] = {}
+    for row in sorted(rows, key=when, reverse=True):  # stable: GitHub's newest-first order
+        newest.setdefault(_text(getattr(row, "context", "")), row)
+    return list(newest.values())
+
+
 def _map_review(row: Any) -> GitHubReview:
     return GitHubReview(
         reviewer=_login(getattr(row, "user", None)),
@@ -392,7 +408,7 @@ class PullReviewClient(PullReviewPolicyMixin):
         )
         return GitHubFetchResult(
             tuple(_map_check_run(row) for row in check_rows.items)
-            + tuple(_map_commit_status(row) for row in status_rows.items),
+            + tuple(_map_commit_status(row) for row in _latest_per_context(status_rows.items)),
             complete=check_rows.complete and status_rows.complete,
             truncated=check_rows.truncated or status_rows.truncated,
             warning="; ".join(warnings),

@@ -121,16 +121,63 @@ def test_compare_branches_prefills_head_from_selected_branch_row(dlg) -> None:
     touched it) -- it never writes to GitHub."""
     dlg._view = VIEW_BRANCHES
     assert not hasattr(dlg._provider, "is_authenticated")
-    dlg._rows = [GitHubBranch(name="feature-x", commit_sha="abc123")]
-    dlg._selected_indices = lambda: [0]
+    dlg._rows = [
+        GitHubBranch(name="main", commit_sha="a0"),
+        GitHubBranch(name="feature-x", commit_sha="abc123"),
+    ]
+    dlg._selected_indices = lambda: [1]
     dlg._on_compare_branches()
     assert dlg._provider.compared == [("owner/repo", "main", "feature-x")]
 
 
+def test_compare_branches_offers_only_real_branches_and_the_true_default(dlg, monkeypatch) -> None:
+    """#4689 row 63: Compare asked for free text with "main" filled in, so a
+    repository whose default is "trunk" compared against a branch that does
+    not exist. It now chooses from the loaded branches, base first on the
+    repository's own default, and never offers the base again as head."""
+    offered: list[tuple[str, list[str], int]] = []
+    real = wx.SingleChoiceDialog
+
+    def chooser(parent, prompt, title, names):  # noqa: ANN001
+        dialog = real(parent, prompt, title, names)
+        original = dialog.SetSelection
+
+        def remember(index: int) -> None:
+            offered.append((prompt, list(names), index))
+            original(index)
+
+        dialog.SetSelection = remember
+        return dialog
+
+    monkeypatch.setattr(wx, "SingleChoiceDialog", chooser)
+    dlg._view = VIEW_BRANCHES
+    dlg._rows = [
+        GitHubBranch(name="feature", commit_sha="b1", default_branch="trunk"),
+        GitHubBranch(name="trunk", commit_sha="a0", default_branch="trunk"),
+    ]
+    dlg._selected_indices = lambda: [0]
+    dlg._on_compare_branches()
+    assert offered[0] == ("Base branch:", ["feature", "trunk"], 1)
+    assert offered[1][1] == ["feature"]
+    assert dlg._provider.compared == [("owner/repo", "trunk", "feature")]
+
+
+def test_compare_branches_needs_two_branches(dlg) -> None:
+    dlg._view = VIEW_BRANCHES
+    dlg._rows = [GitHubBranch(name="main", commit_sha="a0")]
+    dlg._selected_indices = lambda: [0]
+    dlg._on_compare_branches()
+    assert dlg._provider.compared == []
+    assert "two branches" in dlg.announcements[-1]
+
+
 def test_compare_branches_opens_result_dialog_and_reports_status(dlg, monkeypatch) -> None:
     dlg._view = VIEW_BRANCHES
-    dlg._rows = [GitHubBranch(name="feature", commit_sha="abc123")]
-    dlg._selected_indices = lambda: [0]
+    dlg._rows = [
+        GitHubBranch(name="main", commit_sha="a0"),
+        GitHubBranch(name="feature", commit_sha="abc123"),
+    ]
+    dlg._selected_indices = lambda: [1]
     opened: list[Any] = []
     monkeypatch.setattr(
         "quill.ui.github_compare_branches_dialog.GitHubCompareBranchesDialog",
@@ -143,8 +190,11 @@ def test_compare_branches_opens_result_dialog_and_reports_status(dlg, monkeypatc
 
 def test_compare_branches_reports_provider_error(dlg) -> None:
     dlg._view = VIEW_BRANCHES
-    dlg._rows = [GitHubBranch(name="feature", commit_sha="abc123")]
-    dlg._selected_indices = lambda: [0]
+    dlg._rows = [
+        GitHubBranch(name="main", commit_sha="a0"),
+        GitHubBranch(name="feature", commit_sha="abc123"),
+    ]
+    dlg._selected_indices = lambda: [1]
     dlg._provider.raise_on_compare = GitHubItemsError("no common ancestor")
     dlg._on_compare_branches()
     assert "Error:" in dlg.statuses[-1]
@@ -240,6 +290,62 @@ def test_backspace_outside_commits_view_is_a_no_op(dlg) -> None:
     dlg._drill_branch = None
     dlg._on_list_key(_FakeKeyEvent(wx.WXK_BACK))
     assert dlg._view == VIEW_BRANCHES
+
+
+@pytest.mark.parametrize("letter", ["R", "M"])
+def test_plain_letters_reach_the_list_type_ahead(dlg, letter: str) -> None:
+    """#4689 row 60: R and M reloaded the list or flipped its mode, so typing
+    the first letter of a row could never reach it, and Alt+R or Ctrl+M were
+    swallowed too. Letters now pass through (reload stays on Ctrl+R)."""
+    reloads: list[bool] = []
+    dlg._reload = lambda: reloads.append(True)
+    mode = dlg._mode_choice.GetSelection()
+    skipped: list[bool] = []
+    event = _FakeKeyEvent(ord(letter))
+    event.Skip = lambda: skipped.append(True)  # type: ignore[method-assign]
+    dlg._on_list_key(event)
+    assert skipped == [True]
+    assert reloads == []
+    assert dlg._mode_choice.GetSelection() == mode
+
+
+# ---------------------------------------------------------------------------
+# A pasted reference that does not resolve
+# ---------------------------------------------------------------------------
+
+
+def test_a_bad_pasted_reference_still_shows_the_list_and_does_not_stick(dlg) -> None:
+    """#4689 row 64: the failed reference was kept, so every Refresh failed
+    again and the repository's own list was never shown."""
+    from quill.core.github.items_provider import GitHubItem
+    from quill.core.github.references import GitHubReference
+
+    calls: list[int] = []
+
+    def fetch_item(_repo: str, number: int) -> GitHubItem:
+        calls.append(number)
+        raise GitHubItemsError("Not Found")
+
+    row = GitHubItem(1, "Real issue", "open", "https://github.com/owner/repo/issues/1", False)
+    dlg._provider.fetch_item = fetch_item
+    dlg._provider.fetch_issues = lambda *_a, **_k: [row]
+    dlg._provider.fetch_pulls = lambda *_a, **_k: []
+    dlg._provider.fetch_issue_comments = lambda *_a, **_k: []
+    dlg._initial_reference = GitHubReference(
+        "github.com", "owner", "repo", "issue", "https://github.com/owner/repo/issues/999", 999
+    )
+    dlg._view = VIEW_ISSUES
+    dlg._search_query = ""
+    token = object()
+    dlg._load_token = token
+    dlg._load_worker("owner/repo", VIEW_ISSUES, "both", "open", 30, token)
+    assert dlg._initial_reference is None
+    assert dlg._rows == [row]
+    assert "pasted reference" in dlg.statuses[-1]
+    dlg._load_token = token
+    dlg._load_worker("owner/repo", VIEW_ISSUES, "both", "open", 30, token)
+    assert calls == [999]  # the second load no longer retries the bad reference
+    assert dlg._rows == [row]
 
 
 # ---------------------------------------------------------------------------

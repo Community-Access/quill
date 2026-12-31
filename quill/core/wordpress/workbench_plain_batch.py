@@ -117,6 +117,12 @@ class PhraseError(CodedError):
 
     code = "QUILL-WP-WORKBENCH-PHRASE"
 
+
+class AmbiguousName(PhraseError):
+    """An author, category or tag name two different things on the site share."""
+
+    code = "QUILL-WP-WORKBENCH-AMBIGUOUS-NAME"
+
     @property
     def plain(self) -> str:
         return str(self.args[0]) if self.args else ""
@@ -313,11 +319,28 @@ class SitePlan:
 
 
 def _exact(api: WordPressApi, route: str, name: str, field_name: str = "name") -> int:
-    found = api.get(route, search=name, _fields=f"id,{field_name}", per_page=100)  # #2636
-    for raw in found if isinstance(found, list) else []:
-        if str(raw.get(field_name, "")).casefold() == name.casefold():
-            return int(raw.get("id", 0) or 0)
-    return 0
+    """The one id whose *field_name* is *name*, read across the search's pages.
+
+    Every page is read, not only the first hundred (#2636, #4689 row 54), and two
+    different things with the same name are refused rather than the first taken.
+    """
+    from html import unescape
+
+    want = name.strip().casefold()
+    ids: set[int] = set()
+    for page in range(1, 11):
+        found = api.get(route, search=name, _fields=f"id,{field_name}", per_page=100, page=page)
+        rows = [r for r in found if isinstance(r, Mapping)] if isinstance(found, list) else []
+        ids |= {
+            int(r.get("id", 0) or 0)
+            for r in rows
+            if unescape(str(r.get(field_name, ""))).strip().casefold() == want
+        }
+        if len(rows) < 100:
+            break
+    if len(ids) > 1:
+        raise AmbiguousName(f"more than one is called {name}, so it is not guessed.")
+    return ids.pop() if ids else 0
 
 
 def resolve(request: BatchRequest, site: str, api: WordPressApi) -> SitePlan:
@@ -360,6 +383,8 @@ def resolve(request: BatchRequest, site: str, api: WordPressApi) -> SitePlan:
             if body is not None:
                 plan.rows.append(item_row(raw, request.kind, site))
                 plan.bodies.append(body)
+    except AmbiguousName as exc:
+        plan.problem = str(exc)
     except WordPressApiError as exc:
         plan.problem = f"the site said {exc.plain or exc}"
     return plan

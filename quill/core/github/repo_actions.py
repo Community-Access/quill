@@ -25,6 +25,7 @@ from urllib.parse import quote
 
 from quill.core.github.explore_models import ExploreRow
 from quill.core.github.items_errors import GitHubItemsError
+from quill.core.github.provider_gates import require_sign_in, require_write
 from quill.core.github.rest_transport import (
     GitHubRestError,
     RestResponse,
@@ -108,11 +109,10 @@ class GitHubRepoActions:
         self._token = token
 
     def _require_write_access(self, action: str) -> None:
-        if not self._token:
-            raise GitHubItemsError(
-                f"To {action} you need a signed-in GitHub account; "
-                "the anonymous viewer is read-only."
-            )
+        require_write(self._token, action)  # token, Dry Run and Safe Mode (#4689 row 7)
+
+    def _require_sign_in(self, action: str) -> None:
+        require_sign_in(self._token, action)  # a read: Dry Run and Safe Mode allow it
 
     def _send(
         self,
@@ -173,7 +173,7 @@ class GitHubRepoActions:
     # -- Actions caches ------------------------------------------------------
 
     def list_caches(self, repo: str, *, limit: int, warnings: list[str]) -> list[ExploreRow]:
-        self._require_write_access("list Actions caches")
+        self._require_sign_in("list Actions caches")
         base = repo_path(repo)
         per_page = str(max(1, min(limit, 100)))
         data = self._send(
@@ -243,7 +243,7 @@ class GitHubRepoActions:
 
     def list_secret_names(self, repo: str, *, limit: int, warnings: list[str]) -> list[ExploreRow]:
         """Repository and environment secrets and variables, by name only."""
-        self._require_write_access("list secret names")
+        self._require_sign_in("list secret names")
         base = repo_path(repo)
         settings = f"https://github.com/{repo}/settings/secrets/actions"
         rows: list[ExploreRow] = []
@@ -375,7 +375,7 @@ class GitHubRepoActions:
         GitHub's API cannot see Releases only (or other custom choices); such a
         subscription reads as watching, and the UI says so.
         """
-        self._require_write_access("read your watch setting")
+        self._require_sign_in("read your watch setting")
         try:
             response = request_json(self._token, "GET", f"{repo_path(repo)}/subscription")
         except GitHubRestError as exc:

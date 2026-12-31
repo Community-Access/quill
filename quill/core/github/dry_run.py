@@ -23,10 +23,12 @@ import threading
 from collections.abc import Mapping
 
 from quill.core.error_codes import CodedError
+from quill.core.github.permissions import safe_mode_on
 
 __all__ = [
     "DRY_RUN",
     "DryRunStop",
+    "SafeModeStop",
     "describe_request",
     "is_mutation",
     "stop_if_dry",
@@ -89,15 +91,27 @@ def describe_request(method: str, path: str, body: Mapping[str, object] | None =
     return f"send {method.upper()} {path}{fields}"
 
 
+class SafeModeStop(DryRunStop):
+    """A write refused because QUILL runs in Safe Mode (#4689 row 3); said as it is."""
+
+    code = "QUILL-GITHUB-SAFE-MODE-WRITE"
+
+
 def stop_if_dry(what: str) -> None:
-    """Raise :class:`DryRunStop` naming *what* when Dry Run is on; otherwise nothing."""
+    """Raise :class:`DryRunStop` naming *what* when Dry Run is on; otherwise nothing.
+
+    Safe Mode stops the same writes at the same doors (:class:`SafeModeStop`),
+    so no route can send one by skipping the window's level check.
+    """
+    if safe_mode_on():
+        raise SafeModeStop(f"QUILL is in Safe Mode, so it did not {what}. Nothing was changed.")
     if DRY_RUN.on:
         raise DryRunStop(f"Dry run: QUILL would {what}. Nothing was changed.")
 
 
 def stop_request_if_dry(method: str, path: str, body: Mapping[str, object] | None) -> None:
-    """The REST door: a write method, or a GraphQL mutation, stops while Dry Run is on."""
-    if not DRY_RUN.on:
+    """The REST door: a write method, or a GraphQL mutation, stops in Dry Run or Safe Mode."""
+    if not DRY_RUN.on and not safe_mode_on():
         return
     if path == "/graphql":
         if body is not None and is_mutation(str(body.get("query") or "")):

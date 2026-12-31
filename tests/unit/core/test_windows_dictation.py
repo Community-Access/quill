@@ -918,3 +918,25 @@ def test_delete_back_counts_an_emoji_as_two_positions(command: str, expected: st
     controller.start()
     _hear(controller, command)
     assert document.text == expected
+
+
+def test_markdown_command_tables_keep_two_cells_per_row() -> None:
+    # #4689 row 44: the vertical bar's row wrote a bare "|" inside a code
+    # span, which a Markdown table still reads as a cell boundary.
+    import re
+
+    from quill.core.windows_dictation.reference import commands_reference
+
+    text = commands_reference(markdown=True)
+    rows: list[str] = []
+    width = 0
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            width = 0
+            continue
+        cells = len(re.findall(r"(?<!\\)\|", line))
+        if width == 0:
+            width = cells  # the table's header row
+        assert cells == width, line
+        rows.append(line)
+    assert r"| vertical bar | `\|` |" in rows

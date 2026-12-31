@@ -200,10 +200,19 @@ def report_vulnerability(
     try:
         data = api.rest("POST", f"/repos/{repository}/security-advisories/reports", body=body).data
     except GitHubRestError as exc:
-        if exc.status in (403, 404, 422):
+        if exc.status in (403, 404):
             raise AdvisoryError(
                 f"{repository} does not take private vulnerability reports. Follow its "
                 "security policy instead."
+            ) from exc
+        if exc.status == 422:
+            # A validation refusal: something in the report itself, not the
+            # repository's policy. Say GitHub's own reason.
+            reason = str(exc.args[0]) if exc.args else ""
+            raise AdvisoryError(
+                "GitHub did not accept the report as written"
+                + (f": {reason}" if reason else "")
+                + ". Check the summary, description and severity, then send it again."
             ) from exc
         raise
     ghsa = str(data.get("ghsa_id") or "") if isinstance(data, Mapping) else ""

@@ -85,17 +85,27 @@ def delete_release(api: GitHubApi, repo: str, tag: str, *, delete_tag: bool = Fa
     return f"Deleted the release {tag} and its tag."
 
 
+#: Milestone pages read to find one by title: 5,000 milestones.
+_MILESTONE_PAGES = 50
+
+
 def delete_milestone(api: GitHubApi, repo: str, title: str) -> str:
-    """Delete the milestone called *title*; its issues stay, with no milestone."""
-    try:
-        listed = api.rest(
-            "GET", f"{_repo(repo)}/milestones", query={"state": "all", "per_page": "100"}
-        ).data
-    except GitHubRestError as exc:
-        raise _why(exc, "read the milestones") from exc
-    found = next(
-        (m for m in listed or () if isinstance(m, Mapping) and m.get("title") == title), None
-    )
+    """Delete the milestone called *title*; its issues stay, with no milestone.
+
+    Every page of milestones is read (#4689 row 10): a repository with more
+    than 100 must not be told "no milestone called" one that is on page two.
+    """
+    found: Mapping[str, Any] | None = None
+    for page in range(1, _MILESTONE_PAGES + 1):
+        query = {"state": "all", "per_page": "100", "page": str(page)}
+        try:
+            listed = api.rest("GET", f"{_repo(repo)}/milestones", query=query).data
+        except GitHubRestError as exc:
+            raise _why(exc, "read the milestones") from exc
+        rows = [m for m in listed or () if isinstance(m, Mapping)]
+        found = next((m for m in rows if m.get("title") == title), None)
+        if found is not None or len(rows) < 100:
+            break
     if found is None:
         raise RowAdminError(f"GitHub has no milestone called {title!r} now.")
     try:

@@ -8,11 +8,12 @@ request through :class:`WordPressApi`.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from quill.core.wordpress.api import WordPressApi
+from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import friendly_date, human_size, raw_text
 
 # --------------------------------------------------------------------------- #
@@ -104,6 +105,25 @@ def _sizes(details: dict[str, Any]) -> tuple[tuple[str, int, int, str], ...]:
     )
 
 
+class MediaDetailsNotSaved(WordPressApiError):
+    """The file was uploaded, but its title, alt text or caption were refused.
+
+    *item* is the upload as the site made it, so nobody uploads it a second time.
+    """
+
+    code = "QUILL-WP-MEDIA-DETAILS-NOT-SAVED"
+
+    def __init__(self, item: MediaItem, cause: WordPressApiError) -> None:
+        super().__init__(
+            f"{item.filename or item.title or 'The file'} was uploaded (media {item.id}), but "
+            f"its title, alt text or caption were not saved: {cause.plain}. Set them in the "
+            "Media Library rather than uploading it again.",
+            status=cause.status,
+            wp_code=cause.wp_code,
+        )
+        self.item = item
+
+
 def upload_media(
     api: WordPressApi,
     filename: str,
@@ -127,7 +147,12 @@ def upload_media(
     if post:
         fields["post"] = post
     if fields:
-        item = media_from_payload(api.post(f"wp/v2/media/{item.id}", fields, context="edit"))
+        try:
+            item = media_from_payload(api.post(f"wp/v2/media/{item.id}", fields, context="edit"))
+        except WordPressApiError as exc:
+            # The file is there: losing its id here made a retry upload it twice
+            # (#4689 row 4, was #2637).
+            raise MediaDetailsNotSaved(item, exc) from exc
     return item
 
 
@@ -147,11 +172,19 @@ def delete_media(api: WordPressApi, media_id: int) -> None:
 
 def find_duplicate_media(api: WordPressApi, filename: str, size: int) -> MediaItem | None:
     """The same file already in the library, by name and size (wordpress.md 6.2)."""
-    stem = filename.rsplit(".", 1)[0]
+    stem, dot, ext = filename.rpartition(".")
+    if not dot:
+        stem, ext = filename, ""
+    # WordPress renames a second copy "photo-1.jpg" (or "photo-scaled.jpg"); that
+    # counts only when both sizes are known and equal. "photograph.jpg" never does.
+    renamed = re.compile(
+        re.escape(stem) + r"-(?:\d+|scaled)" + (re.escape("." + ext) if ext else "") + "$",
+        re.IGNORECASE,
+    )
     for item in list_media(api, search=stem):
-        same_name = item.filename.lower() == filename.lower() or item.filename.lower().startswith(
-            stem.lower()
-        )
-        if same_name and (not size or not item.filesize or item.filesize == size):
+        if item.filename.lower() == filename.lower():
+            if not size or not item.filesize or item.filesize == size:
+                return item
+        elif renamed.match(item.filename) and size and item.filesize == size:
             return item
     return None

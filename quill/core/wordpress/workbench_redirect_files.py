@@ -109,7 +109,12 @@ def export_csv(redirects: Sequence[Mapping[str, Any]]) -> str:
     names = ["source", "target", "regex", "code", "type", "hits", "title", "status", "last_access"]
     writer = csv.DictWriter(out, fieldnames=names, lineterminator="\n")
     writer.writeheader()
-    writer.writerows(_export_rows(redirects))
+    from quill.core.workbench.export import sheet_safe
+
+    # The free text a site wrote is kept from running as a formula; addresses
+    # and codes stay exact for Redirection's import (#4689 row 4).
+    for row in _export_rows(redirects):
+        writer.writerow({**row, "title": sheet_safe(str(row["title"]))})
     return out.getvalue()
 
 

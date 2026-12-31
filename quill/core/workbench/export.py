@@ -12,13 +12,36 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
-__all__ = ["EXPORT_WILDCARD", "export_rows", "hidden_columns_sentence", "markdown_table"]
+__all__ = [
+    "EXPORT_WILDCARD",
+    "export_rows",
+    "hidden_columns_sentence",
+    "markdown_table",
+    "sheet_safe",
+]
 
 #: The Save dialog's choices, Excel first (what most people open a list in).
 EXPORT_WILDCARD = "Excel workbook (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Markdown table (*.md)|*.md"
+
+
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+_NUMBER = re.compile(r"[-+]?\d+(?:[.,]\d+)*")
+
+
+def sheet_safe(text: str) -> str:
+    """*text* as a spreadsheet keeps it: a cell a site wrote as ``=HYPERLINK(...)`` stays text.
+
+    Excel and LibreOffice run a CSV cell that starts with ``=``, ``+``, ``-`` or
+    ``@`` as a formula, so such a cell gets a leading apostrophe; a plain
+    number such as ``-3`` is left as it is (#4689 row 4, was #2637).
+    """
+    if text.startswith(_FORMULA_START) and not _NUMBER.fullmatch(text):
+        return "'" + text
+    return text
 
 
 def export_rows(
@@ -39,13 +62,16 @@ def export_rows(
         sheet.append(list(headings))
         for row in data:
             sheet.append(row)
+            for cell in sheet[sheet.max_row]:
+                if cell.data_type == "f":  # openpyxl reads "=..." as a formula; keep it text
+                    cell.data_type = "s"
         sheet.freeze_panes = "A2"
         book.save(str(path))
         return len(data)
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
-    writer.writerow(list(headings))
-    writer.writerows(data)
+    writer.writerow([sheet_safe(h) for h in headings])
+    writer.writerows([sheet_safe(c) for c in row] for row in data)
     path.write_text(buffer.getvalue(), encoding="utf-8-sig", newline="")
     return len(data)
 

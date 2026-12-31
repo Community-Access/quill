@@ -19,7 +19,7 @@ Lists come from ``viewer.lists`` (GraphQL). Takes the Workbench's
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -53,6 +53,8 @@ class StarList:
     description: str = ""
     private: bool = False
     repositories: tuple[tuple[str, str], ...] = field(default=())  # (owner/name, description)
+    complete: bool = True
+    """False when GitHub had more repositories on it than QUILL read."""
 
     @property
     def label(self) -> str:
@@ -61,13 +63,12 @@ class StarList:
         return f"{self.name}: {words}, {'private' if self.private else 'public'}"
 
 
-_LISTS = """
-query {
-  viewer {
-    lists(first: 100) {
+_LISTS_BODY = """
+      pageInfo { hasNextPage endCursor }
       nodes {
         id name description isPrivate
         items(first: 100) {
+          pageInfo { hasNextPage endCursor }
           nodes { ... on Repository { nameWithOwner description } }
         }
       }
@@ -75,6 +76,40 @@ query {
   }
 }
 """
+
+_LISTS = (
+    """
+query {
+  viewer {
+    lists(first: 100) {"""
+    + _LISTS_BODY
+)
+
+_MORE_LISTS = (
+    """
+query($after: String) {
+  viewer {
+    lists(first: 100, after: $after) {"""
+    + _LISTS_BODY
+)
+
+
+_MORE_ITEMS = """
+query($id: ID!, $after: String) {
+  node(id: $id) {
+    ... on UserList {
+      items(first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { ... on Repository { nameWithOwner description } }
+      }
+    }
+  }
+}
+"""
+
+#: Pages read past the first, per list of lists and per list's items: 2,000
+#: repositories a list. Past that the list is marked incomplete, not guessed.
+_MAX_PAGES = 20
 
 _REPOSITORY = """
 query($owner: String!, $name: String!) {
@@ -120,25 +155,60 @@ def _nodes(value: object) -> list[Mapping[str, Any]]:
     return [node for node in nodes or () if isinstance(node, Mapping)]
 
 
+def _next(connection: object) -> str:
+    """The cursor of the next page, or "" when this is the last one."""
+    info = connection.get("pageInfo") if isinstance(connection, Mapping) else None
+    if isinstance(info, Mapping) and info.get("hasNextPage"):
+        return str(info.get("endCursor") or "")
+    return ""
+
+
+def _repositories(connection: object) -> list[tuple[str, str]]:
+    return [
+        (str(item.get("nameWithOwner")), str(item.get("description") or ""))
+        for item in _nodes(connection)
+        if item.get("nameWithOwner")
+    ]
+
+
+def _all_items(api: GitHubApi, list_id: str, first: object) -> tuple[list[tuple[str, str]], bool]:
+    """Every repository on a list, paging past the first 100; and whether all were read."""
+    repos = _repositories(first)
+    after = _next(first)
+    for _page in range(_MAX_PAGES):
+        if not after or not list_id:
+            break
+        data = api.graphql(_MORE_ITEMS, {"id": list_id, "after": after})
+        node = data.get("node") if isinstance(data, Mapping) else None
+        connection = node.get("items") if isinstance(node, Mapping) else None
+        repos.extend(_repositories(connection))
+        after = _next(connection)
+    return repos, not after
+
+
 def fetch_lists(api: GitHubApi) -> list[StarList]:
-    data = api.graphql(_LISTS, {})
-    viewer = data.get("viewer") if isinstance(data, Mapping) else None
     lists = []
-    for node in _nodes(viewer.get("lists") if isinstance(viewer, Mapping) else None):
-        repos = tuple(
-            (str(item.get("nameWithOwner")), str(item.get("description") or ""))
-            for item in _nodes(node.get("items"))
-            if item.get("nameWithOwner")
-        )
-        lists.append(
-            StarList(
-                str(node.get("id") or ""),
-                str(node.get("name") or ""),
-                str(node.get("description") or ""),
-                bool(node.get("isPrivate")),
-                repos,
+    after = ""
+    for _page in range(_MAX_PAGES + 1):
+        data = api.graphql(_MORE_LISTS, {"after": after}) if after else api.graphql(_LISTS, {})
+        viewer = data.get("viewer") if isinstance(data, Mapping) else None
+        connection = viewer.get("lists") if isinstance(viewer, Mapping) else None
+        for node in _nodes(connection):
+            list_id = str(node.get("id") or "")
+            repos, complete = _all_items(api, list_id, node.get("items"))
+            lists.append(
+                StarList(
+                    list_id,
+                    str(node.get("name") or ""),
+                    str(node.get("description") or ""),
+                    bool(node.get("isPrivate")),
+                    tuple(repos),
+                    complete,
+                )
             )
-        )
+        after = _next(connection)
+        if not after:
+            break
     lists.sort(key=lambda found: found.name.lower())
     return lists
 
@@ -156,6 +226,11 @@ def list_rows(lists: list[StarList], warnings: list[str]) -> list[ExploreRow]:
         warnings.append("You have no star lists yet. Press Ctrl+N here to make one.")
     elif empty:
         warnings.append("Empty star lists: " + ", ".join(empty) + ".")
+    cut = [found.name for found in lists if not found.complete]
+    if cut:
+        warnings.append(
+            "Only the first repositories of these star lists are here: " + ", ".join(cut) + "."
+        )
     return rows
 
 
@@ -191,14 +266,33 @@ def delete_list(api: GitHubApi, found: StarList) -> str:
     return f"Deleted the star list {found.name}. Its repositories are still starred."
 
 
-def set_lists_for(api: GitHubApi, repository: str, chosen: list[StarList]) -> str:
-    """Put *repository* on exactly the lists *chosen*; returns the sentence to say."""
+def set_lists_for(
+    api: GitHubApi,
+    repository: str,
+    chosen: list[StarList],
+    lists_read: Sequence[StarList] = (),
+) -> str:
+    """Put *repository* on exactly the lists *chosen*; returns the sentence to say.
+
+    *lists_read* is every list the chooser showed: one read only in part, and
+    not chosen, refuses the save rather than risk an unseen removal.
+    """
     owner, _, name = repository.partition("/")
     data = api.graphql(_REPOSITORY, {"owner": owner, "name": name})
     repo = data.get("repository") if isinstance(data, Mapping) else None
     item = str(repo.get("id") or "") if isinstance(repo, Mapping) else ""
     if not item:
         raise StarListError(f"GitHub has no repository called {repository}.")
+    unsure = [found.name for found in lists_read if not found.complete and found not in chosen]
+    if unsure:
+        # The whole set is replaced: a list QUILL could not read to the end
+        # may hold this repository past where it stopped, and leaving it
+        # unchecked would take the repository off it unseen.
+        raise StarListError(
+            f"QUILL could not read every repository on {', '.join(unsure)}, so it cannot "
+            f"tell whether {repository} is on {'it' if len(unsure) == 1 else 'them'}. "
+            "Change this repository's lists on GitHub."
+        )
     api.graphql(_FOR_ITEM, {"itemId": item, "listIds": [found.id for found in chosen]})
     if not chosen:
         return f"{repository} is on no star lists now."

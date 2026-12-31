@@ -1168,7 +1168,11 @@ class GitHubItemsDialog(
             return
         wx = self._wx
         with wx.TextEntryDialog(
-            self.dialog, "Edit comment:", "Edit Comment", value=comment.get("body", "")
+            self.dialog,
+            "Edit comment:",
+            "Edit Comment",
+            value=comment.get("body", ""),
+            style=wx.OK | wx.CANCEL | wx.CENTRE | wx.TE_MULTILINE,
         ) as dlg:
             if self._show_modal(dlg, "Edit Comment") != wx.ID_OK:
                 return
@@ -1277,12 +1281,10 @@ class GitHubItemsDialog(
     # Keyboard
 
     def _on_list_key(self, event: object) -> None:
+        # Plain letters belong to the list's type-ahead (#4689 row 60): reload
+        # is Ctrl+R and the list mode is its own chooser (Alt+L).
         key = event.GetKeyCode()
-        if key == ord("R"):
-            self._reload()
-        elif key == ord("M"):
-            self._cycle_list_mode()
-        elif key == self._wx.WXK_BACK and self._view == VIEW_COMMITS and self._drill_branch:
+        if key == self._wx.WXK_BACK and self._view == VIEW_COMMITS and self._drill_branch:
             # Step back out of a branch's Commits drill-down (GHManage parity).
             # Plain Backspace, so this is list-scoped rather than global --
             # otherwise it would eat Backspace in the repo/search text fields.
@@ -1297,10 +1299,6 @@ class GitHubItemsDialog(
             self._exit_release_drill()
         else:
             event.Skip()
-
-    def _cycle_list_mode(self) -> None:
-        self._mode_choice.SetSelection(1 if self._list_mode == "quick" else 0)
-        self._on_mode_changed(None)
 
     def _on_char_hook(self, event: object) -> None:
         wx = self._wx

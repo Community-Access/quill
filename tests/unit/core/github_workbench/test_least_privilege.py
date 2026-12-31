@@ -194,3 +194,32 @@ def test_nothing_seen_yet_is_said_and_still_changes_nothing() -> None:
     assert "Since this session: 0 kinds of request" in text
     assert "Never used here: repo." in text
     assert "What QUILL cannot know" in text
+
+
+def test_an_older_snapshot_never_overwrites_a_newer_one(tmp_path: Path, monkeypatch: Any) -> None:
+    """#4689 row 25: the snapshot was taken in the lock but written outside it."""
+    import threading
+
+    from quill.core.github import observed_use
+
+    tracker = ObservedUseTracker(tmp_path / "use.json")
+    written: list[dict[str, Any]] = []
+    second_wrote = threading.Event()
+    first_call = threading.Event()
+
+    def slow_write(_path: Path, data: dict[str, Any]) -> None:
+        if not first_call.is_set():
+            first_call.set()
+            second_wrote.wait(1.0)  # the older writer stalls; the newer one may overtake
+        else:
+            second_wrote.set()
+        written.append(json.loads(json.dumps(data)))
+
+    monkeypatch.setattr(observed_use, "write_json_atomic", slow_write)
+    older = threading.Thread(target=tracker.observe_command, args=(TOKEN, "first", 1))
+    older.start()
+    first_call.wait(2.0)
+    tracker.observe_command(TOKEN, "second", 1)
+    older.join(5.0)
+    (account,) = written[-1]["accounts"].values()
+    assert set(account["commands"]) == {"first", "second"}

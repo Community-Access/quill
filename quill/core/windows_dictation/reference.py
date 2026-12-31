@@ -250,7 +250,10 @@ def commands_reference(
 
     def row(said: str, does: str) -> None:
         if markdown:
-            lines.append(f"| {said} | {does} |")
+            # A bare "|" ends the cell even inside a code span, which split the
+            # vertical bar's row into three cells (#4689 row 44); GitHub's
+            # tables read an escaped one as the character, code span or not.
+            lines.append(f"| {_cell(said)} | {_cell(does)} |")
         else:
             lines.append(f"{said}: {does}")
 
@@ -432,3 +435,8 @@ def commands_reference(
             row(said, writes.replace("\n", " (new line) ").replace("\t", " (tab) "))
 
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _cell(text: str) -> str:
+    """*text* safe inside one Markdown table cell: every ``|`` escaped."""
+    return text.replace("|", r"\|")

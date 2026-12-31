@@ -118,7 +118,7 @@ class GitHubWorkbenchStarListsMixin:
         api = self.github_api()
         self._background(
             "change the star lists",
-            lambda: set_lists_for(api, repository, chosen),
+            lambda: set_lists_for(api, repository, chosen, lists),
             self._reload_saying,
         )
 

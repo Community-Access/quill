@@ -78,7 +78,7 @@ _GRAVITY_CHOICE_ONLY = (
     "enablePrice",
     "randomize",
 )
-_MAX_ENTRIES = 300
+_PAGE = 100
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,7 +164,7 @@ def plan_gravity_field_type_change(
                 for number, choice in enumerate(choices, start=1):
                     old_input = old_inputs[number - 1] if number <= len(old_inputs) else {}
                     item = deepcopy(old_input) if isinstance(old_input, dict) else {}
-                    item["id"] = f"{field_id}.{number}"
+                    item["id"] = f"{field_id}.{_checkbox_input_number(number)}"
                     item["label"] = str(
                         choice.get("text") or choice.get("value") or f"Choice {number}"
                     )
@@ -368,7 +368,7 @@ def _qaf_rows(ctx: SiteContext, which: str) -> list[WbRow]:
     rows: list[WbRow] = []
     for form in forms:
         params = {"form_id": form.id, "status": status, "orderby": "created_at", "order": "DESC"}
-        for raw in ctx.api.iter_collection(f"{namespace}/entries", params, max_pages=3):
+        for raw in ctx.api.iter_collection(f"{namespace}/entries", params, max_pages=pages_for(3)):
             entry = qaf_site.response_from_payload(raw)
             rows.append(
                 _entry_row(
@@ -383,7 +383,7 @@ def _qaf_rows(ctx: SiteContext, which: str) -> list[WbRow]:
                     raw,
                 )
             )
-    return rows[:_MAX_ENTRIES]
+    return rows
 
 
 def _gravity_rows(ctx: SiteContext, which: str) -> list[WbRow]:
@@ -418,14 +418,13 @@ def _gravity_rows(ctx: SiteContext, which: str) -> list[WbRow]:
         titles = {i: t for i, t in titles.items() if scope.form.casefold() in t.casefold()}
     if not titles:
         return []
-    searching = scope is not None and scope.active
     entries = gravity_search.read_entries(
         ctx.api,
         f"{GRAVITY_NAMESPACE}/entries",
         list(titles),
         status,
         scope,
-        pages_for(3) if searching else 1,
+        pages_for(3),  # every form's responses reach Load More, searched or not (#4689 row 49)
     )
     rows = []
     for entry in entries:
@@ -443,7 +442,12 @@ def _gravity_rows(ctx: SiteContext, which: str) -> list[WbRow]:
                 entry,
             )
         )
-    return rows if searching else rows[:_MAX_ENTRIES]
+    return rows
+
+
+def _checkbox_input_number(number: int) -> int:
+    """The *number*-th checkbox input's suffix; Gravity Forms skips .10, .20 (#4689 row 50)."""
+    return number + (number - 1) // 9
 
 
 def load_forms(ctx: SiteContext, which: str) -> list[WbRow]:
@@ -460,7 +464,10 @@ def load_forms(ctx: SiteContext, which: str) -> list[WbRow]:
     if "gravity" in plugins:
         rows += _gravity_rows(ctx, which)
     if which != "all":
+        # Newest first across every form and plugin, and only then cut to one
+        # list's worth, so the window's "first 300 shown" is true (#4689 rows 49, 51).
         rows.sort(key=lambda row: row.modified_gmt, reverse=True)
+        rows = rows[: pages_for(3) * _PAGE]
     return rows
 
 

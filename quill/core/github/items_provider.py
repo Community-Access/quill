@@ -61,6 +61,7 @@ from quill.core.github.notifications import (
     list_notifications,
 )
 from quill.core.github.notifications import mark_notification_read as _mark_notification_read_raw
+from quill.core.github.provider_gates import GitHubProviderGatesMixin
 from quill.core.github.repo_files import GitHubRepoFilesMixin
 from quill.core.github.run_actions import GitHubRunActionsMixin
 from quill.core.github.token_health import TOKEN_EXPIRY
@@ -423,6 +424,7 @@ class GitHubItemsProvider(
     GitHubDiscussionActionsMixin,
     GitHubAlertTriageMixin,
     GitHubPullReviewExtrasMixin,
+    GitHubProviderGatesMixin,
 ):
     """Read-only GitHub items fetcher backed by PyGithub.
 
@@ -1207,7 +1209,7 @@ class GitHubItemsProvider(
         """The authenticated account's GitHub notifications inbox, across
         every repository -- a real inbox, not scoped to one repo. Mapping
         lives in :mod:`quill.core.github.notifications` (GATE-11)."""
-        self._require_write_access("read notifications")
+        self._require_sign_in("read notifications")
         try:
             return list_notifications(self._gh, limit=limit, take=_take)
         except Exception as exc:  # noqa: BLE001
@@ -1263,12 +1265,6 @@ class GitHubItemsProvider(
             comment.delete()
         except Exception as exc:  # noqa: BLE001
             raise GitHubItemsError(f"Could not delete comment: {exc}") from exc
-
-    def _require_write_access(self, action: str) -> None:
-        if not self._token:
-            needed = f"To {action} you need a signed-in GitHub account; "
-            raise GitHubItemsError(needed + "the anonymous viewer is read-only.")
-        stop_if_dry(action)
 
     def close(self) -> None:
         """Release the underlying GitHub session."""

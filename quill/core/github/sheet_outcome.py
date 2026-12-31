@@ -9,10 +9,14 @@ from __future__ import annotations
 
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
-from quill.core.workbench.properties import MIXED, FieldChange, Value
+from quill.core.workbench.properties import MIXED, FieldChange, ListDelta, Value
 
-__all__ = ["HIDDEN_CHANGE", "SaveOutcome", "mask_secrets", "sentence"]
+if TYPE_CHECKING:
+    from quill.core.github.sheet_engine import SheetDef
+
+__all__ = ["HIDDEN_CHANGE", "SaveOutcome", "inverse", "mask_secrets", "sentence"]
 
 #: What a preview says for a write-only value instead of the value itself.
 HIDDEN_CHANGE = "(hidden)"
@@ -27,6 +31,9 @@ class SaveOutcome:
     failed: list[tuple[FieldChange, str]] = field(default_factory=list)
     conflicts: tuple[FieldChange, ...] = ()
     after: dict[str, Value] = field(default_factory=dict)
+    #: Why the re-read after sending failed (#4689 row 1): GitHub accepted the
+    #: write, so it is reported as saved, said as not confirmed.
+    unconfirmed: str = ""
 
     @property
     def ok(self) -> bool:
@@ -81,6 +88,8 @@ def sentence(name: str, outcome: SaveOutcome) -> str:
     if outcome.conflicts:
         names = ", ".join(c.label.lower() for c in outcome.conflicts)
         parts.append(f"Changed on GitHub since you opened this: {names}. Nothing was saved.")
+    if outcome.unconfirmed and outcome.done:
+        parts.append(f"Saved, but could not read it back to confirm: {outcome.unconfirmed}")
     return " ".join(parts) or f"{name}: nothing changed."
 
 
@@ -97,3 +106,21 @@ def mask_secrets(
         FieldChange(c.key, c.label, None, HIDDEN_CHANGE) if c.key in secret_fields else c
         for c in changes
     ]
+
+
+def inverse(sheet: SheetDef, done: Sequence[FieldChange]) -> tuple[list[FieldChange], list[str]]:
+    """The changes that put *done* back, and the labels GitHub cannot reverse."""
+    back: list[FieldChange] = []
+    cannot: list[str] = []
+    for change in done:
+        write = sheet.write_for(change.key)
+        if write is None or not write.undo:
+            cannot.append(change.label)
+            continue
+        before = change.before
+        if before is MIXED or isinstance(before, ListDelta):
+            cannot.append(change.label)
+            continue
+        restored: Value = before if isinstance(before, (str, int, bool, tuple)) else None
+        back.append(FieldChange(change.key, change.label, change.after, restored))
+    return back, cannot

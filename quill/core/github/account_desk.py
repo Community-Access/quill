@@ -44,10 +44,15 @@ from quill.core.github.account_discovery import (
 from quill.core.github.tracked_accounts import TrackedAccounts
 from quill.core.github.workbench_api import GitHubApi
 
-__all__ = ["SAFE_MODE_SENTENCE", "AccountDesk"]
+__all__ = ["SAFE_MODE_SENTENCE", "SAFE_MODE_WRITE_SENTENCE", "AccountDesk"]
 
 SAFE_MODE_SENTENCE = (
     "Safe Mode is on, so QUILL does not contact GitHub. Start QUILL normally to search."
+)
+#: Follow and Star are writes: Safe Mode refuses them itself (#4689 row 17), so the
+#: refusal never depends on the *refuse* hook the window passes in.
+SAFE_MODE_WRITE_SENTENCE = (
+    "Safe Mode is on, so QUILL changes nothing on GitHub. Start QUILL normally to follow or star."
 )
 
 
@@ -103,6 +108,8 @@ class AccountDesk:
                 f"QUILL does not follow organizations; GitHub documents that only as a "
                 f"public preview. Use Open on GitHub for {hit.login} and press Follow there."
             )
+        if self._safe_mode():
+            return SAFE_MODE_WRITE_SENTENCE
         if said := self._refuse("follow or unfollow a person"):
             return said
         now = is_following(self.api, hit.login)
@@ -110,6 +117,8 @@ class AccountDesk:
 
     def toggle_star(self, repo: str) -> str:
         """Star a repository you have not starred, remove the star from one you have."""
+        if self._safe_mode():
+            return SAFE_MODE_WRITE_SENTENCE
         if said := self._refuse("star or unstar a repository"):
             return said
         now = is_starred(self.api, repo)

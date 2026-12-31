@@ -135,3 +135,17 @@ def test_a_refused_write_keeps_the_notification_and_says_so(monkeypatch: Any) ->
     assert client.inbox_rules_note == (
         "Inbox rules: 1 marked done. 1 could not be changed on GitHub."
     )
+
+
+def test_a_refresh_does_not_send_the_same_rule_write_again(monkeypatch: Any) -> None:
+    """#4689 row 23: every list fetch wrote again, and a refusal retried on every redraw."""
+    rules = [InboxRule("mark_done", repository="octo/app")]
+    monkeypatch.setattr("quill.core.github.inbox_rules.load_rules", lambda: rules)
+    provider = _Provider(refuse="1")
+    client = _Client(provider)
+    client._fetch_notification_rows(include_read=True, limit=50)
+    first = list(provider.sent)
+    rows = client._fetch_notification_rows(include_read=True, limit=50)
+    assert provider.sent == first  # nothing sent twice, the refused id not retried
+    assert "1" in {row.key for row in rows}
+    assert client.inbox_rules_note.endswith("1 refused earlier is not retried.")

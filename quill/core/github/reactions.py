@@ -87,6 +87,8 @@ class _ReactionAccess(Protocol):
 
     def _require_write_access(self, action: str) -> None: ...
 
+    def _require_sign_in(self, action: str) -> None: ...
+
     def fetch_viewer_login(self) -> str: ...
 
 
@@ -133,7 +135,7 @@ class GitHubReactionsMixin:
         self: _ReactionAccess, full_name: str, kind: str, target_id: int
     ) -> frozenset[str]:
         """The reaction keys the signed-in account has already left on a target."""
-        self._require_write_access("read your reactions")
+        self._require_sign_in("read your reactions")
         path = _collection(full_name, kind, target_id)
         login = self.fetch_viewer_login().casefold()
         mine: set[str] = set()

@@ -66,6 +66,9 @@ class _OrgWindow:
         self._confirm = confirm or self._default_confirm
         self._choose = choose or self._default_choose
         self._busy = False
+        # A selection read asked for while something else runs: done next,
+        # never dropped, so Details always follows the selection (#4689 row 65).
+        self._pending_read: Callable[[], None] | None = None
         self.dialog = dialog
         self.dialog.SetMinSize(dip_size(self.dialog, 520, 400))
         self.panel = wx.Panel(self.dialog)
@@ -121,6 +124,19 @@ class _OrgWindow:
         finally:
             box.Destroy()
 
+    def _read_selection(
+        self,
+        again: Callable[[], None],
+        doing: str,
+        work: Callable[[], Any],
+        done: Callable[[Any], None],
+    ) -> None:
+        """Read what the selection shows; while busy, read it once the work ends."""
+        if self._busy:
+            self._pending_read = again
+            return
+        self._run(doing, work, done)
+
     def _run(self, doing: str, work: Callable[[], Any], done: Callable[[Any], None]) -> None:
         """Do *work* off the UI thread, then hand its result to *done* on it."""
         if self._busy:
@@ -147,8 +163,11 @@ class _OrgWindow:
         self._busy = False
         if isinstance(result, GitHubItemsError):
             self._say(str(result.args[0]) if result.args else str(result))
-            return
-        done(result)
+        else:
+            done(result)
+        pending, self._pending_read = self._pending_read, None
+        if pending is not None and not self._busy:
+            pending()
 
 
 class OrgRolesDialog(_OrgWindow):
@@ -228,6 +247,14 @@ class OrgRolesDialog(_OrgWindow):
         return self._roles[index] if 0 <= index < len(self._roles) else None
 
     def _show_holders(self, role: Role, holders: list[Holder], said: str = "") -> None:
+        if self._role() is not role:
+            # The selection moved while this was read: say any change's
+            # outcome, but list the holders of the role now chosen.
+            if said:
+                self._say(said)
+            if self._pending_read is None:
+                self._pending_read = self.load_holders
+            return
         self._holders = holders
         self._holder_list.Set([h.label() for h in holders] or ["Nobody holds this role."])
         self._say(said or f"{role.name}: {len(holders)} holding it.")
@@ -236,7 +263,8 @@ class OrgRolesDialog(_OrgWindow):
         role = self._role()
         if role is None:
             return
-        self._run(
+        self._read_selection(
+            self.load_holders,
             f"Reading who holds {role.name}...",
             lambda: self._api.holders(self._org, role),
             lambda holders: self._show_holders(role, holders),
@@ -404,11 +432,18 @@ class OrgRulesetsDialog(_OrgWindow):
         ruleset = self._ruleset()
         if ruleset is None:
             return
-        self._run(
+        self._read_selection(
+            self.read_selected,
             f"Reading {ruleset.name}...",
             lambda: self._api.ruleset_summary(self._org, ruleset),
-            lambda text: self._show_details([text], f"{ruleset.name} read into Details."),
+            lambda text: self._show_selected(ruleset, text),
         )
+
+    def _show_selected(self, ruleset: RulesetRow, text: str) -> None:
+        if self._ruleset() is not ruleset:
+            self._pending_read = self._pending_read or self.read_selected
+            return
+        self._show_details([text], f"{ruleset.name} read into Details.")
 
     def change_enforcement(self) -> None:
         ruleset = self._ruleset()

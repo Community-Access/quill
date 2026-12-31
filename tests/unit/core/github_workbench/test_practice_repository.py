@@ -12,8 +12,10 @@ from quill.core.github.rest_transport import GitHubRestError, RestResponse
 
 
 class FakeApi:
-    def __init__(self, *, exists: bool = False, refuse_delete: bool = False) -> None:
-        self.exists, self.refuse_delete = exists, refuse_delete
+    def __init__(
+        self, *, exists: bool = False, refuse_delete: bool = False, theirs: bool = False
+    ) -> None:
+        self.exists, self.refuse_delete, self.theirs = exists, refuse_delete, theirs
         self.sent: list[tuple[str, str, Any]] = []
 
     def rest(self, method: str, path: str, *, body: Any = None, query: Any = None) -> Any:
@@ -21,7 +23,17 @@ class FakeApi:
         if method == "GET" and path == "/repos/me/quill-practice":
             if not self.exists:
                 raise GitHubRestError("Not Found", status=404)
-            return RestResponse(200, {}, {"full_name": "me/quill-practice"})
+            return RestResponse(
+                200,
+                {},
+                {
+                    "full_name": "me/quill-practice",
+                    "description": "Mine." if self.theirs else pr._MARK,
+                    "private": True,
+                    "fork": False,
+                    "owner": {"login": "me"},
+                },
+            )
         if method == "GET" and "/contents/" in path:
             if "fix-greeting" in str(query):
                 return RestResponse(200, {}, {"sha": "readme-sha"})
@@ -80,3 +92,11 @@ def test_deleting_and_when_github_refuses() -> None:
     with pytest.raises(pr.PracticeError, match="delete_repo permission"):
         pr.delete_practice(FakeApi(exists=True, refuse_delete=True), "me")
     assert pr.PracticeError.code == "QUILL-GITHUB-PRACTICE"
+
+
+def test_a_repository_with_the_practice_name_but_not_quills_mark_is_never_deleted() -> None:
+    """#4689 row 28: the name alone was taken as proof that QUILL made it."""
+    api = FakeApi(exists=True, theirs=True)
+    with pytest.raises(pr.PracticeError, match="will not delete it"):
+        pr.delete_practice(api, "me")
+    assert not any(method == "DELETE" for method, _path, _body in api.sent)

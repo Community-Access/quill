@@ -30,6 +30,13 @@ from quill.core.github.across_by_name import (
     describe_props,
     seg,
 )
+from quill.core.github.across_results import (
+    LogEntry,
+    PartialChange,
+    Result,
+    each_item,
+    results_summary,
+)
 
 __all__ = [
     "MERGE_ITEM_LIMIT",
@@ -272,49 +279,9 @@ def plan_move_open(survey: Survey, row: ByNameRow, into: str) -> Plan:
 # -- running ----------------------------------------------------------------------
 
 
-@dataclass(frozen=True, slots=True)
-class LogEntry:
-    """What Change History keeps for one repository's write (PRD 16.5, 18.5).
-
-    *kind* and *ident* name a Properties sheet (``label``, ``milestone``,
-    ``repository``) and *changes* its fields, so the history's Undo reverses
-    the write through the sheet engine where *can_undo*; a write no sheet can
-    reverse (a delete, a merge, a new ruleset) is logged with can_undo False.
-    """
-
-    kind: str
-    ident: tuple[tuple[str, str], ...]
-    target: str
-    summary: str
-    changes: tuple[tuple[str, str, object, object], ...] = ()
-    can_undo: bool = False
-    confirmed: bool = False
-
-
-@dataclass(frozen=True, slots=True)
-class Result:
-    repository: str
-    ok: bool
-    said: str
-    log: LogEntry | None = None
-    #: Further history entries, when one repository's step changed several things
-    #: (each dismissed alert is undone on its own).
-    more: tuple[LogEntry, ...] = ()
-
-
 Outcome = tuple[str, "LogEntry | None"]
 Runner = Callable[[Any, Plan, Step], Outcome]
 Check = Callable[[Any, Plan, Step], str]
-
-
-def results_summary(results: Sequence[Result]) -> str:
-    same = sum(1 for r in results if r.ok and r.said.startswith("no change"))
-    done = sum(1 for r in results if r.ok) - same
-    head = f"{done} of {len(results)} repositories changed."
-    if same:
-        head += f" {same} needed no change."
-    failed = [f"{r.repository}: {r.said}" for r in results if not r.ok]
-    return head + (" Not changed: " + "; ".join(failed) + "." if failed else "")
 
 
 def _label_path(repo: str, name: str) -> str:
@@ -403,13 +370,16 @@ def _each_item(api: Any, repo: str, query: Mapping[str, str]) -> tuple[list[int]
     return numbers[:MERGE_ITEM_LIMIT], False
 
 
-def _relabel(api: Any, repo: str, old: str, into: str) -> tuple[int, bool]:
-    """Move items from *old* to *into*; (moved, all of them)."""
+def _relabel(api: Any, repo: str, old: str, into: str) -> tuple[int, str]:
+    """Move items from *old* to *into*: (moved, why it stopped short, or "")."""
     numbers, complete = _each_item(api, repo, {"labels": old, "state": "all"})
-    for number in numbers:
+
+    def move(number: int) -> None:
         api.rest("POST", f"/repos/{repo}/issues/{number}/labels", body={"labels": [into]})
         api.rest("DELETE", f"/repos/{repo}/issues/{number}/labels/{seg(old)}")
-    return len(numbers), complete
+
+    moved, failed = each_item(numbers, move)
+    return moved, failed or ("" if complete else f"stopped at {MERGE_ITEM_LIMIT}")
 
 
 def _label_fields(
@@ -467,15 +437,15 @@ def _run_labels(api: Any, plan: Plan, step: Step) -> Outcome:
             "label", (("repo", repo), ("name", copy.ident)), target, "deleted"
         )
     if step.action == "relabel" and copy is not None:
-        moved, complete = _relabel(api, repo, copy.ident, plan.into)
-        if not complete:
-            raise RuntimeError(
-                f"moved {moved} items and stopped at {MERGE_ITEM_LIMIT}; "
-                f"{copy.name} was kept so nothing is lost. Merge again to move the rest"
-            )
+        moved, stopped = _relabel(api, repo, copy.ident, plan.into)
+        ident = (("repo", repo), ("name", copy.ident))
+        if stopped:  # #4689 row 9: the moves made are said and kept in Change History
+            said = f"moved {moved} items to {plan.into}, then {stopped}; {copy.name} was kept"
+            said += " so nothing is lost. Merge again to move the rest"
+            raise PartialChange(said, LogEntry("label", ident, target, said) if moved else None)
         api.rest("DELETE", _label_path(repo, copy.ident))
         said = f"moved {moved} items to {plan.into} and deleted {copy.name}"
-        return said, LogEntry("label", (("repo", repo), ("name", copy.ident)), target, said)
+        return said, LogEntry("label", ident, target, said)
     raise ValueError(f"labels cannot {step.action}.")
 
 
@@ -506,15 +476,17 @@ def _run_milestones(api: Any, plan: Plan, step: Step) -> Outcome:
     if step.action == "move" and copy is not None:
         into = dict(step.body).get("into_number", "")
         numbers, complete = _each_item(api, repo, {"milestone": copy.ident, "state": "open"})
-        for number in numbers:
-            api.rest("PATCH", f"/repos/{repo}/issues/{number}", body={"milestone": int(into)})
-        listed = ", ".join(f"#{n}" for n in numbers) or "none"
-        said = f"moved {len(numbers)} open items to {plan.into} ({listed})"
-        if not complete:
-            said += f"; stopped at {MERGE_ITEM_LIMIT}, move again for the rest"
+        moved, failed = each_item(
+            numbers,
+            lambda n: api.rest("PATCH", f"/repos/{repo}/issues/{n}", body={"milestone": int(into)}),
+        )
+        listed = ", ".join(f"#{n}" for n in numbers[:moved]) or "none"
+        said = f"moved {moved} open items to {plan.into} ({listed})"
+        stopped = failed or ("" if complete else f"stopped at {MERGE_ITEM_LIMIT}")
+        said += f"; then {stopped}, move again for the rest" if stopped else ""
         log = LogEntry("milestone", (("repo", repo), ("number", copy.ident)), target, said)
-        if not complete:
-            raise RuntimeError(said)
+        if stopped:
+            raise PartialChange(said, log if moved else None)
         return said, log
     raise ValueError(f"milestones cannot {step.action}.")
 
@@ -591,6 +563,8 @@ def apply(
                 else:
                     said, log = run(api, plan, step)
                     result = Result(step.repository, True, said, log)
+            except PartialChange as exc:  # not ok, yet what it changed is kept
+                result = Result(step.repository, False, exc.said, exc.log)
             except Exception as exc:  # noqa: BLE001 - one repository never sinks the rest
                 result = Result(step.repository, False, why_failed(exc))
         results.append(result)

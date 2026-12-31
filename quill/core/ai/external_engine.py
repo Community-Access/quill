@@ -145,6 +145,38 @@ def _interpreter_arg_problem(command: tuple[str, ...]) -> str | None:
     return None
 
 
+def split_command(text: str, *, windows: bool | None = None) -> tuple[str, ...]:
+    """Split a typed engine command line into its tokens.
+
+    On Windows the text is parsed the way a Windows command line is written:
+    backslashes are path separators, not escapes, and double (or single)
+    quotes group a path with spaces. POSIX ``shlex`` treats each backslash
+    as an escape and drops it, so a Windows path came back mangled
+    (#4689 row 15). Raises ``ValueError`` for an unclosed quote.
+    """
+    on_windows = (os.name == "nt") if windows is None else windows
+    if not on_windows:
+        return tuple(shlex.split(text))
+    tokens: list[str] = []
+    for token in shlex.split(text, posix=False):
+        if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
+            token = token[1:-1]
+        tokens.append(token)
+    return tuple(tokens)
+
+
+def format_command(command: tuple[str, ...] | list[str], *, windows: bool | None = None) -> str:
+    """The command as one line that :func:`split_command` reads back unchanged."""
+    on_windows = (os.name == "nt") if windows is None else windows
+    if not on_windows:
+        return shlex.join(command)
+    parts: list[str] = []
+    for token in command:
+        needs_quotes = not token or any(ch.isspace() for ch in token) or "'" in token
+        parts.append(f'"{token}"' if needs_quotes else token)
+    return " ".join(parts)
+
+
 # A runner takes (command, stdin_text, timeout_seconds) and returns
 # (returncode, stdout_text, stderr_text). Injectable for tests.
 Runner = Callable[[list[str], str, float], "tuple[int, str, str]"]
@@ -222,6 +254,10 @@ class EngineConfig:
     command: tuple[str, ...] = ()
     enabled: bool = False
     description: str = ""
+
+    def command_line(self) -> str:
+        """The command as the Settings box shows it; typed back, it is unchanged."""
+        return format_command(self.command)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -319,16 +355,16 @@ def configure_engine(
     """Parse a shell-style command line and persist one engine's config.
 
     Thin, wx-free orchestration for the Settings UI: it turns the free-text
-    command box into a token tuple (via ``shlex``) and saves an
+    command box into a token tuple (via :func:`split_command`) and saves an
     :class:`EngineConfig`, so the dialog holds no parsing or storage logic.
     Raises ``ValueError`` for a blank engine id or an unparseable command.
 
-    ``command_text`` format: a POSIX-style shell command string (e.g.
-    ``"my-engine --flag value path/to/file"``). The value is normalized
-    via :func:`shlex.split`, which silently consumes leading/trailing
-    whitespace, interprets single and double quotes, and joins lines
-    ending in a backslash. Callers that need exact token preservation
-    should pass an already-tokenized command list to
+    ``command_text`` format: a command line as the platform writes one (on
+    Windows, backslashed paths with double quotes around any that contain
+    spaces; elsewhere ``my-engine --flag value path/to/file``), parsed by
+    :func:`split_command`; :func:`format_command` writes a saved command back
+    in the same form, so it round-trips through the Settings box. Callers
+    that need exact token preservation should pass an already-tokenized command list to
     :class:`EngineConfig` directly instead of going through this helper.
     """
 
@@ -336,7 +372,7 @@ def configure_engine(
     if not cleaned_id:
         raise ValueError("Enter a name for the engine.")
     try:
-        command = tuple(shlex.split(command_text.strip()))
+        command = split_command(command_text.strip())
     except ValueError as error:
         raise ValueError(f"The command could not be understood: {error}") from error
     if command:

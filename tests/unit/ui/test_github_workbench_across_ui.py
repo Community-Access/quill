@@ -307,6 +307,7 @@ def test_the_fleet_lists_every_repository_with_its_revision(bench, monkeypatch) 
         ("GET", "/repos/o/one"): {"default_branch": "main"},
         ("GET", "/repos/o/one/commits/main"): {"sha": "abcdef1234"},
         ("GET", "/repos/o/one/commits/abcdef1234/status"): {"state": "failure", "total_count": 1},
+        ("GET", "/repos/o/one/commits/abcdef1234/check-runs"): {"check_runs": []},
         ("GET", "/repos/o/one/pulls"): [],
         ("GET", "/repos/o/one/dependabot/alerts"): [],
     })
