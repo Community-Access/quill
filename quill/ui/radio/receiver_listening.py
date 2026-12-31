@@ -195,7 +195,20 @@ class ReceiverListening:
             return False
         from quill.io.receiver_adapters import adapter_for
 
-        adapter = adapter_for(receiver.receiver_type)
+        adapter: ReceiverAdapter | None
+        if receiver.bridge_initial is not None and receiver.receiver_type in (
+            ReceiverType.PHANTOM_SDR,
+            ReceiverType.UBER_SDR,
+        ):
+            from quill.io.receiver_bridge import PhantomBridgeAdapter, UberBridgeAdapter
+
+            adapter = (
+                UberBridgeAdapter()
+                if receiver.receiver_type is ReceiverType.UBER_SDR
+                else PhantomBridgeAdapter()
+            )
+        else:
+            adapter = adapter_for(receiver.receiver_type)
         if adapter is None:
             self._say(
                 f"Playing {receiver.receiver_type.value} receivers inside Radio is not "
@@ -209,12 +222,14 @@ class ReceiverListening:
             )
             return False
         self.note_receivers((receiver,))
-        if not is_consent_remembered(self._dir(), receiver.identity):
+        if receiver.bridge_initial is not None or not is_consent_remembered(
+            self._dir(), receiver.identity
+        ):
             go, remember = self._ask_consent(parent or self._host.frame, receiver)
             if not go:
                 self._say("No connection was made.")
                 return False
-            if remember:
+            if remember and receiver.bridge_initial is None:
                 remember_consent(self._dir(), receiver.identity)
         self._teardown()
         self._generation += 1
@@ -247,7 +262,9 @@ class ReceiverListening:
             if prepared.state is not None and prepared.state.frequency_mhz is not None
             else None
         )
-        if adapter.khz_dial and band is not None and start is not None:
+        if receiver.bridge_initial is not None:
+            self.dial = None
+        elif adapter.khz_dial and band is not None and start is not None:
             self.dial = dial_for(start, band, self.mode, am_step_khz=self.am_step_khz)
         elif band is not None:
             self.dial = FrequencyDial(
@@ -276,7 +293,12 @@ class ReceiverListening:
             self._say(tuned_sentence(prepared.state, receiver_name=receiver.name))
         else:
             self._say(f"Listening to {receiver.name}.")
-        if prepared.access is not ReceiverAccess.ALLOWED:
+        if receiver.bridge_initial is not None:
+            self._say(
+                "The bridge started audio but its frequency is unconfirmed. "
+                "Retuning is unavailable."
+            )
+        elif prepared.access is not ReceiverAccess.ALLOWED:
             self._say(_NO_GUEST_TUNING)
 
     def _listen_failed(self, error: BaseException) -> None:
@@ -341,6 +363,13 @@ class ReceiverListening:
     def _ready(self) -> bool:
         if self.scan_cancel is not None:
             self.scan_cancel()  # a hand on the dial ends a scan
+        if (
+            self.listening
+            and self.receiver is not None
+            and self.receiver.bridge_initial is not None
+        ):
+            self._say("This bridge cannot confirm frequency changes. Use its own website to tune.")
+            return False
         if not self.listening or self.receiver is None or self.dial is None:
             self._say(_NOT_LISTENING)
             return False

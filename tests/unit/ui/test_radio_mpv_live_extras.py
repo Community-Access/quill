@@ -172,3 +172,28 @@ def test_title_waits_for_an_available_playhead_then_marks_once():
     mpv.doubles["time-pos"] = 52.0
     _ticks(extras)
     assert [(m.title, m.position) for m in extras.marks.marks] == [("A - One", 42.0)]
+
+
+def test_deliberate_pause_seek_and_start_do_not_count_as_underruns():
+    mpv, clock = FakeMpv(), _Clock()
+    extras = _extras(mpv, [""], clock)
+    extras.on_load()
+    extras.on_poll(stalled=True, was_stalled=False)
+    extras.on_poll(stalled=False, was_stalled=True)
+    assert mpv.sets == [("cache-pause-wait", "1.0")]
+    extras.on_poll(stalled=True, was_stalled=False)
+    assert mpv.sets[-1] == ("cache-pause-wait", "3.0")
+    extras.on_poll(stalled=False, was_stalled=True)
+    clock.now += 59
+    extras.on_poll(stalled=False, was_stalled=False, paused=True)
+    clock.now += 120
+    extras.on_poll(stalled=True, was_stalled=False)
+    extras.on_poll(stalled=False, was_stalled=True)
+    assert mpv.sets[-1] == ("cache-pause-wait", "3.0")
+    assert extras.seek_to(10)
+    extras.on_poll(stalled=True, was_stalled=False)
+    extras.on_poll(stalled=False, was_stalled=True)
+    assert mpv.sets[-1] == ("cache-pause-wait", "3.0")
+    clock.now += 60
+    extras.on_poll(stalled=False, was_stalled=False)
+    assert mpv.sets[-1] == ("cache-pause-wait", "1.0")

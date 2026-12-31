@@ -36,15 +36,13 @@ from quill.core.control_help import (
     role_usage as role_usage,
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
-
-# The app-agnostic pieces -- the role sentences and the body composition --
-# moved to quill.core.control_help when F1 went family-wide (2026-08-23);
-# re-exported here so this module stays the one import Radio's help code and
-# tests need.
+from quill.core.podcasts.artwork import ARTWORK_PURPOSE
+from quill.core.public_collection_help import RADIO_COLLECTION_PURPOSES
 from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
 
-#: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Publisher Artwork": ARTWORK_PURPOSE,
+    **RADIO_COLLECTION_PURPOSES,
     "Move to Position": (
         "Move the selected row to the top, bottom, or a numbered position. "
         "Escape leaves the order unchanged."
@@ -65,7 +63,21 @@ PURPOSES: dict[str, str] = {
         "tuning change without touching the audio, Apply makes it, and Save "
         "Preset keeps a frequency, mode and filter for that receiver. For OpenWebRX, "
         "Open Receiver Website lets you choose a different profile if its operator allows it; "
-        "changing the profile may interrupt other listeners. Return to Radio and reconnect."
+        "changing the profile may interrupt other listeners. UberSDR and PhantomSDR directory "
+        "rows open their websites; only an explicitly approved manual Kiwi bridge can listen "
+        "natively, and Radio cannot confirm or change its frequency."
+    ),
+    "Operator-confirmed Kiwi bridge": (
+        "Confirm the operator-published guest bridge and permitted initial frequency. "
+        "Native listening cannot verify tuning."
+    ),
+    "Initial bridge frequency": (
+        "Enter the initial frequency the operator permits you to request. "
+        "It does not confirm what is actually received."
+    ),
+    "Bridge receive mode": (
+        "Choose the operator-permitted mode for this one guest listening session. "
+        "Radio does not send subsequent tune commands."
     ),
     "Connect to Receiver": (
         "A question before Radio first connects to a remote receiver. It says "

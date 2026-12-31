@@ -7,9 +7,14 @@ wx-free, strict-typed.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
+if TYPE_CHECKING:
+    from quill.core.podcasts.artwork import Artwork
+
 from quill.core.display_text import clean_display_text
+from quill.core.radio.public_audio_session import is_guarded_session
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
@@ -136,6 +141,12 @@ class RadioStation:
     #: :mod:`quill.core.radio.station_lookup`). Shown in the row and the details
     #: panel; search-only and transient, excluded from equality like the rest.
     match_reason: str = field(default="", compare=False)
+    # Publisher artwork belongs to a browse row, not a saved live station.
+    artwork: Artwork | None = field(default=None, compare=False)
+
+    #: Public playlist address that supplied this station; optional and distinct
+    #: from its audio URL or homepage. Never store a signed/token-bearing URL.
+    playlist_source_url: str = field(default="", compare=False)
 
     def __post_init__(self) -> None:
         # Every source -- Radio Browser, LibriVox, the Internet Archive, a feed
@@ -166,6 +177,8 @@ class RadioStation:
             lines.append(f"Found because it {self.match_reason}")
         if self.source:
             lines.append(f"From: {self.source}")
+        if self.playlist_source_url:
+            lines.append(f"Found on playlist: {self.playlist_source_url}")
         if self.country or self.language:
             where = ", ".join(part for part in (self.country, self.language) if part)
             lines.append(f"Location/language: {where}")
@@ -192,7 +205,8 @@ class RadioStation:
             # of, and calling that a homepage is how this panel ended up
             # announcing an RSS address as though it were a website.
             lines.append(f"{'Feed' if self.is_recording else 'Homepage'}: {self.homepage}")
-        lines.append(f"{'Audio' if self.is_recording else 'Stream URL'}: {self.stream_url}")
+        if not is_guarded_session(self):
+            lines.append(f"{'Audio' if self.is_recording else 'Stream URL'}: {self.stream_url}")
         if self.notes:
             # Last, and behind a blank line: show notes run to paragraphs, and
             # somebody who wants the address should not have to arrow through
@@ -203,7 +217,7 @@ class RadioStation:
     def to_dict(self) -> dict[str, object]:
         data: dict[str, object] = {
             "name": self.name,
-            "stream_url": self.stream_url,
+            "stream_url": "" if is_guarded_session(self) else self.stream_url,
             "station_uuid": self.station_uuid,
             "homepage": self.homepage,
             "favicon": self.favicon,
@@ -220,6 +234,11 @@ class RadioStation:
             # byte-for-byte what it always was. A saved place needs it: without
             # its source a place came back from disk not knowing what it was.
             data["source"] = self.source
+        if self.playlist_source_url:
+            from quill.core.public_collection import portable_address as public_station_address
+
+            if public_station_address(self.playlist_source_url):
+                data["playlist_source_url"] = self.playlist_source_url
         return data
 
     @classmethod
@@ -237,6 +256,8 @@ class RadioStation:
         tags = data.get("tags")
         bitrate = _coerce_int(data.get("bitrate_kbps"))
         votes = _coerce_int(data.get("votes"))
+        from quill.core.public_collection import portable_address as public_station_address
+
         return cls(
             name=name,
             stream_url=stream_url,
@@ -253,4 +274,7 @@ class RadioStation:
             # saved before then was a live station.
             is_recording=bool(data.get("is_recording", False)),
             source=source,
+            playlist_source_url=public_station_address(
+                str(data.get("playlist_source_url", "") or "")
+            ),
         )

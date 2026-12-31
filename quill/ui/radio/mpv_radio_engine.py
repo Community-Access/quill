@@ -317,6 +317,7 @@ class MpvRadioEngine(VideoOutputMixin):
             return False
         try:
             self._mpv.command("seek", f"{seconds:.3f}", "relative")
+            self.live_extras.interrupt()
         except Exception:  # noqa: BLE001 - a failed seek must not crash playback
             _log.exception("mpv relative seek failed")
             return False
@@ -332,6 +333,7 @@ class MpvRadioEngine(VideoOutputMixin):
             return False
         try:
             self._mpv.command("seek", f"{max(0.0, cache_end - 1.0):.3f}", "absolute")
+            self.live_extras.interrupt()
         except Exception:  # noqa: BLE001
             _log.exception("mpv jump-to-live seek failed")
             return False
@@ -492,6 +494,7 @@ class MpvRadioEngine(VideoOutputMixin):
         was_playing = self.is_playing()
         try:
             self._mpv.command("seek", f"{max(0, int(ms)) / 1000.0:.3f}", "absolute+exact")
+            self.live_extras.interrupt()
         except Exception:  # noqa: BLE001 - a failed seek must not crash playback
             _log.exception("mpv absolute seek failed")
             return
@@ -557,13 +560,12 @@ class MpvRadioEngine(VideoOutputMixin):
                 # Stall detection: mpv pauses itself to rebuffer when the
                 # network hiccups; say so once per stall instead of dead air.
                 stalled = self._mpv.get_flag("paused-for-cache") is True
-                # Both edges, not just the leading one. The start of a stall is
-                # what gets announced; the *end* is what lets the playback state
-                # stop claiming a stalled stream is playing, and reporting only
-                # the start left it stuck in BUFFERING until the next real
-                # transition.
+                # Report both edges; a resumed stream must leave BUFFERING.
                 self._host_call(
-                    self.live_extras.on_poll, stalled=stalled, was_stalled=self._buffering
+                    self.live_extras.on_poll,
+                    stalled=stalled,
+                    was_stalled=self._buffering,
+                    paused=self._mpv.get_flag("pause") is True,
                 )
                 if stalled is not self._buffering and self._on_buffering is not None:
                     self._host_call(self._on_buffering, stalled)

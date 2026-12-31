@@ -1,5 +1,32 @@
 """F1 purpose paragraphs for followed collection dialogs."""
 
+RADIO_COLLECTION_PURPOSES = {
+    "Sync Public Radio Library": (
+        "Choose a public library category and shared folder, review each change and "
+        "apply only what you approve. Private addresses and receiver permissions stay here."
+    ),
+    "Follow Online Playlist": (
+        "Keep a changing public playlist as one favorite. Enter its public address and name."
+    ),
+    "Playlist Name": "Name your followed playlist. Rename it later without changing its source.",
+    "Followed Playlist Stations": (
+        "Review the latest or cached list. Select a station for guarded play or its address."
+    ),
+    "Playlist Action": (
+        "Play guarded MP3/AAC or compatible audio-only HLS, save a guarded station, "
+        "read its information, copy an address, or export a snapshot."
+    ),
+    "Playlist Station Information": (
+        "Read the public station and its Found on playlist address. Follow that playlist if needed."
+    ),
+    "Export Playlist Snapshot": (
+        "Save a snapshot of the current public station list without changing your favorites."
+    ),
+    "Review Replacement Stream": (
+        "Review a public replacement stream address and confirm before changing the saved station."
+    ),
+}
+
 CAST_COLLECTION_PURPOSES = {
     "Follow Podcast Collection": (
         "Enter a publisher's public OPML collection address to follow its changing list "

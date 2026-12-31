@@ -80,17 +80,17 @@ FORMATS: tuple[DataFormat, ...] = (
         readable_with_losses_from=1,
     ),
     DataFormat("lite.keymap", "quilllite", ("lite_keymap.json",), "lite_data", 1, 1),
-    # Version 2 adds the Favorites arrangement (pins, hidden stations, display
-    # names and named views). A version 1 build still reads every station, and
-    # forgets only the arrangement when it next saves, hence the loss promise.
+    # Version 2 added the Favorites arrangement. Version 3 adds stable
+    # portable identities and guarded playlist places. A version 2 reader
+    # would lose enrolled identities and cannot open the new guarded places,
+    # so it must not be offered as a lossy-but-safe downgrade.
     DataFormat(
         "radio.favorites",
         "radio",
         ("radio_favorites.json",),
         "quill_data",
-        2,
-        2,
-        readable_with_losses_from=1,
+        3,
+        3,
     ),
     DataFormat(
         "radio.history",

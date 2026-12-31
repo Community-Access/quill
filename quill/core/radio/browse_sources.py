@@ -309,6 +309,8 @@ def _favorite_node(fav: object) -> BrowseNode:
     node_id = place_node_id(station)
     if not node_id:
         return leaf(station)
+    if node_id.startswith(("followedplaylist:", "guardedplayliststation:")):
+        return action(node_id, fav.display_label, note="open guarded favorite")  # type: ignore[attr-defined]
     return folder(node_id, fav.display_label, note="saved place")  # type: ignore[attr-defined]
 
 
@@ -548,13 +550,8 @@ def _browse_archive_item(args: list[str], *, safe_mode: bool) -> list[BrowseNode
     ]
 
 
-# --- Project Gutenberg --------------------------------------------------------
-
-
-# --- My Servers ----------------------------------------------------------------
-
-
 # --- dispatch -----------------------------------------------------------------
+
 
 _HANDLERS: dict[str, Callable[..., list[BrowseNode]]] = {
     "rbcountry": _browse_country,

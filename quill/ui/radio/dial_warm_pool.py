@@ -85,7 +85,15 @@ class WarmPool:
 
     def keep(self, rows: Sequence[DialRow], *, device: str = "") -> None:
         """Keep exactly *rows* connected; close every other slot."""
-        wanted = [row for row in rows if row.station is not None][:MAX_WARM]
+        from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+        wanted = [
+            row
+            for row in rows
+            if row.station is not None
+            and not is_followed_row(row.station)
+            and not is_guarded_session(row.station)
+        ][:MAX_WARM]
         wanted_keys = {row.key for row in wanted}
         for slot in self._slots:
             if slot.key and slot.key not in wanted_keys:
@@ -247,6 +255,10 @@ def can_promote(controller: Any, station: Any) -> bool:
     a Windows Media, Spotify or exact-OptiLab play has nothing a muted mpv
     player can stand in for, so it takes the ordinary path.
     """
+    from quill.core.radio.public_audio_session import is_followed_row, is_guarded_session
+
+    if is_followed_row(station) or is_guarded_session(station):
+        return False
     try:
         if not controller._is_mpv_active():
             return False

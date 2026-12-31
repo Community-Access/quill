@@ -13,7 +13,6 @@ from quill.core.radio.receiver_directory_store import (
     save_receiver_directory,
 )
 from quill.core.radio.receivers import (
-    OPENWEBRX_PROFILE_GUIDANCE,
     ReceiverAccess,
     ReceiverCache,
     ReceiverType,
@@ -23,8 +22,10 @@ from quill.core.radio.receivers import (
     parse_frequency,
     preview_tuning,
 )
+from quill.core.radio.saved_receivers import merge_saved_receivers, without_saved_receivers
 from quill.ui import dpi
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.radio.saved_receiver_commands import add_saved_receiver_controls
 from quill.ui.surface_lifetime import surface_tasks
 
 
@@ -66,6 +67,8 @@ MANUAL_RECEIVER_TYPES = (
     ReceiverType.KIWI_SDR,
     ReceiverType.OPENWEBRX,
     ReceiverType.WEBSDR,
+    ReceiverType.UBER_SDR,
+    ReceiverType.PHANTOM_SDR,
 )
 
 
@@ -79,7 +82,7 @@ class RadioReceiverDialog(wx.Dialog):
         self._task_manager = surface_tasks(task_manager, lambda: self)
         self._announce = announce
         self._session = session
-        self._cache = load_receiver_directory(app_data_dir())
+        self._cache = merge_saved_receivers(app_data_dir(), load_receiver_directory(app_data_dir()))
         self._rows: tuple[RemoteReceiver, ...] = ()
         self._selected: RemoteReceiver | None = None
         self._tuning_preview: Any = None
@@ -104,7 +107,7 @@ class RadioReceiverDialog(wx.Dialog):
         self._type = wx.ComboBox(
             panel,
             value="All",
-            choices=["All", "FM-DX", "KiwiSDR", "OpenWebRX", "WebSDR"],
+            choices=["All", *(item.value for item in MANUAL_RECEIVER_TYPES)],
             style=wx.CB_DROPDOWN | wx.CB_READONLY,
         )
         self._type.SetHelpText("Filter receiver results by directory type.")
@@ -180,7 +183,8 @@ class RadioReceiverDialog(wx.Dialog):
         self._refresh.SetHelpText("Refresh public receiver directories.")
         self._manual.SetHelpText(
             "Add a public HTTPS receiver address by hand. You choose whether it is an FM-DX, "
-            "KiwiSDR, OpenWebRX or WebSDR receiver, then give its address and a name."
+            "KiwiSDR, OpenWebRX, WebSDR, UberSDR or PhantomSDR receiver, "
+            "then give its address and a name."
         )
         self._website.SetHelpText(
             "Open the highlighted receiver website in the default browser. "
@@ -190,6 +194,7 @@ class RadioReceiverDialog(wx.Dialog):
         actions.Add(self._manual, 0, wx.ALL, 3)
         actions.Add(self._website, 0, wx.ALL, 3)
         outer.Add(actions, 0, wx.ALIGN_LEFT | wx.LEFT | wx.RIGHT, 3)
+        add_saved_receiver_controls(self, panel, outer)
         self._listen = None
         if session is not None:
             from quill.ui.radio.receiver_listen_controls import ListenControls
@@ -257,7 +262,9 @@ class RadioReceiverDialog(wx.Dialog):
             return
         cache, _receivers = result
         if isinstance(cache, ReceiverCache):
-            self._cache = retain_known_receivers(self._cache, cache)
+            self._cache = merge_saved_receivers(
+                app_data_dir(), retain_known_receivers(without_saved_receivers(self._cache), cache)
+            )
             if self._session is not None:
                 self._session.note_receivers(cache.receivers)
             self._apply_filters()
@@ -275,7 +282,7 @@ class RadioReceiverDialog(wx.Dialog):
 
     def _save_directory(self) -> bool:
         try:
-            save_receiver_directory(app_data_dir(), self._cache)
+            save_receiver_directory(app_data_dir(), without_saved_receivers(self._cache))
         except OSError:
             return False
         return True
@@ -332,29 +339,23 @@ class RadioReceiverDialog(wx.Dialog):
             self._selected = None
             return
         receiver = self._rows[index]
+        if self._selected is None or self._selected.identity != receiver.identity:
+            self._tuning_preview = None
         self._selected = receiver
         self._set_mode_choices(receiver)
-        notes = receiver.operator_notes or "No operator notes are available."
-        website = receiver.website or "No website address is available."
-        session = receiver.session_limit or "Session limits are unknown."
-        from quill.core.radio.receiver_presets import load_presets
-
-        names = [
-            preset.name
-            for preset in load_presets(app_data_dir())
-            if preset.receiver_identity == receiver.identity
-        ]
-        preset_text = ", ".join(names) if names else "No named presets."
-        self._details.ChangeValue(
-            f"{notes}\n\nSource: {receiver.source}\nWebsite: {website}\n"
-            f"Access: {access_text(receiver.access)}\nSession: {session}\n"
-            f"Presets: {preset_text}"
-            + (
-                "\n\n" + OPENWEBRX_PROFILE_GUIDANCE
-                if receiver.receiver_type is ReceiverType.OPENWEBRX
-                else ""
+        native_unverified = (
+            receiver.receiver_type
+            in (
+                ReceiverType.UBER_SDR,
+                ReceiverType.PHANTOM_SDR,
             )
+            and receiver.bridge_initial is None
         )
+        if self._listen is not None:
+            self._listen.listen.Enable(not native_unverified)
+        from quill.ui.radio.receiver_dialog_details import receiver_details
+
+        self._details.ChangeValue(receiver_details(receiver, app_data_dir(), native_unverified))
 
     def _set_mode_choices(self, receiver: RemoteReceiver) -> None:
         """Offer the modes the selected receiver's protocol has (Kiwi: AM to narrow FM)."""
@@ -413,6 +414,10 @@ class RadioReceiverDialog(wx.Dialog):
             source="Manual public receiver entry",
             access=ReceiverAccess.UNKNOWN,
         )
+        if receiver.receiver_type in (ReceiverType.PHANTOM_SDR, ReceiverType.UBER_SDR):
+            from quill.ui.radio.receiver_bridge_prompt import prompt_phantom_bridge
+
+            receiver = prompt_phantom_bridge(self, receiver, self._announce)
         receivers = tuple(
             receiver for receiver in self._cache.receivers if receiver.identity != clean.casefold()
         )
@@ -424,7 +429,11 @@ class RadioReceiverDialog(wx.Dialog):
         self._apply_filters()
         if self._session is not None:
             self._session.note_receivers((receiver,))
-        message = f"Added manual receiver {name}. Tuning permission is unknown."
+        message = (
+            f"Added {name} for one bridge session. Initial frequency is a request only."
+            if receiver.bridge_initial is not None
+            else f"Added manual receiver {name}. Tuning permission is unknown."
+        )
         if not self._save_directory():
             message += " The directory could not be saved for next time."
         self._announce(message)
