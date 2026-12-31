@@ -30,6 +30,31 @@ def test_follow_collection_does_not_subscribe(monkeypatch, tmp_path):
     assert "Following News" in saved[-1]
 
 
+def test_follow_collection_busy_is_announced_and_an_explicit_retry_works(monkeypatch, tmp_path):
+    from quill.core.file_lock import serialized_write
+
+    url = "https://directory.example.org/collection.opml"
+    monkeypatch.setattr(commands.life, "alive", lambda host: True)
+    monkeypatch.setattr(commands, "_entry", lambda *_a: url)
+    monkeypatch.setattr(commands, "app_data_dir", lambda: tmp_path)
+    callbacks, messages = [], []
+    host = SimpleNamespace(_announce=messages.append, _podcast_library=PodcastLibrary())
+    monkeypatch.setattr(commands, "_load", lambda _host, _row, arrived: callbacks.append(arrived))
+    snapshot = collections.Snapshot(
+        (collections.Feed("Show", "https://one.example.org/rss"),), "", "", "News", ""
+    )
+    commands.follow(host)
+    with serialized_write(tmp_path / collections.REGISTRY):
+        callbacks.pop()(snapshot)
+        assert not collections.load(tmp_path)
+        assert messages[-1] == "Collections are busy. Nothing was changed. Try following again."
+    commands.follow(host)
+    callbacks.pop()(snapshot)
+    assert len(collections.load(tmp_path)) == 1
+    assert "Following News" in messages[-1]
+    assert not host._podcast_library.shows
+
+
 def test_follow_all_gate_does_not_misrepresent_unavailable_subscription(monkeypatch):
     assert membership.enabled() and not public_collection_release.follow_enabled()
     monkeypatch.setattr(membership, "SIDECAR_MEMBERSHIP_ENABLED", False)
