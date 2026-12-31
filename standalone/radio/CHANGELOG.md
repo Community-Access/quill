@@ -42,6 +42,10 @@ There was no public 4.0.2; its fixes are part of this version.
   menus. Ask (Ctrl+Shift+8), Which AI Am I Using (Ctrl+F8), and Choose
   Your AI (Ctrl+Shift+F8) no longer silently return to the main window
   after a menu rebuild. (#5359)
+- **Three commands that failed now work.** Say or Type a Command and What Can I
+  Say Here, in the Help menu, open their windows, and Station > Mark Live Moment
+  marks the moment. While several recordings run, the mark belongs to the
+  oldest one.
 
 ## [4.0.1]
 

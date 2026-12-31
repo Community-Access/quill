@@ -193,6 +193,8 @@ def open_regex_helper(controller: Any) -> None:
                 controller._announce(first_line)
 
     def on_tree_selection(_event: object) -> None:
+        if not tree:  # Windows reports a last change as the closed window goes
+            return
         recipe = recipe_for_item.get(tree.GetSelection())
         if recipe is None:  # a category node: nothing to load, keep browsing
             return

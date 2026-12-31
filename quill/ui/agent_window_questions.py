@@ -25,6 +25,7 @@ from quill.core.ai.approvals import UserInputAnswer
 from quill.core.ai.conversation_model import RecordKind
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.hosted_ai_dialogs import focus_on
+from quill.ui.text_entry_field import text_entry_field
 
 __all__ = ["AgentQuestionsMixin"]
 
@@ -207,7 +208,7 @@ class AgentQuestionsMixin:
                 cancel_id=wx.ID_CANCEL,
                 cancel_label="Cancel",
             )
-            text = dialog.GetTextCtrl()
+            text = text_entry_field(dialog)
             if text is not None:
                 text.SetHelpText(f"Type your answer. Cancel tells {asker} you chose not to answer.")
                 text.SetFocus()

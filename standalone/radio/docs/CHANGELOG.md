@@ -61,6 +61,10 @@ There was no public 4.0.2; its fixes are part of this version.
   QuillVille's Options, Show Each Installer's Full Setup Window, is on.
 - **The installer reports its progress, and a quiet first install from
   QuillVille gives you a desktop icon and leaves out the documentation.**
+- **Three commands that failed now work.** Say or Type a Command and What Can I
+  Say Here, in the Help menu, open their windows, and Station > Mark Live Moment
+  marks the moment. While several recordings run, the mark belongs to the
+  oldest one.
 
 ## [4.0.1]
 

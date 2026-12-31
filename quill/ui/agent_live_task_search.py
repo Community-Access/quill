@@ -29,6 +29,7 @@ from quill.core.ai.live_task_search import (
 from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_views_host import LIVE_AGENT_VIEWS, ViewPosition, agent_window_is_live
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.text_entry_field import text_entry_field
 
 
 @dataclass(frozen=True, slots=True)
@@ -308,7 +309,7 @@ def find_open_agent_tasks(owner: Any) -> None:
     )
     dialog.SetHelpText("Search recorded messages in this app's currently open agent tasks.")
     try:
-        entry = dialog.GetTextCtrl()
+        entry = text_entry_field(dialog)
         if entry is not None:
             entry.SetMaxLength(MAX_QUERY)
             entry.SetHelpText("Search open tasks in this app; no saved history is read.")

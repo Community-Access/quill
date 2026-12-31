@@ -390,9 +390,6 @@ class _FakeTextPrompt(_FakePrompt):
         self.answer = answer
         self.input = _FakeInput()
 
-    def GetTextCtrl(self) -> _FakeInput:
-        return self.input
-
     def GetValue(self) -> str:
         return self.answer
 
@@ -438,6 +435,7 @@ def test_user_input_names_the_selected_connection(
     # The question's title and help name the AI that asked, not always Copilot (#3511).
     choice = _FakeChoicePrompt(selection=1)
     text = _FakeTextPrompt("My answer")
+    monkeypatch.setattr(questions, "text_entry_field", lambda dialog: dialog.input)
     shown: list[str] = []
     monkeypatch.setattr(module.wx, "SingleChoiceDialog", lambda *_args: choice)
     monkeypatch.setattr(module.wx, "TextEntryDialog", lambda *_args: text)
@@ -460,6 +458,7 @@ def test_user_input_names_the_selected_connection(
 def test_user_input_closes_choice_prompt_before_opening_freeform(world, monkeypatch) -> None:
     choice = _FakeChoicePrompt(selection=1)
     text = _FakeTextPrompt("A clearer answer")
+    monkeypatch.setattr(questions, "text_entry_field", lambda dialog: dialog.input)
     prompts: list[object] = []
 
     def make_text(*_args):

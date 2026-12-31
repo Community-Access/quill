@@ -105,7 +105,7 @@ class WordToolsMixin:
             except Exception:  # noqa: BLE001 - a read-only profile keeps the choice for the session
                 pass
 
-    def _lexical_service(self) -> Any:
+    def _word_lookup_service(self) -> Any:
         """One ``LexicalService`` per window, built on first use (the online
         providers' request stack stays off the start-up path)."""
         getter = getattr(self, "_get_lexical_service", None)  # QUILL caches its own
@@ -278,7 +278,7 @@ class WordToolsMixin:
         show_lookup(
             self._ai_parent(),  # type: ignore[attr-defined]
             word,
-            service=self._lexical_service(),
+            service=self._word_lookup_service(),
             online=self._online_lookups_allowed(),
             set_online=self._set_online_lookups,
             replace=(lambda chosen: self._replace_word(span, chosen)) if span is not None else None,
