@@ -149,6 +149,14 @@ custom domain is decent, but the repo already has Ed25519 artifact signing
 removes the question. Recommend shipping signed from day one; verification
 failure falls back to the bundled copy and says so in Recent Problems.
 
+**What shipped, and the correction (2026-12-31, #5352).** Radio 3.0.0 to 4.0.1
+looked for `picks.json.minisig`, checked against `quill-pub.key`. No signature
+was ever published, because that key's secret was never added to GitHub, and
+`quill-pub.key` is outside the `quill` package, so the released apps checked did
+not contain it. Those versions can only show their built-in list. From Radio
+4.1.0 the list is signed as `picks.json.sig` with the update feeds' key and
+checked against `quill/core/feed-pub.key`, which is in every build.
+
 ## Suggestions, and approval
 
 **Nobody should need a GitHub account to suggest a radio station.** An earlier
@@ -198,12 +206,13 @@ So:
 6. **A workflow rebuilds the catalogue.** On label or issue close,
    `picks-build.yml` merges the approved issues with a hand-curated
    `docs/picks-source.json` (Jeff's own additions, which need no issue),
-   validates against the schema, signs, and writes
-   `docs/site/picks/v1/picks.json`. The existing Pages workflow deploys it
-   because `docs/**` changed.
+   and validates against the schema. If the list changed, or is not signed, its
+   `sign` job waits for the owner's approval in the `release-feed-signing`
+   environment, signs the list, checks it as Radio does, and opens a pull
+   request. Merging that deploys it, because `docs/**` changed.
 
-Time from "Jeff clicks a label" to "in everybody's app": one workflow run plus
-whatever the client's cache TTL is.
+From "Jeff clicks a label" to "in everybody's app" there are two more steps for
+a person: approve the signing, and merge the pull request.
 
 ## Suggesting from the website, with no app and no account
 

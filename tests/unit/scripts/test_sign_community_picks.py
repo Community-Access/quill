@@ -1,17 +1,10 @@
-"""The catalogue signature has to be readable by the thing that reads it.
+"""The Community Picks signature must be one a released Quill Radio can check.
 
-This exists because of a bug that no amount of care in the signer would have
-caught: ``scripts/sign_community_picks.py`` hand-rolled a two-line sidecar
-(comment, then base64) while ``quill.tools.signing.read_minisig`` requires three
-lines with a ``key id:`` between them. The Ed25519 signature was perfectly
-good and the app rejected the *file* as unreadable -- and rejecting fails
-closed, falling back to the bundled catalogue, which is indistinguishable from
-working software.
-
-So the whole failure mode was: set the secret, watch CI sign and publish
-successfully, and have the fetched catalogue silently never used. The test that
-would have caught it is the one that signs and then verifies with the app's own
-verifier, rather than checking either half alone.
+The first version was signed with a key that was never put in GitHub, and checked
+against ``quill-pub.key``, which is outside the ``quill`` package and so was in no
+released build. Every part passed its own tests and the online list never worked
+(#5352). So: sign, then verify with the app's own check, and hold the public key
+inside the package that ships.
 """
 
 from __future__ import annotations
@@ -24,143 +17,88 @@ from pathlib import Path
 
 import pytest
 
-_ROOT = Path(__file__).resolve().parents[3]
-_SCRIPT = _ROOT / "scripts" / "sign_community_picks.py"
-
 pytest.importorskip("nacl", reason="PyNaCl is needed to sign or verify anything")
 
+from nacl.signing import SigningKey  # noqa: E402
 
-def _load_script(monkeypatch, target: Path):
-    """Import the signer with its TARGET pointed at a temporary file."""
+from quill.core import community_picks as picks  # noqa: E402
+from quill.core.updater import feed  # noqa: E402
+
+_ROOT = Path(__file__).resolve().parents[3]
+_SCRIPT = _ROOT / "scripts" / "sign_community_picks.py"
+_KEY = SigningKey(bytes(range(1, 33)))
+_SECRET = base64.b64encode(bytes(_KEY)).decode()
+
+
+@pytest.fixture
+def signer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """The script, aimed at a temporary list, with a throwaway trusted key."""
     spec = importlib.util.spec_from_file_location("_sign_picks_under_test", _SCRIPT)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
+    monkeypatch.setitem(sys.modules, spec.name, module)
     spec.loader.exec_module(module)
+    target = tmp_path / "picks.json"
+    target.write_bytes(json.dumps({"format": picks.FORMAT, "collections": []}).encode())
     monkeypatch.setattr(module, "TARGET", target)
-    monkeypatch.setattr(module, "SIDECAR", target.with_suffix(".json.minisig"))
+    monkeypatch.setattr(module.problem, "__defaults__", (target,))
+    monkeypatch.setattr(module.sign, "__defaults__", (target,))
+    monkeypatch.setattr(feed, "trusted_feed_keys", lambda folder=None: [bytes(_KEY.verify_key)])
     return module
 
 
-@pytest.fixture
-def catalogue(tmp_path: Path) -> Path:
-    path = tmp_path / "picks.json"
-    path.write_text(json.dumps({"format": 1, "picks": []}), encoding="utf-8")
-    return path
+def test_the_app_accepts_what_the_script_signs(signer) -> None:
+    sidecar = signer.sign(_SECRET)
+
+    assert picks.PICKS_SIGNATURE_URL.rsplit("/", 1)[1] == sidecar.name
+    assert picks.verify(signer.TARGET.read_bytes(), sidecar.read_bytes()) == (True, "")
 
 
-@pytest.fixture
-def publisher(tmp_path: Path, monkeypatch):
-    """A throwaway publisher keypair, installed as the one the app trusts."""
-    from nacl import signing
+def test_a_changed_list_is_refused(signer) -> None:
+    sidecar = signer.sign(_SECRET)
 
-    key = signing.SigningKey(bytes(range(32)))
-    pub = tmp_path / "quill-pub.key"
-    pub.write_text(base64.b64encode(key.verify_key.encode()).decode(), encoding="utf-8")
-    monkeypatch.setenv("SIGNING_PUBLIC_KEY_PATH", str(pub))
-    return key
+    trusted, why = picks.verify(signer.TARGET.read_bytes() + b" ", sidecar.read_bytes())
+    assert not trusted
+    assert why
 
 
-def test_the_signature_verifies_with_the_apps_own_verifier(catalogue, publisher, monkeypatch):
-    """The whole point. Signing and verifying are checked together, because
-    each half was individually correct while the pair did not work."""
-    from quill.tools.signing import load_publisher_public_key, verify_artifact
-
-    module = _load_script(monkeypatch, catalogue)
-    sidecar = module.sign(base64.b64encode(publisher.encode()).decode())
-
-    status = verify_artifact(catalogue, load_publisher_public_key(), sidecar)
-    assert status.verified, status.error
-
-
-def test_the_sidecar_is_minisig_shaped(catalogue, publisher, monkeypatch):
-    """Three lines, with a key id. read_minisig refuses anything else, and
-    'unreadable sidecar' is reported the same way a forged one would be."""
-    from quill.tools.signing import read_minisig
-
-    module = _load_script(monkeypatch, catalogue)
-    sidecar = module.sign(base64.b64encode(publisher.encode()).decode())
-
-    lines = sidecar.read_text(encoding="utf-8").splitlines()
-    assert len(lines) == 3
-    assert lines[0].startswith("untrusted comment:")
-    assert lines[1].startswith("key id:")
-    assert lines[2].startswith("sig: ")
-
-    signature, key_id = read_minisig(sidecar)
-    assert len(signature) == 64
-    assert key_id
-
-
-def test_it_sits_beside_the_file_it_signs(catalogue, publisher, monkeypatch):
-    """The app fetches the sidecar from a fixed URL next to picks.json; a
-    signature written anywhere else is a signature nobody fetches."""
-    module = _load_script(monkeypatch, catalogue)
-    sidecar = module.sign(base64.b64encode(publisher.encode()).decode())
-
-    assert sidecar.name == "picks.json.minisig"
-    assert sidecar.parent == catalogue.parent
-
-
-def test_a_foreign_key_is_refused_before_anything_is_written(catalogue, publisher, monkeypatch):
-    """Signing with a key no shipped build trusts publishes a catalogue every
-    listener silently refuses -- which looks exactly like working software,
-    because falling back to the bundled copy is what it is supposed to do."""
-    from nacl import signing
-
-    module = _load_script(monkeypatch, catalogue)
-    stranger = signing.SigningKey(bytes(reversed(range(32))))
-
-    with pytest.raises(SystemExit) as exit_info:
-        module.sign(base64.b64encode(stranger.encode()).decode())
-
-    assert "quill-pub.key" in str(exit_info.value)
-    assert not catalogue.with_suffix(".json.minisig").exists()
-
-
-def test_a_seed_plus_public_key_export_is_accepted(catalogue, publisher, monkeypatch):
-    """Some tools export the 32-byte seed and the 32-byte public key joined.
-    Taking the first half is right; signing with the wrong 32 bytes would
-    produce a signature that verifies against nothing."""
-    from quill.tools.signing import load_publisher_public_key, verify_artifact
-
-    module = _load_script(monkeypatch, catalogue)
-    joined = publisher.encode() + publisher.verify_key.encode()
-    sidecar = module.sign(base64.b64encode(joined).decode())
-
-    status = verify_artifact(catalogue, load_publisher_public_key(), sidecar)
-    assert status.verified, status.error
+@pytest.mark.parametrize("signature", [b"", b"<html>404</html>", b"sig: ???", b"\xff\xfe"])
+def test_something_that_is_not_a_signature_is_refused(signer, signature: bytes) -> None:
+    assert picks.verify(signer.TARGET.read_bytes(), signature)[0] is False
 
 
 @pytest.mark.parametrize(
-    "secret, fragment",
-    [
-        ("not base64 at all !!", "base64"),
-        (base64.b64encode(b"too short").decode(), "32"),
-    ],
+    "secret", [base64.b64encode(bytes(range(32))).decode(), "AAAA", "not base64!"]
 )
-def test_a_malformed_secret_says_which_way_it_is_wrong(
-    catalogue, publisher, monkeypatch, secret, fragment
-):
-    """A signing step that fails should say whether the secret is the wrong
-    encoding or the wrong length. Both look identical in a CI log otherwise."""
-    module = _load_script(monkeypatch, catalogue)
+def test_a_wrong_key_writes_nothing(signer, secret: str) -> None:
+    with pytest.raises(SystemExit) as stopped:
+        signer.sign(secret)
 
-    with pytest.raises(SystemExit) as exit_info:
-        module.sign(secret)
-
-    assert fragment in str(exit_info.value)
+    assert signer.ENV_KEY in str(stopped.value)
+    assert secret not in str(stopped.value)
+    assert not signer.TARGET.with_name("picks.json.sig").exists()
 
 
-def test_no_secret_leaves_the_existing_signature_alone(catalogue, monkeypatch, capsys):
-    """A fork's run, or a local dry run, must not replace a good signature with
-    nothing. Exiting 0 having done nothing is the correct behaviour."""
-    module = _load_script(monkeypatch, catalogue)
-    sidecar = catalogue.with_suffix(".json.minisig")
-    sidecar.write_text("untrusted comment: x\nkey id: y\nsig: z\n", encoding="utf-8")
-    monkeypatch.delenv(module.ENV_KEY, raising=False)
-    monkeypatch.setattr(sys, "argv", ["sign_community_picks.py"])
+def test_no_key_signs_nothing_and_fails(signer, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(signer.ENV_KEY, raising=False)
 
-    assert module.main() == 0
-    assert sidecar.read_text(encoding="utf-8").startswith("untrusted comment: x")
-    assert module.ENV_KEY in capsys.readouterr().out
+    assert signer.main([]) == 1
+    assert signer.main(["--verify"]) == 1
+
+
+def test_the_key_the_app_checks_with_ships_inside_the_package() -> None:
+    package = Path(picks.__file__).resolve().parents[1]
+    key = Path(feed.__file__).resolve().parents[1] / "feed-pub.key"
+
+    assert key.is_file()
+    assert key.is_relative_to(package)
+    assert feed.trusted_feed_keys()
+
+
+def test_a_published_signature_matches_the_published_list() -> None:
+    published = _ROOT / "docs" / "site" / "picks" / "v1" / "picks.json"
+    sidecar = published.with_name("picks.json.sig")
+    if not sidecar.is_file():
+        pytest.skip("the list has not been signed yet")
+
+    assert picks.verify(published.read_bytes(), sidecar.read_bytes()) == (True, "")

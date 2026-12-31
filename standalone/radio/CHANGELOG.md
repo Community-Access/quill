@@ -40,9 +40,11 @@ There was no public 4.0.2; its fixes are part of this version.
 - **Community Picks** (Ctrl+Alt+0) keeps the bundled list available when
   a download or signature check fails, explains the reason in Recent
   Problems, and says if the bundled copy cannot be read. A verified fresh
-  list is no longer labelled as bundled. Unsigned online picks are still
-  refused; restoring the missing website signature requires a separate
-  authorized publisher action. (#5352)
+  list is no longer labelled as bundled. Radio now checks the online list
+  with the key that protects its updates. Earlier versions looked for a
+  signature that was never published, with a key that was not in the app,
+  so they always showed the bundled list. Unsigned picks are still
+  refused. (#5352)
 - **Community menu AI commands** keep working after Radio rebuilds its
   menus. Ask (Ctrl+Shift+8), Which AI Am I Using (Ctrl+F8), and Choose
   Your AI (Ctrl+Shift+F8) no longer silently return to the main window

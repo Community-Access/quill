@@ -23,7 +23,7 @@ Station > Radio Receivers (Ctrl+Alt+Shift+F7) now also finds UberSDR and Phantom
 ## Fixes
 
 - **Identify This Song** (Ctrl+K) checks the sample it takes and says when taking it failed, instead of asking you to keep listening.
-- **Community Picks** (Ctrl+Alt+0) uses the built-in list when the online one cannot be checked, and says why in Recent Problems.
+- **Community Picks** (Ctrl+Alt+0) can now use the online list, so new picks appear without an update. Earlier versions could never check it. If it cannot be checked, Radio uses the built-in list and says why in Recent Problems.
 - **Ask** (Ctrl+Shift+8), **Which AI Am I Using** (Ctrl+F8) and **Choose Your AI** (Ctrl+Shift+F8) keep working after a settings or keyboard change.
 - **Say or Type a Command** and **What Can I Say Here** (Help menu) open their windows, and Station > **Mark Live Moment** marks the moment. All three failed before.
 
