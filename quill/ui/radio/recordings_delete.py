@@ -59,7 +59,7 @@ def remove_selected(dialog: Any) -> None:
             undo_last_ui.restore(held)
         return
     kept_logs = sum(path.exists() for path in logs)
-    suffix = f" Kept {kept_logs} song log(s)." if kept_logs else ""
+    suffix = f". Kept {kept_logs} song log(s)" if kept_logs else ""
 
     def _undo() -> None:
         undo_last_ui.restore(held)
@@ -73,9 +73,9 @@ def remove_selected(dialog: Any) -> None:
             _undo,
             dispose=lambda: undo_last_ui.discard(held),
         )
-        dialog._announce(undo_last_ui.offer(f"Removed recording {entry.name}.{suffix}"))
+        dialog._announce(undo_last_ui.offer(f"Removed recording {entry.name}{suffix}."))
     else:
-        dialog._announce(f"Moved recording {entry.name} to the system Trash.{suffix}")
+        dialog._announce(f"Moved recording {entry.name} to the system Trash{suffix}.")
     dialog._refresh(keep_selection=True)
     # _refresh has already landed the reader on the recording that took its
     # place (FUX-06); selecting it again here could select a second row.

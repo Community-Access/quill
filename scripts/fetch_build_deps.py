@@ -276,7 +276,11 @@ def is_complete(component: str) -> bool:
 
 
 def _playground_cli_pin_is_staged() -> bool:
-    """The cache is complete only when its CLI, PHP and WordPress pins match."""
+    """The cache is complete only when its whole lock, PHP and WordPress pins match.
+
+    The whole lock, not only the CLI: a security fix to a package the CLI brings
+    in (ws, 2026-12-31) must refresh the cache, or the next build ships the old one.
+    """
     source_package = _REPO_ROOT / "scripts" / "wp_playground" / "package.json"
     staged = component_dir("wp-playground-cli")
     try:
@@ -286,6 +290,9 @@ def _playground_cli_pin_is_staged() -> bool:
             (staged / ".quill-playground-pruned-v1").read_text(encoding="utf-8").strip()
         )
         lock = json.loads((staged / "package-lock.json").read_text(encoding="utf-8"))
+        source_lock = json.loads(
+            (source_package.parent / "package-lock.json").read_text(encoding="utf-8")
+        )
         resolved = lock.get("packages", {}).get("node_modules/@wp-playground/cli", {})
         package = json.loads(
             (staged / "node_modules" / "@wp-playground" / "cli" / "package.json").read_text(
@@ -306,6 +313,7 @@ def _playground_cli_pin_is_staged() -> bool:
     wordpress_archive = staged / f"wordpress-{PRACTICE_WORDPRESS_VERSION}.zip"
     return (
         bool(expected)
+        and lock == source_lock
         and pruned_version == PLAYGROUND_CLI_VERSION
         and resolved.get("version") == expected
         and package.get("version") == expected

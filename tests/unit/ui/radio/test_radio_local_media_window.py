@@ -327,13 +327,60 @@ def test_an_undeletable_song_log_does_not_skip_the_refresh_and_undo_offer(
 
     recordings_delete.remove_selected(dialog)
 
-    assert refreshed == [True] and said and "Removed recording show" in said[0]
-    assert "Kept 1 song log(s)" in said[0] and "Ctrl+Z" in said[0]
+    assert refreshed == [True]
+    assert said == ["Removed recording show. Kept 1 song log(s). Ctrl+Z undoes this."]
     assert not recording.exists() and stuck.exists()
     assert held_recording.read_bytes() == b"x"
     assert len(remembered) == 1
     remembered[0][3]()
     assert recording.read_bytes() == b"x" and stuck.exists()
+
+
+@pytest.mark.parametrize("keep_log", [False, True])
+def test_native_trash_announcement_is_one_or_two_complete_sentences(
+    monkeypatch, tmp_path, keep_log
+) -> None:
+    from types import SimpleNamespace
+
+    from quill.core.radio import recording_song_log
+    from quill.ui import undo_last_ui
+    from quill.ui.radio import recordings_delete
+
+    recording = tmp_path / "show.mp3"
+    recording.write_bytes(b"synthetic")
+    recovered = tmp_path / "trashed.mp3"
+    log = tmp_path / "show.songs.json"
+    if keep_log:
+        log.write_text("{}")
+    monkeypatch.setattr(recording_song_log, "companions", lambda _p: [log] if keep_log else [])
+
+    def trash(paths):
+        assert paths[0] == recording
+        recording.rename(recovered)
+        return {}  # system Trash, not an in-app Undo slot
+
+    monkeypatch.setattr(undo_last_ui, "hold_or_delete", trash)
+    monkeypatch.setattr(
+        undo_last_ui, "remember", lambda *_a, **_k: pytest.fail("No in-app undo was held")
+    )
+    monkeypatch.setattr(recordings_delete, "confirm", lambda *_a: True)
+    spoken, refreshed = [], []
+    dialog = SimpleNamespace(
+        _selected=lambda: SimpleNamespace(
+            path=recording, status="Recorded", name="show", size_display="9 B"
+        ),
+        _list=SimpleNamespace(GetFirstSelected=lambda: 0, GetItemCount=lambda: 1),
+        _announce=spoken.append,
+        _refresh=lambda **_kw: refreshed.append(True),
+        _wx=None,
+        dialog=None,
+    )
+    recordings_delete.remove_selected(dialog)
+    expected = "Moved recording show to the system Trash."
+    if keep_log:
+        expected += " Kept 1 song log(s)."
+    assert spoken == [expected] and refreshed == [True]
+    assert recovered.read_bytes() == b"synthetic" and log.exists() == keep_log
 
 
 def test_the_empty_greeting_does_nothing_once_the_window_is_gone(app, monkeypatch) -> None:
