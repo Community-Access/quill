@@ -4398,6 +4398,10 @@ also runs after every check. In Simple mode, Free Up Space is still on the
 Downloads place's Applications key menu, and both are always in the
 Command Palette (Ctrl+Shift+P).
 
+### Mark Episodes
+
+On Windows with wxPython 4.4 or newer, use **Mark Episodes...** on an ordinary episode list (under More Actions in a compact profile). Tab into the native checkbox list, move with arrows, and press Space to check or clear any episode, even nonadjacent episodes. Filter by title or podcast; hidden checks are retained. Check All Shown, Clear All and Invert Shown operate explicitly, and the read-only summary lists every checked episode. Choose Apply to select, add to a manual playlist (including a new one), queue, download, copy downloaded files or mark played/unplayed. Cancel changes nothing. If the library list changes and a checked episode no longer resolves, Cast refuses the action. Smart Playlist show rules and Move Podcasts also offer native checkable lists on the same verified platform. Guarded Collections, ordinary playlist navigation and normal playback remain unchanged. Older wxPython and other platforms keep existing selection controls. Native Cast screen-reader acceptance and the independent wxPython update are required before enabling this in a distributed build.
+
 ### Playlists
 
 A playlist is a saved list of episodes you can come back to. There are two

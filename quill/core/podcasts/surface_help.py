@@ -48,6 +48,11 @@ from quill.core.windows_dictation.surface_help import (
 
 PURPOSES: dict[str, str] = {
     "Publisher Artwork": ARTWORK_PURPOSE,
+    "Mark Episodes": (
+        "Check any episodes you want to act on, even ones that are not next to each other. "
+        "Filter without losing hidden checks, review the checked episodes, then choose "
+        "an action and Apply. Cancel leaves the original selection untouched."
+    ),
     **CAST_COLLECTION_PURPOSES,
     "Closing QUILL Cast": (
         "What closing the window should do: exit, or keep playing with QUILL "

@@ -6,6 +6,8 @@ Cast** for the build you are running.
 
 ## 2.1.0 development candidate (not released)
 
+- **Mark Episodes (Windows; toolkit upgrade dependent).** On Windows with wxPython 4.4 or newer, use **Mark Episodes...** on an ordinary episode list (under More Actions in a compact profile). Tab into the native checkbox list, move with arrows, and press Space to check or clear any episode, even nonadjacent episodes. Filter by title or podcast; hidden checks are retained. Check All Shown, Clear All and Invert Shown operate explicitly, and the read-only summary lists every checked episode. Choose Apply to select, add to a manual playlist (including a new one), queue, download, copy downloaded files or mark played/unplayed. Cancel changes nothing. If the library list changes and a checked episode no longer resolves, Cast refuses the action. Smart Playlist show rules and Move Podcasts also offer native checkable lists on the same verified platform. Guarded Collections, ordinary playlist navigation and normal playback remain unchanged. Older wxPython and other platforms keep existing selection controls. Native Cast screen-reader acceptance and the independent wxPython update are required before enabling this in a distributed build.
+
 - **Collections.** Follow public publisher OPML lists, review additions, search, refresh and export snapshots, keep your own subscriptions separate, and explicitly follow podcasts in My Collection Podcasts. Download and Play verifies local MP3 audio before playing; the local collection queue and optional metadata-only folder sync remain separate from the ordinary library. No automatic acquisition, direct guarded streaming, or network casting.
 
 - **Choose your interface.** View > Interface Profiles (Ctrl+Alt+Shift+G)

@@ -1154,6 +1154,7 @@
   "quill/ui/podcasts/manager_verbs.py::ManagerVerbsMixin._on_add_to_playlist::wx.SingleChoiceDialog": "native",
   "quill/ui/podcasts/manager_verbs.py::ManagerVerbsMixin._prompt_playlist_name::wx.TextEntryDialog": "native",
   "quill/ui/podcasts/manager_verbs.py::ManagerVerbsMixin._rename_keeping_feed_name::wx.TextEntryDialog": "native",
+  "quill/ui/podcasts/mark_episodes.py::choose::wx.Dialog": "hardened_custom",
   "quill/ui/podcasts/mark_played_confirm_dialog.py::MarkPlayedConfirmDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/podcasts/move_shows_dialog.py::MoveShowsDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/podcasts/my_command_menu.py::edit::wx.Dialog": "hardened_custom",

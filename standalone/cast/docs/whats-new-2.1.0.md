@@ -16,6 +16,10 @@ My Collection Podcasts retains guarded memberships separately from ordinary subs
 
 Publisher artwork is available on explicit preview where supplied. No network casting, receiver tuning or Radio feature rollout is included.
 
+## Mark Episodes
+
+On Windows with wxPython 4.4 or newer, use **Mark Episodes...** on an ordinary episode list (under More Actions in a compact profile). Tab into the native checkbox list, move with arrows, and press Space to check or clear any episode, even nonadjacent episodes. Filter by title or podcast; hidden checks are retained. Check All Shown, Clear All and Invert Shown operate explicitly, and the read-only summary lists every checked episode. Choose Apply to select, add to a manual playlist (including a new one), queue, download, copy downloaded files or mark played/unplayed. Cancel changes nothing. If the library list changes and a checked episode no longer resolves, Cast refuses the action. Smart Playlist show rules and Move Podcasts also offer native checkable lists on the same verified platform. Guarded Collections, ordinary playlist navigation and normal playback remain unchanged. Older wxPython and other platforms keep existing selection controls. Native Cast screen-reader acceptance and the independent wxPython update are required before enabling this in a distributed build.
+
 ## Transcribe Episode
 
 Alt+Shift+T and episode context menus target the exact chosen episode. An ordinary eligible public episode may offer a reviewed download before transcription. Guarded Collection episodes require an already verified local copy. Nothing sends audio to a cloud provider without the existing reviewed transcription permissions and configured choice. Dismissing or cancelling does not start another job.
