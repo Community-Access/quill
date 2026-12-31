@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
 
 from quill.core.speech.document_speech import SynthesisSpec
 
 ENGINES = (
-    ("sapi5", "Windows SAPI 5 (offline)"),
+    (
+        ("macos", "macOS system voices (offline)")
+        if sys.platform == "darwin"
+        else ("sapi5", "Windows SAPI 5 (offline)")
+    ),
     ("kokoro", "Kokoro (offline)"),
     ("phonon", "Phonon (offline)"),
     ("piper", "Piper (offline)"),
@@ -100,6 +105,8 @@ def make_spec(
 def component_ready(engine: str, voice: str, custom_path: Path | None = None) -> bool:
     from quill.core import read_aloud
 
+    if engine == "macos":
+        return read_aloud.macos_say_available()
     if engine == "kokoro":
         return read_aloud.kokoro_engine_ready()
     if engine == "phonon":

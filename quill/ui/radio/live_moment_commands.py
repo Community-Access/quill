@@ -14,7 +14,8 @@ def mark_live_moment(host: Any) -> bool:
     draft = getattr(host, "_live_moment_draft", None)
     if draft is None:
         recorder = getattr(host, "_radio_recorder", None)
-        snap = recorder.job() if recorder is not None and hasattr(recorder, "job") else None
+        jobs = recorder.active_jobs() if recorder is not None else []
+        snap = jobs[0] if jobs else None  # the oldest recording still running
         source_name = str(getattr(snap, "station_name", "") or "")
         stream_url = str(getattr(snap, "stream_url", "") or "")
         recording_path = str(getattr(snap, "destination", "") or "")

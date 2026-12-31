@@ -32,6 +32,7 @@ from quill.core.ai import task_messages as messages
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.ai_prompt_box import send_key_name
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.text_entry_field import text_entry_field
 
 __all__ = ["AgentQueueMixin"]
 
@@ -209,7 +210,7 @@ class AgentQueueMixin:
                 cancel_id=wx.ID_CANCEL,
                 cancel_label="Cancel",
             )
-            field = dialog.GetTextCtrl()
+            field = text_entry_field(dialog)
             if field is not None:
                 field.SetHelpText(
                     "The message as it will be sent. Enter saves it; Escape leaves it as it was."

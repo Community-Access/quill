@@ -154,14 +154,14 @@ otherwise the whole current document is used, including unsaved edits.
 Markdown and HTML are converted to readable text before speaking, not read as
 punctuation and tags. The original document is unchanged.
 
-Choose the engine and voice. QUILL Lite offers Windows SAPI 5, Kokoro, Phonon,
+Choose the engine and voice. QUILL Lite offers native system voices (Windows SAPI 5 or macOS voices,
+depending on your computer), Kokoro, Phonon,
 Piper, eSpeak NG and DECtalk (with a separately licensed runtime).
 Choose Download voice or engine for a missing local voice. Kokoro and
 Phonon need an optional model download, but run offline afterwards.
 You can browse for your own Piper model or licensed DECtalk DLL.
 Use **Preview voice** to hear a neutral sample. If a prerecorded sample is
-available for a voice you haven't downloaded, you can hear it first. **Preview
-document audio** instead generates a short passage of the current document
+available for a voice you haven't downloaded, you can hear it first. **Preview document audio** instead generates a short passage of the current document
 or selection using the chosen voice and settings. You can cancel it; no final
 audio is saved. It is not live Read Aloud.
 

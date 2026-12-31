@@ -68,7 +68,11 @@ def project_dictionary_root(document: Path | None) -> Path | None:
     """A Lite document has no project handle; find its nearest explicit dictionary root."""
     if document is None:
         return None
-    for folder in document.resolve().parents:
+    from quill.core.recent import safe_to_probe
+
+    if not safe_to_probe(document):
+        return None
+    for folder in document.absolute().parents:
         if (folder / ".quill" / "pronunciation").is_dir():
             return folder
     return None

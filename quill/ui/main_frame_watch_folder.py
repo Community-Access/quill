@@ -163,7 +163,7 @@ class WatchFolderRuntimeMixin:
             return None
 
         def _on_pause(_event: object) -> None:
-            if self._watch_service.queue.is_paused():
+            if self._watch_service.queue.is_paused:
                 self._watch_service.resume()
                 self._set_status("Watch queue resumed")
             else:
@@ -263,7 +263,7 @@ class WatchFolderRuntimeMixin:
             done = counts.get(STATE_DONE, 0)
             failed = counts.get(STATE_FAILED, 0)
             skipped = counts.get(STATE_SKIPPED, 0)
-            paused = " (paused)" if self._watch_service.queue.is_paused() else ""
+            paused = " (paused)" if self._watch_service.queue.is_paused else ""
             label = f"Pending {queued}, done {done}, failed {failed}, skipped {skipped}{paused}"
             # Explain an apparently-empty queue: profiles default to ignoring files
             # already present when the watch started (process_existing off), so only
@@ -281,7 +281,7 @@ class WatchFolderRuntimeMixin:
             summary.SetLabel(label)
         pause_button = getattr(self, "_watch_queue_pause_button", None)
         if pause_button is not None:
-            pause_button.SetLabel("Resume" if self._watch_service.queue.is_paused() else "Pause")
+            pause_button.SetLabel("Resume" if self._watch_service.queue.is_paused else "Pause")
 
     def open_watch_folder_settings(self) -> None:
         """Open the accessible Watch Profile Manager (WATCH-5)."""

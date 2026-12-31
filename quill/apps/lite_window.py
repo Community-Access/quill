@@ -96,7 +96,6 @@ from quill.ui.richedit_editing import RICH
 from quill.ui.task_list_commands import TaskListCommandsMixin
 
 __all__ = ["DocumentFrame"]
-
 #: The construction title. The window is retitled after the document as soon as
 #: there is one; the catalogue in :mod:`quill.core.lite_surface_help` matches
 #: both this and the "<file> - QUILL Lite (<mode>)" form F1 sees at runtime.
@@ -122,8 +121,7 @@ class DocumentFrame(
     DocumentCommandsMixin,
     DocumentSpeechExportMixin,
     DocumentFormatCommandsMixin,
-    # The outline commands, split from Format (GATE-11): a section is a
-    # different idea from a run of bold text.
+    # Section commands are separate from inline formatting.
     DocumentSectionCommandsMixin,
     DocumentViewCommandsMixin,
     DocumentPrintMixin,

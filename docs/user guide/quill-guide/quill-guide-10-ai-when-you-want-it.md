@@ -3163,9 +3163,11 @@ longer reads its answers in an OpenAI voice either; they come through your
 screen reader.
 
 - **AI > Read Aloud > Stop AI Reading** stops the current reading.
-- **AI > Read Aloud > Export Document as Audio...** saves the whole document as an audio
-  file you choose: MP3 for ElevenLabs, WAV for Gemini. The status
-  bar shows an estimated cost before the export starts. If you pick ElevenLabs
+- **AI > Read Aloud > Export Document as Audio...** saves the selected text or document as MP3 for ElevenLabs or WAV for Gemini.
+  Choose **Preview document** to hear up to 400 characters before saving.
+  Each preview and export separately identifies the provider, model, number of
+  characters and estimated cost for your approval. Preview audio is temporary;
+  Cancel returns without saving a final file. If you pick ElevenLabs
   for *live* reading, QUILL reminds you it is for export only for now.
 
 Long documents are split only between sentences, never in the middle of a

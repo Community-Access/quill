@@ -32,6 +32,7 @@ Wording rules, unchanged from Radio's, so the entries stay worth hearing:
 from __future__ import annotations
 
 from quill.core.editor_tools_surface_help import SHARED_TOOL_PURPOSES
+from quill.core.speech.export_surface_help import SPEECH_EXPORT_PURPOSES
 from quill.core.windows_dictation.surface_help import (
     PROGRESS_PREFIX_PURPOSES,
     TRANSCRIPTION_PURPOSES,
@@ -46,30 +47,8 @@ __all__ = [
     "is_known_title",
     "purpose_for_title",
 ]
-
-#: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
-    "Export to Speech Audio": (
-        "Save the selected text or document as speech. Choose an engine, voice and output "
-        "format; preview with a neutral sentence. Offline voices keep text on this "
-        "computer. Online voices require your own key and explicit approval for each "
-        "preview or export. Missing local components can be downloaded on request."
-    ),
-    "Speech audio progress": "Wait for the current speech operation. Cancel requests a safe stop.",
-    "Save speech audio": "Choose the output audio file. The source document is never changed.",
-    "Speech API key": "Enter the chosen provider's key. Save it securely only if you choose to.",
-    "Choose installed speech component": "Select your licensed DECtalk DLL or custom Piper model.",
-    "Load ElevenLabs voices": (
-        "Retrieve the voice list from your selected account without sending document text."
-    ),
-    "Download speech component": (
-        "Download the selected optional voice or encoder. Cancel requests a safe stop."
-    ),
-    "Preview speech voice": "Listen to a neutral sample; Cancel stops at a safe boundary.",
-    "Generating speech audio": (
-        "Export speech in the background. Cancel requests a safe stop; no partial audio "
-        "replaces a previous file."
-    ),
+    **SPEECH_EXPORT_PURPOSES,
     # -- The AI windows. Off until somebody turns the area on, so most people
     # will never meet these; the ones who do are meeting them for the first
     # time, which is what the wording is for.

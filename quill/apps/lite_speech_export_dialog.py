@@ -103,7 +103,7 @@ class SpeechExportDialog(wx.Dialog):
         self.rate = wx.SpinCtrl(self, min=80, max=450, initial=180)
         set_accessible_name(self.rate, "Rate in words per minute")
         self.rate.SetHelpText(
-            "Narration rate for SAPI, eSpeak and DECtalk. "
+            "Narration rate for system voices, eSpeak and DECtalk. "
             "Other engines use speed or their normal rate."
         )
         grid.Add(self.rate, 0)
@@ -115,7 +115,7 @@ class SpeechExportDialog(wx.Dialog):
         self.speed.SetHelpText("Neural voice pace. 1.0 is normal; Phonon supports 0.85 to 1.3.")
         grid.Add(self.speed, 0)
 
-        grid.Add(wx.StaticText(self, label="Volu&me (percent):"), 0, wx.ALIGN_CENTER_VERTICAL)
+        grid.Add(wx.StaticText(self, label="Vol&ume (percent):"), 0, wx.ALIGN_CENTER_VERTICAL)
         self.volume = wx.SpinCtrl(self, min=0, max=100, initial=self.remembered.volume)
         set_accessible_name(self.volume, "Volume percent")
         self.volume.SetHelpText("Volume of audio from the Windows SAPI voice.")
@@ -145,7 +145,7 @@ class SpeechExportDialog(wx.Dialog):
             "Use QUILL's shared text cleanup options before synthesizing speech."
         )
         root.Add(self.cleanup, 0, wx.ALL, 6)
-        self.pronunciations = wx.CheckBox(self, label="Use pronunciation d&ictionaries")
+        self.pronunciations = wx.CheckBox(self, label="Use pronunciati&on dictionaries")
         self.pronunciations.SetValue(self.remembered.pronunciations)
         self.pronunciations.SetHelpText(
             "Use active shared and applicable project pronunciation dictionaries."
@@ -171,7 +171,7 @@ class SpeechExportDialog(wx.Dialog):
             "Play a short neutral sample using the chosen voice. "
             "Online previews need consent and may use credits."
         )
-        self.document_preview = wx.Button(self, label="Preview &document audio")
+        self.document_preview = wx.Button(self, label="Preview docume&nt audio")
         self.document_preview.SetHelpText(
             "Hear a short part of the document or selected text using this voice and settings. "
             "No audio file is saved. Online previews may use credits."
@@ -209,10 +209,12 @@ class SpeechExportDialog(wx.Dialog):
 
     def _restore_preferences(self) -> None:
         p = self.remembered
-        for idx, row in enumerate(self.voice_rows):
-            if row.id == p.voice:
-                self.voice.SetSelection(idx)
-                break
+        if p.voice:
+            selection = next(
+                (idx for idx, row in enumerate(self.voice_rows) if row.id == p.voice),
+                wx.NOT_FOUND,
+            )
+            self.voice.SetSelection(selection)
         if self.model.FindString(p.model) != wx.NOT_FOUND:
             self.model.SetStringSelection(p.model)
         if self.format.FindString(p.format.upper()) != wx.NOT_FOUND:
@@ -317,7 +319,7 @@ class SpeechExportDialog(wx.Dialog):
         self.model.Enable(online)
         self.account.Enable(online)
         self.load.Enable(engine == "elevenlabs")
-        self.rate.Enable(engine in {"sapi5", "espeak", "dectalk"})
+        self.rate.Enable(engine in {"sapi5", "macos", "espeak", "dectalk"})
         self.speed.Enable(engine in {"kokoro", "phonon"})
         self.speed.SetRange(*((0.85, 1.3) if engine == "phonon" else (0.5, 2.0)))
         self.speed.SetValue(1.0)
@@ -366,18 +368,24 @@ class SpeechExportDialog(wx.Dialog):
         self.status.SetLabel(
             "Prerecorded voice sample available before downloading."
             if self.recorded_sample
-            else message
+            else (
+                "Choose a voice or load your account voices to restore a saved custom voice."
+                if engine == "elevenlabs" and not self.voice_id
+                else message
+            )
         )
 
     def _refresh_formats(self) -> None:
         from quill.core.speech.ffmpeg import ffmpeg_available
 
         installed = ffmpeg_available()
+        selected = self.format.GetStringSelection()
         self.format.Set([
             fmt.upper() for fmt in available_formats(self.engine_id, ffmpeg=installed)
         ])
         if self.format.GetCount():
-            self.format.SetSelection(0)
+            if not self.format.SetStringSelection(selected):
+                self.format.SetSelection(0)
         self.ffmpeg.Enable(not installed and not safe_mode(self.owner))
 
     def _account(self, _event: Any) -> None:
@@ -428,7 +436,18 @@ class SpeechExportDialog(wx.Dialog):
             lambda _cancel, _progress: voices.voice_options("elevenlabs", api_key=key),
         )
         if ok and result:
+            wanted = self.voice_id or (
+                self.remembered.voice if self.remembered.engine == "elevenlabs" else ""
+            )
             self._set_voices(result)
+            if wanted:
+                self.voice.SetSelection(
+                    next(
+                        (idx for idx, row in enumerate(self.voice_rows) if row.id == wanted),
+                        wx.NOT_FOUND,
+                    )
+                )
+                self._update_voice()
         elif ok:
             self._message("No account voices were returned. Check the key and connection.")
 

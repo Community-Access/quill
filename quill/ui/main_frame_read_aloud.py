@@ -254,7 +254,13 @@ class ReadAloudMixin:
             # mis-tokenizes it, sounding garbled or like the wrong language
             # (fix.md #4). Batch export and document-to-speech already clean
             # it; this shares the same sanitizer.
-            text = polish_for_tts(clean_markdown_text(text))
+            markup = getattr(self, "_effective_markup_kind", lambda: "markdown")()
+            if markup == "html":
+                from quill.core.speech.editor_audio_export import prepare_editor_text
+
+                text = prepare_editor_text(text, "html")
+            else:
+                text = polish_for_tts(clean_markdown_text(text))
         if not text:
             self._show_message_box(
                 "There is nothing to export. Open or type a document first, then "
@@ -512,7 +518,18 @@ class ReadAloudMixin:
             progress("Finalizing output", 1, 1)
             return str(_out)
 
-        _out_text = text
+        from quill.core.speech.editor_audio_export import prepare_spoken_text
+
+        _out_text = prepare_spoken_text(
+            text,
+            _engine,
+            cleanup=bool(getattr(s, "tts_normalization_enabled", True)),
+            pronunciations=bool(getattr(s, "pronunciation_enabled", True)),
+            family_settings=s,
+        )
+        if not _out_text:
+            self._set_status("Nothing to synthesize")
+            return
         from quill.ui.editor_audio_preview import offer_export_preview
 
         if not offer_export_preview(self, _out_text, render):

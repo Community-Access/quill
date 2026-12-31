@@ -127,3 +127,40 @@ def test_a_failed_synthesis_removes_its_temp_folder(
     with pytest.raises(RuntimeError, match="the voice stopped"):
         host.tasks[0](lambda *_a: None)
     assert not scratch.exists()
+
+
+def test_full_preview_uses_exact_render_and_cancel_does_not_export(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    import quill.core.speech.ffmpeg as ffmpeg
+    from quill.ui import editor_audio_preview as preview
+
+    monkeypatch.setattr(ffmpeg, "ffmpeg_available", lambda: False)
+    monkeypatch.setattr(read_aloud_module, "save_settings", lambda _s: None)
+    host = _host("sapi5", tmp_path / "out.wav")
+    host.editor.GetValue = lambda: "Long document. " * 100
+    host._wx.ID_YES, host._wx.ID_NO, host._wx.ID_CANCEL = 1, 2, 3
+    host._stop_active_voice_preview = lambda: None
+    choices = iter([host._wx.ID_NO, host._wx.ID_CANCEL])
+    monkeypatch.setattr(preview, "choose_export_action", lambda _h: next(choices))
+    monkeypatch.setattr(
+        preview, "run_audio_job", lambda _p, _t, work: work(threading.Event(), lambda *_a: None)
+    )
+    captured = []
+
+    def render(text: str, output: Path, **settings: object) -> None:
+        captured.append((text, output, settings))
+        output.write_bytes(b"preview")
+
+    monkeypatch.setattr(read_aloud_module, "synthesize_to_file_with_sapi5", render)
+    monkeypatch.setattr("quill.ui.voice_preview_playback.play_file_preview", lambda *_a: None)
+    ReadAloudMixin.generate_speech_audio(host)
+    assert len(captured) == 1
+    text, output, options = captured[0]
+    assert len(text) <= 400 and text.startswith("Long document.")
+    assert options["volume"] == 1.0
+    assert not output.exists()
+    assert not (tmp_path / "out.wav").exists()
+    assert not host.tasks

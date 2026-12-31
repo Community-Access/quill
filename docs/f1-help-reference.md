@@ -7584,7 +7584,7 @@ Control coverage: 546 audited sites (546 helped).
 
 **Explanation.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
-**Export to Speech Audio.** Save the selected text or document as speech. Choose an engine, voice and output format; preview with a neutral sentence. Offline voices keep text on this computer. Online voices require your own key and explicit approval for each preview or export. Missing local components can be downloaded on request.
+**Export to Speech Audio.** Save the selected text or document as speech. Choose an engine, voice and output format; preview a neutral voice sample or a short part of your document. Offline voices keep text on this computer. Online voices require your own key and explicit approval for each preview or export. Missing local components can be downloaded on request.
 
 **File format.** How this document will be written back to disk: which character encoding, and which line endings. QUILL Lite normally writes back exactly what it read, so these only change when you change them here -- and the change happens at the next save, not now.
 
@@ -7889,7 +7889,7 @@ Control coverage: 546 audited sites (546 helped).
 - `self.engine`: Choose an offline voice engine or an optional online provider.
 - `self.voice`: Choose any voice in the selected engine. Download missing voices below.
 - `self.model`: For online voices, select the provider model used for billing and synthesis.
-- `self.rate`: Narration rate for SAPI, eSpeak and DECtalk. Other engines use speed or their normal rate.
+- `self.rate`: Narration rate for system voices, eSpeak and DECtalk. Other engines use speed or their normal rate.
 - `self.speed`: Neural voice pace. 1.0 is normal; Phonon supports 0.85 to 1.3.
 - `self.volume`: Volume of audio from the Windows SAPI voice.
 - `self.pitch`: Pitch of the eSpeak voice; 50 is the normal pitch.
