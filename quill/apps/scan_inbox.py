@@ -10,6 +10,7 @@ from uuid import uuid4
 import wx
 
 from quill.apps.scan_assembly import AssemblyCommands
+from quill.apps.scan_checked_rows import select_pages, unchanged_snapshot
 from quill.apps.scan_folders import KEPT, Cancelled, FolderChoice
 from quill.apps.scan_online import OnlineOcrCommands
 from quill.io.ocr import ocr_image
@@ -129,7 +130,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             **self.assembly_states(),
             "import_images": not self.busy and len(self.pages) < MAX_PAGES,
             "folder_documents": not self.busy,
-            "ocr_chosen": ready,
+            "ocr_chosen": not self.busy and bool(self.pages),
             "ocr_all": ready,
             "inbox_review": bool(self.pages),
         }
@@ -438,24 +439,37 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
     def batch_ocr(self, choose, quiet=False):
         if self.busy:
             return
-        selected = list(self.pages)
+        selected = tuple(self.pages)
         if choose:
-            with wx.MultiChoiceDialog(
-                self,
-                "Select waiting or failed pages. Completed pages are skipped.",
-                "Read selected pages",
-                self.inbox_rows(),
-            ) as dialog:
-                if show_modal_dialog(dialog, "Read selected pages") != wx.ID_OK:
-                    return
-                selected = [self.pages[i] for i in dialog.GetSelections()]
-        # In the background only pages never tried: a failed page waits for
-        # the person, or it would be retried every few seconds.
-        wanted = (lambda p: not p.attempted and not p.problem) if quiet else needs_ocr
+            try:
+                indices = select_pages(
+                    self,
+                    "Check pages to recognize locally, including previously read pages. "
+                    "Retry text is held for review; original and corrected text stay unchanged.",
+                    "Read selected pages",
+                    self.inbox_rows(),
+                    show=show_modal_dialog,
+                )
+            except ValueError as error:
+                self.say(str(error))
+                return
+            if indices is None:
+                return
+            if self.busy or not unchanged_snapshot(selected, self.pages):
+                self.say("The pages changed. Select pages again.")
+                return
+            selected = tuple(selected[i] for i in indices)
+        # Automatic/background reading still only processes waiting pages.
+        # An explicit selection includes retries, whose results remain candidates.
+        wanted = (
+            (lambda p: not p.attempted and not p.problem)
+            if quiet
+            else ((lambda _p: True) if choose else needs_ocr)
+        )
         queue = deque(p for p in selected if wanted(p))
         if not queue:
             if not quiet:
-                self.say("No waiting or failed pages selected.")
+                self.say("No pages selected." if choose else "No waiting or failed pages selected.")
             return
         stop = self.ocr_cancel = Event()
         self.busy = True

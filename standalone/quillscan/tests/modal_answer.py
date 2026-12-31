@@ -52,6 +52,52 @@ def answer_modal_on(owner: object, answer: int | Callable[..., int] = wx.ID_OK):
     return patch.object(owner, "show_modal_dialog", new=_answerer(answer))
 
 
+def choose_scan_pages(dialog, indices, *, initial, highlight=None) -> int:
+    """Drive the real chooser, never replace the selection getter.
+
+    On wx4.4 Windows the check state is independent of the highlighted row.
+    On the retained fallback explicitly transfer the native selected values as OK does.
+    """
+    import sys
+
+    from quill.apps.scan_checked_rows import CheckedPagesDialog, native_checks_available
+
+    expected = tuple(sorted(indices))
+    if sys.platform == "win32" and wx.VERSION[:2] >= (4, 4):
+        if not native_checks_available() or not isinstance(dialog, CheckedPagesDialog):
+            raise AssertionError("Windows wxPython 4.4 must exercise the checked page list")
+
+    if isinstance(dialog, CheckedPagesDialog):
+        rows = dialog.rows
+        if dialog.GetSelections() != tuple(initial):
+            raise AssertionError("Unexpected initial checked pages")
+        rows.SetCheckedItems(())
+        # Deliberately check rows in the supplied non-document order.
+        for index in indices:
+            rows.CheckItem(index, True)
+        if highlight is not None:
+            rows.Focus(highlight)
+            rows.Select(highlight)
+            if rows.GetFirstSelected() != highlight or rows.IsItemChecked(highlight):
+                raise AssertionError("Highlighted but unchecked page is not an intended check")
+        dialog.update_summary()
+        summary = f"{len(expected)} of {len(dialog.labels)} checked."
+        if expected:
+            summary += "\n" + "\n".join(dialog.labels[i] for i in expected)
+        if dialog.summary.GetValue().splitlines() != summary.splitlines():
+            raise AssertionError("Checked page review did not mirror the actual checked rows")
+    elif isinstance(dialog, wx.MultiChoiceDialog):
+        dialog.SetSelections(list(indices))
+        if not dialog.TransferDataFromWindow():
+            raise AssertionError("Native selection could not transfer")
+    else:
+        raise AssertionError(f"Unexpected page chooser: {type(dialog).__name__}")
+
+    if tuple(sorted(dialog.GetSelections())) != expected:
+        raise AssertionError("Actual chooser selection did not match the reviewed pages")
+    return wx.ID_OK
+
+
 def _modal_classes() -> list[type]:
     """Every wx dialog class that defines its own ``ShowModal``."""
     import wx.adv

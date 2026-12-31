@@ -62,6 +62,8 @@ class ScanOptions:
     #: Show features still in beta (Perspective Connect jobs), which may change.
     #: Off by default; Scan > Scanning options > Show beta features.
     beta_features: bool = False
+    #: Separate explicit opt-in for local business-card recognition.
+    experimental_business_cards: bool = False
     #: Check spelling while typing in the page text: a short tone (or the words,
     #: with no sound pack) for a misspelled word just finished. Off by default,
     #: because a page of OCR text arrives all at once (wv.md Q4).

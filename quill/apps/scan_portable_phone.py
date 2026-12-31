@@ -17,6 +17,14 @@ from uuid import uuid4
 
 import wx
 
+from quill.apps.scan_checked_rows import (
+    CheckedRows,
+    add_selection_controls,
+    bind_checked,
+    native_checks_available,
+    picked_indices,
+    update_summary,
+)
 from quill.io.scanning.inbox import PICTURE_SUFFIXES
 from quill.io.scanning.portable_device import MAX_OBJECTS, PhotoIntake, PortableDeviceError
 from quill.stability.safe_mode import should_enable_safe_mode
@@ -99,12 +107,23 @@ class PortablePhoneDialog(wx.Dialog):
         )
         root.Add(self.devices, 0, wx.EXPAND | wx.ALL, 8)
         root.Add(wx.StaticText(self, label="&Photos to import:"), 0, wx.LEFT | wx.RIGHT, 8)
-        self.photos = wx.CheckListBox(self, size=dip_size(self, 500, 180))
+        if native_checks_available():
+            self.photos = CheckedRows(self, "Photos to import")
+        else:
+            self.photos = wx.CheckListBox(self, size=dip_size(self, 500, 180))
+        self.photos.SetName("Photos to import")
         self.photos.SetHelpText(
             "Use arrows to move and Space to check or uncheck a photo. Only checked photos "
             "are copied when you choose Import selected. Up to 20 photos and 200 MB per batch."
         )
         root.Add(self.photos, 1, wx.EXPAND | wx.ALL, 8)
+        self.bulk, self.checked_summary = add_selection_controls(
+            self,
+            root,
+            self.photos,
+            self.photo_labels,
+            self.sync,
+        )
         root.Add(wx.StaticText(self, label="Local cop&y folder:"), 0, wx.LEFT | wx.RIGHT, 8)
         self.destination = wx.TextCtrl(self, value=str(self.copy_dir), style=wx.TE_READONLY)
         self.destination.SetHelpText(
@@ -180,7 +199,7 @@ class PortablePhoneDialog(wx.Dialog):
             root.Add(row, 0, wx.ALL, 8)
         self.allow.Bind(wx.EVT_CHECKBOX, lambda event: self.access_changed())
         self.devices.Bind(wx.EVT_CHOICE, lambda event: self.device_changed())
-        self.photos.Bind(wx.EVT_CHECKLISTBOX, lambda event: self.sync())
+        bind_checked(self.photos, self.sync)
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="&Close")
@@ -200,6 +219,9 @@ class PortablePhoneDialog(wx.Dialog):
         self.allow.Enable(idle and sys.platform == "win32")
         self.devices.Enable(permitted and idle)
         self.photos.Enable(idle)
+        for button in self.bulk:
+            button.Enable(idle and bool(self.photo_rows))
+        update_summary(self.checked_summary, self.photo_labels(), self.photos.GetCheckedItems())
         chosen = 0 <= self.devices.GetSelection() < len(self.device_rows)
         self.buttons["find"].Enable(permitted and idle)
         self.buttons["list"].Enable(permitted and chosen and idle)
@@ -302,14 +324,29 @@ class PortablePhoneDialog(wx.Dialog):
             self.say("Choose a device first.")
             return
 
+        # Only the exact same device/object/name/size may remain checked.
+        checked = {
+            self.photo_rows[i]
+            for i in picked_indices(
+                self.photos.GetCheckedItems(),
+                len(self.photo_rows),
+            )
+        }
+
         def listed(rows):
             self.photo_rows = list(rows)
-            self.photos.Set([self.photo_label(photo) for photo in rows])
+            self.photos.Set(self.photo_labels())
+            self.photos.SetCheckedItems([
+                i for i, photo in enumerate(self.photo_rows) if photo in checked
+            ])
             self.say(f"{len(rows)} DCIM photos available. Check only the photos you want.")
 
         self.begin(
             lambda backend: backend.list_photos(device), listed, "Listing chosen DCIM photos…"
         )
+
+    def photo_labels(self):
+        return [self.photo_label(photo) for photo in self.photo_rows]
 
     @staticmethod
     def photo_label(photo):
@@ -319,7 +356,17 @@ class PortablePhoneDialog(wx.Dialog):
         if self.pending:
             self.deliver()
             return
-        selected = [self.photo_rows[i] for i in self.photos.GetCheckedItems()]
+        try:
+            selected = [
+                self.photo_rows[i]
+                for i in picked_indices(
+                    self.photos.GetCheckedItems(),
+                    len(self.photo_rows),
+                )
+            ]
+        except ValueError as error:
+            self.say(str(error))
+            return
         if not selected:
             self.say("Check one or more photos first.")
             return
@@ -432,6 +479,7 @@ class PortablePhoneDialog(wx.Dialog):
         for photo in new:
             self.photos.Append(self.photo_label(photo))
         self.say(f"{len(new)} new photos offered unchecked. Stop monitoring, then choose photos.")
+        self.sync()
 
     def cancel(self):
         self.stop.set()

@@ -232,6 +232,7 @@ class ScanWindow(
             "feeder": not self.busy,
             **self.recovery_states(),
             **self.settings_states(),
+            **self.card_states(),
             **self.compare_states(),
             **self.book_states(selected),
             **self.find_states(),
@@ -277,8 +278,7 @@ class ScanWindow(
         }
         self.allowed = self.ai_action_states(enabled)
         for key, value in self.allowed.items():
-            # Scan's own rows stay enabled and say why they cannot run
-            # (run_or_explain); only the family AI menu's rows dim, by its rule.
+            # Only the family AI rows dim; Scan's rows explain why instead.
             self.commands[key].Enable(value or key not in FAMILY_AI_KEYS)
         # The scanner list stays enabled while Scan is busy. Disabling the
         # control that holds focus leaves the keyboard nowhere: Alt stops

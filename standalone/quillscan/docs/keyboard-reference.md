@@ -55,6 +55,7 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | Ctrl+Shift+F | Replace the page's picture from a file. |
 | Alt+Shift+Z | Undo image change. |
 | Ctrl+Shift+F12 | Revert to the original image, after asking. |
+| Ctrl+Alt+B | Business Cards to Contacts (Experimental), when enabled in Scan > Experimental Features. |
 | Ctrl+Shift+B | Diagnose blank page: why Scan judged a page blank, and what to try. |
 | Shift+F12 | Repeat the last message. |
 | Escape | Stop a scan, recognition, queue or export that is running. |
@@ -301,6 +302,15 @@ selected pages**, **Read all waiting pages**, **Review batch pages** and
 **Failed recognition jobs**. In Failed recognition jobs, Alt+J moves to the list,
 Alt+R or Enter retries the selected job, Alt+M or Delete removes it, and Escape
 closes the window.
+
+On Windows with wxPython 4.4 or newer, in the checked page or photo list,
+Tab moves among the list, bulk actions and the read-only summary; Up and Down
+move through rows; Space checks or unchecks the focused row. Check all,
+Clear checks and Invert checks modify selections without starting work.
+Review the summary, then choose Continue with checked pages, or Import selected
+for phone photos. Escape cancels the page selection. Older installations retain
+the existing native chooser.
+
 Ctrl+Shift+O also accepts TXT, Markdown and `.qscan`. **Save folder as separate
 documents** saves one `.qscan` per file in a folder, and **Watch folders
 (preview)** stages files from folders you choose. Escape stops the current queue. Enter in page review jumps to the
@@ -387,3 +397,15 @@ Open the Read menu or command palette and choose **Try online OCR**. Use arrows 
 ## Alternative text review
 
 **Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Suggest alt text, Alternative text (Alt+T), Save alternative text as, Copy picture with description (Alt+W) and Close. A suggestion arrives in the Alternative text box itself. Escape closes and keeps the text with the page.
+
+
+## Business Cards to Contacts (Experimental) review
+
+| Key | Action |
+| --- | --- |
+| Page Up / Page Down | Previous / next card. |
+| Alt+R | Read recognized card text and evidence. |
+| Ctrl+Shift+R / Ctrl+Shift+L | Turn current card right / left and reread locally. |
+| Ctrl+S | Export the explicitly reviewed contacts. |
+| Escape | Cancel an active reading or close the review after confirmation. |
+| F1 | Help for the focused control. |

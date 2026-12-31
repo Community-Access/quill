@@ -277,7 +277,11 @@ def test_scan_window_wires_the_commands():
     from quill.apps.scan_menu_table import ScanMenus
 
     assert issubclass(scan.ScanWindow, module.OcrComparison)
-    source = inspect.getsource(scan.ScanWindow) + inspect.getsource(ScanMenus)
+    source = (
+        inspect.getsource(scan.ScanWindow)
+        + inspect.getsource(ScanMenus)
+        + inspect.getsource(scan.ScanWindow.feature_rows)
+    )
     for wiring in (
         "*self.compare_commands()",
         "*self.all_pages_commands()",

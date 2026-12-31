@@ -75,6 +75,33 @@ def test_family_settings_commands_need_an_idle_scan(key):
     assert why_not.reason(window, key) == why_not.BUSY
 
 
+def test_card_commands_explain_opt_in_and_busy_without_requiring_a_page():
+    from dataclasses import replace
+
+    from quill.apps.scan_cards import ScanCards
+    from quill.io.scanning.options import ScanOptions
+
+    window = stand(options=ScanOptions())
+    assert ScanCards.card_states(window) == {"experimental_cards": True, "business_cards": False}
+    assert why_not.reason(window, "business_cards") == why_not.BUSINESS_CARDS_OFF
+    assert "Experimental Features" in why_not.BUSINESS_CARDS_OFF
+    assert "stay on this computer" in why_not.BUSINESS_CARDS_OFF
+    assert why_not.reason(window, "experimental_cards") == why_not.FALLBACK
+    window.options = replace(window.options, experimental_business_cards=True)
+    # No page/scanner yet is not a reason to disable the source chooser itself.
+    assert ScanCards.card_states(window) == {"experimental_cards": True, "business_cards": True}
+    assert why_not.reason(window, "business_cards") == why_not.FALLBACK
+    window.busy = True
+    assert ScanCards.card_states(window) == {"experimental_cards": False, "business_cards": False}
+    for key in ("experimental_cards", "business_cards"):
+        assert why_not.reason(window, key) == why_not.BUSY
+
+
+def test_completed_pages_can_still_be_explicitly_selected_for_recognition():
+    assert why_not.NEEDS["ocr_chosen"] == ("pages",)
+    assert why_not.NEEDS["ocr_all"] == ("pages", "waiting")
+
+
 def test_no_page_says_how_to_get_one():
     assert why_not.reason(stand(), "check") == why_not.NO_PAGE
     assert "F5" in why_not.NO_PAGE
@@ -154,6 +181,32 @@ def test_every_scan_row_has_a_reason(window):
     family = set(scan_edit.EDIT_KEYS) | set(why_not_family())
     missing = sorted(set(window.commands) - set(why_not.NEEDS) - family)
     assert missing == [], f"add these to scan_why_not.NEEDS: {missing}"
+
+
+def test_card_menu_rows_remain_enabled_and_dispatch_the_reason(window):
+    from dataclasses import replace
+
+    from quill.io.scanning.options import ScanOptions
+
+    window.options = ScanOptions()
+    window.allowed = window.card_states()
+    ran = []
+    assert window.commands["business_cards"].IsEnabled()
+    assert window.commands["experimental_cards"].IsEnabled()
+    window.run_or_explain("business_cards", lambda: ran.append("cards"))
+    assert ran == [] and window.said == [why_not.BUSINESS_CARDS_OFF]
+    window.run_or_explain("experimental_cards", lambda: ran.append("settings"))
+    assert ran == ["settings"]
+    window.options = replace(window.options, experimental_business_cards=True)
+    window.allowed = window.card_states()
+    window.run_or_explain("business_cards", lambda: ran.append("cards"))
+    assert ran == ["settings", "cards"]
+    window.busy = True
+    window.allowed = window.card_states()
+    for key in ("experimental_cards", "business_cards"):
+        window.run_or_explain(key, lambda: ran.append("busy"))
+    assert ran == ["settings", "cards"]
+    assert window.said[-2:] == [why_not.BUSY, why_not.BUSY]
 
 
 def why_not_family():

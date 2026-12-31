@@ -1,8 +1,8 @@
 #ifndef ScanVersion
-#define ScanVersion "1.3.3"
+#define ScanVersion "1.4.0"
 #endif
 #ifndef ScanBuild
-#define ScanBuild "2"
+#define ScanBuild "1"
 #endif
 #define AppName "QUILL Scan"
 #ifndef TargetArch

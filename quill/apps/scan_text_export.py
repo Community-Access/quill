@@ -2,6 +2,7 @@ from pathlib import Path
 
 import wx
 
+from quill.apps.scan_checked_rows import select_pages, unchanged_snapshot
 from quill.io.scanning.text_export import export_page_images, write_document_export
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 
@@ -29,16 +30,24 @@ class DocumentTextExport:
         if self.busy or not self.pages:
             return
         pages = tuple(self.pages)
-        with wx.MultiChoiceDialog(
-            self,
-            "All pages start selected. Use Space to choose images.",
-            "Export page images",
-            [f"Page {index}" for index in range(1, len(pages) + 1)],
-        ) as choices:
-            choices.SetSelections(list(range(len(pages))))
-            if show_modal_dialog(choices, "Select pages to export") != wx.ID_OK:
-                return
-            selected = sorted(choices.GetSelections())
+        try:
+            selected = select_pages(
+                self,
+                "All pages start selected. Use Space to choose images.",
+                "Export page images",
+                [f"Page {index}" for index in range(1, len(pages) + 1)],
+                defaults=range(len(pages)),
+                modal_title="Select pages to export",
+                show=show_modal_dialog,
+            )
+        except ValueError as error:
+            self.say(str(error))
+            return
+        if selected is None:
+            return
+        if self.busy or not unchanged_snapshot(pages, self.pages):
+            self.say("The pages changed. Select pages again.")
+            return
         if not selected:
             self.say("No pages selected.")
             return
@@ -55,6 +64,9 @@ class DocumentTextExport:
             if show_modal_dialog(folder, "Choose export folder") != wx.ID_OK:
                 return
             target = Path(folder.GetPath())
+        if self.busy or not unchanged_snapshot(pages, self.pages):
+            self.say("The pages changed. Select pages again.")
+            return
         chosen = tuple(pages[index] for index in selected)
         self.busy = True
         self.say(f"Saving {len(chosen)} page images as {kind.upper()}.")
@@ -79,18 +91,26 @@ class DocumentTextExport:
         if self.busy or not self.pages:
             return
         pages = tuple(self.pages)
-        with wx.MultiChoiceDialog(
-            self,
-            "All pages start selected. Use Space to toggle a page. Exports use corrected text "
-            "only; page boundaries and blank pages are kept. "
-            "Scan does not infer headings or tables.",
-            "Export page text",
-            [f"Page {i}" for i in range(1, len(pages) + 1)],
-        ) as choices:
-            choices.SetSelections(list(range(len(pages))))
-            if show_modal_dialog(choices, "Select pages to export") != wx.ID_OK:
-                return
-            selected = sorted(choices.GetSelections())
+        try:
+            selected = select_pages(
+                self,
+                "All pages start selected. Use Space to toggle a page. Exports use corrected text "
+                "only; page boundaries and blank pages are kept. "
+                "Scan does not infer headings or tables.",
+                "Export page text",
+                [f"Page {i}" for i in range(1, len(pages) + 1)],
+                defaults=range(len(pages)),
+                modal_title="Select pages to export",
+                show=show_modal_dialog,
+            )
+        except ValueError as error:
+            self.say(str(error))
+            return
+        if selected is None:
+            return
+        if self.busy or not unchanged_snapshot(pages, self.pages):
+            self.say("The pages changed. Select pages again.")
+            return
         if not selected:
             self.say("No pages selected.")
             return
@@ -135,6 +155,12 @@ class DocumentTextExport:
             ):
                 return
             overwrite = True
+        if self.busy or not unchanged_snapshot(pages, self.pages):
+            self.say("The pages changed. Select pages again.")
+            return
+        if texts != tuple(pages[i].corrected for i in selected):
+            self.say("The page text changed. Select pages again.")
+            return
         self.busy = True
         self.say("Saving corrected page text.")
 
