@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,6 +250,22 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3
+id="read-only-guard-in-the-context-menu-and-braille-messages-in-jaws-2026-12-31">Read-Only
+Guard in the context menu, and braille messages in JAWS
+(2026-12-31)</h3>
+<ul>
+<li><strong>The context menu respects Read-Only Guard.</strong> In QUILL
+Lite, Undo, Redo and Delete in the context menu could still change a
+guarded document. Now those rows, and Cut and Paste, say “Document is
+read-only” and change nothing. QUILL’s context menu says the same for
+Undo, Redo, Cut and Paste. In QUILL Lite, Paste there now pastes plain
+text into a plain text document, as Ctrl+V does.</li>
+<li><strong>Messages no longer hold a JAWS braille display.</strong> A
+message shows for the flash time set in JAWS, then the line you were
+reading comes back by itself. Before, it stayed until you pressed a
+key.</li>
+</ul>
 <h3
 id="abbreviation-templates-groups-and-importing-2026-12-28">Abbreviation
 templates, groups and importing (2026-12-28)</h3>

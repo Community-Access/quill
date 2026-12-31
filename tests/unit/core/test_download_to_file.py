@@ -247,3 +247,12 @@ def test_read_bounded_cap_and_errors():
         read_bounded(_Resp(b"", exc=http.client.IncompleteRead(b"a")), 10)
     with pytest.raises(DownloadError):
         read_bounded(_Resp(b"", exc=http.client.BadStatusLine("x")), 10)
+
+
+def test_a_weak_etag_is_never_a_resume_validator() -> None:
+    from quill.core.download import strong_validator
+
+    date = "Tue, 01 Dec 2026 10:00:00 GMT"
+    assert strong_validator({"ETag": '"v1"', "Last-Modified": date}) == '"v1"'
+    assert strong_validator({"ETag": 'W/"v1"', "Last-Modified": date}) == date
+    assert strong_validator({"ETag": 'W/"v1"'}) == ""

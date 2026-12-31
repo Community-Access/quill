@@ -8,6 +8,7 @@
         --reason "can lose favorites on first start" [--replacement 3.4.0-beta.2]
         # the same as scripts/revoke_release.py, which is the documented way in
     python scripts/feed_tool.py expiry              # the 14-day warning, on its own
+                                                    # (--days 45 looks further ahead)
 
 Signing reads the protected Actions secret (``QUILL_FEED_SIGNING_KEY``) or the
 owner's local key (``QUILL_FEED_KEY_FILE`` or
@@ -28,7 +29,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from quill.core.updater.feed_publish import refresh, sign_bytes, validate_feed  # noqa: E402
+from quill.core.updater.feed_publish import (  # noqa: E402
+    WARN_DAYS,
+    expiry_warnings,
+    refresh,
+    sign_bytes,
+    validate_feed,
+)
 from quill.tools import release_feed as rf  # noqa: E402
 
 
@@ -36,7 +43,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("verify")
-    sub.add_parser("expiry")
+    expiry = sub.add_parser("expiry")
+    expiry.add_argument("--days", type=int, default=WARN_DAYS, help="how far ahead to look")
     for name in ("show", "sign", "refresh", "revoke"):
         p = sub.add_parser(name)
         p.add_argument("--app", required=True, choices=sorted(rf.FEED_APPS))
@@ -60,8 +68,8 @@ def run(
     args = build_parser().parse_args(argv)
     moment = now or datetime.now(UTC)
     if args.command == "expiry":
-        warnings = rf.warnings_now(root, moment)
-        for line in warnings or ["No feed expires within 14 days."]:
+        warnings = expiry_warnings(rf.all_feeds(root), now=moment, days=args.days)
+        for line in warnings or [f"No feed expires within {args.days} days."]:
             out(line)
         return 0
     if args.command == "verify":

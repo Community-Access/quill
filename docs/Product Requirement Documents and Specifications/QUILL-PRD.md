@@ -6291,6 +6291,9 @@ ever called a braille API.** Both bridges already supported it -- Prism's
 `Backend.braille()` behind a `supports_braille` capability bit, and
 accessible_output2's per-reader implementations (JAWS `BrailleString`, NVDA
 `nvdaController_brailleMessage`) -- and QUILL called only `speak()` on each.
+Since 2026-12-31 JAWS is sent its own `BrailleMessage` through its public COM
+interface, because `BrailleString` holds the display until a key is pressed.
+The bridge's call remains the fallback.
 
 Braille routes at the same choke point as speech
 (`AnnouncementEngine.announce`), so QUILL and every companion app are fixed

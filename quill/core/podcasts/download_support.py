@@ -14,11 +14,14 @@ import os
 import shutil
 import threading
 import urllib.parse
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
+
+from quill.core.download import strong_validator
+from quill.core.error_codes import CodedError
 
 _log = logging.getLogger("quill.core.podcasts.download_queue")
 
@@ -119,11 +122,90 @@ def range_start(value: str | None) -> int | None:
 
 
 def range_total(headers: object) -> int | None:
-    """N from a 416's ``Content-Range: bytes */N``, or None when not stated."""
+    """N from ``Content-Range: bytes A-B/N`` (or a 416's ``*/N``), or None."""
     getter = getattr(headers, "get", None)
     raw = str(getter("Content-Range") or "") if getter else ""
     tail = raw.strip().rpartition("/")[2]
     return int(tail) if tail.isdigit() else None
+
+
+#: How much of the partial is asked for again, and compared, when a server
+#: gives nothing that can prove it still has the same file.
+OVERLAP_BYTES = 16384
+
+
+@dataclass(frozen=True, slots=True)
+class ResumeProof:
+    """What the sidecar beside a ``.part`` says about the file it came from.
+
+    *validator* is safe to send as ``If-Range``. Without one, *total* (and
+    *weak_tag*, if the server sent one) must match the answer, and so must the
+    end of the partial (:func:`confirm_resume`).
+    """
+
+    validator: str = ""
+    total: int = 0
+    weak_tag: str = ""
+
+    def asks_from(self, have: int) -> int | None:
+        """The byte to resume from with *have* bytes kept, or None to start over."""
+        if self.validator:
+            return have
+        return max(0, have - OVERLAP_BYTES) if 0 < have <= self.total else None
+
+
+def save_proof(meta: Path, headers: Mapping[str, str], total: int) -> None:
+    validator = strong_validator(headers)
+    if validator:
+        meta.write_text(validator, encoding="utf-8")
+    elif total:
+        meta.write_text(f"total={total}\n{(headers.get('ETag') or '').strip()}", encoding="utf-8")
+    else:
+        meta.unlink(missing_ok=True)
+
+
+def read_proof(meta: Path) -> ResumeProof:
+    text = read_text(meta)
+    if text.startswith("total="):
+        size, _, tag = text[6:].partition("\n")
+        return ResumeProof(total=content_length(size), weak_tag=tag.strip())
+    # A weak ETag alone was saved before 2026-12-31. It proves nothing.
+    return ResumeProof() if text.startswith("W/") else ResumeProof(validator=text)
+
+
+class StalePartial(CodedError):
+    """The kept partial is not the start of the file the server has now."""
+
+    code = "QUILL-PODCASTS-DOWNLOAD-STALE"
+
+
+def confirm_resume(resp: Any, part: Path, proof: ResumeProof, asked: int | None, have: int) -> int:
+    """Raise :class:`StalePartial` unless a 206 carries on the same file.
+
+    With a validator the server has vouched for the file, and only the place is
+    checked. Without one, the repeated bytes are read off *resp* and compared,
+    so what is left starts at *have*. Returns how many were repeated.
+    """
+    start = range_start(resp.headers.get("Content-Range"))
+    if proof.validator:
+        if start not in (None, asked):
+            raise StalePartial
+        return 0
+    if asked is None or start != asked or range_total(resp.headers) != proof.total:
+        raise StalePartial
+    if proof.weak_tag and (resp.headers.get("ETag") or "").strip() != proof.weak_tag:
+        raise StalePartial
+    again = b""
+    while len(again) < have - asked:
+        chunk = resp.read(have - asked - len(again))
+        if not chunk:
+            raise ConnectionError("the server closed it before the download resumed")
+        again += chunk
+    with part.open("rb") as kept:
+        kept.seek(asked)
+        if kept.read(have - asked) != again:
+            raise StalePartial
+    return have - asked
 
 
 def log_failure(

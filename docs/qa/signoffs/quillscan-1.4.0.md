@@ -3,6 +3,8 @@
 Result: pending; development review only
 
 No release approval or native device/screen-reader pass is recorded on this sheet.
+The owner will perform the manual JAWS/NVDA review; automated Windows-native
+checks and packaged testing remain required independently.
 
 ## Review checklist
 
@@ -10,8 +12,9 @@ No release approval or native device/screen-reader pass is recorded on this shee
   separately tracked experimental business-card feature.
 - [ ] Signed Windows package and portable payload identities, installer
   version/build marker, focused tests and all required hosted checks.
-- [ ] With JAWS and NVDA on the final Windows wxPython 4.4 runtime, Tab into
-  and out of the native photo/page checked lists; arrow navigation, Space
+- [ ] Owner manual review: with JAWS and NVDA on the final Windows wxPython
+  4.4 runtime, Tab into and out of the native photo/page checked lists;
+  arrow navigation, Space
   checked/unchecked announcements, non-contiguous selection, Check All,
   Clear Checks, Invert Checks, summary, focus and F1 help.
 - [ ] Earlier-runtime chooser retains its accessible behavior; the gate

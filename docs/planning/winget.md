@@ -21,7 +21,7 @@ WinGet 1.30.320 client that day.
 | QUILL Lite | 1.1.2 | `CommunityAccess.QuillLite` | Draft validated; needs the Sandbox install check |
 | Quill Radio | 3.0.4 | `CommunityAccess.QuillRadio` | Draft validated; needs the Sandbox install check |
 | Quill Weather | 3.2.1 (build 2) | `CommunityAccess.QuillWeather` | Draft validated; needs the Sandbox install check |
-| QuillVille | 1.0.0 (build 3) | `CommunityAccess.QuillVille` | Draft validated; needs the Sandbox install check |
+| QuillVille | 1.1.1 (build 3) | `CommunityAccess.QuillVille` | **Goes first** (decided 2026-12-31). Draft validated; needs the Sandbox install check |
 | QUILL Scan | 1.2.0 (build 1) | `CommunityAccess.QuillScan` | Draft validated; needs the Sandbox install check |
 | Perspective Meetings | 2.1.2 | `CommunityAccess.PerspectiveMeetings` | Draft validated; released from its own repository |
 | QUILL | — | `CommunityAccess.Quill` | Waiting for a Stable Setup release |

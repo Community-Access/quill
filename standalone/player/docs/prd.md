@@ -878,7 +878,6 @@ A plugin's own graphical window is never opened.
 - CLAP plugins.
 - A Job Object for the helper's process tree.
 - Effects Off (Alt+Shift+0) bypassing the chain.
-- The published plugin support package for the portable zip (`support.json` has no download address, so the portable copy says the download is not ready).
 
 ### 9.1 The full Player Window
 

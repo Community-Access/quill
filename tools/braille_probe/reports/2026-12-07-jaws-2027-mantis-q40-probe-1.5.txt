@@ -1,0 +1,3698 @@
+QUILL Braille and Speech Probe report
+Probe version 1.5.0, written 2026-12-07 11:11
+
+TESTER
+Screen reader: JAWS
+Screen reader version: 2027.2611.275.400
+Braille display: Mantisq40
+Display cells: 40
+Display connection: Bluetooth
+Braille output: Contracted
+Braille mode: JAWS Structured
+Flash messages: 3
+JAWS settings name: Default settings. _core.cp314-win_amd64.pyd, _ c o r e . c p 314 - w i n _ a m d 64 . p y d
+Screen scaling mode: Per-monitor aware (as the QUILL apps are today)
+Name or contact: (removed)
+Test set: Decision set: 15 steps, about 10 minutes (start here)
+JAWS braille setting: off
+
+COMPUTER
+probe_version: 1.5.0
+report_format: 2
+windows: Windows-11-10.0.26300-SP0
+python: 3.14.8
+wxpython: 4.3.2 msw (phoenix) wxWidgets 3.3.4
+frozen: True
+readers_running:
+JAWS: C:\Program Files\Freedom Scientific\JAWS\2027\jfw.exe (28.1.6.0)
+dpi_mode: permonitor
+dpi_awareness_actual: per-monitor
+windows_scale_percent: 100
+display_scale_percent: 100
+locale: None
+bridges:
+prism: Prism JAWS
+accessible_output2: accessible_output2 Jaws
+jaws_braille_setting: off (QuillBrailleProbe.jcf is in none of 3 JAWS settings folder(s))
+log_file: C:\Users\(user)\Documents\QUILL Braille Probe\braille-probe-log-20261207-104456.txt
+
+SUMMARY
+Steps shown: 15. Answered: 13. Problems: 12.
+Problems, most important first to read:
+B01 A bare rich edit box -- braille: Right text, but the cursor is missing or in the wrong place
+B02 Bare, plus an accessibility object that gives only a name -- braille: Right text, but the cursor is missing or in the wrong place
+B03 Bare, plus an accessibility object that gives role, state and value -- braille: Right text, but the cursor is missing or in the wrong place
+B04 Bare, inside QUILL's window nesting -- braille: Right text, but the cursor is missing or in the wrong place
+B05 Bare, with QUILL's styles, wrapped -- braille: Right text, but the cursor is missing or in the wrong place
+B07 Bare, with its text given when it is created -- braille: Right text, but the cursor is missing or in the wrong place
+B08 Bare, with system-edit emulation -- braille: Right text, but the cursor is missing or in the wrong place
+B09 Bare, with selection events and a focus event sent by hand -- braille: Right text, but the cursor is missing or in the wrong place
+Q01 QUILL's editor as shipped (both braille fixes on) -- braille: Right text, but the cursor is missing or in the wrong place; Where each line starts on the display: Further in than that
+Q07 The editor as the older rich edit box (RichEdit 2.0) -- braille: Right text, but the cursor is missing or in the wrong place; Where each line starts on the display: Further in than that
+Q08 A read-only older rich edit box (RichEdit 2.0) -- braille: Right text, but the cursor is missing or in the wrong place; Where each line starts on the display: Further in than that
+K01 Editor candidate: the toolkit's plain edit box -- Where each line starts on the display: Further in than that
+To double-check (the tool's own record does not fit the answer):
+K01 Editor candidate: the toolkit's plain edit box -- braille was marked correct, but cell_start was not: check this step
+
+DECISIONS (worked out from the answers above)
+6 confirmed, 3 not decided, 1 recorded, 13 refuted.
+Editor surface: Not decided: E-C-raw still need answers.
+
+S1: A plain edit box is right in braille (the baseline)
+Verdict: CONFIRMED (every step was right)
+From: M02 braille: Correct: right text, cursor in the right place; M02 cell_start: In the first cell; M02 cursor_on_char: Yes, and it moves with every arrow key; M02 routing: Yes; M02 follows_keys: Yes
+S2: RICHEDIT50W boxes are blank or wrong in braille
+Verdict: CONFIRMED (wrong in Q01 (braille))
+From: M04 braille: Not answered; Q01 braille: Right text, but the cursor is missing or in the wrong place; Q11 braille: Not answered
+D1: The JAWS settings name for this tool is known
+Verdict: RECORDED (Default settings. _core.cp314-win_amd64.pyd, _ c o r e . c p 314 - w i n _ a m d 64 . p y d)
+From: setup JAWS settings name: Default settings. _core.cp314-win_amd64.pyd, _ c o r e . c p 314 - w i n _ a m d 64 . p y d
+D4: RichEdit 2.0 brailles natively, editable and read-only
+Verdict: REFUTED (wrong in Q07 (braille), Q07 (cell_start), Q08 (braille))
+From: Q07 braille: Right text, but the cursor is missing or in the wrong place; Q07 cell_start: Further in than that; Q07 cursor_on_char: Yes, and it moves with every arrow key; Q07 routing: Yes; Q07 selection_dots: Yes; Q07 last_line_blank: Yes; Q08 braille: Right text, but the cursor is missing or in the wrong place
+D5-B01: Braille is right in a bare RICHEDIT50W box, nothing of QUILL's around it
+Verdict: REFUTED (wrong in B01 (braille))
+From: B01 braille: Right text, but the cursor is missing or in the wrong place
+D5-B02: Braille is right in the same with an accessibility object that answers only its name
+Verdict: REFUTED (wrong in B02 (braille))
+From: B02 braille: Right text, but the cursor is missing or in the wrong place
+D5-B03: Braille is right in the same with an accessibility object that answers role, state and value
+Verdict: REFUTED (wrong in B03 (braille))
+From: B03 braille: Right text, but the cursor is missing or in the wrong place
+D5-B04: Braille is right in the same inside QUILL's window nesting (notebook, panel, splitter)
+Verdict: REFUTED (wrong in B04 (braille))
+From: B04 braille: Right text, but the cursor is missing or in the wrong place
+D5-B05: Braille is right in the same with QUILL's styles: selection always shown, no border, wrapped
+Verdict: REFUTED (wrong in B05 (braille))
+From: B05 braille: Right text, but the cursor is missing or in the wrong place
+D5-B07: Braille is right in the same with its text passed at construction
+Verdict: REFUTED (wrong in B07 (braille))
+From: B07 braille: Right text, but the cursor is missing or in the wrong place
+D5-B08: Braille is right in the same with system-edit emulation on
+Verdict: REFUTED (wrong in B08 (braille))
+From: B08 braille: Right text, but the cursor is missing or in the wrong place
+D5-B09: Braille is right in the same with selection-change events on and a focus event sent by hand
+Verdict: REFUTED (wrong in B09 (braille))
+From: B09 braille: Right text, but the cursor is missing or in the wrong place
+E-A: Today's RICHEDIT50W editor is right in braille
+Verdict: REFUTED (wrong in Q01 (braille), Q01 (cell_start))
+From: Q01 braille: Right text, but the cursor is missing or in the wrong place; Q01 cell_start: Further in than that; Q01 cursor_on_char: Yes, and it moves with every arrow key; Q01 routing: Yes; Q01 selection_dots: Yes; Q01 last_line_blank: Yes
+E-B: RichEdit 2.0 is right as an editor
+Verdict: REFUTED (wrong in Q07 (braille), Q07 (cell_start))
+From: Q07 braille: Right text, but the cursor is missing or in the wrong place; Q07 cell_start: Further in than that; Q07 cursor_on_char: Yes, and it moves with every arrow key; Q07 routing: Yes; Q07 selection_dots: Yes; Q07 last_line_blank: Yes
+E-C-wx: The toolkit's plain edit box is right as an editor
+Verdict: REFUTED (wrong in K01 (cell_start))
+From: K01 braille: Correct: right text, cursor in the right place; K01 cell_start: Further in than that; K01 cursor_on_char: Yes, and it moves with every arrow key; K01 routing: Yes; K01 selection_dots: Yes; K01 last_line_blank: Yes
+E-C-raw: A raw Windows edit box is right as an editor
+Verdict: NOT DECIDED (missing K02 (braille), K02 (cell_start), K02 (cursor_on_char), K02 (routing), K02 (selection_dots), K02 (last_line_blank))
+From: K02 braille: Not answered; K02 cell_start: Not answered; K02 cursor_on_char: Not answered; K02 routing: Not answered; K02 selection_dots: Not answered; K02 last_line_blank: Not answered
+E-C-M16: A selection is marked with dots 7 and 8 in a plain box
+Verdict: NOT DECIDED (missing K02 (selection_dots), M16 (braille))
+From: K01 selection_dots: Yes; K02 selection_dots: Not answered; M16 braille: Not answered
+E-C-999: Text starts in the first cell in a plain box, with and without a border
+Verdict: REFUTED (wrong in K01 (cell_start))
+From: K01 cell_start: Further in than that; K02 cell_start: Not answered; K03 cell_start: Not answered; K04 cell_start: Not answered
+S11-cursor-rich50: The braille cursor tracks the caret inside the line in today's RICHEDIT50W editor
+Verdict: CONFIRMED (every step was right)
+From: Q01 cursor_on_char: Yes, and it moves with every arrow key
+S11-cursor-rich20: The braille cursor tracks the caret inside the line in RichEdit 2.0
+Verdict: CONFIRMED (every step was right)
+From: Q07 cursor_on_char: Yes, and it moves with every arrow key
+S11-cursor-wxplain: The braille cursor tracks the caret inside the line in the toolkit's plain edit box
+Verdict: CONFIRMED (every step was right)
+From: K01 cursor_on_char: Yes, and it moves with every arrow key
+S11-cursor-rawedit: The braille cursor tracks the caret inside the line in a raw Windows edit box
+Verdict: NOT DECIDED (missing K02 (cursor_on_char))
+From: K02 cursor_on_char: Not answered
+N10-M02: Ctrl+Home and Ctrl+End are both spoken
+Verdict: CONFIRMED (every step was right)
+From: M02 speech: Correct: it read what I moved to
+
+EVERY STEP
+
+== Multi-line text ==
+
+M02 Multi-line read-only box, plain (the family default)
+Control: TE_MULTILINE|TE_READONLY|TE_WORDWRAP (EDIT)
+Speech: Correct: it read what I moved to
+Braille: Correct: right text, cursor in the right place
+Where each line starts on the display: In the first cell
+The braille cursor is under the character the caret is on: Yes, and it moves with every arrow key
+A cursor routing key moves the caret to that cell: Yes
+Ctrl+Home, Ctrl+End and Page Down each moved the display: Yes
+Notes: everything worked but each line was prefaced with two blank cells.
+Native: wx_class=TextCtrl, wx_style=0x00000031, wx_name=text, win32_class=Edit, win32_style=0x52211844, win32_exstyle=0x00000200, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Sample text:, acc_value_length=1552, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=4, keys=68, nav_keys=59, caret_moves=52, last_position=42, last_line=2, selection_changes=0, unwatched=False
+Time on step: 231 seconds over 2 visit(s)
+Timeline (seconds since the tool started, what happened):
+234.356 step shown: Multi-line read-only box, plain (the family default)
+234.735 fact control wx_class: TextCtrl
+234.735 fact control wx_style: 0x00000031
+234.735 fact control wx_name: text
+234.735 fact control win32_class: Edit
+234.735 fact control win32_style: 0x52211844
+234.735 fact control win32_exstyle: 0x00000200
+234.735 fact control parents: ScrolledWindow
+234.736 fact accessibility acc_role: editable text
+234.736 fact accessibility acc_name: Sample text:
+234.736 fact accessibility acc_value_length: 1552
+234.736 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+234.736 fact accessibility acc_state: None
+282.815 focus sample has focus (TextCtrl)
+284.140 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+286.346 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+286.775 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+289.899 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+293.117 key Right Arrow caret=43 line 2 column 2 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+294.517 key Down Arrow caret=93 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.
+297.060 key Down Arrow caret=136 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.
+298.297 key Down Arrow caret=178 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.
+299.419 key Down Arrow caret=219 line 6 column 2 | Line 6 of 30. Chicago: light rain, 56 degrees.
+302.141 key Ctrl+Right Arrow caret=223 line 6 column 6 | Line 6 of 30. Chicago: light rain, 56 degrees.
+302.503 key Ctrl+Right Arrow caret=225 line 6 column 8 | Line 6 of 30. Chicago: light rain, 56 degrees.
+302.759 key Ctrl+Right Arrow caret=228 line 6 column 11 | Line 6 of 30. Chicago: light rain, 56 degrees.
+303.626 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+304.487 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+304.885 key Right Arrow caret=43 line 2 column 2 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+305.160 key Right Arrow caret=44 line 2 column 3 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+305.360 key Right Arrow caret=45 line 2 column 4 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+305.542 key Right Arrow caret=46 line 2 column 5 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+305.991 key Down Arrow caret=96 line 3 column 5 | Line 3 of 30. Denver: cloudy, 53 degrees.
+306.721 key Ctrl+End caret=1552 line 31 column 48 | Line 30 of 30. Chicago: light rain, 80 degrees.
+308.601 key Up Arrow caret=1503 line 30 column 41 | Line 29 of 30. Austin: hazy, 79 degrees.
+311.580 key Up Arrow caret=1460 line 29 column 41 | Line 28 of 30. Boston: clear, 78 degrees.
+312.158 key Right Arrow caret=1461 line 29 column 42 | Line 28 of 30. Boston: clear, 78 degrees.
+312.603 key Left Arrow caret=1460 line 29 column 41 | Line 28 of 30. Boston: clear, 78 degrees.
+313.818 key Tab caret=1460 line 29 column 41 | Line 28 of 30. Boston: clear, 78 degrees.
+330.357 focus sample has focus (TextCtrl)
+331.481 key Down Arrow caret=1503 line 30 column 41 | Line 29 of 30. Austin: hazy, 79 degrees.
+333.305 key Home caret=1463 line 30 column 1 | Line 29 of 30. Austin: hazy, 79 degrees.
+335.558 key Tab caret=1463 line 30 column 1 | Line 29 of 30. Austin: hazy, 79 degrees.
+348.422 focus sample has focus (TextCtrl)
+349.601 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+350.065 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+350.317 key Down Arrow caret=92 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+350.503 key Down Arrow caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+350.675 key Down Arrow caret=177 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.
+351.055 key Right Arrow caret=178 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.
+351.549 key Right Arrow caret=179 line 5 column 3 | Line 5 of 30. Austin: hazy, 55 degrees.
+351.825 key Right Arrow caret=180 line 5 column 4 | Line 5 of 30. Austin: hazy, 55 degrees.
+352.047 key Right Arrow caret=181 line 5 column 5 | Line 5 of 30. Austin: hazy, 55 degrees.
+352.379 key Right Arrow caret=182 line 5 column 6 | Line 5 of 30. Austin: hazy, 55 degrees.
+352.665 key Right Arrow caret=183 line 5 column 7 | Line 5 of 30. Austin: hazy, 55 degrees.
+352.973 key Right Arrow caret=184 line 5 column 8 | Line 5 of 30. Austin: hazy, 55 degrees.
+353.286 key Right Arrow caret=185 line 5 column 9 | Line 5 of 30. Austin: hazy, 55 degrees.
+357.646 key Tab caret=195 line 5 column 19 | Line 5 of 30. Austin: hazy, 55 degrees.
+370.490 answer Everything was right (Alt+G)
+370.490 answer speech: Correct: it read what I moved to
+370.490 answer braille: Correct: right text, cursor in the right place
+370.490 answer cell_start: In the first cell
+370.490 answer cursor_on_char: Yes, and it moves with every arrow key
+370.490 answer routing: Yes
+370.490 answer follows_keys: Yes
+522.610 step shown: Multi-line read-only box, plain (the family default)
+522.637 fact control wx_class: TextCtrl
+522.638 fact control wx_style: 0x00000031
+522.638 fact control wx_name: text
+522.638 fact control win32_class: Edit
+522.638 fact control win32_style: 0x52211844
+522.638 fact control win32_exstyle: 0x00000200
+522.638 fact control parents: ScrolledWindow
+522.638 fact accessibility acc_role: editable text
+522.638 fact accessibility acc_name: Sample text:
+522.638 fact accessibility acc_value_length: 1552
+522.638 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+522.638 fact accessibility acc_state: None
+523.428 focus sample has focus (TextCtrl)
+525.110 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+526.281 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+527.561 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+529.614 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+531.280 key Down Arrow caret=92 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+533.800 key Down Arrow caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+535.038 key Down Arrow caret=177 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.
+536.134 key Right Arrow caret=178 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.
+536.921 key Left Arrow caret=177 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.
+537.169 key Left Arrow caret=175 line 4 column 41 | Line 4 of 30. Boston: clear, 54 degrees.
+537.510 key Left Arrow caret=174 line 4 column 40 | Line 4 of 30. Boston: clear, 54 degrees.
+537.849 key Left Arrow caret=173 line 4 column 39 | Line 4 of 30. Boston: clear, 54 degrees.
+539.847 key Home caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+542.535 key Home caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+543.634 key Down Arrow caret=177 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.
+545.022 key Up Arrow caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+546.216 key Home caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+547.432 key Up Arrow caret=92 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+547.993 key Home caret=92 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+548.832 key Up Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+552.024 key Tab caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+618.792 answer speech: Correct: it read what I moved to
+618.792 answer braille: Correct: right text, cursor in the right place
+618.792 answer cell_start: In the first cell
+618.792 answer cursor_on_char: Yes, and it moves with every arrow key
+618.792 answer routing: Yes
+618.792 answer follows_keys: Yes
+618.792 answer notes: everything worked but each line was prefaced with two blank cells.
+
+== 1.5 Finding the cause: a bare rich edit box ==
+
+B01 A bare rich edit box
+Control: wx.TextCtrl TE_MULTILINE|TE_RICH2, text set after
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Notes: everything wored but there were two blank cells at the start of each line
+Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000, accessible=none, nested=False, quill_style=False, wrap=True, text_at_construction=False, emulate_system_edit=False, selection_events=False, read_only=False, named=False, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Sample text:, acc_value_length=1525, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=6, keys=24, nav_keys=14, caret_moves=9, last_position=0, last_line=1, selection_changes=0, unwatched=False
+Time on step: 81 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+370.499 step shown: A bare rich edit box
+370.534 fact control wx_class: TextCtrl
+370.534 fact control wx_style: 0x000080A1
+370.534 fact control wx_name: text
+370.534 fact control win32_class: RICHEDIT50W
+370.534 fact control win32_style: 0x52213044
+370.534 fact control win32_exstyle: 0x00000000
+370.534 fact control accessible: none
+370.534 fact control nested: False
+370.534 fact control quill_style: False
+370.534 fact control wrap: True
+370.534 fact control text_at_construction: False
+370.534 fact control emulate_system_edit: False
+370.534 fact control selection_events: False
+370.534 fact control read_only: False
+370.534 fact control named: False
+370.534 fact control parents: ScrolledWindow
+370.534 fact accessibility acc_role: editable text
+370.534 fact accessibility acc_name: Sample text:
+370.534 fact accessibility acc_value_length: 1525
+370.534 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+370.534 fact accessibility acc_state: None
+384.856 focus sample has focus (TextCtrl)
+386.020 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+387.911 key Shift+Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+390.262 focus sample has focus (TextCtrl)
+390.925 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+391.898 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+392.211 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+392.619 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+400.090 key Home caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+400.515 key Right Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.
+400.899 key Left Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+403.128 key Down Arrow caret=173 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.
+404.784 key Up Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+405.102 key Up Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+406.357 key Home caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+407.467 key Shift+Tab caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+412.777 focus sample has focus (TextCtrl)
+413.206 key Tab caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+420.037 answer Everything was right (Alt+G)
+420.038 answer speech: Correct: it read what I moved to
+420.038 answer braille: Correct: right text, cursor in the right place
+512.943 step shown: A bare rich edit box
+512.968 fact control wx_class: TextCtrl
+512.968 fact control wx_style: 0x000080A1
+512.968 fact control wx_name: text
+512.968 fact control win32_class: RICHEDIT50W
+512.968 fact control win32_style: 0x52213044
+512.968 fact control win32_exstyle: 0x00000000
+512.968 fact control accessible: none
+512.968 fact control nested: False
+512.968 fact control quill_style: False
+512.968 fact control wrap: True
+512.968 fact control text_at_construction: False
+512.968 fact control emulate_system_edit: False
+512.968 fact control selection_events: False
+512.968 fact control read_only: False
+512.968 fact control named: False
+512.968 fact control parents: ScrolledWindow
+512.968 fact accessibility acc_role: editable text
+512.968 fact accessibility acc_name: Sample text:
+512.968 fact accessibility acc_value_length: 1525
+512.968 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+512.968 fact accessibility acc_state: None
+514.696 focus sample has focus (TextCtrl)
+516.068 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+517.062 key Home caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+519.626 key Tab caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+520.324 focus sample has focus (TextCtrl)
+520.679 key Shift+Tab caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+522.604 answer speech: Correct: it read what I moved to
+522.604 answer braille: Correct: right text, cursor in the right place
+618.796 step shown: A bare rich edit box
+618.824 fact control wx_class: TextCtrl
+618.824 fact control wx_style: 0x000080A1
+618.824 fact control wx_name: text
+618.824 fact control win32_class: RICHEDIT50W
+618.824 fact control win32_style: 0x52213044
+618.824 fact control win32_exstyle: 0x00000000
+618.824 fact control accessible: none
+618.824 fact control nested: False
+618.824 fact control quill_style: False
+618.824 fact control wrap: True
+618.824 fact control text_at_construction: False
+618.824 fact control emulate_system_edit: False
+618.824 fact control selection_events: False
+618.824 fact control read_only: False
+618.824 fact control named: False
+618.824 fact control parents: ScrolledWindow
+618.824 fact accessibility acc_role: editable text
+618.824 fact accessibility acc_name: Sample text:
+618.824 fact accessibility acc_value_length: 1525
+618.824 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+618.824 fact accessibility acc_state: None
+620.509 focus sample has focus (TextCtrl)
+620.961 key Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+641.164 answer speech: Correct: it read what I moved to
+641.164 answer braille: Right text, but the cursor is missing or in the wrong place
+641.164 answer notes: everything wored but there were two blank cells at the start of each line
+
+B02 Bare, plus an accessibility object that gives only a name
+Control: B01 + wx.Accessible answering GetName only
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Notes: everything is correct but there are two blank cells before the start of the line.
+Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000, accessible=name, nested=False, quill_style=False, wrap=True, text_at_construction=False, emulate_system_edit=False, selection_events=False, read_only=False, named=False, parents=ScrolledWindow
+Accessibility interface: acc_role=client, acc_name=Document, acc_value=(none), acc_state=None
+Seen by the probe: focus_count=2, keys=24, nav_keys=21, caret_moves=18, last_position=0, last_line=1, selection_changes=0, unwatched=False
+Time on step: 102 seconds over 2 visit(s)
+Timeline (seconds since the tool started, what happened):
+420.042 step shown: Bare, plus an accessibility object that gives only a name
+420.072 fact control wx_class: TextCtrl
+420.072 fact control wx_style: 0x000080A1
+420.072 fact control wx_name: text
+420.072 fact control win32_class: RICHEDIT50W
+420.072 fact control win32_style: 0x52213044
+420.072 fact control win32_exstyle: 0x00000000
+420.072 fact control accessible: name
+420.072 fact control nested: False
+420.072 fact control quill_style: False
+420.072 fact control wrap: True
+420.072 fact control text_at_construction: False
+420.072 fact control emulate_system_edit: False
+420.072 fact control selection_events: False
+420.072 fact control read_only: False
+420.072 fact control named: False
+420.072 fact control parents: ScrolledWindow
+420.072 fact accessibility acc_role: client
+420.072 fact accessibility acc_name: Document
+420.072 fact accessibility acc_value: (none)
+420.072 fact accessibility acc_state: None
+439.559 focus sample has focus (TextCtrl)
+440.331 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+441.055 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+441.439 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+442.347 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+447.451 key Right Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.
+448.350 key Right Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.
+448.661 key Right Arrow caret=135 line 4 column 4 | Line 4 of 30. Boston: clear, 54 degrees.
+458.005 key Home caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+458.835 key Up Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+459.150 key Up Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+459.594 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+461.799 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+463.513 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+464.414 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+464.681 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+464.925 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+465.217 key Down Arrow caret=173 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.
+465.593 key Down Arrow caret=213 line 6 column 1 | Line 6 of 30. Chicago: light rain, 56 degrees.
+465.946 key Down Arrow caret=260 line 7 column 1 | Line 7 of 30. This line is long on purpose so that it wra...
+466.375 key Down Arrow caret=437 line 8 column 1 | foothills above four thousand feet.
+467.372 key Down Arrow caret=473 line 9 column 1 | Line 8 of 30. Phoenix: sunny, 58 degrees.
+473.342 key Tab caret=473 line 9 column 1 | Line 8 of 30. Phoenix: sunny, 58 degrees.
+512.931 answer speech: Correct: it read what I moved to
+512.931 answer braille: Right text, but the cursor is missing or in the wrong place
+512.931 answer notes: everything is correct but there are two blank cells before the start of the line.
+641.168 step shown: Bare, plus an accessibility object that gives only a name
+641.194 fact control wx_class: TextCtrl
+641.194 fact control wx_style: 0x000080A1
+641.194 fact control wx_name: text
+641.194 fact control win32_class: RICHEDIT50W
+641.194 fact control win32_style: 0x52213044
+641.194 fact control win32_exstyle: 0x00000000
+641.194 fact control accessible: name
+641.194 fact control nested: False
+641.194 fact control quill_style: False
+641.194 fact control wrap: True
+641.194 fact control text_at_construction: False
+641.194 fact control emulate_system_edit: False
+641.194 fact control selection_events: False
+641.194 fact control read_only: False
+641.194 fact control named: False
+641.194 fact control parents: ScrolledWindow
+641.194 fact accessibility acc_role: client
+641.194 fact accessibility acc_name: Document
+641.194 fact accessibility acc_value: (none)
+641.194 fact accessibility acc_state: None
+643.360 focus sample has focus (TextCtrl)
+644.294 key Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+650.895 answer speech: Correct: it read what I moved to
+650.895 answer braille: Right text, but the cursor is missing or in the wrong place
+650.895 answer notes: everything is correct but there are two blank cells before the start of the line.
+
+B03 Bare, plus an accessibility object that gives role, state and value
+Control: B01 + wx.Accessible answering name, role, state, value
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Notes: Again all worked but two blank cells at the start of every line.
+Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000, accessible=full, nested=False, quill_style=False, wrap=True, text_at_construction=False, emulate_system_edit=False, selection_events=False, read_only=False, named=False, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Document, acc_value_length=1524, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=1, keys=4, nav_keys=3, caret_moves=3, last_position=91, last_line=3, selection_changes=0, unwatched=False
+Time on step: 43 seconds over 1 visit(s)
+Timeline (seconds since the tool started, what happened):
+650.899 step shown: Bare, plus an accessibility object that gives role, state and value
+650.929 fact control wx_class: TextCtrl
+650.929 fact control wx_style: 0x000080A1
+650.929 fact control wx_name: text
+650.929 fact control win32_class: RICHEDIT50W
+650.929 fact control win32_style: 0x52213044
+650.929 fact control win32_exstyle: 0x00000000
+650.929 fact control accessible: full
+650.929 fact control nested: False
+650.929 fact control quill_style: False
+650.929 fact control wrap: True
+650.929 fact control text_at_construction: False
+650.929 fact control emulate_system_edit: False
+650.929 fact control selection_events: False
+650.929 fact control read_only: False
+650.929 fact control named: False
+650.929 fact control parents: ScrolledWindow
+650.929 fact accessibility acc_role: editable text
+650.929 fact accessibility acc_name: Document
+650.929 fact accessibility acc_value_length: 1524
+650.929 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+650.929 fact accessibility acc_state: None
+663.652 focus sample has focus (TextCtrl)
+664.591 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+667.631 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+668.899 key Right Arrow caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.
+671.310 key Tab caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.
+693.938 answer speech: Correct: it read what I moved to
+693.938 answer braille: Right text, but the cursor is missing or in the wrong place
+693.938 answer notes: Again all worked but two blank cells at the start of every line.
+
+B04 Bare, inside QUILL's window nesting
+Control: B01 inside Notebook > Panel > SplitterWindow
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Notes: Now there are four blank cells at the start of each line. otherwise things work.
+Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000, accessible=none, nested=True, quill_style=False, wrap=True, text_at_construction=False, emulate_system_edit=False, selection_events=False, read_only=False, named=False, parents=SplitterWindow/Panel/Notebook/ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=(none), acc_value_length=1525, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=2, keys=23, nav_keys=21, caret_moves=19, last_position=0, last_line=1, selection_changes=0, unwatched=False
+Time on step: 347 seconds over 2 visit(s)
+Timeline (seconds since the tool started, what happened):
+693.941 step shown: Bare, inside QUILL's window nesting
+693.982 fact control wx_class: TextCtrl
+693.982 fact control wx_style: 0x000080A1
+693.982 fact control wx_name: text
+693.982 fact control win32_class: RICHEDIT50W
+693.982 fact control win32_style: 0x52213044
+693.982 fact control win32_exstyle: 0x00000000
+693.982 fact control accessible: none
+693.982 fact control nested: True
+693.982 fact control quill_style: False
+693.982 fact control wrap: True
+693.982 fact control text_at_construction: False
+693.982 fact control emulate_system_edit: False
+693.982 fact control selection_events: False
+693.982 fact control read_only: False
+693.982 fact control named: False
+693.982 fact control parents: SplitterWindow/Panel/Notebook/ScrolledWindow
+693.982 fact accessibility acc_role: editable text
+693.982 fact accessibility acc_name: (none)
+693.982 fact accessibility acc_value_length: 1525
+693.982 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+693.982 fact accessibility acc_state: None
+711.390 focus sample has focus (TextCtrl)
+712.695 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+713.885 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+714.449 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+716.155 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+720.457 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+721.692 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+724.073 key Right Arrow caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.
+724.398 key Right Arrow caret=92 line 3 column 3 | Line 3 of 30. Denver: cloudy, 53 degrees.
+724.618 key Right Arrow caret=93 line 3 column 4 | Line 3 of 30. Denver: cloudy, 53 degrees.
+724.998 key Left Arrow caret=92 line 3 column 3 | Line 3 of 30. Denver: cloudy, 53 degrees.
+725.338 key Down Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.
+728.699 key Right Arrow caret=135 line 4 column 4 | Line 4 of 30. Boston: clear, 54 degrees.
+730.618 key Left Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.
+731.340 key Left Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.
+731.657 key Left Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+731.997 key Left Arrow caret=131 line 3 column 42 | Line 3 of 30. Denver: cloudy, 53 degrees.
+732.427 key Left Arrow caret=130 line 3 column 41 | Line 3 of 30. Denver: cloudy, 53 degrees.
+733.259 key Down Arrow caret=172 line 4 column 41 | Line 4 of 30. Boston: clear, 54 degrees.
+734.131 key Down Arrow caret=212 line 5 column 40 | Line 5 of 30. Austin: hazy, 55 degrees.
+734.557 key Down Arrow caret=255 line 6 column 43 | Line 6 of 30. Chicago: light rain, 56 degrees.
+734.852 key Down Arrow caret=301 line 7 column 42 | Line 7 of 30. This line is long on purpose so that it wra...
+735.191 key Tab caret=301 line 7 column 42 | Line 7 of 30. This line is long on purpose so that it wra...
+755.698 answer speech: Correct: it read what I moved to
+755.698 answer braille: Right text, but the cursor is missing or in the wrong place
+755.698 answer notes: Now there are four blank cells at the start of each line. otherwise things work.
+1245.112 step shown: Bare, inside QUILL's window nesting
+1245.154 fact control wx_class: TextCtrl
+1245.154 fact control wx_style: 0x000080A1
+1245.154 fact control wx_name: text
+1245.154 fact control win32_class: RICHEDIT50W
+1245.154 fact control win32_style: 0x52213044
+1245.154 fact control win32_exstyle: 0x00000000
+1245.154 fact control accessible: none
+1245.154 fact control nested: True
+1245.154 fact control quill_style: False
+1245.154 fact control wrap: True
+1245.154 fact control text_at_construction: False
+1245.154 fact control emulate_system_edit: False
+1245.154 fact control selection_events: False
+1245.154 fact control read_only: False
+1245.154 fact control named: False
+1245.154 fact control parents: SplitterWindow/Panel/Notebook/ScrolledWindow
+1245.154 fact accessibility acc_role: editable text
+1245.154 fact accessibility acc_name: (none)
+1245.154 fact accessibility acc_value_length: 1525
+1245.154 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1245.154 fact accessibility acc_state: None
+1249.100 focus sample has focus (TextCtrl)
+1249.900 key Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+1530.173 answer speech: Correct: it read what I moved to
+1530.173 answer braille: Right text, but the cursor is missing or in the wrong place
+1530.173 answer notes: Now there are four blank cells at the start of each line. otherwise things work.
+
+B05 Bare, with QUILL's styles, wrapped
+Control: B01 + TE_NOHIDESEL|BORDER_NONE, word wrap on
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Notes: back to two blank lines before each line.
+Native: wx_class=TextCtrl, wx_style=0x0020A0A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, accessible=none, nested=False, quill_style=True, wrap=True, text_at_construction=False, emulate_system_edit=False, selection_events=False, read_only=False, named=False, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Sample text:, acc_value_length=1525, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=2, keys=28, nav_keys=22, caret_moves=18, last_position=0, last_line=1, selection_changes=0, unwatched=False
+Time on step: 48 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+755.703 step shown: Bare, with QUILL's styles, wrapped
+755.731 fact control wx_class: TextCtrl
+755.731 fact control wx_style: 0x0020A0A1
+755.731 fact control wx_name: text
+755.731 fact control win32_class: RICHEDIT50W
+755.731 fact control win32_style: 0x52213144
+755.731 fact control win32_exstyle: 0x00000000
+755.731 fact control accessible: none
+755.731 fact control nested: False
+755.731 fact control quill_style: True
+755.731 fact control wrap: True
+755.731 fact control text_at_construction: False
+755.731 fact control emulate_system_edit: False
+755.731 fact control selection_events: False
+755.731 fact control read_only: False
+755.731 fact control named: False
+755.731 fact control parents: ScrolledWindow
+755.731 fact accessibility acc_role: editable text
+755.731 fact accessibility acc_name: Sample text:
+755.731 fact accessibility acc_value_length: 1525
+755.731 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+755.731 fact accessibility acc_state: None
+764.620 focus sample has focus (TextCtrl)
+765.610 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+766.260 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+767.047 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+768.220 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+769.187 key Right Arrow caret=1 line 1 column 2 | Line 1 of 30. Tucson: windy, 51 degrees.
+769.407 key Right Arrow caret=2 line 1 column 3 | Line 1 of 30. Tucson: windy, 51 degrees.
+769.592 key Right Arrow caret=3 line 1 column 4 | Line 1 of 30. Tucson: windy, 51 degrees.
+769.793 key Right Arrow caret=4 line 1 column 5 | Line 1 of 30. Tucson: windy, 51 degrees.
+770.225 key Down Arrow caret=45 line 2 column 5 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+771.802 key Ctrl+End caret=1524 line 32 column 1 | 
+772.738 key Up Arrow caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.
+773.690 key Down Arrow caret=1524 line 32 column 1 | 
+774.088 key Down Arrow caret=1524 line 32 column 1 | 
+774.654 key Up Arrow caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.
+775.688 key Home caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.
+776.721 key Ctrl+Right Arrow caret=1481 line 31 column 6 | Line 30 of 30. Chicago: light rain, 80 degrees.
+777.519 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+778.480 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+778.704 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+778.891 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+779.045 key Down Arrow caret=173 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.
+779.404 key Right Arrow caret=174 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.
+782.411 key Tab caret=174 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.
+798.829 answer speech: Correct: it read what I moved to
+798.830 answer braille: Right text, but the cursor is missing or in the wrong place
+798.830 answer notes: back to two blank lines before each line.
+1242.973 step shown: Bare, with QUILL's styles, wrapped
+1242.998 fact control wx_class: TextCtrl
+1242.998 fact control wx_style: 0x0020A0A1
+1242.998 fact control wx_name: text
+1242.998 fact control win32_class: RICHEDIT50W
+1242.998 fact control win32_style: 0x52213144
+1242.998 fact control win32_exstyle: 0x00000000
+1242.998 fact control accessible: none
+1242.998 fact control nested: False
+1242.998 fact control quill_style: True
+1242.998 fact control wrap: True
+1242.998 fact control text_at_construction: False
+1242.998 fact control emulate_system_edit: False
+1242.998 fact control selection_events: False
+1242.998 fact control read_only: False
+1242.998 fact control named: False
+1242.998 fact control parents: ScrolledWindow
+1242.998 fact accessibility acc_role: editable text
+1242.998 fact accessibility acc_name: Sample text:
+1242.998 fact accessibility acc_value_length: 1525
+1242.998 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1242.998 fact accessibility acc_state: None
+1245.106 answer speech: Correct: it read what I moved to
+1245.106 answer braille: Right text, but the cursor is missing or in the wrong place
+1245.106 answer notes: back to two blank lines before each line.
+1530.177 step shown: Bare, with QUILL's styles, wrapped
+1530.205 fact control wx_class: TextCtrl
+1530.205 fact control wx_style: 0x0020A0A1
+1530.205 fact control wx_name: text
+1530.205 fact control win32_class: RICHEDIT50W
+1530.205 fact control win32_style: 0x52213144
+1530.205 fact control win32_exstyle: 0x00000000
+1530.205 fact control accessible: none
+1530.205 fact control nested: False
+1530.205 fact control quill_style: True
+1530.205 fact control wrap: True
+1530.205 fact control text_at_construction: False
+1530.205 fact control emulate_system_edit: False
+1530.205 fact control selection_events: False
+1530.205 fact control read_only: False
+1530.205 fact control named: False
+1530.205 fact control parents: ScrolledWindow
+1530.205 fact accessibility acc_role: editable text
+1530.205 fact accessibility acc_name: Sample text:
+1530.205 fact accessibility acc_value_length: 1525
+1530.205 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1530.205 fact accessibility acc_state: None
+1531.196 focus sample has focus (TextCtrl)
+1532.001 key Shift+Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+1533.164 answer speech: Correct: it read what I moved to
+1533.164 answer braille: Right text, but the cursor is missing or in the wrong place
+1533.164 answer notes: back to two blank lines before each line.
+
+B07 Bare, with its text given when it is created
+Control: B01 with value= at construction
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Notes: same two blank cells.
+Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000, accessible=none, nested=False, quill_style=False, wrap=True, text_at_construction=True, emulate_system_edit=False, selection_events=False, read_only=False, named=False, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Sample text:, acc_value_length=1525, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=1, keys=21, nav_keys=20, caret_moves=19, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 44 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+798.835 step shown: Bare, with its text given when it is created
+798.862 fact control wx_class: TextCtrl
+798.862 fact control wx_style: 0x000080A1
+798.862 fact control wx_name: text
+798.862 fact control win32_class: RICHEDIT50W
+798.862 fact control win32_style: 0x52213044
+798.862 fact control win32_exstyle: 0x00000000
+798.862 fact control accessible: none
+798.862 fact control nested: False
+798.862 fact control quill_style: False
+798.862 fact control wrap: True
+798.862 fact control text_at_construction: True
+798.862 fact control emulate_system_edit: False
+798.862 fact control selection_events: False
+798.862 fact control read_only: False
+798.862 fact control named: False
+798.862 fact control parents: ScrolledWindow
+798.862 fact accessibility acc_role: editable text
+798.862 fact accessibility acc_name: Sample text:
+798.862 fact accessibility acc_value_length: 1525
+798.862 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+798.862 fact accessibility acc_state: None
+806.152 focus sample has focus (TextCtrl)
+809.504 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+810.134 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+811.193 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+812.141 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+812.718 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+813.443 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+814.411 key Down Arrow caret=173 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.
+815.487 key Down Arrow caret=213 line 6 column 1 | Line 6 of 30. Chicago: light rain, 56 degrees.
+816.007 key Right Arrow caret=214 line 6 column 2 | Line 6 of 30. Chicago: light rain, 56 degrees.
+816.660 key Down Arrow caret=261 line 7 column 2 | Line 7 of 30. This line is long on purpose so that it wra...
+817.155 key Right Arrow caret=262 line 7 column 3 | Line 7 of 30. This line is long on purpose so that it wra...
+818.440 key Down Arrow caret=439 line 8 column 3 | foothills above four thousand feet.
+822.015 key Down Arrow caret=492 line 9 column 20 | Line 8 of 30. Phoenix: sunny, 58 degrees.
+823.056 key Down Arrow caret=534 line 10 column 20 | Line 9 of 30. Tucson: windy, 59 degrees.
+823.956 key Down Arrow caret=576 line 11 column 21 | Line 10 of 30. Seattle: snow showers, 60 degrees.
+824.565 key Down Arrow caret=625 line 12 column 20 | Line 11 of 30. Denver: cloudy, 61 degrees.
+824.869 key Down Arrow caret=669 line 13 column 21 | Line 12 of 30. A link: https://example.com/forecast and t...
+825.118 key Down Arrow caret=742 line 14 column 21 | Line 13 of 30. Austin: hazy, 63 degrees.
+825.343 key Down Arrow caret=782 line 15 column 20 | Line 14 of 30. Chicago: light rain, 64 degrees.
+825.706 key Down Arrow caret=830 line 16 column 20 | Line 15 of 30. Symbols: café, 72°F, 5 – 10 mph, “quoted”.
+825.954 key Tab caret=830 line 16 column 20 | Line 15 of 30. Symbols: café, 72°F, 5 – 10 mph, “quoted”.
+840.609 answer speech: Correct: it read what I moved to
+840.610 answer braille: Right text, but the cursor is missing or in the wrong place
+840.610 answer notes: same two blank cells.
+1241.328 step shown: Bare, with its text given when it is created
+1241.352 fact control wx_class: TextCtrl
+1241.352 fact control wx_style: 0x000080A1
+1241.352 fact control wx_name: text
+1241.352 fact control win32_class: RICHEDIT50W
+1241.352 fact control win32_style: 0x52213044
+1241.352 fact control win32_exstyle: 0x00000000
+1241.352 fact control accessible: none
+1241.352 fact control nested: False
+1241.352 fact control quill_style: False
+1241.352 fact control wrap: True
+1241.352 fact control text_at_construction: True
+1241.352 fact control emulate_system_edit: False
+1241.352 fact control selection_events: False
+1241.352 fact control read_only: False
+1241.352 fact control named: False
+1241.352 fact control parents: ScrolledWindow
+1241.352 fact accessibility acc_role: editable text
+1241.352 fact accessibility acc_name: Sample text:
+1241.352 fact accessibility acc_value_length: 1525
+1241.352 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1241.352 fact accessibility acc_state: None
+1242.970 answer speech: Correct: it read what I moved to
+1242.970 answer braille: Right text, but the cursor is missing or in the wrong place
+1242.970 answer notes: same two blank cells.
+1533.171 step shown: Bare, with its text given when it is created
+1533.198 fact control wx_class: TextCtrl
+1533.198 fact control wx_style: 0x000080A1
+1533.198 fact control wx_name: text
+1533.198 fact control win32_class: RICHEDIT50W
+1533.198 fact control win32_style: 0x52213044
+1533.198 fact control win32_exstyle: 0x00000000
+1533.198 fact control accessible: none
+1533.198 fact control nested: False
+1533.198 fact control quill_style: False
+1533.198 fact control wrap: True
+1533.198 fact control text_at_construction: True
+1533.198 fact control emulate_system_edit: False
+1533.198 fact control selection_events: False
+1533.198 fact control read_only: False
+1533.198 fact control named: False
+1533.198 fact control parents: ScrolledWindow
+1533.198 fact accessibility acc_role: editable text
+1533.198 fact accessibility acc_name: Sample text:
+1533.198 fact accessibility acc_value_length: 1525
+1533.198 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1533.198 fact accessibility acc_state: None
+1534.448 answer speech: Correct: it read what I moved to
+1534.448 answer braille: Right text, but the cursor is missing or in the wrong place
+1534.448 answer notes: same two blank cells.
+
+B08 Bare, with system-edit emulation
+Control: B01 + EM_SETEDITSTYLE SES_EMULATESYSEDIT
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Notes: same two blank cells.
+Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000, accessible=none, nested=False, quill_style=False, wrap=True, text_at_construction=False, emulate_system_edit=True, selection_events=False, read_only=False, named=False, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Sample text:, acc_value_length=1525, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=1, keys=18, nav_keys=15, caret_moves=13, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 43 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+840.614 step shown: Bare, with system-edit emulation
+840.640 fact control wx_class: TextCtrl
+840.640 fact control wx_style: 0x000080A1
+840.640 fact control wx_name: text
+840.640 fact control win32_class: RICHEDIT50W
+840.640 fact control win32_style: 0x52213044
+840.640 fact control win32_exstyle: 0x00000000
+840.640 fact control accessible: none
+840.640 fact control nested: False
+840.640 fact control quill_style: False
+840.640 fact control wrap: True
+840.640 fact control text_at_construction: False
+840.640 fact control emulate_system_edit: True
+840.640 fact control selection_events: False
+840.640 fact control read_only: False
+840.640 fact control named: False
+840.640 fact control parents: ScrolledWindow
+840.640 fact accessibility acc_role: editable text
+840.640 fact accessibility acc_name: Sample text:
+840.640 fact accessibility acc_value_length: 1525
+840.640 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+840.640 fact accessibility acc_state: None
+846.291 focus sample has focus (TextCtrl)
+847.148 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+848.178 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+852.006 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+852.365 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+853.400 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+855.744 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+856.397 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+856.878 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+860.108 key Right Arrow caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.
+861.435 key Right Arrow caret=92 line 3 column 3 | Line 3 of 30. Denver: cloudy, 53 degrees.
+862.646 key Down Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.
+863.643 key Down Arrow caret=175 line 5 column 3 | Line 5 of 30. Austin: hazy, 55 degrees.
+863.980 key Down Arrow caret=215 line 6 column 3 | Line 6 of 30. Chicago: light rain, 56 degrees.
+865.420 key Ctrl+End caret=1524 line 32 column 1 | 
+865.911 key Up Arrow caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.
+869.979 key Tab caret=1479 line 31 column 4 | Line 30 of 30. Chicago: light rain, 80 degrees.
+881.179 answer speech: Correct: it read what I moved to
+881.179 answer braille: Right text, but the cursor is missing or in the wrong place
+881.179 answer notes: same two blank cells.
+1239.394 step shown: Bare, with system-edit emulation
+1239.419 fact control wx_class: TextCtrl
+1239.419 fact control wx_style: 0x000080A1
+1239.419 fact control wx_name: text
+1239.419 fact control win32_class: RICHEDIT50W
+1239.419 fact control win32_style: 0x52213044
+1239.419 fact control win32_exstyle: 0x00000000
+1239.419 fact control accessible: none
+1239.419 fact control nested: False
+1239.419 fact control quill_style: False
+1239.419 fact control wrap: True
+1239.419 fact control text_at_construction: False
+1239.419 fact control emulate_system_edit: True
+1239.419 fact control selection_events: False
+1239.419 fact control read_only: False
+1239.419 fact control named: False
+1239.419 fact control parents: ScrolledWindow
+1239.419 fact accessibility acc_role: editable text
+1239.419 fact accessibility acc_name: Sample text:
+1239.419 fact accessibility acc_value_length: 1525
+1239.419 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1239.419 fact accessibility acc_state: None
+1241.323 answer speech: Correct: it read what I moved to
+1241.323 answer braille: Right text, but the cursor is missing or in the wrong place
+1241.323 answer notes: same two blank cells.
+1534.454 step shown: Bare, with system-edit emulation
+1534.480 fact control wx_class: TextCtrl
+1534.480 fact control wx_style: 0x000080A1
+1534.480 fact control wx_name: text
+1534.480 fact control win32_class: RICHEDIT50W
+1534.480 fact control win32_style: 0x52213044
+1534.480 fact control win32_exstyle: 0x00000000
+1534.480 fact control accessible: none
+1534.480 fact control nested: False
+1534.480 fact control quill_style: False
+1534.480 fact control wrap: True
+1534.480 fact control text_at_construction: False
+1534.480 fact control emulate_system_edit: True
+1534.480 fact control selection_events: False
+1534.480 fact control read_only: False
+1534.480 fact control named: False
+1534.480 fact control parents: ScrolledWindow
+1534.480 fact accessibility acc_role: editable text
+1534.480 fact accessibility acc_name: Sample text:
+1534.480 fact accessibility acc_value_length: 1525
+1534.480 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1534.480 fact accessibility acc_state: None
+1535.572 answer speech: Correct: it read what I moved to
+1535.572 answer braille: Right text, but the cursor is missing or in the wrong place
+1535.572 answer notes: same two blank cells.
+
+B09 Bare, with selection events and a focus event sent by hand
+Control: B01 + ENM_SELCHANGE + NotifyWinEvent(EVENT_OBJECT_FOCUS) on focus
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Notes: again two blank cells at the start of every line.
+Native: wx_class=TextCtrl, wx_style=0x000080A1, wx_name=text, win32_class=RICHEDIT50W, win32_style=0x52213044, win32_exstyle=0x00000000, accessible=none, nested=False, quill_style=False, wrap=True, text_at_construction=False, emulate_system_edit=False, selection_events=True, read_only=False, named=False, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Sample text:, acc_value_length=1525, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=1, keys=14, nav_keys=12, caret_moves=9, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 46 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+881.184 step shown: Bare, with selection events and a focus event sent by hand
+881.211 fact control wx_class: TextCtrl
+881.211 fact control wx_style: 0x000080A1
+881.211 fact control wx_name: text
+881.211 fact control win32_class: RICHEDIT50W
+881.211 fact control win32_style: 0x52213044
+881.211 fact control win32_exstyle: 0x00000000
+881.212 fact control accessible: none
+881.212 fact control nested: False
+881.212 fact control quill_style: False
+881.212 fact control wrap: True
+881.212 fact control text_at_construction: False
+881.212 fact control emulate_system_edit: False
+881.212 fact control selection_events: True
+881.212 fact control read_only: False
+881.212 fact control named: False
+881.212 fact control parents: ScrolledWindow
+881.212 fact accessibility acc_role: editable text
+881.212 fact accessibility acc_name: Sample text:
+881.212 fact accessibility acc_value_length: 1525
+881.212 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+881.212 fact accessibility acc_state: None
+890.313 focus sample has focus (TextCtrl)
+891.141 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+892.935 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+893.410 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+893.742 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+894.619 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+895.073 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+895.322 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+895.790 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+897.254 key Right Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.
+897.615 key Right Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.
+897.861 key Right Arrow caret=135 line 4 column 4 | Line 4 of 30. Boston: clear, 54 degrees.
+900.286 key Right Arrow caret=136 line 4 column 5 | Line 4 of 30. Boston: clear, 54 degrees.
+906.315 key Tab caret=151 line 4 column 20 | Line 4 of 30. Boston: clear, 54 degrees.
+925.168 answer speech: Correct: it read what I moved to
+925.168 answer braille: Right text, but the cursor is missing or in the wrong place
+925.168 answer notes: again two blank cells at the start of every line.
+1237.825 step shown: Bare, with selection events and a focus event sent by hand
+1237.847 fact control wx_class: TextCtrl
+1237.847 fact control wx_style: 0x000080A1
+1237.847 fact control wx_name: text
+1237.847 fact control win32_class: RICHEDIT50W
+1237.847 fact control win32_style: 0x52213044
+1237.847 fact control win32_exstyle: 0x00000000
+1237.847 fact control accessible: none
+1237.847 fact control nested: False
+1237.847 fact control quill_style: False
+1237.847 fact control wrap: True
+1237.847 fact control text_at_construction: False
+1237.847 fact control emulate_system_edit: False
+1237.847 fact control selection_events: True
+1237.847 fact control read_only: False
+1237.847 fact control named: False
+1237.847 fact control parents: ScrolledWindow
+1237.847 fact accessibility acc_role: editable text
+1237.847 fact accessibility acc_name: Sample text:
+1237.848 fact accessibility acc_value_length: 1525
+1237.848 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1237.848 fact accessibility acc_state: None
+1239.390 answer speech: Correct: it read what I moved to
+1239.390 answer braille: Right text, but the cursor is missing or in the wrong place
+1239.390 answer notes: again two blank cells at the start of every line.
+1535.582 step shown: Bare, with selection events and a focus event sent by hand
+1535.612 fact control wx_class: TextCtrl
+1535.612 fact control wx_style: 0x000080A1
+1535.612 fact control wx_name: text
+1535.612 fact control win32_class: RICHEDIT50W
+1535.612 fact control win32_style: 0x52213044
+1535.612 fact control win32_exstyle: 0x00000000
+1535.612 fact control accessible: none
+1535.612 fact control nested: False
+1535.612 fact control quill_style: False
+1535.612 fact control wrap: True
+1535.612 fact control text_at_construction: False
+1535.612 fact control emulate_system_edit: False
+1535.612 fact control selection_events: True
+1535.612 fact control read_only: False
+1535.612 fact control named: False
+1535.612 fact control parents: ScrolledWindow
+1535.612 fact accessibility acc_role: editable text
+1535.612 fact accessibility acc_name: Sample text:
+1535.612 fact accessibility acc_value_length: 1525
+1535.612 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1535.612 fact accessibility acc_state: None
+1536.653 answer speech: Correct: it read what I moved to
+1536.653 answer braille: Right text, but the cursor is missing or in the wrong place
+1536.653 answer notes: again two blank cells at the start of every line.
+
+== QUILL: the document editor ==
+
+Q01 QUILL's editor as shipped (both braille fixes on)
+Control: create_richedit_rtf TE_MULTILINE|BORDER_NONE, SES_EMULATESYSEDIT on, final-line fix
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Where each line starts on the display: Further in than that
+The braille cursor is under the character the caret is on: Yes, and it moves with every arrow key
+A cursor routing key moves the caret to that cell: Yes
+Selected text is marked on the display (dots 7 and 8): Yes
+The empty last line shows as a blank line: Yes
+Notes: again two blank cells at the start of every line
+Native: wx_class=TextCtrl, wx_style=0x0020A0A0, wx_name=Document, win32_class=RICHEDIT50W, win32_style=0x52213144, win32_exstyle=0x00000000, surface_kind=richedit_rtf, emulate_system_edit=True, border=False, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Sample text:, acc_value_length=1524, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=1, keys=14, nav_keys=9, caret_moves=10, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 82 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+925.174 step shown: QUILL's editor as shipped (both braille fixes on)
+925.607 fact control wx_class: TextCtrl
+925.607 fact control wx_style: 0x0020A0A0
+925.607 fact control wx_name: Document
+925.607 fact control win32_class: RICHEDIT50W
+925.607 fact control win32_style: 0x52213144
+925.607 fact control win32_exstyle: 0x00000000
+925.607 fact control surface_kind: richedit_rtf
+925.607 fact control emulate_system_edit: True
+925.607 fact control border: False
+925.607 fact control parents: ScrolledWindow
+925.607 fact accessibility acc_role: editable text
+925.607 fact accessibility acc_name: Sample text:
+925.607 fact accessibility acc_value_length: 1524
+925.607 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+925.607 fact accessibility acc_state: None
+938.689 focus sample has focus (TextCtrl)
+944.036 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+945.205 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+945.426 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.
+945.693 key Right Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.
+946.885 key Ctrl+End caret=1524 line 32 column 1 | 
+947.938 key End caret=1524 line 32 column 1 | 
+948.368 key Enter caret=1525 line 33 column 1 | 
+948.708 key Up Arrow caret=1524 line 32 column 1 | 
+949.042 key Down Arrow caret=1525 line 33 column 1 | 
+949.386 key Down Arrow caret=1525 line 33 column 1 | 
+954.457 key T caret=1525 line 33 column 1 | 
+954.706 key E caret=1526 line 33 column 2 | t
+956.426 key Tab caret=1527 line 33 column 3 | te
+1005.125 answer speech: Correct: it read what I moved to
+1005.125 answer braille: Right text, but the cursor is missing or in the wrong place
+1005.125 answer cell_start: Further in than that
+1005.125 answer cursor_on_char: Yes, and it moves with every arrow key
+1005.125 answer routing: Yes
+1005.125 answer selection_dots: Yes
+1005.125 answer last_line_blank: Yes
+1005.125 answer notes: again two blank cells at the start of every line
+1236.221 step shown: QUILL's editor as shipped (both braille fixes on)
+1236.251 fact control wx_class: TextCtrl
+1236.251 fact control wx_style: 0x0020A0A0
+1236.251 fact control wx_name: Document
+1236.251 fact control win32_class: RICHEDIT50W
+1236.251 fact control win32_style: 0x52213144
+1236.251 fact control win32_exstyle: 0x00000000
+1236.251 fact control surface_kind: richedit_rtf
+1236.251 fact control emulate_system_edit: True
+1236.251 fact control border: False
+1236.251 fact control parents: ScrolledWindow
+1236.251 fact accessibility acc_role: editable text
+1236.251 fact accessibility acc_name: Sample text:
+1236.251 fact accessibility acc_value_length: 1524
+1236.251 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1236.251 fact accessibility acc_state: None
+1237.821 answer speech: Correct: it read what I moved to
+1237.822 answer braille: Right text, but the cursor is missing or in the wrong place
+1237.822 answer cell_start: Further in than that
+1237.822 answer cursor_on_char: Yes, and it moves with every arrow key
+1237.822 answer routing: Yes
+1237.822 answer selection_dots: Yes
+1237.822 answer last_line_blank: Yes
+1237.822 answer notes: again two blank cells at the start of every line
+1536.658 step shown: QUILL's editor as shipped (both braille fixes on)
+1536.685 fact control wx_class: TextCtrl
+1536.685 fact control wx_style: 0x0020A0A0
+1536.685 fact control wx_name: Document
+1536.685 fact control win32_class: RICHEDIT50W
+1536.685 fact control win32_style: 0x52213144
+1536.685 fact control win32_exstyle: 0x00000000
+1536.685 fact control surface_kind: richedit_rtf
+1536.685 fact control emulate_system_edit: True
+1536.685 fact control border: False
+1536.685 fact control parents: ScrolledWindow
+1536.685 fact accessibility acc_role: editable text
+1536.685 fact accessibility acc_name: Sample text:
+1536.685 fact accessibility acc_value_length: 1524
+1536.685 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1536.685 fact accessibility acc_state: None
+1537.912 answer speech: Correct: it read what I moved to
+1537.912 answer braille: Right text, but the cursor is missing or in the wrong place
+1537.912 answer cell_start: Further in than that
+1537.912 answer cursor_on_char: Yes, and it moves with every arrow key
+1537.912 answer routing: Yes
+1537.912 answer selection_dots: Yes
+1537.912 answer last_line_blank: Yes
+1537.912 answer notes: again two blank cells at the start of every line
+
+Q07 The editor as the older rich edit box (RichEdit 2.0)
+Control: native RichEdit20W (riched20.dll), editable; the class JAWS maps to an edit box
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Where each line starts on the display: Further in than that
+The braille cursor is under the character the caret is on: Yes, and it moves with every arrow key
+A cursor routing key moves the caret to that cell: Yes
+Selected text is marked on the display (dots 7 and 8): Yes
+The empty last line shows as a blank line: Yes
+Notes: same two lines indented
+Native: wx_class=Panel, wx_style=0x00080000, wx_name=Document, win32_class=wxWindowNR, win32_style=0x52000000, win32_exstyle=0x00010000, child_classes=RichEdit20W, native_class=RichEdit20W, read_only=False, parents=ScrolledWindow
+Accessibility interface: acc_role=client, acc_name=panel, acc_value=(none), acc_state=None
+Seen by the probe: focus_count=2, keys=21, nav_keys=13, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 58 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+1005.129 step shown: The editor as the older rich edit box (RichEdit 2.0)
+1005.166 fact control wx_class: Panel
+1005.166 fact control wx_style: 0x00080000
+1005.166 fact control wx_name: Document
+1005.166 fact control win32_class: wxWindowNR
+1005.166 fact control win32_style: 0x52000000
+1005.166 fact control win32_exstyle: 0x00010000
+1005.166 fact control child_classes: RichEdit20W
+1005.166 fact control native_class: RichEdit20W
+1005.166 fact control read_only: False
+1005.166 fact control parents: ScrolledWindow
+1005.166 fact accessibility acc_role: client
+1005.166 fact accessibility acc_name: panel
+1005.166 fact accessibility acc_value: (none)
+1005.166 fact accessibility acc_state: None
+1013.778 focus sample has focus (Panel)
+1061.067 answer speech: Correct: it read what I moved to
+1061.067 answer braille: Right text, but the cursor is missing or in the wrong place
+1061.067 answer cell_start: Further in than that
+1061.067 answer cursor_on_char: Yes, and it moves with every arrow key
+1061.067 answer routing: Yes
+1061.067 answer selection_dots: Yes
+1061.067 answer last_line_blank: Yes
+1061.067 answer notes: same two lines indented
+1234.468 step shown: The editor as the older rich edit box (RichEdit 2.0)
+1234.495 fact control wx_class: Panel
+1234.495 fact control wx_style: 0x00080000
+1234.495 fact control wx_name: Document
+1234.495 fact control win32_class: wxWindowNR
+1234.495 fact control win32_style: 0x52000000
+1234.495 fact control win32_exstyle: 0x00010000
+1234.495 fact control child_classes: RichEdit20W
+1234.495 fact control native_class: RichEdit20W
+1234.495 fact control read_only: False
+1234.495 fact control parents: ScrolledWindow
+1234.495 fact accessibility acc_role: client
+1234.495 fact accessibility acc_name: panel
+1234.495 fact accessibility acc_value: (none)
+1234.495 fact accessibility acc_state: None
+1236.216 answer speech: Correct: it read what I moved to
+1236.217 answer braille: Right text, but the cursor is missing or in the wrong place
+1236.217 answer cell_start: Further in than that
+1236.217 answer cursor_on_char: Yes, and it moves with every arrow key
+1236.217 answer routing: Yes
+1236.217 answer selection_dots: Yes
+1236.217 answer last_line_blank: Yes
+1236.217 answer notes: same two lines indented
+1537.916 step shown: The editor as the older rich edit box (RichEdit 2.0)
+1537.942 fact control wx_class: Panel
+1537.942 fact control wx_style: 0x00080000
+1537.942 fact control wx_name: Document
+1537.942 fact control win32_class: wxWindowNR
+1537.942 fact control win32_style: 0x52000000
+1537.942 fact control win32_exstyle: 0x00010000
+1537.942 fact control child_classes: RichEdit20W
+1537.942 fact control native_class: RichEdit20W
+1537.942 fact control read_only: False
+1537.942 fact control parents: ScrolledWindow
+1537.942 fact accessibility acc_role: client
+1537.942 fact accessibility acc_name: panel
+1537.942 fact accessibility acc_value: (none)
+1537.942 fact accessibility acc_state: None
+1539.375 answer speech: Correct: it read what I moved to
+1539.375 answer braille: Right text, but the cursor is missing or in the wrong place
+1539.375 answer cell_start: Further in than that
+1539.375 answer cursor_on_char: Yes, and it moves with every arrow key
+1539.375 answer routing: Yes
+1539.375 answer selection_dots: Yes
+1539.375 answer last_line_blank: Yes
+1539.375 answer notes: same two lines indented
+
+Q08 A read-only older rich edit box (RichEdit 2.0)
+Control: native RichEdit20W (riched20.dll), read-only
+Speech: Correct: it read what I moved to
+Braille: Right text, but the cursor is missing or in the wrong place
+Where each line starts on the display: Further in than that
+The braille cursor is under the character the caret is on: Yes, and it moves with every arrow key
+A cursor routing key moves the caret to that cell: Yes
+Ctrl+Home, Ctrl+End and Page Down each moved the display: Yes
+Notes: same deal, two blank lines
+Native: wx_class=Panel, wx_style=0x00080000, wx_name=Document, win32_class=wxWindowNR, win32_style=0x52000000, win32_exstyle=0x00010000, child_classes=RichEdit20W, native_class=RichEdit20W, read_only=True, parents=ScrolledWindow
+Accessibility interface: acc_role=client, acc_name=panel, acc_value=(none), acc_state=None
+Seen by the probe: focus_count=2, keys=22, nav_keys=15, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 57 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+1061.072 step shown: A read-only older rich edit box (RichEdit 2.0)
+1061.099 fact control wx_class: Panel
+1061.099 fact control wx_style: 0x00080000
+1061.099 fact control wx_name: Document
+1061.099 fact control win32_class: wxWindowNR
+1061.099 fact control win32_style: 0x52000000
+1061.099 fact control win32_exstyle: 0x00010000
+1061.099 fact control child_classes: RichEdit20W
+1061.099 fact control native_class: RichEdit20W
+1061.099 fact control read_only: True
+1061.099 fact control parents: ScrolledWindow
+1061.099 fact accessibility acc_role: client
+1061.099 fact accessibility acc_name: panel
+1061.099 fact accessibility acc_value: (none)
+1061.099 fact accessibility acc_state: None
+1065.300 focus sample has focus (Panel)
+1115.713 answer speech: Correct: it read what I moved to
+1115.713 answer braille: Right text, but the cursor is missing or in the wrong place
+1115.713 answer cell_start: Further in than that
+1115.713 answer cursor_on_char: Yes, and it moves with every arrow key
+1115.713 answer routing: Yes
+1115.713 answer follows_keys: Yes
+1115.713 answer notes: same deal, two blank lines
+1232.624 step shown: A read-only older rich edit box (RichEdit 2.0)
+1232.649 fact control wx_class: Panel
+1232.649 fact control wx_style: 0x00080000
+1232.649 fact control wx_name: Document
+1232.649 fact control win32_class: wxWindowNR
+1232.649 fact control win32_style: 0x52000000
+1232.649 fact control win32_exstyle: 0x00010000
+1232.649 fact control child_classes: RichEdit20W
+1232.649 fact control native_class: RichEdit20W
+1232.649 fact control read_only: True
+1232.649 fact control parents: ScrolledWindow
+1232.649 fact accessibility acc_role: client
+1232.649 fact accessibility acc_name: panel
+1232.649 fact accessibility acc_value: (none)
+1232.649 fact accessibility acc_state: None
+1234.463 answer speech: Correct: it read what I moved to
+1234.463 answer braille: Right text, but the cursor is missing or in the wrong place
+1234.463 answer cell_start: Further in than that
+1234.463 answer cursor_on_char: Yes, and it moves with every arrow key
+1234.463 answer routing: Yes
+1234.463 answer follows_keys: Yes
+1234.463 answer notes: same deal, two blank lines
+1539.382 step shown: A read-only older rich edit box (RichEdit 2.0)
+1539.407 fact control wx_class: Panel
+1539.407 fact control wx_style: 0x00080000
+1539.407 fact control wx_name: Document
+1539.407 fact control win32_class: wxWindowNR
+1539.407 fact control win32_style: 0x52000000
+1539.407 fact control win32_exstyle: 0x00010000
+1539.407 fact control child_classes: RichEdit20W
+1539.407 fact control native_class: RichEdit20W
+1539.407 fact control read_only: True
+1539.407 fact control parents: ScrolledWindow
+1539.407 fact accessibility acc_role: client
+1539.407 fact accessibility acc_name: panel
+1539.407 fact accessibility acc_value: (none)
+1539.407 fact accessibility acc_state: None
+1540.679 answer speech: Correct: it read what I moved to
+1540.679 answer braille: Right text, but the cursor is missing or in the wrong place
+1540.679 answer cell_start: Further in than that
+1540.679 answer cursor_on_char: Yes, and it moves with every arrow key
+1540.679 answer routing: Yes
+1540.679 answer follows_keys: Yes
+1540.679 answer notes: same deal, two blank lines
+
+== 1.5 Candidate editors ==
+
+K01 Editor candidate: the toolkit's plain edit box
+Control: surfaces.wxplain, border=True, text set after creation
+Speech: Correct: it read what I moved to
+Braille: Correct: right text, cursor in the right place
+Where each line starts on the display: Further in than that
+The braille cursor is under the character the caret is on: Yes, and it moves with every arrow key
+A cursor routing key moves the caret to that cell: Yes
+Selected text is marked on the display (dots 7 and 8): Yes
+The empty last line shows as a blank line: Yes
+Notes: same two line indent
+DOUBLE-CHECK: braille was marked correct, but cell_start was not: check this step
+Native: wx_class=TextCtrl, wx_style=0x00000021, wx_name=text, win32_class=Edit, win32_style=0x52211044, win32_exstyle=0x00000200, surface=wxplain, surface_class=Edit, border=True, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=Sample text:, acc_value_length=1554, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=4, keys=32, nav_keys=20, caret_moves=42, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 82 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+1115.718 step shown: Editor candidate: the toolkit's plain edit box
+1115.748 fact control wx_class: TextCtrl
+1115.748 fact control wx_style: 0x00000021
+1115.748 fact control wx_name: text
+1115.748 fact control win32_class: Edit
+1115.748 fact control win32_style: 0x52211044
+1115.748 fact control win32_exstyle: 0x00000200
+1115.748 fact control surface: wxplain
+1115.748 fact control surface_class: Edit
+1115.748 fact control border: True
+1115.748 fact control parents: ScrolledWindow
+1115.748 fact accessibility acc_role: editable text
+1115.748 fact accessibility acc_name: Sample text:
+1115.748 fact accessibility acc_value_length: 1554
+1115.748 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1115.748 fact accessibility acc_state: None
+1126.324 focus sample has focus (TextCtrl)
+1127.214 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+1127.557 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+1128.339 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+1129.056 key Ctrl+End caret=1524 line 32 column 1 | 
+1130.618 key Up Arrow caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.
+1132.849 key Up Arrow caret=1435 line 30 column 1 | Line 29 of 30. Austin: hazy, 79 degrees.
+1133.608 key Right Arrow caret=1436 line 30 column 2 | Line 29 of 30. Austin: hazy, 79 degrees.
+1133.971 key Tab caret=1436 line 30 column 2 | Line 29 of 30. Austin: hazy, 79 degrees.
+1150.911 focus sample has focus (TextCtrl)
+1151.794 key Home caret=1435 line 30 column 1 | Line 29 of 30. Austin: hazy, 79 degrees.
+1152.171 key Right Arrow caret=1436 line 30 column 2 | Line 29 of 30. Austin: hazy, 79 degrees.
+1152.490 key Right Arrow caret=1437 line 30 column 3 | Line 29 of 30. Austin: hazy, 79 degrees.
+1152.985 key Shift+Right Arrow caret=1438 line 30 column 3 selected=1 | Line 29 of 30. Austin: hazy, 79 degrees.
+1155.186 key Right Arrow caret=1438 line 30 column 4 | Line 29 of 30. Austin: hazy, 79 degrees.
+1155.725 key Right Arrow caret=1439 line 30 column 5 | Line 29 of 30. Austin: hazy, 79 degrees.
+1156.646 key Right Arrow caret=1440 line 30 column 6 | Line 29 of 30. Austin: hazy, 79 degrees.
+1158.302 key Ctrl+A caret=1524 line 1 column 1 selected=1524 | Line 1 of 30. Tucson: windy, 51 degrees.
+1160.161 key Down Arrow caret=1524 line 32 column 1 | 
+1161.683 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.
+1162.433 key Right Arrow caret=1 line 1 column 2 | Line 1 of 30. Tucson: windy, 51 degrees.
+1166.181 focus sample has focus (TextCtrl)
+1174.991 focus sample has focus (TextCtrl)
+1177.098 key Right Arrow caret=2 line 1 column 3 | Line 1 of 30. Tucson: windy, 51 degrees.
+1177.503 key Left Arrow caret=1 line 1 column 2 | Line 1 of 30. Tucson: windy, 51 degrees.
+1178.302 key Ctrl+Shift+key 0xFC caret=1 line 1 column 2 | Line 1 of 30. Tucson: windy, 51 degrees.
+1178.317 key Ctrl+Shift+Right Arrow caret=5 line 1 column 2 selected=4 | Line 1 of 30. Tucson: windy, 51 degrees.
+1182.074 key Escape caret=5 line 1 column 2 selected=4 | Line 1 of 30. Tucson: windy, 51 degrees.
+1182.478 key Tab caret=5 line 1 column 2 selected=4 | Line 1 of 30. Tucson: windy, 51 degrees.
+1194.755 answer speech: Correct: it read what I moved to
+1194.755 answer braille: Correct: right text, cursor in the right place
+1194.755 answer cell_start: Further in than that
+1194.755 answer cursor_on_char: Yes, and it moves with every arrow key
+1194.755 answer routing: Yes
+1194.755 answer selection_dots: Yes
+1194.755 answer last_line_blank: Yes
+1194.755 answer notes: same two line indent
+1230.553 step shown: Editor candidate: the toolkit's plain edit box
+1230.582 fact control wx_class: TextCtrl
+1230.582 fact control wx_style: 0x00000021
+1230.582 fact control wx_name: text
+1230.582 fact control win32_class: Edit
+1230.582 fact control win32_style: 0x52211044
+1230.582 fact control win32_exstyle: 0x00000200
+1230.582 fact control surface: wxplain
+1230.582 fact control surface_class: Edit
+1230.582 fact control border: True
+1230.582 fact control parents: ScrolledWindow
+1230.582 fact accessibility acc_role: editable text
+1230.582 fact accessibility acc_name: Sample text:
+1230.582 fact accessibility acc_value_length: 1554
+1230.582 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1230.582 fact accessibility acc_state: None
+1232.619 answer speech: Correct: it read what I moved to
+1232.619 answer braille: Correct: right text, cursor in the right place
+1232.619 answer cell_start: Further in than that
+1232.619 answer cursor_on_char: Yes, and it moves with every arrow key
+1232.619 answer routing: Yes
+1232.619 answer selection_dots: Yes
+1232.619 answer last_line_blank: Yes
+1232.619 answer notes: same two line indent
+1540.682 step shown: Editor candidate: the toolkit's plain edit box
+1540.712 fact control wx_class: TextCtrl
+1540.712 fact control wx_style: 0x00000021
+1540.712 fact control wx_name: text
+1540.712 fact control win32_class: Edit
+1540.712 fact control win32_style: 0x52211044
+1540.712 fact control win32_exstyle: 0x00000200
+1540.712 fact control surface: wxplain
+1540.712 fact control surface_class: Edit
+1540.712 fact control border: True
+1540.712 fact control parents: ScrolledWindow
+1540.712 fact accessibility acc_role: editable text
+1540.712 fact accessibility acc_name: Sample text:
+1540.712 fact accessibility acc_value_length: 1554
+1540.712 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1540.712 fact accessibility acc_state: None
+1541.945 answer speech: Correct: it read what I moved to
+1541.945 answer braille: Correct: right text, cursor in the right place
+1541.945 answer cell_start: Further in than that
+1541.945 answer cursor_on_char: Yes, and it moves with every arrow key
+1541.945 answer routing: Yes
+1541.945 answer selection_dots: Yes
+1541.945 answer last_line_blank: Yes
+1541.945 answer notes: same two line indent
+
+K02 Editor candidate: a raw Windows edit box
+Control: surfaces.rawedit, border=True, text set after creation
+Speech: Not answered
+Braille: Not answered
+Where each line starts on the display: Not answered
+The braille cursor is under the character the caret is on: Not answered
+A cursor routing key moves the caret to that cell: Not answered
+Selected text is marked on the display (dots 7 and 8): Not answered
+The empty last line shows as a blank line: Not answered
+Native: wx_class=Panel, wx_style=0x00080000, wx_name=Document, win32_class=wxWindowNR, win32_style=0x52000000, win32_exstyle=0x00010000, child_classes=Edit, surface=rawedit, surface_class=Edit, border=True, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=(none), acc_value_length=1554, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=2, keys=1, nav_keys=1, caret_moves=0, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 20 seconds over 3 visit(s)
+Timeline (seconds since the tool started, what happened):
+1194.761 step shown: Editor candidate: a raw Windows edit box
+1194.798 fact control wx_class: Panel
+1194.798 fact control wx_style: 0x00080000
+1194.798 fact control wx_name: Document
+1194.798 fact control win32_class: wxWindowNR
+1194.798 fact control win32_style: 0x52000000
+1194.798 fact control win32_exstyle: 0x00010000
+1194.798 fact control child_classes: Edit
+1194.798 fact control surface: rawedit
+1194.798 fact control surface_class: Edit
+1194.798 fact control border: True
+1194.798 fact control parents: ScrolledWindow
+1194.798 fact accessibility acc_role: editable text
+1194.798 fact accessibility acc_name: (none)
+1194.798 fact accessibility acc_value_length: 1554
+1194.798 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1194.798 fact accessibility acc_state: None
+1197.195 focus sample has focus (Edit)
+1198.052 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+1204.549 focus sample has focus (Edit)
+1211.243 answer speech: Not answered
+1211.243 answer braille: Not answered
+1211.243 answer cell_start: Not answered
+1211.243 answer cursor_on_char: Not answered
+1211.243 answer routing: Not answered
+1211.243 answer selection_dots: Not answered
+1211.243 answer last_line_blank: Not answered
+1227.378 step shown: Editor candidate: a raw Windows edit box
+1227.411 fact control wx_class: Panel
+1227.411 fact control wx_style: 0x00080000
+1227.411 fact control wx_name: Document
+1227.411 fact control win32_class: wxWindowNR
+1227.411 fact control win32_style: 0x52000000
+1227.411 fact control win32_exstyle: 0x00010000
+1227.411 fact control child_classes: Edit
+1227.411 fact control surface: rawedit
+1227.411 fact control surface_class: Edit
+1227.411 fact control border: True
+1227.411 fact control parents: ScrolledWindow
+1227.411 fact accessibility acc_role: editable text
+1227.411 fact accessibility acc_name: (none)
+1227.411 fact accessibility acc_value_length: 1554
+1227.411 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1227.411 fact accessibility acc_state: None
+1230.548 answer speech: Not answered
+1230.549 answer braille: Not answered
+1230.549 answer cell_start: Not answered
+1230.549 answer cursor_on_char: Not answered
+1230.549 answer routing: Not answered
+1230.549 answer selection_dots: Not answered
+1230.549 answer last_line_blank: Not answered
+1541.948 step shown: Editor candidate: a raw Windows edit box
+1541.973 fact control wx_class: Panel
+1541.973 fact control wx_style: 0x00080000
+1541.973 fact control wx_name: Document
+1541.973 fact control win32_class: wxWindowNR
+1541.973 fact control win32_style: 0x52000000
+1541.973 fact control win32_exstyle: 0x00010000
+1541.973 fact control child_classes: Edit
+1541.973 fact control surface: rawedit
+1541.973 fact control surface_class: Edit
+1541.973 fact control border: True
+1541.973 fact control parents: ScrolledWindow
+1541.973 fact accessibility acc_role: editable text
+1541.973 fact accessibility acc_name: (none)
+1541.973 fact accessibility acc_value_length: 1554
+1541.973 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1541.973 fact accessibility acc_state: None
+1543.402 answer speech: Not answered
+1543.403 answer braille: Not answered
+1543.403 answer cell_start: Not answered
+1543.403 answer cursor_on_char: Not answered
+1543.403 answer routing: Not answered
+1543.403 answer selection_dots: Not answered
+1543.403 answer last_line_blank: Not answered
+
+K04 Editor candidate: a raw Windows edit box, no border
+Control: surfaces.rawedit, border=False, text set after creation
+Speech: Not answered
+Braille: Not answered
+Where each line starts on the display: Not answered
+The braille cursor is under the character the caret is on: Not answered
+A cursor routing key moves the caret to that cell: Not answered
+Selected text is marked on the display (dots 7 and 8): Not answered
+The empty last line shows as a blank line: Not answered
+Native: wx_class=Panel, wx_style=0x00080000, wx_name=Document, win32_class=wxWindowNR, win32_style=0x52000000, win32_exstyle=0x00010000, child_classes=Edit, surface=rawedit, surface_class=Edit, border=False, parents=ScrolledWindow
+Accessibility interface: acc_role=editable text, acc_name=(none), acc_value_length=1554, acc_value_start=Line 1 of 30. Tucson: windy, 51 degrees., acc_state=None
+Seen by the probe: focus_count=1, keys=3, nav_keys=3, caret_moves=2, last_position=-1, last_line=-1, selection_changes=0, unwatched=False
+Time on step: 18 seconds over 2 visit(s)
+Timeline (seconds since the tool started, what happened):
+1211.248 step shown: Editor candidate: a raw Windows edit box, no border
+1211.287 fact control wx_class: Panel
+1211.287 fact control wx_style: 0x00080000
+1211.287 fact control wx_name: Document
+1211.287 fact control win32_class: wxWindowNR
+1211.287 fact control win32_style: 0x52000000
+1211.287 fact control win32_exstyle: 0x00010000
+1211.287 fact control child_classes: Edit
+1211.287 fact control surface: rawedit
+1211.287 fact control surface_class: Edit
+1211.287 fact control border: False
+1211.287 fact control parents: ScrolledWindow
+1211.287 fact accessibility acc_role: editable text
+1211.287 fact accessibility acc_name: (none)
+1211.287 fact accessibility acc_value_length: 1554
+1211.287 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1211.287 fact accessibility acc_state: None
+1213.707 focus sample has focus (Edit)
+1216.337 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.
+1217.732 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.
+1218.661 key Right Arrow caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.
+1227.375 answer speech: Not answered
+1227.375 answer braille: Not answered
+1227.375 answer cell_start: Not answered
+1227.375 answer cursor_on_char: Not answered
+1227.375 answer routing: Not answered
+1227.375 answer selection_dots: Not answered
+1227.375 answer last_line_blank: Not answered
+1543.407 step shown: Editor candidate: a raw Windows edit box, no border
+1543.437 fact control wx_class: Panel
+1543.437 fact control wx_style: 0x00080000
+1543.437 fact control wx_name: Document
+1543.437 fact control win32_class: wxWindowNR
+1543.437 fact control win32_style: 0x52000000
+1543.437 fact control win32_exstyle: 0x00010000
+1543.437 fact control child_classes: Edit
+1543.437 fact control surface: rawedit
+1543.437 fact control surface_class: Edit
+1543.437 fact control border: False
+1543.437 fact control parents: ScrolledWindow
+1543.437 fact accessibility acc_role: editable text
+1543.437 fact accessibility acc_name: (none)
+1543.437 fact accessibility acc_value_length: 1554
+1543.437 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.
+1543.437 fact accessibility acc_state: None
+1545.629 answer speech: Not answered
+1545.629 answer braille: Not answered
+1545.629 answer cell_start: Not answered
+1545.629 answer cursor_on_char: Not answered
+1545.629 answer routing: Not answered
+1545.629 answer selection_dots: Not answered
+1545.629 answer last_line_blank: Not answered
+
+MACHINE-READABLE COPY (please leave this in when you send the report)
+-----BEGIN QUILL PROBE JSON-----
+{
+"format": 2,
+"version": "1.5.0",
+"written": "2026-12-07T11:11:07",
+"setup": {
+"Screen reader": "JAWS",
+"Screen reader version": "2027.2611.275.400",
+"Braille display": "Mantisq40",
+"Display cells": "40",
+"Display connection": "Bluetooth",
+"Braille output": "Contracted",
+"Braille mode": "JAWS Structured",
+"Flash messages": "3",
+"JAWS settings name": "Default settings. _core.cp314-win_amd64.pyd, _ c o r e . c p 314 - w i n _ a m d 64 . p y d",
+"Screen scaling mode": "Per-monitor aware (as the QUILL apps are today)",
+"Name or contact": "(removed)",
+"Test set": "Decision set: 15 steps, about 10 minutes (start here)",
+"JAWS braille setting": "off"
+},
+"environment": {
+"probe_version": "1.5.0",
+"report_format": 2,
+"windows": "Windows-11-10.0.26300-SP0",
+"python": "3.14.8",
+"wxpython": "4.3.2 msw (phoenix) wxWidgets 3.3.4",
+"frozen": true,
+"readers_running": {
+"JAWS": "C:\\Program Files\\Freedom Scientific\\JAWS\\2027\\jfw.exe (28.1.6.0)"
+},
+"dpi_mode": "permonitor",
+"dpi_awareness_actual": "per-monitor",
+"windows_scale_percent": 100,
+"display_scale_percent": 100,
+"locale": null,
+"bridges": {
+"prism": "Prism JAWS",
+"accessible_output2": "accessible_output2 Jaws"
+},
+"jaws_braille_setting": "off (QuillBrailleProbe.jcf is in none of 3 JAWS settings folder(s))",
+"log_file": "C:\\Users\\(user)\\Documents\\QUILL Braille Probe\\braille-probe-log-20261207-104456.txt"
+},
+"results": {
+"M02": {
+"title": "Multi-line read-only box, plain (the family default)",
+"group": "Multi-line text",
+"speech": "Correct: it read what I moved to",
+"braille": "Correct: right text, cursor in the right place",
+"after": "Not answered",
+"notes": "everything worked but each line was prefaced with two blank cells.",
+"checks": {
+"cell_start": "In the first cell",
+"cursor_on_char": "Yes, and it moves with every arrow key",
+"routing": "Yes",
+"follows_keys": "Yes"
+},
+"seconds": 231.43013809999684,
+"visits": 2,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x00000031",
+"wx_name": "text",
+"win32_class": "Edit",
+"win32_style": "0x52211844",
+"win32_exstyle": "0x00000200",
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Sample text:",
+"acc_value_length": 1552,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 234.356 step shown: Multi-line read-only box, plain (the family default)",
+" 234.735 fact control wx_class: TextCtrl",
+" 234.735 fact control wx_style: 0x00000031",
+" 234.735 fact control wx_name: text",
+" 234.735 fact control win32_class: Edit",
+" 234.735 fact control win32_style: 0x52211844",
+" 234.735 fact control win32_exstyle: 0x00000200",
+" 234.735 fact control parents: ScrolledWindow",
+" 234.736 fact accessibility acc_role: editable text",
+" 234.736 fact accessibility acc_name: Sample text:",
+" 234.736 fact accessibility acc_value_length: 1552",
+" 234.736 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 234.736 fact accessibility acc_state: None",
+" 282.815 focus sample has focus (TextCtrl)",
+" 284.140 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 286.346 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 286.775 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 289.899 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 293.117 key Right Arrow caret=43 line 2 column 2 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 294.517 key Down Arrow caret=93 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 297.060 key Down Arrow caret=136 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 298.297 key Down Arrow caret=178 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 299.419 key Down Arrow caret=219 line 6 column 2 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 302.141 key Ctrl+Right Arrow caret=223 line 6 column 6 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 302.503 key Ctrl+Right Arrow caret=225 line 6 column 8 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 302.759 key Ctrl+Right Arrow caret=228 line 6 column 11 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 303.626 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 304.487 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 304.885 key Right Arrow caret=43 line 2 column 2 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 305.160 key Right Arrow caret=44 line 2 column 3 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 305.360 key Right Arrow caret=45 line 2 column 4 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 305.542 key Right Arrow caret=46 line 2 column 5 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 305.991 key Down Arrow caret=96 line 3 column 5 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 306.721 key Ctrl+End caret=1552 line 31 column 48 | Line 30 of 30. Chicago: light rain, 80 degrees.",
+" 308.601 key Up Arrow caret=1503 line 30 column 41 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 311.580 key Up Arrow caret=1460 line 29 column 41 | Line 28 of 30. Boston: clear, 78 degrees.",
+" 312.158 key Right Arrow caret=1461 line 29 column 42 | Line 28 of 30. Boston: clear, 78 degrees.",
+" 312.603 key Left Arrow caret=1460 line 29 column 41 | Line 28 of 30. Boston: clear, 78 degrees.",
+" 313.818 key Tab caret=1460 line 29 column 41 | Line 28 of 30. Boston: clear, 78 degrees.",
+" 330.357 focus sample has focus (TextCtrl)",
+" 331.481 key Down Arrow caret=1503 line 30 column 41 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 333.305 key Home caret=1463 line 30 column 1 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 335.558 key Tab caret=1463 line 30 column 1 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 348.422 focus sample has focus (TextCtrl)",
+" 349.601 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 350.065 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 350.317 key Down Arrow caret=92 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 350.503 key Down Arrow caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 350.675 key Down Arrow caret=177 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 351.055 key Right Arrow caret=178 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 351.549 key Right Arrow caret=179 line 5 column 3 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 351.825 key Right Arrow caret=180 line 5 column 4 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 352.047 key Right Arrow caret=181 line 5 column 5 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 352.379 key Right Arrow caret=182 line 5 column 6 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 352.665 key Right Arrow caret=183 line 5 column 7 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 352.973 key Right Arrow caret=184 line 5 column 8 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 353.286 key Right Arrow caret=185 line 5 column 9 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 357.646 key Tab caret=195 line 5 column 19 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 370.490 answer Everything was right (Alt+G)",
+" 370.490 answer speech: Correct: it read what I moved to",
+" 370.490 answer braille: Correct: right text, cursor in the right place",
+" 370.490 answer cell_start: In the first cell",
+" 370.490 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 370.490 answer routing: Yes",
+" 370.490 answer follows_keys: Yes",
+" 522.610 step shown: Multi-line read-only box, plain (the family default)",
+" 522.637 fact control wx_class: TextCtrl",
+" 522.638 fact control wx_style: 0x00000031",
+" 522.638 fact control wx_name: text",
+" 522.638 fact control win32_class: Edit",
+" 522.638 fact control win32_style: 0x52211844",
+" 522.638 fact control win32_exstyle: 0x00000200",
+" 522.638 fact control parents: ScrolledWindow",
+" 522.638 fact accessibility acc_role: editable text",
+" 522.638 fact accessibility acc_name: Sample text:",
+" 522.638 fact accessibility acc_value_length: 1552",
+" 522.638 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 522.638 fact accessibility acc_state: None",
+" 523.428 focus sample has focus (TextCtrl)",
+" 525.110 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 526.281 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 527.561 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 529.614 key Down Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 531.280 key Down Arrow caret=92 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 533.800 key Down Arrow caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 535.038 key Down Arrow caret=177 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 536.134 key Right Arrow caret=178 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 536.921 key Left Arrow caret=177 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 537.169 key Left Arrow caret=175 line 4 column 41 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 537.510 key Left Arrow caret=174 line 4 column 40 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 537.849 key Left Arrow caret=173 line 4 column 39 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 539.847 key Home caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 542.535 key Home caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 543.634 key Down Arrow caret=177 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 545.022 key Up Arrow caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 546.216 key Home caret=135 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 547.432 key Up Arrow caret=92 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 547.993 key Home caret=92 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 548.832 key Up Arrow caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 552.024 key Tab caret=42 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 618.792 answer speech: Correct: it read what I moved to",
+" 618.792 answer braille: Correct: right text, cursor in the right place",
+" 618.792 answer cell_start: In the first cell",
+" 618.792 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 618.792 answer routing: Yes",
+" 618.792 answer follows_keys: Yes",
+" 618.792 answer notes: everything worked but each line was prefaced with two blank cells."
+],
+"observed": {
+"focus_count": 4,
+"keys": 68,
+"nav_keys": 59,
+"caret_moves": 52,
+"last_position": 42,
+"last_line": 2,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"B01": {
+"title": "A bare rich edit box",
+"group": "1.5 Finding the cause: a bare rich edit box",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "everything wored but there were two blank cells at the start of each line",
+"checks": {},
+"seconds": 81.24455920001492,
+"visits": 3,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x000080A1",
+"wx_name": "text",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213044",
+"win32_exstyle": "0x00000000",
+"accessible": "none",
+"nested": false,
+"quill_style": false,
+"wrap": true,
+"text_at_construction": false,
+"emulate_system_edit": false,
+"selection_events": false,
+"read_only": false,
+"named": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Sample text:",
+"acc_value_length": 1525,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 370.499 step shown: A bare rich edit box",
+" 370.534 fact control wx_class: TextCtrl",
+" 370.534 fact control wx_style: 0x000080A1",
+" 370.534 fact control wx_name: text",
+" 370.534 fact control win32_class: RICHEDIT50W",
+" 370.534 fact control win32_style: 0x52213044",
+" 370.534 fact control win32_exstyle: 0x00000000",
+" 370.534 fact control accessible: none",
+" 370.534 fact control nested: False",
+" 370.534 fact control quill_style: False",
+" 370.534 fact control wrap: True",
+" 370.534 fact control text_at_construction: False",
+" 370.534 fact control emulate_system_edit: False",
+" 370.534 fact control selection_events: False",
+" 370.534 fact control read_only: False",
+" 370.534 fact control named: False",
+" 370.534 fact control parents: ScrolledWindow",
+" 370.534 fact accessibility acc_role: editable text",
+" 370.534 fact accessibility acc_name: Sample text:",
+" 370.534 fact accessibility acc_value_length: 1525",
+" 370.534 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 370.534 fact accessibility acc_state: None",
+" 384.856 focus sample has focus (TextCtrl)",
+" 386.020 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 387.911 key Shift+Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 390.262 focus sample has focus (TextCtrl)",
+" 390.925 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 391.898 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 392.211 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 392.619 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 400.090 key Home caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 400.515 key Right Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 400.899 key Left Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 403.128 key Down Arrow caret=173 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 404.784 key Up Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 405.102 key Up Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 406.357 key Home caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 407.467 key Shift+Tab caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 412.777 focus sample has focus (TextCtrl)",
+" 413.206 key Tab caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 420.037 answer Everything was right (Alt+G)",
+" 420.038 answer speech: Correct: it read what I moved to",
+" 420.038 answer braille: Correct: right text, cursor in the right place",
+" 512.943 step shown: A bare rich edit box",
+" 512.968 fact control wx_class: TextCtrl",
+" 512.968 fact control wx_style: 0x000080A1",
+" 512.968 fact control wx_name: text",
+" 512.968 fact control win32_class: RICHEDIT50W",
+" 512.968 fact control win32_style: 0x52213044",
+" 512.968 fact control win32_exstyle: 0x00000000",
+" 512.968 fact control accessible: none",
+" 512.968 fact control nested: False",
+" 512.968 fact control quill_style: False",
+" 512.968 fact control wrap: True",
+" 512.968 fact control text_at_construction: False",
+" 512.968 fact control emulate_system_edit: False",
+" 512.968 fact control selection_events: False",
+" 512.968 fact control read_only: False",
+" 512.968 fact control named: False",
+" 512.968 fact control parents: ScrolledWindow",
+" 512.968 fact accessibility acc_role: editable text",
+" 512.968 fact accessibility acc_name: Sample text:",
+" 512.968 fact accessibility acc_value_length: 1525",
+" 512.968 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 512.968 fact accessibility acc_state: None",
+" 514.696 focus sample has focus (TextCtrl)",
+" 516.068 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 517.062 key Home caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 519.626 key Tab caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 520.324 focus sample has focus (TextCtrl)",
+" 520.679 key Shift+Tab caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 522.604 answer speech: Correct: it read what I moved to",
+" 522.604 answer braille: Correct: right text, cursor in the right place",
+" 618.796 step shown: A bare rich edit box",
+" 618.824 fact control wx_class: TextCtrl",
+" 618.824 fact control wx_style: 0x000080A1",
+" 618.824 fact control wx_name: text",
+" 618.824 fact control win32_class: RICHEDIT50W",
+" 618.824 fact control win32_style: 0x52213044",
+" 618.824 fact control win32_exstyle: 0x00000000",
+" 618.824 fact control accessible: none",
+" 618.824 fact control nested: False",
+" 618.824 fact control quill_style: False",
+" 618.824 fact control wrap: True",
+" 618.824 fact control text_at_construction: False",
+" 618.824 fact control emulate_system_edit: False",
+" 618.824 fact control selection_events: False",
+" 618.824 fact control read_only: False",
+" 618.824 fact control named: False",
+" 618.824 fact control parents: ScrolledWindow",
+" 618.824 fact accessibility acc_role: editable text",
+" 618.824 fact accessibility acc_name: Sample text:",
+" 618.824 fact accessibility acc_value_length: 1525",
+" 618.824 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 618.824 fact accessibility acc_state: None",
+" 620.509 focus sample has focus (TextCtrl)",
+" 620.961 key Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 641.164 answer speech: Correct: it read what I moved to",
+" 641.164 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 641.164 answer notes: everything wored but there were two blank cells at the start of each line"
+],
+"observed": {
+"focus_count": 6,
+"keys": 24,
+"nav_keys": 14,
+"caret_moves": 9,
+"last_position": 0,
+"last_line": 1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"B02": {
+"title": "Bare, plus an accessibility object that gives only a name",
+"group": "1.5 Finding the cause: a bare rich edit box",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "everything is correct but there are two blank cells before the start of the line.",
+"checks": {},
+"seconds": 102.41182550002122,
+"visits": 2,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x000080A1",
+"wx_name": "text",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213044",
+"win32_exstyle": "0x00000000",
+"accessible": "name",
+"nested": false,
+"quill_style": false,
+"wrap": true,
+"text_at_construction": false,
+"emulate_system_edit": false,
+"selection_events": false,
+"read_only": false,
+"named": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "client",
+"acc_name": "Document",
+"acc_value": "(none)",
+"acc_state": null
+},
+"timeline": [
+" 420.042 step shown: Bare, plus an accessibility object that gives only a name",
+" 420.072 fact control wx_class: TextCtrl",
+" 420.072 fact control wx_style: 0x000080A1",
+" 420.072 fact control wx_name: text",
+" 420.072 fact control win32_class: RICHEDIT50W",
+" 420.072 fact control win32_style: 0x52213044",
+" 420.072 fact control win32_exstyle: 0x00000000",
+" 420.072 fact control accessible: name",
+" 420.072 fact control nested: False",
+" 420.072 fact control quill_style: False",
+" 420.072 fact control wrap: True",
+" 420.072 fact control text_at_construction: False",
+" 420.072 fact control emulate_system_edit: False",
+" 420.072 fact control selection_events: False",
+" 420.072 fact control read_only: False",
+" 420.072 fact control named: False",
+" 420.072 fact control parents: ScrolledWindow",
+" 420.072 fact accessibility acc_role: client",
+" 420.072 fact accessibility acc_name: Document",
+" 420.072 fact accessibility acc_value: (none)",
+" 420.072 fact accessibility acc_state: None",
+" 439.559 focus sample has focus (TextCtrl)",
+" 440.331 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 441.055 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 441.439 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 442.347 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 447.451 key Right Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 448.350 key Right Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 448.661 key Right Arrow caret=135 line 4 column 4 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 458.005 key Home caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 458.835 key Up Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 459.150 key Up Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 459.594 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 461.799 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 463.513 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 464.414 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 464.681 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 464.925 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 465.217 key Down Arrow caret=173 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 465.593 key Down Arrow caret=213 line 6 column 1 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 465.946 key Down Arrow caret=260 line 7 column 1 | Line 7 of 30. This line is long on purpose so that it wra...",
+" 466.375 key Down Arrow caret=437 line 8 column 1 | foothills above four thousand feet.",
+" 467.372 key Down Arrow caret=473 line 9 column 1 | Line 8 of 30. Phoenix: sunny, 58 degrees.",
+" 473.342 key Tab caret=473 line 9 column 1 | Line 8 of 30. Phoenix: sunny, 58 degrees.",
+" 512.931 answer speech: Correct: it read what I moved to",
+" 512.931 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 512.931 answer notes: everything is correct but there are two blank cells before the start of the line.",
+" 641.168 step shown: Bare, plus an accessibility object that gives only a name",
+" 641.194 fact control wx_class: TextCtrl",
+" 641.194 fact control wx_style: 0x000080A1",
+" 641.194 fact control wx_name: text",
+" 641.194 fact control win32_class: RICHEDIT50W",
+" 641.194 fact control win32_style: 0x52213044",
+" 641.194 fact control win32_exstyle: 0x00000000",
+" 641.194 fact control accessible: name",
+" 641.194 fact control nested: False",
+" 641.194 fact control quill_style: False",
+" 641.194 fact control wrap: True",
+" 641.194 fact control text_at_construction: False",
+" 641.194 fact control emulate_system_edit: False",
+" 641.194 fact control selection_events: False",
+" 641.194 fact control read_only: False",
+" 641.194 fact control named: False",
+" 641.194 fact control parents: ScrolledWindow",
+" 641.194 fact accessibility acc_role: client",
+" 641.194 fact accessibility acc_name: Document",
+" 641.194 fact accessibility acc_value: (none)",
+" 641.194 fact accessibility acc_state: None",
+" 643.360 focus sample has focus (TextCtrl)",
+" 644.294 key Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 650.895 answer speech: Correct: it read what I moved to",
+" 650.895 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 650.895 answer notes: everything is correct but there are two blank cells before the start of the line."
+],
+"observed": {
+"focus_count": 2,
+"keys": 24,
+"nav_keys": 21,
+"caret_moves": 18,
+"last_position": 0,
+"last_line": 1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"B03": {
+"title": "Bare, plus an accessibility object that gives role, state and value",
+"group": "1.5 Finding the cause: a bare rich edit box",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "Again all worked but two blank cells at the start of every line.",
+"checks": {},
+"seconds": 42.9139497000142,
+"visits": 1,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x000080A1",
+"wx_name": "text",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213044",
+"win32_exstyle": "0x00000000",
+"accessible": "full",
+"nested": false,
+"quill_style": false,
+"wrap": true,
+"text_at_construction": false,
+"emulate_system_edit": false,
+"selection_events": false,
+"read_only": false,
+"named": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Document",
+"acc_value_length": 1524,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 650.899 step shown: Bare, plus an accessibility object that gives role, state and value",
+" 650.929 fact control wx_class: TextCtrl",
+" 650.929 fact control wx_style: 0x000080A1",
+" 650.929 fact control wx_name: text",
+" 650.929 fact control win32_class: RICHEDIT50W",
+" 650.929 fact control win32_style: 0x52213044",
+" 650.929 fact control win32_exstyle: 0x00000000",
+" 650.929 fact control accessible: full",
+" 650.929 fact control nested: False",
+" 650.929 fact control quill_style: False",
+" 650.929 fact control wrap: True",
+" 650.929 fact control text_at_construction: False",
+" 650.929 fact control emulate_system_edit: False",
+" 650.929 fact control selection_events: False",
+" 650.929 fact control read_only: False",
+" 650.929 fact control named: False",
+" 650.929 fact control parents: ScrolledWindow",
+" 650.929 fact accessibility acc_role: editable text",
+" 650.929 fact accessibility acc_name: Document",
+" 650.929 fact accessibility acc_value_length: 1524",
+" 650.929 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 650.929 fact accessibility acc_state: None",
+" 663.652 focus sample has focus (TextCtrl)",
+" 664.591 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 667.631 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 668.899 key Right Arrow caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 671.310 key Tab caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 693.938 answer speech: Correct: it read what I moved to",
+" 693.938 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 693.938 answer notes: Again all worked but two blank cells at the start of every line."
+],
+"observed": {
+"focus_count": 1,
+"keys": 4,
+"nav_keys": 3,
+"caret_moves": 3,
+"last_position": 91,
+"last_line": 3,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"B04": {
+"title": "Bare, inside QUILL's window nesting",
+"group": "1.5 Finding the cause: a bare rich edit box",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "Now there are four blank cells at the start of each line. otherwise things work.",
+"checks": {},
+"seconds": 346.58110799995484,
+"visits": 2,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x000080A1",
+"wx_name": "text",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213044",
+"win32_exstyle": "0x00000000",
+"accessible": "none",
+"nested": true,
+"quill_style": false,
+"wrap": true,
+"text_at_construction": false,
+"emulate_system_edit": false,
+"selection_events": false,
+"read_only": false,
+"named": false,
+"parents": "SplitterWindow/Panel/Notebook/ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "(none)",
+"acc_value_length": 1525,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 693.941 step shown: Bare, inside QUILL's window nesting",
+" 693.982 fact control wx_class: TextCtrl",
+" 693.982 fact control wx_style: 0x000080A1",
+" 693.982 fact control wx_name: text",
+" 693.982 fact control win32_class: RICHEDIT50W",
+" 693.982 fact control win32_style: 0x52213044",
+" 693.982 fact control win32_exstyle: 0x00000000",
+" 693.982 fact control accessible: none",
+" 693.982 fact control nested: True",
+" 693.982 fact control quill_style: False",
+" 693.982 fact control wrap: True",
+" 693.982 fact control text_at_construction: False",
+" 693.982 fact control emulate_system_edit: False",
+" 693.982 fact control selection_events: False",
+" 693.982 fact control read_only: False",
+" 693.982 fact control named: False",
+" 693.982 fact control parents: SplitterWindow/Panel/Notebook/ScrolledWindow",
+" 693.982 fact accessibility acc_role: editable text",
+" 693.982 fact accessibility acc_name: (none)",
+" 693.982 fact accessibility acc_value_length: 1525",
+" 693.982 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 693.982 fact accessibility acc_state: None",
+" 711.390 focus sample has focus (TextCtrl)",
+" 712.695 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 713.885 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 714.449 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 716.155 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 720.457 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 721.692 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 724.073 key Right Arrow caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 724.398 key Right Arrow caret=92 line 3 column 3 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 724.618 key Right Arrow caret=93 line 3 column 4 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 724.998 key Left Arrow caret=92 line 3 column 3 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 725.338 key Down Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 728.699 key Right Arrow caret=135 line 4 column 4 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 730.618 key Left Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 731.340 key Left Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 731.657 key Left Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 731.997 key Left Arrow caret=131 line 3 column 42 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 732.427 key Left Arrow caret=130 line 3 column 41 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 733.259 key Down Arrow caret=172 line 4 column 41 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 734.131 key Down Arrow caret=212 line 5 column 40 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 734.557 key Down Arrow caret=255 line 6 column 43 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 734.852 key Down Arrow caret=301 line 7 column 42 | Line 7 of 30. This line is long on purpose so that it wra...",
+" 735.191 key Tab caret=301 line 7 column 42 | Line 7 of 30. This line is long on purpose so that it wra...",
+" 755.698 answer speech: Correct: it read what I moved to",
+" 755.698 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 755.698 answer notes: Now there are four blank cells at the start of each line. otherwise things work.",
+" 1245.112 step shown: Bare, inside QUILL's window nesting",
+" 1245.154 fact control wx_class: TextCtrl",
+" 1245.154 fact control wx_style: 0x000080A1",
+" 1245.154 fact control wx_name: text",
+" 1245.154 fact control win32_class: RICHEDIT50W",
+" 1245.154 fact control win32_style: 0x52213044",
+" 1245.154 fact control win32_exstyle: 0x00000000",
+" 1245.154 fact control accessible: none",
+" 1245.154 fact control nested: True",
+" 1245.154 fact control quill_style: False",
+" 1245.154 fact control wrap: True",
+" 1245.154 fact control text_at_construction: False",
+" 1245.154 fact control emulate_system_edit: False",
+" 1245.154 fact control selection_events: False",
+" 1245.154 fact control read_only: False",
+" 1245.154 fact control named: False",
+" 1245.154 fact control parents: SplitterWindow/Panel/Notebook/ScrolledWindow",
+" 1245.154 fact accessibility acc_role: editable text",
+" 1245.154 fact accessibility acc_name: (none)",
+" 1245.154 fact accessibility acc_value_length: 1525",
+" 1245.154 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1245.154 fact accessibility acc_state: None",
+" 1249.100 focus sample has focus (TextCtrl)",
+" 1249.900 key Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1530.173 answer speech: Correct: it read what I moved to",
+" 1530.173 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1530.173 answer notes: Now there are four blank cells at the start of each line. otherwise things work."
+],
+"observed": {
+"focus_count": 2,
+"keys": 23,
+"nav_keys": 21,
+"caret_moves": 19,
+"last_position": 0,
+"last_line": 1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"B05": {
+"title": "Bare, with QUILL's styles, wrapped",
+"group": "1.5 Finding the cause: a bare rich edit box",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "back to two blank lines before each line.",
+"checks": {},
+"seconds": 47.92983149999054,
+"visits": 3,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x0020A0A1",
+"wx_name": "text",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213144",
+"win32_exstyle": "0x00000000",
+"accessible": "none",
+"nested": false,
+"quill_style": true,
+"wrap": true,
+"text_at_construction": false,
+"emulate_system_edit": false,
+"selection_events": false,
+"read_only": false,
+"named": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Sample text:",
+"acc_value_length": 1525,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 755.703 step shown: Bare, with QUILL's styles, wrapped",
+" 755.731 fact control wx_class: TextCtrl",
+" 755.731 fact control wx_style: 0x0020A0A1",
+" 755.731 fact control wx_name: text",
+" 755.731 fact control win32_class: RICHEDIT50W",
+" 755.731 fact control win32_style: 0x52213144",
+" 755.731 fact control win32_exstyle: 0x00000000",
+" 755.731 fact control accessible: none",
+" 755.731 fact control nested: False",
+" 755.731 fact control quill_style: True",
+" 755.731 fact control wrap: True",
+" 755.731 fact control text_at_construction: False",
+" 755.731 fact control emulate_system_edit: False",
+" 755.731 fact control selection_events: False",
+" 755.731 fact control read_only: False",
+" 755.731 fact control named: False",
+" 755.731 fact control parents: ScrolledWindow",
+" 755.731 fact accessibility acc_role: editable text",
+" 755.731 fact accessibility acc_name: Sample text:",
+" 755.731 fact accessibility acc_value_length: 1525",
+" 755.731 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 755.731 fact accessibility acc_state: None",
+" 764.620 focus sample has focus (TextCtrl)",
+" 765.610 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 766.260 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 767.047 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 768.220 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 769.187 key Right Arrow caret=1 line 1 column 2 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 769.407 key Right Arrow caret=2 line 1 column 3 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 769.592 key Right Arrow caret=3 line 1 column 4 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 769.793 key Right Arrow caret=4 line 1 column 5 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 770.225 key Down Arrow caret=45 line 2 column 5 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 771.802 key Ctrl+End caret=1524 line 32 column 1 | ",
+" 772.738 key Up Arrow caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.",
+" 773.690 key Down Arrow caret=1524 line 32 column 1 | ",
+" 774.088 key Down Arrow caret=1524 line 32 column 1 | ",
+" 774.654 key Up Arrow caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.",
+" 775.688 key Home caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.",
+" 776.721 key Ctrl+Right Arrow caret=1481 line 31 column 6 | Line 30 of 30. Chicago: light rain, 80 degrees.",
+" 777.519 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 778.480 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 778.704 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 778.891 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 779.045 key Down Arrow caret=173 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 779.404 key Right Arrow caret=174 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 782.411 key Tab caret=174 line 5 column 2 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 798.829 answer speech: Correct: it read what I moved to",
+" 798.830 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 798.830 answer notes: back to two blank lines before each line.",
+" 1242.973 step shown: Bare, with QUILL's styles, wrapped",
+" 1242.998 fact control wx_class: TextCtrl",
+" 1242.998 fact control wx_style: 0x0020A0A1",
+" 1242.998 fact control wx_name: text",
+" 1242.998 fact control win32_class: RICHEDIT50W",
+" 1242.998 fact control win32_style: 0x52213144",
+" 1242.998 fact control win32_exstyle: 0x00000000",
+" 1242.998 fact control accessible: none",
+" 1242.998 fact control nested: False",
+" 1242.998 fact control quill_style: True",
+" 1242.998 fact control wrap: True",
+" 1242.998 fact control text_at_construction: False",
+" 1242.998 fact control emulate_system_edit: False",
+" 1242.998 fact control selection_events: False",
+" 1242.998 fact control read_only: False",
+" 1242.998 fact control named: False",
+" 1242.998 fact control parents: ScrolledWindow",
+" 1242.998 fact accessibility acc_role: editable text",
+" 1242.998 fact accessibility acc_name: Sample text:",
+" 1242.998 fact accessibility acc_value_length: 1525",
+" 1242.998 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1242.998 fact accessibility acc_state: None",
+" 1245.106 answer speech: Correct: it read what I moved to",
+" 1245.106 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1245.106 answer notes: back to two blank lines before each line.",
+" 1530.177 step shown: Bare, with QUILL's styles, wrapped",
+" 1530.205 fact control wx_class: TextCtrl",
+" 1530.205 fact control wx_style: 0x0020A0A1",
+" 1530.205 fact control wx_name: text",
+" 1530.205 fact control win32_class: RICHEDIT50W",
+" 1530.205 fact control win32_style: 0x52213144",
+" 1530.205 fact control win32_exstyle: 0x00000000",
+" 1530.205 fact control accessible: none",
+" 1530.205 fact control nested: False",
+" 1530.205 fact control quill_style: True",
+" 1530.205 fact control wrap: True",
+" 1530.205 fact control text_at_construction: False",
+" 1530.205 fact control emulate_system_edit: False",
+" 1530.205 fact control selection_events: False",
+" 1530.205 fact control read_only: False",
+" 1530.205 fact control named: False",
+" 1530.205 fact control parents: ScrolledWindow",
+" 1530.205 fact accessibility acc_role: editable text",
+" 1530.205 fact accessibility acc_name: Sample text:",
+" 1530.205 fact accessibility acc_value_length: 1525",
+" 1530.205 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1530.205 fact accessibility acc_state: None",
+" 1531.196 focus sample has focus (TextCtrl)",
+" 1532.001 key Shift+Tab caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1533.164 answer speech: Correct: it read what I moved to",
+" 1533.164 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1533.164 answer notes: back to two blank lines before each line."
+],
+"observed": {
+"focus_count": 2,
+"keys": 28,
+"nav_keys": 22,
+"caret_moves": 18,
+"last_position": 0,
+"last_line": 1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"B07": {
+"title": "Bare, with its text given when it is created",
+"group": "1.5 Finding the cause: a bare rich edit box",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "same two blank cells.",
+"checks": {},
+"seconds": 44.39313859993126,
+"visits": 3,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x000080A1",
+"wx_name": "text",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213044",
+"win32_exstyle": "0x00000000",
+"accessible": "none",
+"nested": false,
+"quill_style": false,
+"wrap": true,
+"text_at_construction": true,
+"emulate_system_edit": false,
+"selection_events": false,
+"read_only": false,
+"named": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Sample text:",
+"acc_value_length": 1525,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 798.835 step shown: Bare, with its text given when it is created",
+" 798.862 fact control wx_class: TextCtrl",
+" 798.862 fact control wx_style: 0x000080A1",
+" 798.862 fact control wx_name: text",
+" 798.862 fact control win32_class: RICHEDIT50W",
+" 798.862 fact control win32_style: 0x52213044",
+" 798.862 fact control win32_exstyle: 0x00000000",
+" 798.862 fact control accessible: none",
+" 798.862 fact control nested: False",
+" 798.862 fact control quill_style: False",
+" 798.862 fact control wrap: True",
+" 798.862 fact control text_at_construction: True",
+" 798.862 fact control emulate_system_edit: False",
+" 798.862 fact control selection_events: False",
+" 798.862 fact control read_only: False",
+" 798.862 fact control named: False",
+" 798.862 fact control parents: ScrolledWindow",
+" 798.862 fact accessibility acc_role: editable text",
+" 798.862 fact accessibility acc_name: Sample text:",
+" 798.862 fact accessibility acc_value_length: 1525",
+" 798.862 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 798.862 fact accessibility acc_state: None",
+" 806.152 focus sample has focus (TextCtrl)",
+" 809.504 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 810.134 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 811.193 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 812.141 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 812.718 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 813.443 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 814.411 key Down Arrow caret=173 line 5 column 1 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 815.487 key Down Arrow caret=213 line 6 column 1 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 816.007 key Right Arrow caret=214 line 6 column 2 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 816.660 key Down Arrow caret=261 line 7 column 2 | Line 7 of 30. This line is long on purpose so that it wra...",
+" 817.155 key Right Arrow caret=262 line 7 column 3 | Line 7 of 30. This line is long on purpose so that it wra...",
+" 818.440 key Down Arrow caret=439 line 8 column 3 | foothills above four thousand feet.",
+" 822.015 key Down Arrow caret=492 line 9 column 20 | Line 8 of 30. Phoenix: sunny, 58 degrees.",
+" 823.056 key Down Arrow caret=534 line 10 column 20 | Line 9 of 30. Tucson: windy, 59 degrees.",
+" 823.956 key Down Arrow caret=576 line 11 column 21 | Line 10 of 30. Seattle: snow showers, 60 degrees.",
+" 824.565 key Down Arrow caret=625 line 12 column 20 | Line 11 of 30. Denver: cloudy, 61 degrees.",
+" 824.869 key Down Arrow caret=669 line 13 column 21 | Line 12 of 30. A link: https://example.com/forecast and t...",
+" 825.118 key Down Arrow caret=742 line 14 column 21 | Line 13 of 30. Austin: hazy, 63 degrees.",
+" 825.343 key Down Arrow caret=782 line 15 column 20 | Line 14 of 30. Chicago: light rain, 64 degrees.",
+" 825.706 key Down Arrow caret=830 line 16 column 20 | Line 15 of 30. Symbols: caf\u00e9, 72\u00b0F, 5 \u2013 10 mph, \u201cquoted\u201d.",
+" 825.954 key Tab caret=830 line 16 column 20 | Line 15 of 30. Symbols: caf\u00e9, 72\u00b0F, 5 \u2013 10 mph, \u201cquoted\u201d.",
+" 840.609 answer speech: Correct: it read what I moved to",
+" 840.610 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 840.610 answer notes: same two blank cells.",
+" 1241.328 step shown: Bare, with its text given when it is created",
+" 1241.352 fact control wx_class: TextCtrl",
+" 1241.352 fact control wx_style: 0x000080A1",
+" 1241.352 fact control wx_name: text",
+" 1241.352 fact control win32_class: RICHEDIT50W",
+" 1241.352 fact control win32_style: 0x52213044",
+" 1241.352 fact control win32_exstyle: 0x00000000",
+" 1241.352 fact control accessible: none",
+" 1241.352 fact control nested: False",
+" 1241.352 fact control quill_style: False",
+" 1241.352 fact control wrap: True",
+" 1241.352 fact control text_at_construction: True",
+" 1241.352 fact control emulate_system_edit: False",
+" 1241.352 fact control selection_events: False",
+" 1241.352 fact control read_only: False",
+" 1241.352 fact control named: False",
+" 1241.352 fact control parents: ScrolledWindow",
+" 1241.352 fact accessibility acc_role: editable text",
+" 1241.352 fact accessibility acc_name: Sample text:",
+" 1241.352 fact accessibility acc_value_length: 1525",
+" 1241.352 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1241.352 fact accessibility acc_state: None",
+" 1242.970 answer speech: Correct: it read what I moved to",
+" 1242.970 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1242.970 answer notes: same two blank cells.",
+" 1533.171 step shown: Bare, with its text given when it is created",
+" 1533.198 fact control wx_class: TextCtrl",
+" 1533.198 fact control wx_style: 0x000080A1",
+" 1533.198 fact control wx_name: text",
+" 1533.198 fact control win32_class: RICHEDIT50W",
+" 1533.198 fact control win32_style: 0x52213044",
+" 1533.198 fact control win32_exstyle: 0x00000000",
+" 1533.198 fact control accessible: none",
+" 1533.198 fact control nested: False",
+" 1533.198 fact control quill_style: False",
+" 1533.198 fact control wrap: True",
+" 1533.198 fact control text_at_construction: True",
+" 1533.198 fact control emulate_system_edit: False",
+" 1533.198 fact control selection_events: False",
+" 1533.198 fact control read_only: False",
+" 1533.198 fact control named: False",
+" 1533.198 fact control parents: ScrolledWindow",
+" 1533.198 fact accessibility acc_role: editable text",
+" 1533.198 fact accessibility acc_name: Sample text:",
+" 1533.198 fact accessibility acc_value_length: 1525",
+" 1533.198 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1533.198 fact accessibility acc_state: None",
+" 1534.448 answer speech: Correct: it read what I moved to",
+" 1534.448 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1534.448 answer notes: same two blank cells."
+],
+"observed": {
+"focus_count": 1,
+"keys": 21,
+"nav_keys": 20,
+"caret_moves": 19,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"B08": {
+"title": "Bare, with system-edit emulation",
+"group": "1.5 Finding the cause: a bare rich edit box",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "same two blank cells.",
+"checks": {},
+"seconds": 43.30468270002166,
+"visits": 3,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x000080A1",
+"wx_name": "text",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213044",
+"win32_exstyle": "0x00000000",
+"accessible": "none",
+"nested": false,
+"quill_style": false,
+"wrap": true,
+"text_at_construction": false,
+"emulate_system_edit": true,
+"selection_events": false,
+"read_only": false,
+"named": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Sample text:",
+"acc_value_length": 1525,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 840.614 step shown: Bare, with system-edit emulation",
+" 840.640 fact control wx_class: TextCtrl",
+" 840.640 fact control wx_style: 0x000080A1",
+" 840.640 fact control wx_name: text",
+" 840.640 fact control win32_class: RICHEDIT50W",
+" 840.640 fact control win32_style: 0x52213044",
+" 840.640 fact control win32_exstyle: 0x00000000",
+" 840.640 fact control accessible: none",
+" 840.640 fact control nested: False",
+" 840.640 fact control quill_style: False",
+" 840.640 fact control wrap: True",
+" 840.640 fact control text_at_construction: False",
+" 840.640 fact control emulate_system_edit: True",
+" 840.640 fact control selection_events: False",
+" 840.640 fact control read_only: False",
+" 840.640 fact control named: False",
+" 840.640 fact control parents: ScrolledWindow",
+" 840.640 fact accessibility acc_role: editable text",
+" 840.640 fact accessibility acc_name: Sample text:",
+" 840.640 fact accessibility acc_value_length: 1525",
+" 840.640 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 840.640 fact accessibility acc_state: None",
+" 846.291 focus sample has focus (TextCtrl)",
+" 847.148 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 848.178 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 852.006 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 852.365 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 853.400 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 855.744 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 856.397 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 856.878 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 860.108 key Right Arrow caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 861.435 key Right Arrow caret=92 line 3 column 3 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 862.646 key Down Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 863.643 key Down Arrow caret=175 line 5 column 3 | Line 5 of 30. Austin: hazy, 55 degrees.",
+" 863.980 key Down Arrow caret=215 line 6 column 3 | Line 6 of 30. Chicago: light rain, 56 degrees.",
+" 865.420 key Ctrl+End caret=1524 line 32 column 1 | ",
+" 865.911 key Up Arrow caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.",
+" 869.979 key Tab caret=1479 line 31 column 4 | Line 30 of 30. Chicago: light rain, 80 degrees.",
+" 881.179 answer speech: Correct: it read what I moved to",
+" 881.179 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 881.179 answer notes: same two blank cells.",
+" 1239.394 step shown: Bare, with system-edit emulation",
+" 1239.419 fact control wx_class: TextCtrl",
+" 1239.419 fact control wx_style: 0x000080A1",
+" 1239.419 fact control wx_name: text",
+" 1239.419 fact control win32_class: RICHEDIT50W",
+" 1239.419 fact control win32_style: 0x52213044",
+" 1239.419 fact control win32_exstyle: 0x00000000",
+" 1239.419 fact control accessible: none",
+" 1239.419 fact control nested: False",
+" 1239.419 fact control quill_style: False",
+" 1239.419 fact control wrap: True",
+" 1239.419 fact control text_at_construction: False",
+" 1239.419 fact control emulate_system_edit: True",
+" 1239.419 fact control selection_events: False",
+" 1239.419 fact control read_only: False",
+" 1239.419 fact control named: False",
+" 1239.419 fact control parents: ScrolledWindow",
+" 1239.419 fact accessibility acc_role: editable text",
+" 1239.419 fact accessibility acc_name: Sample text:",
+" 1239.419 fact accessibility acc_value_length: 1525",
+" 1239.419 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1239.419 fact accessibility acc_state: None",
+" 1241.323 answer speech: Correct: it read what I moved to",
+" 1241.323 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1241.323 answer notes: same two blank cells.",
+" 1534.454 step shown: Bare, with system-edit emulation",
+" 1534.480 fact control wx_class: TextCtrl",
+" 1534.480 fact control wx_style: 0x000080A1",
+" 1534.480 fact control wx_name: text",
+" 1534.480 fact control win32_class: RICHEDIT50W",
+" 1534.480 fact control win32_style: 0x52213044",
+" 1534.480 fact control win32_exstyle: 0x00000000",
+" 1534.480 fact control accessible: none",
+" 1534.480 fact control nested: False",
+" 1534.480 fact control quill_style: False",
+" 1534.480 fact control wrap: True",
+" 1534.480 fact control text_at_construction: False",
+" 1534.480 fact control emulate_system_edit: True",
+" 1534.480 fact control selection_events: False",
+" 1534.480 fact control read_only: False",
+" 1534.480 fact control named: False",
+" 1534.480 fact control parents: ScrolledWindow",
+" 1534.480 fact accessibility acc_role: editable text",
+" 1534.480 fact accessibility acc_name: Sample text:",
+" 1534.480 fact accessibility acc_value_length: 1525",
+" 1534.480 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1534.480 fact accessibility acc_state: None",
+" 1535.572 answer speech: Correct: it read what I moved to",
+" 1535.572 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1535.572 answer notes: same two blank cells."
+],
+"observed": {
+"focus_count": 1,
+"keys": 18,
+"nav_keys": 15,
+"caret_moves": 13,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"B09": {
+"title": "Bare, with selection events and a focus event sent by hand",
+"group": "1.5 Finding the cause: a bare rich edit box",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "again two blank cells at the start of every line.",
+"checks": {},
+"seconds": 46.31331950001186,
+"visits": 3,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x000080A1",
+"wx_name": "text",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213044",
+"win32_exstyle": "0x00000000",
+"accessible": "none",
+"nested": false,
+"quill_style": false,
+"wrap": true,
+"text_at_construction": false,
+"emulate_system_edit": false,
+"selection_events": true,
+"read_only": false,
+"named": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Sample text:",
+"acc_value_length": 1525,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 881.184 step shown: Bare, with selection events and a focus event sent by hand",
+" 881.211 fact control wx_class: TextCtrl",
+" 881.211 fact control wx_style: 0x000080A1",
+" 881.211 fact control wx_name: text",
+" 881.211 fact control win32_class: RICHEDIT50W",
+" 881.211 fact control win32_style: 0x52213044",
+" 881.211 fact control win32_exstyle: 0x00000000",
+" 881.212 fact control accessible: none",
+" 881.212 fact control nested: False",
+" 881.212 fact control quill_style: False",
+" 881.212 fact control wrap: True",
+" 881.212 fact control text_at_construction: False",
+" 881.212 fact control emulate_system_edit: False",
+" 881.212 fact control selection_events: True",
+" 881.212 fact control read_only: False",
+" 881.212 fact control named: False",
+" 881.212 fact control parents: ScrolledWindow",
+" 881.212 fact accessibility acc_role: editable text",
+" 881.212 fact accessibility acc_name: Sample text:",
+" 881.212 fact accessibility acc_value_length: 1525",
+" 881.212 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 881.212 fact accessibility acc_state: None",
+" 890.313 focus sample has focus (TextCtrl)",
+" 891.141 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 892.935 key Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 893.410 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 893.742 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 894.619 key Up Arrow caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 895.073 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 895.322 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 895.790 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 897.254 key Right Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 897.615 key Right Arrow caret=134 line 4 column 3 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 897.861 key Right Arrow caret=135 line 4 column 4 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 900.286 key Right Arrow caret=136 line 4 column 5 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 906.315 key Tab caret=151 line 4 column 20 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 925.168 answer speech: Correct: it read what I moved to",
+" 925.168 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 925.168 answer notes: again two blank cells at the start of every line.",
+" 1237.825 step shown: Bare, with selection events and a focus event sent by hand",
+" 1237.847 fact control wx_class: TextCtrl",
+" 1237.847 fact control wx_style: 0x000080A1",
+" 1237.847 fact control wx_name: text",
+" 1237.847 fact control win32_class: RICHEDIT50W",
+" 1237.847 fact control win32_style: 0x52213044",
+" 1237.847 fact control win32_exstyle: 0x00000000",
+" 1237.847 fact control accessible: none",
+" 1237.847 fact control nested: False",
+" 1237.847 fact control quill_style: False",
+" 1237.847 fact control wrap: True",
+" 1237.847 fact control text_at_construction: False",
+" 1237.847 fact control emulate_system_edit: False",
+" 1237.847 fact control selection_events: True",
+" 1237.847 fact control read_only: False",
+" 1237.847 fact control named: False",
+" 1237.847 fact control parents: ScrolledWindow",
+" 1237.847 fact accessibility acc_role: editable text",
+" 1237.847 fact accessibility acc_name: Sample text:",
+" 1237.848 fact accessibility acc_value_length: 1525",
+" 1237.848 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1237.848 fact accessibility acc_state: None",
+" 1239.390 answer speech: Correct: it read what I moved to",
+" 1239.390 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1239.390 answer notes: again two blank cells at the start of every line.",
+" 1535.582 step shown: Bare, with selection events and a focus event sent by hand",
+" 1535.612 fact control wx_class: TextCtrl",
+" 1535.612 fact control wx_style: 0x000080A1",
+" 1535.612 fact control wx_name: text",
+" 1535.612 fact control win32_class: RICHEDIT50W",
+" 1535.612 fact control win32_style: 0x52213044",
+" 1535.612 fact control win32_exstyle: 0x00000000",
+" 1535.612 fact control accessible: none",
+" 1535.612 fact control nested: False",
+" 1535.612 fact control quill_style: False",
+" 1535.612 fact control wrap: True",
+" 1535.612 fact control text_at_construction: False",
+" 1535.612 fact control emulate_system_edit: False",
+" 1535.612 fact control selection_events: True",
+" 1535.612 fact control read_only: False",
+" 1535.612 fact control named: False",
+" 1535.612 fact control parents: ScrolledWindow",
+" 1535.612 fact accessibility acc_role: editable text",
+" 1535.612 fact accessibility acc_name: Sample text:",
+" 1535.612 fact accessibility acc_value_length: 1525",
+" 1535.612 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1535.612 fact accessibility acc_state: None",
+" 1536.653 answer speech: Correct: it read what I moved to",
+" 1536.653 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1536.653 answer notes: again two blank cells at the start of every line."
+],
+"observed": {
+"focus_count": 1,
+"keys": 14,
+"nav_keys": 12,
+"caret_moves": 9,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"Q01": {
+"title": "QUILL's editor as shipped (both braille fixes on)",
+"group": "QUILL: the document editor",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "again two blank cells at the start of every line",
+"checks": {
+"cell_start": "Further in than that",
+"cursor_on_char": "Yes, and it moves with every arrow key",
+"routing": "Yes",
+"selection_dots": "Yes",
+"last_line_blank": "Yes"
+},
+"seconds": 81.55984430003446,
+"visits": 3,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x0020A0A0",
+"wx_name": "Document",
+"win32_class": "RICHEDIT50W",
+"win32_style": "0x52213144",
+"win32_exstyle": "0x00000000",
+"surface_kind": "richedit_rtf",
+"emulate_system_edit": true,
+"border": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Sample text:",
+"acc_value_length": 1524,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 925.174 step shown: QUILL's editor as shipped (both braille fixes on)",
+" 925.607 fact control wx_class: TextCtrl",
+" 925.607 fact control wx_style: 0x0020A0A0",
+" 925.607 fact control wx_name: Document",
+" 925.607 fact control win32_class: RICHEDIT50W",
+" 925.607 fact control win32_style: 0x52213144",
+" 925.607 fact control win32_exstyle: 0x00000000",
+" 925.607 fact control surface_kind: richedit_rtf",
+" 925.607 fact control emulate_system_edit: True",
+" 925.607 fact control border: False",
+" 925.607 fact control parents: ScrolledWindow",
+" 925.607 fact accessibility acc_role: editable text",
+" 925.607 fact accessibility acc_name: Sample text:",
+" 925.607 fact accessibility acc_value_length: 1524",
+" 925.607 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 925.607 fact accessibility acc_state: None",
+" 938.689 focus sample has focus (TextCtrl)",
+" 944.036 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 945.205 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 945.426 key Down Arrow caret=132 line 4 column 1 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 945.693 key Right Arrow caret=133 line 4 column 2 | Line 4 of 30. Boston: clear, 54 degrees.",
+" 946.885 key Ctrl+End caret=1524 line 32 column 1 | ",
+" 947.938 key End caret=1524 line 32 column 1 | ",
+" 948.368 key Enter caret=1525 line 33 column 1 | ",
+" 948.708 key Up Arrow caret=1524 line 32 column 1 | ",
+" 949.042 key Down Arrow caret=1525 line 33 column 1 | ",
+" 949.386 key Down Arrow caret=1525 line 33 column 1 | ",
+" 954.457 key T caret=1525 line 33 column 1 | ",
+" 954.706 key E caret=1526 line 33 column 2 | t",
+" 956.426 key Tab caret=1527 line 33 column 3 | te",
+" 1005.125 answer speech: Correct: it read what I moved to",
+" 1005.125 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1005.125 answer cell_start: Further in than that",
+" 1005.125 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1005.125 answer routing: Yes",
+" 1005.125 answer selection_dots: Yes",
+" 1005.125 answer last_line_blank: Yes",
+" 1005.125 answer notes: again two blank cells at the start of every line",
+" 1236.221 step shown: QUILL's editor as shipped (both braille fixes on)",
+" 1236.251 fact control wx_class: TextCtrl",
+" 1236.251 fact control wx_style: 0x0020A0A0",
+" 1236.251 fact control wx_name: Document",
+" 1236.251 fact control win32_class: RICHEDIT50W",
+" 1236.251 fact control win32_style: 0x52213144",
+" 1236.251 fact control win32_exstyle: 0x00000000",
+" 1236.251 fact control surface_kind: richedit_rtf",
+" 1236.251 fact control emulate_system_edit: True",
+" 1236.251 fact control border: False",
+" 1236.251 fact control parents: ScrolledWindow",
+" 1236.251 fact accessibility acc_role: editable text",
+" 1236.251 fact accessibility acc_name: Sample text:",
+" 1236.251 fact accessibility acc_value_length: 1524",
+" 1236.251 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1236.251 fact accessibility acc_state: None",
+" 1237.821 answer speech: Correct: it read what I moved to",
+" 1237.822 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1237.822 answer cell_start: Further in than that",
+" 1237.822 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1237.822 answer routing: Yes",
+" 1237.822 answer selection_dots: Yes",
+" 1237.822 answer last_line_blank: Yes",
+" 1237.822 answer notes: again two blank cells at the start of every line",
+" 1536.658 step shown: QUILL's editor as shipped (both braille fixes on)",
+" 1536.685 fact control wx_class: TextCtrl",
+" 1536.685 fact control wx_style: 0x0020A0A0",
+" 1536.685 fact control wx_name: Document",
+" 1536.685 fact control win32_class: RICHEDIT50W",
+" 1536.685 fact control win32_style: 0x52213144",
+" 1536.685 fact control win32_exstyle: 0x00000000",
+" 1536.685 fact control surface_kind: richedit_rtf",
+" 1536.685 fact control emulate_system_edit: True",
+" 1536.685 fact control border: False",
+" 1536.685 fact control parents: ScrolledWindow",
+" 1536.685 fact accessibility acc_role: editable text",
+" 1536.685 fact accessibility acc_name: Sample text:",
+" 1536.685 fact accessibility acc_value_length: 1524",
+" 1536.685 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1536.685 fact accessibility acc_state: None",
+" 1537.912 answer speech: Correct: it read what I moved to",
+" 1537.912 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1537.912 answer cell_start: Further in than that",
+" 1537.912 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1537.912 answer routing: Yes",
+" 1537.912 answer selection_dots: Yes",
+" 1537.912 answer last_line_blank: Yes",
+" 1537.912 answer notes: again two blank cells at the start of every line"
+],
+"observed": {
+"focus_count": 1,
+"keys": 14,
+"nav_keys": 9,
+"caret_moves": 10,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"Q07": {
+"title": "The editor as the older rich edit box (RichEdit 2.0)",
+"group": "QUILL: the document editor",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "same two lines indented",
+"checks": {
+"cell_start": "Further in than that",
+"cursor_on_char": "Yes, and it moves with every arrow key",
+"routing": "Yes",
+"selection_dots": "Yes",
+"last_line_blank": "Yes"
+},
+"seconds": 58.42036769998958,
+"visits": 3,
+"native": {
+"wx_class": "Panel",
+"wx_style": "0x00080000",
+"wx_name": "Document",
+"win32_class": "wxWindowNR",
+"win32_style": "0x52000000",
+"win32_exstyle": "0x00010000",
+"child_classes": "RichEdit20W",
+"native_class": "RichEdit20W",
+"read_only": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "client",
+"acc_name": "panel",
+"acc_value": "(none)",
+"acc_state": null
+},
+"timeline": [
+" 1005.129 step shown: The editor as the older rich edit box (RichEdit 2.0)",
+" 1005.166 fact control wx_class: Panel",
+" 1005.166 fact control wx_style: 0x00080000",
+" 1005.166 fact control wx_name: Document",
+" 1005.166 fact control win32_class: wxWindowNR",
+" 1005.166 fact control win32_style: 0x52000000",
+" 1005.166 fact control win32_exstyle: 0x00010000",
+" 1005.166 fact control child_classes: RichEdit20W",
+" 1005.166 fact control native_class: RichEdit20W",
+" 1005.166 fact control read_only: False",
+" 1005.166 fact control parents: ScrolledWindow",
+" 1005.166 fact accessibility acc_role: client",
+" 1005.166 fact accessibility acc_name: panel",
+" 1005.166 fact accessibility acc_value: (none)",
+" 1005.166 fact accessibility acc_state: None",
+" 1013.778 focus sample has focus (Panel)",
+" 1061.067 answer speech: Correct: it read what I moved to",
+" 1061.067 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1061.067 answer cell_start: Further in than that",
+" 1061.067 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1061.067 answer routing: Yes",
+" 1061.067 answer selection_dots: Yes",
+" 1061.067 answer last_line_blank: Yes",
+" 1061.067 answer notes: same two lines indented",
+" 1234.468 step shown: The editor as the older rich edit box (RichEdit 2.0)",
+" 1234.495 fact control wx_class: Panel",
+" 1234.495 fact control wx_style: 0x00080000",
+" 1234.495 fact control wx_name: Document",
+" 1234.495 fact control win32_class: wxWindowNR",
+" 1234.495 fact control win32_style: 0x52000000",
+" 1234.495 fact control win32_exstyle: 0x00010000",
+" 1234.495 fact control child_classes: RichEdit20W",
+" 1234.495 fact control native_class: RichEdit20W",
+" 1234.495 fact control read_only: False",
+" 1234.495 fact control parents: ScrolledWindow",
+" 1234.495 fact accessibility acc_role: client",
+" 1234.495 fact accessibility acc_name: panel",
+" 1234.495 fact accessibility acc_value: (none)",
+" 1234.495 fact accessibility acc_state: None",
+" 1236.216 answer speech: Correct: it read what I moved to",
+" 1236.217 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1236.217 answer cell_start: Further in than that",
+" 1236.217 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1236.217 answer routing: Yes",
+" 1236.217 answer selection_dots: Yes",
+" 1236.217 answer last_line_blank: Yes",
+" 1236.217 answer notes: same two lines indented",
+" 1537.916 step shown: The editor as the older rich edit box (RichEdit 2.0)",
+" 1537.942 fact control wx_class: Panel",
+" 1537.942 fact control wx_style: 0x00080000",
+" 1537.942 fact control wx_name: Document",
+" 1537.942 fact control win32_class: wxWindowNR",
+" 1537.942 fact control win32_style: 0x52000000",
+" 1537.942 fact control win32_exstyle: 0x00010000",
+" 1537.942 fact control child_classes: RichEdit20W",
+" 1537.942 fact control native_class: RichEdit20W",
+" 1537.942 fact control read_only: False",
+" 1537.942 fact control parents: ScrolledWindow",
+" 1537.942 fact accessibility acc_role: client",
+" 1537.942 fact accessibility acc_name: panel",
+" 1537.942 fact accessibility acc_value: (none)",
+" 1537.942 fact accessibility acc_state: None",
+" 1539.375 answer speech: Correct: it read what I moved to",
+" 1539.375 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1539.375 answer cell_start: Further in than that",
+" 1539.375 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1539.375 answer routing: Yes",
+" 1539.375 answer selection_dots: Yes",
+" 1539.375 answer last_line_blank: Yes",
+" 1539.375 answer notes: same two lines indented"
+],
+"observed": {
+"focus_count": 2,
+"keys": 21,
+"nav_keys": 13,
+"caret_moves": 0,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"Q08": {
+"title": "A read-only older rich edit box (RichEdit 2.0)",
+"group": "QUILL: the document editor",
+"speech": "Correct: it read what I moved to",
+"braille": "Right text, but the cursor is missing or in the wrong place",
+"after": "Not answered",
+"notes": "same deal, two blank lines",
+"checks": {
+"cell_start": "Further in than that",
+"cursor_on_char": "Yes, and it moves with every arrow key",
+"routing": "Yes",
+"follows_keys": "Yes"
+},
+"seconds": 57.15080859995214,
+"visits": 3,
+"native": {
+"wx_class": "Panel",
+"wx_style": "0x00080000",
+"wx_name": "Document",
+"win32_class": "wxWindowNR",
+"win32_style": "0x52000000",
+"win32_exstyle": "0x00010000",
+"child_classes": "RichEdit20W",
+"native_class": "RichEdit20W",
+"read_only": true,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "client",
+"acc_name": "panel",
+"acc_value": "(none)",
+"acc_state": null
+},
+"timeline": [
+" 1061.072 step shown: A read-only older rich edit box (RichEdit 2.0)",
+" 1061.099 fact control wx_class: Panel",
+" 1061.099 fact control wx_style: 0x00080000",
+" 1061.099 fact control wx_name: Document",
+" 1061.099 fact control win32_class: wxWindowNR",
+" 1061.099 fact control win32_style: 0x52000000",
+" 1061.099 fact control win32_exstyle: 0x00010000",
+" 1061.099 fact control child_classes: RichEdit20W",
+" 1061.099 fact control native_class: RichEdit20W",
+" 1061.099 fact control read_only: True",
+" 1061.099 fact control parents: ScrolledWindow",
+" 1061.099 fact accessibility acc_role: client",
+" 1061.099 fact accessibility acc_name: panel",
+" 1061.099 fact accessibility acc_value: (none)",
+" 1061.099 fact accessibility acc_state: None",
+" 1065.300 focus sample has focus (Panel)",
+" 1115.713 answer speech: Correct: it read what I moved to",
+" 1115.713 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1115.713 answer cell_start: Further in than that",
+" 1115.713 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1115.713 answer routing: Yes",
+" 1115.713 answer follows_keys: Yes",
+" 1115.713 answer notes: same deal, two blank lines",
+" 1232.624 step shown: A read-only older rich edit box (RichEdit 2.0)",
+" 1232.649 fact control wx_class: Panel",
+" 1232.649 fact control wx_style: 0x00080000",
+" 1232.649 fact control wx_name: Document",
+" 1232.649 fact control win32_class: wxWindowNR",
+" 1232.649 fact control win32_style: 0x52000000",
+" 1232.649 fact control win32_exstyle: 0x00010000",
+" 1232.649 fact control child_classes: RichEdit20W",
+" 1232.649 fact control native_class: RichEdit20W",
+" 1232.649 fact control read_only: True",
+" 1232.649 fact control parents: ScrolledWindow",
+" 1232.649 fact accessibility acc_role: client",
+" 1232.649 fact accessibility acc_name: panel",
+" 1232.649 fact accessibility acc_value: (none)",
+" 1232.649 fact accessibility acc_state: None",
+" 1234.463 answer speech: Correct: it read what I moved to",
+" 1234.463 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1234.463 answer cell_start: Further in than that",
+" 1234.463 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1234.463 answer routing: Yes",
+" 1234.463 answer follows_keys: Yes",
+" 1234.463 answer notes: same deal, two blank lines",
+" 1539.382 step shown: A read-only older rich edit box (RichEdit 2.0)",
+" 1539.407 fact control wx_class: Panel",
+" 1539.407 fact control wx_style: 0x00080000",
+" 1539.407 fact control wx_name: Document",
+" 1539.407 fact control win32_class: wxWindowNR",
+" 1539.407 fact control win32_style: 0x52000000",
+" 1539.407 fact control win32_exstyle: 0x00010000",
+" 1539.407 fact control child_classes: RichEdit20W",
+" 1539.407 fact control native_class: RichEdit20W",
+" 1539.407 fact control read_only: True",
+" 1539.407 fact control parents: ScrolledWindow",
+" 1539.407 fact accessibility acc_role: client",
+" 1539.407 fact accessibility acc_name: panel",
+" 1539.407 fact accessibility acc_value: (none)",
+" 1539.407 fact accessibility acc_state: None",
+" 1540.679 answer speech: Correct: it read what I moved to",
+" 1540.679 answer braille: Right text, but the cursor is missing or in the wrong place",
+" 1540.679 answer cell_start: Further in than that",
+" 1540.679 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1540.679 answer routing: Yes",
+" 1540.679 answer follows_keys: Yes",
+" 1540.679 answer notes: same deal, two blank lines"
+],
+"observed": {
+"focus_count": 2,
+"keys": 22,
+"nav_keys": 15,
+"caret_moves": 0,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"K01": {
+"title": "Editor candidate: the toolkit's plain edit box",
+"group": "1.5 Candidate editors",
+"speech": "Correct: it read what I moved to",
+"braille": "Correct: right text, cursor in the right place",
+"after": "Not answered",
+"notes": "same two line indent",
+"checks": {
+"cell_start": "Further in than that",
+"cursor_on_char": "Yes, and it moves with every arrow key",
+"routing": "Yes",
+"selection_dots": "Yes",
+"last_line_blank": "Yes"
+},
+"seconds": 81.63695109996479,
+"visits": 3,
+"native": {
+"wx_class": "TextCtrl",
+"wx_style": "0x00000021",
+"wx_name": "text",
+"win32_class": "Edit",
+"win32_style": "0x52211044",
+"win32_exstyle": "0x00000200",
+"surface": "wxplain",
+"surface_class": "Edit",
+"border": true,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "Sample text:",
+"acc_value_length": 1554,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 1115.718 step shown: Editor candidate: the toolkit's plain edit box",
+" 1115.748 fact control wx_class: TextCtrl",
+" 1115.748 fact control wx_style: 0x00000021",
+" 1115.748 fact control wx_name: text",
+" 1115.748 fact control win32_class: Edit",
+" 1115.748 fact control win32_style: 0x52211044",
+" 1115.748 fact control win32_exstyle: 0x00000200",
+" 1115.748 fact control surface: wxplain",
+" 1115.748 fact control surface_class: Edit",
+" 1115.748 fact control border: True",
+" 1115.748 fact control parents: ScrolledWindow",
+" 1115.748 fact accessibility acc_role: editable text",
+" 1115.748 fact accessibility acc_name: Sample text:",
+" 1115.748 fact accessibility acc_value_length: 1554",
+" 1115.748 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1115.748 fact accessibility acc_state: None",
+" 1126.324 focus sample has focus (TextCtrl)",
+" 1127.214 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 1127.557 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 1128.339 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1129.056 key Ctrl+End caret=1524 line 32 column 1 | ",
+" 1130.618 key Up Arrow caret=1476 line 31 column 1 | Line 30 of 30. Chicago: light rain, 80 degrees.",
+" 1132.849 key Up Arrow caret=1435 line 30 column 1 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1133.608 key Right Arrow caret=1436 line 30 column 2 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1133.971 key Tab caret=1436 line 30 column 2 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1150.911 focus sample has focus (TextCtrl)",
+" 1151.794 key Home caret=1435 line 30 column 1 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1152.171 key Right Arrow caret=1436 line 30 column 2 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1152.490 key Right Arrow caret=1437 line 30 column 3 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1152.985 key Shift+Right Arrow caret=1438 line 30 column 3 selected=1 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1155.186 key Right Arrow caret=1438 line 30 column 4 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1155.725 key Right Arrow caret=1439 line 30 column 5 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1156.646 key Right Arrow caret=1440 line 30 column 6 | Line 29 of 30. Austin: hazy, 79 degrees.",
+" 1158.302 key Ctrl+A caret=1524 line 1 column 1 selected=1524 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1160.161 key Down Arrow caret=1524 line 32 column 1 | ",
+" 1161.683 key Ctrl+Home caret=0 line 1 column 1 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1162.433 key Right Arrow caret=1 line 1 column 2 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1166.181 focus sample has focus (TextCtrl)",
+" 1174.991 focus sample has focus (TextCtrl)",
+" 1177.098 key Right Arrow caret=2 line 1 column 3 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1177.503 key Left Arrow caret=1 line 1 column 2 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1178.302 key Ctrl+Shift+key 0xFC caret=1 line 1 column 2 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1178.317 key Ctrl+Shift+Right Arrow caret=5 line 1 column 2 selected=4 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1182.074 key Escape caret=5 line 1 column 2 selected=4 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1182.478 key Tab caret=5 line 1 column 2 selected=4 | Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1194.755 answer speech: Correct: it read what I moved to",
+" 1194.755 answer braille: Correct: right text, cursor in the right place",
+" 1194.755 answer cell_start: Further in than that",
+" 1194.755 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1194.755 answer routing: Yes",
+" 1194.755 answer selection_dots: Yes",
+" 1194.755 answer last_line_blank: Yes",
+" 1194.755 answer notes: same two line indent",
+" 1230.553 step shown: Editor candidate: the toolkit's plain edit box",
+" 1230.582 fact control wx_class: TextCtrl",
+" 1230.582 fact control wx_style: 0x00000021",
+" 1230.582 fact control wx_name: text",
+" 1230.582 fact control win32_class: Edit",
+" 1230.582 fact control win32_style: 0x52211044",
+" 1230.582 fact control win32_exstyle: 0x00000200",
+" 1230.582 fact control surface: wxplain",
+" 1230.582 fact control surface_class: Edit",
+" 1230.582 fact control border: True",
+" 1230.582 fact control parents: ScrolledWindow",
+" 1230.582 fact accessibility acc_role: editable text",
+" 1230.582 fact accessibility acc_name: Sample text:",
+" 1230.582 fact accessibility acc_value_length: 1554",
+" 1230.582 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1230.582 fact accessibility acc_state: None",
+" 1232.619 answer speech: Correct: it read what I moved to",
+" 1232.619 answer braille: Correct: right text, cursor in the right place",
+" 1232.619 answer cell_start: Further in than that",
+" 1232.619 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1232.619 answer routing: Yes",
+" 1232.619 answer selection_dots: Yes",
+" 1232.619 answer last_line_blank: Yes",
+" 1232.619 answer notes: same two line indent",
+" 1540.682 step shown: Editor candidate: the toolkit's plain edit box",
+" 1540.712 fact control wx_class: TextCtrl",
+" 1540.712 fact control wx_style: 0x00000021",
+" 1540.712 fact control wx_name: text",
+" 1540.712 fact control win32_class: Edit",
+" 1540.712 fact control win32_style: 0x52211044",
+" 1540.712 fact control win32_exstyle: 0x00000200",
+" 1540.712 fact control surface: wxplain",
+" 1540.712 fact control surface_class: Edit",
+" 1540.712 fact control border: True",
+" 1540.712 fact control parents: ScrolledWindow",
+" 1540.712 fact accessibility acc_role: editable text",
+" 1540.712 fact accessibility acc_name: Sample text:",
+" 1540.712 fact accessibility acc_value_length: 1554",
+" 1540.712 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1540.712 fact accessibility acc_state: None",
+" 1541.945 answer speech: Correct: it read what I moved to",
+" 1541.945 answer braille: Correct: right text, cursor in the right place",
+" 1541.945 answer cell_start: Further in than that",
+" 1541.945 answer cursor_on_char: Yes, and it moves with every arrow key",
+" 1541.945 answer routing: Yes",
+" 1541.945 answer selection_dots: Yes",
+" 1541.945 answer last_line_blank: Yes",
+" 1541.945 answer notes: same two line indent"
+],
+"observed": {
+"focus_count": 4,
+"keys": 32,
+"nav_keys": 20,
+"caret_moves": 42,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"K02": {
+"title": "Editor candidate: a raw Windows edit box",
+"group": "1.5 Candidate editors",
+"speech": "Not answered",
+"braille": "Not answered",
+"after": "Not answered",
+"notes": "",
+"checks": {
+"cell_start": "Not answered",
+"cursor_on_char": "Not answered",
+"routing": "Not answered",
+"selection_dots": "Not answered",
+"last_line_blank": "Not answered"
+},
+"seconds": 20.36739850003505,
+"visits": 3,
+"native": {
+"wx_class": "Panel",
+"wx_style": "0x00080000",
+"wx_name": "Document",
+"win32_class": "wxWindowNR",
+"win32_style": "0x52000000",
+"win32_exstyle": "0x00010000",
+"child_classes": "Edit",
+"surface": "rawedit",
+"surface_class": "Edit",
+"border": true,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "(none)",
+"acc_value_length": 1554,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 1194.761 step shown: Editor candidate: a raw Windows edit box",
+" 1194.798 fact control wx_class: Panel",
+" 1194.798 fact control wx_style: 0x00080000",
+" 1194.798 fact control wx_name: Document",
+" 1194.798 fact control win32_class: wxWindowNR",
+" 1194.798 fact control win32_style: 0x52000000",
+" 1194.798 fact control win32_exstyle: 0x00010000",
+" 1194.798 fact control child_classes: Edit",
+" 1194.798 fact control surface: rawedit",
+" 1194.798 fact control surface_class: Edit",
+" 1194.798 fact control border: True",
+" 1194.798 fact control parents: ScrolledWindow",
+" 1194.798 fact accessibility acc_role: editable text",
+" 1194.798 fact accessibility acc_name: (none)",
+" 1194.798 fact accessibility acc_value_length: 1554",
+" 1194.798 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1194.798 fact accessibility acc_state: None",
+" 1197.195 focus sample has focus (Edit)",
+" 1198.052 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 1204.549 focus sample has focus (Edit)",
+" 1211.243 answer speech: Not answered",
+" 1211.243 answer braille: Not answered",
+" 1211.243 answer cell_start: Not answered",
+" 1211.243 answer cursor_on_char: Not answered",
+" 1211.243 answer routing: Not answered",
+" 1211.243 answer selection_dots: Not answered",
+" 1211.243 answer last_line_blank: Not answered",
+" 1227.378 step shown: Editor candidate: a raw Windows edit box",
+" 1227.411 fact control wx_class: Panel",
+" 1227.411 fact control wx_style: 0x00080000",
+" 1227.411 fact control wx_name: Document",
+" 1227.411 fact control win32_class: wxWindowNR",
+" 1227.411 fact control win32_style: 0x52000000",
+" 1227.411 fact control win32_exstyle: 0x00010000",
+" 1227.411 fact control child_classes: Edit",
+" 1227.411 fact control surface: rawedit",
+" 1227.411 fact control surface_class: Edit",
+" 1227.411 fact control border: True",
+" 1227.411 fact control parents: ScrolledWindow",
+" 1227.411 fact accessibility acc_role: editable text",
+" 1227.411 fact accessibility acc_name: (none)",
+" 1227.411 fact accessibility acc_value_length: 1554",
+" 1227.411 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1227.411 fact accessibility acc_state: None",
+" 1230.548 answer speech: Not answered",
+" 1230.549 answer braille: Not answered",
+" 1230.549 answer cell_start: Not answered",
+" 1230.549 answer cursor_on_char: Not answered",
+" 1230.549 answer routing: Not answered",
+" 1230.549 answer selection_dots: Not answered",
+" 1230.549 answer last_line_blank: Not answered",
+" 1541.948 step shown: Editor candidate: a raw Windows edit box",
+" 1541.973 fact control wx_class: Panel",
+" 1541.973 fact control wx_style: 0x00080000",
+" 1541.973 fact control wx_name: Document",
+" 1541.973 fact control win32_class: wxWindowNR",
+" 1541.973 fact control win32_style: 0x52000000",
+" 1541.973 fact control win32_exstyle: 0x00010000",
+" 1541.973 fact control child_classes: Edit",
+" 1541.973 fact control surface: rawedit",
+" 1541.973 fact control surface_class: Edit",
+" 1541.973 fact control border: True",
+" 1541.973 fact control parents: ScrolledWindow",
+" 1541.973 fact accessibility acc_role: editable text",
+" 1541.973 fact accessibility acc_name: (none)",
+" 1541.973 fact accessibility acc_value_length: 1554",
+" 1541.973 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1541.973 fact accessibility acc_state: None",
+" 1543.402 answer speech: Not answered",
+" 1543.403 answer braille: Not answered",
+" 1543.403 answer cell_start: Not answered",
+" 1543.403 answer cursor_on_char: Not answered",
+" 1543.403 answer routing: Not answered",
+" 1543.403 answer selection_dots: Not answered",
+" 1543.403 answer last_line_blank: Not answered"
+],
+"observed": {
+"focus_count": 2,
+"keys": 1,
+"nav_keys": 1,
+"caret_moves": 0,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+},
+"K04": {
+"title": "Editor candidate: a raw Windows edit box, no border",
+"group": "1.5 Candidate editors",
+"speech": "Not answered",
+"braille": "Not answered",
+"after": "Not answered",
+"notes": "",
+"checks": {
+"cell_start": "Not answered",
+"cursor_on_char": "Not answered",
+"routing": "Not answered",
+"selection_dots": "Not answered",
+"last_line_blank": "Not answered"
+},
+"seconds": 17.814254999975674,
+"visits": 2,
+"native": {
+"wx_class": "Panel",
+"wx_style": "0x00080000",
+"wx_name": "Document",
+"win32_class": "wxWindowNR",
+"win32_style": "0x52000000",
+"win32_exstyle": "0x00010000",
+"child_classes": "Edit",
+"surface": "rawedit",
+"surface_class": "Edit",
+"border": false,
+"parents": "ScrolledWindow"
+},
+"accessible": {
+"acc_role": "editable text",
+"acc_name": "(none)",
+"acc_value_length": 1554,
+"acc_value_start": "Line 1 of 30. Tucson: windy, 51 degrees.",
+"acc_state": null
+},
+"timeline": [
+" 1211.248 step shown: Editor candidate: a raw Windows edit box, no border",
+" 1211.287 fact control wx_class: Panel",
+" 1211.287 fact control wx_style: 0x00080000",
+" 1211.287 fact control wx_name: Document",
+" 1211.287 fact control win32_class: wxWindowNR",
+" 1211.287 fact control win32_style: 0x52000000",
+" 1211.287 fact control win32_exstyle: 0x00010000",
+" 1211.287 fact control child_classes: Edit",
+" 1211.287 fact control surface: rawedit",
+" 1211.287 fact control surface_class: Edit",
+" 1211.287 fact control border: False",
+" 1211.287 fact control parents: ScrolledWindow",
+" 1211.287 fact accessibility acc_role: editable text",
+" 1211.287 fact accessibility acc_name: (none)",
+" 1211.287 fact accessibility acc_value_length: 1554",
+" 1211.287 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1211.287 fact accessibility acc_state: None",
+" 1213.707 focus sample has focus (Edit)",
+" 1216.337 key Down Arrow caret=41 line 2 column 1 | Line 2 of 30. Seattle: snow showers, 52 degrees.",
+" 1217.732 key Down Arrow caret=90 line 3 column 1 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 1218.661 key Right Arrow caret=91 line 3 column 2 | Line 3 of 30. Denver: cloudy, 53 degrees.",
+" 1227.375 answer speech: Not answered",
+" 1227.375 answer braille: Not answered",
+" 1227.375 answer cell_start: Not answered",
+" 1227.375 answer cursor_on_char: Not answered",
+" 1227.375 answer routing: Not answered",
+" 1227.375 answer selection_dots: Not answered",
+" 1227.375 answer last_line_blank: Not answered",
+" 1543.407 step shown: Editor candidate: a raw Windows edit box, no border",
+" 1543.437 fact control wx_class: Panel",
+" 1543.437 fact control wx_style: 0x00080000",
+" 1543.437 fact control wx_name: Document",
+" 1543.437 fact control win32_class: wxWindowNR",
+" 1543.437 fact control win32_style: 0x52000000",
+" 1543.437 fact control win32_exstyle: 0x00010000",
+" 1543.437 fact control child_classes: Edit",
+" 1543.437 fact control surface: rawedit",
+" 1543.437 fact control surface_class: Edit",
+" 1543.437 fact control border: False",
+" 1543.437 fact control parents: ScrolledWindow",
+" 1543.437 fact accessibility acc_role: editable text",
+" 1543.437 fact accessibility acc_name: (none)",
+" 1543.437 fact accessibility acc_value_length: 1554",
+" 1543.437 fact accessibility acc_value_start: Line 1 of 30. Tucson: windy, 51 degrees.",
+" 1543.437 fact accessibility acc_state: None",
+" 1545.629 answer speech: Not answered",
+" 1545.629 answer braille: Not answered",
+" 1545.629 answer cell_start: Not answered",
+" 1545.629 answer cursor_on_char: Not answered",
+" 1545.629 answer routing: Not answered",
+" 1545.629 answer selection_dots: Not answered",
+" 1545.629 answer last_line_blank: Not answered"
+],
+"observed": {
+"focus_count": 1,
+"keys": 3,
+"nav_keys": 3,
+"caret_moves": 2,
+"last_position": -1,
+"last_line": -1,
+"selection_changes": 0,
+"unwatched": false,
+"actions": []
+},
+"build_error": ""
+}
+},
+"decisions": [
+{
+"concern": "S1",
+"claim": "A plain edit box is right in braille (the baseline)",
+"verdict": "confirmed",
+"detail": "every step was right"
+},
+{
+"concern": "S2",
+"claim": "RICHEDIT50W boxes are blank or wrong in braille",
+"verdict": "confirmed",
+"detail": "wrong in Q01 (braille)"
+},
+{
+"concern": "D1",
+"claim": "The JAWS settings name for this tool is known",
+"verdict": "recorded",
+"detail": "Default settings. _core.cp314-win_amd64.pyd, _ c o r e . c p 314 - w i n _ a m d 64 . p y d"
+},
+{
+"concern": "D4",
+"claim": "RichEdit 2.0 brailles natively, editable and read-only",
+"verdict": "refuted",
+"detail": "wrong in Q07 (braille), Q07 (cell_start), Q08 (braille)"
+},
+{
+"concern": "D5-B01",
+"claim": "Braille is right in a bare RICHEDIT50W box, nothing of QUILL's around it",
+"verdict": "refuted",
+"detail": "wrong in B01 (braille)"
+},
+{
+"concern": "D5-B02",
+"claim": "Braille is right in the same with an accessibility object that answers only its name",
+"verdict": "refuted",
+"detail": "wrong in B02 (braille)"
+},
+{
+"concern": "D5-B03",
+"claim": "Braille is right in the same with an accessibility object that answers role, state and value",
+"verdict": "refuted",
+"detail": "wrong in B03 (braille)"
+},
+{
+"concern": "D5-B04",
+"claim": "Braille is right in the same inside QUILL's window nesting (notebook, panel, splitter)",
+"verdict": "refuted",
+"detail": "wrong in B04 (braille)"
+},
+{
+"concern": "D5-B05",
+"claim": "Braille is right in the same with QUILL's styles: selection always shown, no border, wrapped",
+"verdict": "refuted",
+"detail": "wrong in B05 (braille)"
+},
+{
+"concern": "D5-B07",
+"claim": "Braille is right in the same with its text passed at construction",
+"verdict": "refuted",
+"detail": "wrong in B07 (braille)"
+},
+{
+"concern": "D5-B08",
+"claim": "Braille is right in the same with system-edit emulation on",
+"verdict": "refuted",
+"detail": "wrong in B08 (braille)"
+},
+{
+"concern": "D5-B09",
+"claim": "Braille is right in the same with selection-change events on and a focus event sent by hand",
+"verdict": "refuted",
+"detail": "wrong in B09 (braille)"
+},
+{
+"concern": "E-A",
+"claim": "Today's RICHEDIT50W editor is right in braille",
+"verdict": "refuted",
+"detail": "wrong in Q01 (braille), Q01 (cell_start)"
+},
+{
+"concern": "E-B",
+"claim": "RichEdit 2.0 is right as an editor",
+"verdict": "refuted",
+"detail": "wrong in Q07 (braille), Q07 (cell_start)"
+},
+{
+"concern": "E-C-wx",
+"claim": "The toolkit's plain edit box is right as an editor",
+"verdict": "refuted",
+"detail": "wrong in K01 (cell_start)"
+},
+{
+"concern": "E-C-raw",
+"claim": "A raw Windows edit box is right as an editor",
+"verdict": "not decided",
+"detail": "missing K02 (braille), K02 (cell_start), K02 (cursor_on_char), K02 (routing), K02 (selection_dots), K02 (last_line_blank)"
+},
+{
+"concern": "E-C-M16",
+"claim": "A selection is marked with dots 7 and 8 in a plain box",
+"verdict": "not decided",
+"detail": "missing K02 (selection_dots), M16 (braille)"
+},
+{
+"concern": "E-C-999",
+"claim": "Text starts in the first cell in a plain box, with and without a border",
+"verdict": "refuted",
+"detail": "wrong in K01 (cell_start)"
+},
+{
+"concern": "S11-cursor-rich50",
+"claim": "The braille cursor tracks the caret inside the line in today's RICHEDIT50W editor",
+"verdict": "confirmed",
+"detail": "every step was right"
+},
+{
+"concern": "S11-cursor-rich20",
+"claim": "The braille cursor tracks the caret inside the line in RichEdit 2.0",
+"verdict": "confirmed",
+"detail": "every step was right"
+},
+{
+"concern": "S11-cursor-wxplain",
+"claim": "The braille cursor tracks the caret inside the line in the toolkit's plain edit box",
+"verdict": "confirmed",
+"detail": "every step was right"
+},
+{
+"concern": "S11-cursor-rawedit",
+"claim": "The braille cursor tracks the caret inside the line in a raw Windows edit box",
+"verdict": "not decided",
+"detail": "missing K02 (cursor_on_char)"
+},
+{
+"concern": "N10-M02",
+"claim": "Ctrl+Home and Ctrl+End are both spoken",
+"verdict": "confirmed",
+"detail": "every step was right"
+}
+]
+}
+-----END QUILL PROBE JSON-----

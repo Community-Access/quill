@@ -178,11 +178,22 @@ def _meta_path(part: Path) -> Path:
     return part.with_name(part.name + ".meta")
 
 
+def strong_validator(headers: Any) -> str:
+    """The ETag or Last-Modified that may be sent as ``If-Range``, or "".
+
+    A weak ETag (``W/"..."``) may not (RFC 9110 13.1.5): a server that keeps the
+    rule answers it with the whole file, so a resume restarts from zero.
+    """
+    tag = (headers.get("ETag") or "").strip()
+    return tag if tag and not tag.startswith("W/") else (headers.get("Last-Modified") or "").strip()
+
+
 def _read_validator(part: Path) -> str:
     try:
-        return _meta_path(part).read_text(encoding="utf-8").strip()
+        saved = _meta_path(part).read_text(encoding="utf-8").strip()
     except OSError:
         return ""
+    return "" if saved.startswith("W/") else saved
 
 
 def _discard(part: Path) -> None:
@@ -276,9 +287,7 @@ def download_to_file(
                     raise DownloadTooLarge(
                         f"The download is larger than the {max_bytes} byte limit."
                     )
-                new_validator = (
-                    resp.headers.get("ETag") or resp.headers.get("Last-Modified") or ""
-                ).strip()
+                new_validator = strong_validator(resp.headers)
                 if not append:
                     _discard(part)
                 if new_validator:

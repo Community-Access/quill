@@ -256,7 +256,8 @@ section back to 1.0.0). Commit `docs/site/updates/v2` and push.
 
 - Watch the support inbox (FreeScout) for the first days.
 - The update lists expire 90 days after they were last written; any publish
-  refreshes them, and `platform_report` warns 14 days before.
+  refreshes them. `platform_report` warns 14 days before, and the weekly
+  `feed-expiry` workflow opens an issue 45 days before.
 - After one full release cycle with every app on channels, remove the old v1
   feed key from CI (RELEASE.md, "The old v1 list and its CI key").
 
@@ -553,9 +554,9 @@ release commands until the owner has approved the final integrated build
 and Windows CI, accessibility, device acceptance and signing are complete.
 The combined review includes the experimental Business Cards to Contacts
 work, off by default. Both checked selection and business-card workflows
-must pass integrated CI and packaged tests. Owner review, native Windows
-screen-reader and hardware acceptance, and explicit experimental importer
-limitations are recorded in the pending sign-off sheet
+must pass integrated CI and packaged tests. The owner performs hands-on
+JAWS/NVDA review separately; hardware acceptance and experimental importer
+limitations remain distinct in the pending sign-off sheet
 `docs/qa/signoffs/quillscan-1.4.0.md`.
 
 ```powershell

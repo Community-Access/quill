@@ -3087,12 +3087,14 @@ class MainFrame(
         menu.Append(bookmark_id, self._menu_label("Set Bookmark Here...", "navigate.set_bookmark"))
         menu.Append(palette_id, self._menu_label("Command Palette...", "app.command_palette"))
 
-        menu.Bind(wx.EVT_MENU, lambda _e: self.undo(), id=undo_id)
-        menu.Bind(wx.EVT_MENU, lambda _e: self.redo(), id=redo_id)
-        menu.Bind(wx.EVT_MENU, lambda _e: self.editor.Cut(), id=cut_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._run_unless_read_only(self.undo), id=undo_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._run_unless_read_only(self.redo), id=redo_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._run_unless_read_only(self.editor.Cut), id=cut_id)
         menu.Bind(wx.EVT_MENU, lambda _e: self.editor.Copy(), id=copy_id)
         menu.Bind(wx.EVT_MENU, lambda _e: self.copy_with_source(), id=copy_source_id)
-        menu.Bind(wx.EVT_MENU, lambda _e: self.editor.Paste(), id=paste_id)
+        menu.Bind(
+            wx.EVT_MENU, lambda _e: self._run_unless_read_only(self.editor.Paste), id=paste_id
+        )
         menu.Bind(
             wx.EVT_MENU,
             lambda _e: self.editor.SetSelection(0, len(self.editor.GetValue())),

@@ -14,6 +14,13 @@ Both bridges QUILL already depends on can braille:
 * **accessible_output2** implements it per reader -- JAWS through its
   ``BrailleString`` scripting call, NVDA through ``nvdaController_brailleMessage``.
 
+**JAWS is sent its own ``BrailleMessage`` instead** (2026-12-31). Both bridges use
+``BrailleString``, which a tester found holds the display until a key is pressed:
+the line being read does not come back. ``BrailleMessage`` shows the text for the
+flash time set in JAWS, then returns to the line by itself. It is a function of
+JAWS's public COM interface, not a script QUILL installs. When it cannot be
+called, the bridge's own call is used, as before.
+
 This module holds the dispatch so it can be tested on its own and so
 ``prism_bridge`` keeps its shape. Three rules shape it:
 
@@ -43,6 +50,7 @@ APIs, so it stays importable and testable everywhere. wx-free.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from typing import Any
 
@@ -79,6 +87,36 @@ def _remember(message: str, now: float) -> None:
     _last_sent_at = now
 
 
+#: One COM object per thread: an apartment-threaded object may not cross threads.
+_jaws = threading.local()
+
+
+def _jaws_api() -> Any:
+    api = getattr(_jaws, "api", None)
+    if api is None:
+        import comtypes.client  # type: ignore[import-untyped,unused-ignore]
+
+        api = _jaws.api = comtypes.client.CreateObject("FreedomSci.JawsApi", dynamic=True)
+    return api
+
+
+def jaws_flash(text: str) -> bool:
+    """Show *text* with JAWS's ``BrailleMessage``. True when JAWS took it."""
+    # Inside a JAWS string: a double quote ends it, and a backslash starts an escape.
+    safe = " ".join(text.replace("\\", "\\\\").replace('"', "'").split())
+    try:
+        return bool(_jaws_api().RunFunction(f'BrailleMessage("{safe}")'))
+    except Exception as exc:  # noqa: BLE001 - the bridge's own call is next
+        _jaws.api = None
+        _log.debug("JAWS BrailleMessage failed: %s", exc)
+        return False
+
+
+def _is_jaws(bridge: Any) -> bool:
+    name = getattr(bridge, "name", "")
+    return isinstance(name, str) and name.strip().lower() == "jaws"
+
+
 def prism_supports_braille(backend: Any) -> bool:
     """True when a Prism backend advertises braille support.
 
@@ -108,7 +146,8 @@ def braille_via_prism(backend: Any, message: str, *, now: float | None = None) -
     if _is_duplicate(text, stamp):
         return ""
     try:
-        braille(text)
+        if not (_is_jaws(backend) and jaws_flash(text)):
+            braille(text)
     except Exception as exc:  # noqa: BLE001 - never let braille break speech
         _log.debug("Prism braille failed: %s", exc)
         return f"Braille output failed: {exc}"
@@ -133,7 +172,8 @@ def braille_via_accessible_output2(output: Any, message: str, *, now: float | No
     if _is_duplicate(text, stamp):
         return ""
     try:
-        braille(text)
+        if not (_is_jaws(output) and jaws_flash(text)):
+            braille(text)
     except Exception as exc:  # noqa: BLE001 - never let braille break speech
         _log.debug("accessible_output2 braille failed: %s", exc)
         return f"Braille output failed: {exc}"

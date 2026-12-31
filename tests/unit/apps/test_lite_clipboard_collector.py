@@ -88,6 +88,8 @@ def _counter(monkeypatch: pytest.MonkeyPatch) -> list[int]:
 
     counter = [1]
     monkeypatch.setattr(quill_collector, "_clipboard_change_counter", lambda: counter[0])
+    # Never this computer's real clipboard, which another test may have marked private.
+    monkeypatch.setattr(quill_collector, "_clipboard_is_private", lambda: False)
     _Window.clipboard = ""
     return counter
 

@@ -560,9 +560,40 @@ def test_a_copy_without_plugin_support_says_so(
     from quill.core.media.plugin_host import support
 
     monkeypatch.setattr(support, "missing", lambda *_a, **_k: ["pedalboard", "av"])
+    monkeypatch.setattr(support, "support_for_this_python", lambda: None)
     player._on_toggle_plugins()
     assert player.said[-1] == (
         "Plugins need the plugin support download, which is not available for this "
         "copy of QUILL Player yet."
     )
     assert not player._plugin_settings().enabled
+
+
+def test_a_copy_without_plugin_support_offers_the_published_download(
+    player: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import wx
+
+    from quill.core.media.plugin_host import support
+
+    package = support.SupportPackage(
+        "3.14", "win_amd64", "1", "https://github.com/a/b.zip", "0" * 64, 1, ("pedalboard", "av")
+    )
+    asked: list[str] = []
+    installed: list[Any] = []
+    monkeypatch.setattr(support, "missing", lambda *_a, **_k: ["pedalboard", "av"])
+    monkeypatch.setattr(support, "support_for_this_python", lambda: package)
+    monkeypatch.setattr(support, "install_support", installed.append)
+    monkeypatch.setattr(
+        player, "_show_modal_dialog", lambda _d, title: asked.append(title) or wx.ID_NO
+    )
+    player._on_toggle_plugins()
+    assert asked == ["Plugin Support"] and not installed
+    assert not player._plugin_settings().enabled
+
+    monkeypatch.setattr(player, "_show_modal_dialog", lambda _d, _title: wx.ID_YES)
+    monkeypatch.setattr(player, "_run_plugin_work", lambda work: work())
+    # Arriving turns plugins on, which asks again while missing() is patched.
+    monkeypatch.setattr(player, "_support_arrived", lambda: None)
+    player._on_toggle_plugins()
+    assert installed == [package]
