@@ -546,6 +546,7 @@ runtime = [
   "quill[ai-copilot]",
   # Phonon voices for Read Aloud and Studio narration (phononprd.md R-43).
   "quill[tts-phonon]",
+  "quill[elevenlabs]",
   "quill[youtube]",
   "quill[fasterwhisper]",
   "quill[vosk]",

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.15" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Third-Party Notices</title>
   <style>
@@ -35,6 +35,27 @@
       }
       h1 {
         font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
       }
     }
     p {
@@ -141,34 +162,7 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     span.smallcaps{font-variant: small-caps;}
-    em, em em em, em em em em em {
-      font-style: italic;
-    }
-    em em, em em em em {
-      font-style: normal;
-    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -281,7 +275,7 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 </ul>
 <h2 id="summary-by-licence">Summary by licence</h2>
 <ul>
-<li>MIT License: 81 components</li>
+<li>MIT License: 82 components</li>
 <li>BSD 3-Clause License: 26 components</li>
 <li>Apache License, version 2.0: 24 components</li>
 <li>GNU General Public License, version 2: 11 components</li>
@@ -2369,6 +2363,25 @@ Authors (OpenNMT)</li>
 href="https://github.com/OpenNMT/CTranslate2">https://github.com/OpenNMT/CTranslate2</a></li>
 <li><strong>How it reaches you:</strong> Downloaded from the publisher
 only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
+<h3 id="elevenlabs-python-sdk">ElevenLabs Python SDK</h3>
+<ul>
+<li><strong>What it is:</strong> Client library for optional
+account-authorized cloud speech synthesis. Ships unmodified in the
+shared runtime and supported portable builds.</li>
+<li><strong>Included in:</strong> The QuillVille Runtime and installed
+app editions that include it. Standalone portable editions are scoped by
+their own dependency inventories.</li>
+<li><strong>Version:</strong> 2.86.0</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) 2026 Elevenlabs.</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/elevenlabs/elevenlabs-python">https://github.com/elevenlabs/elevenlabs-python</a></li>
+<li><strong>How it reaches you:</strong> Bundled in the QuillVille
+Runtime used by installed app editions. A standalone portable includes
+it only when that app’s declared dependencies require it.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
 </ul>
@@ -6948,14 +6961,14 @@ Whisper tiny.en and tiny (ONNX), Silero VAD, ONNX Runtime (Python
 package), CTranslate2 (Python package), Whisper with names: Whisper
 base, small, large-v3-turbo and Distil-Whisper large-v3 (CTranslate2),
 Whisper with names: feature extractor and decoding (adapted code),
-Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime),
-MathCAT, Piper text-to-speech engine, Whisper models (GGML format),
-whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations,
-iamcal/emoji-data), BlindRadio network table, Image Description Toolkit
-(ideas and image prompt text), App icons, Page-turn sound
-(quill/assets/audio/page_turn.wav), Dial tuning hiss
-(quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL
-sound packs (Ink and the indent-tone packs), VS Code accessibility
+Kokoro-82M voices and kokoro-onnx, ElevenLabs Python SDK, ptts (Phonon
+text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper
+models (GGML format), whisper.cpp, Emoji catalog (Unicode
+emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network
+table, Image Description Toolkit (ideas and image prompt text), App
+icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning
+hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav),
+QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility
 signal sounds (the VS Code Signals sound pack), Weather alert sound
 (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest,
 ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS,

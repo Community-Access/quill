@@ -143,6 +143,8 @@ def test_the_group_imports_name_modules_of_their_group() -> None:
     project = tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     groups = project["optional-dependencies"]
     distributions = {
+        "ptts": "ptts",
+        "elevenlabs": "elevenlabs",
         "sherpa_onnx": "sherpa-onnx",
         "pdfplumber": "pdfplumber",
         "winrt.windows.media.ocr": "winrt-Windows.Media.Ocr",

@@ -7510,7 +7510,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 524 audited sites (524 helped).
+Control coverage: 546 audited sites (546 helped).
 
 ### Every window, and what it is for
 
@@ -7552,6 +7552,8 @@ Control coverage: 524 audited sites (524 helped).
 
 **Choose how you work with an AI agent.** Review a preset and keep only the changes you want. The sample is illustrative and plays only when you choose Play; nothing is sent to the AI.
 
+**Choose installed speech component.** Select your licensed DECtalk DLL or custom Piper model.
+
 **Clear Recent Documents.** Asks before the recent list is emptied. No is the default, so Enter keeps the list; pinned documents stay either way.
 
 **Clip Library.** Everything you have copied recently, newest first, whether or not you decided at the time that it mattered. Choose one and press Enter to paste it back.
@@ -7580,6 +7582,8 @@ Control coverage: 524 audited sites (524 helped).
 
 **Document language.** Which markup this document is written in. It decides what Bold writes, what the heading keys write, which of the two tag pickers the Insert menu offers, and whether the cursor can tell you what list you are in. QUILL Lite reads it from the file name; this is where you say otherwise. Nothing in your document changes -- only what the keys write from now on. The choice lasts as long as this window is open.
 
+**Download speech component.** Download the selected optional voice or encoder. Cancel requests a safe stop.
+
 **Edit Inline Note.** Change what this note says, or delete it. The text the note is about is never changed. A note written into the file is changed in the file, so Undo takes the change back.
 
 **Edit Prompt.** Change a prompt's name, category or instruction. Save keeps the change; Cancel leaves the prompt as it was.
@@ -7592,6 +7596,8 @@ Control coverage: 524 audited sites (524 helped).
 
 **Explanation.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
+**Export to Speech Audio.** Save the selected text or document as speech. Choose an engine, voice and output format; preview a neutral voice sample or a short part of your document. Offline voices keep text on this computer. Online voices require your own key and explicit approval for each preview or export. Missing local components can be downloaded on request.
+
 **File format.** How this document will be written back to disk: which character encoding, and which line endings. QUILL Lite normally writes back exactly what it read, so these only change when you change them here -- and the change happens at the next save, not now.
 
 **Fill In.** This text asks for something before it goes in. Fill in each box or choose from each list, then press Enter; Escape puts nothing in.
@@ -7601,6 +7607,8 @@ Control coverage: 524 audited sites (524 helped).
 **Find in Saved Conversations.** Search the text of every saved AI conversation for words you remember. Each result is a sentence: the conversation, when the message was said, and the words around the match. Enter opens that conversation on that message. Escape stops a search that is running, and results are kept for ten minutes.
 
 **Friendlier.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
+
+**Generating speech audio.** Export speech in the background. Cancel requests a safe stop; no partial audio replaces a previous file.
 
 **Ghost Post.** Where the post went and its address: the post itself, or for a draft its place in Ghost's editor. Copy Link puts the address on the clipboard; Open in Browser opens it.
 
@@ -7646,6 +7654,8 @@ Control coverage: 524 audited sites (524 helped).
 
 **List.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
+**Load ElevenLabs voices.** Retrieve the voice list from your selected account without sending document text.
+
 **Manage Abbreviations.** Your abbreviations: type the short form and a space, and the long form appears. This is QUILL Lite's own list unless you asked it, in Preferences, to share the one QUILL and Quill Inkwell use.
 
 **Manage Replace Jobs.** Make, edit, rename and delete saved replace jobs. Every change is kept when this window closes.
@@ -7683,6 +7693,8 @@ Control coverage: 524 audited sites (524 helped).
 **Practice an Agent Look.** Learn the selected native reader using a synthetic newsletter. Review and decide each sample change, undo or close without changing any real file or task.
 
 **Preferences.** Every setting QUILL Lite has, in one window. Two of them live only here: what Control N creates, and how often unsaved work is copied aside. The rest -- theme, word wrap, and the editor font -- are also on the View menu, where you will reach them faster.
+
+**Preview speech voice.** Listen to a neutral sample; Cancel stops at a safe boundary.
 
 **Programs.** The programs this abbreviation, or every abbreviation in a group, expands in: type a name or pick one that is running, then Add. An empty list means every program. Quill Inkwell honours it when it types into other programs.
 
@@ -7734,6 +7746,8 @@ Control coverage: 524 audited sites (524 helped).
 
 **Run This Command?.** The agent wants to run a command in your project folder. The exact command is below the sentence, and a warning appears when QUILL sees a risk. QUILL cannot stop an allowed command from doing what your account can do.
 
+**Save speech audio.** Choose the output audio file. The source document is never changed.
+
 **Saved AI Conversations.** Your saved AI conversations, pinned, active, settled, then snoozed, newest first within each group. Enter opens one; Delete removes one after asking. Placement lets you pin, settle, or snooze a closed saved conversation when available.
 
 **Saved Conversation Placement.** Choose how to organize the selected closed saved conversation. Pin, settle, or return it to active; snooze is available when AI task notifications are on. No new work starts, and the saved messages remain unchanged.
@@ -7752,9 +7766,13 @@ Control coverage: 524 audited sites (524 helped).
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
+**Speech API key.** Enter the chosen provider's key. Save it securely only if you choose to.
+
 **Speech Models.** Optional speech models you can download for better accuracy, with each one's size, languages and what it suits. Your voice never leaves the computer with these models; Download asks first, and Remove frees the space again.
 
 **Speech Providers.** Use a speech service you already have an account with -- Azure, Google, Amazon, Deepgram and others -- for dictation. Choose one to see what it can do and what it needs, enter that, test it, and save it; keys go to Windows Credential Manager. Then choose it as the speech engine in Dictation Settings.
+
+**Speech audio progress.** Wait for the current speech operation. Cancel requests a safe stop.
 
 **Spelling Announcements.** How a misspelled word is reported to you. A misspelling is the one thing an editor cannot convey by speech alone -- receive and recieve sound identical -- so the letters are the answer, and this window decides when you get them and how they are said. Three groups: what happens while you type, how letters are spoken, and how long each pause is before the spelling follows.
 
@@ -7878,6 +7896,28 @@ Control coverage: 524 audited sites (524 helped).
 
 - `self.folder`: Where Open and Save As start for a new document. Leave blank to use the Windows Documents folder. A document already saved keeps using its own folder.
 - `self.choose`: Choose an existing folder for new documents.
+#### SpeechExportDialog (`quill/apps/lite_speech_export_dialog.py`)
+
+- `self.engine`: Choose an offline voice engine or an optional online provider.
+- `self.voice`: Choose any voice in the selected engine. Download missing voices below.
+- `self.model`: For online voices, select the provider model used for billing and synthesis.
+- `self.rate`: Narration rate for system voices, eSpeak and DECtalk. Other engines use speed or their normal rate.
+- `self.speed`: Neural voice pace. 1.0 is normal; Phonon supports 0.85 to 1.3.
+- `self.volume`: Volume of audio from the Windows SAPI voice.
+- `self.pitch`: Pitch of the eSpeak voice; 50 is the normal pitch.
+- `self.pause`: Extra silence between sentences for offline speech.
+- `self.format`: Available audio formats for this engine. FFmpeg enables additional formats.
+- `self.cleanup`: Use QUILL's shared text cleanup options before synthesizing speech.
+- `self.pronunciations`: Use active shared and applicable project pronunciation dictionaries.
+- `self.account`: Enter the chosen provider's API key securely, with optional family-wide saving.
+- `self.load`: Ask ElevenLabs for your account's voice list. Does not send document text.
+- `self.component`: Download a missing offline voice or engine after confirmation.
+- `self.browse`: Choose a licensed DECtalk DLL or a custom Piper ONNX model.
+- `self.ffmpeg`: Download the optional encoder for MP3 and other audio formats.
+- `self.preview`: Play a short neutral sample using the chosen voice. Online previews need consent and may use credits.
+- `self.document_preview`: Hear a short part of the document or selected text using this voice and settings. No audio file is saved. Online previews may use credits.
+- `self.go`: Review cloud use when applicable and choose where to save the audio.
+- `close`: Close without exporting the document.
 #### DocumentWordMixin (`quill/apps/lite_window_word.py`)
 
 - `dialog`: Choose how this Word document opens. Reading and plain editing never changes the file; Save then offers Save As. Edit as Rich Text keeps headings, lists, bold, italic and links, drops what the list names, and backs the original up before the first save. Edit a copy opens a dated copy beside the original, which stays untouched.
@@ -7885,6 +7925,10 @@ Control coverage: 524 audited sites (524 helped).
 
 - `field`: How many words each dictionary holds and where each file is. Read only; arrow through it, and copy any line you need.
 - `close`: Closes this window.
+#### (module level) (`quill/ui/editor_audio_progress.py`)
+
+- `gauge`: Progress for the current operation. Cancel stops at a safe boundary.
+- `stop`: Request a stop. The window stays open until the worker has stopped.
 #### (module level) (`quill/ui/spelling_voice_dialog.py`)
 
 - `sound`: A short falling blip when a completed word is not in the dictionary. A sound rather than speech on purpose: speech would interrupt the sentence it is commenting on. Turn it off for silence; the status bar still says so, and F7 still finds everything.

@@ -36,21 +36,9 @@ def _sapi5_voice_short_name(voice_id: str) -> str:
       'HKEY_LOCAL_MACHINE\\...\\TTS_MS_EN-US_DAVID_11.0'
     This extracts 'david' so we can look up a bundled preview sample.
     """
-    last = voice_id.replace("/", "\\").rsplit("\\", 1)[-1]
-    skip = {"TTS", "MS"}
-    for part in last.upper().split("_"):
-        if not part or part in skip:
-            continue
-        if "-" in part:  # language codes: EN-US, EN-GB
-            continue
-        try:
-            float(part)
-            continue  # version numbers: 11.0
-        except ValueError:
-            pass
-        if part.isalpha():
-            return part.lower()
-    return last.lower()
+    from quill.core.speech.voice_preview_assets import sapi5_voice_short_name
+
+    return sapi5_voice_short_name(voice_id)
 
 
 class VoicePreviewMixin:
@@ -76,23 +64,9 @@ class VoicePreviewMixin:
         return deduped
 
     def _voice_preview_sample_path(self, engine: str, voice_id: str) -> Path | None:
-        safe_engine = (engine or "").strip().lower()
-        safe_voice = (voice_id or "").strip()
-        if not safe_engine or not safe_voice:
-            return None
-        if safe_engine == "sapi5":
-            safe_voice = _sapi5_voice_short_name(safe_voice)
-            if not safe_voice:
-                return None
-        for root in self._voice_preview_catalog_roots():
-            provider_dir = root / safe_engine
-            if not provider_dir.exists():
-                continue
-            for extension in (".wav", ".mp3"):
-                candidate = provider_dir / f"{safe_voice}{extension}"
-                if candidate.exists():
-                    return candidate
-        return None
+        from quill.core.speech.voice_preview_assets import sample_path
+
+        return sample_path(engine, voice_id, self._voice_preview_catalog_roots())
 
     def _stop_active_voice_preview(self) -> None:
         """Supersede the previous request; each file player owns its cleanup."""

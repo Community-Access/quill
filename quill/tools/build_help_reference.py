@@ -229,6 +229,7 @@ APPS: tuple[AppConfig, ...] = (
         # lite_help_audit._SCAN_GLOBS.
         (
             "quill/apps/lite*.py",
+            "quill/ui/editor_audio_progress.py",
             "quill/ui/spelling_voice_dialog.py",
             "quill/ui/hosted_ai*.py",
             "quill/ui/project_*.py",

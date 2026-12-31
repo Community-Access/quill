@@ -42,7 +42,10 @@ Everything for listening lives on **Tools > Reading and Dictation**:
 voice. It uses the selection if you have one, and the whole document if you do
 not. Choose a name and a type in the save window: a Wave file always, and MP3,
 M4A, M4B audiobook, OGG, Opus or FLAC as well when the free ffmpeg tool is on
-your computer. Making audio from your documents, later in this chapter, covers
+your computer. Before saving, choose **Preview document** to hear a short
+passage with the exact selected export voice and settings, or choose **Save
+audio** to begin the full conversion. Preview does not save a recording and
+can be stopped. Making audio from your documents, later in this chapter, covers
 the bigger jobs.
 
 There is one setting worth knowing about. **Move cursor to follow Read

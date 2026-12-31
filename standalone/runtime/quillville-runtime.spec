@@ -184,6 +184,13 @@ ytdlp_datas += copilot_datas
 ytdlp_binaries += copilot_binaries
 ytdlp_hidden += copilot_hidden + ["httpx", "httpcore", "h11", "anyio", "dateutil"]
 
+# The shared cloud TTS gateway imports the SDK lazily. Collect it for the
+# installed editor's paid, explicitly approved speech exports.
+eleven_datas, eleven_binaries, eleven_hidden = collect_all("elevenlabs", **_COLLECT)
+ytdlp_datas += eleven_datas + copy_metadata("elevenlabs")
+ytdlp_binaries += eleven_binaries
+ytdlp_hidden += eleven_hidden
+
 # Keep the local engine and the signed build's checksum list. The English
 # model and voices are downloaded only after the user agrees in Speech Hub.
 ptts_datas, ptts_binaries, ptts_hidden = collect_all("ptts", **_COLLECT)

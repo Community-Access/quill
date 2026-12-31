@@ -32,6 +32,7 @@ Wording rules, unchanged from Radio's, so the entries stay worth hearing:
 from __future__ import annotations
 
 from quill.core.editor_tools_surface_help import SHARED_TOOL_PURPOSES
+from quill.core.speech.export_surface_help import SPEECH_EXPORT_PURPOSES
 from quill.core.windows_dictation.surface_help import (
     PROGRESS_PREFIX_PURPOSES,
     TRANSCRIPTION_PURPOSES,
@@ -46,9 +47,8 @@ __all__ = [
     "is_known_title",
     "purpose_for_title",
 ]
-
-#: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    **SPEECH_EXPORT_PURPOSES,
     # -- The AI windows. Off until somebody turns the area on, so most people
     # will never meet these; the ones who do are meeting them for the first
     # time, which is what the wording is for.
