@@ -39,9 +39,8 @@ jobs:
       - name: Install build requirements
         shell: pwsh
         run: |
-          # Match uv.lock: atproto 0.0.76 introduces a new blake3 native dependency
-          # unrelated to this PR; keep the reviewed 0.0.75 runtime for this smoke.
-          python -m pip install --find-links vendor/wheels -e ".[runtime,packaging]" psutil==7.2.2 pywin32==312 atproto==0.0.75
+          # Match uv.lock. atproto 0.0.76 brings blake3, which the inventory lists.
+          python -m pip install --find-links vendor/wheels -e ".[runtime,packaging]" psutil==7.2.2 pywin32==312 atproto==0.0.76
       - name: Build QUILL Lite portable without publication
         if: matrix.product == 'portable'
         shell: pwsh

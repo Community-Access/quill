@@ -27,7 +27,7 @@ dependencies = ["quill", "wxPython>=4.2.0"]
 # Mastodon and Bluesky accounts.
 networks = [
   "Mastodon.py>=1.8.1",
-  "atproto>=0.0.55",
+  "atproto>=0.0.76",
 ]
 # Embedded media playback (PRD 19.2). Falls back to the OS default player
 # when absent.

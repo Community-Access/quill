@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Third-Party Notices</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -277,7 +283,7 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 <ul>
 <li>MIT License: 82 components</li>
 <li>BSD 3-Clause License: 26 components</li>
-<li>Apache License, version 2.0: 24 components</li>
+<li>Apache License, version 2.0: 25 components</li>
 <li>GNU General Public License, version 2: 11 components</li>
 <li>GNU General Public License, version 3: 8 components</li>
 <li>GNU Lesser General Public License, version 2.1: 7 components</li>
@@ -286,10 +292,10 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 <li>Mozilla Public License, version 2.0: 5 components</li>
 <li>BSD 2-Clause License: 4 components</li>
 <li>The Unlicense (public domain dedication): 4 components</li>
+<li>Creative Commons Zero 1.0 (public domain dedication): 3
+components</li>
 <li>Public domain: 3 components</li>
 <li>No single licence: 3 components</li>
-<li>Creative Commons Zero 1.0 (public domain dedication): 2
-components</li>
 <li>ISC License: 2 components</li>
 <li>MIT-CMU (the historical PIL licence), with the licences of Pillow’s
 bundled libraries: 2 components</li>
@@ -658,6 +664,23 @@ installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
 </ul>
+<h3 id="blake3">blake3</h3>
+<ul>
+<li><strong>What it is:</strong> Fast checksums, used by the Bluesky
+library.</li>
+<li><strong>Included in:</strong> Every product in the family.</li>
+<li><strong>Version:</strong> 1.0.12</li>
+<li><strong>Licence:</strong> CC0-1.0 OR Apache-2.0 (your choice)</li>
+<li><strong>Copyright:</strong> Copyright Jack O’Connor and
+contributors</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/oconnor663/blake3-py">https://github.com/oconnor663/blake3-py</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Ship the licence text
+and keep copyright notices. Pass on any NOTICE file the component
+carries. Say so if we changed the component. None.</li>
+</ul>
 <h3 id="cryptography">cryptography</h3>
 <ul>
 <li><strong>What it is:</strong> Encryption for Quill Beacon sync and
@@ -1009,7 +1032,7 @@ notice and the permission notice with every copy.</li>
 <li><strong>What it is:</strong> Decodes Bluesky data for Quill
 Social.</li>
 <li><strong>Included in:</strong> Every product in the family.</li>
-<li><strong>Version:</strong> 3.4.1</li>
+<li><strong>Version:</strong> 4.2.0</li>
 <li><strong>Licence:</strong> MIT</li>
 <li><strong>Copyright:</strong> Copyright (c) 2023-2026 Ilya
 Siamionau</li>
@@ -4406,10 +4429,10 @@ if any, to sign a &quot;copyright disclaimer&quot; for the program, if necessary
 For more information on this, and how to apply and follow the GNU AGPL, see
 &lt;https://www.gnu.org/licenses/&gt;.</code></pre>
 <h3 id="apache-license-version-20">Apache License, version 2.0</h3>
-<p>Used by: KNOBE Protocol reference verifier (adapted), cryptography,
-OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with
-PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX
-Runtime), tzdata, websocket-client, OpenAI Codex app-server
+<p>Used by: KNOBE Protocol reference verifier (adapted), blake3,
+cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium),
+pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx
+(with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server
 (codex-app-server.exe), OpenAI Codex code-mode host
 (codex-code-mode-host.exe), Find speakers: speaker cache and audio front
 end (adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon
@@ -4717,7 +4740,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</code></pre>
 <h3 id="creative-commons-zero-10-public-domain-dedication">Creative
 Commons Zero 1.0 (public domain dedication)</h3>
-<p>Used by: Radio station catalog seed, Camera shutter sound
+<p>Used by: blake3, Radio station catalog seed, Camera shutter sound
 (quill/assets/sound_packs/ink/scan_camera_shutter.wav).</p>
 <p>What it asks of us: None.</p>
 <pre class="text"><code>CC0 1.0 Universal

@@ -35,6 +35,7 @@
     "av.libs",
     "base_library.zip",
     "bidi",
+    "blake3",
     "certifi",
     "chardet",
     "charset_normalizer",
