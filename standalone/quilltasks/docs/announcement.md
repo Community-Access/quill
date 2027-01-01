@@ -1,9 +1,14 @@
 # Meet QUILL Tasks
 
-Announcement draft for the development preview.
+QUILL Tasks is a task list you can fill without losing your place. Press Ctrl+N, type a
+task and press Enter. It is saved on your computer, and you stay in the box, ready for
+the next one.
 
-Ever remembered a library book just as you were about to do something else? Type “Return the moon atlas” in Quick Add and press Enter. The thought has a home. You can stay right where you are and catch the next one.
+You can complete a task, rename it, and undo your last change. You do not need to be
+online.
 
-The QUILL Tasks preview lets you keep a list offline, check something off and undo it if you change your mind. When you’re ready, try manual sync and see the same task in your browser. If two titles cross in transit, you get to see both.
+This is an early preview for people who test software. It has no installer, no
+reminders and no real sign-in yet, and it has not been tested with JAWS, NVDA or
+Narrator on Windows. Please use made-up tasks only.
 
-Curious? Open the [user guide](userguide.html) and try its first-task exercise with a made-up title. This is an early preview for local testing. An end-user installer, production sign-in and Windows screen-reader sign-off are still ahead.
+The [user guide](userguide.html) starts with your first task.

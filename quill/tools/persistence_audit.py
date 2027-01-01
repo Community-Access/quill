@@ -85,7 +85,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # installer, ageing) are regenerable -- losing them costs one undo.
     "core/updater/apply.py::_write": "cache",
     # ear.md B3: what this device last shared. Version-stamped; losing it re-sends once.
-    "core/sync/subscriptions_sync.py::_save_state": "cache",
+    "core/sync/subscriptions_state.py::save_state": "cache",
     "core/keymap.py::save_keymap": "versioned",
     # QUILL Lite's own keys. Same contract and the same reason: a schema stamp
     # and a delta of the user's overrides, never a snapshot, so a key improved

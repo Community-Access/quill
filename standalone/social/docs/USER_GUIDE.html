@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Social — User Guide</title>
+  <title>QUILL Social User Guide</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -242,208 +248,367 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-social--user-guide">QUILL Social — User Guide</h1>
-<p><strong>Every conversation within reach.</strong></p>
-<p>QUILL Social is not just a social media client; it is a professional
-social operating environment. Designed from the ground up for
-screen-reader users and those who value a calm, organized, and powerful
-workspace, QUILL Social brings Mastodon, Bluesky, and GitHub together
-into a single, accessibility-first experience.</p>
-<hr />
-<h2 id="1-getting-started">1. Getting Started</h2>
-<p>Press <strong>F1</strong> in the main window to open the keyboard
-guide. In a Social dialog, move to a control with Tab and press
-<strong>F1</strong> for help with that control. Press Escape to return
-to the dialog.</p>
+<h1 id="quill-social-user-guide">QUILL Social User Guide</h1>
+<p>QUILL Social reads your Mastodon and Bluesky timelines, Lemmy servers
+and news feeds in one window, with one set of keys. You can write posts
+with it too. It is made for people who use a screen reader and a
+keyboard.</p>
+<p>This is version 0.3. Reading works well. Some of the writing and
+planning features are early, and this guide says which. See <a
+href="#what-does-not-work-yet">What does not work yet</a>.</p>
+<h2 id="your-first-ten-minutes">Your first ten minutes</h2>
+<ol type="1">
+<li>Open QUILL Social. A new copy starts with a <strong>Demo
+timeline</strong>, so there is something to read. Its posts are samples,
+and the window title ends with “(demo)”.</li>
+<li>Press <strong>Tab</strong> until you reach the
+<strong>Timeline</strong> list.</li>
+<li>Press <strong>Down</strong> and <strong>Up</strong> to move between
+posts.</li>
+<li>Press <strong>Right</strong> and <strong>Left</strong> to hear one
+part of a post at a time: who wrote it, the text, the time and the
+rest.</li>
+<li>Press <strong>Tab</strong> to read the whole post in
+<strong>Details</strong>.</li>
+<li>Press <strong>Ctrl+Shift+A</strong> to add an account of your own,
+or <strong>Ctrl+Shift+N</strong> to add a news feed.</li>
+</ol>
+<p>Press <strong>F1</strong> in the main window for the list of keys. In
+any other window, move to a control and press <strong>F1</strong> for
+help with it.</p>
 <h3 id="installing">Installing</h3>
-<p>Setup offers <strong>Create a desktop icon</strong>; it starts
+<p>Setup offers <strong>Create a desktop icon</strong>. It starts
 unchecked, and an update keeps whatever you chose last time. The last
 page has <strong>Launch QUILL Social now</strong>, already checked, so
 QUILL Social opens when you choose <strong>Finish</strong>.</p>
-<h3 id="the-accessibility-first-experience">The Accessibility-First
-Experience</h3>
-<p>QUILL Social is built for the blind and low-vision community. It
-prioritizes keyboard navigation, semantic structure, and clear textual
-state over visual cues.</p>
+<p>There is also a portable ZIP. Unpack it anywhere; it keeps its
+settings in its own data folder.</p>
+<h2 id="add-an-account">Add an account</h2>
+<p>Choose <strong>File &gt; Add Account…</strong> (Ctrl+Shift+A) and
+pick a <strong>Network</strong>.</p>
+<h3 id="mastodon-pixelfed-gotosocial-and-firefish">Mastodon, Pixelfed,
+GoToSocial and Firefish</h3>
+<ol type="1">
+<li>In <strong>Server / instance</strong>, pick or type your server,
+such as mastodon.social.</li>
+<li>Type your <strong>Handle</strong>.</li>
+<li>Choose <strong>Sign in with browser</strong>. Your server’s page
+should open in your browser.</li>
+<li>Approve access there, and copy the code it shows.</li>
+<li>Come back and paste it in <strong>Authorization code</strong>.</li>
+<li>Choose <strong>Finish sign-in</strong>.</li>
+<li>Choose <strong>Verify connection</strong>. You should hear that it
+connected. If not, the <strong>Status</strong> line says why.</li>
+<li>Choose <strong>OK</strong>, then press <strong>F5</strong> to fetch
+your posts.</li>
+</ol>
+<h3 id="bluesky">Bluesky</h3>
+<ol type="1">
+<li>Choose <strong>bluesky</strong> in the Network list.</li>
+<li>Type your full <strong>Handle</strong>, such as
+name.bsky.social.</li>
+<li>Choose <strong>Open app password page</strong>, and make an app
+password there. Do not use your main password.</li>
+<li>Paste it in <strong>access token / app password</strong>.</li>
+<li>Choose <strong>Verify connection</strong>, then <strong>OK</strong>,
+then press <strong>F5</strong>.</li>
+</ol>
+<p>Only accounts on bsky.social can sign in for now.</p>
+<h3 id="lemmy-and-the-practice-network">Lemmy, and the practice
+network</h3>
 <ul>
-<li><strong>Screen Reader Support</strong>: Fully optimized for JAWS,
-NVDA, and Narrator.</li>
-<li><strong>Textual State</strong>: No critical information is conveyed
-by color or icons alone.</li>
-<li><strong>Focus Management</strong>: Focus is stable and predictable;
-it never “disappears” or jumps unexpectedly.</li>
+<li><strong>lemmy</strong> needs only the server, such as lemmy.world.
+QUILL Social reads that server’s newest posts. There is no sign-in, and
+you cannot post or vote.</li>
+<li><strong>mock</strong> is a practice network on your own
+computer.</li>
 </ul>
-<h3 id="the-demo-timeline">The demo timeline</h3>
-<p>A new installation starts with a local demo account, “You (demo)”, so
-every feature can be tried before you add a real one. While it is your
-only account, the window title ends with “(demo)”, and QUILL Social says
-when it starts: “QUILL Social ready. Demo timeline only. Add Account
-(Ctrl+Shift+A) connects Mastodon or Bluesky.” The same sentence is on
-the status bar.</p>
-<h3 id="account-management">Account Management</h3>
-<p>Connect to multiple identities across different networks:</p>
+<p>Your token or app password is kept in Windows Credential Manager,
+never in QUILL Social’s own files. There is no command to remove an
+account yet.</p>
+<h2 id="read-your-timeline">Read your timeline</h2>
+<p>The main window has four parts: the <strong>Navigation</strong> tree,
+the <strong>Search</strong> box, the <strong>Timeline</strong> list and
+<strong>Details</strong>. <strong>Tab</strong> and
+<strong>Shift+Tab</strong> move between them.</p>
+<p>Choose a place in the Navigation tree:</p>
 <ul>
-<li><strong>Supported Networks</strong>: Mastodon (federated), Bluesky
-(AT Protocol), and GitHub.</li>
-<li><strong>Secure Storage</strong>: Credentials are stored in the
-Windows Credential Manager (keyring). The application database stores
-only references, ensuring your tokens never sit in plain text.</li>
-<li><strong>Multi-Account Workspaces</strong>: Group accounts into
-Workspaces (e.g., “Personal”, “Professional”, “Project”) to keep your
-digital identities separate and organized.</li>
+<li><strong>Home</strong>: <strong>Unified Home</strong> is every
+account and feed together. <strong>Unread</strong> is what you have not
+read.</li>
+<li><strong>Attention</strong>: <strong>Flagged</strong> is the posts
+you flagged. <strong>Mentions</strong> and
+<strong>Notifications</strong> are early; see <a
+href="#what-does-not-work-yet">What does not work yet</a>.</li>
+<li><strong>Library</strong>: <strong>Bookmarks</strong> and
+<strong>Favourites</strong>.</li>
+<li><strong>Publishing</strong>: <strong>Drafts</strong>,
+<strong>Queue</strong>, <strong>Scheduled</strong>,
+<strong>Failed</strong> and <strong>Sent</strong>.</li>
+<li><strong>Discover</strong>: <strong>Search Results</strong> and
+<strong>Catch Up</strong>.</li>
+<li><strong>GitHub</strong>: sample items only, for now.</li>
+<li><strong>Feeds</strong> and <strong>Smart Folders</strong> appear
+once you have some.</li>
 </ul>
-<hr />
-<h2 id="2-the-social-reader">2. The Social Reader</h2>
-<h3 id="timelines-and-unified-views">Timelines and Unified Views</h3>
-<p>Navigate your social world without switching apps:</p>
+<p>QUILL Social remembers your place in each one.</p>
+<h3 id="new-posts-never-move-you">New posts never move you</h3>
+<p>News feeds are checked in the background. Press <strong>F5</strong>
+(<strong>Tools &gt; Refresh</strong>) to fetch new posts from Mastodon,
+Bluesky and Lemmy.</p>
+<p>When posts arrive behind you, you stay on the same post. You hear,
+for example, “3 new posts. Press F5 to show them.” Press F5, and they
+join the list. If the post you were on has gone, you hear that it is no
+longer in the list, and you are on the one that took its place. A post
+you have just read stays in the Unread view until you leave it.</p>
+<h3 id="act-on-a-post">Act on a post</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+G</td>
+<td>Opens the conversation, from the posts already on your computer</td>
+</tr>
+<tr>
+<td>Ctrl+O</td>
+<td>Opens every link in the post in your browser</td>
+</tr>
+<tr>
+<td>Ctrl+K</td>
+<td>Marks it read</td>
+</tr>
+<tr>
+<td>Alt+. and Alt+,</td>
+<td>Moves to the next and the previous unread post</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Favourite. Press again to undo</td>
+</tr>
+<tr>
+<td>Alt+B</td>
+<td>Bookmark. Press again to undo</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+R</td>
+<td>Boost or repost. Press again to undo</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+G</td>
+<td>Flags it for follow-up. Press again to undo</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Checks it for missing picture descriptions and similar problems</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Q</td>
+<td>Send to QUILL</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Send to QUILL</strong> saves the post and its conversation as
+a Markdown file in the exports folder of QUILL Social’s data folder. You
+hear “Saved the thread for QUILL in exports.”, and a window shows the
+full path.</p>
+<h3 id="catch-up-search-and-find">Catch up, search and find</h3>
 <ul>
-<li><strong>Unified Home</strong>: A single, accessible stream of
-content from all your connected accounts.</li>
-<li><strong>Network-Specific Views</strong>: Access Home, Local,
-Federated, and Hashtag timelines for Mastodon, or Custom Feeds and
-Starter Packs for Bluesky.</li>
-<li><strong>Unified Attention</strong>: One place for all Mentions,
-Replies, and Notifications across all networks.</li>
-<li><strong>Customizable Rows</strong>: Configure exactly which fields
-are spoken or displayed (e.g., Author, Network, Visibility, Engagement)
-and save these profiles.</li>
-<li><strong>A timeline that stays still</strong>: When posts arrive in
-the background, or the scheduler publishes, the list changes around you
-without moving you. You stay on the same post, on the same line, and it
-is not marked read again. New posts wait: you hear “3 new posts. Press
-F5 to show them.” once, and they join the list when you press
-<strong>F5</strong> (<strong>Tools &gt; Refresh</strong>), which then
-says how many arrived. If the post you were on has gone, you hear “The
-post by … is no longer in the list.” and you are on the post that took
-its place. A post you have just read stays where it is in the Unread
-view until you leave it.</li>
+<li><strong>Tools &gt; Catch Up</strong> (Ctrl+Shift+H) lists recent
+posts with repeated boosts, and the same post on two networks, joined
+into one.</li>
+<li><strong>Tools &gt; Search</strong> (Ctrl+L) moves to the search box.
+Type some words and press <strong>Enter</strong>. The results are under
+Discover.</li>
+<li><strong>Tools &gt; Find Text…</strong> (Ctrl+Shift+F) finds words in
+the list you are in, in any kind of view. Choose
+<strong>Forward</strong> or <strong>Backward</strong>. You hear where
+you landed, such as “3 of 20”. <strong>F3</strong> finds the next one
+and <strong>Shift+F3</strong> the previous one.</li>
 </ul>
-<h3 id="the-catch-up-experience">The “Catch-Up” Experience</h3>
-<p>Manage social overload with precision:</p>
+<p><strong>Tools &gt; Where Am I</strong> (Ctrl+Shift+I) says your
+account, your network, the view you are in and which post of how many
+you are on.</p>
+<h2 id="read-news-feeds">Read news feeds</h2>
+<p>QUILL Social reads RSS, Atom and JSON Feed. Feeds must use a secure
+(https) address.</p>
+<ol type="1">
+<li>Choose <strong>Feeds &gt; Add Feed…</strong> (Ctrl+Shift+N).</li>
+<li>Paste the feed’s address, or the website’s address.</li>
+<li>For a website, choose <strong>Find feeds</strong>, then pick one in
+<strong>Feeds found</strong>.</li>
+<li>Choose a folder in <strong>Add to folder</strong> if you want one,
+then <strong>OK</strong>.</li>
+</ol>
 <ul>
-<li><strong>Position Recovery</strong>: The app remembers exactly where
-you left off in every feed.</li>
-<li><strong>Catch-Up Mode</strong>: Review unread content
-chronologically, grouped by person or conversation, with optional AI
-summaries to get the gist before diving in.</li>
-<li><strong>Gap Detection</strong>: The system detects if posts were
-missed during a session and offers to load the missing range.</li>
+<li><strong>Feeds &gt; New Folder…</strong> (Ctrl+Alt+F) makes a folder.
+Each folder’s name says how many articles are unread, such as “News (12
+unread)”.</li>
+<li><strong>Feeds &gt; Mark all read</strong> (Ctrl+Shift+K) marks the
+view you are in. <strong>Feeds &gt; Undo mark all read</strong> (Ctrl+Z)
+puts exactly those back.</li>
+<li><strong>Feeds &gt; Import OPML…</strong> (Ctrl+I) brings in feeds
+from another reader. <strong>Feeds &gt; Export OPML…</strong> (Ctrl+E)
+saves yours, folders included.</li>
+<li><strong>Feeds &gt; Unsubscribe from feed</strong> (Ctrl+Alt+Shift+U)
+removes the selected feed and its articles, after asking.</li>
 </ul>
-<h3 id="conversations-and-threads">Conversations and Threads</h3>
+<h3 id="feed-settings">Feed settings</h3>
+<p>Select a feed in the tree and press <strong>Ctrl+Shift+C</strong>
+(<strong>Feeds &gt; Feed settings…</strong>). You can change:</p>
 <ul>
-<li><strong>Thread Navigation</strong>: Move through complex
-conversations with a clear sense of hierarchy and thread position. A
-refresh in the background never takes you out of a conversation you have
-open.</li>
-<li><strong>Conversation Tools</strong>: Save entire threads to your
-library, export them as Markdown, or turn a conversation into a GitHub
-issue.</li>
+<li><strong>Feed title</strong>.</li>
+<li><strong>Refresh</strong>: every 5, 15 or 30 minutes, every hour,
+every 6 hours, or <strong>Manual only</strong>.</li>
+<li><strong>Keep articles for</strong>, in days. 0 keeps them
+forever.</li>
+<li><strong>Fetch the full article for truncated feeds</strong>.</li>
+<li><strong>Announce new articles from this feed</strong>.</li>
+<li><strong>Keyword rules</strong>. Type a word or phrase, choose hide,
+mark read or star, and choose <strong>Add rule</strong>. Rules apply to
+new articles, from top to bottom.</li>
 </ul>
-<hr />
-<h2 id="3-the-social-composer">3. The Social Composer</h2>
-<h3 id="expressive-composition">Expressive Composition</h3>
-<p>Write with power and precision:</p>
+<h3 id="smart-folders">Smart folders</h3>
+<p>A smart folder gathers posts and articles that match a rule. Press
+<strong>Ctrl+Shift+M</strong> (<strong>Feeds &gt; New smart
+folder…</strong>), name it, and choose at least one condition: a word or
+phrase, an author, <strong>Unread only</strong>, <strong>Only items with
+media</strong>, <strong>Bookmarked only</strong>, or the least number of
+replies, boosts and likes. <strong>Ctrl+Alt+M</strong> edits the
+selected one. <strong>Ctrl+Shift+Delete</strong> deletes it after
+asking, and leaves the articles alone.</p>
+<h2 id="listen-to-your-reading-list">Listen to your reading list</h2>
+<p><strong>Listen &gt; Listen to this view</strong> (Ctrl+Shift+L) reads
+the unread articles in the current view aloud with a Windows voice, one
+after another. If nothing is unread, it reads them all.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Shift+Space</td>
+<td>Play / Pause</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Period</td>
+<td>Next article</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Comma</td>
+<td>Previous article</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+S</td>
+<td>Stop listening</td>
+</tr>
+</tbody>
+</table>
+<p>“Paused” and “Stopped” come from your screen reader, not from the
+reading voice.</p>
+<h2 id="write-a-post">Write a post</h2>
+<ol type="1">
+<li>Press <strong>Ctrl+N</strong>. You start in <strong>Post
+text</strong>.</li>
+<li>Write your post. <strong>Status</strong> says how many characters
+you have used, and any problems.</li>
+<li>Press <strong>Shift+Tab</strong> to check the accounts it goes to,
+and to add a <strong>Content warning</strong> if you want one.</li>
+<li>Choose who can see it in <strong>Visibility</strong>: public,
+unlisted, followers or direct.</li>
+<li>For a long post, check <strong>Split into a thread</strong>. It is
+split between paragraphs and sentences, never inside a link or a
+mention.</li>
+<li>Press <strong>Alt+P</strong> for <strong>Publish now</strong>.</li>
+<li>A review lists the accounts, the audience and the text. Choose
+<strong>Yes</strong> to send it. <strong>No</strong> is the default and
+leaves it open.</li>
+</ol>
+<p><strong>Alt+D</strong> saves it as a draft instead. <strong>Studio
+&gt; Drafts…</strong> (Ctrl+Shift+D) opens a saved draft again. Nothing
+is saved for you while you write, so save a draft before you press
+Escape. A reopened draft brings back its text, content warning and
+thread choice; choose the accounts and visibility again.</p>
+<p><strong>Ctrl+R</strong> replies to a post and <strong>Ctrl+Q</strong>
+quotes one, but both are limited in this version. <strong>Pictures and
+polls can be added but are not sent.</strong> Read <a
+href="#what-does-not-work-yet">What does not work yet</a> before you
+rely on them.</p>
+<h3 id="schedule-a-post">Schedule a post</h3>
+<ol type="1">
+<li>In the composer, type the <strong>Schedule date</strong> and the
+<strong>Time UTC</strong>. The time is UTC, not your local time.</li>
+<li>Press <strong>Alt+S</strong> for <strong>Schedule</strong>, and
+choose <strong>Yes</strong> in the review.</li>
+</ol>
+<p>Keep QUILL Social open. It sends scheduled posts only while it is
+running. <strong>Studio &gt; Agenda / Calendar…</strong> (Ctrl+Shift+Y)
+lists what is scheduled, by day, week or month, and names posts that are
+too close together.</p>
+<h2 id="ai-only-if-you-want-it">AI, only if you want it</h2>
+<p>The AI menu does nothing until you use it. Choose <strong>AI &gt;
+Choose Your AI…</strong> (Ctrl+Shift+F8) to pick one. <strong>AI &gt;
+Which AI Am I Using</strong> (Ctrl+F8) says which one it is.</p>
 <ul>
-<li><strong>Intelligent Thread Splitting</strong>: Write long-form
-content in one go. The “Intelligent Splitter” automatically breaks text
-into valid network segments, respecting paragraph boundaries and
-avoiding the breaking of links or mentions.</li>
-<li><strong>Cross-Network Variants</strong>: Write a post once and
-create tailored versions for Mastodon and Bluesky, adjusting hashtags,
-mentions, and media for each network.</li>
-<li><strong>Native Composer Features</strong>: Support for content
-warnings, visibility settings (Public, Limited, Private), polls, and
-thread gates.</li>
-<li><strong>Accessibility Check</strong>: Use the built-in check to
-ensure your post has alt text and a clear structure before
-publishing.</li>
+<li><strong>AI &gt; Ask…</strong> (Ctrl+Shift+8) answers a question
+about the selected post. To ask about a conversation, open it with
+<strong>Ctrl+G</strong> first. Ask sends up to 6,000 characters of that
+post or conversation. Close it before you move to another post.</li>
+<li><strong>AI &gt; Describe a Picture…</strong> (Ctrl+F5) asks before
+it downloads each picture in the post: <strong>Yes</strong> describes
+it, <strong>No</strong> moves to the next, and <strong>Cancel</strong>
+stops.</li>
+<li><strong>Suggest alt text</strong> (Alt+G), in the composer, suggests
+a description of the attached picture you selected. <strong>Yes</strong>
+in the review puts it in the draft.</li>
 </ul>
-<h3 id="drafts-and-preservation">Drafts and Preservation</h3>
+<p>AI makes mistakes, so check details that matter.</p>
+<p><strong>Tools &gt; Summarize this feed (AI)</strong> (Ctrl+Alt+R)
+does not use the AI you chose. It works on your computer, lists who
+posted with the first sentence of each post, and sends nothing.</p>
+<h3 id="ai-task-notifications">AI task notifications</h3>
+<p>When you start an AI task or ask the AI something and then go to
+another program, QUILL Social can tell you when the task needs you or is
+done. It is off until you turn it on.</p>
+<p>There are three levels:</p>
 <ul>
-<li><strong>Auto-Save</strong>: Frequent local saves ensure you never
-lose a thought, even during a crash or network failure.</li>
-<li><strong>Version History</strong>: Track changes to your drafts and
-restore previous versions.</li>
+<li><strong>Off</strong>, the default: nothing pops up.</li>
+<li><strong>Only when a task needs me</strong>: a Windows notification
+when a task is waiting for your answer, or when it stopped.</li>
+<li><strong>Every finished turn</strong>: those, and a notification each
+time a task or a question to the AI finishes.</li>
 </ul>
-<hr />
-<h2 id="4-the-publishing-studio">4. The Publishing Studio</h2>
-<h3 id="buffer-class-scheduling">Buffer-Class Scheduling</h3>
-<p>Move from “posting” to “publishing” with a professional studio:</p>
+<p>To turn it on, open <strong>Choose Your AI</strong> in the AI menu
+and choose a level in <strong>Notify me about AI tasks</strong>. Your
+choice is saved at once.</p>
+<p>What to expect:</p>
 <ul>
-<li><strong>Queues and Calendars</strong>: Organize content into queues
-and view your upcoming posts in an accessible agenda or calendar.</li>
-<li><strong>Campaigns</strong>: Group posts into themed campaigns with
-specific goals, hashtags, and media sets.</li>
-<li><strong>Scheduling Tiers</strong>:
-<ul>
-<li><strong>Native</strong>: Use the server’s own scheduling (where
-available).</li>
-<li><strong>Local</strong>: QUILL Social publishes the post for you
-while the app is running.</li>
-<li><strong>Cloud</strong>: (Optional) Reliable offline delivery and
-recurring post management.</li>
-</ul></li>
-<li><strong>Optimal-Time Suggestions</strong>: Receive data-driven
-suggestions on the best time to post for maximum engagement.</li>
+<li>A notification appears only while QUILL Social is in the background.
+When QUILL Social is in front, it tells you the usual way instead.</li>
+<li>QUILL Social never speaks while you are in another program. The
+notification is the telling, and your screen reader reads it.</li>
+<li>Choose the notification to bring the task’s window back. If a
+question is still waiting, it opens there.</li>
+<li>The notification says only what happened and the task’s name, such
+as “AI task finished: Ask”. It never shows your question, your document
+or a command, because it can appear on the lock screen.</li>
+<li>Do Not Disturb, Focus Assist and Quiet Hours hold the notification
+back. Quiet Hours never hold back a task that needs you. A sound plays
+with the notification only when this app’s sounds are on.</li>
+<li>You’ll also find each one in the Notification Center, so a
+notification you missed is not lost. Opening it there brings the task
+back too, and once you answer the question it is no longer marked
+New.</li>
 </ul>
-<h3 id="approval-workflows">Approval Workflows</h3>
-<p>For professional and team use:</p>
-<ul>
-<li><strong>Approval States</strong>: Move content from
-<code>Idea</code> -&gt; <code>Draft</code> -&gt;
-<code>Awaiting Approval</code> -&gt; <code>Scheduled</code>.</li>
-<li><strong>Role-Based Access</strong>: Define who can contribute,
-review, and publish.</li>
-</ul>
-<hr />
-<h2 id="5-the-social-library--organization">5. The Social Library &amp;
-Organization</h2>
-<h3 id="a-place-for-everything">A Place for Everything</h3>
-<p>Stop relying on network bookmarks and start building a personal
-knowledge base:</p>
-<ul>
-<li><strong>Manual Folders</strong>: Organize posts, threads, profiles,
-and GitHub issues into nested folders.</li>
-<li><strong>Smart Folders</strong>: Create automatic collections based
-on rules (e.g., “All posts with audio,” “Unreplied mentions,” or
-“AI-classified as Research”).</li>
-<li><strong>Private Notes</strong>: Attach personal, private annotations
-to any profile or post. These are local-only and never posted to the
-network.</li>
-<li><strong>Saved Replies &amp; Templates</strong>: Store frequently
-used responses and templates with support for variables and
-network-specific signatures.</li>
-</ul>
-<hr />
-<h2 id="6-media-and-the-quill-ecosystem">6. Media and The QUILL
-Ecosystem</h2>
-<h3 id="integrated-media-player">Integrated Media Player</h3>
-<ul>
-<li><strong>First-Class Playback</strong>: Powered by libmpv for
-high-performance audio and video.</li>
-<li><strong>Accessible Transcripts</strong>: Read supplied transcripts
-or generate private ones. Jump playback directly to a specific line of
-text.</li>
-<li><strong>Time-Point Beacons</strong>: Mark exact moments in an audio
-clip or video and save them as “Beacons” for instant retrieval.</li>
-</ul>
-<h3 id="the-quill-bridge">The QUILL Bridge</h3>
-<p>QUILL Social is a hub for the wider QUILL ecosystem:</p>
-<ul>
-<li><strong>Send-to-QUILL</strong>: Move a social thread directly into a
-QUILL document for deeper research. The thread is saved as a Markdown
-file in the exports folder of QUILL Social’s data folder; once it is
-written, QUILL Social says “Saved the thread for QUILL in exports.” and
-shows the file’s full path. If it cannot be written, it says so and
-shows nothing.</li>
-<li><strong>Radio &amp; Cast</strong>: Share episodes from QUILL Cast or
-add streams to QUILL Radio.</li>
-<li><strong>Audio Studio</strong>: Open social media clips in QUILL
-Audio Studio for professional trimming and normalization.</li>
-</ul>
-<hr />
-<h3 id="scribe-for-documents-a-linked-document-made-accessible">Scribe
-for Documents: a linked document, made accessible</h3>
+<h2 id="scribe-for-documents-a-linked-document-made-accessible">Scribe
+for Documents: a linked document, made accessible</h2>
 <p>Posts often link a PDF, a document or a picture of text. Scribe for
 Documents, a service from Pneuma Solutions, can turn it into an
 accessible document: Word, accessible HTML, tagged PDF, EPUB, DAISY with
@@ -579,7 +744,6 @@ Studio, QUILL Cast, Quill Beacon and QUILL Social. QUILL and QUILL Lite
 are different: there Alt+Shift with F6 to F11 are editing commands, and
 the Scribe commands have no key until you give them one in the Keymap
 Editor.</p>
-<p>When something goes wrong:</p>
 <p>When something goes wrong, you hear one sentence that names Scribe
 for Documents and the file, and usually Scribe’s own reason. QUILL
 Social adds a code, such as QUILL-SCRIBE-PAGES, which you never hear. It
@@ -745,146 +909,36 @@ uses</td>
 </tr>
 </tbody>
 </table>
-<h2 id="7-ai-assistance">7. AI Assistance</h2>
-<p>Choose <strong>AI &gt; Choose Your AI…</strong> (Ctrl+Shift+F8).
-Press Ctrl+F8 for <strong>AI &gt; Which AI Am I Using</strong>. Ctrl
-with a number still moves to a view.</p>
-<p>Select a post and press Ctrl+Shift+8 for <strong>AI &gt;
-Ask…</strong>. To ask about a conversation, open it with Ctrl+G first
-and select a post. Ask uses up to 6,000 characters of the selected text
-or the visible conversation from that account. It keeps that selection
-for this conversation. Close Ask before selecting another subject.
-Review private text before sending a question. You can use Social
-without AI.</p>
-<p>For an image in the selected post, press Ctrl+F5 for <strong>AI &gt;
-Describe a Picture…</strong>. Choose Yes to download that image for
-description, No to move to the next picture or Cancel to stop. The
-service may ask for permission before processing a picture. Check
-important details yourself.</p>
-<p>In the composer, select an attached picture. Choose <strong>Suggest
-alt text</strong> (Alt+G) to ask your chosen AI about the picture. The
-review dialog reads the full suggestion. Choose Yes to put it in the
-draft or No to keep the previous text. Use Edit alt text to make
-corrections. Neither choice posts the draft.</p>
-<p>Publish now and Schedule both show a review. Check the accounts,
-audience, content warning, post, attachments and proposed time. No is
-the default and leaves the draft open. Only confirm if you intend to
-send.</p>
-<hr />
-<h3 id="ai-task-notifications">AI task notifications</h3>
-<p>When you start an AI task or ask the AI something and then go to
-another program, QUILL Social can tell you when the task needs you or is
-done. It is off until you turn it on.</p>
-<p>There are three levels:</p>
+<h2 id="preferences-and-keys">Preferences and keys</h2>
+<p><strong>File &gt; Preferences…</strong> (Ctrl+Comma) has:</p>
 <ul>
-<li><strong>Off</strong>, the default: nothing pops up.</li>
-<li><strong>Only when a task needs me</strong>: a Windows notification
-when a task is waiting for your answer, or when it stopped.</li>
-<li><strong>Every finished turn</strong>: those, and a notification each
-time a task or a question to the AI finishes.</li>
+<li><strong>Announcement verbosity</strong>: minimal, normal or
+verbose.</li>
+<li><strong>High contrast</strong>.</li>
+<li><strong>Speak network on each row</strong>: starts each row with
+Mastodon, Bluesky and so on.</li>
+<li><strong>Speak engagement counts on each row</strong>: adds replies,
+boosts and likes.</li>
 </ul>
-<p>To turn it on, open <strong>Choose Your AI</strong> in the AI menu
-and choose a level in <strong>Notify me about AI tasks</strong>. Your
-choice is saved at once.</p>
-<p>What to expect:</p>
-<ul>
-<li>A notification appears only while QUILL Social is in the background.
-When QUILL Social is in front, it tells you the usual way instead.</li>
-<li>QUILL Social never speaks while you are in another program. The
-notification is the telling, and your screen reader reads it.</li>
-<li>Choose the notification to bring the task’s window back. If a
-question is still waiting, it opens there.</li>
-<li>The notification says only what happened and the task’s name, such
-as “AI task finished: Ask”. It never shows your question, your document
-or a command, because it can appear on the lock screen.</li>
-<li>Do Not Disturb, Focus Assist and Quiet Hours hold the notification
-back. Quiet Hours never hold back a task that needs you. A sound plays
-with the notification only when this app’s sounds are on.</li>
-<li>You’ll also find each one in the Notification Center, so a
-notification you missed is not lost. Opening it there brings the task
-back too, and once you answer the question it is no longer marked
-New.</li>
-</ul>
-<h2 id="8-github-as-a-social-surface">8. GitHub as a Social Surface</h2>
-<p>Stop treating GitHub as a separate “work” tool and start experiencing
-it as part of your social flow. QUILL Social treats GitHub repositories
-as living communities.</p>
-<h3 id="socialized-issues--discussions">Socialized Issues &amp;
-Discussions</h3>
-<ul>
-<li><strong>Discussion Forums as Feeds</strong>: Browse GitHub
-Discussions just like a social timeline. Follow the conversation flow,
-jump between participants, and stay updated on community sentiment.</li>
-<li><strong>In-Line Social Replies</strong>: Reply to a GitHub
-discussion or an issue directly from your social view. No need to jump
-to a browser or a heavy IDE—just use the composer and send your
-response.</li>
-<li><strong>Issue-to-Social Flow</strong>:
-<ul>
-<li>Browse an issue’s comments as a chronological thread.</li>
-<li>Reply to a specific comment in a “social-style” interaction.</li>
-<li>Pivot from a community discussion to a formal issue in a single
-stroke.</li>
-</ul></li>
-<li><strong>Unified Attention</strong>: GitHub mentions, assigned items,
-and review requests are woven into your Unified Notifications, treating
-your project contributions with the same immediacy as a social
-mention.</li>
-</ul>
-<h3 id="the-developers-social-workflow">The “Developer’s Social”
-Workflow</h3>
-<ul>
-<li><strong>Release Campaigns</strong>: Turn a GitHub release into a
-social campaign. Automatically generate announcement threads across
-Mastodon and Bluesky based on the release notes.</li>
-<li><strong>Feedback Loop</strong>: Save social feedback into a project
-folder and “promote” it to a GitHub issue draft, preserving the original
-social context and attribution.</li>
-</ul>
-<hr />
-<h2 id="9-safety-privacy-and-moderation">9. Safety, Privacy, and
-Moderation</h2>
-<h3 id="the-safety-center">The Safety Center</h3>
-<p>A unified hub for maintaining your digital boundaries:</p>
-<ul>
-<li><strong>Global Moderation</strong>: Manage mutes, blocks, and domain
-filters across all networks in one place.</li>
-<li><strong>Local Filters</strong>: Create powerful local rules to hide,
-warn, or collapse content based on text, regex, or AI
-classification.</li>
-<li><strong>Privacy Boundaries</strong>: Clear, announced distinctions
-between Public, Limited, and Private content.</li>
-</ul>
-<hr />
-<h2 id="10-the-accessible-os-interface">10. The “Accessible OS”
-Interface</h2>
-<h3 id="command-center-and-navigation">Command Center and
-Navigation</h3>
-<p>Operate the app at the speed of thought:</p>
-<ul>
-<li><strong>Command Center</strong> (<strong>Ctrl+Shift+P</strong>):
-search for a command by name. Type part of it, such as
-<code>reply</code>, and press Enter to run it.</li>
-<li><strong>Where Am I</strong> (<strong>Ctrl+Shift+I</strong>): one
-announcement of your workspace, account, network, and which post of how
-many you are on.</li>
-<li><strong>Keys you can change</strong>: every command’s key can be
-changed by editing <code>keymap.json</code> in QUILL Social’s data
-folder while the app is closed. <strong>Help &gt; Keyboard
-Reference</strong> explains how, with an example. The menus show the key
-in effect, so after a change the menu, the key and the F1 list all
-agree.</li>
-<li><strong>Soundpacks</strong>: Optional audio cues for different
-events and accounts to provide non-visual awareness.</li>
-</ul>
+<h3 id="change-a-key">Change a key</h3>
+<p>There is no window for this yet.</p>
+<ol type="1">
+<li>Close QUILL Social. It writes its key file again when it
+closes.</li>
+<li>Open <code>keymap.json</code> in <code>%APPDATA%\QuillSocial</code>,
+or in the data folder of a portable copy.</li>
+<li>Change the key beside the command’s name, and save.</li>
+</ol>
+<p><strong>Help &gt; Keyboard Reference</strong> (Ctrl+Shift+F1) has an
+example. The menus and the F1 list show your new key.</p>
+<h3 id="the-command-center">The Command Center</h3>
+<p>Press <strong>Ctrl+Shift+P</strong>, type part of a command’s name,
+such as <code>reply</code>, and press <strong>Enter</strong>. It does
+not list the Feeds, Listen and Find commands yet.</p>
 <h3 id="where-every-command-lives">Where every command lives</h3>
-<p>Every command is on a menu, so you can always find it by walking the
-menu bar with Alt and the arrow keys, and since 2026-10-17 every command
-also has a key, read beside its name. Every command has its own letter
-in its menu too: press Alt, the menu’s letter, then the command’s
-letter, one key at a time. For example, Alt+S, then D opens Studio &gt;
-Drafts…, and Alt+I, then K bookmarks the focused post. The menus, left
-to right:</p>
+<p>Press <strong>Alt</strong>, then the menu’s letter, then the
+command’s letter. For example, Alt+S and then D opens Studio &gt;
+Drafts…. Every row says its key.</p>
 <ul>
 <li><strong>File</strong> (Alt+F): <strong>File &gt; Add
 Account…</strong> (Ctrl+Shift+A), <strong>File &gt;
@@ -907,28 +961,6 @@ check</strong> (F7), <strong>Item &gt; Send to QUILL</strong>
 (Ctrl+Shift+Q), <strong>Item &gt; Play media</strong> (Ctrl+Enter) and
 <strong>Item &gt; Convert Linked Document with Scribe for
 Documents…</strong> (Alt+Shift+F6).</li>
-<li><strong>Feeds</strong> (Alt+D): <strong>Feeds &gt; Add
-Feed…</strong> (Ctrl+Shift+N), <strong>Feeds &gt; New Folder…</strong>
-(Ctrl+Alt+F), <strong>Feeds &gt; Feed settings…</strong> (Ctrl+Shift+C),
-<strong>Feeds &gt; Mark all read</strong> (Ctrl+Shift+K) and
-<strong>Feeds &gt; Undo mark all read</strong> (Ctrl+Z), then
-<strong>Feeds &gt; New smart folder…</strong> (Ctrl+Shift+M),
-<strong>Feeds &gt; Edit smart folder…</strong> (Ctrl+Alt+M),
-<strong>Feeds &gt; Delete smart folder</strong> (Ctrl+Shift+Delete),
-<strong>Feeds &gt; Import OPML…</strong> (Ctrl+I), <strong>Feeds &gt;
-Export OPML…</strong> (Ctrl+E) and <strong>Feeds &gt; Unsubscribe from
-feed</strong> (Ctrl+Alt+Shift+U). Delete smart folder and Unsubscribe
-ask before they remove anything.</li>
-<li><strong>Item</strong> (Alt+I), for the focused post: <strong>Item
-&gt; Boost / Repost</strong> (Ctrl+Shift+R), <strong>Item &gt;
-Favourite</strong> (Ctrl+F), <strong>Item &gt; Bookmark</strong>
-(Alt+B), <strong>Item &gt; Flag for follow-up</strong> (Ctrl+Shift+G),
-<strong>Item &gt; Open conversation</strong> (Ctrl+G), <strong>Item &gt;
-Open links</strong> (Ctrl+O), <strong>Item &gt; Mark read</strong>
-(Ctrl+K), <strong>Item &gt; Accessibility check</strong> (F7),
-<strong>Item &gt; Send to QUILL</strong> (Ctrl+Shift+Q), <strong>Item
-&gt; Play media</strong> (Ctrl+Enter) and <strong>Item &gt; Convert
-Linked Document with Scribe for Documents…</strong> (Alt+Shift+F6).</li>
 <li><strong>Feeds</strong> (Alt+D): <strong>Feeds &gt; Add
 Feed…</strong> (Ctrl+Shift+N), <strong>Feeds &gt; New Folder…</strong>
 (Ctrl+Alt+F), <strong>Feeds &gt; Feed settings…</strong> (Ctrl+Shift+C),
@@ -973,39 +1005,16 @@ Scribe Account</strong> (Alt+Shift+F8), <strong>Tools &gt; Scribe
 Status</strong> (Alt+Shift+F9), <strong>Tools &gt; Repeat Last Scribe
 Message</strong> (Alt+Shift+F10) and <strong>Tools &gt; Scribe for
 Documents Options…</strong> (Alt+Shift+F11).</li>
-<li><strong>AI</strong> (Alt+A) has Ask, Describe a Picture, Which AI Am
-I Using and Choose Your AI.</li>
+<li><strong>AI</strong> (Alt+A): <strong>AI &gt; Ask…</strong>
+(Ctrl+Shift+8), <strong>AI &gt; Describe a Picture…</strong> (Ctrl+F5),
+<strong>AI &gt; Which AI Am I Using</strong> (Ctrl+F8) and <strong>AI
+&gt; Choose Your AI…</strong> (Ctrl+Shift+F8).</li>
 <li><strong>Help</strong> (Alt+H): the documents described below, and
 <strong>Help &gt; About</strong> (Alt+F1).</li>
 </ul>
-<p>Example: to plan the week’s posts, press Ctrl+Shift+Y for Studio &gt;
-Agenda / Calendar… and read what is scheduled, then Ctrl+Shift+D for
-your drafts. Without chords, the same two are Alt+S, then A, and Alt+S,
-then D. Limits: the keys work in the main window, not inside the
-composer or another dialog, which have their own buttons and access
-keys. Rarely used commands have longer keys on purpose. On keyboard
-layouts where the right Alt key types accented letters, a Ctrl+Alt key
-may run its command instead of typing the letter while the search box
-has focus; the menu always works.</p>
-<p><strong>Finding text in a list.</strong> <strong>Tools &gt; Find
-Text…</strong> (Ctrl+Shift+F) asks for a word or phrase and a direction
-(Forward or Backward), then moves to the first row of the current list
-that contains it and tells you where it is, such as “3 of 20”.
-<strong>Tools &gt; Find Next</strong> (F3) and <strong>Tools &gt; Find
-Previous</strong> (Shift+F3) repeat the search; if you have not searched
-yet, they open Find Text first. Example: in Unified Home, press
-Ctrl+Shift+F, type <code>release</code>, and press Enter to land on the
-first post that mentions a release; press F3 for the next. Find searches
-the rows of the list you are looking at, in any kind of view, and wraps
-around at the end. It does not search other views; for that, use
-<strong>Tools &gt; Search</strong> (Ctrl+L). Find Text was on Ctrl+F
-until 2026-10-17, but Ctrl+F is Favourite, which always answered
-first.</p>
-<h3 id="help-and-documentation">Help and Documentation</h3>
-<p>Everything below is installed alongside QUILL Social, so it works
-with no internet connection. All four open in your browser, where your
-screen reader already gives you heading, link, and find-in-page
-navigation.</p>
+<p>The keys work in the main window. The composer and other windows have
+their own buttons and access keys.</p>
+<h3 id="help-updates-and-support">Help, updates and support</h3>
 <ul>
 <li><strong>Help &gt; User Guide</strong> (Ctrl+F1): this document.</li>
 <li><strong>Help &gt; Keyboard Reference</strong> (Ctrl+Shift+F1): every
@@ -1031,9 +1040,58 @@ product has one active channel.</li>
 (<code>F1</code>): the quick in-app list of the shortcuts currently in
 effect, including any you have remapped. This is the one that reflects
 <em>your</em> keymap rather than the shipped defaults.</li>
+<li><strong>Help &gt; Get Help from Support…</strong> (Ctrl+Alt+F2):
+writes a message to Community Access in your own mail program. Nothing
+is sent until you send it. You can also write to <strong><a
+href="mailto:support@community-access.org">support@community-access.org</a></strong>.</li>
 </ul>
-<hr />
-<p><strong>QUILL Social — Every conversation within reach.</strong></p>
+<h2 id="what-does-not-work-yet">What does not work yet</h2>
+<p><strong>Writing</strong></p>
+<ul>
+<li>Pictures, their descriptions, polls and quotes are not sent. Only
+the text, the content warning and the visibility go out.</li>
+<li><strong>Publish now</strong> sends a reply as a new post, not as a
+reply. A scheduled reply to a Mastodon post does go out as a reply.</li>
+<li>On Bluesky, replies and split threads go out as separate posts.</li>
+<li><strong>Insert template</strong> in the composer is unavailable,
+because there is no way to make a template yet.</li>
+</ul>
+<p><strong>Reading</strong></p>
+<ul>
+<li><strong>Mentions</strong> and <strong>Notifications</strong> do not
+show everything sent to you. Check your network’s own site or app for
+replies and mentions you cannot afford to miss.</li>
+<li><strong>Saved Searches</strong> is always empty.</li>
+<li>A conversation shows only the posts already on your computer.</li>
+<li><strong>GitHub</strong> shows sample items, and you cannot connect a
+GitHub account.</li>
+<li><strong>Item &gt; Play media</strong> (Ctrl+Enter) opens a player,
+but it cannot play sound yet.</li>
+</ul>
+<p><strong>Safety and planning windows that save choices but do not act
+on them</strong></p>
+<ul>
+<li><strong>Tools &gt; Safety Center</strong> (Ctrl+Alt+T) keeps
+filters, mutes and blocks, and tells you how many posts a filter would
+hide. It does <strong>not</strong> hide anything from your timeline, and
+it does not mute or block anyone on your network. Use your network’s own
+site for that. The keyword rules in Feed settings do work.</li>
+<li><strong>Tools &gt; Notification policies</strong> (Ctrl+Alt+P) saves
+quiet hours and choices, but they do not change what you hear.</li>
+<li><strong>Studio &gt; Queue schedule…</strong> (Ctrl+Shift+U) saves
+posting times, but no post uses them. Give each post its own date and
+time.</li>
+<li><strong>Studio &gt; Approvals…</strong> (Ctrl+Shift+W) keeps a
+record of approvals. It does not hold a post back.</li>
+<li><strong>Tools &gt; Plugins</strong> (Ctrl+Alt+G) lists plugins, but
+none come with this version.</li>
+<li><strong>Tools &gt; Outbox</strong> (Ctrl+Shift+B) lists posts
+waiting to be sent, but nothing is put there yet. Look in
+<strong>Publishing &gt; Failed</strong> for scheduled posts that
+failed.</li>
+<li><strong>Tools &gt; Insights / Analytics</strong> (Ctrl+Alt+I) mostly
+counts the demo account’s posts.</li>
+</ul>
 </main>
 </body>
 </html>

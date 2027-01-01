@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Social — Keyboard Reference</title>
+  <title>QUILL Social Keyboard Reference</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -242,32 +248,20 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-social--keyboard-reference">QUILL Social — Keyboard
+<h1 id="quill-social-keyboard-reference">QUILL Social Keyboard
 Reference</h1>
-<p><strong>Every key in this document works in the version you
-have.</strong></p>
 <p>This is the list <strong>Help &gt; Keyboard Reference</strong> opens.
-It gives the keys QUILL Social ships with, grouped by what you are
-doing, and says which menu each command lives on, so you can always
-reach a command by walking the menus if you forget its key. Pressing
-<strong>F1</strong> (Help &gt; Keyboard Guide (shortcuts)) shows a
-shorter, in-app list of the keys <em>currently in effect</em>, including
-any you have changed.</p>
-<p>Until 2026-10-17 this page was the design specification for the
-keyboard. It promised keys that were never bound — moving between panes
-with F6, jumping to a destination with Ctrl and a number, spell checking
-a post with F7, and more — so following it did nothing. Those are now
-listed separately at the end, without keys, as plans rather than
-instructions.</p>
-<hr />
+It groups the keys by what you are doing and says which menu each
+command is on. <strong>F1</strong> (Help &gt; Keyboard Guide
+(shortcuts)) lists the keys in effect now, including any you have
+changed. That list also shows F6, Shift+F6, Ctrl+1 to Ctrl+9 and Enter;
+those do nothing in this version.</p>
 <h2 id="how-keys-work-in-quill-social">How keys work in QUILL
 Social</h2>
 <ul>
 <li><strong>Every menu command has a key, and every menu row shows
 it</strong> beside its name, so a screen reader reads the key as you
-arrow through the menu. Since 2026-10-17 there are no exceptions: the 31
-commands that used to be reachable only through their menu have keys of
-their own, listed in the tables below.</li>
+arrow through the menu.</li>
 <li><strong>Every command also has its own letter in its menu.</strong>
 Press Alt, the menu’s letter, then the command’s letter, one key at a
 time with nothing held down. No two commands in one menu share a letter.
@@ -291,11 +285,8 @@ with underscores for spaces (<code>listen_toggle</code> is Play / Pause,
 <code>delete_smart_folder</code> is Delete smart folder).</li>
 <li><strong>Limits of changing a key.</strong> There is no window for
 this yet; it is the file or nothing. If two commands are given the same
-key, only one of them answers it, so give each its own. If your
-<code>keymap.json</code> was saved by an earlier version and already
-gives one of the new keys to another command, your choice stands and the
-new command is left without a key until you give it one; F1 shows which.
-File &gt; Exit stays on Alt+F4, which Windows owns.</li>
+key, only one of them answers it, so give each its own. File &gt; Exit
+stays on Alt+F4, which Windows owns.</li>
 </ul>
 <hr />
 <h2 id="1-finding-your-place">1. Finding your place</h2>
@@ -334,8 +325,8 @@ Enter; results appear under Discover.</td>
 <td style="text-align: left;"><strong>F5</strong></td>
 <td style="text-align: left;">Refresh</td>
 <td style="text-align: left;">Tools</td>
-<td style="text-align: left;">Pulls new posts from every active account
-and refreshes your feeds.</td>
+<td style="text-align: left;">Fetches new posts from every active
+account and refreshes your feeds.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>F1</strong></td>
@@ -349,9 +340,10 @@ now.</td>
 <p>In the post list, <strong>Up</strong> and <strong>Down</strong> move
 between posts, <strong>Left</strong> and <strong>Right</strong> read the
 previous or next field of the focused post (author, text, time and the
-rest), and <strong>Enter</strong> opens the post in the Details pane.
-<strong>Tab</strong> and <strong>Shift+Tab</strong> move between the
-navigation tree, the search box, the post list and the details.</p>
+rest). The Details pane always shows the whole of the focused post;
+press <strong>Tab</strong> to read it. <strong>Tab</strong> and
+<strong>Shift+Tab</strong> move between the navigation tree, the search
+box, the post list and the details.</p>
 <h2 id="2-reading-and-acting-on-a-post">2. Reading and acting on a
 post</h2>
 <table>
@@ -368,8 +360,8 @@ post</h2>
 <td style="text-align: left;"><strong>Ctrl+G</strong></td>
 <td style="text-align: left;">Open conversation</td>
 <td style="text-align: left;">Item</td>
-<td style="text-align: left;">Opens the whole thread the focused post
-belongs to.</td>
+<td style="text-align: left;">Opens the thread the focused post belongs
+to, from the posts already on your computer.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+O</strong></td>
@@ -424,8 +416,8 @@ followers, or undoes the boost.</td>
 <td style="text-align: left;"><strong>Ctrl+Enter</strong></td>
 <td style="text-align: left;">Play media</td>
 <td style="text-align: left;">Item</td>
-<td style="text-align: left;">Plays the audio or video attached to the
-focused post.</td>
+<td style="text-align: left;">Opens the player for the focused post’s
+audio or video. It cannot play sound in this version.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Shift+G</strong></td>
@@ -483,21 +475,25 @@ account.</td>
 <td style="text-align: left;">Reply</td>
 <td style="text-align: left;">Compose</td>
 <td style="text-align: left;">Opens the composer as a reply to the
-focused post.</td>
+focused post. Publish now sends it as a new post, not a reply, in this
+version.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Q</strong></td>
 <td style="text-align: left;">Quote</td>
 <td style="text-align: left;">Compose</td>
-<td style="text-align: left;">Opens the composer quoting the focused
-post.</td>
+<td style="text-align: left;">Opens the composer for a quote. The quote
+itself is not sent in this version, only your text.</td>
 </tr>
 </tbody>
 </table>
 <p>Inside the composer, the buttons carry their own access keys:
 <strong>Alt+P</strong> Publish now, <strong>Alt+S</strong> Schedule,
-<strong>Alt+D</strong> Save draft, <strong>Alt+A</strong> Add media and
-<strong>Alt+T</strong> Edit alt text. Escape closes the composer.</p>
+<strong>Alt+D</strong> Save draft, <strong>Alt+A</strong> Add media,
+<strong>Alt+T</strong> Edit alt text, <strong>Alt+G</strong> Suggest alt
+text, <strong>Alt+R</strong> Remove media, <strong>Alt+I</strong> Insert
+template, <strong>Alt+O</strong> Add option and <strong>Alt+V</strong>
+Remove option. Escape closes the composer.</p>
 <h2 id="4-finding-text-in-the-list">4. Finding text in the list</h2>
 <table>
 <thead>
@@ -538,8 +534,7 @@ mentions a release and you hear its position, such as “3 of 20”. Press
 F3 for the next one. Find searches the rows of the list you are looking
 at, in every kind of view (posts, feeds, GitHub items, drafts); it wraps
 around at the end and says “not found” when nothing matches. It does not
-search other views or the full text of articles. Find Text was on Ctrl+F
-until 2026-10-17, where Favourite always answered first.</p>
+search other views or the full text of articles.</p>
 <h2 id="5-feeds">5. Feeds</h2>
 <table>
 <thead>
@@ -718,14 +713,15 @@ writing it.</td>
 <td style="text-align: left;"><strong>Ctrl+Shift+U</strong></td>
 <td style="text-align: left;">Queue schedule</td>
 <td style="text-align: left;">Studio</td>
-<td style="text-align: left;">The times of day queued posts go out.</td>
+<td style="text-align: left;">Saves posting times. No post uses them in
+this version.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Shift+W</strong></td>
 <td style="text-align: left;">Approvals</td>
 <td style="text-align: left;">Studio</td>
-<td style="text-align: left;">Posts waiting for someone to approve them
-before they publish.</td>
+<td style="text-align: left;">A record of approvals. It does not hold a
+post back in this version.</td>
 </tr>
 </tbody>
 </table>
@@ -765,49 +761,51 @@ remembered.</td>
 <td style="text-align: left;"><strong>Ctrl+Shift+H</strong></td>
 <td style="text-align: left;">Catch Up</td>
 <td style="text-align: left;">Tools</td>
-<td style="text-align: left;">Opens Catch Up under Discover: a digest of
-what you missed.</td>
+<td style="text-align: left;">Opens Catch Up under Discover: recent
+posts, with repeats joined into one.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Alt+I</strong></td>
 <td style="text-align: left;">Insights / Analytics</td>
 <td style="text-align: left;">Tools</td>
-<td style="text-align: left;">How your posts have done, as a report you
-can read line by line; you hear the number of posts sent and replies
-received.</td>
+<td style="text-align: left;">Early: a report that mostly counts the
+demo account’s posts.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Alt+T</strong></td>
 <td style="text-align: left;">Safety Center</td>
 <td style="text-align: left;">Tools</td>
-<td style="text-align: left;">Mutes, blocks and filters.</td>
+<td style="text-align: left;">Saves filters, mutes and blocks. They do
+not hide anything from your timeline in this version.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Alt+P</strong></td>
 <td style="text-align: left;">Notification policies</td>
 <td style="text-align: left;">Tools</td>
-<td style="text-align: left;">Quiet hours and which notifications reach
-you.</td>
+<td style="text-align: left;">Saves quiet hours and notification
+choices. They change nothing you hear in this version.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Alt+G</strong></td>
 <td style="text-align: left;">Plugins</td>
 <td style="text-align: left;">Tools</td>
-<td style="text-align: left;">Turn plugins on and off.</td>
+<td style="text-align: left;">Lists plugins. None come with this
+version.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Shift+B</strong></td>
 <td style="text-align: left;">Outbox</td>
 <td style="text-align: left;">Tools</td>
-<td style="text-align: left;">Posts waiting to be sent, for example
-while you are offline.</td>
+<td style="text-align: left;">Posts waiting to be sent. Nothing is put
+there in this version.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+Alt+R</strong></td>
 <td style="text-align: left;">Summarize this feed (AI)</td>
 <td style="text-align: left;">Tools</td>
-<td style="text-align: left;">A short summary of the current view, as a
-report.</td>
+<td style="text-align: left;">Who posted in this view and the first
+sentence of each post. It runs on your computer and uses no AI
+service.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Ctrl+F1</strong></td>
@@ -847,6 +845,13 @@ first.</td>
 <td style="text-align: left;">About</td>
 <td style="text-align: left;">Help</td>
 <td style="text-align: left;">The version of QUILL Social you have.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ctrl+Alt+F2</strong></td>
+<td style="text-align: left;">Get Help from Support</td>
+<td style="text-align: left;">Help</td>
+<td style="text-align: left;">Writes a message to support in your own
+mail program.</td>
 </tr>
 </tbody>
 </table>

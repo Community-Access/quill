@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Meet QUILL Tasks</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,19 +249,17 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="meet-quill-tasks">Meet QUILL Tasks</h1>
-<p>Announcement draft for the development preview.</p>
-<p>Ever remembered a library book just as you were about to do something
-else? Type “Return the moon atlas” in Quick Add and press Enter. The
-thought has a home. You can stay right where you are and catch the next
-one.</p>
-<p>The QUILL Tasks preview lets you keep a list offline, check something
-off and undo it if you change your mind. When you’re ready, try manual
-sync and see the same task in your browser. If two titles cross in
-transit, you get to see both.</p>
-<p>Curious? Open the <a href="userguide.html">user guide</a> and try its
-first-task exercise with a made-up title. This is an early preview for
-local testing. An end-user installer, production sign-in and Windows
-screen-reader sign-off are still ahead.</p>
+<p>QUILL Tasks is a task list you can fill without losing your place.
+Press Ctrl+N, type a task and press Enter. It is saved on your computer,
+and you stay in the box, ready for the next one.</p>
+<p>You can complete a task, rename it, and undo your last change. You do
+not need to be online.</p>
+<p>This is an early preview for people who test software. It has no
+installer, no reminders and no real sign-in yet, and it has not been
+tested with JAWS, NVDA or Narrator on Windows. Please use made-up tasks
+only.</p>
+<p>The <a href="userguide.html">user guide</a> starts with your first
+task.</p>
 </main>
 </body>
 </html>

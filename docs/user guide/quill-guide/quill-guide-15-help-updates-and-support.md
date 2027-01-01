@@ -86,12 +86,18 @@ do the same thing in QUILL Lite, Quill Radio and QUILL Cast.
     on and off.
   - **Undo Last Profile Change** puts back the profile you had before your
     last change. If there is nothing to undo, it says so.
-  - **Reset to Essential Profile** goes back to the smallest, simplest
-    profile. It asks first, with **No** already chosen.
+  - **Reset to Essential Profile** goes back to the profile a new copy of
+    QUILL starts with, and clears any single features you changed. It asks
+    first, with **No** already chosen.
 - **Personalise QUILL...** is the first-run setup wizard. Run it again whenever
   you like to adjust your keyboard pack, feature profile, remote access, AI,
   reading and accessibility, writing tools, data location, and startup
   behaviour. [Personalising QUILL](#personalising-quill) walks through it.
+- **Family News...** (`Ctrl+Alt+PageDown`) lists messages from the QuillVille
+  team that are meant for QUILL, newest first, with anything urgent marked. It
+  does not go online to open. **Open Details** opens a message's web page in
+  your browser. If there is nothing to read, it says "There is no family news
+  for this app right now."
 - **Get Help from Support...** (`Ctrl+Alt+F2`) opens the support form. When you
   have filled it in, QUILL hands the message to your own mail program,
   addressed to **support@community-access.org**. A person reads and answers
@@ -109,9 +115,9 @@ do the same thing in QUILL Lite, Quill Radio and QUILL Cast.
   of QUILL you have, in your web browser. If your copy has no page for its
   version, it asks whether to open the full changelog instead. The other
   QuillVille apps use `Ctrl+Shift+F1` for it, but that is the User Guide here,
-  so QUILL's key is on the QUILL key instead; `Alt+H`, then `W`, works too.
+  so QUILL's key is on the QUILL key instead.
 - **Changelog** (the QUILL key, then `Shift+E`) opens QUILL's changelog, the list
-  of everything that changed in each version. `Alt+H`, then `E`, works too.
+  of everything that changed in each version.
   Every QuillVille app has both commands on its Help menu.
 - **About Quill** shows the version, publisher details, and the third-party
   components QUILL uses, each with its license and version. The version has a
@@ -152,8 +158,8 @@ several layers of help, and you can reach each one from the keyboard.
   and QUILL tells you why it is turned off.
 
 That last one is worth remembering. When something you expected is missing,
-it tells you why, usually because your feature profile hides it, so you are
-not left guessing.
+**Why Don't I See a Feature?** asks for its name and tells you whether your
+profile has it on, quiet or off, so you are not left guessing.
 
 ### Context-Sensitive Help (F1)
 
@@ -233,24 +239,34 @@ title first. The preview is a read-only document, so VoiceOver on the Mac
 does not call it an editable text field.
 
 **Important:** nothing is saved until you press Finish. If you close or cancel
-the wizard, none of your settings change.
+the wizard the very first time, QUILL starts as **Just a Text Editor**, the
+simplest starting point. Cancel it later, and nothing changes.
 
 #### Profiles explained
 
-QUILL comes with eleven built-in feature profiles: the ten described under
-Choosing a profile, plus the QUILL Lite profile. Each one starts you at a
-different amount of features and a different level of accessibility support.
-The wizard offers seven plain-English starting points that lead to them; its
-Writer starting point is the Casual Writer profile. You can
-switch profile at any time from **Tools > Customize and Support > Profiles and
-Features...** or by pressing `Alt+Shift+P`.
+Your answer on the Intent page picks a feature profile. The profile decides
+which features are listed in the Command Palette and which extra menu rows you
+get, such as the coding rows. It does not take away the ordinary menus, and it
+never changes your documents.
 
-Choosing a profile, earlier in this guide, says who each one is for.
+- To keep things simple, choose **Just a Text Editor**.
+- For everyday writing, choose **Writer**, or **AI-Powered Author** if you want
+  AI to help.
+- For web pages and Markdown, choose **Markdown and Web Author**.
+- To check other people's documents, choose **Accessibility Professional**. For
+  braille, choose **Braille Professional**.
+- For code, or to have nearly everything, choose **Developer and Power User**.
+
+You can change your mind at any time with `Alt+Shift+P`. Full Quill, Author or
+Student, Reader and Student, Office and Admin, Low Vision and QUILL Lite are
+there too, although the wizard does not show them. Chapter 12, under Feature
+profiles, says who each one is for, what it turns on and off, and what it does
+to your menus.
 
 ## Tutorials
 
-**Help > Tutorials...** (`Ctrl+Alt+F1`) opens 31 guided tutorials: 173 steps,
-about 164 minutes in all. They cover the parts of QUILL worth learning first,
+**Help > Tutorials...** (`Ctrl+Alt+F1`) opens 31 guided tutorials: 174 steps,
+about 166 minutes in all. They cover the parts of QUILL worth learning first,
 in the order you would naturally learn them. They are not a second copy of
 this guide. A guide can tell you what something does. It cannot tell you what
 to do next, because it cannot see what you have already done. The Tutorials
@@ -519,7 +535,7 @@ the app is allowed to offer.
 
 ### Choosing a channel
 
-1. Open the **Help** menu, then choose **Release Channel...** (press **Alt+H**, then **I**). You can also get there from Settings: on the **Administration** page, the **Release channel** row has a **Change release channel...** button.
+1. Open the **Help** menu, then choose **Release Channel...**. You can also get there from Settings: on the **Administration** page, the **Release channel** row has a **Change release channel...** button.
 2. Arrow through Stable, Beta and Dev. As you move, the box below tells you what each one means and what choosing it would do. Nothing changes yet.
 3. Press **Switch** to move. Press **Close**, or Escape, to leave everything as it was.
 

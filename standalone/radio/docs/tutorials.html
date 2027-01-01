@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Radio Tutorials</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -255,10 +261,9 @@ changed a key, the lessons inside the app use your key; this page cannot
 know about the change.</p>
 <h2 id="contents">Contents</h2>
 <ul>
-<li><strong>Your first hour</strong>: Start here. By the end of this
-track you will have found a station and kept it, you will know the
-player keys that work in every window, and you will know how to get
-yourself unstuck.
+<li><strong>Your first hour</strong>: Start here. Find a station and
+keep it, use the player keys that work in every window, and get yourself
+unstuck when something is not where you expect.
 <ul>
 <li>Play your first station (5 minutes)</li>
 <li>Keep a station, and find it tomorrow (4 minutes)</li>
@@ -340,13 +345,12 @@ listening statistics, and where to look when something goes wrong.
 </ul></li>
 </ul>
 <h2 id="your-first-hour">Your first hour</h2>
-<p>Start here. By the end of this track you will have found a station
-and kept it, you will know the player keys that work in every window,
-and you will know how to get yourself unstuck.</p>
+<p>Start here. Find a station and keep it, use the player keys that work
+in every window, and get yourself unstuck when something is not where
+you expect.</p>
 <h3 id="play-your-first-station">Play your first station</h3>
-<p>In five minutes you will have a station playing that you picked
-yourself. You will open the list of stations, find one that is on the
-air, and hear it. Along the way you will learn the one move you use
+<p>Open the list of stations, find one that is on the air, and hear it.
+It takes about five minutes, and it uses the one move that works
 everywhere in Quill Radio: arrow to something, press Enter.</p>
 <p><em>8 steps, about 5 minutes.</em></p>
 <ol type="1">
@@ -608,9 +612,9 @@ chapter list, Now Playing and the download queue. Learn them once and
 they are yours everywhere.</p>
 <p>Next: Do anything by name.</p>
 <h3 id="do-anything-by-name">Do anything by name</h3>
-<p>Forgot a key? No problem. You will learn three ways to reach anything
-without remembering a key: the command palette, the numbered list of
-places, and a sheet that lists every key you have.</p>
+<p>Forgot a key? There are three ways to reach anything without one: the
+command palette, the numbered list of places, and a sheet that lists
+every key you have.</p>
 <p><em>6 steps, about 4 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open the command palette.</strong> The command palette
@@ -773,9 +777,9 @@ to</h2>
 every directory at once, adding stations of your own, and the station
 list on your computer that works even without the internet.</p>
 <h3 id="wander-the-browse-tree">Wander the browse tree</h3>
-<p>Get comfortable exploring Browse Stations. You will open folders,
-learn what a row tells you before you play it, search inside one folder,
-and tidy away the sources you do not want.</p>
+<p>Explore Browse Stations: open folders, hear what a row tells you
+before you play it, search inside one folder, and tidy away the sources
+you do not want.</p>
 <p><em>8 steps, about 8 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open the tree and notice where it put you.</strong> Open
@@ -876,9 +880,9 @@ the next lesson gets you there faster.</p>
 country.</p>
 <h3 id="search-every-directory-at-once">Search every directory at
 once</h3>
-<p>Run one search across every source you have turned on. You will learn
-how to read the answer, and what it means when a source does not reply
-in time.</p>
+<p>Run one search across every source you have turned on, read the
+answer, and find out what it means when a source does not reply in
+time.</p>
 <p><em>5 steps, about 5 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Start from the top of the tree.</strong> Search All
@@ -941,10 +945,10 @@ after that is the one for you.</p>
 web address.</p>
 <h3 id="find-a-station-by-its-web-address">Find a station by its web
 address</h3>
-<p>Some stations are not in any directory. Here you will type the
-station’s own web address into a search box and let Quill Radio find the
-stream on its page. It is the answer to: I know this station exists, so
-why can I not find it?</p>
+<p>Some stations are not in any directory. Type the station’s own web
+address into a search box and let Quill Radio find the stream on its
+page. It is the answer to: I know this station exists, so why can I not
+find it?</p>
 <p><em>4 steps, about 4 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Know when to reach for this.</strong> No directory has
@@ -1000,9 +1004,9 @@ someone sent you.</p>
 <p>Next: Add a station nobody lists.</p>
 <h3 id="find-stations-by-name-tag-and-country">Find stations by name,
 tag and country</h3>
-<p>Use the search window with separate boxes for name, tag and country.
-You will also bring back an earlier search in one key, and choose which
-directories get asked.</p>
+<p>Use the search window with separate boxes for name, tag and country,
+bring back an earlier search in one key, and choose which directories
+get asked.</p>
 <p><em>6 steps, about 6 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open the search window.</strong> Search Stations, on the
@@ -1265,9 +1269,9 @@ sure.</li>
 even one that only exists as a link in an email. Nicely done.</p>
 <p>Next: The catalog on your own disk; When a station will not play.</p>
 <h3 id="the-catalog-on-your-own-disk">The catalog on your own disk</h3>
-<p>Find out why browsing is instant and even works with no internet. You
-will check how up to date your station list is, see what is not stored
-and why, and update it whenever you like.</p>
+<p>Find out why browsing is instant and even works with no internet.
+Check how up to date your station list is, see what is not stored and
+why, and update it whenever you like.</p>
 <p><em>6 steps, about 5 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Notice what is answering.</strong> Open By Country, By
@@ -1333,10 +1337,9 @@ it.</li>
 <p>Your catalog is why Quill Radio still works on a train, and why every
 folder can tell you its size before you open it.</p>
 <h3 id="when-a-station-will-not-play">When a station will not play</h3>
-<p>Stations sometimes stop working. You will learn what the status line
-is telling you, let Quill Radio try to fix a broken address, check that
-your computer can play sound, and report a station that is really
-gone.</p>
+<p>Stations sometimes stop working. Read what the status line is telling
+you, let Quill Radio try to fix a broken address, check that your
+computer can play sound, and report a station that is really gone.</p>
 <p><em>6 steps, about 6 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Tell buffering and reconnecting apart.</strong> The Now
@@ -1364,7 +1367,8 @@ many streams were found for you to choose from.</li>
 <li>Worth knowing: The website step is the setting Recover failed
 streams from the station’s website, in Preferences. It is on unless you
 turn it off, and off in Safe Mode. It only tries once per station each
-time you run Quill Radio.</li>
+time you run Quill Radio. To look for a new address yourself, press
+Shift+F10 on the favorite and choose Repair Stream.</li>
 </ul></li>
 <li><p><strong>Check whether the problem is this installation.</strong>
 Audio Health answers one question: is this going to work? It lists which
@@ -1908,8 +1912,8 @@ every Tuesday while you are out, and what happens if the connection
 drops.</p>
 <h3 id="record-what-is-on-now">Record what is on now</h3>
 <p>Record the station you are listening to, stop it, find the file and
-play it back. You will also learn what the Record item in the status bar
-is telling you.</p>
+play it back. The Record item in the status bar tells you how it is
+going.</p>
 <p><em>8 steps, about 6 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Put something on first.</strong> Record Now records
@@ -1990,7 +1994,7 @@ file among your recordings.</li>
 </ul></li>
 </ol>
 <p>One key starts it, the same key stops it, and the file is easy to
-find. Next, learn how to record a show while you are out.</p>
+find. Next, record a show while you are out.</p>
 <p>Next: Book a show that has not started yet.</p>
 <h3 id="book-a-show-that-has-not-started-yet">Book a show that has not
 started yet</h3>
@@ -2179,8 +2183,7 @@ same hour, you get both. Enjoy your recordings.</p>
 <p>Next: Live in the Recordings list.</p>
 <h3 id="live-in-the-recordings-list">Live in the Recordings list</h3>
 <p>The Recordings window works like a music player, and it uses the
-classic Winamp letter keys. Here you will learn the dozen keys that
-matter most.</p>
+classic Winamp letter keys. These are the dozen that matter most.</p>
 <p><em>8 steps, about 7 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open it and read the summary line.</strong> The summary
@@ -2353,8 +2356,8 @@ They all live in Browse Stations and play with the keys you already
 know.</p>
 <h3 id="follow-a-podcast">Follow a podcast</h3>
 <p>Find a podcast, subscribe to it, see what you have not heard yet, and
-read a transcript without playing anything. You will also find out what
-Quill Radio does with podcasts and what QUILL Cast does.</p>
+read a transcript without playing anything. Quill Radio and QUILL Cast
+each do part of the job, and this says which does what.</p>
 <p><em>9 steps, about 8 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open a podcast directory.</strong> Two branches in Browse
@@ -2449,8 +2452,8 @@ Cast, and so do your bookmarks. No account or sync service needed.</p>
 <h3 id="audiobooks-archives-and-free-music">Audiobooks, archives and
 free music</h3>
 <p>Find an audiobook, keep your place in it, and download a whole book
-while you keep listening. You will also learn which sources let you save
-things, and why some do not.</p>
+while you keep listening. Some sources let you save things and some do
+not, and this says why.</p>
 <p><em>8 steps, about 8 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Find a book three ways.</strong> LibriVox offers Recently
@@ -2544,8 +2547,7 @@ Quill Radio always tells you.</p>
 <h3 id="youtube-with-no-account-anywhere">YouTube, with no account
 anywhere</h3>
 <p>Turn a YouTube link, playlist or channel into rows you can play, keep
-as favorites and record. You will also hear plainly what this cannot
-do.</p>
+as favorites and record. It also says plainly what this cannot do.</p>
 <p><em>8 steps, about 7 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Paste any YouTube link.</strong> Add YouTube Link takes
@@ -3196,8 +3198,8 @@ in the YouTube lesson. Everything here works the same for both.</p>
 <p>Next: Watch television; YouTube, with no account anywhere.</p>
 <h3 id="community-picks-and-suggesting-one">Community Picks, and
 suggesting one</h3>
-<p>Add stations and podcasts from a hand-picked list that is kept up to
-date for you, and suggest something for the list yourself by email. No
+<p>Add stations and podcasts from a hand-picked list that comes with
+Quill Radio, and suggest something for the list yourself by email. No
 account and no website needed.</p>
 <p><em>5 steps, about 5 minutes.</em></p>
 <ol type="1">
@@ -3379,6 +3381,9 @@ same.</p>
 <ul>
 <li>You should hear: Copied, and the text that went to the
 clipboard.</li>
+<li>Worth knowing: To tell people on Mastodon instead, press
+Alt+Shift+X. A post opens for you to change, and nothing is sent until
+you press Post.</li>
 </ul></li>
 <li><p><strong>Look back at what has played.</strong> Song History lists
 every song the stations you listened to said they were playing, with the
@@ -3488,8 +3493,8 @@ check a chapter without losing your place. Lovely.</p>
 <h3 id="sleeping-waking-and-being-left-alone">Sleeping, waking, and
 being left alone</h3>
 <p>Set the radio to switch off by itself, to switch on by itself, and to
-stop talking to you at night. You will also learn exactly what each one
-leaves alone.</p>
+stop talking to you at night. Each one leaves some things alone, and
+this says which.</p>
 <p><em>7 steps, about 6 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Set a sleep timer.</strong> Sleep Timer, on the Playback
@@ -3628,8 +3633,8 @@ from BlindRadio by serrebidev.</p>
 <p>Next: Keep a list of what you heard on ListenBrainz.</p>
 <h3 id="keep-a-list-of-what-you-heard-on-listenbrainz">Keep a list of
 what you heard on ListenBrainz</h3>
-<p>Find where scrobbling is turned on, learn exactly what it sends, and
-where your ListenBrainz token goes. Nothing here needs an account to
+<p>Find where scrobbling is turned on, exactly what it sends, and where
+your ListenBrainz token goes. Nothing here needs an account to
 follow.</p>
 <p><em>5 steps, about 4 minutes.</em></p>
 <ol type="1">
@@ -3941,7 +3946,7 @@ rest in mind for the day a station gets on your nerves.</p>
 <h3 id="how-much-did-i-actually-listen">How much did I actually
 listen?</h3>
 <p>Find out how much you have listened, by station and by network, save
-it as a spreadsheet, and learn exactly what counts as listening.</p>
+it as a spreadsheet, and check exactly what counts as listening.</p>
 <p><em>6 steps, about 4 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open the statistics.</strong> Choose a time period, such
@@ -4172,9 +4177,9 @@ list gets you back to all of them, without having to remember where each
 one is.</p>
 <p>Next: Keep a moment, and move around inside one.</p>
 <h3 id="the-help-that-comes-with-it">The help that comes with it</h3>
-<p>Make the most of this tutorials window, and learn which part of the
-Help menu to use for which question: the control you are on, the user
-guide, what changed, and what is new.</p>
+<p>Make the most of this tutorials window, and pick the right part of
+the Help menu for each question: the control you are on, the user guide,
+what changed, and what is new.</p>
 <p><em>6 steps, about 4 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Open the tutorials from anywhere.</strong> Tutorials, on

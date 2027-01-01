@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Capture changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -265,13 +271,6 @@ reply is still arriving, or you have typed a message to the AI and not
 sent it, Install and restart now does not restart QUILL Capture. A box
 says what is unfinished, and the update is installed when you close the
 app.</p></li>
-<li><p><strong>Get Help from Support says how speech reached
-you.</strong> The report has a new Speech route line: whether the last
-announcement went through your screen reader, through a Windows voice
-because no screen reader was running, or was not spoken and why. It
-never includes what was said. If a screen reader is running and QUILL
-Capture cannot reach it, Notifications says so once, and QUILL Capture
-still never starts a second voice over your screen reader.</p></li>
 <li><p><strong>F1 answers in every window.</strong> Each window says
 what it is for, and all 72 controls have help of their own, including
 Guided Setup’s pages, the device Hide button, the window chooser’s lists
@@ -377,12 +376,8 @@ rehearse. Off to begin with.</p></li>
 <li><p><strong>Guided Setup</strong> (Help menu, and offered on first
 run): four short steps to a first recording and a five-second
 test.</p></li>
-<li><p><strong>Removed Choose app file.</strong> <strong>Start selected
-app muted</strong> is now <strong>Start this app muted</strong> in each
-app’s row menu, since it always applied to one app.</p></li>
-<li><p>Rehearse the mix is Ctrl+F8. Five-second rehearsal no longer has
-Alt+O, which now goes to Options; use Recording &gt; Five-second
-rehearsal.</p></li>
+<li><p>Rehearse the mix is Ctrl+F8. For a test file, use Recording &gt;
+Five-second rehearsal.</p></li>
 <li><p>Closing the stereo position window no longer announces “Exited”,
 which your screen reader already makes clear.</p></li>
 <li><p><strong>Ask About a Moment works with your ChatGPT plan.</strong>
@@ -434,8 +429,7 @@ leave some of them out of the recording, in two lists (Recorded windows
 and Left out); at least one stays recorded.</p></li>
 <li><p>Window recording (one window, an app’s windows, two windows side
 by side) is now an experimental setting, Preferences &gt; Experimental,
-off to begin with, instead of the <code>QUILL_CAPTURE_TEST_WINDOW</code>
-environment variable.</p></li>
+off to begin with.</p></li>
 <li><p>The tray tooltip, Recording status and the status bar say
 <strong>Saving</strong>, <strong>Starting</strong> and
 <strong>Error</strong> (until your next action), not just Busy; the tray
@@ -468,12 +462,10 @@ and End work there too.</p></li>
 <li><p>Added Microphone channels (both inputs mixed, Input 1 only, Input
 2 only) and Microphone sound (gain, 80 Hz rumble filter, gate,
 compressor, limiter; rumble filter and limiter on by default), applied
-live in recordings and broadcasts
-(<code>quill/core/mic_processing.py</code>,
-<code>quill/ui/mic_sound_dialog.py</code>). A microphone that sends
-nothing for 3 seconds is said once, and its return once. Capture’s
-microphone list asks about each device on its own, so one bad device no
-longer empties it.</p></li>
+live in recordings and broadcasts. A microphone that sends nothing for 3
+seconds is said once, and its return once. Capture’s microphone list
+asks about each device on its own, so one bad device no longer empties
+it.</p></li>
 <li><p>Added Mark this moment (Ctrl+Alt+Shift+B, tray, optional global
 shortcut), saved in a CUE sheet beside the recording; live black and
 frozen picture warnings; a one-ear check in the saved recording’s
@@ -492,19 +484,16 @@ screen reader running.</p></li>
 twice, so a reader that starts during a show is held back before any of
 its sound leaves the mixer; QUILL Studio gains the same Microphone sound
 window.</p></li>
-<li><p>Announcements raised from a menu wait until the menu has closed
-(UX-013); a missing save folder is no longer read out as a full
-path.</p></li>
+<li><p>Announcements raised from a menu wait until the menu has closed;
+a missing save folder is no longer read out as a full path.</p></li>
 <li><p>Added Broadcast live (Broadcast menu; Ctrl+Alt+Shift+G, Z and E,
 Studio’s keys): Icecast and SHOUTcast, plain or secure, to several
 servers at once, each with its own connection, password and optional
 quality. A saved copy as FLAC, WAV or MP3, optionally split every 15 to
 120 minutes; titles typed or read from a now-playing file, sent to every
 server and listed with their times beside the copy. Shared with QUILL
-Studio (<code>quill/ui/broadcast_live.py</code>). Recording and
-broadcasting are one at a time; closing while live asks first.</p></li>
-<li><p>The Screen source help no longer mentions window choices that are
-not offered.</p></li>
+Studio. Recording and broadcasting are one at a time; closing while live
+asks first.</p></li>
 <li><p>Added Check last recording (Ctrl+Shift+F5): the saved file’s
 check, a few moments of the picture marked blank or read with local
 Windows OCR, and words to look for. Nothing is sent. Where Windows text
@@ -515,9 +504,6 @@ include Windows text recognition.</p></li>
 never the recording, a path, a window title or screen text) and Ask
 About a Moment (Ctrl+F5), one approved frame on the reviewed-picture
 route QUILL Scan uses. Copilot and Codex are not offered.</p></li>
-<li><p>Moved Change save folder to Alt+G and Five-second rehearsal to
-Alt+O, so Alt+I opens the AI menu as in the other QuillVille
-apps.</p></li>
 <li><p>Added optional global recording shortcuts with exact-source
 checks, real Pause and Resume, and separate Hide and Show Picture
 controls.</p></li>
@@ -538,16 +524,10 @@ recording.</p></li>
 Framing.</p></li>
 <li><p>Added full-frame camera recording, optional presenter inset, and
 local spoken camera framing.</p></li>
-<li><p>Added developer-only isolated window experiments, including two
-explicitly chosen windows side by side. No desktop fallback is used for
-these choices.</p></li>
 <li><p>Added opt-in system tray controls, interactive F6 status fields
 and context menus, and a Capture-only signed update check. The source
 preview does not offer installation.</p></li>
 <li><p>Added configurable recording start and stop cues.</p></li>
-<li><p>Added user guide, keyboard reference, release notes, announcement
-draft and Windows verification checklist. A public installer and Windows
-screen-reader verification are not included.</p></li>
 <li><p>Added a source-test batch launcher and Windows x64 installer and
 portable ZIP build definitions. Portable startup does not fall back to
 AppData.</p></li>

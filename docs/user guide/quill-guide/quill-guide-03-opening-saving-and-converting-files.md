@@ -651,7 +651,7 @@ hear one result:
   says is shown as verified.
 - "Nothing was verified": the file has no record QUILL can read.
 
-**File > Document Provenance...** (Alt+F, M) opens the whole record in a box you
+**File > Document Provenance...** opens the whole record in a box you
 read with the arrow keys: the result first, then the title, contributors and
 sources, license, privacy label, limits and history, each marked as declared
 by the file. Three buttons work from there:

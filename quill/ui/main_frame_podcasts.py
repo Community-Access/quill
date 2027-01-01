@@ -287,7 +287,12 @@ class PodcastsMixin(
         # settings, clears itself here, and never survives a restart.
         if self._podcast_stop_after_episode:
             self._podcast_stop_after_episode = False
+            self._podcast_show_run = None
             self._announce("Stopped after that episode, as you asked.")
+            return
+        from quill.ui.podcasts.show_run_host import continue_show_run
+
+        if continue_show_run(self, show, episode_guid):  # Play in This Order
             return
         self._podcast_play_next_from_queue(finished_show=show, finished_guid=episode_guid)
 

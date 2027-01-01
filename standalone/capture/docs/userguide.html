@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Capture user guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,12 +249,13 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-capture-user-guide">QUILL Capture user guide</h1>
-<p><strong>Development preview.</strong> QUILL Capture records audio,
-video, or both to your computer, and can broadcast your sound live to
-Icecast and SHOUTcast servers. You do not need to open Studio, create an
-account, or upload anything. Nothing leaves your computer unless you go
-live or ask an AI. There is no public release yet: test builds are
-unsigned and are given to testers directly.</p>
+<p>QUILL Capture records audio, video, or both to your computer, and can
+broadcast your sound live to Icecast and SHOUTcast servers. You do not
+need to open Studio, create an account, or upload anything. Nothing
+leaves your computer unless you go live or ask an AI.</p>
+<p>This guide covers version 1.0.0, which is not released yet. If you
+have a test copy, Windows may warn you that it is from an unknown
+publisher.</p>
 <h2 id="make-your-first-recording">Make your first recording</h2>
 <p>The first time Capture opens, it offers <strong>Guided
 Setup</strong>: four short steps that choose what to record, your
@@ -825,8 +832,8 @@ when the pointer moves on the recorded screen and the picture does not
 follow. A hidden screen is not watched.</li>
 <li><strong>A silent microphone.</strong> See <a
 href="#your-microphone">Your microphone</a>.</li>
-<li><strong>A program or device that stops.</strong> As before: the
-source is named, and the rest keeps recording.</li>
+<li><strong>A program or device that stops.</strong> Capture names the
+source, and the rest keeps recording.</li>
 </ul>
 <h2 id="check-what-was-recorded">Check what was recorded</h2>
 <p>After you save a recording or a rehearsal, choose <strong>Recording
@@ -1248,9 +1255,9 @@ Recorded?</strong> before starting.</p>
 id="single-window-app-window-and-two-window-recording">Single-window,
 app-window, and two-window recording</h2>
 <p>Recording one window, all the windows of one app, or two windows side
-by side is experimental: it has not yet been checked on many Windows
-machines or with every screen reader, and it exists to keep everything
-else on your screen private. To try it, open <strong>File &gt;
+by side is experimental. It is meant to keep everything else on your
+screen private, but we have not yet tried it on many computers or with
+every screen reader. To try it, open <strong>File &gt;
 Preferences</strong> (Ctrl+,), go to <strong>Experimental</strong>,
 check <strong>Offer recording one window or an app’s windows</strong>
 (Alt+O), and Save. The screen choices then include each window, marked
@@ -1297,8 +1304,9 @@ viewer, are not in the recording.</li>
 In app mode, the recording follows an approved window from the selected
 app and shows black when an unrelated app takes focus. Adding windows
 opened mid-recording is optional and limited to already approved app
-processes. Don’t use these modes for private material until real Windows
-visibility, window ownership and transitions have been tested.</li>
+processes. We have not tested these modes on enough computers to promise
+that they keep everything else private, so do not use them near private
+material yet.</li>
 </ul>
 <p>To record only some of an app’s windows, choose <strong>All windows
 from</strong> that app, then <strong>Choose windows…</strong> (Alt+W).
@@ -1320,8 +1328,7 @@ picture before you record. You choose audio separately.</p>
 focus. When one window closes or is minimized, its slot goes black; the
 other does not move. <strong>Hide screen</strong> blacks out both slots,
 but not explicitly enabled camera or audio. Use a rehearsal and play
-back the file. This layout is still experimental and is not verified on
-Windows.</p>
+back the file.</p>
 <h2 id="use-the-status-bar-and-system-tray">Use the status bar and
 system tray</h2>
 <p>Press <strong>F6</strong> or <strong>Shift+F6</strong> to enter the
@@ -1449,12 +1456,22 @@ focus.</li>
 screen</strong> button), with separate <strong>Hide screen
 picture</strong> and <strong>Show screen picture</strong> commands, and
 <strong>Toggle microphone mute</strong>.</li>
-<li><strong>Mark this moment</strong> (Ctrl+Alt+Shift+B).</li>
-<li><strong>Stop and save</strong>, then <strong>Check last
-recording</strong> (Ctrl+Shift+F5).</li>
+<li><strong>Mute every app</strong> (Alt+Shift+M) and <strong>Mark this
+moment</strong> (Ctrl+Alt+Shift+B).</li>
+<li><strong>Stop and save</strong>, <strong>Check last
+recording</strong> (Ctrl+Shift+F5) and <strong>What’s Being
+Recorded?</strong> (Alt+Shift+A).</li>
 <li><strong>Global Recording Shortcuts</strong> and <strong>Recording
 Sounds</strong>.</li>
 </ul></li>
+<li><strong>Mix</strong> (Alt+X): <strong>Advanced stereo
+position</strong>, <strong>Test this source</strong>, <strong>Back to
+sources</strong>, <strong>Play from beginning</strong>, <strong>Stop
+rehearsal</strong> (Ctrl+Shift+F8), <strong>Rehearse the mix</strong>
+(Ctrl+F8), <strong>Capture a rehearsal</strong>, <strong>Compare with
+previous settings</strong>, <strong>Undo last adjustment</strong>,
+<strong>Discard captured audio</strong> and <strong>Hear my
+microphone</strong>.</li>
 <li><strong>Broadcast</strong> (Alt+B): <strong>Go live</strong>
 (Ctrl+Alt+Shift+G), <strong>Show the live window</strong>, <strong>Mute
 everything public</strong> (Ctrl+Alt+Shift+Z), <strong>Who is
@@ -1469,19 +1486,13 @@ then the <strong>Accounts and Usage</strong> submenu: <strong>Use My
 ChatGPT Subscription</strong> (Alt+F5), <strong>Use My Own AI
 Key</strong> (Alt+F2), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
 <strong>Privacy Agreement</strong> (Ctrl+Alt+Shift+K).</li>
-<li><strong>Mix</strong> includes <strong>Advanced stereo
-position</strong>, <strong>Test this source</strong>, <strong>Back to
-sources</strong>, <strong>Play from beginning</strong>, <strong>Stop
-rehearsal</strong> (Ctrl+Shift+F8), <strong>Rehearse the mix</strong>
-(Ctrl+F8), <strong>Capture a rehearsal</strong>, <strong>Compare with
-previous settings</strong>, <strong>Undo last adjustment</strong>,
-<strong>Discard captured audio</strong> and <strong>Hear my
-microphone</strong>.</li>
 <li><strong>Help:</strong> <strong>Command Palette</strong>
 (Ctrl+Shift+P), <strong>Guided Setup</strong>, this <strong>User
 Guide</strong> (Ctrl+F1), the <strong>Keyboard Reference</strong>, the
-<strong>Release Notes</strong>, <strong>Check for Updates</strong> and
-<strong>Repeat last announcement</strong>.</li>
+<strong>Release Notes</strong>, <strong>What’s New</strong>
+(Ctrl+Shift+F1), <strong>Changelog</strong> (Alt+Shift+F12),
+<strong>Check for Updates</strong>, <strong>Family News</strong>
+(Ctrl+Alt+Page Down) and <strong>Repeat last announcement</strong>.</li>
 </ul>
 <h2 id="keyboard-and-help">Keyboard and help</h2>
 <p>Press <strong>F1</strong> on any control to hear what it does. The
@@ -1506,9 +1517,8 @@ from <strong>Check last recording</strong>. It describes the file
 without including the recording itself.</li>
 </ol>
 <p>Send it to <a
-href="mailto:support@community-access.org">support@community-access.org</a>,
-or open an issue on the QUILL project on GitHub. Do not attach a
-recording that shows anything private.</p>
+href="mailto:support@community-access.org">support@community-access.org</a>.
+Do not attach a recording that shows anything private.</p>
 <h2 id="when-something-goes-wrong">When something goes wrong</h2>
 <ul>
 <li><strong>The check cannot approve a source:</strong> choose that
@@ -1565,9 +1575,9 @@ turn it off for this show.</li>
 point at one mount. Change one, or turn one off.</li>
 <li><strong>Titles do not change:</strong> that server streams Ogg;
 Icecast takes titles for MP3 and AAC only.</li>
-<li><strong>You are looking for an update:</strong> check Help or search
-the palette for <strong>Check for updates</strong>. Only the Capture
-release channel applies to Capture.</li>
+<li><strong>You are looking for an update:</strong> choose <strong>Help
+&gt; Check for Updates</strong>. Until 1.0.0 is released, it says there
+is nothing to download.</li>
 </ul>
 <h2 id="installed-and-portable-editions">Installed and portable
 editions</h2>

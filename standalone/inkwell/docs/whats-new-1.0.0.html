@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in Quill Inkwell 1.0.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,80 +250,61 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-inkwell-100">What’s new in Quill Inkwell
 1.0.0</h1>
-<p>Quill Inkwell 1.0.0 is the first release of the QUILL family’s
-abbreviation expander. Type a short abbreviation in any program and
-Inkwell writes the full text.</p>
-<h2 id="abbreviations-that-keep-their-place">Abbreviations that keep
-their place</h2>
-<p>Manage Abbreviations (Ctrl+M) makes, edits, imports and exports your
-library. New from Clipboard (Ctrl+Shift+N) saves the copied text as an
-abbreviation. A library that cannot be read is kept aside, never
-replaced.</p>
-<h2 id="templates-groups-and-importing">Templates, groups and
-importing</h2>
-<p>In the edit window, Insert Variable (Alt+V) adds questions, optional
-paragraphs, dates such as two working days ahead, other abbreviations
-and keys at the caret, so you never type the syntax, and OK says any
-problem in words before saving. Groups (Alt+G) in Manage Abbreviations
-turns a whole category off or on, sets the programs it works in, and
-says every trigger conflict. Quick Insert says what each entry types and
-asks, and Review (Alt+R) shows it first. Import brings in Espanso,
-AutoHotkey, Beeftext, Raycast, Clipman and Word AutoCorrect with a
-preview, into a group you name, and Undo Last Import (Alt+M) takes it
-back. In a snippet the date variable now types the long date, as in an
-abbreviation. Time has both clocks by name, 12-hour (2:30 PM) and
-24-hour (14:30), and a time style in Preferences sets what a plain time
-types everywhere; until you choose one, nothing changes.</p>
-<h2 id="build-a-template-step-by-step">Build a template step by
-step</h2>
-<p>Build with Wizard… in the edit window makes a template with no
-template code: type the words that stay the same and add what changes
-from a list, such as a question, a date in your format, or an optional
-section. A preview shows what it will type, and Try with my own answers
-shows the real result.</p>
-<h2 id="backspace-takes-it-back">Backspace takes it back</h2>
-<p>If an abbreviation expands when you did not want it, press Backspace
-before you type anything else, in any program, and Inkwell puts back
-what you typed and says “Undone.” A click ends the offer. There is no
-time limit, and screen-reader reading keys such as Insert+Up Arrow do
-not count as typing.</p>
-<h2 id="a-clipboard-history-off-until-you-want-it">A clipboard history,
-off until you want it</h2>
-<p>Turn it on on the Clipboard page of Preferences, and Alt+Shift+1 to
-Alt+Shift+8 paste recent copies anywhere. Clipboard History (Ctrl+H)
-searches, pins, and pastes marked entries in order. Password managers
-and password fields are never kept, and turning it off deletes it. The
-Clipman submenu works with Clipman.</p>
-<h2 id="preferences-in-six-pages">Preferences in six pages</h2>
-<p>Tools &gt; Preferences (Ctrl+,) has General, Expansion, Excluded
-Applications, Sound and Speech, Clipboard, and Keys, and opens on the
-page you used last. The Keys page sets the keys that work from any
-program. The expansion sound is now short and soft.</p>
-<h2 id="menus-that-say-what-you-can-do">Menus that say what you can
-do</h2>
-<p>A command that cannot act right now is dimmed, and its key says why,
-such as “No abbreviation selected.” In every list, the Applications key
-or Shift+F10 opens a menu for the selected row, and Enter on an
-abbreviation edits it.</p>
-<h2 id="moving-to-a-new-computer">Moving to a new computer</h2>
-<p>File &gt; Back Up Family Settings (Ctrl+Shift+F10) saves the settings
-of every QUILL app on this computer in one file, your abbreviations
-among them, and File &gt; Restore Family Settings (Ctrl+Shift+F11)
-brings them back on the new one. Restore asks first, and No is the
-default.</p>
-<h2 id="help-that-answers">Help that answers</h2>
-<p>F1 says what each window is for and what the control you are on does.
-Help &gt; What’s New (Ctrl+Shift+F1) opens this page, and Help &gt;
-Changelog (Alt+Shift+F12) lists every change. Help &gt; Repeat Last
-Result (F9) says a result you missed again.</p>
-<h2 id="ai-only-if-you-want-it">AI, only if you want it</h2>
-<p>The AI menu (Alt+I) does nothing until you use it. Choose Your AI
-(Ctrl+Shift+F8) picks the free AI, your ChatGPT plan or your own key,
-and Suggest Abbreviations from a Document (Ctrl+Shift+A) asks before it
-sends anything. Nothing you type in other programs is ever read or
-sent.</p>
-<p>If you get stuck, Help &gt; Get Help from Support reaches a person,
-or write to <a
+<p>This is the first release. Type a short abbreviation in any program,
+press Space, and Inkwell types the full text.</p>
+<h2 id="start-here">Start here</h2>
+<p>Some abbreviations are ready to use: type btw and a space. New from
+Clipboard (Ctrl+Shift+N) turns copied text into an abbreviation, and
+Manage Abbreviations (Ctrl+M) has the whole list. QUILL uses the same
+list.</p>
+<p>If you did not want an expansion, press Backspace before you type
+anything else. Quick Insert (Ctrl+K) finds an entry by name.</p>
+<h2 id="templates-and-groups">Templates and groups</h2>
+<p>Build with Wizard, in the edit window, makes a template step by step:
+questions to answer, dates, and optional sections, with a preview.
+Groups (Alt+G) in Manage Abbreviations turns a category off or on, and
+chooses the programs it works in.</p>
+<h2 id="libraries-and-importing">Libraries and importing</h2>
+<p>Libraries (Ctrl+L) subscribes to sets other people keep up to date,
+including reviewed community sets such as symbols, medical terms and
+accented letters. Import (Ctrl+O) brings in Espanso, AutoHotkey,
+Beeftext, Raycast, Clipman and Word AutoCorrect entries, and Undo Last
+Import (Ctrl+Shift+Z) takes them back.</p>
+<h2 id="tools-for-text-in-any-program">Tools for text in any
+program</h2>
+<p>Select text, then press one key: Spell Check the Selection (F7),
+Change Case (Shift+F3), Count (Ctrl+Alt+Shift+C). Shift+F7 spells and
+defines the word you just typed. Symbols and Emoji (Ctrl+Shift+F2) finds
+a symbol by name. Quick Note (Ctrl+Alt+N) saves a note.</p>
+<p>These keys work in Inkwell’s window. To use them anywhere, choose an
+Inkwell key on the Keys page of Preferences: press it, then one
+letter.</p>
+<h2 id="off-until-you-want-them">Off until you want them</h2>
+<ul>
+<li><strong>Clipboard history</strong> keeps what you copy, encrypted
+for your Windows account. Alt+Shift+1 to Alt+Shift+8 paste recent
+copies, and Ctrl+H lists them all. Copies from password managers and
+password fields are never kept.</li>
+<li><strong>Suggestions from your typing</strong> (Ctrl+Shift+G) offers
+an abbreviation for a phrase you type often. It asks first and sends
+nothing.</li>
+<li><strong>AutoCorrect everywhere</strong> and a tone for misspelled
+words are in Preferences (Ctrl+,).</li>
+</ul>
+<h2 id="check-it-is-working">Check it is working</h2>
+<p>Test Expansion Here (Ctrl+T) types a test sentence in the field you
+were in and says whether it arrived. Statistics (Ctrl+Shift+T) says how
+much typing you have saved.</p>
+<h2 id="ai-only-if-you-ask">AI, only if you ask</h2>
+<p>Choose Your AI (Ctrl+Shift+F8) picks one. Rewrite the Selection
+(Ctrl+Shift+W) changes the text you selected, and you review the answer
+before it replaces anything. Suggest Abbreviations from a Document
+(Ctrl+Shift+A) asks before it sends the document’s text.</p>
+<h2 id="help">Help</h2>
+<p>F1 says what each window and control does. Ask Inkwell How To
+(Ctrl+F1) answers a question from the user guide, on your computer. To
+reach a person, use Help &gt; Get Help from Support (Ctrl+Alt+F2), or
+write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>

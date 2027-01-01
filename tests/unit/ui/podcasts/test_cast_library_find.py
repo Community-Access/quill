@@ -221,7 +221,7 @@ def test_the_box_is_built_above_the_tree_with_its_own_label_and_ctrl_f_reaches_i
     # list and the content pane below it; View > Find is Ctrl+F.
     assert panel.index('label="Find:"') < panel.index("self._find_box = wx.TextCtrl(")
     assert panel.index("self._find_box = wx.TextCtrl(") < panel.index("self._places = PlacesList(")
-    assert 'view_menu.Append(find_id, "&Find\\tCtrl+F")' in menu
+    assert 'self._area_row(view_menu, "find", find_id, "&Find\\tCtrl+F")' in menu
     assert "self.focus_library_find()" in menu
 
 

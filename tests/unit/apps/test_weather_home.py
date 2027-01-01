@@ -648,6 +648,17 @@ def test_tab_reaches_show_weather_between_location_and_the_report(home) -> None:
     assert controls.index(home._home_alert_button) < controls.index(home._home_report)
 
 
+def test_tab_reaches_the_rain_buttons_only_while_they_show(home) -> None:
+    """Tab walked past Rain Details and Copy Rain Details; only Alt+D and Alt+C worked."""
+    buttons = [home._home_rain_details_button, home._home_copy_rain_button]
+    assert not set(buttons) & set(home._weather_app_tab_controls())
+    for button in buttons:
+        button.Show(True)
+    controls = home._weather_app_tab_controls()
+    at = controls.index(buttons[0])
+    assert controls[at : at + 3] == [*buttons, home._home_report]
+
+
 def test_native_refresh_and_tray_keep_the_window_tree_and_ids_bounded(home, monkeypatch) -> None:
     """Use actual wx menus, controls and reservations without a blocking tray popup."""
     import gc

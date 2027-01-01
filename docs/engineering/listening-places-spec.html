@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Listening Places</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -210,7 +216,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -366,8 +372,12 @@ every device merges across all of them.</p>
 not announce “Jeff’s iPhone” to everybody who can see it.</p>
 <p><code>README.txt</code> is one paragraph of plain text, so somebody
 who stumbles on the folder six months later is not mystified.</p>
-<p>A device file is capped at 1,000 records (roughly 250 KB); the oldest
-fall off.</p>
+<p>A device file is capped at 1,000 records (roughly 250 KB), podcasts
+and folders included, because Earshot refuses a longer one. The oldest
+places fall off to make room, down to 250 of them. A podcast or folder
+is never dropped: a missing follow would look like a podcast nobody has,
+so somebody who follows more than 750 podcasts has a longer file, which
+other copies of QUILL Cast still read.</p>
 <h2 id="2-the-record">2. The record</h2>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
@@ -410,7 +420,8 @@ the identity</strong>. It exists so a disagreement can say “you and your
 phone disagree about Episode 214” rather than reading out a hash, and it
 is the one field that leaks, so it can be turned off.</li>
 <li><code>feed</code> is carried for disambiguation and debugging and is
-<strong>not</strong> part of the key.</li>
+<strong>not</strong> part of the key. It is left out when the address
+looks private (section 7).</li>
 <li><code>deleted</code> true is a tombstone and carries no other
 fields. A record <em>missing</em> from a device file means “that device
 has not heard of this”, never “delete it everywhere”.</li>
@@ -485,6 +496,46 @@ second.</strong> A device with a slow clock therefore cannot repeatedly
 lose to its own stale data.</p>
 <p>A known, bounded limitation rather than a solved problem. Positions
 are not money.</p>
+<p><strong>Podcast and folder rows</strong> get the same treatment as
+places. One dated more than 24 hours ahead takes the file’s own
+<code>written_at</code>; when that is ahead too, the row is unreadable
+rather than the newest for ever. A future time QUILL Cast had already
+remembered is brought back to now when its state is read.</p>
+<h2 id="5a-podcasts-and-folders">5a. Podcasts and folders</h2>
+<p>Written only when the listener shares the podcasts they follow
+(<code>quill/core/sync/subscriptions_sync.py</code>). The newest row for
+an id wins; at the same instant a removal wins, then the higher device
+id, which is Earshot’s rule.</p>
+<ul>
+<li><strong>A removal never acts on doubt.</strong> When another row for
+the same id cannot be read, and is not known to be older, the podcast
+stays followed.</li>
+<li><strong>Many removals wait.</strong> One pass unfollows at most five
+podcasts by itself. With more than five, none is unfollowed until the
+listener goes through them after Sync Now. Each answer is remembered for
+that removal.</li>
+<li><strong>A new shared folder starts clean.</strong> When the folder’s
+path changes and this device’s own file is not in it, removals
+remembered for the old folder are forgotten, and a removal already in
+the new one counts as older than joining. The same folder by another
+path (a new drive letter) keeps everything.</li>
+<li><strong>Folders</strong> can be made, renamed, moved and removed on
+any device. Parents are placed before the folders in them at any depth,
+and a move that would put a folder inside itself is ignored. Removing a
+folder moves what is in it up one level on every device and unfollows
+nothing. A folder removed here comes back only for a row newer than the
+removal.</li>
+<li><strong>Memberships.</strong> Cast files a podcast in the first
+folder it knows. Moving it replaces that one and carries the rest back
+untouched.</li>
+<li><strong><code>folders</code> is left out, not empty, when a device
+does not share folders.</strong> An empty list means “in no folder”, and
+is believed only from a file that also has folder rows, and only for a
+podcast this device has shared before.</li>
+<li><strong>Speeds</strong> outside 0.5 to 4 travel in
+<code>app_private.quill-cast.speed</code>, because Earshot refuses a row
+whose <code>prefs.speed</code> is outside that range.</li>
+</ul>
 <h2 id="6-when-each-half-runs">6. When each half runs</h2>
 <p>Never on a playback path, and never as a blocking operation.</p>
 <p><strong>Writing follows activity:</strong> on pause or stop, on
@@ -511,11 +562,21 @@ nothing is the message that teaches people to ignore the message.</p>
 <p>What a third party with access to the folder learns from a tier A
 file: how many things are listened to, roughly how long each is, when,
 the device labels, and the <code>label</code> field if it is left on.
-Not the feed URLs and not the GUIDs, because those are hashed. For most
-people syncing through their own Dropbox that is less than the OPML file
-they already export by hand.</p>
+They also learn the address of each podcast with a saved place, from
+<code>feed</code>, unless that address looks private. Not the GUIDs,
+which are hashed. For most people syncing through their own Dropbox that
+is less than the OPML file they already export by hand.</p>
 <p><code>label</code> is a separate switch for the people it is not fine
 for.</p>
+<p><strong>Private addresses</strong>
+(<code>quill/core/sync/feed_privacy.py</code>). A feed with a sign-in or
+a named key stays on the device entirely. One whose address only
+<em>looks</em> private keeps its address here while its places still
+travel: a paid-feed host, a server inside a home, a fragment, or a long
+random part in the path or query. Hosts that give every public show such
+an id are listed as exceptions. It can be wrong in the safe direction,
+so Settings for This Podcast offers to share the address anyway; that
+choice stays on the device.</p>
 <h2 id="8-where-this-lives-in-quill">8. Where this lives in QUILL</h2>
 <table>
 <thead>
@@ -536,6 +597,23 @@ for.</p>
 <tr>
 <td>One sync pass over the folder</td>
 <td><code>quill/core/sync/places_interchange.py</code></td>
+</tr>
+<tr>
+<td>Podcasts and folders: the pass, rows, folders, memory, held
+unfollows</td>
+<td><code>quill/core/sync/subscriptions_sync.py</code>,
+<code>subscriptions_rows.py</code>,
+<code>subscriptions_folders.py</code>,
+<code>subscriptions_state.py</code>,
+<code>subscriptions_review.py</code></td>
+</tr>
+<tr>
+<td>Which addresses may be written down</td>
+<td><code>quill/core/sync/feed_privacy.py</code></td>
+</tr>
+<tr>
+<td>Going through many unfollows</td>
+<td><code>quill/ui/sync_unfollow_review.py</code></td>
 </tr>
 <tr>
 <td>Settings, device id, the three switches</td>

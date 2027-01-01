@@ -41,7 +41,7 @@ Open the Practice window, dictate a sentence into its own field, and take the re
    - You should hear: How many words were right, and any that were heard differently.
    - Worth knowing: Below 80 percent, try speaking a little slower, moving closer to the microphone, or a larger model in Choose Model.
 
-You have dictated, and you know how well your microphone and model hear you. Next, dictate into a real program.
+Repeat the test whenever you change your microphone or model. When the score is good enough for you, dictate into a real program.
 
 Next: Pause and resume in another program.
 
@@ -52,12 +52,13 @@ Dictate into Notepad, move away to see dictation pause and keep your words, and 
 *3 steps, about 5 minutes.*
 
 1. **Start in a field of your own choosing.** Open Notepad, put the focus in it, and press your start and stop key. Dictation writes into that field and only that field.
-   - Keys: Ctrl+F11
+   - Keys: Alt+Shift+Backslash
    - You should hear: A rising tone and "Dictation on".
+   - Worth knowing: If you chose a key of your own in Start and Stop Key, on the File menu, press that one.
 
 2. **Move away while you talk.** Switch to another window with Alt+Tab and say a sentence. Nothing is typed into the window you moved to; your words are held.
    - Keys: Alt+Tab
-   - You should hear: "Paused", and how many phrases are held.
+   - You should hear: "Dictation paused", and the reason.
 
 3. **Resume where you started.** Go back to Notepad and choose Resume. The held words are typed into the field you started in, and dictation carries on.
    - Keys: Ctrl+R

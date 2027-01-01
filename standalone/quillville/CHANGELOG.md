@@ -29,7 +29,7 @@ in `docs/CHANGELOG.md` (and its HTML and EPUB twins) and ships with the app.
 - **Cancel only while it is safe.** Cancel stops downloads. Once every
   download is in, the button says Close: it closes the window and leaves the
   installer running.
-- **Options, Show Each Installer's Full Setup Window (Ctrl+Shift+J)**, off to
+- **Options > Show Each Installer's Full Setup Window (Ctrl+Shift+J)**, off to
   begin with, shows each installer's own pages instead, brought to the front.
   The other QUILL apps follow it when they update themselves.
 - **Install and restart now has a window of its own.** When QuillVille, or any

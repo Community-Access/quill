@@ -30,6 +30,7 @@ from typing import Any
 
 from quill.core import dimmed_reason
 from quill.core.menu_text import unique_access_keys
+from quill.ui.podcasts.feature_rows import area_on, tidy_separators
 
 __all__ = [
     "Row",
@@ -277,11 +278,12 @@ def episode_rows(host: Any, show: Any, episode: Any, *, cross_show: bool) -> lis
     if in_flight(host, show, episode) is not None:
         rows.append(("Cance&l Download", Row(lambda: cancel_download(host, show, episode))))
     downloaded = bool(getattr(episode, "downloaded_path", ""))
-    rows += _copy_rows(
-        host,
-        enabled=downloaded,
-        reason=dimmed_reason.explain("Copy Files", dimmed_reason.not_downloaded("copy")),
-    )
+    if downloaded or area_on(host, "downloads"):  # a file already here is never stranded
+        rows += _copy_rows(
+            host,
+            enabled=downloaded,
+            reason=dimmed_reason.explain("Copy Files", dimmed_reason.not_downloaded("copy")),
+        )
     if cross_show:
         rows.append(("&Go to Podcast", Row(lambda: go_to_podcast(host, show))))
     return rows
@@ -329,6 +331,8 @@ def show_rows(host: Any, show: Any) -> list[tuple[str, Row]]:
             _label(host, "Refresh &All Podcasts", "media.refresh_podcasts", "Ctrl+F5"),
             Row(lambda: host._on_check_all_feeds()),
         ))
+    if not has_files and not area_on(host, "downloads"):
+        return rows
     rows += _copy_rows(host, enabled=has_files, reason=reason)
     rows.append((
         "Show Download Folder in File &Explorer",
@@ -347,6 +351,7 @@ def show_rows(host: Any, show: Any) -> list[tuple[str, Row]]:
 
 #: The table's podcast verbs the tree's podcast menu adds, and their keys there.
 _TREE_SHOW_ACTIONS = (
+    "play_in_order",
     "mark_all_played",
     "show_hidden",
     "copy_show_link",
@@ -369,7 +374,8 @@ def tree_show_rows(host: Any, show: Any) -> list[tuple[str, Row]]:
         "&Resume Updates for This Podcast" if show.paused else "&Pause Updates for This Podcast",
         Row(lambda: host._on_toggle_show_paused(show)),
     ))
-    rows.append(("Change Sc&hedule...", Row(lambda: host.change_show_schedule(show))))
+    if area_on(host, "feed_timer"):
+        rows.append(("Change Sc&hedule...", Row(lambda: host.change_show_schedule(show))))
     return rows + _from_table(host, "show", show, None, _TREE_SHOW_ACTIONS, _TREE_SHOW_KEYS)
 
 
@@ -424,6 +430,7 @@ def popup_tree_menu(host: Any, entries: list[tuple[str, Any]]) -> None:
             from quill.ui.podcasts.arrange import append_menu
 
             append_menu(host, menu, "tree")
+        tidy_separators(menu)
         unique_menu_keys(menu)
         host._shows_tree.PopupMenu(menu)
     finally:

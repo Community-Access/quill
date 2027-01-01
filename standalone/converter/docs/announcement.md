@@ -1,6 +1,6 @@
 # Quill Converter 2.0: every sound and video format, from the keyboard
 
-**Announcement draft from Community Access**
+**From Community Access**
 
 **Right-click a file, choose Convert with Quill Converter, and press Ctrl+Enter.
 You hear how far it has got, you hear when it is done, and if anything goes
@@ -9,8 +9,7 @@ wrong, you hear why.**
 Picture a listener with a new audiobook. It arrived as forty separate MP3
 tracks, and her book player wants one file with chapters, so it can remember
 her place. The usual answers are a website that wants her recording uploaded to
-a stranger, or a program whose buttons her screen reader cannot name. So the
-book sits in a folder, unread.
+a stranger, or a program whose buttons her screen reader cannot name.
 
 With Quill Converter she adds the folder, presses **Ctrl+J** for Join into One
 File, and gets one audiobook back, with every track turned into a chapter her
@@ -138,7 +137,6 @@ If it does something wrong, or does not do something you need, write to
 **support@community-access.org**. A person reads every message.
 
 - [Quill Converter downloads, guides and news](https://www.quillforall.org/converter.html)
-- [Quill Converter source code on GitHub](https://github.com/Community-Access/quill)
 
 ## Please pass it on
 

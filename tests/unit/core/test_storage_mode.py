@@ -387,3 +387,15 @@ def test_a_normal_install_is_unaffected_by_the_portable_default(
     monkeypatch.delenv("QUILL_DATA_DIR", raising=False)
 
     assert app_data_dir() == (tmp_path / "appdata" / "Quill").resolve()
+
+
+def test_a_marker_added_or_removed_while_running_is_noticed(tmp_path: Path) -> None:
+    """The remembered answer must never outlive a change to the folder."""
+    from quill.core import storage_mode
+
+    (tmp_path / "quill.exe").write_bytes(b"")
+    assert not storage_mode._has_portable_evidence(tmp_path)
+    (tmp_path / "data").mkdir()
+    assert storage_mode._has_portable_evidence(tmp_path)
+    (tmp_path / "data").rmdir()
+    assert not storage_mode._has_portable_evidence(tmp_path)

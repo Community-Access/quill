@@ -121,6 +121,9 @@ CONFLICT_GAP_MS = 5 * 60 * 1000
 #: (6.1). One thousand records is roughly 250 KB of JSON.
 MAX_RECORDS = 1000
 
+#: Places always kept, however many podcasts and folders share the file.
+MIN_PLACES = 250
+
 #: How much of each end of a local file feeds its identity digest.
 _SAMPLE_BYTES = 64 * 1024
 
@@ -357,7 +360,11 @@ def write_device_file(
     The check hashes the records rather than the whole file, because
     ``written_at`` changes on every call by definition and would defeat it.
     """
-    kept = sorted(records, key=lambda row: row.updated_at, reverse=True)[:MAX_RECORDS]
+    # Podcasts and folders share the file, and Earshot refuses one holding more
+    # than MAX_RECORDS in all. The oldest places give way; a follow never does,
+    # because a follow that is missing looks like a podcast nobody has.
+    room = max(MIN_PLACES, MAX_RECORDS - len(extra_rows or []))
+    kept = sorted(records, key=lambda row: row.updated_at, reverse=True)[:room]
     rows = [row.to_dict(include_label=include_labels) for row in kept]
     # Subscription and folder rows (B3), only when that switch is on.
     rows += list(extra_rows or [])

@@ -36,7 +36,8 @@ def test_the_window_builds_and_shows(allow_collections: bool, sharing: bool) -> 
         assert "&Encrypted, for my other QUILL machines" in labels
         assert "Podcasts followed on &another device:" in labels
         assert "Share fol&ders, and which folder each podcast is in" in labels
-        assert ("Share public Collections (&J)" in labels) is allow_collections
+        assert ("S&hare the podcast lists I follow" in labels) is allow_collections
+        assert not [text for text in labels if "(&" in text or "guarded" in text]
         # The rules answer only while podcasts are shared.
         assert window._follow_new.IsEnabled() is sharing
         assert window._unfollows.IsEnabled() is sharing

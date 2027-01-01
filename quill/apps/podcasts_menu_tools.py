@@ -54,7 +54,8 @@ class CastToolsMenuMixin:
         """Append T&ools to *menu_bar* and return it."""
         app: Any = self
         menu = wx.Menu()
-        app._append_scribe_tools_submenu(menu)  # Scribe for Documents (podcasts_scribe.py)
+        if app._cast_area_visible("scribe"):
+            app._append_scribe_tools_submenu(menu)  # Scribe for Documents (podcasts_scribe.py)
         menu.AppendSeparator()
         watched_id, carry_id, stats_id, hotkeys_id = (wx.NewIdRef() for _ in range(4))
         app._area_row(menu, "watched_folders", watched_id, "&Watched Folders...\tCtrl+Alt+W")
@@ -80,7 +81,12 @@ class CastToolsMenuMixin:
         # keeps on its Help menu (quill/ui/support_menu.py).
         from quill.ui.support_menu import append_setup_items
 
-        append_setup_items(app, menu, wx)
+        # The setup rows go with Backups when the feature is off, as the family's
+        # own backup rows on the Podcasts menu do; an interface profile, which
+        # only changes how much is shown, leaves both for somebody moving computers.
+        append_setup_items(app, menu, wx, quiet=None if app._cast_area_enabled("backups") else True)
+        if not app._cast_area_visible("ai_features"):
+            self._append_ai_account_rows(menu)
         for item_id, handler in (
             (watched_id, lambda: app.open_watched_folders()),
             (carry_id, lambda: app.open_sync_places()),
@@ -92,3 +98,24 @@ class CastToolsMenuMixin:
         app._keep_menu_ids(watched_id, carry_id, stats_id, hotkeys_id, app._resume_menu_item_id)
         menu_bar.Append(menu, "T&ools")
         return menu
+
+    def _append_ai_account_rows(self, menu: Any) -> None:
+        """AI Accounts and Privacy: what is left when the AI menu is off.
+
+        Signing out and the privacy agreement are the two things somebody who
+        has just switched AI off may still want, so they never go with it. The
+        same commands, labels and keys as the AI menu's own rows.
+        """
+        from quill.ui.podcasts.cast_ai_host import AI_ROWS
+
+        app: Any = self
+        accounts = wx.Menu()
+        for command_id, text, handler_name in AI_ROWS:
+            if command_id not in ("tools.hosted_ai_sign_in", "tools.hosted_ai_privacy"):
+                continue
+            item_id = wx.NewIdRef()
+            accounts.Append(item_id, app._menu_label(text, command_id))
+            run = getattr(app, handler_name)
+            app.frame.Bind(wx.EVT_MENU, lambda _e, r=run: r(), id=item_id)
+            app._keep_menu_ids(item_id)
+        menu.AppendSubMenu(accounts, "&AI Accounts and Privacy")

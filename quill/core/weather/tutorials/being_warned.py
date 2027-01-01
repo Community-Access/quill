@@ -68,28 +68,32 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
             ),
             Step(
-                title="Hear what an urgent one sounds like",
+                title="Hear a new alert arrive",
                 body=(
-                    "The most serious events -- a tornado warning, a flash flood "
-                    "warning -- interrupt whatever your screen reader is saying. "
-                    "Everything else waits its turn. That distinction is the whole "
-                    "reason interrupting speech exists, and it is used sparingly on "
-                    "purpose."
+                    "Your alert sound plays and the Weather Alert window comes to the front "
+                    "with focus in the alert's text. Your screen reader reads the title and the "
+                    "text. If a second alert arrives while you are reading, your place is kept."
                 ),
                 hear=(
-                    "The alert sound, an announcement that interrupts your screen "
-                    "reader, and a tray notice titled Weather alert."
+                    "The alert sound, then the title, such as Weather Alert: Tornado Warning, "
+                    "and the text."
+                ),
+                note=(
+                    "If Windows will not let the window come forward, you hear that it is open "
+                    "behind this one, and that Alt+Tab finds it."
                 ),
             ),
             Step(
                 title="Understand the rhythm",
                 body=(
-                    "While a warning is active it checks much more often -- as fast "
-                    "as once a minute -- so you hear about changes quickly, then "
-                    "eases back when the weather clears. You do not set that; it "
-                    "follows the weather."
+                    "It checks every 10 minutes. While an alert is active it checks every "
+                    "minute, so you hear about changes quickly, then it goes back to 10 minutes "
+                    "when the weather clears."
                 ),
-                hear="Nothing: this is what you will not notice happening.",
+                hear=(
+                    "The start summary says it: Checking every 10 minutes, or every minute "
+                    "while an alert is active."
+                ),
             ),
             Step(
                 title="Snooze it without switching it off",
@@ -176,9 +180,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Dismiss it the way you will dismiss a real one",
                 body=(
-                    "The window closes with Close or Escape. Practising that "
-                    "once, calmly, is worth more than reading about it -- the real "
-                    "one arrives while you are doing something else."
+                    "The window closes with Close or Escape. For half a second after it opens, "
+                    "Escape is ignored, so a key you meant for another program cannot close an "
+                    "alert you have not read."
                 ),
                 keys=("Escape",),
                 hear="The window closing, and focus back where you were.",
@@ -186,11 +190,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Know what it did not do",
                 body=(
-                    "It sends nothing over the internet and does not touch your "
-                    "real monitoring. Nothing you do here can cost you a genuine "
-                    "warning, which is what makes it safe to try whenever you like."
+                    "It sends nothing over the internet and does not touch your real "
+                    "monitoring. You can run it as often as you like without missing a genuine "
+                    "warning."
                 ),
-                hear="Nothing: this is the promise behind the button.",
+                hear="Nothing is spoken for this step.",
             ),
             Step(
                 title="Try it again after changing the sound",
@@ -239,46 +243,43 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Settings",
                 body=(
-                    "Four things here decide what an alert costs you. Everything "
-                    "else in this window is about how the weather reads; this is "
-                    "about how it interrupts. The window scrolls, and Save and "
-                    "Cancel stay at the bottom."
+                    "Settings opens on a list of categories. Arrow to Alerts for the severity "
+                    "and hidden events, or to Alert Sound for the sound, then press Tab to "
+                    "reach the settings. Save and Cancel stay at the bottom."
                 ),
                 command="weather.settings",
-                hear="The Weather Settings window opens on the units.",
+                hear=(
+                    "Weather Settings, then the Categories list. The category's name as you arrow."
+                ),
             ),
             Step(
                 title="Set the severity floor",
                 body=(
-                    "Alert severity to show: Show all alerts, Minor and above, "
-                    "Moderate and above, Severe and above, or Extreme only. "
-                    "Somewhere on the coast a Small Craft Advisory is news; two "
-                    "hundred miles inland it is noise, and the app cannot know "
-                    "which you are. This floor holds back the speech, sound and "
-                    "tray notice, and leaves the alert out of the Weather Center's "
-                    "list; Alert Feed Status still lists it."
+                    "In the Alerts category, Alert severity to show offers Show all alerts, "
+                    "Minor and above, Moderate and above, Severe and above, or Extreme only. "
+                    "Alerts below your choice are not spoken, sounded or shown in a "
+                    "notification, and are left out of the alert list. Alert Feed Status counts "
+                    "them as hidden."
                 ),
                 hear="The severity choice read back as you change it.",
             ),
             Step(
                 title="Hide the events you never want",
                 body=(
-                    "Hide these alert events is a box of specific event names, one "
-                    "per line, spelled as the Weather Service spells them, for "
-                    "example Rip Current Statement. This is the finer tool: keep "
-                    "every severity but never hear about one event again, without "
-                    "dropping the floor and losing something else. Alerts held "
-                    "back here are not spoken, sounded or shown in a tray notice."
+                    "Hide these alert events, also in Alerts, is a box of event names, one per "
+                    "line, spelled as the Weather Service spells them, for example Rip Current "
+                    "Statement. Use it to drop one event and keep the rest. Hidden events are "
+                    "not spoken, sounded or shown in a notification."
                 ),
-                hear="Nothing spoken: the effect shows up the next time one of those is issued.",
+                hear="What you type. The change takes effect when you save.",
             ),
             Step(
                 title="Choose the sound, and hear it",
                 body=(
-                    "Play a sound when a new alert is announced switches the sound "
-                    "off. Choose picks a .wav file of your own; Play lets you hear "
-                    "it before committing (press it again to stop it); Use Default "
-                    "goes back to the built-in chime."
+                    "In the Alert Sound category, Play a sound when a new alert is announced "
+                    "switches the sound on or off. Choose picks a .wav file of your own. Play "
+                    "lets you hear it; press it again to stop it. Use Default goes back to the "
+                    "built-in chime."
                 ),
                 hear=(
                     "Alert sound chosen, or Using the default alert sound; on Play: "
@@ -288,21 +289,19 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Decide how insistent it is",
                 body=(
-                    "Play the alert sound this many times is one to ten. Once is "
-                    "polite; five is what you want if you are in another room and "
-                    "the tornado siren is the point of owning this app."
+                    "Play the alert sound this many times goes from 1 to 10 and starts at 1. "
+                    "Choose a higher number if you might be in another room when an alert "
+                    "arrives."
                 ),
                 hear="The repeat count read back as you change it.",
             ),
             Step(
                 title="Know when the report refreshes",
                 body=(
-                    "The Weather Center refreshes when you press Refresh, when it "
-                    "opens if Refresh automatically when Weather Now opens is "
-                    "checked, and while it is open every Refresh every (minutes), "
-                    "1 to 180, 15 at first. That refresh is quiet: it speaks only "
-                    "if the alerts change. Alert checking is the watch's own job "
-                    "and runs regardless. Save keeps everything."
+                    "In the Report and Forecast category, Refresh every sets how often the "
+                    "weather updates itself while it is open, from 1 to 180 minutes, 15 at "
+                    "first. That refresh speaks only if the alerts change. The alert watch has "
+                    "its own timing. Save keeps everything."
                 ),
                 hear="Weather settings saved.",
             ),
@@ -327,12 +326,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Send the window to the tray",
                 body=(
-                    "Minimize to Tray tucks the window away and monitoring keeps "
-                    "going. Quill Weather is built to keep running: the window is a "
-                    "way of asking it things, not the app itself."
+                    "Minimize to Tray, in the File menu, hides the window. Monitoring keeps "
+                    "going, and the Quill Weather icon stays in the notification area."
                 ),
                 keys=("Ctrl+W",),
-                hear="Quill Weather is monitoring in the system tray.",
+                hear="Still watching, in the tray. Or, when monitoring is off: In the tray.",
             ),
             Step(
                 title="Get it back from anywhere",
@@ -412,12 +410,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Know what the tray menu holds",
                 body=(
-                    "Press Windows+B to reach the notification area, arrow to the "
-                    "Quill Weather icon, then press Shift+F10 or the Applications "
-                    "key. The menu holds the monitoring status, Open Weather "
-                    "Center, Quick Weather, Start or Stop Monitoring, a Watched "
-                    "Places list with a check mark on each place being watched, "
-                    "Show and Exit."
+                    "Press Windows+B to reach the notification area, arrow to the Quill Weather "
+                    "icon, then press Shift+F10 or the Applications key. The menu holds Show "
+                    "Quill Weather, whether monitoring is on, Show the Weather Report, Quick "
+                    "Weather, Start or Stop Monitoring, a Watched Places list with a check mark "
+                    "on each place being watched, and Exit Quill Weather."
                 ),
                 keys=("Windows+B", "Shift+F10"),
                 hear="The menu, led by Monitoring: on or Monitoring: off.",
@@ -500,10 +497,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Refresh the directory when you want to",
                 body=(
-                    "Update NOAA Weather Radio Directory pulls the newest list on "
-                    "demand, off the UI thread, and announces the result. A failure "
-                    "leaves your existing data untouched, and the bundled copy is "
-                    "always the floor."
+                    "Update NOAA Weather Radio Directory fetches the newest list and says when "
+                    "it is done. If it fails, the list you already have is kept. The full list "
+                    "comes with Quill Weather, so finding your station works without the internet "
+                    "too."
                 ),
                 command="weather.noaa_update",
                 hear=(

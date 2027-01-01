@@ -384,17 +384,21 @@ def context_entries(
     from quill.ui.podcasts import collection_tree_actions as actions
     from quill.ui.podcasts import followed_collection_commands as commands
     from quill.ui.podcasts.collection_membership import enabled as follow_enabled
+    from quill.ui.podcasts.feature_rows import area_on
 
     target = _target(host, selected)
+    exports = area_on(host, "backups")
     if kind == ROOT:
-        return [
+        rows = [
             ("&Open or Close Collections", lambda: activate(host, selected)),
             ("What's &New in Collections...", lambda: actions.review_new(host)),
             ("&Refresh All Collections", lambda: actions.refresh_all(host)),
             ("&Search Collections...", lambda: actions.search(host)),
-            ("&Follow Podcast Collection...", lambda: commands.follow(host)),
             ("&Manage Collections...", lambda: commands.open_collections(host)),
         ]
+        if area_on(host, "directory"):
+            rows.insert(4, ("&Follow Podcast Collection...", lambda: commands.follow(host)))
+        return rows
     if target is None or target.collection is None:
         return [("&Open", lambda: activate(host, selected))]
     row = target.collection
@@ -404,9 +408,11 @@ def context_entries(
             ("&Refresh Collection", lambda: refresh_publisher(host, row)),
             ("Collection &Information...", lambda: actions.information(host, row)),
             ("Re&name Collection...\tF2", lambda: rename_selected(host, selected)),
-            ("&Export OPML Snapshot...", lambda: actions.export(host, row)),
             ("S&top Following Collection...\tDelete", lambda: remove_selected(host, selected)),
         ]
+        if exports:
+            snapshot = ("&Export OPML Snapshot...", lambda: actions.export(host, row))
+            entries.insert(-1, snapshot)
         if follow_enabled():
             entries.insert(1, ("&Follow All Podcasts...", lambda: actions.follow_all(host, row)))
         return entries
@@ -414,8 +420,12 @@ def context_entries(
         entries = [
             ("&Open or Close Folder", lambda: activate(host, selected)),
             ("&Refresh Publisher Collection", lambda: refresh_publisher(host, row)),
-            ("&Export Folder Snapshot...", lambda: actions.export(host, row, target.path)),
         ]
+        if exports:
+            entries.append((
+                "&Export Folder Snapshot...",
+                lambda: actions.export(host, row, target.path),
+            ))
         if follow_enabled():
             entries.insert(
                 1,

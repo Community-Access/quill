@@ -35,10 +35,14 @@ class SubscriptionPolicy:
     new_podcasts_share: bool = True
     #: ``sub:`` ids of podcasts kept on this device only (ear.md 6.10).
     local_only: frozenset[str] = frozenset()
+    #: ``sub:`` ids whose address looks private and which the listener shares
+    #: anyway (:func:`quill.core.sync.feed_privacy.looks_private`).
+    share_anyway: frozenset[str] = frozenset()
 
     def keeps_local(self, show: Any) -> bool:
         """Whether *show* stays on this device: chosen, or private by nature."""
-        from quill.core.sync.subscriptions_sync import is_private, subscription_id
+        from quill.core.sync.feed_privacy import is_private
+        from quill.core.sync.subscriptions_state import subscription_id
 
         url = str(getattr(show, "feed_url", "") or "")
         return is_private(show) or (bool(url) and subscription_id(url) in self.local_only)

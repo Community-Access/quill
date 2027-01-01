@@ -1,6 +1,6 @@
 # QUILL Tutorials
 
-Welcome. There are 31 short lessons here, about 164 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
+Welcome. There are 31 short lessons here, about 166 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
 
 This page is the lessons written out, so you can read them anywhere. If you would rather be walked through, open **Help > Tutorials...** in QUILL. It does a step for you when you ask, and moves on by itself once it hears you have done one.
 
@@ -21,7 +21,7 @@ The keys here are the ones QUILL comes with. If you have changed a key, the less
   - Spelling, words, and the thesaurus (5 minutes)
   - Tables, by ear (4 minutes)
 - **Reading and reviewing**: Having the document read to you, seeing the formatting that is normally hidden, single-letter movement, and inspecting a document somebody else wrote.
-  - Have it read to you (6 minutes)
+  - Have it read to you (8 minutes)
   - See the formatting that is normally hidden (6 minutes)
   - Quick Nav: single-letter movement (4 minutes)
   - Inspect a document you did not write (5 minutes)
@@ -139,7 +139,7 @@ The command palette, Go to Anything, and the keyboard reference that is generate
    - You should hear: A search box, then matches grouped by what they are.
 
 4. **Read the keys you actually have.** The keyboard reference is generated from your current feature profile and your own keybindings, so it always describes the QUILL in front of you -- not the one in a manual written a year ago. It lives on the Help menu as Open Keyboard Reference.
-   - Keys: Alt+H, R
+   - Keys: Ctrl+Shift+Grave, Shift+K
    - You should hear: The reference, opening as an ordinary document tab.
 
 5. **Find one key fast.** The key cheat sheet is the filtered version: type what you want to do and it narrows. It is the quickest way to answer what is the key for this without leaving what you are doing.
@@ -400,9 +400,9 @@ Having the document read to you, seeing the formatting that is normally hidden, 
 
 ### Have it read to you
 
-Start, pause and stop Read Aloud, choose a voice worth listening to, and know which voices are on your machine and which are a download.
+Start, pause and stop Read Aloud, choose a voice worth listening to, and save a document as a sound file after hearing a sample.
 
-*6 steps, about 6 minutes.*
+*7 steps, about 8 minutes.*
 
 1. **Start reading.** Read Aloud starts from the cursor and pauses on the same key. It is a different thing from your screen reader: it reads the document as a document, at a pace you set, while your reader keeps doing its own job.
    - Keys: Ctrl+Shift+Grave, R
@@ -412,7 +412,7 @@ Start, pause and stop Read Aloud, choose a voice worth listening to, and know wh
    - Keys: Ctrl+Shift+Grave, Shift+R
    - You should hear: Silence, and the status bar's read-aloud cell going quiet.
 
-3. **Know which voices you already have.** The Windows system voice runs on SAPI 5 and is always there, offline, with no download -- it is the floor that keeps Read Aloud working immediately. DECtalk, eSpeak NG, Piper and Kokoro are explicit downloads, so a base install stays small.
+3. **Know which voices you already have.** The Windows system voice runs on SAPI 5 and is always there, offline, with no download -- it is the floor that keeps Read Aloud working immediately. DECtalk, eSpeak NG, Piper, Kokoro and Phonon are downloads you choose, so a base install stays small.
    - You should hear: The voice list, with each engine named.
 
 4. **Audition one before you commit.** Preview in Manage Voices synthesises the phrase with the real voice when it is installed, and plays a short pre-recorded sample when it is not -- so you can hear a neural voice before deciding to download 120 MB of it.
@@ -422,7 +422,11 @@ Start, pause and stop Read Aloud, choose a voice worth listening to, and know wh
 5. **Read a document that is not in English.** The Windows engine lists every voice installed on your PC in any language, and the Kokoro pack includes Spanish, French, Hindi, Italian and Brazilian Portuguese. Pick the voice whose language matches the document.
    - You should hear: The document, pronounced correctly rather than phonetically.
 
-6. **Turn a document into audio.** The Audiobook and Batch Speech wizard converts a folder of documents to speech audio, or builds a chaptered audiobook. It asks one thing at a time -- what to read, who reads it, how chapters work, and where the output goes.
+6. **Save this document as a sound file.** Select a paragraph, or select nothing to use the whole document. Choose Tools, Speech, Export to Speech Audio, type a name and press Enter. Choose Preview document to hear the opening in your Read Aloud voice, then Save audio when it sounds right.
+   - You should hear: The sample, then the same question again. After Save audio, Speech generation complete and the name of the file.
+   - Worth knowing: Wave is always offered. MP3 and the other types need the free FFmpeg tool, from Help, Download Optional Components.
+
+7. **Turn a folder into audio.** The Audiobook and Batch Speech wizard converts a folder of documents to speech audio, or builds a chaptered audiobook. It asks one thing at a time -- what to read, who reads it, how chapters work, and where the output goes.
    - Keys: Ctrl+Shift+Grave, Y
    - You should hear: The wizard, one question per page.
 
@@ -806,10 +810,10 @@ Feature profiles, per-feature control, keyboard packs, and the keymap editor tha
 
 *7 steps, about 6 minutes.*
 
-1. **Understand what a profile is.** A profile decides which feature clusters are on, quiet or off. It keeps QUILL calm for somebody new without stripping power from somebody advanced -- and it is a starting point rather than a cage.
+1. **Understand what a profile is.** A profile marks each group of features as on, quiet or off. On and quiet both work fully. Off takes the commands out of the Command Palette, so there is less to search through. The ordinary menus stay the same; the coding rows appear only in Developer and Full Quill.
    - You should hear: The profile you are on, and what it covers.
 
-2. **Pick the one that matches your work.** Essential is the calmest possible editor. Writer, Author or Student, Reader and Student, Office and Admin, Developer and Power Text, Low Vision, Braille and Screen Reader Power User, Accessibility Professional, and Full Quill each surface a different set.
+2. **Pick the one that matches your work.** Choose Essential for a simple editor, Casual Writer for letters and notes, Author or Student for papers and books, and Developer for code. Reader and Student, Office and Admin, Low Vision, Braille and Screen Reader Power User, and Accessibility Professional suit the work they are named for. Full Quill turns on everything.
    - You should hear: Each profile with a plain-English preview of what you get.
 
 3. **Switch profiles from anywhere.** Quick-switch is one chord away, and Undo the last profile change is there when a switch was not what you wanted. You can compare two profiles before choosing.

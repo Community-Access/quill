@@ -118,7 +118,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=4,
         surfaces=("Quill Radio Preferences", "Preferences"),
         summary=(
-            "Find where scrobbling is turned on, learn exactly what it sends, and "
+            "Find where scrobbling is turned on, exactly what it sends, and "
             "where your ListenBrainz token goes. Nothing here needs an account to "
             "follow."
         ),

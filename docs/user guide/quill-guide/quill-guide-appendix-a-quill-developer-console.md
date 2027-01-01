@@ -12,9 +12,7 @@ The Developer Console is a scripting window built into QUILL. You can inspect
 and automate the editor while it runs, without rebuilding anything or adding
 temporary menu items.
 
-It is switched off by default for the Essential, Casual Writer and Reader and
-Student profiles.
-You will find it under the Developer, Power Text and Full QUILL profiles.
+It is on in the Developer and Full Quill profiles, and off in all the others.
 
 There are two consoles:
 
@@ -35,6 +33,11 @@ Choose **Tools > Advanced > Developer Console > Open Python Console** or
 
 From the Command Palette, the commands are `quill.console.openPython` and
 `quill.console.openTypeScript`.
+
+Two more commands are on the same menu. **Copy Diagnostic Summary** puts a short
+summary for a bug report on the clipboard, without any of your document text.
+**Restart TypeScript Worker** resets the TypeScript console if it stops
+answering.
 
 The console opens as its own dialog. Press `Esc` to send focus back to the
 editor. The dialog stays open, and keeps everything you defined, until you

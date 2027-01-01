@@ -58,6 +58,9 @@ DOCS = [
     # The release notes and announcement for the coming release name menus too.
     ROOT / "standalone" / "cast" / "docs" / "release-notes-2.0.md",
     ROOT / "standalone" / "cast" / "docs" / "announcement-2.0.md",
+    ROOT / "standalone" / "cast" / "docs" / "whats-new-2.1.0.md",
+    ROOT / "standalone" / "cast" / "docs" / "release-notes-2.1.0.md",
+    ROOT / "standalone" / "cast" / "docs" / "announcement-2.1.md",
 ]
 
 #: Finding key -> why it is allowed. Keep it short and honest; fix the document

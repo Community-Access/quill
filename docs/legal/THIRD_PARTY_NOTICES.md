@@ -30,7 +30,7 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 
 - MIT License: 82 components
 - BSD 3-Clause License: 26 components
-- Apache License, version 2.0: 24 components
+- Apache License, version 2.0: 25 components
 - GNU General Public License, version 2: 11 components
 - GNU General Public License, version 3: 8 components
 - GNU Lesser General Public License, version 2.1: 7 components
@@ -39,9 +39,9 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 - Mozilla Public License, version 2.0: 5 components
 - BSD 2-Clause License: 4 components
 - The Unlicense (public domain dedication): 4 components
+- Creative Commons Zero 1.0 (public domain dedication): 3 components
 - Public domain: 3 components
 - No single licence: 3 components
-- Creative Commons Zero 1.0 (public domain dedication): 2 components
 - ISC License: 2 components
 - MIT-CMU (the historical PIL licence), with the licences of Pillow's bundled libraries: 2 components
 - BSD Zero Clause License: 1 component
@@ -297,6 +297,17 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 - **Upstream:** https://github.com/enthought/comtypes
 - **How it reaches you:** Bundled: it is inside the installer or the portable zip.
 - **What the licence asks of us:** Keep the copyright notice and the permission notice with every copy.
+
+### blake3
+
+- **What it is:** Fast checksums, used by the Bluesky library.
+- **Included in:** Every product in the family.
+- **Version:** 1.0.12
+- **Licence:** CC0-1.0 OR Apache-2.0 (your choice)
+- **Copyright:** Copyright Jack O'Connor and contributors
+- **Upstream:** https://github.com/oconnor663/blake3-py
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component. None.
 
 ### cryptography
 
@@ -2740,7 +2751,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 
 ### Apache License, version 2.0
 
-Used by: KNOBE Protocol reference verifier (adapted), cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), OpenAI Codex code-mode host (codex-code-mode-host.exe), Find speakers: speaker cache and audio front end (adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
+Used by: KNOBE Protocol reference verifier (adapted), blake3, cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), OpenAI Codex code-mode host (codex-code-mode-host.exe), Find speakers: speaker cache and audio front end (adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
@@ -3049,7 +3060,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### Creative Commons Zero 1.0 (public domain dedication)
 
-Used by: Radio station catalog seed, Camera shutter sound (quill/assets/sound_packs/ink/scan_camera_shutter.wav).
+Used by: blake3, Radio station catalog seed, Camera shutter sound (quill/assets/sound_packs/ink/scan_camera_shutter.wav).
 
 What it asks of us: None.
 

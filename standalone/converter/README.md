@@ -1,20 +1,26 @@
 # Quill Converter
 
-An accessible, screen-reader-first **audio and video converter** as its own
-standalone Windows app, from Community Access. Sound to sound, video to sound
-and video to video -- 25 sound formats and 9 video formats out, 82 file types
-in -- with presets, named effect recipes you can preview before you convert,
-chapters carried through every conversion (kept, written by you in a text file
-beside the source, found at pauses or every few minutes, and saved inside the
-file or in a `.cue` beside it), a Chapter Workbench, Join into One File, and
-Split by Chapters, and a look at one converted video frame before you
-convert. Converting runs on your own computer through the bundled FFmpeg;
-nothing is uploaded unless you ask for one of the optional online features
-(Auphonic, a beta that is off until you check Auphonic (beta) in Preferences;
-Scribe for Documents; the AI menu; WordPress; or a download link).
+Quill Converter changes sound and video files from one format to another, on your
+own computer. It is a free Windows app from Community Access, built for screen
+readers and the keyboard.
 
-Version 2.0.0. See `docs/userguide.md`, `docs/keyboard-reference.md`,
-`docs/release-notes-2.0.md` and `docs/CHANGELOG.md`.
+- It reads 82 file types and writes 25 sound formats and 9 video formats.
+- Effects are named for the problem they solve, and you can hear fifteen seconds
+  of the result before you convert.
+- Chapters are kept. You can add your own, join files into one audiobook, or
+  split a book at its chapters.
+- Nothing is uploaded unless you ask for an online feature: a download link,
+  Scribe for Documents, the AI menu, WordPress, or Auphonic, which is a beta and
+  off until you turn it on in Preferences.
+
+Get it from the [Quill Converter page](https://www.quillforall.org/converter.html)
+when version 2.0.0 is released.
+
+- [User guide](docs/userguide.md)
+- [What's new](docs/whats-new-2.0.0.md)
+- [Release notes](docs/release-notes-2.0.md)
+- [Keyboard reference](docs/keyboard-reference.md)
+- [Changelog](docs/CHANGELOG.md)
 
 ## Downloads
 

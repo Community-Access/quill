@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 15: Help, updates and support</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -342,9 +348,9 @@ useful when support asks you to read it to them.</li>
 <li><strong>Undo Last Profile Change</strong> puts back the profile you
 had before your last change. If there is nothing to undo, it says
 so.</li>
-<li><strong>Reset to Essential Profile</strong> goes back to the
-smallest, simplest profile. It asks first, with <strong>No</strong>
-already chosen.</li>
+<li><strong>Reset to Essential Profile</strong> goes back to the profile
+a new copy of QUILL starts with, and clears any single features you
+changed. It asks first, with <strong>No</strong> already chosen.</li>
 </ul></li>
 <li><strong>Personalise QUILL…</strong> is the first-run setup wizard.
 Run it again whenever you like to adjust your keyboard pack, feature
@@ -352,6 +358,12 @@ profile, remote access, AI, reading and accessibility, writing tools,
 data location, and startup behaviour. <a
 href="#personalising-quill">Personalising QUILL</a> walks through
 it.</li>
+<li><strong>Family News…</strong> (<code>Ctrl+Alt+PageDown</code>) lists
+messages from the QuillVille team that are meant for QUILL, newest
+first, with anything urgent marked. It does not go online to open.
+<strong>Open Details</strong> opens a message’s web page in your
+browser. If there is nothing to read, it says “There is no family news
+for this app right now.”</li>
 <li><strong>Get Help from Support…</strong> (<code>Ctrl+Alt+F2</code>)
 opens the support form. When you have filled it in, QUILL hands the
 message to your own mail program, addressed to <strong><a
@@ -373,12 +385,11 @@ opens what is new in the version of QUILL you have, in your web browser.
 If your copy has no page for its version, it asks whether to open the
 full changelog instead. The other QuillVille apps use
 <code>Ctrl+Shift+F1</code> for it, but that is the User Guide here, so
-QUILL’s key is on the QUILL key instead; <code>Alt+H</code>, then
-<code>W</code>, works too.</li>
+QUILL’s key is on the QUILL key instead.</li>
 <li><strong>Changelog</strong> (the QUILL key, then
 <code>Shift+E</code>) opens QUILL’s changelog, the list of everything
-that changed in each version. <code>Alt+H</code>, then <code>E</code>,
-works too. Every QuillVille app has both commands on its Help menu.</li>
+that changed in each version. Every QuillVille app has both commands on
+its Help menu.</li>
 <li><strong>About Quill</strong> shows the version, publisher details,
 and the third-party components QUILL uses, each with its license and
 version. The version has a build number, such as 1.0.0 (build 2): the
@@ -429,8 +440,9 @@ or menu item and press <code>Alt+F1</code>, and QUILL tells you why it
 is turned off.</li>
 </ul>
 <p>That last one is worth remembering. When something you expected is
-missing, it tells you why, usually because your feature profile hides
-it, so you are not left guessing.</p>
+missing, <strong>Why Don’t I See a Feature?</strong> asks for its name
+and tells you whether your profile has it on, quiet or off, so you are
+not left guessing.</p>
 <h3 id="context-sensitive-help-f1">Context-Sensitive Help (F1)</h3>
 <p>Press <code>F1</code> on any control in QUILL that can take focus,
 and a small help window opens. It tells you:</p>
@@ -533,21 +545,35 @@ Finish.</li>
 page title first. The preview is a read-only document, so VoiceOver on
 the Mac does not call it an editable text field.</p>
 <p><strong>Important:</strong> nothing is saved until you press Finish.
-If you close or cancel the wizard, none of your settings change.</p>
+If you close or cancel the wizard the very first time, QUILL starts as
+<strong>Just a Text Editor</strong>, the simplest starting point. Cancel
+it later, and nothing changes.</p>
 <h4 id="profiles-explained">Profiles explained</h4>
-<p>QUILL comes with eleven built-in feature profiles: the ten described
-under Choosing a profile, plus the QUILL Lite profile. Each one starts
-you at a different amount of features and a different level of
-accessibility support. The wizard offers seven plain-English starting
-points that lead to them; its Writer starting point is the Casual Writer
-profile. You can switch profile at any time from <strong>Tools &gt;
-Customize and Support &gt; Profiles and Features…</strong> or by
-pressing <code>Alt+Shift+P</code>.</p>
-<p>Choosing a profile, earlier in this guide, says who each one is
-for.</p>
+<p>Your answer on the Intent page picks a feature profile. The profile
+decides which features are listed in the Command Palette and which extra
+menu rows you get, such as the coding rows. It does not take away the
+ordinary menus, and it never changes your documents.</p>
+<ul>
+<li>To keep things simple, choose <strong>Just a Text
+Editor</strong>.</li>
+<li>For everyday writing, choose <strong>Writer</strong>, or
+<strong>AI-Powered Author</strong> if you want AI to help.</li>
+<li>For web pages and Markdown, choose <strong>Markdown and Web
+Author</strong>.</li>
+<li>To check other people’s documents, choose <strong>Accessibility
+Professional</strong>. For braille, choose <strong>Braille
+Professional</strong>.</li>
+<li>For code, or to have nearly everything, choose <strong>Developer and
+Power User</strong>.</li>
+</ul>
+<p>You can change your mind at any time with <code>Alt+Shift+P</code>.
+Full Quill, Author or Student, Reader and Student, Office and Admin, Low
+Vision and QUILL Lite are there too, although the wizard does not show
+them. Chapter 12, under Feature profiles, says who each one is for, what
+it turns on and off, and what it does to your menus.</p>
 <h2 id="tutorials">Tutorials</h2>
 <p><strong>Help &gt; Tutorials…</strong> (<code>Ctrl+Alt+F1</code>)
-opens 31 guided tutorials: 173 steps, about 164 minutes in all. They
+opens 31 guided tutorials: 174 steps, about 166 minutes in all. They
 cover the parts of QUILL worth learning first, in the order you would
 naturally learn them. They are not a second copy of this guide. A guide
 can tell you what something does. It cannot tell you what to do next,
@@ -845,8 +871,7 @@ signed feed entry the app is allowed to offer.</p>
 <h3 id="choosing-a-channel">Choosing a channel</h3>
 <ol type="1">
 <li>Open the <strong>Help</strong> menu, then choose <strong>Release
-Channel…</strong> (press <strong>Alt+H</strong>, then
-<strong>I</strong>). You can also get there from Settings: on the
+Channel…</strong>. You can also get there from Settings: on the
 <strong>Administration</strong> page, the <strong>Release
 channel</strong> row has a <strong>Change release channel…</strong>
 button.</li>

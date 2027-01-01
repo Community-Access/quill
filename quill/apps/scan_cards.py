@@ -75,7 +75,8 @@ class ScanCards:
         prefs = replace(self.ocr, threads=self.options.ocr_threads)
         if legacy_engine_id(prefs.engine) == DOCLING_ID or not engine_available(prefs):
             self.say(
-                "Choose an installed nongenerative local recognition engine before reading cards."
+                "Choose an installed text reading model other than Granite Docling "
+                "before reading cards."
             )
             return
         with wx.Dialog(self, title="Business Cards to Contacts (Experimental)") as dialog:
@@ -198,7 +199,8 @@ class ScanCards:
                 )
                 return
             turned = sum(bool(item.turns) for item in readings)
-            summary = f"Found {len(readings)} cards. {turned} turned upright. {warning}".strip()
+            noun = "card" if len(readings) == 1 else "cards"
+            summary = f"Found {len(readings)} {noun}. {turned} turned upright. {warning}".strip()
             self.cards_finished(summary)
             if not readings:
                 show_message_box(

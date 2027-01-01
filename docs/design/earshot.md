@@ -255,6 +255,17 @@ Settings for This Podcast where the level allows, and in Find a Setting.
   changelogs, the user guide, the tutorials, and the generated F1 help
   reference updated.
 
+- **2027-01-01. Round three, sync only,** against Earshot `a7917dbc` (build 374),
+  which now reads other devices' files and can exchange podcasts and folders
+  (since build 370). Cast now keeps private-looking addresses out of the plain
+  file, asks before unfollowing more than five podcasts at once, leaves a podcast
+  followed when another device's row for it cannot be read, corrects follows
+  dated in the future, starts clean in a new shared folder, and keeps folders in
+  step. It also keeps its file within Earshot's 1,000 records and settles ties as
+  Earshot does. The rules are in `docs/engineering/listening-places-spec.md`,
+  section 5a. Not carried over: Earshot's review of the first exchange, because
+  Cast adds what it finds and never removes anything when joining.
+
 ## 8. Remaining tasks
 
 - **Screen-reader acceptance** with NVDA and JAWS on Windows: the spoken
@@ -269,6 +280,7 @@ Settings for This Podcast where the level allows, and in Find a Setting.
   the strength is chosen in Preferences or Settings for This Podcast. A
   strength choice in the window itself means changing the editor Quill Radio
   shares, so it waits for a reason.
-- **Round three** starts from Earshot `c11dda93`. Earshot's Listening Places
-  still writes only; when it starts reading other devices' files, check the
-  records Cast writes against what it expects.
+- **The rest of round three**: Earshot's changes between `c11dda93` and
+  `a7917dbc` outside sync.
+- **Try sync with a real phone** running Earshot build 370 or later, folders and
+  unfollows included. Only files made for the tests have been exchanged so far.

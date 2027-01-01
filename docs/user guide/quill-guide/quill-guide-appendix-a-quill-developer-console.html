@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Appendix A: The QUILL Developer Console</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -210,7 +216,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -319,9 +325,8 @@ editor and drive it from code.</p>
 <p>The Developer Console is a scripting window built into QUILL. You can
 inspect and automate the editor while it runs, without rebuilding
 anything or adding temporary menu items.</p>
-<p>It is switched off by default for the Essential, Casual Writer and
-Reader and Student profiles. You will find it under the Developer, Power
-Text and Full QUILL profiles.</p>
+<p>It is on in the Developer and Full Quill profiles, and off in all the
+others.</p>
 <p>There are two consoles:</p>
 <ul>
 <li><strong>Python console.</strong> Runs inside QUILL, with full access
@@ -342,6 +347,10 @@ Console &gt; Open TypeScript Console</strong>.</p>
 <p>From the Command Palette, the commands are
 <code>quill.console.openPython</code> and
 <code>quill.console.openTypeScript</code>.</p>
+<p>Two more commands are on the same menu. <strong>Copy Diagnostic
+Summary</strong> puts a short summary for a bug report on the clipboard,
+without any of your document text. <strong>Restart TypeScript
+Worker</strong> resets the TypeScript console if it stops answering.</p>
 <p>The console opens as its own dialog. Press <code>Esc</code> to send
 focus back to the editor. The dialog stays open, and keeps everything
 you defined, until you close it yourself.</p>

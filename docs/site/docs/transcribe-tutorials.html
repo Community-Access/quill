@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Transcribe Tutorials</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -309,8 +315,8 @@ differently.</li>
 moving closer to the microphone, or a larger model in Choose Model.</li>
 </ul></li>
 </ol>
-<p>You have dictated, and you know how well your microphone and model
-hear you. Next, dictate into a real program.</p>
+<p>Repeat the test whenever you change your microphone or model. When
+the score is good enough for you, dictate into a real program.</p>
 <p>Next: Pause and resume in another program.</p>
 <h3 id="pause-and-resume-in-another-program">Pause and resume in another
 program</h3>
@@ -322,15 +328,17 @@ words, and send them on with Resume.</p>
 Notepad, put the focus in it, and press your start and stop key.
 Dictation writes into that field and only that field.</p>
 <ul>
-<li>Keys: Ctrl+F11</li>
+<li>Keys: Alt+Shift+Backslash</li>
 <li>You should hear: A rising tone and “Dictation on”.</li>
+<li>Worth knowing: If you chose a key of your own in Start and Stop Key,
+on the File menu, press that one.</li>
 </ul></li>
 <li><p><strong>Move away while you talk.</strong> Switch to another
 window with Alt+Tab and say a sentence. Nothing is typed into the window
 you moved to; your words are held.</p>
 <ul>
 <li>Keys: Alt+Tab</li>
-<li>You should hear: “Paused”, and how many phrases are held.</li>
+<li>You should hear: “Dictation paused”, and the reason.</li>
 </ul></li>
 <li><p><strong>Resume where you started.</strong> Go back to Notepad and
 choose Resume. The held words are typed into the field you started in,

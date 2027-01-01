@@ -127,8 +127,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Radio Recordings",),
         summary=(
             "The Recordings window works like a music player, and it uses the "
-            "classic Winamp letter keys. Here you will learn the dozen keys that "
-            "matter most."
+            "classic Winamp letter keys. These are the dozen that matter most."
         ),
         steps=(
             Step(

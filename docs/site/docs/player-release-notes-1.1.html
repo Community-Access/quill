@@ -250,90 +250,319 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-player-110-release-notes">QUILL Player 1.1.0 release
 notes</h1>
+<p>QUILL Player 1.1.0 remembers what you were listening to and has it
+waiting when you come back. It also adds a stripped-down keyboard mode
+for Winamp fans, a way to pick out just the tracks or chapters you want,
+repairs for playlists whose files have moved, Play commands in File
+Explorer, and a calmer answer when your headphones disappear.</p>
+<p>Your books, places, bookmarks, playlists and settings carry over.
+Every key you use today still does what it did.</p>
+<h2 id="before-you-update">Before you update</h2>
+<h3 id="player-opens-with-your-last-session">Player opens with your last
+session</h3>
+<p>Player now opens with the last thing you had playing, paused where
+you left it. If you would rather start with an empty window, open
+Preferences (Ctrl+,), choose <strong>Startup</strong>, and choose
+<strong>Start fresh</strong>.</p>
+<h3 id="player-pauses-when-the-sound-device-changes">Player pauses when
+the sound device changes</h3>
+<p>If you choose another sound card in Player, or Windows changes its
+default one, Player pauses. Press X to carry on. See “When your sound
+device disappears”, below.</p>
+<h3 id="the-update-window">The update window</h3>
+<p>Updates from 1.1.0 onward show a small window that tells you how they
+are going. The update that brings you to 1.1.0 is run by the version you
+have now, so you may not meet that window until the update after this
+one.</p>
+<h2 id="coming-back-to-what-you-were-playing">Coming back to what you
+were playing</h2>
+<h3 id="your-last-session-restored">Your last session, restored</h3>
+<p>Player saves the track, the place in it and the whole Playlist, in
+order, every fifteen seconds and when you exit. Next time, they are
+there.</p>
+<p>To choose what happens when Player opens:</p>
+<ol type="1">
+<li>Press Ctrl+, for Preferences.</li>
+<li>Choose <strong>Startup</strong> in the categories list.</li>
+<li>In <strong>When Player starts</strong>, choose one:
 <ul>
-<li><p>Classic Keyboard Mode keeps the main Deck keyboard-only, with
-independently opened Playlist/Equalizer/Library, temporary menu, focus
-cycling, and searchable F1 help. Startup opt-in defers nonessential
-widgets but preserves sound/session initialization; A opts in to
-automatic remembered sound, using explicit associations, and navigation
-widgets are created only as needed. Windows benchmarks and native
-screen-reader checks remain.</p></li>
-<li><p>Mark Tracks: explicit non-contiguous batch selection, count and
-known duration, save a new playlist, play or queue marked tracks, group
-moves, and removal of playlist references only. Existing Winamp keys and
-files remain unchanged.</p></li>
-<li><p>Play Checked Chapters (Ctrl+Alt+Shift+F5): finish the current
-chapter or start a checked set now, and pause at the final boundary.
-Crossfade is held; turn off Plugins first.</p></li>
-<li><p>Relocate Missing Tracks (Ctrl+Alt+Shift+O): review exact
-replacement paths and keep original playlists and media intact.</p></li>
-<li><p>Audio Output Recovery: pause, wait or explicitly permit the
-system default. Press Play yourself once the output is ready. Hardware
-verification remains pending.</p></li>
-<li><p>Restore the last local listening session paused by default;
-optionally resume playback at startup or choose a fresh window.
-Checkpoint the current track, position and ordered playlist.</p></li>
-<li><p>Continue Listening and Forget Last Session are in the File menu.
-Explicit media-file opening wins over startup restoration.</p></li>
-<li><p>Windows installer registration makes QUILL Player selectable for
-supported local audio files and playlist formats. Preferences opens
-Windows’ Default apps page; only the listener chooses an association.
-Portable copies do not register.</p></li>
-<li><p>Existing per-file positions, bookmarks, media libraries and other
-audio players’ registrations are retained.</p></li>
-</ul>
-<h3 id="explorer-playback-commands-windows-installed-edition">Explorer
-playback commands (Windows installed edition)</h3>
-<p>Select one supported audio file, playlist or folder in File Explorer
-and press the Applications key (or Shift+F10). On Windows 11 choose Show
-more options. Play with QUILL Player replaces the playable list and
-starts it. Play Next inserts after the current track, and Add to QUILL
-Player Queue appends without interrupting or starting playback. With no
-listening session, queued tracks remain stopped. A cold queue request
-restores your last local session paused unless Startup is set to Start
-fresh. A queue without a loaded track is saved separately and returns
-stopped even when Startup is set to resume playback. Choose a playlist
-row and press Enter to start it yourself. These commands do not change
-Default apps.</p>
-<p>Preferences (Ctrl+,) &gt; Windows Integration lets you check the
-three default commands, enable Play or Queue Folder Including Subfolders
-or Add to Playlist, disable all, and reset. F1 describes each control.
-Native checkable lists require the verified wxPython 4.4 Windows
-toolkit; older builds retain accessible individual checkboxes. Choose
-Ask each time (default), Prefer folder audio, or Prefer one playlist for
-mixed folders. Multiple playlists always need an explicit choice. Folder
-audio is sorted naturally; a selected M3U, M3U8, PLS or XSPF preserves
-its declared local tracks and repeats. Remote, missing, nested-playlist
-and unsupported entries are omitted and counted. Hidden/system files and
-reparse points are not followed. Scans have size/depth limits and can be
-cancelled. Add to Playlist (optional, off by default) asks whether to
-create a blank M3U8 or copy an existing local playlist before adding the
-selected audio. Choose a new file name. An existing destination is
-always refused, and an unsafe or unavailable template is not silently
-shortened. Its original playlist, audio files and your current queue are
-unchanged. No original file or playlist is edited by these commands.</p>
-<p>This version uses the classic, single-item Explorer menu. Windows
-multi-selection requires a separate, verified COM batch handler; it is
-not claimed here. Portable, machine-wide installation, modern Windows 11
-menu placement and actual screen-reader/installer acceptance remain
-review gates.</p>
-<p>Testing: local checkpoint and registration-contract tests cover
-restoration, missing and changed media, explicit autoplay, forgotten
-state, and associations. Actual Windows install/upgrade/uninstall,
-speech, keyboard, playback and default-choice verification remain
-release gates.</p>
-<h2 id="a-newer-toolkit-and-two-fixes">A newer toolkit, and two
-fixes</h2>
+<li><strong>Restore last session (paused)</strong>, the setting you
+start with. Press X to play.</li>
+<li><strong>Restore and resume playback</strong> starts playing by
+itself.</li>
+<li><strong>Start fresh</strong> opens an empty window.</li>
+</ul></li>
+<li>Choose OK.</li>
+</ol>
+<p>Opening a file yourself always wins over the saved session. Safe Mode
+never restores one.</p>
+<h3 id="continue-listening">Continue Listening</h3>
+<p><strong>File &gt; Continue Listening</strong> (Ctrl+Shift+L) plays
+what is open, or brings back the last session and plays it. If there is
+nothing to bring back, you hear “Open a file or playlist to continue
+listening.”</p>
+<h3 id="forget-last-session">Forget Last Session</h3>
+<p><strong>File &gt; Forget Last Session</strong> (Ctrl+Alt+Shift+L)
+throws the saved session away. Your place in each file, and your
+bookmarks, stay.</p>
+<h3 id="what-is-not-restored">What is not restored</h3>
+<p>Only files on this computer and its removable drives come back. Web
+addresses and files on a network do not. If a file has gone, or the last
+track has changed, Player says “Last listening session unavailable. Open
+its file or playlist again, or forget it.” rather than play the wrong
+thing.</p>
+<h2 id="classic-keyboard-mode">Classic Keyboard Mode</h2>
+<p>If Winamp is in your fingers, this mode gives you the Deck and
+nothing else: no menu bar, no status bar, no buttons to Tab past. The
+Playlist, the Equalizer and the Book Library open as separate windows
+when you ask for them. It is off until you turn it on.</p>
+<h3 id="turn-it-on-and-off">Turn it on and off</h3>
+<p>Press Ctrl+Alt+Shift+F6, or choose <strong>View &gt; Classic Keyboard
+Mode</strong>. You should hear “Classic Keyboard Mode. F1 for keys.
+Ctrl+Alt+Shift+F6 restores normal view.” The same key takes you back,
+and what is playing carries on.</p>
+<p>To start in it every time, check <strong>Start in Classic Keyboard
+Mode</strong> in Preferences, on the Startup page.</p>
+<h3 id="find-a-key">Find a key</h3>
 <ul>
-<li>QUILL Player is now built on wxPython 4.4.0, the toolkit that draws
-its windows, menus and lists. Nothing you use has moved, and your
-settings carry over.</li>
-<li>If you close QUILL Player from the taskbar while one of its windows
-is waiting for an answer, or an update or Windows closes it, all of it
-closes now. Before, it could keep running with no window.</li>
-<li>With JAWS and a braille display, a message shows for the flash time
-you set in JAWS, then the line you were reading comes back.</li>
+<li>F1 opens a searchable list of the keys for the window you are
+in.</li>
+<li>Ctrl+F1 searches the keys of every Classic window.</li>
+<li>Alt+F or F10 opens the menus for one command, then they go away
+again.</li>
 </ul>
+<h3 id="move-between-the-windows">Move between the windows</h3>
+<ul>
+<li>Alt+E opens the Playlist, Alt+G the Equalizer and Alt+L the Book
+Library. Press the same key inside that window to close it.</li>
+<li>Ctrl+Tab and Ctrl+Shift+Tab move between the windows that are
+open.</li>
+<li>Escape or Ctrl+F4 closes the window you are in and returns you to
+the Deck. Alt+W goes to the Deck and leaves the window open.</li>
+</ul>
+<h3 id="chapters-in-classic">Chapters in Classic</h3>
+<p>Chapters work in Classic. What is missing is the Chapters tree, which
+comes back when you leave.</p>
+<ul>
+<li>Ctrl+Alt+Left and Ctrl+Alt+Right go to the previous and next
+chapter, from the Deck, the Playlist or the Equalizer.</li>
+<li>Enter on the Deck says which chapter you are in, with everything
+else about where you are.</li>
+<li>Ctrl+Alt+Shift+F5 opens Play Checked Chapters, a list of the
+chapters with check boxes. Ctrl+Alt+T, which shows the tabs in the
+normal window, opens it too. It needs a book that is one file on this
+computer.</li>
+</ul>
+<h3 id="bookmarks-in-classic">Bookmarks in Classic</h3>
+<ul>
+<li>Ctrl+Alt+B adds a bookmark. On the Deck, Ctrl+B does too.</li>
+<li>F2 and Shift+F2 go to the next and previous bookmark.</li>
+<li>Ctrl+Alt+M opens a list of this item’s bookmarks. Choose one and
+press Enter to go there.</li>
+</ul>
+<p>The full Bookmarks page comes back when you leave Classic.</p>
+<h3 id="the-classic-playlist">The Classic Playlist</h3>
+<p>Here the keys follow Winamp’s playlist editor. Ctrl+Z plays the first
+track and Ctrl+B the last; Alt+Backspace is Undo. L adds files, Shift+L
+adds a folder and Ctrl+L adds a web address without playing it. Ctrl+R
+reverses the order, Ctrl+Delete keeps only the rows you selected, and
+Alt+Delete takes out tracks whose files have gone, after asking. None of
+these ever deletes a file.</p>
+<h3 id="the-classic-equalizer">The Classic Equalizer</h3>
+<ul>
+<li>1 to 0 raise the ten bands and Q to P lower them.</li>
+<li>The grave key raises the volume boost; Tab lowers it.</li>
+<li>N turns the equalizer on and off, and S opens the presets.</li>
+<li>A turns automatic remembered sound on or off. It starts off, so in
+Classic the sound you saved for a book, show or folder does not load by
+itself until you press A. The normal window still loads it as
+before.</li>
+</ul>
+<h3 id="what-needs-the-normal-window">What needs the normal window</h3>
+<p>Mini Player, Compact Mode, Magical Mode and the Audio page’s sound
+effects are in the normal window. Press Ctrl+Alt+Shift+F6 to go back to
+it.</p>
+<h2 id="choosing-tracks-and-chapters">Choosing tracks and chapters</h2>
+<h3 id="mark-tracks">Mark Tracks</h3>
+<p>Mark Tracks lets you pick any tracks in the Playlist, next to each
+other or not, without holding a key down.</p>
+<ol type="1">
+<li>With a playlist open, press Ctrl+Alt+Shift+T, or choose
+<strong>Playlist &gt; Mark Tracks…</strong>.</li>
+<li>Move through the list with the arrow keys and press Space to check
+each track you want.</li>
+<li>Tab to <strong>Action</strong> and choose what to do: save the
+checked tracks as a new playlist, play only those, queue them next, move
+them together, or remove them from the Playlist.</li>
+<li>Choose <strong>Apply</strong>. You hear what was done.</li>
+</ol>
+<p><strong>Filter tracks</strong> (Alt+F) shortens the list as you type,
+and checked tracks stay checked while they are out of sight.
+<strong>Checked summary</strong> tells you how many are checked and how
+long they run. Ctrl+Z undoes a change to the Playlist.</p>
+<h3 id="play-checked-chapters">Play Checked Chapters</h3>
+<p>Hear only the chapters you choose, then pause.</p>
+<ol type="1">
+<li>Open a book that is one file with chapters.</li>
+<li>Press Ctrl+Alt+Shift+F5, or choose <strong>Play &gt; Play Checked
+Chapters…</strong>.</li>
+<li>Every chapter starts checked. To pick a few, press Alt+L to clear
+them all, then press Space on each one you want.</li>
+<li>Choose <strong>Finish Current Chapter</strong> to hear this one out
+first, or <strong>Start Checked Chapters Now</strong>.</li>
+</ol>
+<p>At the end you hear “Checked chapters finished.” and Player pauses.
+Jumping somewhere else, stopping, or opening another file ends the plan.
+Plugins must be off, and it does not work with a book made of several
+files.</p>
+<h2 id="playlists-whose-files-have-moved">Playlists whose files have
+moved</h2>
+<h3 id="missing-tracks-stay-in-the-list">Missing tracks stay in the
+list</h3>
+<p>When you open a playlist and some of its files are not there, those
+tracks now stay in the list, marked as missing, instead of vanishing.
+Player tells you how many.</p>
+<h3 id="relocate-missing-tracks">Relocate Missing Tracks</h3>
+<p><strong>Playlist &gt; Relocate Missing Tracks…</strong>
+(Ctrl+Alt+Shift+O) finds them again. Choose <strong>Locate one
+track</strong> to point at one file, or <strong>Map a moved
+folder</strong> to name the old folder and the new one. Player shows
+every match before it changes anything. Choose <strong>Apply reviewed
+matches</strong> to accept them; Ctrl+Z undoes it. Your playlist file
+stays as it was until you save.</p>
+<h3 id="relocate-remembered-files">Relocate Remembered Files</h3>
+<p>If you moved audio you have already listened to, <strong>Playlist
+&gt; Relocate Remembered Files…</strong> (Ctrl+Alt+Shift+F) tells Player
+where it is now. Your place and bookmarks stay with it. Player accepts a
+file only when its contents are the same.</p>
+<h3 id="pls-and-xspf-playlists-open-fully">PLS and XSPF playlists open
+fully</h3>
+<p>Playlists in the PLS and XSPF formats now bring in the files on your
+computer. Before, only their web addresses came in.</p>
+<h3 id="opening-a-playlist-from-file-explorer">Opening a playlist from
+File Explorer</h3>
+<p>Opening a playlist file with QUILL Player from File Explorer now
+loads it as a playlist.</p>
+<h2 id="quill-player-in-windows">QUILL Player in Windows</h2>
+<p>These need the installed Player. A portable copy changes nothing in
+Windows.</p>
+<h3 id="play-from-file-explorer">Play from File Explorer</h3>
+<p>Select one audio file, playlist or folder in File Explorer, press the
+Applications key (or Shift+F10), and choose one. On Windows 11, choose
+<strong>Show more options</strong> first.</p>
+<ul>
+<li><strong>Play with QUILL Player</strong> replaces the Playlist and
+starts from the beginning.</li>
+<li><strong>Play Next in QUILL Player</strong> puts it after the track
+that is playing.</li>
+<li><strong>Add to QUILL Player Queue</strong> puts it at the end.
+Nothing is interrupted.</li>
+</ul>
+<p>Three more are off until you want them: one adds to a new playlist
+file, and two play or queue a folder with everything in its subfolders.
+Turn any of the six on or off in Preferences, on the <strong>Windows
+Integration</strong> page.</p>
+<h3 id="make-player-your-default">Make Player your default</h3>
+<p>Player is now in Windows’ <strong>Open with</strong> list and its
+Default apps settings, for MP3, M4A, M4B, AAC, OGG, OGA, OPUS, FLAC,
+WAV, WMA, AIFF and AIF audio and for M3U, M3U8, PLS and XSPF playlists.
+It takes nothing over. To choose it, open Preferences, go to
+<strong>Windows Integration</strong>, and choose <strong>Set as Default
+Media Player…</strong>. Windows Settings opens, and you pick the kinds
+of file there.</p>
+<h2 id="sound">Sound</h2>
+<h3 id="when-your-sound-device-disappears">When your sound device
+disappears</h3>
+<p>If you chose a sound card or headset for Player and it is unplugged,
+Player pauses and keeps your place. Nothing starts playing out loud on
+other speakers unless you press Play.</p>
+<p>To choose what happens next, open Preferences, go to <strong>Sound
+and Effects</strong>, and choose <strong>Audio Output
+Recovery…</strong>:</p>
+<ul>
+<li><strong>Pause and let me choose or retry the output</strong>, the
+setting you start with.</li>
+<li><strong>Wait for the selected device, then let me press
+Play.</strong></li>
+<li><strong>Use the system default if available, then let me press
+Play.</strong></li>
+</ul>
+<p>F6 reads the recovery state along with the rest of the status
+bar.</p>
+<h3 id="plugins-in-the-portable-player">Plugins in the portable
+Player</h3>
+<p>The plugin support download that a portable Player offers when you
+turn plugins on is now available. It is 32 MB.</p>
+<h3 id="safer-plugin-playback">Safer plugin playback</h3>
+<p>The part that reads audio for plugins is updated. The earlier version
+could damage memory with some unusual audio files.</p>
+<h2 id="sharing">Sharing</h2>
+<h3 id="post-whats-playing-to-mastodon">Post what’s playing to
+Mastodon</h3>
+<p><strong>Play &gt; Post What’s Playing to Mastodon…</strong>
+(Alt+Shift+X) writes a post about the song, book or stream and opens it
+for you to change. Nothing is sent until you press
+<strong>Post</strong>. It uses the Mastodon accounts you already set up
+in QUILL, and the key is the same in QUILL Cast and Quill Radio.</p>
+<h2 id="updates-and-installing">Updates and installing</h2>
+<h3 id="updates-tell-you-what-they-are-doing">Updates tell you what they
+are doing</h3>
+<p>After you choose <strong>Install and restart now</strong>, a window
+titled “Updating QUILL Player” says each step, with a progress bar.
+<strong>Cancel</strong> is there while stopping is still safe.
+<strong>Close</strong>, or Escape, closes only the window. Player opens
+again by itself and says which version you have. If the update fails,
+you go back to the version you had. A portable copy updates without this
+window.</p>
+<h3 id="quieter-installs-from-quillville">Quieter installs from
+QuillVille</h3>
+<p>Installing Player from QuillVille no longer shows setup pages. A
+first install adds a desktop icon and leaves out the local copy of the
+documentation, which is always on the QUILL website. To see the pages
+instead, turn on <strong>Show Each Installer’s Full Setup
+Window</strong> in QuillVille’s Options menu.</p>
+<h2 id="player-opens-faster">Player opens faster</h2>
+<p>Player is now ready for your keys in about two thirds of the time it
+used to take. We timed eight openings of each on one Windows 11
+computer, from starting Player to its window being ready. These are the
+middle times:</p>
+<ul>
+<li>Player 1.0.0: 4.5 seconds.</li>
+<li>Player 1.1.0 in the normal window: 2.9 seconds.</li>
+<li>Player 1.1.0 in Classic Keyboard Mode: 2.8 seconds.</li>
+</ul>
+<p>Most of the gain comes from Player’s own sounds. They now load in the
+background, where the window used to stop and wait for them. If Player
+has something to play a sound about in that first moment, it stays
+quiet.</p>
+<p>Your times will differ, and the first opening after you start Windows
+takes longer. Classic opens about as quickly as the normal window, so
+choose it for its keys and smaller window, not for speed.</p>
+<h2 id="fixes">Fixes</h2>
+<h3 id="closing-player-closes-all-of-it">Closing Player closes all of
+it</h3>
+<p>If you close Player from the taskbar while one of its windows is
+waiting for an answer, or an update or Windows closes it, all of it
+closes. Before, it could keep running with no window.</p>
+<h3 id="braille-messages-in-jaws">Braille messages in JAWS</h3>
+<p>With JAWS and a braille display, a message shows for the flash time
+you set in JAWS, then the line you were reading comes back. Before, it
+could stay.</p>
+<h3 id="wxpython-440">wxPython 4.4.0</h3>
+<p>Player is now built on wxPython 4.4.0, the toolkit that draws its
+windows, menus and lists. Nothing you use has moved.</p>
+<h2 id="get-110-and-get-help">Get 1.1.0 and get help</h2>
+<p>In Player, choose <strong>Help &gt; Check for Updates…</strong>
+(Ctrl+Alt+U). To install it for the first time, go to the <a
+href="https://www.quillforall.org/player/">QUILL Player download
+page</a>.</p>
+<p>The <a
+href="https://www.quillforall.org/docs/player-userguide.html">user
+guide</a> covers everything here in full, and <strong>Help &gt;
+Changelog</strong> (Alt+Shift+F12) lists every change. If something goes
+wrong, <strong>Help &gt; Get Help from Support…</strong> (Ctrl+Alt+F2)
+reaches a person, or write to <a
+href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>
 </html>

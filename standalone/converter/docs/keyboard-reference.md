@@ -123,6 +123,7 @@ sample.
 | Help for This Window | F1 |
 | User Guide | Ctrl+F1 |
 | Release Notes | Shift+F1 |
+| Key Card | Alt+Shift+/ |
 | What's New (this version) | Ctrl+Shift+F1 |
 | Changelog (every version) | Alt+Shift+F12 |
 | Product Requirements | Alt+Shift+F1 |

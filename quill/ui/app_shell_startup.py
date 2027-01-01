@@ -11,7 +11,7 @@ def init_app_sound(settings: Any) -> None:
     """Initialize a companion app's sound pack only after its window is ready."""
     from quill.ui.companion_cues import init_app_sound as _init_app_sound
 
-    _init_app_sound(settings)
+    _init_app_sound(settings, load_in_background=True)
 
 
 class AppShellStartupMixin:

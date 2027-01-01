@@ -139,6 +139,8 @@ def _known_command_ids(app_id: str) -> set[str]:
     for rel in sources:
         text = (_ROOT / rel).read_text(encoding="utf-8")
         ids.update(re.findall(r'"((?:radio|podcasts|weather|spotify|app|view)\.[a-z_0-9]+)"', text))
+        # A command with no default key is still a command once it is registered.
+        ids.update(re.findall(r'commands\.register\(\s*"([a-z_0-9.]+)"', text))
     # The shared transport table registers under each app's own prefix.
     transport = (_ROOT / "quill" / "core" / "radio" / "transport_commands.py").read_text(
         encoding="utf-8"

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Try sync</title>
   <style>
@@ -141,6 +141,27 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
     em, em em em, em em em em em {
       font-style: italic;
@@ -164,27 +185,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
     .skip-link {
@@ -251,12 +252,12 @@
 <h2 id="take-the-atlas-to-your-browser">Take the atlas to your
 browser</h2>
 <p>For this exercise, use the local demo on one computer. Start the
-local service as described in the setup instructions, then choose
-<strong>Sync</strong> on the desktop. Open the local demo page, copy the
-code from <strong>Development enrollment</strong> into
-<strong>Development enrollment from desktop</strong>, and choose
-<strong>Unlock</strong>. Treat that code like a key. It belongs only in
-your own local demo page.</p>
+local service as described in the <a href="../../README.md">setup
+instructions</a>, then choose <strong>Sync</strong> on the desktop. Open
+the local demo page, copy the code from <strong>Development
+enrollment</strong> into <strong>Development enrollment from
+desktop</strong>, and choose <strong>Unlock</strong>. Treat that code
+like a key. It belongs only in your own local demo page.</p>
 <p>Change the title to “Return the moon atlas on Friday” and choose
 <strong>Save title</strong>. Choose <strong>Sync</strong> on the desktop
 to see the new wording. In this preview, “Friday” is part of the title.
@@ -264,17 +265,12 @@ It does not schedule a reminder.</p>
 <h2 id="if-you-see-two-versions">If you see two versions</h2>
 <p>Two edits can cross paths. If you rename the same task on the desktop
 and in an older browser view, both titles appear as <strong>Conflicting
-version</strong> after sync. Read both before continuing. This preview
-preserves them for inspection. Choosing a winning version in a conflict
-dialog is planned.</p>
-<h2 id="what-you-can-try-today">What you can try today</h2>
-<p>Quick Add, Inbox, rename, complete/reopen, undo and manual sync are
-ready to try with fictional data. The separate private-sync prototype
-exercises accounts, device approval and recovery in a local test
-environment. Managed sign-in, production key storage, reminders and
-projects are still in development. The keyboard checks ran on Linux.
-Windows x64, Windows ARM64 and JAWS, NVDA and Narrator still need
-hands-on testing.</p>
+version</strong> after sync. Read both before continuing. Both are kept.
+You cannot choose between them yet.</p>
+<h2 id="what-is-not-ready">What is not ready</h2>
+<p>There are no reminders or projects, and no real account sign-in.
+QUILL Tasks has not been tested on Windows, or with JAWS, NVDA or
+Narrator.</p>
 <hr />
 <ul>
 <li>Previous: <a href="tasks-guide-01-your-first-task.html">Your first

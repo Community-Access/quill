@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QuillPress 1.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,21 +249,57 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quillpress-10">QuillPress 1.0</h1>
-<p>QuillPress 1.0 is being prepared and is not published yet.</p>
-<p>QuillPress brings QUILL’s WordPress publishing and forms into a
-window of their own. You can write and edit posts and pages, work with
-forms, and look after your site from the keyboard, without opening the
-full QUILL editor.</p>
-<h2 id="bug-fixes">Bug fixes</h2>
+<p>QuillPress is for writing pages and posts, publishing them to your
+own WordPress site, and looking after that site from the keyboard and a
+screen reader. This is its first release, and it is free.</p>
+<h2 id="connect-your-site">Connect your site</h2>
+<p>The first time you start QuillPress, it asks for your site’s address
+and opens your site in your browser, where you approve it. Your site
+must use https. You can connect more than one site.</p>
+<h2 id="write">Write</h2>
 <ul>
-<li>Picture uploads now stay with the document that started the upload.
-If you move to another document while an upload finishes, QuillPress
-does not insert the picture or change the featured image in that other
-document.</li>
-<li>Bulk Change Role Undo restores every original role for each changed
-person, including multiple roles and empty role sets, and leaves later
-role changes untouched.</li>
+<li><strong>New Post</strong> (Ctrl+N) and <strong>New Page</strong>
+start a document in Markdown or HTML.</li>
+<li><strong>Open Page or Post</strong> (Ctrl+O) finds one already on
+your site, by words or status.</li>
+<li><strong>Open Document as Page</strong> (Ctrl+Alt+Shift+D) turns a
+Word or Rich Text document into a page draft, pictures included.</li>
+<li><strong>Ctrl+S</strong> saves on your computer only.</li>
 </ul>
+<h2 id="publish">Publish</h2>
+<ul>
+<li><strong>Check Before Publishing</strong> (Ctrl+Shift+K) lists
+anything to fix.</li>
+<li><strong>Publish or Update</strong> asks you to confirm the title and
+site.</li>
+<li><strong>Schedule Publish</strong> understands dates such as “next
+Tuesday 9am”.</li>
+<li><strong>Undo Publish</strong> (Ctrl+Z) takes a publish back for five
+minutes. You can change that time.</li>
+<li>If you are offline, what you send waits. You can review it before it
+goes.</li>
+</ul>
+<h2 id="look-after-your-site">Look after your site</h2>
+<p><strong>File &gt; WordPress Workbench</strong> opens one window for
+comments, media, people, menus, plugins, appearance and settings, for
+every site you connect. <strong>Site-wide Find and Replace</strong>
+(Ctrl+Shift+H) lets you leave out any match, and <strong>Undo Site
+Fix</strong> (Ctrl+Alt+Shift+F) puts the pages back.</p>
+<h2 id="forms">Forms</h2>
+<p>The <strong>Forms</strong> menu makes an accessible form from plain
+text, checks it, and lets you fill it in yourself. QuillPress cannot
+send a form file to your site. To put the form there, build it with the
+free QUILL Accessible Forms plugin on the site.</p>
+<h2 id="ai-if-you-want-it">AI, if you want it</h2>
+<p><strong>AI &gt; Ask About This Document</strong> (Ctrl+Alt+Z) asks
+about what you are writing. Nothing is sent until you ask.
+<strong>Choose Your AI</strong> (Ctrl+4) picks where the AI comes from,
+and can send a Windows notification when an AI task needs you or
+finishes. Notifications are off at first.</p>
+<h2 id="help">Help</h2>
+<p>Press F1 anywhere, or <strong>Help &gt; QuillPress Guide</strong>
+(Ctrl+F1) for the full manual. To reach a person, write to <strong><a
+href="mailto:support@community-access.org">support@community-access.org</a></strong>.</p>
 </main>
 </body>
 </html>

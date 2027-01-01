@@ -21,9 +21,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=8,
         surfaces=("Browse Stations",),
         summary=(
-            "Get comfortable exploring Browse Stations. You will open folders, "
-            "learn what a row tells you before you play it, search inside one "
-            "folder, and tidy away the sources you do not want."
+            "Explore Browse Stations: open folders, hear what a row tells you "
+            "before you play it, search inside one folder, and tidy away the "
+            "sources you do not want."
         ),
         steps=(
             Step(
@@ -155,9 +155,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=5,
         surfaces=("Browse Stations",),
         summary=(
-            "Run one search across every source you have turned on. You will "
-            "learn how to read the answer, and what it means when a source does "
-            "not reply in time."
+            "Run one search across every source you have turned on, read the "
+            "answer, and find out what it means when a source does not reply in "
+            "time."
         ),
         steps=(
             Step(
@@ -245,7 +245,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=4,
         surfaces=("Browse Stations", "Search Stations", "Internet Radio"),
         summary=(
-            "Some stations are not in any directory. Here you will type the "
+            "Some stations are not in any directory. Type the "
             "station's own web address into a search box and let Quill Radio "
             "find the stream on its page. It is the answer to: I know this "
             "station exists, so why can I not find it?"
@@ -328,8 +328,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Search Stations", "Internet Radio"),
         summary=(
             "Use the search window with separate boxes for name, tag and "
-            "country. You will also bring back an earlier search in one key, and "
-            "choose which directories get asked."
+            "country, bring back an earlier search in one key, and choose which "
+            "directories get asked."
         ),
         steps=(
             Step(

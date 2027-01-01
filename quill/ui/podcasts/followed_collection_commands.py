@@ -20,11 +20,15 @@ def add_collection_items(host: Any, menu: Any, wx: Any) -> None:
     from quill.ui.podcasts import audiobook_collections_command as audiobooks
 
     audiobook_id, add_id, open_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
-    menu.Append(audiobook_id, host._menu_label(audiobooks.MENU_LABEL, audiobooks.COMMAND_ID))
+    from quill.ui.podcasts.feature_rows import area_on
+
+    directory = area_on(host, "directory")  # both rows bring podcasts in
+    if directory:
+        menu.Append(audiobook_id, host._menu_label(audiobooks.MENU_LABEL, audiobooks.COMMAND_ID))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_audiobook_collections(), id=audiobook_id)
     from quill.core.podcasts.interface_profiles import area_visible
 
-    if area_visible(getattr(host, "_podcast_library", None), "collections"):
+    if directory and area_visible(getattr(host, "_podcast_library", None), "collections"):
         menu.Append(add_id, "Follow Podcast Collection...")
         host.frame.Bind(wx.EVT_MENU, lambda _e: follow(host), id=add_id)
     host.frame.Bind(wx.EVT_MENU, lambda _e: open_collections(host), id=open_id)

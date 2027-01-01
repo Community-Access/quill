@@ -122,6 +122,9 @@ With a notebook open, **Navigate > Notebook > Go to Entry...** opens a tree
 of entries, grouped by subfolder. Select an entry and press Enter (or the
 "Open Entry" button) to open that file.
 
+**Navigate > Notebook > Go to Sticky Note...** opens your sticky notes while a
+notebook is open.
+
 **Navigate > Notebook > Go to Heading...** reads every entry file and gives
 you a two-level tree of their headings.
 

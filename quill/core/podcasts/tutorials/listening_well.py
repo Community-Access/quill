@@ -1,8 +1,9 @@
-"""QUILL Cast, track 3: listening well -- six of its seven lessons.
+"""QUILL Cast, track 3: listening well -- five of its seven lessons.
 
 The hour itself. The keys that work while something plays; speed, silences
 and the sleep timer; chapters and skipping what you did not come for; shaping
-the sound; keeping a moment; and reading what the publisher sent.
+the sound; and keeping a moment. Reading what the publisher sent is in
+:mod:`.show_notes`.
 
 The track's seventh lesson, listening statistics, lives in
 :mod:`.making_it_yours` beside the other lessons about your own data; the
@@ -285,6 +286,21 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
             ),
             Step(
+                title="Play only the chapters you check",
+                body=(
+                    "On a downloaded episode with chapters, choose Episode > Play "
+                    "Checked Chapters. Every chapter starts checked, and Space clears "
+                    "one. Then choose Finish Current Chapter or Start Checked Chapters "
+                    "Now. Cast pauses after the last checked chapter."
+                ),
+                keys=("Ctrl+Alt+Shift+F5", "Space"),
+                hear="How many chapters are checked, then that they are playing.",
+                note=(
+                    "Open the window again and choose End Checked Playback to go back "
+                    "to normal. Sound Enhancements must be off."
+                ),
+            ),
+            Step(
                 title="Keep a short passage as a clip",
                 body=(
                     "In Now Playing, move out of text boxes. Press the left bracket "
@@ -501,96 +517,26 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 keys=("Shift+F10",),
                 hear="Cast saying the moment is copied.",
             ),
+            Step(
+                title="Post what is playing to Mastodon",
+                body=(
+                    "While an episode is in the player, press Alt+Shift+X. A post opens "
+                    "with the episode, the podcast and how far in you are. Change "
+                    "anything you like, then press Post. Escape closes it and sends "
+                    "nothing."
+                ),
+                keys=("Alt+Shift+X",),
+                hear="Post to Mastodon, with the words already written.",
+                note=(
+                    "The first time, you sign in to your Mastodon server. If you do not "
+                    "use Mastodon, skip this step."
+                ),
+            ),
         ),
         closing=(
             "Your bookmarks and notes stay on your computer, go with you in a "
             "backup, and are shared with Quill Radio."
         ),
         then=("what-the-feed-published",),
-    ),
-    Tutorial(
-        slug="what-the-feed-published",
-        title="Show notes, and what else the podcast sent",
-        track="listening",
-        minutes=6,
-        surfaces=("About This Episode", "QUILL Cast"),
-        summary=(
-            "Read the show notes like a small document and follow a link or a "
-            "time in them. You will also copy the notes, see who is on an episode, "
-            "read a transcript, and ask AI about notes that run long."
-        ),
-        steps=(
-            Step(
-                title="Read the show notes",
-                body=(
-                    "Wondering what an episode is about before you play it? Its notes "
-                    "are one Tab away from the list. Read them with your usual reading "
-                    "keys."
-                ),
-                keys=("Tab", "Alt+N"),
-                hear="The notes, from the top.",
-            ),
-            Step(
-                title="Move by heading and by link",
-                body=(
-                    "H and Shift+H move between headings. Tab and Shift+Tab move from "
-                    "link to link, and Enter opens one in your browser. A timestamp "
-                    "such as 12:34 is a link too: Enter plays the episode from there."
-                ),
-                keys=("H", "Shift+H", "Tab", "Enter"),
-                hear="Link, and its name; or Timestamp, and a time.",
-            ),
-            Step(
-                title="Copy the notes, or list the links",
-                body=(
-                    "Copy Notes copies them as plain text and tells you how many "
-                    "words. The Applications key on it offers Markdown or formatted "
-                    "text too. Links lists every link with where it goes. View in "
-                    "Browser shows the notes as the podcast wrote them."
-                ),
-                keys=("Alt+C", "Alt+K", "Alt+R"),
-                hear="How many words it copied, or how many links there are.",
-            ),
-            Step(
-                title="Open About This Episode",
-                body=(
-                    "Many podcasts send more than a title: who is on it, the best "
-                    "moments, podcasts they recommend, a way to support them. Before "
-                    "the window opens, Cast sums it up in one line. Ctrl+Tab moves "
-                    "between the tabs, and you only get tabs that have something in "
-                    "them."
-                ),
-                keys=("Ctrl+Shift+A", "Ctrl+Tab"),
-                hear="Extra details for this episode, then a count of each kind.",
-            ),
-            Step(
-                title="Read the transcript",
-                body=(
-                    "When a podcast publishes a transcript, Read Transcript on the "
-                    "episode's menu opens it in a reader that follows along as the "
-                    "episode plays. Arrow to any line and press Enter to hear the "
-                    "moment it was spoken."
-                ),
-                keys=("Shift+F10",),
-                hear="The transcript, following along as the episode plays.",
-            ),
-            Step(
-                title="Ask AI about notes that run long",
-                body=(
-                    "AI help stays off until you turn it on in Preferences, under The "
-                    "window, and nothing is sent until you ask. Once it is on, the AI "
-                    "menu has Ask About These Show Notes and the Free AI "
-                    "Assistant, which can sum up, explain or shorten them for you."
-                ),
-                command="tools.hosted_ai_ask_document",
-                keys=("Ctrl+Alt+Z", "Ctrl+Alt+G"),
-                hear="The privacy agreement the first time; after that, a box for your question.",
-            ),
-        ),
-        closing=(
-            "You cannot change show notes, so an AI answer comes with a Copy button "
-            "if you want to keep it."
-        ),
-        then=("how-much-did-i-listen",),
     ),
 )

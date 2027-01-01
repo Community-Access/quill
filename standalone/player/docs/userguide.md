@@ -1,4 +1,4 @@
-# QUILL Player — User Guide
+# QUILL Player - User Guide
 
 QUILL Player is an accessible player for music, audiobooks and any other audio,
 built for people who read with a screen reader and a braille display. If you
@@ -93,20 +93,20 @@ The window starts small, with only what you need to listen: the Deck, the
 playback controls and the title. Moving through it with Tab, you meet these in
 order:
 
-1. **The Deck** — the player's controls, and where the player opens. Your
+1. **The Deck** - the player's controls, and where the player opens. Your
    screen reader calls it a slider, named for what is playing (and the
    chapter, in a book with chapters). It holds no text to read, so the arrow
    keys never read a line of it: Up and Down change the volume and you hear
    only the new volume. Press **Enter** to hear where you are. While nothing
    is open, its name tells you how to begin. Section 4 lists its keys.
-2. **Playback controls** — Play/Pause, Stop, Rewind, Forward, "Where am I?",
+2. **Playback controls** - Play/Pause, Stop, Rewind, Forward, "Where am I?",
    Mute, the position slider, the Speed choice and the volume slider, and
    Previous/Next chapter when the item has chapters (they are not there at all
    when it has none). Everything they do, the Deck does from the keyboard
    too; they are here for anyone who prefers buttons.
-3. **AI** — a read-only line saying which AI the player uses, if any. Press
+3. **AI** - a read-only line saying which AI the player uses, if any. Press
    Enter on it to open Choose Your AI (Section 13b).
-4. **Status bar** — the title, the state and where you are, field by field
+4. **Status bar** - the title, the state and where you are, field by field
    (Section 11). Press **F6** to hear the next field.
 
 The title of what is playing is also the window's title, so it changes the
@@ -118,12 +118,12 @@ ways to begin.
 Two more parts are there when you want them, and the player remembers which
 you left showing:
 
-- **The Playlist** (**View > Playlist**, **Alt+E**) — a list of what will
+- **The Playlist** (**View > Playlist**, **Alt+E**) - a list of what will
   play, one row per track, with its number, title, length and whether it is
   playing, paused or played. It sits just after the Deck. Section 3a is all
   about it.
 - **The tabs** (**View > Tabs (Chapters, Bookmarks and Audio)**,
-  **Ctrl+Alt+T**) — three pages: Chapters, Bookmarks and Audio. Press
+  **Ctrl+Alt+T**) - three pages: Chapters, Bookmarks and Audio. Press
   Ctrl+Tab to move between them. A command that needs one of them shows it
   for you: **Alt+G** opens the Audio page, and **Ctrl+Alt+M** the Bookmarks
   list.
@@ -143,7 +143,7 @@ menus, and Down to open one. Every row says its key, so a walk through the
 menus is also a way to learn them. The menus run in the order you are likely
 to need them, and the things you do most come first in each.
 
-- **File** (Alt+F) — opening things: Open File (Ctrl+O), Open Folder as Book
+- **File** (Alt+F) - opening things: Open File (Ctrl+O), Open Folder as Book
   (Shift+L), Open Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book
   Library (Alt+L), Audiobookshelf Library (Alt+Shift+K), Open Playlist
   (Ctrl+Alt+O), Save Playlist (Ctrl+S), File Info (Alt+3), Continue
@@ -152,33 +152,35 @@ to need them, and the things you do most come first in each.
   (Ctrl+Shift+F10), Restore Family Settings (Ctrl+Shift+F11), Preferences
   (Ctrl+,), Minimize to Tray (Ctrl+W), the Show and Hide Key
   (Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).
-- **View** (Alt+V) — what the window shows: the Playlist (Alt+E), the Tabs
+- **View** (Alt+V) - what the window shows: the Playlist (Alt+E), the Tabs
   (Ctrl+Alt+T), Elapsed or Remaining Time (T) and the Mini Player
-  (Ctrl+Shift+M); Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G) and
+  (Ctrl+Shift+M); Classic Keyboard Mode (Ctrl+Alt+Shift+F6), Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G) and
   Always on Top (Ctrl+Shift+T); and where focus goes: Go to the Deck
   (Ctrl+Alt+P), Review Status Field (F6), Read Status Bar (Shift+F6) and
   Braille Status Line (Ctrl+F6).
-- **Play** (Alt+P) — the menu you will use most: Play (X), Pause (C), Stop
+- **Play** (Alt+P) - the menu you will use most: Play (X), Pause (C), Stop
   (V), Stop After Current (Ctrl+V); Previous Track (Z), Next Track (B),
   Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right); Go to
   Position (Ctrl+G, or Ctrl+J), Back to Where I Was (Alt+Left), Jump to File
-  (J); Repeat (R), Shuffle (S) and the Sleep Timer (Alt+Shift+Z). Its **Time
+  (J); Repeat (R), Shuffle (S), Play Checked Chapters (Ctrl+Alt+Shift+F5) and the Sleep Timer (Alt+Shift+Z). Its **Time
   and Play Order** submenu has the time and play-order readouts
   (Alt+Shift+1, 2, 3 and 5), Say Title (Alt+Shift+6), Review the End (Shift+R), Jump By (Alt+Shift+J),
   Repeat Last Jump (Alt+J), Go to the Playing Track (Ctrl+Alt+Down) and
   Continue After a Stop (F12); then Play History (Ctrl+H), Lyrics
   (Ctrl+Alt+L) and Post What's Playing to Mastodon (Alt+Shift+X).
-- **Bookmarks** (Alt+B) — Add Bookmark (Ctrl+B), Add Bookmark with Note
+- **Bookmarks** (Alt+B) - Add Bookmark (Ctrl+B), Add Bookmark with Note
   (Ctrl+Shift+B), Next Bookmark (F2), Previous Bookmark (Shift+F2), Go to
   Bookmarks List (Ctrl+Alt+M), Edit Bookmark Note (Ctrl+Alt+N), Copy Bookmark
   to Clipboard (Ctrl+Shift+C), Read My Notes Aloud as I Reach Them, and Remove
   All Bookmarks for This Item (Alt+Shift+Delete).
-- **Playlist** (Alt+Y) — Add Files (Shift+Insert), Add Folder (Insert),
+- **Playlist** (Alt+Y) - Add Files (Shift+Insert), Add Folder (Insert), Mark
+  Tracks (Ctrl+Alt+Shift+T),
   Remove from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Move
   to Position (Ctrl+Alt+Shift+J), Undo (Ctrl+Z) and Clear Playlist
-  (Ctrl+Shift+Delete); then Sort, Randomise Order (Ctrl+Shift+R), and a
-  **Views** submenu for how the list is shown.
-- **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
+  (Ctrl+Shift+Delete); Relocate Missing Tracks (Ctrl+Alt+Shift+O) and Relocate
+  Remembered Files (Ctrl+Alt+Shift+F); then Sort, Randomise Order
+  (Ctrl+Shift+R), and a **Views** submenu for how the list is shown.
+- **Sound** (Alt+S) - Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
   Unmute (Ctrl+M), Set Default Volume (Ctrl+Alt+Shift+Home), Return to Default
   Volume (Ctrl+0); Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
   (Ctrl+Alt+Shift+Up); Equalizer and Effects (Alt+G), Audio Output Device
@@ -191,23 +193,18 @@ to need them, and the things you do most come first in each.
   (Ctrl+Shift+E), and the **Plugins** submenu: Use Plugins
   (Ctrl+Alt+Shift+U), Plugin Chain (Ctrl+Alt+G) and Get Plugins
   (Ctrl+Alt+Shift+G).
-- **AI** (Alt+I) — Ask (Ctrl+Shift+8), Find the Part Where (Ctrl+F3),
+- **AI** (Alt+I) - Ask (Ctrl+Shift+8), Find the Part Where (Ctrl+F3),
   Summarize This Chapter (Ctrl+Alt+C), AI Recap of Where I Am (Ctrl+Alt+R), Which
   AI Am I Using (Ctrl+F8) and Choose Your AI (Ctrl+Shift+F8), then an
   **Accounts and Usage** submenu (Section 13b).
-- **Help** (Alt+H) — Find a Setting or Command (Ctrl+Shift+P), Check for
+- **Help** (Alt+H) - Find a Setting or Command (Ctrl+Shift+P), Check for
   Updates (Ctrl+Alt+U), **Winamp Keys...** (Ctrl+F1), the whole key map in a
   window you can read line by line and copy, Key Card (Alt+Shift+/), Family
   News (Ctrl+Alt+PageDown), Get Help from Support (Ctrl+Alt+F2), What's New
-  (Ctrl+Shift+F1), Activity (Shift+F9), Repeat Last Result (F9), **Release
+  (Ctrl+Shift+F1), Changelog (Alt+Shift+F12), Activity (Shift+F9), Repeat Last Result (F9), **Release
   Channel...**, where you choose which updates you get: Stable, Beta or Dev,
   and About QUILL Player (Ctrl+Alt+A).
-- **Window** (Alt+W) — the Player's open windows, so you can move to one.
-
-If you used QUILL Player before this version, the menus moved but no key did:
-the Navigation menu's rows are now in Play (chapters, Go to Position, Back to
-Where I Was), Bookmarks (the bookmark commands) and View (Go to the Deck and
-the status bar keys).
+- **Window** (Alt+W) - the Player's open windows, so you can move to one.
 
 For example, to set the sleep timer: press Alt+P for the Play menu, then T for
 Sleep Timer.
@@ -216,33 +213,33 @@ Sleep Timer.
 
 ## 3. Opening things to play
 
-- **Open File** — **Ctrl+O**, or **L**. Choose an audio file or audiobook (MP3,
+- **Open File** - **Ctrl+O**, or **L**. Choose an audio file or audiobook (MP3,
   M4B, M4A, AAC, OGG/Opus, FLAC, WAV, and more). It becomes the Playlist.
-- **Open Folder as Book** — **Shift+L** (Ctrl+Shift+O still works too). Point
+- **Open Folder as Book** - **Shift+L** (Ctrl+Shift+O still works too). Point
   it at a folder of audio and it plays the files in order as one book.
-- **Open Location** — **Ctrl+L**, as in Winamp. Type or paste the address of a
+- **Open Location** - **Ctrl+L**, as in Winamp. Type or paste the address of a
   file or stream on the web; it must start with https. If you have just copied
   an https link, it is already in the box, so Ctrl+L then Enter plays it.
-- **Open DAISY Book** — **File > Open DAISY Book…** (Ctrl+Alt+D). Choose the
+- **Open DAISY Book** - **File > Open DAISY Book...** (Ctrl+Alt+D). Choose the
   book's `.ncx`; the player reads its heading structure into the Chapters tree
   (single- and multi-file DAISY audio books).
-- **Book Library** — **File > Book Library…** (Alt+L). Search the free
+- **Book Library** - **File > Book Library...** (Alt+L). Search the free
   **LibriVox** catalog, pick a book, and press **Play**; its sections appear in
   the Chapters tree and the Playlist. A result with no recording yet ends "no
   audio to play". If you used an earlier version, the Book Library was on
   Ctrl+L; that key is Open Location now, as it is in Winamp.
-- **Open Playlist** — **File > Open Playlist...** (Ctrl+Alt+O) reads an M3U,
+- **Open Playlist** - **File > Open Playlist...** (Ctrl+Alt+O) reads an M3U,
   M3U8, PLS or XSPF playlist. Supported local audio references and HTTPS
   addresses come in, including moved or currently unavailable local tracks.
   Unsupported references are left out and counted.
-- **Audiobookshelf** — **File > Audiobookshelf Library...** (Alt+Shift+K)
+- **Audiobookshelf** - **File > Audiobookshelf Library...** (Alt+Shift+K)
   plays the books on your own Audiobookshelf server (Section 3b).
-- **From inside QUILL** — open the player from **Tools > Media > Media
+- **From inside QUILL** - open the player from **Tools > Media > Media
   Player...**; it opens this same app, with your library, bookmarks and
   places.
 
-When you open a book you've heard before, it **resumes exactly where you left
-off** — you don't have to find your place again. Your place is saved every
+Opening a file loads it; press **X** to play. When you open a book you've heard before, it **resumes exactly where you left
+off** - you don't have to find your place again. Your place is saved every
 fifteen seconds while you listen and again the moment you close the Player, so
 closing never loses the last few seconds.
 
@@ -259,10 +256,9 @@ Windows **Settings > Apps > Default apps** for audio files, audiobooks and
 supported playlists. The installer does not change your existing choices.
 
 Press **Ctrl+,** for Preferences, select Windows Integration, then choose **Set as
-Default Media Player** (or search for that name in Find a setting). Press
-F1 for instructions. Windows opens Default apps, where you can find QUILL
+Default Media Player...** (or search for that name in Find a setting). Windows opens Default apps, where you can find QUILL
 Player and choose it for each format. If Player isn't listed, install it:
-the portable copy deliberately makes no registry changes. Player plays sound
+a portable copy does not add itself to Windows. Player plays sound
 rather than displaying video, so it does not register video file types.
 
 Opening a file or supported playlist from Explorer passes it to the running
@@ -270,96 +266,176 @@ Player if it is already open. Windows passes one file per Open with command.
 
 ### Classic Keyboard Mode (optional)
 
-For a keyboard-only Winamp-style experience, choose **View > Classic Keyboard
-Mode** or press **Ctrl+Alt+Shift+F6**. The normal interface remains the default.
-Classic hides the menus, status bar, tabs, transport and other controls, leaving
-the accessible Deck as the main focus. Tab and Shift+Tab do not walk hidden
-controls. The same key returns to your previous normal layout, even without a
-menu bar. F10 or Alt+F opens a temporary menu. Alt+F4 retains the configured
-close behavior. Preferences > Startup has a separate, off-by-default choice to
-start in Classic; Safe Mode always starts normally.
+Classic Keyboard Mode leaves only the Deck, for people who want Player to feel
+like Winamp. The menu bar, status bar, tabs and buttons go away, and the
+Playlist, the Equalizer and the Book Library open as separate windows when you
+ask. It is off until you turn it on, and playback carries on as you switch.
 
-The Deck keeps Winamp playback keys, arrows, numeric pad, time and volume.
-Alt+W or Ctrl+Alt+P focuses it. Alt+E toggles an independent Playlist editor;
-Alt+G toggles an independent Equalizer. Ctrl+Tab and Ctrl+Shift+Tab cycle visible
-classic Deck/Playlist/Equalizer/Library windows. Ctrl+F4 or Escape closes an
-auxiliary and returns to Deck; the last reachable Deck never hides itself.
-Alt+L opens or closes the independent Book Library, with ordinary Tab
-navigation and direct search input. The search and its results stay open when
-you cycle to another classic window. Ctrl+Alt+Shift+F5 opens **Play Checked
-Chapters** on a supported toolkit; its dialog retains normal Tab,
-returns to Deck, and does not expand the full layout.
+#### Turn Classic on and off
 
-F1 opens a searchable guide for the current Classic window. Ctrl+F1 starts with
-all contexts, and you can filter by action or key. The current effective menu
-bindings and Classic-specific mappings are distinguished. Ctrl+P (Winamp) and
-Ctrl+Comma (QUILL) both open Preferences without restoring normal layout.
+Press **Ctrl+Alt+Shift+F6**, or choose **View > Classic Keyboard Mode**. You
+should hear "Classic Keyboard Mode. F1 for keys. Ctrl+Alt+Shift+F6 restores
+normal view." Press the same key in any Classic window to go back. You hear
+"Classic Keyboard Mode off. Normal layout restored."
 
-- Playlist: arrows, PgUp/PgDn, Home/End and Enter navigate/play; Ctrl+O opens a
-  playlist (L adds files, Shift+L adds folders), Ctrl+L adds an HTTPS location
-  without playing it. Ctrl+S saves; Ctrl+N clears; Ctrl+Z/Ctrl+B play first/last
-  with Alt+Backspace for Undo and Ctrl+Alt+B for Add Bookmark. Ctrl+A selects all,
-  Ctrl+I inverts, Delete removes references, Ctrl+Delete keeps selected
-  references, Alt+Delete reviews removal of missing local references,
-  Ctrl+R reverses order, and Alt+Up/Down moves rows. No playlist edit deletes
-  audio files. The existing Playlist context menu remains available, including
-  Mark Tracks and Relocate Missing Tracks.
-- Equalizer: 1–0 raises the ten bands, Q–P lowers them. Backquote raises
-  boost, Tab or Shift+Backquote lowers it. N toggles the equalizer; S, Ctrl+S
-  or Ctrl+Alt+S opens presets. A toggles automatic loading of explicitly
-  remembered sound setups in Classic (off until opted in; saved for next
-  Classic session). Use Sound Presets to choose a named setup, then Remember
-  Sound Settings (Ctrl+Alt+Shift+E) to associate the snapshot with the current
-  local track/book, show or folder. A never creates an association; turning it
-  off keeps the current sound until the next item. These keys adjust actual settings shared with
-  normal mode. Audio effects and other visual settings not offered by Classic
-  can be accessed by deliberately restoring the normal layout.
-- Classical Winamp skin, visualization, video, physical file rename and
-  implicit creation of preset associations are intentionally not emulated. Ctrl+W
-  remains QUILL's tray command rather than Windowshade. Alt+W focuses Deck
-  instead of hiding the last accessible surface. Normal-mode mappings remain
-  unchanged, including the existing individual Winamp switch preferences.
+To start in it every time, open Preferences, choose **Startup** and check
+**Start in Classic Keyboard Mode**. Safe Mode always starts in the normal
+window.
 
-Classic startup keeps the playback engine, saved sound effects, session and
-necessary chapters/bookmarks state ready. It postpones the full Playlist
-widget, Chapter tree, Bookmark controls, Getting Started field, AI line, and Advanced read-only page until
-needed. It does not promise a particular speedup: Windows timing and actual
-JAWS/NVDA acceptance are release gates.
+#### Find a key, a command or a setting
+
+- **F1** opens the Classic Keyboard Guide, a searchable list of the keys for the
+  window you are in. Type a key or a word, then Tab to the results.
+- **Ctrl+F1** opens the same list with the keys of every Classic window.
+- **Alt+F** or **F10** opens the menus for one command.
+- **Ctrl+P** or **Ctrl+,** opens Preferences.
+
+#### Move between the Classic windows
+
+- **Alt+E** opens the Playlist, **Alt+G** the Equalizer and **Alt+L** the Book
+  Library. If the window is already open, the key goes to it; pressed inside it,
+  the key closes it.
+- **Ctrl+Tab** and **Ctrl+Shift+Tab** move between the Deck and the windows that
+  are open.
+- **Escape** or **Ctrl+F4** closes the window you are in and goes to the Deck.
+- **Alt+W** or **Ctrl+Alt+P** goes to the Deck and leaves the others open.
+- **Alt+M** minimizes Player, and **Ctrl+A** on the Deck turns Always on Top on
+  or off.
+
+The playback, time and volume keys on the Deck are the ones in Section 4.
+
+#### Chapters in Classic
+
+Chapters work in Classic. Only the Chapters tree is missing; it comes back when
+you leave.
+
+- **Ctrl+Alt+Left** and **Ctrl+Alt+Right** go to the previous and next chapter.
+  They work on the Deck, in the Playlist and in the Equalizer, but not in the
+  Book Library.
+- **Enter** on the Deck says where you are, including "Chapter 3 of 12" and the
+  chapter's title.
+- **Ctrl+Alt+Shift+F5** opens Play Checked Chapters, a list of the chapters with
+  check boxes (see Section 5). It works from every Classic window. **Ctrl+Alt+T**,
+  which shows the tabs in the normal window, opens the same list here. Both
+  need a book that is one file on this computer.
+
+#### Bookmarks in Classic
+
+- **Ctrl+Alt+B** adds a bookmark from any Classic window. On the Deck, Ctrl+B
+  does too; in the Playlist, Alt+I does.
+- **F2** and **Shift+F2** go to the next and previous bookmark.
+- **Ctrl+Alt+M** opens **Classic Bookmarks**, a list of this item's bookmarks.
+  Choose one and press Enter to go there. If there are none, you hear "No
+  bookmarks are available."
+
+The Bookmarks page comes back when you leave Classic.
+
+#### Keys in the Classic Playlist
+
+The arrows, Page Up, Page Down, Home and End move through the list, and Enter
+plays the row you are on. None of these keys deletes a file.
+
+| Key | What it does |
+| --- | --- |
+| Ctrl+O | Opens a playlist |
+| Ctrl+S | Saves the playlist |
+| L or Shift+Insert | Adds files |
+| Shift+L or Insert | Adds a folder |
+| Ctrl+L | Adds an https address without playing it |
+| Ctrl+Z | Plays the first track |
+| Ctrl+B | Plays the last track |
+| Alt+Backspace | Undoes the last change |
+| Ctrl+A | Selects every row |
+| Ctrl+I | Turns the selection inside out |
+| Delete | Removes the selected rows |
+| Ctrl+Delete | Keeps only the selected rows |
+| Alt+Delete | Removes tracks whose files have gone, after asking |
+| Ctrl+N or Ctrl+Shift+Delete | Clears the playlist |
+| Ctrl+R | Reverses the order |
+| Ctrl+Alt+A | Goes to the first row without playing it |
+| Alt+Up and Alt+Down | Move the selected rows |
+| Alt+3 | Reads the file's details |
+
+Two keys change here. Ctrl+Z plays the first track, as in Winamp, so Undo is
+Alt+Backspace; and Ctrl+B plays the last. Shift+F10 still opens the row's menu,
+with Mark Tracks and Relocate Missing Tracks.
+
+#### Keys in the Classic Equalizer
+
+The window has one line, which reads your settings.
+
+| Key | What it does |
+| --- | --- |
+| 1 to 0 | Raise the ten bands, lowest first |
+| Q to P | Lower the same ten bands |
+| Grave | Raises the volume boost |
+| Tab or Shift+Grave | Lowers the volume boost |
+| N | Turns the equalizer on or off |
+| S, Ctrl+S or Ctrl+Alt+S | Opens the presets |
+| A | Turns automatic remembered sound on or off |
+
+**A matters if you save sound for your books.** In Classic, sound you saved with
+Remember Sound for This Item (Ctrl+Alt+Shift+E) does not load by itself until
+you press A. You hear "Automatic remembered sound on." Player remembers your
+choice. The normal window is not affected: it loads saved sound as always.
+
+#### What needs the normal window
+
+Mini Player, Compact Mode, Magical Mode, the Audio page's sound effects, the
+Chapters tree and the Bookmarks page are in the normal window only. If a command
+needs one of them, Player says so. **Ctrl+W** still hides Player in the tray, and
+Alt+F4 still does what you chose in Preferences.
 
 ### Explorer playback commands (Windows installed edition)
 
-Select one supported audio file, playlist or folder in File Explorer and press
-the Applications key (or Shift+F10). On Windows 11 choose Show more options.
-Play with QUILL Player replaces the playable list and starts it. Play Next
-inserts after the current track, and Add to QUILL Player Queue appends without
-interrupting or starting playback. With no listening session, queued tracks
-remain stopped. A cold queue request restores your last local session paused
-unless Startup is set to Start fresh. A queue without a loaded track is saved
-separately and returns stopped even when Startup is set to resume playback.
-Choose a playlist row and press Enter to start it yourself. These commands
-do not change Default apps.
+You can play, queue or collect audio from File Explorer without opening Player
+first. A portable copy does not add these commands.
 
-Preferences (Ctrl+,) > Windows Integration lets you check the three default
-commands, enable Play or Queue Folder Including Subfolders or Add to Playlist,
-disable all, and reset. F1 describes each control. Native checkable lists require the verified
-wxPython 4.4 Windows toolkit; older builds retain accessible individual
-checkboxes. Choose Ask each time (default), Prefer folder audio, or Prefer one
-playlist for mixed folders. Multiple playlists always need an explicit choice.
-Folder audio is sorted naturally; a selected M3U, M3U8, PLS or XSPF preserves
-its declared local tracks and repeats. Remote, missing, nested-playlist and
-unsupported entries are omitted and counted. Hidden/system files and reparse
-points are not followed. Scans have size/depth limits and can be cancelled.
-Add to Playlist (optional, off by default) asks whether to create a blank
-M3U8 or copy an existing local playlist before adding the selected audio.
-Choose a new file name. An existing destination is always refused, and an
-unsafe or unavailable template is not silently shortened. Its original
-playlist, audio files and your current queue are unchanged.
-No original file or playlist is edited by these commands.
+#### Play or queue something
 
-This source-review candidate uses the classic, single-item Explorer menu.
-Windows multi-selection requires a separate, verified COM batch handler; it is
-not claimed here. Portable, machine-wide installation, modern Windows 11
-menu placement and actual screen-reader/installer acceptance remain review gates.
+1. In File Explorer, select one audio file, playlist or folder.
+2. Press the Applications key or **Shift+F10**. On Windows 11, choose **Show more
+   options**.
+3. Choose a command.
+
+- **Play with QUILL Player** replaces the Playlist and starts it. It always
+  starts from the beginning, even if Player remembers a place in the file; to
+  resume, open the file with Ctrl+O instead.
+- **Play Next in QUILL Player** puts it straight after the track that is playing.
+- **Add to QUILL Player Queue** puts it at the end of the Playlist.
+- **Add to QUILL Player Playlist...** makes a new playlist file, either empty or
+  copied from one you have, and adds your audio to it. It never replaces a file,
+  and what is playing is not touched.
+- **Play Folder Including Subfolders with QUILL Player** and **Queue Folder
+  Including Subfolders with QUILL Player** take in everything below the folder.
+
+The last three are off until you turn them on. The commands work on one item at
+a time.
+
+#### What you should hear
+
+Player says what it did, for example "Queued 12 items. 2 left out." Items are
+left out when they are not audio Player supports, are missing, or are on the
+internet or a network. Hidden files and links are skipped. One command takes up
+to 2,000 items and looks up to 12 folders deep.
+
+Queuing never starts playback. If Player was closed, it opens with your last
+session paused, unless Startup is set to **Start fresh**. If nothing was open,
+the new tracks wait, stopped: press Alt+E, choose one, and press Enter.
+
+#### Choose which commands appear
+
+Open Preferences (**Ctrl+,**) and choose **Windows Integration**.
+
+- **Explorer actions** lists the six commands. Press Space to check or uncheck
+  one.
+- **Default mixed folder action** decides what happens with a folder that holds
+  both audio and a playlist: **Ask each time** (the setting you start with),
+  **Prefer folder audio** or **Prefer one playlist**.
+- **Reset Explorer defaults** and **Disable all Explorer actions** change all six
+  at once.
+
+Choose OK to keep your changes.
 
 ## 3a. The Playlist
 
@@ -376,28 +452,41 @@ bring it back.
 
 ### Mark Tracks
 
-Choose **Playlist > Mark Tracks...** (Ctrl+Alt+Shift+T) or Mark Tracks from the
-Playlist context menu. It opens a separate selection window, so ordinary Winamp keys are
-unchanged. Tab to Tracks and use the arrow keys and Space to mark any combination
-of tracks. The new native checkable list is used on wxPython 4.4 or newer;
-earlier builds use standard multiple selection, with selected tracks counted as
-checked. A title filter keeps the marks on hidden tracks. Check All, Clear All
-and Invert Checks apply to the whole list, not just the filter. The read-only
-summary lists all marked tracks, their count, total known duration and how many
-durations are unknown. Duplicate titles remain separate numbered occurrences.
+Mark Tracks lets you check any tracks, next to each other or not, and then do one
+thing with all of them.
 
-Choose an Action, then Apply. Save checked writes a new M3U8 playlist (chapter
-offsets cannot be preserved in M3U8); Play only checked replaces the active
-playlist and plays the checked tracks in source order, with Undo to restore the
-playlist. Queue checked next inserts copies immediately after the playing track
-in the existing play order, without interrupting it or deleting the original
-rows. There is no separate Up Next window. Move checked as a group asks for a
-position and keeps their source order; clear pins and restore hidden items first.
-Remove checked removes references only, not files. Cancel does nothing. If the
-playlist changes while the dialog is open, reopen Mark Tracks before applying.
-F1 explains each control.
+1. Choose **Playlist > Mark Tracks...** (Ctrl+Alt+Shift+T), or Mark Tracks from a
+   row's context menu. Focus starts in the list of tracks.
+2. Move with the arrow keys and press **Space** to check or uncheck a track.
+3. Tab to **Action** and choose what to do.
+4. Choose **Apply**. **Cancel** changes nothing.
 
-Changing it:
+Helpers in the window:
+
+- **Filter tracks** (Alt+F) shortens the list as you type. Checked tracks stay
+  checked while they are hidden.
+- **Check All** (Alt+K), **Clear All** (Alt+L) and **Invert Checks** (Alt+I) act
+  on the whole list, not just what the filter shows.
+- **Checked summary** reads how many are checked, how long they run, how many
+  have no known length, and their titles.
+
+The actions:
+
+- **Save checked as new playlist** writes a new M3U8 file. It will not replace a
+  file that exists. A track that starts at a chapter inside a file cannot be
+  saved this way.
+- **Play only checked** replaces the Playlist with the checked tracks and plays
+  them.
+- **Queue checked next** adds copies straight after the track that is playing.
+- **Move checked as a group** asks for a position and keeps them in order. Clear
+  pins and restore hidden items first.
+- **Remove checked from playlist** takes them off the list. The files stay.
+
+Ctrl+Z undoes every one of these except saving. If the Playlist changes while
+the window is open, close it and open it again.
+
+### Changing the Playlist
+
 
 - **L** or **Shift+Insert** adds files after the row you are on; **Shift+L**
   or **Insert** adds a whole folder, as in Winamp's playlist editor. You hear
@@ -431,35 +520,38 @@ Play, Relocate Missing Tracks, File Info, Show in Folder and Remove.
 
 ### Relocate missing tracks
 
-If a playlist points to a moved folder or missing file, select **Playlist >
-Relocate Missing Tracks** (Ctrl+Alt+Shift+O). Choose one track and locate the replacement, or map
-the old folder root to a new folder root. Player proposes only the same relative
-paths under that new root; it never searches for vaguely similar file names.
-The review window lists old and proposed new paths, unmatched rows and counts.
-Read the summary and apply only when satisfied. Cancel or leave unmatched rows
-in place; Delete removes an unwanted reference from the Playlist, not the file.
+When you open a playlist and some of its files are not there, they stay in the
+list, marked **Missing local file** or **Unavailable drive or path**, and Player
+tells you how many. To point them at the right place:
 
-Applying changes keeps row order and duplicate occurrences. Playing media is
-not changed and the active track is excluded. Ctrl+Z undoes the in-memory
-relocation (open another track first if undo would change the active reference).
-Use **File > Save Playlist** with a different filename to keep a separate copy;
-the original playlist is not written automatically. A replacement that cannot
-be verified by content starts at the beginning and does not inherit the old
-path’s bookmarks. Existing bookmark records are not overwritten.
+1. Choose **Playlist > Relocate Missing Tracks...** (Ctrl+Alt+Shift+O).
+2. Choose **Locate one track** to find one file yourself, or **Map a moved
+   folder** to give the old folder and then the new one. Player looks for the
+   same subfolders and names under the new folder; it never guesses at a similar
+   name.
+3. In the **Review Track Relocation** window, read the old and new places with
+   the arrow keys.
+4. Choose **Apply reviewed matches**, or Cancel to change nothing.
 
-**Playlist > Relocate Remembered Files** (Ctrl+Alt+Shift+F) repairs local path hints for previously
-heard files. The same exact content identity must match, so the saved position
-and bookmarks remain associated with that media, not a similarly named file.
-An unavailable removable, network or foreign drive is not treated as proof
-that a file was deleted. Folder mapping is explicit and does not crawl
-unselected drives. For a moved multi-file book, open it from its new folder
-to rebuild its chapter structure.
+You hear how many were relocated. Order and repeats are kept, what is playing is
+not touched, and Ctrl+Z undoes it. Your playlist file is unchanged until you
+choose **File > Save Playlist** (Ctrl+S); save under another name to keep both.
+
+If a new file is not the same recording, it starts at the beginning and does not
+take on the old file's bookmarks.
+
+#### Files you have listened to before
+
+**Playlist > Relocate Remembered Files...** (Ctrl+Alt+Shift+F) tells Player where
+audio you have already listened to is now, so your place and bookmarks go with
+it. Player accepts a file only when its contents are the same. If you moved a
+book made of several files, open it from its new folder instead.
 
 ### Customize the Playlist view
 
 Choose **Pin or Unpin in View** or **Hide or Restore in View** from a selected row's context menu. Pins and hiding affect the view only: they do not change the playing order or remove tracks from the saved playlist. Enter still plays the exact selected track. Use **Playlist > Views > Show or Hide Hidden Items** (Ctrl+Shift+H) to restore even an entirely hidden list.
 
-Clear pins and restore hidden items before moving rows within the actual playback order, then use **Playlist > Move to Position**. Choose **Item Display Name** in the row menu to change the spoken label in the current view. Use **Playlist > Views > Save View**, **Switch View**, and **Reset View** to name, restore, or clear the active presentation. Reset retains saved views. When opening the exact saved local playlist or local book with distinct track identities, names and views are remembered; streams, repeated tracks, and changed or unsaved playlists remain session-only. Saving an M3U8 includes the normal playlist, not its view preferences.
+Clear pins and restore hidden items before moving rows within the actual playback order, then use **Playlist > Move to Position**. Choose **Item Display Name** in the row menu to change the spoken label in the current view. Use **Playlist > Views > Save View** (Ctrl+Alt+Shift+S), **Switch View** (Ctrl+Alt+Shift+V), and **Reset View** (Ctrl+Alt+Shift+N) to name, restore, or clear the active presentation. Reset retains saved views. When opening the exact saved local playlist or local book with distinct track identities, names and views are remembered; streams, repeated tracks, and changed or unsaved playlists remain session-only. Saving an M3U8 includes the normal playlist, not its view preferences.
 
 ### The play order: Shuffle, Repeat and Stop After Current
 
@@ -550,7 +642,7 @@ the buttons, the pages, and the read-only lines, where nothing can be typed.
 
 **The transport keys work all over the window too.** Left and Right seek,
 Ctrl+Left and Ctrl+Right make the long jump, Up and Down change the volume,
-and Home and End go to the start and the end of the track — on the Deck, on a
+and Home and End go to the start and the end of the track - on the Deck, on a
 button, on a check box, anywhere. The one exception is a control that needs
 the key itself: a list (the Playlist, Bookmarks), the Chapters tree, a slider,
 a drop-down, the page tabs, or text. There the key does what it always does,
@@ -565,7 +657,7 @@ item it stops at the end rather than running on into the next track.
 ### Winamp's classic keys
 
 These are the same letters Quill Radio's Recordings player and QUILL Cast
-answer to — one shared map, so nothing has to be relearned per app.
+answer to - one shared map, so nothing has to be relearned per app.
 
 | Key | Action |
 | --- | --- |
@@ -581,7 +673,7 @@ answer to — one shared map, so nothing has to be relearned per app.
 | Ctrl+Left / Ctrl+Right | The long jump back / forward, 5 minutes (in Preferences) |
 | R | Repeat: off, all, or this track |
 | S | Shuffle on or off |
-| T or Ctrl+T | Elapsed time, or time remaining — press again to swap |
+| T or Ctrl+T | Elapsed time, or time remaining - press again to swap |
 | Shift+T | Total length |
 | J | Jump to a track: type any part of its title |
 | Ctrl+J | Go to Position (the same window as Ctrl+G) |
@@ -978,28 +1070,31 @@ for every Quill app.
 
 ### Play Checked Chapters
 
-On wxPython 4.4 or later, press **Ctrl+Alt+Shift+F5** from the Deck or
-choose **Play > Play Checked Chapters...** to open a temporary window for
-a chaptered local audio file. Move with Up and Down and toggle checks with
-Space. The count, Check All, Clear All and Invert Checks help choose
-non-contiguous chapters. Choose **Finish Current Chapter** (the default
-while playing) to finish even an unchecked current chapter, then play only
-checked chapters that come after it. Earlier checked chapters are skipped.
-Choose **Start Checked Chapters Now** to jump immediately to the first
-checked chapter instead. At the final boundary, playback pauses without
-advancing to another file. Open the picker again and choose **End Checked
-Playback** to restore normal playback; seeking manually, stopping, or
-changing files cancels the plan. Cancel closes the picker without changing
-the plan. This is temporary, never changes the audio, and does not apply
-to multi-file books. Turn off Plugins before starting a checked plan; the
-plugin helper can have a future track pre-cued. Crossfade is held while the
-plan is active. If a selected audio output is unavailable, choose or retry
-that output first; the picker cannot start playback on an unverified device.
+Hear only the chapters you choose, then pause. You need a book that is one file
+on this computer, with chapters, and Plugins turned off (Ctrl+Alt+Shift+U).
 
+1. Press **Ctrl+Alt+Shift+F5**, or choose **Play > Play Checked Chapters...**.
+2. Every chapter starts checked. To pick a few, press **Clear All** (Alt+L), then
+   press Space on each one you want. **Checked chapter count** reads how many are
+   checked. **Check All** (Alt+A) and **Invert Checks** (Alt+I) help too.
+3. Choose how to begin:
+   - **Finish Current Chapter** (Alt+F) lets this chapter end, then plays the
+     checked ones after it. Checked chapters before it are skipped.
+   - **Start Checked Chapters Now** (Alt+S) goes straight to the first checked
+     chapter.
+
+After the last one you hear "Checked chapters finished." and Player pauses. Press
+X to go on from there.
+
+To stop early, open the window again and choose **End Checked Playback** (Alt+E).
+Jumping to another place, stopping, or opening another file ends it too. Nothing
+is crossfaded while it runs, and your audio file is never changed.
+
+### The Chapters tree and the chapter keys
 
 Chapters come from M4B chapter atoms, MP3 chapter tags, Podcasting 2.0 lists, and
 **DAISY** navigation. They appear as a **tree**, so a multi-level table of contents
-(common in DAISY) keeps its hierarchy — parts with their chapters nested beneath —
+(common in DAISY) keeps its hierarchy - parts with their chapters nested beneath -
 while a flat book shows a single level.
 
 - Move by chapter with **Ctrl+Alt+Left** and **Ctrl+Alt+Right** (**Play >
@@ -1017,11 +1112,11 @@ while a flat book shows a single level.
   activating a node loads that file and moves you there. If that file has
   been moved or deleted since you opened the book, the player says its audio
   file is missing, rather than "Playing".
-- **Continuous play** — when one track (a LibriVox section, or a file of a
+- **Continuous play** - when one track (a LibriVox section, or a file of a
   multi-file book) finishes, the player automatically rolls into the next.
 
-**DAISY talking books** add navigation by heading — open one via **File > Open DAISY
-Book…** (single- and multi-file books). The Player plays a DAISY book's audio;
+**DAISY talking books** add navigation by heading - open one via **File > Open DAISY
+Book...** (single- and multi-file books). The Player plays a DAISY book's audio;
 it does not show the book's text alongside it.
 
 ---
@@ -1032,7 +1127,7 @@ Press **Ctrl+G** to jump to an exact time.
 
 - The window first says how long the file is and where you are now, for
   example "Length 1 hour 2 minutes. You are at 12 minutes 5 seconds."
-- Enter **Hours**, **Minutes**, and **Seconds** in three labeled fields — each is
+- Enter **Hours**, **Minutes**, and **Seconds** in three labeled fields - each is
   a spin control you can adjust with the arrow keys, and each announces its value.
 - Or type a **timecode** into the single field: `1:23:45`, `83:45` (minutes and
   seconds), `5025` (whole seconds), or `1h23m45s` all work.
@@ -1042,7 +1137,7 @@ Press **Ctrl+G** to jump to an exact time.
 - Press **Enter** to jump. The player announces where you landed
   ("Jumped to 1 hour 23 minutes 45 seconds").
 - If you ask for a time past the end, it says so and moves you to the end instead
-  ("Beyond the end — moved to 11:14:00").
+  ("Beyond the end - moved to 11:14:00").
 
 **Going back.** Press **Alt+Left** (Play > Back to Where I Was) to return to
 where you were before the jump. It says the time it went back to, for example
@@ -1080,42 +1175,70 @@ keeps a place in each file, so going back to a part you were in picks up where
 you were in that part. A DAISY book picks up where you left off too; one
 made of several files opens in its first file, at your place in that file.
 
+### Continue the last listening session
+
+Player also remembers what was open: the track, your place in it, and the whole
+Playlist in order. Next time you start it, they come back, paused. Press X to
+carry on.
+
+To change that, open Preferences (Ctrl+,), choose **Startup**, and set **When
+Player starts**:
+
+- **Restore last session (paused)** is the setting you start with.
+- **Restore and resume playback** starts playing by itself.
+- **Start fresh** opens an empty window.
+
+Two commands on the File menu:
+
+- **File > Continue Listening** (Ctrl+Shift+L) plays what is open, or brings back
+  the last session and plays it.
+- **File > Forget Last Session** (Ctrl+Alt+Shift+L) throws the session away. Your
+  place in each file and your bookmarks stay, and nothing stops playing.
+
+The session is saved every fifteen seconds, when the track changes and when you
+exit. Opening a file yourself always comes first.
+
+Some things do not come back: web addresses, files on a network, and anything
+while Player is in Safe Mode. Playing a list with a web stream in it clears the
+saved session. If a file has gone, or the last track has changed, you hear "Last
+listening session unavailable. Open its file or playlist again, or forget it."
+
 ## 7. Bookmarks
 
 Bookmarks mark a moment you want to return to, with an optional label and note.
 
-- **Add a bookmark** at the current spot — **Ctrl+B** (or the Add Bookmark
+- **Add a bookmark** at the current spot - **Ctrl+B** (or the Add Bookmark
   button). The player confirms the time it saved.
-- **Add a bookmark with a note** — **Ctrl+Shift+B**. Type a note; it shows in the
+- **Add a bookmark with a note** - **Ctrl+Shift+B**. Type a note; it shows in the
   Bookmarks list next to the time.
-- **Edit a bookmark's note** — select it and choose **Bookmarks > Edit Bookmark
+- **Edit a bookmark's note** - select it and choose **Bookmarks > Edit Bookmark
   Note...** (Ctrl+Alt+N).
-- **Move from bookmark to bookmark** — **F2** (**Bookmarks > Next Bookmark**)
+- **Move from bookmark to bookmark** - **F2** (**Bookmarks > Next Bookmark**)
   and **Shift+F2** (**Bookmarks > Previous Bookmark**), from anywhere in the
   window, the same keys as in QUILL. Each says the note, its place and its time
   once: "The storm starts, bookmark 1 of 4, 12 minutes 5 seconds." Past the last
   one you hear "This is the last bookmark."
-- **Jump to a bookmark** — press **Ctrl+Alt+M** (**Bookmarks > Go to Bookmarks
+- **Jump to a bookmark** - press **Ctrl+Alt+M** (**Bookmarks > Go to Bookmarks
   List**) to land in the Bookmarks list, arrow to one, press **Enter**. The note
   is said with the time. If the tabs are hidden, Ctrl+Alt+M shows them first.
   **Ctrl+Alt+P** (**View > Go to the Deck**) takes you back.
-- **Remove** — select it and press the **Remove Bookmark** button below the list.
+- **Remove** - select it and press the **Remove Bookmark** button below the list.
   Your cursor moves to the next bookmark. Adding or editing a bookmark leaves
   your cursor where it was.
-- **Send a bookmark into your document** — **Ctrl+Shift+C** copies a paste-ready line
-  (`[1:23:45] your note — Title`) to the clipboard; paste it into your QUILL document
+- **Send a bookmark into your document** - **Ctrl+Shift+C** copies a paste-ready line
+  (`[1:23:45] your note - Title`) to the clipboard; paste it into your QUILL document
   or a Sticky Note.
-- **Export bookmarks** — **File > Bookmarks & Sync > Export Bookmarks…**
+- **Export bookmarks** - **File > Bookmarks & Sync > Export Bookmarks...**
   (Ctrl+Alt+E) writes the book's bookmarks to a Markdown file.
-- **Import bookmarks** — **File > Bookmarks & Sync > Import Bookmarks from a
+- **Import bookmarks** - **File > Bookmarks & Sync > Import Bookmarks from a
   File...** (Ctrl+Alt+Shift+I) adds the bookmarks in such a file to what is open,
   so someone can share their marks with you. It also reads lines copied with
   Ctrl+Shift+C. A bookmark already at the same time is left as it is, and you
   hear how many were added.
-- **Remove all bookmarks** — **Bookmarks > Remove All Bookmarks for This
+- **Remove all bookmarks** - **Bookmarks > Remove All Bookmarks for This
   Item...** (Alt+Shift+Delete) asks first, with No as the default, and then
   says how many it removed. Other items' bookmarks are untouched.
-- **Sync across devices** — **File > Bookmarks & Sync > Export Sync
+- **Sync across devices** - **File > Bookmarks & Sync > Export Sync
   Bundle...** (Ctrl+Alt+S) and **File > Bookmarks & Sync > Import Sync
   Bundle...** (Ctrl+Alt+I) move your bookmarks between computers as a file
   you carry yourself (merged on import, never overwriting). A book played from
@@ -1156,17 +1279,17 @@ spoken "14:32" is ambiguous in a way the written form is not.
 
 ## 8. Sound, speed, and the equalizer
 
-- **Volume** — **Ctrl+Up** and **Ctrl+Down** from anywhere in the window, or Up
+- **Volume** - **Ctrl+Up** and **Ctrl+Down** from anywhere in the window, or Up
   and Down on the Volume slider. On the Volume slider **Home** is 0 and **End**
   is 100 percent, whichever way you set **Slider Keys...**, just as on the
   Position slider Home is the start and End the end; your screen reader says
   the new level and nothing else. On the Deck, Home and End stay the start and
   the end of the track. The **Mute** button mutes, and unmuting restores your
   level. Volume is remembered per book.
-- **Volume presets** — **Alt+Shift+7**, **8** and **9** set the volume to 33,
+- **Volume presets** - **Alt+Shift+7**, **8** and **9** set the volume to 33,
   66 and 100 percent at once, from anywhere in the window (and in Quill Radio
   and QUILL Cast). **Sound > Volume Presets** has them as menu rows.
-- **Your default volume** — set the volume where you like it and press
+- **Your default volume** - set the volume where you like it and press
   **Ctrl+Alt+Shift+Home** (**Sound > Set Default Volume**); you hear "Default
   volume set to 60 percent." From then on **Ctrl+0** (**Sound > Return to
   Default Volume**) puts the volume back there from anywhere in the window,
@@ -1175,7 +1298,7 @@ spoken "14:32" is ambiguous in a way the written form is not.
   yet. Your default is kept for next time. In Preferences, **Default volume**
   chooses it without the keys, and **Start at my default volume** (off to
   start with) opens the Player at it rather than at 100 percent.
-- **Balance** — **Sound > Balance**: **Balance Left** (Ctrl+Alt+Shift+Left)
+- **Balance** - **Sound > Balance**: **Balance Left** (Ctrl+Alt+Shift+Left)
   and **Balance Right** (Ctrl+Alt+Shift+Right) move it 10 percent at a time,
   and **Centre** (Ctrl+Alt+Shift+Down) puts it back. **One Percent Left**
   (Ctrl+Alt+Shift+PgUp) and **One Percent Right** (Ctrl+Alt+Shift+PgDn) move
@@ -1184,15 +1307,15 @@ spoken "14:32" is ambiguous in a way the written form is not.
   page has a **Balance** slider that reads the same words: the arrows move it
   1 percent, Page Up and Page Down 10, Home is full left and End full right.
   On a mono recording you are told that balance moves it only with Mono on.
-- **Mono** — **Sound > Balance > Mono On or Off** (Ctrl+Alt+Shift+M), or the
+- **Mono** - **Sound > Balance > Mono On or Off** (Ctrl+Alt+Shift+M), or the
   **Mono** check box on the Audio page, puts both channels in each ear, so
   nothing is lost when you listen with one earbud or one ear. If the recording
   is mono already you hear that, because it will sound the same. Balance and
   mono are kept for next time.
-- **Speed** — the Speed choice in the player controls, from 0.25× to 5× (or
+- **Speed** - the Speed choice in the player controls, from 0.25× to 5× (or
   your Fastest Speed), pitch-preserving, and the speed keys in Section 4.
 - **Volume boost / normalization** lifts quiet recordings (Audio page).
-- **Equalizer** — a 10-band graphic EQ. Each band is a slider your screen
+- **Equalizer** - a 10-band graphic EQ. Each band is a slider your screen
   reader names by its frequency ("31 hertz band", "1 kilohertz band"), and
   its value **is** the gain in decibels, so you hear a real number. Moving a
   band is otherwise silent: your screen reader says the new value, and the
@@ -1217,13 +1340,13 @@ spoken "14:32" is ambiguous in a way the written form is not.
   Choosing a preset sets the sliders; move any of them afterwards to make it
   your own.
 - **Skip silence** shortens long gaps.
-- **The equalizer from the keyboard** — on the Audio page the top-row numbers
+- **The equalizer from the keyboard** - on the Audio page the top-row numbers
   raise the bands and Q to P lower them, N turns the equalizer off and on, and
   Backquote and Shift+Backquote move Volume boost (Section 4). Each band says
   its new level in words, such as "1 kilohertz band minus 2 decibels".
   **Sound > Say Equalizer and Effects** (Ctrl+Shift+E) reads the preset, every
   band and every sound effect that is on, from anywhere.
-- **Stereo width** — a slider on the Audio page, just after Mono, from mono
+- **Stereo width** - a slider on the Audio page, just after Mono, from mono
   through "as recorded" to twice as wide. It reads as words. Mono, above it,
   wins whatever the slider says.
 
@@ -1240,14 +1363,14 @@ to hear what it does. Everything you choose is kept for next time.
 
 **Level and loudness**
 
-- **Even loudness between tracks** — Off; **ReplayGain, track**, which uses
+- **Even loudness between tracks** - Off; **ReplayGain, track**, which uses
   the loudness tag each track carries; **ReplayGain, album**, which keeps an
   album's own louder and softer songs as they were mastered; and **Measure
   each track**, which listens and brings every track to the same level. A
   track with no ReplayGain tags is measured instead.
-- **Compressor** — Off, Light, Medium or Strong. It brings loud and quiet
+- **Compressor** - Off, Light, Medium or Strong. It brings loud and quiet
   passages closer together, so a reader who drops their voice stays audible.
-- **Night mode** — strong compression with a limiter after it, for listening
+- **Night mode** - strong compression with a limiter after it, for listening
   softly without missing words or being startled. **Shift+N** turns it on or
   off from anywhere in the window and says "Night mode on" or "Night mode
   off". While it is on it takes the Compressor's place.
@@ -1257,23 +1380,23 @@ to hear what it does. Everything you choose is kept for next time.
 
 **Speech clarity**
 
-- **Voice clarity** — one switch: it cuts the rumble under a voice, lifts the
+- **Voice clarity** - one switch: it cuts the rumble under a voice, lifts the
   range where consonants are, and evens the voice out gently. It is separate
   from the equalizer's Dialogue boost preset, and you can use both.
-- **Hiss and noise reduction** — Off, Light or Strong, for tape hiss or a fan
+- **Hiss and noise reduction** - Off, Light or Strong, for tape hiss or a fan
   under the voice. Strong takes away more and can make a voice sound watery.
-- **De-esser** — Off, Light or Strong: softer S and SH sounds.
-- **Low-cut, for hum and rumble** — Off, Light or Strong: takes away mains
+- **De-esser** - Off, Light or Strong: softer S and SH sounds.
+- **Low-cut, for hum and rumble** - Off, Light or Strong: takes away mains
   hum, traffic rumble and microphone bumps.
 
 **Headphones and stereo**
 
-- **Crossfeed for headphones** — Off, Light or Strong: lets a little of each
+- **Crossfeed for headphones** - Off, Light or Strong: lets a little of each
   side reach the other ear, as speakers in a room do, so an old recording
   with an instrument hard in one ear is easier to listen to.
-- **Stereo width** — on the Audio page, beside Mono (above).
-- **Swap left and right** — for headphones worn the wrong way round.
-- **Vocal reduction, for singing along** — turns down the middle of the
+- **Stereo width** - on the Audio page, beside Mono (above).
+- **Swap left and right** - for headphones worn the wrong way round.
+- **Vocal reduction, for singing along** - turns down the middle of the
   stereo picture, where most studio songs put the singer. It works on many
   studio songs but not all: a live recording, a mono one, or a singer mixed
   off to one side keeps the voice, and the bass and drums in the middle get
@@ -1281,20 +1404,20 @@ to hear what it does. Everything you choose is kept for next time.
 
 **Pitch and tone**
 
-- **Pitch** — a slider from 6 semitones down to 6 up, and the speed you chose
+- **Pitch** - a slider from 6 semitones down to 6 up, and the speed you chose
   is kept. It reads as words, such as "up 2 semitones" or "normal". Home is 6
   down and End 6 up.
-- **Bass enhancer** — Off, Light or Strong: a fuller low end for small
+- **Bass enhancer** - Off, Light or Strong: a fuller low end for small
   speakers and earbuds, separate from the equalizer's bass bands.
 
 **Comparing, remembering and presets**
 
-- **Effects off, to compare** — **Alt+Shift+0** sets every effect, the
+- **Effects off, to compare** - **Alt+Shift+0** sets every effect, the
   equalizer and Volume boost aside so you hear the recording as it is, and
   says "Effects off". Press it again for "Effects on". Nothing you chose is
   lost. Balance and Mono stay as they are, and Effects off is never kept for
   next time. The Effects page has the same switch as a check box.
-- **Remember for this book, show or folder** — **Sound > Sound Effects >
+- **Remember for this book, show or folder** - **Sound > Sound Effects >
   Remember Sound for This Item...** (Ctrl+Alt+Shift+E), or the **Remember for
   This Item...** button. Choose **Remember for this book**, **Remember for
   this show** (a podcast address) or **Remember for this folder** (every
@@ -1302,12 +1425,12 @@ to hear what it does. Everything you choose is kept for next time.
   book loaded." (or show, or folder); an item with nothing remembered plays
   with your usual sound and says nothing. The same window can forget what is
   remembered.
-- **Sound presets** — **Sound > Sound Effects > Sound Presets...**
+- **Sound presets** - **Sound > Sound Effects > Sound Presets...**
   (Ctrl+Alt+Shift+P), or the **Sound Presets...** button. Save the whole
   sound setup (the equalizer, Volume boost and every effect) under a name
   you choose, then load or delete it later. Balance and Mono stay as you have
   them.
-- **Back to the defaults** — **Sound > Sound Effects > Restore Sound
+- **Back to the defaults** - **Sound > Sound Effects > Restore Sound
   Defaults** (Ctrl+Alt+Shift+0), or the **Restore Defaults** button on the
   Audio page, after Volume boost. Every equalizer band goes back to 0
   decibels and the preset to Flat; Volume boost, Normalize loudness, Skip
@@ -1318,7 +1441,7 @@ to hear what it does. Everything you choose is kept for next time.
   for a book and your saved presets are not changed. If the sound playing
   was one remembered for this book, it says so, and that setting loads
   again the next time the book opens.
-- **What is on** — **Ctrl+Shift+E** names every effect that is on, in the
+- **What is on** - **Ctrl+Shift+E** names every effect that is on, in the
   order they are applied.
 
 **The Advanced page**, after Effects, shows the numbers behind each word and
@@ -1346,7 +1469,7 @@ way: with **Crossfade between tracks** on, the two tracks blend (Section 14,
 
 On the rare system where libmpv
 can't load, the player tells you, naming each effect that is not heard, and
-Shift+N and Alt+Shift+0 say that they need the libmpv playback engine — core
+Shift+N and Alt+Shift+0 say that they need the libmpv playback engine - core
 playback still works.
 
 ---
@@ -1435,17 +1558,17 @@ bottom in the order the sound goes through them.
 - **Use plugins** turns them on or off, like Ctrl+Alt+Shift+U.
 - **Add** chooses an installed plugin; **Remove** (or Delete) takes it out.
 - **Move Up** and **Move Down** (or Alt+Up and Alt+Down) change the order.
-
-A button with nothing to act on is dimmed, and your screen reader says it is
-unavailable: Remove, Bypass and Settings when the chain is empty, Move Up on
-the first plugin and Move Down on the last. If the button you are on dims --
-Move Up taking a plugin to the top, say -- the focus goes to the list, which
-reads the plugin in its new place.
 - **Bypass** lets the sound pass a plugin without removing it; the list says
   "bypassed" beside it.
 - **Settings** opens the plugin's own settings.
 - **Add a Plugin Folder** lets Player load plugins from another folder, such
   as one where you already keep VST3 plugins.
+
+A button with nothing to act on is dimmed, and your screen reader says it is
+unavailable: Remove, Bypass and Settings when the chain is empty, Move Up on
+the first plugin and Move Down on the last. If the button you are on dims
+(Move Up taking a plugin to the top, say), the focus goes to the list, which
+reads the plugin in its new place.
 
 Your own equalizer and sound effects still work with plugins on. They come
 first, then your plugins, then Player's safety limiter, which keeps a loud
@@ -1494,12 +1617,10 @@ Player says so once when it happens:
   blending.
 
 **Changing the sound card keeps your plugins.** When you choose another Audio
-Output Device, plugins move to it at the place you were, without a word, since
-you chose it. When Player uses Windows' default device and Windows changes it,
-or the card you are using is unplugged, plugins move to the new default the
-same way. A card that runs at a different rate is opened at its own rate. Only
-if the new card cannot be opened does Player play on without plugins, and say
-so once. **Where plugins are heard**, at the bottom of Plugin Chain and of
+Output Device, or Windows changes its default one, Player pauses; press X and
+your plugins play on the new card from the place you were. A card that runs at a
+different rate is opened at its own rate. If the new card cannot be opened,
+Player plays on without plugins and says so once. **Where plugins are heard**, at the bottom of Plugin Chain and of
 Preferences > Plugins, names the card plugins are playing on.
 
 Player never loses your place: whenever it switches between the plugin helper
@@ -1542,10 +1663,10 @@ since, you are told where it was. The history is kept for next time.
 
 ## 10. Announcements, earcons, and braille
 
-- **Earcons** — short non-speech cues for what the player does. Turn them all
+- **Earcons** - short non-speech cues for what the player does. Turn them all
   off and on with **Alt+Shift+M** (**Sound > App Sounds**), and choose where
   they play in Preferences (see the next section).
-- **Braille** — everything the player announces also goes to your braille
+- **Braille** - everything the player announces also goes to your braille
   display, through your screen reader.
 - **What the keys say.** Preferences (Ctrl+,) has, in its **Speech and
   Feedback** category, a box called **What the keys say**, with one check box for each kind of answer a key gives: the
@@ -1739,13 +1860,13 @@ the **General** category.
 
 ## 13. Mini-player and Magical Mode
 
-- **Mini-player** — **View > Mini Player** opens a compact, always-on-top window
+- **Mini-player** - **View > Mini Player** opens a compact, always-on-top window
   (Play/Pause, Previous/Next chapter) so playback stays reachable while you work
   elsewhere. **View > Compact Mode** shrinks the main window to just the transport.
 - **Summarize This Chapter (AI)** and **AI Recap of Where I Am** are in
   the **AI** menu. They use whichever AI you chose; see
   Section 13b.
-- **Magical Mode** — **View > Magical Mode** gives a warm spoken
+- **Magical Mode** - **View > Magical Mode** gives a warm spoken
   **welcome-back recap** when you reopen a book ("Welcome back. The Return,
   resuming at 6 hours 42 minutes"). It lasts until the player closes.
 
@@ -1925,15 +2046,8 @@ The categories, and what is in each:
   you on the equalizer preset; **Sound Effects on the Effects Page...** does
   the same for the Effects page; and **Restore Sound Defaults** sets the
   equalizer flat and every effect off at once, as Ctrl+Alt+Shift+0 does.
-  **Audio Output Recovery...** chooses what to do when an explicitly selected
-  output disappears. The default is Pause; Wait tries the same route after it
-  returns, and System Default fallback is available only when you choose it
-  and Windows reports a default output. After a device change, press Play
-  to continue. The position and playlist stay in place. Choosing Audio Output
-  Device again retries it, and a later choice replaces an earlier one.
-  Windows default-device changes also pause playback when detected. F6 reads
-  the State field for the recovery status. This is a best-effort device check;
-  Windows or a playback backend can change routing before Player detects it.
+  See "When your sound device disappears", below, for **Audio Output
+  Recovery...**.
 - **Speech and Feedback.** A box labelled **What the keys say**, one check box
   for each kind of key; **Verbosity** (Normal to start with); a box labelled
   **Braille status line**; and a box labelled **Speech without a screen
@@ -1945,6 +2059,11 @@ The categories, and what is in each:
   wherever they differ** and a choice for each key the Player answers
   differently from Winamp; see Section 4, under "Every classic key, one by
   one".
+- **Startup.** **When Player starts** and **Start in Classic Keyboard Mode**; see
+  "Continue the last listening session" in Section 6a and "Classic Keyboard
+  Mode" in Section 3.
+- **Windows Integration.** Which commands File Explorer shows, and **Set as
+  Default Media Player...**; see Section 3.
 - **Plugins.** Everything on **Sound > Plugins**, kept when you press OK: Use
   plugins, the plugin chain and its buttons, a plugin's Settings, Get Plugins,
   Add a Plugin I Downloaded and Add a Plugin Folder (see Section 8a).
@@ -1964,6 +2083,24 @@ Output Device...** (Ctrl+Shift+K); and the **View** menu for the Playlist
 (Ctrl+Shift+M), Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G), and
 Always on Top (Ctrl+Shift+T). Your listening position, per-book volume, and
 bookmarks are remembered automatically.
+
+### When your sound device disappears
+
+If you chose a sound card or headset for Player and it is unplugged, Player
+pauses and keeps your place. Player never starts again by itself. To choose what
+it does next, open Preferences, go to **Sound and Effects**, and choose **Audio
+Output Recovery...**:
+
+- **Pause and let me choose or retry the output** is the setting you start with.
+  When the device is back, press Ctrl+Shift+K, choose it, and press X.
+- **Wait for the selected device, then let me press Play.** When it is back, you
+  hear "Output is ready. Press Play to continue." Press X.
+- **Use the system default if available, then let me press Play.** Press X to
+  carry on through the speakers Windows uses.
+
+Player also pauses when you choose another Audio Output Device, and when Windows
+changes its default one. Press X to carry on. F6 reads what it is waiting for,
+in the State field.
 
 ### Crossfading
 
@@ -2034,7 +2171,7 @@ The whole story, with where each app keeps its data, is on the website:
 - **AI** is used only when you ask, through the AI you chose (Section 13b).
   What goes is text: the book's title, chapter names and your place, and for a
   summary or recap a short transcript made on your computer. Audio never goes.
-- **Safe Mode** disables all network sources and every AI command — local
+- **Safe Mode** disables all network sources and every AI command - local
   playback still works.
 - Your AI keys and sign-ins live only in Windows' own secure store, never in a
   settings file.
@@ -2061,21 +2198,21 @@ The whole story, with where each app keeps its data, is on the website:
 
 ## 17. Troubleshooting
 
-- **"Could not open …"** — the file may be a format the current engine can't play;
+- **"Could not open ..."** - the file may be a format the current engine can't play;
   try another file. If no file plays at all, install QUILL Player again.
-- **EQ / boost / skip-silence are greyed out** — libmpv isn't loaded on this
+- **EQ / boost / skip-silence are greyed out** - libmpv isn't loaded on this
   system; core playback still works.
-- **The braille status line never appears** — check that NVDA's braille
+- **The braille status line never appears** - check that NVDA's braille
   setting **Show messages** is not Disabled, or that JAWS's braille message
   time is not 0, and that **Show playback status on the braille display after
   each key** is checked (Section 10). With Narrator there is no status line.
-- **I hear two voices** — **Speak with the Windows voice** is set to Always;
+- **I hear two voices** - **Speak with the Windows voice** is set to Always;
   choose **Only when no screen reader is running** (Section 10). If it
   happens with **Only when no screen reader is running**, your screen reader
   is one QUILL Player cannot detect; choose **Never**.
-- **No tray icon** — Windows may have hidden it in the overflow area (press
+- **No tray icon** - Windows may have hidden it in the overflow area (press
   Windows+B, then the arrow keys); otherwise use the window itself.
-- **It didn't resume where I expected** — your place is tied to the audio itself,
+- **It didn't resume where I expected** - your place is tied to the audio itself,
   so a moved or renamed copy of the same recording resumes; a *different*
   recording of the same title (another narrator, another edition) is a separate
   book with its own place, and a position in the first few seconds is not kept
@@ -2108,6 +2245,13 @@ The whole story, with where each app keeps its data, is on the website:
 | Lyrics | Section 13a |
 | Summarize This Chapter, AI Recap, Ask and Find the Part Where (AI) | Section 13b |
 | Book Library (LibriVox) | Section 3 |
+| Classic Keyboard Mode | Section 3 |
+| Play and queue from File Explorer, and default apps | Section 3 |
+| Mark Tracks and Relocate Missing Tracks | Section 3a |
+| Play Checked Chapters | Section 5 |
+| Your last session restored, Continue Listening | Section 6a |
+| Audio Output Recovery | Section 14 |
+| Post what's playing to Mastodon | Section 13a |
 
 ## Finding a setting or a command
 
@@ -2177,20 +2321,3 @@ the whole message on your clipboard and tells you the address, so nothing you
 typed is lost. And writing to **support@community-access.org** yourself always
 works just as well: there is no form you have to use. Say which app you were
 using and what happened.
-
-### Continue the last listening session (1.1.0)
-
-In Preferences, choose Startup. Restore last session (paused) is the default:
-Player opens your last local audio file or multi-file playlist at the remembered
-track and time, without starting sound. Choose Restore and resume playback to
-start playing automatically, or Start fresh to show an empty player. File >
-Continue Listening (Ctrl+Shift+L) starts the current media or restores the last
-local session and plays it. File > Forget Last Session (Ctrl+Alt+Shift+L) removes
-the session checkpoint but
-keeps individual file positions and bookmarks. The current media is not stopped.
-
-The session is saved periodically and on exit; a sudden interruption may lose
-the most recent few seconds. Opening a file explicitly takes priority. A
-missing or changed track prevents restoration, rather than playing the wrong
-track: open the file or playlist again, or forget the saved session. For privacy,
-remote streams and network paths are not automatically reopened.

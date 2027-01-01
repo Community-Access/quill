@@ -493,8 +493,9 @@ class CardReviewDialog(wx.Dialog):
             export_contacts(
                 contacts, dest, separate=mode == 1, version="4.0" if mode == 2 else "3.0"
             )
+            noun = "contact" if len(contacts) == 1 else "contacts"
             self.owner._announce(
-                f"Saved {len(contacts)} contacts, {len(self.drafts) - len(contacts)} skipped."
+                f"Saved {len(contacts)} {noun}, {len(self.drafts) - len(contacts)} skipped."
             )
         except (ValueError, OSError) as error:
             show_message_box(str(error), TITLE, wx.OK, self)

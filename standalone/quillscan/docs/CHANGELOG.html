@@ -250,11 +250,43 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-changelog">QUILL Scan changelog</h1>
 <h2 id="140">1.4.0</h2>
+<h3 id="added">Added</h3>
 <ul>
-<li><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> QUILL
-Scan moves up from wxPython 4.3.2, the toolkit that draws its windows,
-menus and lists. Nothing you use has moved and your settings carry
-over.</li>
+<li><strong>Check exactly the pages and photos you want.</strong>
+<strong>Batch &gt; Read selected pages</strong>, <strong>File &gt; Save
+all text</strong>, <strong>File &gt; Export &gt; Export selected page
+images</strong> and <strong>Scan &gt; From your phone &gt; Connected
+phone photos</strong> use a list of check boxes. Space checks a row.
+<strong>Check all</strong> (Alt+K), <strong>Clear checks</strong>
+(Alt+H) and <strong>Invert checks</strong> (Alt+V) change the whole
+list, and <strong>Checked items summary</strong> names what is checked.
+Nothing starts until you go ahead. Exports keep the pages in document
+order.</li>
+<li><strong>Business Cards to Contacts (Experimental)</strong>, off
+until you turn it on in <strong>Scan &gt; Experimental
+Features</strong>. <strong>Ctrl+Alt+B</strong> reads up to ten cards
+from the flatbed or a page, on this computer, and suggests a contact for
+each. Review each one, see what Scan read (Alt+R), turn or rescan the
+card, undo, add its back, then verify or skip it.
+<strong>Ctrl+S</strong> saves vCard 3.0 or 4.0 files and never replaces
+a file. Nothing is sent to an AI or added to your address book.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong>Read selected pages reads finished pages again.</strong> The
+new reading waits in <strong>Read &gt; Use the second reading</strong>.
+The first reading and your corrections stay until you accept it.
+<strong>Read all waiting pages</strong> and background reading still
+leave finished pages alone.</li>
+<li><strong>Connected phone photos keeps your checks when you list the
+photos again</strong>, for exactly the same photos. New photos arrive
+unchecked.</li>
+<li><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0)</strong>, up from
+4.3.2. This is the toolkit that draws the windows, menus and lists. Your
+menus and keys are where they were, and your settings carry over.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
 <li><strong>Closing QUILL Scan while one of its windows is waiting for
 an answer now closes all of it.</strong> Before, closing it from the
 taskbar, or when an update or Windows asked it to close, could leave it
@@ -262,33 +294,6 @@ running with no window.</li>
 <li><strong>Messages no longer hold a JAWS braille display.</strong> A
 message shows for the flash time set in JAWS, then the line you were
 reading comes back by itself.</li>
-<li><strong>Choose precisely which pages and phone photos to work
-with.</strong> On Windows with wxPython 4.4 or newer, the native checked
-list lets you select non-contiguous rows with Space, Check All, Clear
-Checks and Invert Checks. Review the selected-items summary before
-continuing. The established chooser remains on earlier runtimes.</li>
-<li><strong>Read selected pages again without losing your
-corrections.</strong> Explicitly checked completed pages can be
-recognized again; results are held as retry text for review, and
-original OCR and current corrected text stay intact. The automatic
-waiting queue is unchanged.</li>
-<li><strong>Export just the pages you need</strong>, in original
-document order, retaining existing corrected text and working image
-export rules. Connected-phone import keeps only exact matching checks
-after a refresh, leaves new offers unchecked, and never modifies phone
-originals.</li>
-<li><strong>Experimental Business Cards to Contacts</strong>, off by
-default, reads up to ten separate cards locally from a flatbed or
-selected photo/page, including manual single-card mode and explicit
-second-side pairing. Review each contact, its QR/OCR provenance and
-uncertainty; rotate, rescan or undo; approve or skip individual contacts
-and export vCard 3.0 or 4.0 with no-overwrite rules. Import manually in
-your own contact application. AI cleanup, direct account writes and
-existing sensitive Card sides integration are not enabled. Feedback is
-explicit and excludes card data.</li>
-<li>Includes the planned quiet installer and update progress
-improvements described in 1.3.4; the 1.4.0 review candidate supersedes
-that proposed standalone version.</li>
 </ul>
 <h2 id="134">1.3.4</h2>
 <ul>

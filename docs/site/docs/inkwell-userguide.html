@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Inkwell User Guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -287,8 +293,10 @@ with QUILL</a> 10a. <a href="#10a-where-it-works">Where it works</a>
 to run</a></li>
 <li><a href="#12-typing-versus-pasting">Typing versus pasting</a></li>
 <li><a href="#13-import-and-export">Import and export</a></li>
-<li><a href="#14-preferences">Preferences</a> 14b. <a
-href="#14b-clipboard-history">Clipboard history</a></li>
+<li><a href="#14-preferences">Preferences</a> 14a. <a
+href="#14a-where-inkwells-own-sounds-play">Where Inkwell’s own sounds
+play</a> 14b. <a href="#14b-clipboard-history">Clipboard
+history</a></li>
 <li><a href="#15-keyboard-reference">Keyboard reference</a></li>
 <li><a href="#16-portable-mode">Portable mode</a></li>
 <li><a href="#17-safe-mode">Safe Mode</a></li>
@@ -347,12 +355,7 @@ the window closes to it</h2>
 running and tucks Inkwell into the notification area; the tray icon’s
 menu reopens it, offers Quick Insert, and can turn expansion off.</p>
 <p><strong>What to look for.</strong> Quill Inkwell’s icon is a gold nib
-dipped into a white inkwell, on a terracotta-orange tile. If you have
-used an earlier build, this is new: Inkwell used to share Quill Radio’s
-blue broadcast-wave icon, so on a desktop with more than one QuillVille
-app installed several of them looked identical. Every app in the family
-now has its own: they all share the same rounded tile shape and the same
-gold accent, but each has its own colour and its own picture.</p>
+dipped into a white inkwell, on a terracotta-orange tile.</p>
 <p><strong>View &gt; Minimize to Tray</strong> (Ctrl+W) tucks the window
 away at any time, and the tray icon brings it back. In <strong>Tools
 &gt; Preferences</strong> (Ctrl+,), on the <strong>General</strong>
@@ -360,12 +363,12 @@ page, turn off <strong>Close button keeps Quill Inkwell running</strong>
 if you would rather the close button really exit, and turn on
 <strong>Start Quill Inkwell with Windows</strong> to have it ready when
 you sign in, which is how most people run it.</p>
-<p><strong>Keys that work from any program.</strong> Inkwell can have
-three keys that work wherever you are: one that shows and hides its
-window, one that opens Quick Insert, and one that expands the word you
-just typed (section 9). None exists until you choose it, so Inkwell
-never takes a key another program needs. Choose them on the
-<strong>Keys</strong> page of Preferences:</p>
+<p><strong>Keys that work from any program.</strong> Some of Inkwell’s
+keys can work wherever you are: one that shows and hides its window, one
+that opens Quick Insert, one that expands the word you just typed
+(section 9), and the others on the Keys page. None exists until you
+choose it, so Inkwell never takes a key another program needs. Choose
+them on the <strong>Keys</strong> page of Preferences:</p>
 <ol type="1">
 <li>Press <strong>Ctrl+,</strong> for Preferences, press Tab to reach
 the list of pages, and arrow down to <strong>Keys</strong>.</li>
@@ -381,11 +384,7 @@ the old key stays.</li>
 </ol>
 <p>A key changes the moment you choose it, so Cancel in Preferences does
 not undo it. A key has to include Ctrl or Alt, and it cannot be one
-Inkwell already uses for something else. If you used an earlier build,
-the show and hide key was Ctrl+Alt+Shift+I, Quick Insert was
-Ctrl+Alt+Shift+K and Expand Word was Ctrl+Alt+Shift+X from anywhere;
-other QuillVille apps use those keys, so they are off now, and Inkwell
-tells you once after you update.</p>
+Inkwell already uses for something else.</p>
 <h2 id="4-creating-abbreviations">4. Creating abbreviations</h2>
 <p><strong>Abbreviations &gt; Manage Abbreviations…</strong> (Ctrl+M) is
 the full list: search it, filter it by category, and add, edit, enable,
@@ -2403,6 +2402,38 @@ clipboard</td>
 <tr>
 <td>Ask Inkwell How To</td>
 <td>Ctrl+F1</td>
+</tr>
+<tr>
+<td>Help for the window or control you are on</td>
+<td>F1</td>
+</tr>
+<tr>
+<td>Key Card</td>
+<td>Alt+Shift+/</td>
+</tr>
+<tr>
+<td>Find a Setting or Command</td>
+<td>Ctrl+Shift+P</td>
+</tr>
+<tr>
+<td>What’s New</td>
+<td>Ctrl+Shift+F1</td>
+</tr>
+<tr>
+<td>Changelog</td>
+<td>Alt+Shift+F12</td>
+</tr>
+<tr>
+<td>Get Help from Support</td>
+<td>Ctrl+Alt+F2</td>
+</tr>
+<tr>
+<td>Check for Updates</td>
+<td>Ctrl+Alt+U</td>
+</tr>
+<tr>
+<td>About Quill Inkwell</td>
+<td>Ctrl+Alt+I</td>
 </tr>
 <tr>
 <td>Spell Check the Selection</td>

@@ -18,8 +18,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=5,
         surfaces=("Community Picks", "ACB Media Podcasts"),
         summary=(
-            "Add stations and podcasts from a hand-picked list that is kept up "
-            "to date for you, and suggest something for the list yourself by "
+            "Add stations and podcasts from a hand-picked list that comes with "
+            "Quill Radio, and suggest something for the list yourself by "
             "email. No account and no website needed."
         ),
         steps=(

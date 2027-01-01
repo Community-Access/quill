@@ -72,6 +72,7 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # The 4.0 announcement, beside the 3.0 one as Weather's 3.2 sits beside
         # its 3.1: the existing page keeps its name and its links.
         "announcement-4.0": "announcement-4.0.html",
+        "announcement-4.1": "announcement-4.1.html",
         # The 41 tutorials and the changelog (2026-09-26): the site carries
         # every 3.0 document, not only the guide and the notes.
         "tutorials": "tutorials.html",
@@ -86,6 +87,7 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # The 2.0 announcement, which the /cast/ download page links to
         # (2026-12-27), generated from the repo like Radio's and Weather's.
         "announcement": "announcement-2.0.html",
+        "announcement-2.1": "announcement-2.1.html",
         # The changelog moved into docs/ beside the other Cast documents and
         # joined the site with 2.0.0 (2026-10-03).
         "changelog": "CHANGELOG.html",
@@ -237,6 +239,8 @@ SYNC_MAP: dict[str, dict[str, str]] = {
 #: out of this set and add their cards to ``docs/site/docs.html``; the test
 #: fails until both are done.
 UNRELEASED_PAGES: frozenset[str] = frozenset({
+    "radio-announcement-4.1.html",
+    "cast-announcement-2.1.html",
     "player-release-notes-1.1.html",
     "player-announcement-1.1.html",
     "player-tutorials-1.1.html",

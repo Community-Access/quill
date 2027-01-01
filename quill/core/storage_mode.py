@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from quill.core.storage import read_json, write_json_atomic
@@ -51,7 +52,29 @@ PORTABLE_LAUNCHER_EXES: tuple[str, ...] = (
 )
 
 
+#: Answers already worked out, by folder: (the folder's own timestamp, answer).
+#: Starting an app asks this over a hundred times, and each answer costs about
+#: nine disk lookups. Adding or removing anything in the folder changes its
+#: timestamp, so a marker that appears or goes is still noticed at once.
+_evidence_seen: dict[str, tuple[int, bool]] = {}
+
+
 def _has_portable_evidence(anchor: Path) -> bool:
+    """Return True when *anchor* looks like a portable QUILL bundle."""
+    try:
+        stamp = anchor.stat().st_mtime_ns
+    except OSError:
+        return False
+    key = str(anchor)
+    seen = _evidence_seen.get(key)
+    if seen is not None and seen[0] == stamp:
+        return seen[1]
+    answer = _look_for_portable_evidence(anchor)
+    _evidence_seen[key] = (stamp, answer)
+    return answer
+
+
+def _look_for_portable_evidence(anchor: Path) -> bool:
     """Return True when *anchor* looks like a portable QUILL bundle.
 
     The portable bundle layout is now ``quill.exe`` at the anchor root
@@ -79,6 +102,19 @@ def _has_portable_evidence(anchor: Path) -> bool:
     return has_cmd
 
 
+@lru_cache(maxsize=8)
+def _executable_folders(executable: str) -> tuple[Path, ...]:
+    """The folders around the running program, which cannot move while it runs."""
+    exe = Path(executable).resolve()
+    # Walk up to three levels: bundle root, bundle/python/ (where the
+    # embedded runtime lives), and one more in case the launcher was
+    # started via a wrapper that lives a level deeper than the bundle.
+    parents: list[Path] = [exe.parent, exe.parent.parent]
+    if exe.parent.parent != exe.parent:
+        parents.append(exe.parent.parent.parent)
+    return tuple(parents)
+
+
 def _resolve_app_root() -> Path | None:
     """Return the verified portable-install root, or None.
 
@@ -100,14 +136,7 @@ def _resolve_app_root() -> Path | None:
         candidate = Path(env_root).expanduser().resolve()
         if _has_portable_evidence(candidate):
             return candidate
-    exe = Path(sys.executable).resolve()
-    # Walk up to three levels: bundle root, bundle/python/ (where the
-    # embedded runtime lives), and one more in case the launcher was
-    # started via a wrapper that lives a level deeper than the bundle.
-    parents: list[Path] = [exe.parent, exe.parent.parent]
-    if exe.parent.parent != exe.parent:
-        parents.append(exe.parent.parent.parent)
-    for candidate in parents:
+    for candidate in _executable_folders(sys.executable):
         if _has_portable_evidence(candidate):
             return candidate
     return None

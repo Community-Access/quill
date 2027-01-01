@@ -249,85 +249,155 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
-<p><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens this
-record. <strong>Help &gt; Release Notes</strong> (Ctrl+Alt+R) introduces
-QUILL Cast 2.0. Check <strong>Help &gt; About QUILL Cast</strong> for
-the build you are running.</p>
+<p>Every version of QUILL Cast, newest first. <strong>Help &gt;
+Changelog</strong> (Alt+Shift+F12) opens this list. <strong>Help &gt;
+What’s New</strong> (Ctrl+Shift+F1) opens the short page for the version
+you have, and <strong>Help &gt; Release Notes</strong> (Ctrl+Alt+R) the
+longer one. <strong>Help &gt; About QUILL Cast</strong> shows your
+version.</p>
 <h2 id="210">2.1.0</h2>
+<h3 id="choose-how-much-of-cast-you-see">Choose how much of Cast you
+see</h3>
 <ul>
-<li><p><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> QUILL
-Cast moves up from wxPython 4.3.2, the toolkit that draws its windows,
-menus and lists. Nothing you use has moved and your settings carry
-over.</p></li>
-<li><p><strong>Closing QUILL Cast while one of its windows is waiting
-for an answer now closes all of it.</strong> Before, closing it from the
-taskbar, or when an update or Windows asked it to close, could leave it
-running with no window.</p></li>
-<li><p><strong>Messages no longer hold a JAWS braille display.</strong>
-A message shows for the flash time set in JAWS, then the line you were
-reading comes back by itself.</p></li>
-<li><p><strong>Post What’s Playing to Mastodon.</strong> Episode &gt;
-Post What’s Playing to Mastodon… (Alt+Shift+X) writes a post about the
+<li><strong>Interface Profiles.</strong> View &gt; Interface Profiles…
+(Ctrl+Alt+Shift+G) switches between Simple, Standard, Advanced and
+profiles of your own. Simple keeps five places, short menus and
+everything for listening, chapters included. Standard adds every place,
+folders, Collections and Lineups. Advanced shows everything. Cast offers
+the choice once; Escape keeps your current menus, or chooses Simple if
+you are new. A profile changes what you see, never your podcasts,
+downloads, sharing or privacy settings.</li>
+<li><strong>Customize Interface Profiles.</strong> View &gt; Customize
+Interface Profiles… (Ctrl+Shift+F6) shows or hides parts of a profile,
+duplicates it, copies another into it, resets a built-in one, and
+renames or removes your own. Both commands are also in Preferences,
+under Interface.</li>
+<li><strong>Customize Features shortens every menu.</strong> A feature
+you switch off in View &gt; Customize Features… (Ctrl+Alt+C) now leaves
+the menu bar, the Shift+F10 menus, Quick Actions, the places and Go To.
+With every Advanced row showing, Just Listen takes the menu bar from 262
+rows to 152, an episode’s menu from 51 to 33 and a podcast’s from 47 to
+34. Earshot-like takes them to 194, 41 and 38. Gone means off; dimmed
+means it cannot run right now, and Cast says why. Switching a feature
+back on brings back the same rows, and your Quick Actions order is kept.
+Rows you are still using stay, such as Clips once you have made
+one.</li>
+<li><strong>Statistics off means not counted.</strong> Unchecking
+Statistics stops the count and keeps the numbers you have. Just Listen
+and Earshot-like both switch it off.</li>
+<li><strong>Scribe for Documents has its own check box</strong> in
+Customize Features, under Around the app.</li>
+<li><strong>AI sign-out never disappears.</strong> When the AI menu is
+hidden, signing out and the privacy agreement are on the Tools menu,
+under AI Accounts and Privacy.</li>
+<li><strong>Pinned Listening has gone from the menus.</strong> It was
+never finished. Bookmark This Moment marks a place to come back to.</li>
+</ul>
+<h3 id="listening">Listening</h3>
+<ul>
+<li><strong>Play in This Order.</strong> On a podcast’s menu
+(Shift+F10), it plays the episodes from the top of the list down. It
+follows the sort, the filters and any order you made by hand, includes
+played episodes unless a filter leaves them out, and starts each at its
+saved place. The Play Queue is not used or changed. It stops after the
+last episode, ends if you play something else, and is not remembered
+after you close Cast.</li>
+<li><strong>Next Chapter on the last chapter finishes the
+episode.</strong> While it is playing, Ctrl+Alt+Right marks it played
+and carries on with what comes next. A podcast set to delete a download
+after playing does so. Paused, nothing changes.</li>
+<li><strong>Play Checked Chapters.</strong> Episode &gt; Play Checked
+Chapters… (Ctrl+Alt+Shift+F5) plays only the chapters you leave checked.
+Finish the current chapter first, or start at once. Cast pauses at the
+end of the last checked chapter, and does not start the next episode or
+mark this one played. It needs a downloaded episode with chapter times,
+and Sound Enhancements off.</li>
+<li><strong>Streaming on a slow connection has fewer gaps.</strong> When
+a streamed episode runs dry, Cast waits for 3 seconds of audio before it
+carries on, then 9, then 15 if it keeps happening. A minute without a
+gap puts it back to normal.</li>
+<li><strong>Artwork.</strong> About This Episode (Ctrl+Shift+A) has an
+Artwork tab when a podcast publishes a picture. Show Artwork opens it
+with the publisher’s own description. Cast fetches it only when you
+ask.</li>
+</ul>
+<h3 id="working-with-episodes">Working with episodes</h3>
+<ul>
+<li><strong>Mark Episodes.</strong> Mark Episodes… on an episode list’s
+menu (Shift+F10) opens a checklist. Check episodes anywhere in the list,
+filter without losing your checks, then select, queue, download, copy or
+mark them, or add them to a playlist. In the Simple profile it is under
+More Actions.</li>
+<li><strong>Checklists for podcasts.</strong> Moving several podcasts to
+a folder, and choosing the podcasts for a smart playlist, now use a list
+where Space checks a row.</li>
+<li><strong>Transcribe Episode.</strong> Alt+Shift+T, or Transcribe
+Episode… on an episode’s own menu, works on that episode even while
+another one plays. If a public episode is not downloaded, Cast offers to
+download it first. Nothing is transcribed until you review the options.
+It is also in the Play Queue, search results and a podcast’s
+preview.</li>
+<li><strong>Post What’s Playing to Mastodon.</strong> Episode &gt; Post
+What’s Playing to Mastodon… (Alt+Shift+X) writes a post about the
 episode and your place and opens it for you to change. Nothing is sent
 until you press Post. The same command and key are in QUILL Player,
 QUILL Cast and Quill Radio, with the Mastodon accounts QUILL already
-uses.</p></li>
-<li><p><strong>Mark Episodes (Windows wxPython 4.4+).</strong> On
-Windows with wxPython 4.4 or newer, use <strong>Mark Episodes…</strong>
-on an ordinary episode list (under More Actions in a compact profile).
-Tab into the native checkbox list, move with arrows, and press Space to
-check or clear any episode, even nonadjacent episodes. Filter by title
-or podcast; hidden checks are retained. Check All Shown, Clear All and
-Invert Shown operate explicitly, and the read-only summary lists every
-checked episode. Choose Apply to select, add to a manual playlist
-(including a new one), queue, download, copy downloaded files or mark
-played/unplayed. Cancel changes nothing. If the library list changes and
-a checked episode no longer resolves, Cast refuses the action. Smart
-Playlist show rules and Move Podcasts also offer native checkable lists
-on the same verified platform. Guarded Collections, ordinary playlist
-navigation and normal playback remain unchanged. Older wxPython and
-other platforms keep existing selection controls. The combined source
-review uses wxPython 4.4; it is not a published update.</p></li>
-<li><p><strong>Play Checked Chapters (wxPython 4.4+).</strong> Choose
-non-contiguous chapters, finish the current chapter before continuing or
-start the checked set now, and pause at the last checked chapter without
-advancing.</p></li>
-<li><p><strong>Collections.</strong> Follow public publisher OPML lists,
-review additions, search, refresh and export snapshots, keep your own
-subscriptions separate, and explicitly follow podcasts in My Collection
-Podcasts. Download and Play verifies local MP3 audio before playing; the
-local collection queue and optional metadata-only folder sync remain
-separate from the ordinary library. No automatic acquisition, direct
-guarded streaming, or network casting.</p></li>
-<li><p><strong>Choose your interface.</strong> View &gt; Interface
-Profiles (Ctrl+Alt+Shift+G) offers Simple, Standard, Advanced and named
-custom profiles. Choose once on upgrade, or keep the current experience.
-Duplicate profiles, reset built-in levels, rename or remove custom
-profiles, and customize presentation without changing subscription,
-listening, download, sync or privacy settings. Simple includes ordinary
-chapter navigation and Chapter List by default; specialist chapter
-analysis stays under More Actions.</p></li>
-<li><p><strong>An interrupted download carries on where it stopped, on
-more podcasts.</strong> Some podcast servers send nothing that proves an
-episode is still the same file, and those downloads started again from
-zero after every dropped connection. Cast now asks for the last part it
-already has again, and carries on only when the size and those bytes
-match. An episode that changed still starts over.</p></li>
+uses. The Simple and Standard profiles hide it; there, find it in the
+Command Palette (Ctrl+Shift+P).</li>
+</ul>
+<h3 id="podcast-collections">Podcast Collections</h3>
+<ul>
+<li><strong>Follow a publisher’s whole list.</strong> Podcasts &gt;
+Follow Podcast Collection… follows a public OPML list on the web. Browse
+it under Collections in the Podcasts place, search it, hear what is new
+and export it. Following a list does not follow the podcasts in it. The
+last good copy stays if a refresh fails.</li>
+<li><strong>My Collection Podcasts.</strong> Podcasts you follow from a
+list are kept apart from your own library. Download and Play downloads
+an MP3 episode and then plays it; these podcasts do not stream, and
+nothing downloads on its own. A separate queue lines up episodes you
+start yourself.</li>
+</ul>
+<h3 id="carry-my-place">Carry My Place</h3>
+<ul>
 <li><p><strong>Carry My Place Between Machines opens again.</strong>
 Tools &gt; Carry My Place Between Machines (Ctrl+Alt+F10) failed before
 its window opened, and could close Cast, in 2.0.0 and 2.0.1. It opens
 now, and its choices about podcasts followed on another device are in
 the “What goes in that folder” group with the rest. Places and settings
 already saved are not changed.</p></li>
-<li><p><strong>AI commands stay responsive.</strong> Fixed AI menu
-commands, including Cast episode actions, becoming unresponsive after
-switching interface profiles or rebuilding menus (#5375).</p></li>
-<li><p><strong>Transcribe an episode from its own row.</strong> Press
-Alt+Shift+T or choose Transcribe Episode in its context menu. Eligible
-undownloaded public episodes offer a reviewed download-and-transcribe
-route; local processing and cloud permissions still follow your reviewed
-transcription settings.</p></li>
-<li><p><strong>Install and restart now says what it is doing.</strong>
+<li><p><strong>Share your Collections.</strong> Two new check boxes
+there carry the lists you follow and your collection podcasts to another
+computer when you press Sync Now. Audio, places and the collection queue
+are not shared this way. They are called Share the podcast lists I
+follow and Share my collection podcasts.</p></li>
+<li><p><strong>Private-looking addresses are not shared.</strong> An
+address that looks private, as paid feeds have, is no longer written in
+the plain sync file. Your places in that podcast still sync.</p></li>
+<li><p><strong>No bulk unfollows.</strong> If another device says to
+unfollow more than five podcasts at once, none is removed until you go
+through them after Sync Now.</p></li>
+<li><p><strong>A damaged entry or a wrong date</strong> can no longer
+unfollow a podcast, or keep overruling your other devices.</p></li>
+<li><p><strong>A new sync folder</strong> no longer brings old unfollows
+with it.</p></li>
+<li><p><strong>Folders match.</strong> Ones you rename, move or remove
+now match on your other devices, at any depth. Removing a folder never
+unfollows its podcasts.</p></li>
+<li><p><strong>Following a podcast again</strong> is no longer undone by
+another device.</p></li>
+<li><p><strong>Earshot can read your file</strong> when you have many
+saved places, or a podcast set faster than 4 times.</p></li>
+</ul>
+<h3 id="downloads-and-updates">Downloads and updates</h3>
+<ul>
+<li><strong>An interrupted download carries on where it stopped, on more
+podcasts.</strong> Some podcast servers send nothing that proves an
+episode is still the same file, and those downloads started again from
+zero after every dropped connection. Cast now asks for the last part it
+already has again, and carries on only when the size and those bytes
+match. An episode that changed still starts over.</li>
+<li><strong>Install and restart now says what it is doing.</strong>
 QUILL Cast closes and a small window titled “Updating QUILL Cast”
 follows the update in words and with a progress bar: waiting for QUILL
 Cast to close, preparing, closing programs, installing the shared
@@ -338,10 +408,27 @@ goes, one sentence says why. Close, or Escape, closes only the window
 and never stops the update. When it is done, Cast opens again and says
 “Updated to 2.1.0.”; a failed update goes back to the version you had,
 as before, and says so. The installer runs quietly unless QuillVille’s
-Options, Show Each Installer’s Full Setup Window, is on.</p></li>
-<li><p><strong>The installer reports its progress, and a quiet first
+Options, Show Each Installer’s Full Setup Window, is on.</li>
+<li><strong>The installer reports its progress, and a quiet first
 install from QuillVille gives you a desktop icon and leaves out the
-documentation.</strong></p></li>
+documentation.</strong></li>
+</ul>
+<h3 id="fixes">Fixes</h3>
+<ul>
+<li><strong>AI menu commands keep working.</strong> They could stop
+answering after you switched interface profiles or the menus were
+rebuilt.</li>
+<li><strong>Closing QUILL Cast while one of its windows is waiting for
+an answer now closes all of it.</strong> Before, closing it from the
+taskbar, or when an update or Windows asked it to close, could leave it
+running with no window.</li>
+<li><strong>Messages no longer hold a JAWS braille display.</strong> A
+message shows for the flash time set in JAWS, then the line you were
+reading comes back by itself.</li>
+<li><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> QUILL
+Cast moves up from wxPython 4.3.2, the toolkit that draws its windows,
+menus and lists. Nothing you use has moved and your settings carry
+over.</li>
 </ul>
 <h2 id="201">2.0.1</h2>
 <ul>

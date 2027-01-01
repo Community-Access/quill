@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Studio User Guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,24 +250,15 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-studio-user-guide">QUILL Studio User Guide</h1>
 <p>Version 2.0.0</p>
-<h2 id="upcoming-preferences-search">Upcoming Preferences Search</h2>
-<p>Preferences gains <strong>Find a setting</strong> in the next
-maintenance update. Type a term from a setting’s label or help, press
-Down for matching settings, then Enter to focus one. Control+F returns
-to search; Escape clears a search before closing. Search navigates only:
-OK still saves, Cancel still cancels, and values are not indexed.
-Disabled settings stay disabled.</p>
-<p>(QUILL Studio 2.0.0 follows Audio Studio 1.0.0. The previously
-unpublished 2.2.0 build is renumbered for this release.)</p>
 <p>QUILL Studio is audiobook and audio production the way a screen
 reader user would design it: a small home window with a menu bar, a
 wizard that asks one question at a time and announces every step, a
 chapter editor you drive entirely by ear, and spoken progress for every
-long run. It runs the exact same Audio Studio code that ships inside the
-QUILL editor and shares QUILL’s data store, so a voice you configure
-here reads aloud in QUILL too, and nothing you set up is ever
-stranded.</p>
-<p>Three journeys cover the whole workshop:</p>
+long run. It shares its settings with QUILL, so a voice you choose here
+reads aloud in QUILL too.</p>
+<p>QUILL Studio was called QUILL Audio Studio before version 2.0. An
+installed copy of the old app upgrades in place.</p>
+<p>Most book work starts with one of three journeys:</p>
 <ul>
 <li><strong>Narrate Documents</strong> - point at a folder of Word,
 Markdown, HTML, or text files and get speech audio, or one chaptered
@@ -273,19 +270,14 @@ chapter.</li>
 Chapter Workbench: listen, fix chapters by ear, edit tags, run the ACX
 check, publish.</li>
 </ul>
+<p>The <strong>Capture</strong> menu does the rest: take screenshots,
+record a demonstration, mix the sound you hear, and broadcast live.</p>
 <h2 id="installing-and-running">Installing and running</h2>
-<h3
-id="the-quillville-runtime-install-python-once-use-it-everywhere">The
-QuillVille Runtime: install Python once, use it everywhere</h3>
-<p>Every QuillVille app - QUILL, Quill Radio, Quill Weather, and QUILL
-Studio - now shares one Python runtime, called the <strong>QuillVille
-Runtime</strong>. It is installed once per user and reused by all of
-them. Install it a single time (with any Quill app), and every app you
-add afterward launches instantly, because the shared runtime is already
-there.</p>
-<p>The runtime is reference-counted: it is removed only when the last
-app that needs it is uninstalled, so removing one app never leaves the
-others unable to start.</p>
+<h3 id="the-quillville-runtime">The QuillVille Runtime</h3>
+<p>Every installed QuillVille app shares one engine, the
+<strong>QuillVille Runtime</strong>. It is installed once for your
+Windows account, with the first app you install. It is removed only when
+the last app that needs it is uninstalled.</p>
 <p>The Studio comes as two downloads. Pick the one that fits how you
 work:</p>
 <ul>
@@ -296,10 +288,10 @@ See “The installer” below.</li>
 <li><strong>Portable</strong>
 (<code>QUILL-Audio-Studio-Portable-Lean-&lt;version&gt;.zip</code>,
 about 675 MB) - fully self-contained. It runs from a USB stick with no
-installation and no internet, carrying a genuine, unmodified copy of
-Python plus bundled offline speech and text-to-speech engines
-(whisper.cpp, eSpeak-NG, Piper, and neural Kokoro). DECtalk is not
-distributed with QUILL.</li>
+installation and no internet, carrying its own copy of Python plus
+bundled offline speech and text-to-speech engines (whisper.cpp,
+eSpeak-NG, Piper, and neural Kokoro). DECtalk is not distributed with
+QUILL.</li>
 </ul>
 <p>Earlier test builds also came as a small “Lite” installer and a
 “Companion” zip. Those are gone. If you have one, take the installer in
@@ -320,8 +312,8 @@ removes the shared runtime while another Quill app still needs it.</p>
 unchecked, and an update keeps whatever you chose last time. The last
 page has <strong>Launch QUILL Studio now</strong>, already checked, so
 QUILL Studio opens when you choose <strong>Finish</strong>.</p>
-<p>Windows SmartScreen may warn on first run because this release is not
-code-signed; choose “More info” then “Run anyway”.</p>
+<p>If Windows SmartScreen warns you the first time you run it, choose
+“More info” then “Run anyway”.</p>
 <h3 id="the-portable-zip">The portable zip</h3>
 <p>Extract the full portable zip
 (<code>QUILL-Audio-Studio-Portable-Lean-&lt;version&gt;.zip</code>)
@@ -345,22 +337,16 @@ Runtime</h3>
 <p>The installer and the portable zip both carry everything the Studio
 needs, so you should never see this. If the shared runtime has gone
 missing from an installed copy - removed by hand, say - the Studio
-offers to download it again, about 230 MB, one time. This download
-always shows a <strong>fully accessible progress bar</strong> that works
-with NVDA, JAWS, and Narrator, whether the download was triggered by the
-installer or by the app’s own first launch. Progress is announced as a
-percentage, so you always know how far along it is and never face a
-silent wait. Once the runtime is installed, this app and every other
-QuillVille app start instantly, and you are never asked to download it
-again unless every Quill app has been removed.</p>
+offers to download it again, about 230 MB, one time. The download has a
+progress bar your screen reader can read, and you should hear the
+percentage as it goes.</p>
 <h3 id="a-note-on-antivirus">A note on antivirus</h3>
-<p>The Studio’s launcher is now a genuine, tiny native program, and the
-bundled Python is the official unmodified build. Earlier versions used a
-renamed and modified copy of Python’s <code>pythonw.exe</code> as the
-launcher, which some antivirus tools flagged as a false positive. That
-pattern is completely gone, so the Quill apps are far less likely to be
-flagged. If an antivirus tool ever does flag a Quill app, it is a false
-positive; the downloads come from the project’s official releases.</p>
+<p>Earlier versions started through a renamed copy of Python’s launcher,
+which some antivirus tools flagged. Studio now has a small launcher of
+its own, so that should happen much less. If your antivirus program
+flags Studio, check that your copy came from the QUILL download page,
+then write to <a
+href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 <h2 id="the-home-window">The home window</h2>
 <p>The Studio opens as a plain window with a menu bar. Most work happens
 in modal surfaces (the Studio Wizard, the Chapter Workbench, and focused
@@ -435,39 +421,36 @@ you have not finished.</li>
 recently.</li>
 <li><strong>Inbox</strong> - everything else.</li>
 </ul>
-<p>In the Library Window, expand and collapse the groups with Left and
-Right. Press <strong>Enter</strong> on a book to open it in the Chapter
-Workbench. On a book, the context menu (Application key, or Shift+F10)
-has <strong>Open in Chapter Workbench</strong>, <strong>Edit Tags
-Only</strong>, <strong>Reveal in Folder</strong>, <strong>Add to
+<p>Move around the Library Window with the arrow keys:</p>
+<ul>
+<li><strong>Left</strong> and <strong>Right</strong> collapse and expand
+a group. <strong>Enter</strong> on a group does the same.</li>
+<li><strong>Enter</strong> on a book opens it in the Chapter
+Workbench.</li>
+<li><strong>Delete</strong> on a book asks first, then takes it out of
+your library. The file on disk is never touched.</li>
+<li><strong>F2</strong> on one of your folders renames it.
+<strong>Delete</strong> on one removes the folder, and its books move up
+a level. No book is removed.</li>
+</ul>
+<p>The context menu (Application key, Shift+F10 or right-click) depends
+on the row:</p>
+<ul>
+<li>On a book: <strong>Open in Chapter Workbench</strong>, <strong>Edit
+Tags Only…</strong>, <strong>Reveal in Folder</strong>, <strong>Add to
 Favorites</strong> (or <strong>Remove from Favorites</strong>),
-<strong>Move to Folder</strong>, <strong>New Folder</strong>, and
-<strong>Remove from Library</strong>. On a group or a folder it has
-<strong>New Folder</strong>. F1 on a group or folder says that Enter
-opens nothing there, and F1 on a book whose file has moved says so and
-how to remove it. <strong>Reveal in Folder</strong> opens your operating
-system’s file manager (Windows File Explorer, or the macOS Finder) with
-the book file selected, so you can find it on disk. <strong>Remove from
-Library</strong> (or Delete) asks first, then takes the book out of your
-library but never touches the file on disk, and says so. The tree
-remembers which book you had selected when the library reloads. In the
-Library Window, expand and collapse the groups with Left and Right.
-Press <strong>Enter</strong> on a book to open it in the Chapter
-Workbench. The context menu (Application key, or Shift+F10) is
-keyboard-complete on both books and folders: <strong>Open</strong>,
-<strong>Reveal in Folder</strong>, <strong>Favorite</strong> (toggle),
-<strong>Move to Folder</strong>, <strong>New Folder</strong>, and
-<strong>Remove</strong>. <strong>Reveal in Folder</strong> opens your
-operating system’s file manager (Windows File Explorer, or the macOS
-Finder) with the book file selected, so you can find it on disk.
-<strong>Remove</strong> takes the book out of your library but never
-touches the file on disk, and says so. The tree remembers which book you
-had selected when the library reloads: the same copy of it, when a book
-shows both under a view such as Favorites and under its folder. If that
-book has gone, you land on the one after it, not the top of the tree.
-When a narration or another job finishes and nothing in the library
-changed, the tree is left alone, so your screen reader does not read
-your row again.</p>
+<strong>Move to Folder…</strong>, <strong>New Folder…</strong> and
+<strong>Remove from Library</strong>. <strong>Reveal in Folder</strong>
+opens File Explorer (or the macOS Finder) with the book file
+selected.</li>
+<li>On a group: <strong>Expand</strong> or <strong>Collapse</strong>,
+and <strong>New Folder…</strong>. One of your own folders also has
+<strong>Rename Folder…</strong> and <strong>Delete Folder</strong>.</li>
+</ul>
+<p>F1 on a group says what Enter does there. F1 on a book whose file has
+moved says so, and how to remove it.</p>
+<p>The tree keeps your place when the library reloads. If the book you
+were on has gone, you land on the one after it.</p>
 <h2 id="the-studio-wizard">The Studio wizard</h2>
 <p><strong>Studio &gt; Open Studio Wizard…</strong> (Ctrl+N) opens the
 wizard. Its first page asks the one question that matters - what would
@@ -649,6 +632,26 @@ stays in <strong>Activity</strong> (Shift+F9), where <strong>Open
 Folder</strong> opens that folder, and <strong>Repeat Last
 Result</strong> (F9) says it again. No window opens, so whatever you
 were doing keeps the focus.</p>
+<h2 id="narrate-one-document-in-another-language">Narrate one document
+in another language</h2>
+<p><strong>Studio &gt; Narrate a Document in Another Language…</strong>
+(Ctrl+Alt+Shift+L) translates one document and reads it aloud in the
+languages you choose. To translate a whole folder, use Narrate Documents
+instead.</p>
+<ol type="1">
+<li>Press Ctrl+Alt+Shift+L and choose the document. It can be Markdown,
+HTML, Word or plain text.</li>
+<li>Choose the output format: MP3, M4B or WAV.</li>
+<li>Choose a language and the voice that should read it, then press
+<strong>Add</strong>. Add as many as you like.</li>
+<li>In <strong>Translate with</strong>, choose your AI provider, or
+LibreTranslate running on this computer.</li>
+<li>Press <strong>Export</strong>.</li>
+</ol>
+<p>Each language is saved beside the document, named for its language.
+With your AI provider, the document’s text goes to that provider; with
+LibreTranslate on this computer it does not leave. This is off in Safe
+Mode.</p>
 <h2 id="journey-2-build-from-recordings">Journey 2: Build From
 Recordings</h2>
 <p>Four steps: Start, Where are the recordings?, Tell me about the book,
@@ -842,7 +845,14 @@ tracks for players without chapter support.</li>
 <h3 id="book-details-and-saving">Book details and saving</h3>
 <p>Title (album), author, narrator, genre, and year are edited right in
 the dialog.</p>
-<p>Saving is honest about physics:</p>
+<p><strong>All tags…</strong> opens the Tag Editor, with every tag the
+file can carry and its cover art, over five pages. Ctrl+Tab moves
+between the pages. Nothing is written until you save.</p>
+<p>To change tags without opening the Workbench, choose <strong>Studio
+&gt; Edit Tags Only…</strong> (Ctrl+Shift+E) and pick the file, or
+choose <strong>Edit Tags Only…</strong> from a book’s context menu in
+the Library Window.</p>
+<p>How you save depends on the kind of file:</p>
 <ul>
 <li>An <strong>MP3</strong> saves <strong>in place</strong> with
 <strong>Save</strong> - only the tags are rewritten; the audio is
@@ -872,21 +882,13 @@ preview samples.</li>
 download individual voices from a catalog.</li>
 <li><strong>Kokoro</strong> - modern neural voices, entirely on your
 machine, in several languages; a one-time model download.</li>
-<li><strong>Phonon</strong> - 37 English neural voices that come with
-Studio, so there is nothing to download. Quick to start, good with
-numbers and email addresses, and its speed runs from 0.85 to 1.3 times
-normal. It needs a processor from about 2015 or later; on an older one
-the voices are marked “needs a newer computer” and Studio suggests Piper
-instead. Phonon 31m is by Gradium, free under Apache 2.0, and builds on
-Pocket TTS and the Mimi codec by Kyutai. In Speech Hub, select Phonon on
-Speech (Offline) to find Brooklyn, Reuben, Sterling or Tilly. Select a
-voice marked “not downloaded” and choose Download Phonon Voice. QUILL
-downloads only the selected voice from <a
-href="https://huggingface.co/gradium/phonon-voices/tree/48cc4f312168a83651a71485b58640f09ad4bc36">Gradium’s
-public catalogue</a>, under the <a
+<li><strong>Phonon</strong> - 37 English neural voices, by Gradium, that
+run on your own computer after a one-time download of about 75 MB. They
+start quickly and read numbers and email addresses well. Speed runs from
+0.85 to 1.3 times normal. They need a processor from about 2015 or
+later; on an older one, use Piper instead. Free under the <a
 href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0
-license</a>. It works offline afterward; downloading does not change
-your default voice.</li>
+license</a>. See the next section to get them.</li>
 <li><strong>eSpeak-NG</strong> - compact and fast, speaks a very large
 number of languages.</li>
 <li><strong>macOS (system voice)</strong> - on a Mac, the system
@@ -901,8 +903,8 @@ voices</h3>
 <ol type="1">
 <li>Press <strong>Ctrl+Shift+H</strong> for the Speech Hub. On
 <strong>Speech (Offline)</strong>, choose <strong>Phonon (neural,
-offline)</strong>. A copy that came with an older version of Studio or
-QUILL still works. Both apps use the same voices.</li>
+offline)</strong>. If you already have these voices from QUILL or an
+older Studio, you can use them straight away.</li>
 <li>If the list says <strong>not downloaded</strong>, press
 <strong>Enter</strong> on the voice or choose <strong>Download Phonon
 English</strong> (Alt+D). Check the folder and licence. Choose
@@ -1309,9 +1311,7 @@ short answer that opens by refusing counts, so a description that begins
 “I can’t tell who this is, but” is still a description. A provider that
 refuses on a content or safety policy is counted as declined too, and
 the run carries on. Describe Again in another style is always there to
-try once more. <strong>Stop Describing the Folder</strong>
-(Alt+Shift+F5) stops after the picture being described; what was
-described is kept, and the document is written but not opened.</p>
+try once more.</p>
 <p><strong>Picking up where it stopped.</strong> Studio keeps each
 description in a small file of its own, under Studio’s own data folder,
 never in your picture folder. Run Describe a Folder on the same folder
@@ -1709,15 +1709,33 @@ and Studio &gt; Exit keep the “When closing the window” behavior.</li>
 <li><strong>Speak progress milestones during long runs</strong> (on by
 default) - announce 25, 50, and 75 percent during a narration or build
 run.</li>
+<li><strong>Use ASIO sound cards (after restarting Studio)</strong> (off
+by default) - lets recordings and the mixer use a professional audio
+interface through its ASIO driver. See “ASIO sound cards” below.</li>
 <li><strong>When closing the window</strong> - Ask when work is running
 / Exit / Minimize to Tray. “Ask” only prompts while an export is still
 going; an idle window just closes. The prompt names the work that would
 be lost and defaults to keeping the Studio open.</li>
 </ul>
-<p>These preferences are stored in a small app-local file, so the shared
-settings QUILL wrote stay exactly as QUILL wrote them. Speech settings
-(engine, voices, rates) deliberately stay in the shared store -
-configure a voice here and QUILL reads aloud with it too.</p>
+<p>The buttons below them open choices of their own:</p>
+<ul>
+<li><strong>App Sounds Play On…</strong> - where Studio’s own sounds
+play. See the next section.</li>
+<li><strong>AI Task Notifications…</strong> - whether Windows tells you
+about an AI task while you are in another program. See “AI task
+notifications” above.</li>
+<li><strong>Slider Keys…</strong> - which way the arrow keys move the
+Volume slider.</li>
+<li><strong>Fastest Speed…</strong> and <strong>Speed Steps…</strong> -
+how fast the player can go, and how far each speed key moves it.</li>
+</ul>
+<p>To find a setting, type part of its name in <strong>Find a
+setting</strong>, press Down for the matches, then Enter to go to the
+one you want. Control+F returns to the search box. Escape clears the
+search first; press it again to close the window. Searching changes
+nothing: OK still saves and Cancel still cancels.</p>
+<p>Your voice, engine and speed are not here. They are in the Speech Hub
+(Ctrl+Shift+H), and QUILL uses the same ones.</p>
 <h2 id="where-the-studios-own-sounds-play">Where the Studio’s own sounds
 play</h2>
 <p>The Studio makes short sounds of its own, such as the ones that mark
@@ -1761,12 +1779,7 @@ starts. Anything VS Code Signals has no sound for stays quiet, or is
 spoken instead.</p>
 <h2 id="the-system-tray">The system tray</h2>
 <p>QUILL Studio’s icon is three white-and-gold waveform bars on a dark
-slate tile. If you have used an earlier build, this is new: the Studio
-used to share Quill Radio’s blue broadcast-wave icon, so on a desktop
-with more than one QuillVille app installed several of them looked
-identical. Every app in the family now has its own - the same rounded
-tile shape and the same gold accent throughout, but its own colour and
-its own picture each.</p>
+slate tile.</p>
 <p>While minimized to the tray the Studio keeps running - a long
 narration continues with the window tucked away. Use <strong>Studio &gt;
 Minimize to Tray</strong> (Ctrl+Alt+T) to send the window there without
@@ -1846,12 +1859,7 @@ letters, arrow to the command, press Enter.</p>
 <h2 id="quillins">Quillins</h2>
 <p><strong>Quillins</strong> are QUILL’s small, sandboxed,
 permission-gated add-ons. They run in QUILL, Quill Radio, and QUILL Cast
-today; <strong>The Studio does not offer a Quillins menu yet.</strong>
-The groundwork is in place - an add-on can declare that it contributes
-an extra step to the Studio’s audio processing, such as a loudness pass
-at the mastering stage, and a sample add-on demonstrates exactly that -
-but the Studio does not load add-ons in this version. When it does, they
-will be off in Safe Mode like everywhere else.</p>
+today; the Studio does not have them yet.</p>
 <h2 id="keyboard-reference">Keyboard reference</h2>
 <table>
 <thead>
@@ -1864,6 +1872,98 @@ will be off in Safe Mode like everywhere else.</p>
 <tr>
 <td>Open Studio Wizard…</td>
 <td>Ctrl+N</td>
+</tr>
+<tr>
+<td>Narrate Documents</td>
+<td>Ctrl+Shift+N</td>
+</tr>
+<tr>
+<td>Narrate a Document in Another Language</td>
+<td>Ctrl+Alt+Shift+L</td>
+</tr>
+<tr>
+<td>Build From Recordings</td>
+<td>Ctrl+Shift+B</td>
+</tr>
+<tr>
+<td>Edit a Book</td>
+<td>Ctrl+E</td>
+</tr>
+<tr>
+<td>Edit Tags Only</td>
+<td>Ctrl+Shift+E</td>
+</tr>
+<tr>
+<td>Find Chapters in a Recording</td>
+<td>Ctrl+Shift+R</td>
+</tr>
+<tr>
+<td>Open Job File</td>
+<td>Ctrl+J</td>
+</tr>
+<tr>
+<td>Publish a Finished Book</td>
+<td>Ctrl+Shift+U</td>
+</tr>
+<tr>
+<td>Make a Podcast Feed From a Folder</td>
+<td>Ctrl+Shift+F</td>
+</tr>
+<tr>
+<td>Process with Auphonic in Quill Converter</td>
+<td>Alt+Shift+Q</td>
+</tr>
+<tr>
+<td>ACX Compliance Check</td>
+<td>Ctrl+Shift+A</td>
+</tr>
+<tr>
+<td>Sleep Timer</td>
+<td>Ctrl+Shift+T</td>
+</tr>
+<tr>
+<td>Play Queue</td>
+<td>Ctrl+Shift+Q</td>
+</tr>
+<tr>
+<td>Speech Hub (Voices and Engines)</td>
+<td>Ctrl+Shift+H</td>
+</tr>
+<tr>
+<td>Manage Speech Models</td>
+<td>Ctrl+Shift+M</td>
+</tr>
+<tr>
+<td>Pronunciation Dictionaries</td>
+<td>Ctrl+Shift+D</td>
+</tr>
+<tr>
+<td>Generate Captions (Offline)</td>
+<td>Ctrl+Shift+C</td>
+</tr>
+<tr>
+<td>Convert Audio</td>
+<td>Ctrl+Shift+V</td>
+</tr>
+<tr>
+<td>Convert from URL</td>
+<td>Ctrl+Shift+L</td>
+</tr>
+<tr>
+<td>Copy Sections</td>
+<td>Ctrl+Shift+S</td>
+</tr>
+<tr>
+<td>Download Optional Components</td>
+<td>Ctrl+Alt+Shift+D</td>
+</tr>
+<tr>
+<td>Get FFmpeg</td>
+<td>Ctrl+Alt+Shift+F</td>
+</tr>
+<tr>
+<td>Post an Episode to WordPress</td>
+<td>Ctrl+Shift+W</td>
 </tr>
 <tr>
 <td>Minimize to Tray</td>
@@ -1948,6 +2048,38 @@ will be off in Safe Mode like everywhere else.</p>
 <tr>
 <td>Help menu</td>
 <td>Alt+H</td>
+</tr>
+<tr>
+<td>User Guide</td>
+<td>Ctrl+Alt+G</td>
+</tr>
+<tr>
+<td>Key Card (the keys used most, on one page)</td>
+<td>Alt+Shift+/</td>
+</tr>
+<tr>
+<td>Product Requirements</td>
+<td>Ctrl+Alt+P</td>
+</tr>
+<tr>
+<td>Release Notes</td>
+<td>Ctrl+Alt+R</td>
+</tr>
+<tr>
+<td>Check for Updates</td>
+<td>Ctrl+Alt+U</td>
+</tr>
+<tr>
+<td>Get Help from Support</td>
+<td>Ctrl+Alt+F2</td>
+</tr>
+<tr>
+<td>View Log</td>
+<td>Ctrl+Alt+L</td>
+</tr>
+<tr>
+<td>Save Diagnostics</td>
+<td>Ctrl+Alt+D</td>
 </tr>
 <tr>
 <td>What’s New (this version, in your browser)</td>
@@ -2245,8 +2377,8 @@ skip and continues rather than stopping.</li>
 narration or build run is still going. Choose No to keep the Studio
 open, or minimize to the tray and let it finish; the “When closing the
 window” preference sets a fixed answer.</li>
-<li><strong>Windows SmartScreen blocks the installer.</strong> The
-release is not code-signed; choose “More info” then “Run anyway”.</li>
+<li><strong>Windows SmartScreen warns about the installer.</strong>
+Choose “More info” then “Run anyway”.</li>
 <li><strong>Text looks blurry, or a window is the wrong size.</strong>
 QUILL Studio scales itself for each monitor. Text stays sharp at 125,
 150 or 200 percent, and when you move a window to a monitor with
@@ -2258,10 +2390,10 @@ value <code>1</code>, and start QUILL Studio again. Windows then
 stretches it the old way, so text is blurrier. Delete the variable to
 put scaling back, and tell support what you saw.</li>
 </ul>
-<h2 id="screenshots-and-the-screenshot-inspector-unreleased">Screenshots
-and the Screenshot Inspector (unreleased)</h2>
-<p>The new Capture menu keeps screenshot work separate from your book
-library. It does not record sound or change your audio devices.</p>
+<h2 id="screenshots-and-the-screenshot-inspector">Screenshots and the
+Screenshot Inspector</h2>
+<p>The screenshot commands on the Capture menu need no AI. They do not
+record sound or change your audio devices.</p>
 <p>Choose <strong>Capture screen</strong> to select a named visible
 window, one display, the full desktop, an active window after a delay,
 or a guided region. For the easiest first capture, choose the whole
@@ -2273,9 +2405,8 @@ negative coordinates. Minimized windows must be restored first.</p>
 task windows (similar to what Alt+Tab shows). Use <strong>Show all
 windows (advanced)</strong> when you need tool windows or helper dialogs
 that are not normally listed. If you need more than a window title to
-decide, use <strong>Window properties…</strong> for the selected window.
-If the window list shows only Desktop/Display targets, update: a preview
-build had a regression that hid named windows.</p>
+decide, use <strong>Window properties…</strong> for the selected
+window.</p>
 <p>Refresh windows and displays when the list is stale; a missing target
 remains unavailable rather than silently becoming a desktop
 screenshot.</p>
@@ -2448,10 +2579,8 @@ setting. Clearing the checkbox stops future and queued unsent automatic
 requests; it cannot recall a request already sent. Capturing remains an
 explicit user action. The result is available in Screenshot Inspector
 and the report.</p>
-<p>Screenshots do not yet offer scrolling capture or UIA-element
-selection. Video recording with sound is in “Record a demonstration”
-below. Release acceptance still requires JAWS, NVDA, Narrator, braille,
-mixed-DPI and installed/portable testing.</p>
+<p>Scrolling capture, and capturing a single control, are not available.
+To record video with sound, see “Record a demonstration” below.</p>
 <h3 id="worked-example-an-error-dialog-for-a-support-request">Worked
 example: an error dialog for a support request</h3>
 <ol type="1">
@@ -2533,9 +2662,8 @@ completeness, visual quality, accessibility or that the intended dialog
 is visible. “Uniform pixels” can indicate an empty-looking result; it
 cannot identify every protected or failed capture.</p>
 <p>AI and OCR findings are separate from objective checks. AI does not
-automatically fix, redact, annotate or publish an image. This milestone
-exports PNG; JPEG conversion, editable annotation layers and
-comprehensive evidence bundles are still pending.</p>
+automatically fix, redact, annotate or publish an image. Screenshots are
+saved as PNG.</p>
 <h3 id="screenshot-troubleshooting">Screenshot troubleshooting</h3>
 <ul>
 <li><strong>The window is not listed.</strong> Restore it, then Refresh
@@ -2570,18 +2698,7 @@ assigned and Windows reported registration success. Safe Mode leaves
 global keys inactive. Another application or screen reader may own the
 combination; choose and test another.</li>
 </ul>
-<h3 id="completion-status-and-next-steps">Completion status and next
-steps</h3>
-<p>The full screenshot PRD is not complete. UIA control selection,
-content-aware regions, scrolling/sequence capture, comparison, named
-workspaces, keyboard crop/zoom, annotation/redaction and Capture and
-Dictate remain. Actual JAWS/NVDA/Narrator/braille usability, mixed-DPI
-hardware, live-provider privacy and installer/portable acceptance also
-remain. Video demonstrations with sound, the Studio Mixer, picture
-making, YouTube videos, asking AI about a video and live broadcasting
-each have their own section below.</p>
-<h2 id="record-a-demonstration-unreleased">Record a demonstration
-(unreleased)</h2>
+<h2 id="record-a-demonstration">Record a demonstration</h2>
 <p>This records what you are showing and what you choose to let people
 hear, as one MP4 video you can post or send, or as a sound file when
 there is no picture. It is built for a presenter who cannot see the
@@ -3120,8 +3237,7 @@ start.</li>
 <p>A window recording follows the window’s area of the screen rather
 than the window itself, so a covering window is recorded and moving the
 window is not followed. There is no trimming or editing, no click
-highlighting, and no virtual camera. Real screen-reader, braille and
-hardware acceptance runs are still to be done.</p>
+highlighting, and no virtual camera.</p>
 <h2 id="narration-from-scribe-for-documents">Narration from Scribe for
 Documents</h2>
 <p>QUILL Studio can start a book from a document. Scribe for Documents,
@@ -3484,7 +3600,7 @@ uses</td>
 </tr>
 </tbody>
 </table>
-<h2 id="the-studio-mixer-unreleased">The Studio Mixer (unreleased)</h2>
+<h2 id="the-studio-mixer">The Studio Mixer</h2>
 <p><strong>Capture &gt; Studio Mixer…</strong> (Ctrl+Alt+Shift+M, or
 <strong>Mixer: sounds you hear</strong> in the Record a demonstration
 window) changes what <em>you</em> hear, not just what is recorded. It
@@ -3533,12 +3649,13 @@ headset.</li>
 <p>A program muted in the mixer is silent for you and in any recording
 of the system sound. A recording of that program’s own sound still has
 it, because that is taken directly from the program.</p>
-<h2 id="asio-sound-cards-unreleased">ASIO sound cards (unreleased)</h2>
+<h2 id="asio-sound-cards">ASIO sound cards</h2>
 <p>If you have a professional audio interface with an ASIO driver,
 Studio can record from its inputs with the lowest delay.</p>
 <ol type="1">
 <li>Open <strong>Studio &gt; Preferences…</strong> (Ctrl+,).</li>
-<li>Turn on <strong>Use ASIO sound cards</strong>.</li>
+<li>Check <strong>Use ASIO sound cards (after restarting
+Studio)</strong>.</li>
 <li>Restart Studio.</li>
 </ol>
 <p>The interface’s inputs then appear under <strong>Microphone
@@ -3548,8 +3665,7 @@ at a time, so close other audio programs first. The setting is off by
 default because a faulty ASIO driver can stall the program that loads
 it. If Studio misbehaves after you turn it on, turn it off again and
 restart Studio.</p>
-<h2 id="make-a-picture-with-ai-unreleased">Make a picture with AI
-(unreleased)</h2>
+<h2 id="make-a-picture-with-ai">Make a picture with AI</h2>
 <p><strong>Capture &gt; New picture with AI…</strong> (Ctrl+Alt+Shift+J)
 makes a picture from your description, such as a cover for a podcast or
 the picture for a YouTube video. You describe it in words and change it
@@ -3598,8 +3714,8 @@ spelled Q U I L L” and make the change.</li>
 <li>When the description matches what you want, choose <strong>Make a
 video with this picture…</strong> to pair it with your episode.</li>
 </ol>
-<h2 id="make-a-youtube-video-from-a-picture-and-sound-unreleased">Make a
-YouTube video from a picture and sound (unreleased)</h2>
+<h2 id="make-a-youtube-video-from-a-picture-and-sound">Make a YouTube
+video from a picture and sound</h2>
 <p><strong>Capture &gt; Make a YouTube video from a picture and
 sound…</strong> (Ctrl+Alt+Shift+Y) turns a recording or any audio file
 into a video YouTube accepts, showing a picture for the whole length.
@@ -3645,8 +3761,7 @@ description become YouTube chapters.</li>
 Subtitles.</li>
 </ol>
 <p>Studio never uploads anything itself.</p>
-<h2 id="ask-ai-about-a-video-unreleased">Ask AI about a video
-(unreleased)</h2>
+<h2 id="ask-ai-about-a-video">Ask AI about a video</h2>
 <p><strong>Capture &gt; Ask AI questions about a video…</strong>
 (Ctrl+Alt+Shift+K), or <strong>Ask AI about this video…</strong> in a
 recording’s result window, lets you ask what is on screen in a video:
@@ -3692,8 +3807,8 @@ frames.</li>
 and give the frame time.”</li>
 <li>Follow up: “Is any text cut off or too small to read?”</li>
 </ol>
-<h2 id="broadcast-live-to-icecast-or-shoutcast-unreleased">Broadcast
-live to Icecast or SHOUTcast (unreleased)</h2>
+<h2 id="broadcast-live-to-icecast-or-shoutcast">Broadcast live to
+Icecast or SHOUTcast</h2>
 <p><strong>Capture &gt; Broadcast live…</strong> (Ctrl+Alt+Shift+G)
 streams a show to your own Icecast or SHOUTcast server, the kind
 internet radio stations use. You decide exactly what listeners hear,
@@ -4092,8 +4207,8 @@ server streams Ogg, which takes no new titles on Icecast; choose MP3 or
 AAC for it. If titles come from a file, check that the program writes
 the title on the file’s first line.</li>
 </ul>
-<h2 id="inspect-and-describe-a-still-picture-development-build">Inspect
-and describe a still picture (development build)</h2>
+<h2 id="inspect-and-describe-a-still-picture">Inspect and describe a
+still picture</h2>
 <p>Open <strong>Capture &gt; Open picture in Inspector</strong> from the
 keyboard or command palette. Choose a single-frame PNG, JPEG, BMP, WebP
 or TIFF. Under <strong>Advanced</strong>, review the filename, origin,

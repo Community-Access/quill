@@ -19,8 +19,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Browse Stations",),
         summary=(
             "Find a podcast, subscribe to it, see what you have not heard yet, "
-            "and read a transcript without playing anything. You will also find "
-            "out what Quill Radio does with podcasts and what QUILL Cast does."
+            "and read a transcript without playing anything. Quill Radio and "
+            "QUILL Cast each do part of the job, and this says which does what."
         ),
         steps=(
             Step(
@@ -157,8 +157,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Browse Stations", "Downloads"),
         summary=(
             "Find an audiobook, keep your place in it, and download a whole book "
-            "while you keep listening. You will also learn which sources let you "
-            "save things, and why some do not."
+            "while you keep listening. Some sources let you save things and some "
+            "do not, and this says why."
         ),
         steps=(
             Step(
@@ -290,7 +290,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Browse Stations", "Quill Radio"),
         summary=(
             "Turn a YouTube link, playlist or channel into rows you can play, "
-            "keep as favorites and record. You will also hear plainly what this "
+            "keep as favorites and record. It also says plainly what this "
             "cannot do."
         ),
         steps=(

@@ -59,6 +59,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
                 command="radio.copy_whats_playing",
                 hear="Copied, and the text that went to the clipboard.",
+                note=(
+                    "To tell people on Mastodon instead, press Alt+Shift+X. A post "
+                    "opens for you to change, and nothing is sent until you press "
+                    "Post."
+                ),
             ),
             Step(
                 title="Look back at what has played",
@@ -219,8 +224,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Quill Radio", "Wake-Up Timer", "Quiet Hours"),
         summary=(
             "Set the radio to switch off by itself, to switch on by itself, and "
-            "to stop talking to you at night. You will also learn exactly what "
-            "each one leaves alone."
+            "to stop talking to you at night. Each one leaves some things alone, "
+            "and this says which."
         ),
         steps=(
             Step(

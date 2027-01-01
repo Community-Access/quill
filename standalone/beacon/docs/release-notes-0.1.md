@@ -1,7 +1,6 @@
 # Quill Beacon 0.1 Release Notes
 
-Version 0.1.0 (build 2). This first release is being prepared and is not
-published yet.
+Version 0.1.0 (build 2), the first public release.
 
 You were halfway down a long article last Tuesday, at the heading about
 winter tyres, when the kettle boiled. You saved the page. Today the bookmark
@@ -20,9 +19,8 @@ nothing needs drag and drop.
 
 ## Start here
 
-This is the first public release, and the number says so honestly: Quill
-Beacon 0.1 is early. The parts that are here work, and the parts that are not
-are listed plainly under "Known limitations" near the end.
+Quill Beacon 0.1 is early. What is missing is listed under "Known limitations"
+near the end.
 
 If you read nothing else, these five steps will get you going.
 
@@ -38,9 +36,6 @@ If you read nothing else, these five steps will get you going.
    you are.
 5. Press **F1** on anything you are unsure of. It tells you what the window is
    for and what that control does.
-
-The rest of these notes follow the life of a bookmark: saving it, finding it,
-organizing it, listening to it, keeping it healthy, and taking it with you.
 
 ## Getting Quill Beacon
 
@@ -112,7 +107,8 @@ The sidebar already holds Inbox, Recent, Favorites, Listen Later, Podcasts,
 Radio, Needs Attention, Archive and Trash. On top of those, you can build your
 own structure in two ways.
 
-**Collections** are groups of bookmarks, such as "Recipes" or "Tax year". Edit
+**Collections** are groups of bookmarks, such as "Recipes" or "Tax year".
+**Routing rules**, in Preferences, file new bookmarks into them for you. Edit
 one with **Tools > Collection Editor...** (Ctrl+Shift+C). **Tools > Delete
 Collection...** (Alt+Delete) removes only the grouping: every bookmark in it
 stays in your library, and Ctrl+Z brings the collection back.
@@ -202,7 +198,16 @@ Am I Using** (Ctrl+8) tells you which one that is.
   and shows each change it proposes. Nothing changes until you press Apply,
   and each change can be undone with Ctrl+Z.
 
-None of these runs on its own, and Safe Mode turns all of them off.
+None of these runs on its own, and Safe Mode turns all of them off. If you would
+like a Windows notification when an AI task needs you or has finished, choose a
+level in Choose Your AI. It is off at first.
+
+### Places in Scribe for Documents files
+
+If you use Scribe for Documents, a paid service from Pneuma Solutions, Quill Beacon
+can keep places in the documents it makes for you. **Tools > Scribe for Documents >
+Add Documents in My Scribe Account as Places** (Alt+Shift+F6) adds your whole Scribe
+library. If a file is gone, Quill Beacon can offer to download it again.
 
 ## Sync between your own computers
 
@@ -216,7 +221,8 @@ Auto Sync...** (Ctrl+Shift+F9) can do it on a timer, which is off by default.
 **Sync > Sync History...** (Shift+F9) shows what synced and lets you roll
 back, and if the same note changed on two computers, you choose which version
 to keep. To add a second computer, use **Pair Device** in Sync Settings, then
-unlock it there with the same passphrase. Something you trash on one computer
+unlock it there with the same passphrase. You unlock sync with your passphrase each
+time you start Quill Beacon. Something you trash on one computer
 goes to the Trash on the others, where you can still restore it.
 
 ## Make it yours
@@ -237,8 +243,8 @@ and library health at a glance.
 
 **Help > User Guide** (Shift+F1) opens Quill Beacon's own guide, from your
 first bookmark to every menu command and its key. **Help > What's New**
-(Ctrl+Shift+F1) opens the changelog in your browser, on the same key as the
-other QuillVille apps. **Help > Check for Updates...** (Ctrl+Alt+U) looks for
+(Ctrl+Shift+F1) opens the short version of these notes, and **Help > Changelog**
+(Alt+Shift+F12) lists every change. **Help > Check for Updates...** (Ctrl+Alt+U) looks for
 a newer version.
 
 ## Essential keys

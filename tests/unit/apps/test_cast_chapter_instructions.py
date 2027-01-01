@@ -34,6 +34,7 @@ def test_episode_menu_reaches_the_actions_named_in_the_books(monkeypatch):
     monkeypatch.setattr(wx, "Menu", Mock)
     host = Mock()
     host._podcast_history.episodes = []
+    host._clip_store.clips = []
     CastEpisodeMenuMixin._build_episode_menu(host, Mock())
     handlers = {call.kwargs["id"]: call.args[1] for call in host.frame.Bind.call_args_list}
     rows = {

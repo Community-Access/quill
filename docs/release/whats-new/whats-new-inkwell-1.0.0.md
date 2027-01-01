@@ -1,45 +1,41 @@
 # What's new in Quill Inkwell 1.0.0
 
-Quill Inkwell 1.0.0 is the first release of the QUILL family's abbreviation expander. Type a short abbreviation in any program and Inkwell writes the full text.
+This is the first release. Type a short abbreviation in any program, press Space, and Inkwell types the full text.
 
-## Abbreviations that keep their place
+## Start here
 
-Manage Abbreviations (Ctrl+M) makes, edits, imports and exports your library. New from Clipboard (Ctrl+Shift+N) saves the copied text as an abbreviation. A library that cannot be read is kept aside, never replaced.
+Some abbreviations are ready to use: type btw and a space. New from Clipboard (Ctrl+Shift+N) turns copied text into an abbreviation, and Manage Abbreviations (Ctrl+M) has the whole list. QUILL uses the same list.
 
-## Templates, groups and importing
+If you did not want an expansion, press Backspace before you type anything else. Quick Insert (Ctrl+K) finds an entry by name.
 
-In the edit window, Insert Variable (Alt+V) adds questions, optional paragraphs, dates such as two working days ahead, other abbreviations and keys at the caret, so you never type the syntax, and OK says any problem in words before saving. Groups (Alt+G) in Manage Abbreviations turns a whole category off or on, sets the programs it works in, and says every trigger conflict. Quick Insert says what each entry types and asks, and Review (Alt+R) shows it first. Import brings in Espanso, AutoHotkey, Beeftext, Raycast, Clipman and Word AutoCorrect with a preview, into a group you name, and Undo Last Import (Alt+M) takes it back. In a snippet the date variable now types the long date, as in an abbreviation. Time has both clocks by name, 12-hour (2:30 PM) and 24-hour (14:30), and a time style in Preferences sets what a plain time types everywhere; until you choose one, nothing changes.
+## Templates and groups
 
-## Build a template step by step
+Build with Wizard, in the edit window, makes a template step by step: questions to answer, dates, and optional sections, with a preview. Groups (Alt+G) in Manage Abbreviations turns a category off or on, and chooses the programs it works in.
 
-Build with Wizard... in the edit window makes a template with no template code: type the words that stay the same and add what changes from a list, such as a question, a date in your format, or an optional section. A preview shows what it will type, and Try with my own answers shows the real result.
+## Libraries and importing
 
-## Backspace takes it back
+Libraries (Ctrl+L) subscribes to sets other people keep up to date, including reviewed community sets such as symbols, medical terms and accented letters. Import (Ctrl+O) brings in Espanso, AutoHotkey, Beeftext, Raycast, Clipman and Word AutoCorrect entries, and Undo Last Import (Ctrl+Shift+Z) takes them back.
 
-If an abbreviation expands when you did not want it, press Backspace before you type anything else, in any program, and Inkwell puts back what you typed and says "Undone." A click ends the offer. There is no time limit, and screen-reader reading keys such as Insert+Up Arrow do not count as typing.
+## Tools for text in any program
 
-## A clipboard history, off until you want it
+Select text, then press one key: Spell Check the Selection (F7), Change Case (Shift+F3), Count (Ctrl+Alt+Shift+C). Shift+F7 spells and defines the word you just typed. Symbols and Emoji (Ctrl+Shift+F2) finds a symbol by name. Quick Note (Ctrl+Alt+N) saves a note.
 
-Turn it on on the Clipboard page of Preferences, and Alt+Shift+1 to Alt+Shift+8 paste recent copies anywhere. Clipboard History (Ctrl+H) searches, pins, and pastes marked entries in order. Password managers and password fields are never kept, and turning it off deletes it. The Clipman submenu works with Clipman.
+These keys work in Inkwell's window. To use them anywhere, choose an Inkwell key on the Keys page of Preferences: press it, then one letter.
 
-## Preferences in six pages
+## Off until you want them
 
-Tools > Preferences (Ctrl+,) has General, Expansion, Excluded Applications, Sound and Speech, Clipboard, and Keys, and opens on the page you used last. The Keys page sets the keys that work from any program. The expansion sound is now short and soft.
+- **Clipboard history** keeps what you copy, encrypted for your Windows account. Alt+Shift+1 to Alt+Shift+8 paste recent copies, and Ctrl+H lists them all. Copies from password managers and password fields are never kept.
+- **Suggestions from your typing** (Ctrl+Shift+G) offers an abbreviation for a phrase you type often. It asks first and sends nothing.
+- **AutoCorrect everywhere** and a tone for misspelled words are in Preferences (Ctrl+,).
 
-## Menus that say what you can do
+## Check it is working
 
-A command that cannot act right now is dimmed, and its key says why, such as "No abbreviation selected." In every list, the Applications key or Shift+F10 opens a menu for the selected row, and Enter on an abbreviation edits it.
+Test Expansion Here (Ctrl+T) types a test sentence in the field you were in and says whether it arrived. Statistics (Ctrl+Shift+T) says how much typing you have saved.
 
-## Moving to a new computer
+## AI, only if you ask
 
-File > Back Up Family Settings (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one file, your abbreviations among them, and File > Restore Family Settings (Ctrl+Shift+F11) brings them back on the new one. Restore asks first, and No is the default.
+Choose Your AI (Ctrl+Shift+F8) picks one. Rewrite the Selection (Ctrl+Shift+W) changes the text you selected, and you review the answer before it replaces anything. Suggest Abbreviations from a Document (Ctrl+Shift+A) asks before it sends the document's text.
 
-## Help that answers
+## Help
 
-F1 says what each window is for and what the control you are on does. Help > What's New (Ctrl+Shift+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change. Help > Repeat Last Result (F9) says a result you missed again.
-
-## AI, only if you want it
-
-The AI menu (Alt+I) does nothing until you use it. Choose Your AI (Ctrl+Shift+F8) picks the free AI, your ChatGPT plan or your own key, and Suggest Abbreviations from a Document (Ctrl+Shift+A) asks before it sends anything. Nothing you type in other programs is ever read or sent.
-
-If you get stuck, Help > Get Help from Support reaches a person, or write to support@community-access.org.
+F1 says what each window and control does. Ask Inkwell How To (Ctrl+F1) answers a question from the user guide, on your computer. To reach a person, use Help > Get Help from Support (Ctrl+Alt+F2), or write to support@community-access.org.

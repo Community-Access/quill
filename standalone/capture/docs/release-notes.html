@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Capture development preview release notes</title>
+  <title>QUILL Capture 1.0.0 release notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -242,244 +248,253 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-capture-development-preview-release-notes">QUILL Capture
-development preview release notes</h1>
-<p>A teacher wants to show a colleague how to fill in a form. It will
-take five minutes to explain, and she has done this before: ten minutes
-of careful talking, only to find afterwards that the microphone was
-muted the whole time. This time she opens QUILL Capture, makes a
-five-second rehearsal, and plays it back. She hears her own voice and
-the screen reader, so she presses Record and starts the real take
-knowing it will work.</p>
-<p>That is the heart of QUILL Capture. It is a small recorder for short
-tutorials, demos and voice notes, and now a live broadcaster too. Record
-sound, video or both without opening QUILL Studio, or go live to an
-Icecast or SHOUTcast server. Capture and Studio share the same recording
-engine and the same broadcasting, so what you learn in one works in the
-other.</p>
-<h2 id="start-here">Start here</h2>
-<p>This is a development preview, not a public release. There is no
-installer, release date or public announcement yet. The last chapter,
-“What still needs checking”, says what has to be confirmed first.</p>
-<p>Here is what the preview can do, with a chapter for each below:</p>
+<h1 id="quill-capture-100-release-notes">QUILL Capture 1.0.0 release
+notes</h1>
+<p>QUILL Capture 1.0.0 is the first version. It is a small recorder for
+tutorials, demos and voice notes, and a live broadcaster. It records
+your microphone, your programs, your screen reader, your screen and your
+camera, in any mix you choose. You do not need QUILL Studio or an
+account, and nothing leaves your computer unless you go live or ask an
+AI.</p>
+<p>Version 1.0.0 is not released yet. These notes describe what it
+does.</p>
+<h2 id="your-first-recording">Your first recording</h2>
+<h3 id="guided-setup">Guided Setup</h3>
+<p>Guided Setup opens the first time you start Capture, if you answer
+<strong>Yes</strong>. It is always at <strong>Help &gt; Guided
+Setup</strong>. Four short steps choose what to record, your sources and
+your microphone, then make a five-second test.</p>
+<h3 id="four-tabs-and-only-the-buttons-you-need">Four tabs, and only the
+buttons you need</h3>
+<p><strong>Ctrl+Tab</strong> moves between <strong>What to
+Record</strong>, <strong>Mix and Rehearse</strong>,
+<strong>Recordings</strong> and <strong>Options</strong>.
+<strong>Alt+O</strong> goes straight to Options. Buttons appear only
+when they apply: <strong>Stop and save</strong> is there while you
+record, and <strong>Play last file</strong> once there is a file.</p>
+<h3 id="record-and-stop">Record, and stop</h3>
+<p>Choose <strong>Check</strong> (Alt+C) to test your choices, then
+<strong>Record</strong> (Alt+D). Choose <strong>Stop and save</strong>
+(Alt+T) at the end. You should hear that the file is saved, and focus
+moves to <strong>Play last file</strong>, so Enter plays it.</p>
+<h2 id="choose-what-to-record">Choose what to record</h2>
+<h3 id="programs-and-screen-readers">Programs and screen readers</h3>
+<p><strong>Sources</strong>, on What to Record, lists programs by name,
+such as “Visual Studio Code”. NVDA, JAWS and Narrator are listed
+whenever they are running.</p>
 <ul>
-<li><strong>Choose exactly what is recorded</strong>: a display, your
-microphone, individual programs and your screen reader, each listed by
-name.</li>
-<li><strong>Rehearse first</strong>: a five-second rehearsal you can
-play back and throw away.</li>
-<li><strong>Know it is working while you record</strong>, with spoken
-warnings for a silent microphone or a black picture, and marks you can
-drop as you go.</li>
-<li><strong>Save it your way</strong>, in the format and quality you
-choose.</li>
-<li><strong>Check what you recorded</strong>, all on your own
-computer.</li>
-<li><strong>Go live</strong> to one server or several, with your screen
-reader kept off the air.</li>
+<li><strong>Space</strong> includes or leaves out the row you are on.
+The row says so: “Zoom, Recorded, 2 of 3”.</li>
+<li>Type in <strong>Filter apps</strong>, just before the list, to
+narrow it. Type “recorded” or “playing” to see only those.</li>
+<li><strong>Alt+Up</strong> and <strong>Alt+Down</strong> move a source
+in the recording order. <strong>Ctrl+I</strong> says the whole
+order.</li>
+<li>The <strong>Applications</strong> key opens the row’s menu, with
+level, track, stereo position, effects and <strong>Start this app
+muted</strong>.</li>
 </ul>
-<h2 id="choosing-what-to-record">Choosing what to record</h2>
-<p>The window has four tabs: What to Record, Mix and Rehearse,
-Recordings, and Options (<strong>Alt+O</strong>).
-<strong>Ctrl+Tab</strong> moves between them. The first tab holds only
-the summary, the sources and Record, and the window shows only what
-applies: Stop and save and the other recording buttons appear while you
-record, and Stop rehearsal while a rehearsal plays.</p>
-<p>Choose a display or desktop for video, then pick your microphone,
-individual programs, or your screen reader’s audio separately, where
-Windows supports it. NVDA, JAWS and Narrator are listed as rows in the
-Sources list whenever they are running, JAWS included, even though it
-speaks through its own speech engine.</p>
-<p>Programs are listed by name, “Visual Studio Code” rather than a file
-name and a number, and a screen reader’s own speech process is never
-offered as an ordinary program. Type in <strong>Filter apps</strong>,
-just before the list, to narrow it down. Each row says its state and
-place, such as “Zoom, Recorded, 2 of 3”, and Space includes or leaves
-out each program. Filters show all apps, only those playing now, or only
-those included.</p>
-<p>To put the recorded sources in order, use <strong>Alt+Up</strong> and
-<strong>Alt+Down</strong>. You hear what each one now sits between, and
-<strong>Ctrl+I</strong> says the whole order. Each row also has its own
-menu on the Applications key, with include, exclude, move, start muted,
-level, track and stereo position.</p>
-<p>You can also add your camera. Record it full frame, or put a small
-inset of the presenter in the corner of a screen demo, and use
-<strong>Recording &gt; Check Camera Framing…</strong> for spoken
-guidance on getting centred. When you have a setup you like,
-<strong>File &gt; Save choices as preset</strong> keeps it for next
-time, without starting a recording.</p>
+<h3 id="screen-and-camera">Screen and camera</h3>
+<p>Choose a display or the full desktop in <strong>Screen
+source</strong>. A display recording includes notifications and anything
+else shown there. Choose a camera to record it full frame, or as a small
+inset in the corner of a screen recording. <strong>Recording &gt; Check
+Camera Framing</strong> guides you, in words, to the centre.</p>
+<p>To record sound only, choose <strong>Audio only</strong> in
+<strong>Recording mode</strong> on Options.</p>
+<h3 id="keep-a-setup-for-next-time">Keep a setup for next time</h3>
+<p><strong>File &gt; Save choices as preset</strong> keeps your setup.
+Capture loads it for you to review the next time it opens. It never
+starts a recording.</p>
 <h2 id="your-microphone">Your microphone</h2>
-<p><strong>Microphone channels</strong> records both inputs of a
-two-input interface mixed together, which is the default, or only the
-input your microphone is plugged into. <strong>Microphone sound</strong>
-offers gain, a rumble filter, a gate that turns the sound down between
-phrases but never off, a compressor, and a limiter so a shout cannot
-distort. The rumble filter and the limiter are on to begin with. Changes
-are heard at once, even while recording or live, and apply to recordings
-and broadcasts alike.</p>
-<p><strong>Mix &gt; Hear my microphone</strong> lets you listen on
-headphones while you test. <strong>Microphone device</strong> includes a
-Windows default choice that tells you which microphone that is right
-now, and once Check has found a device, the take keeps it even if
-Windows changes its default. In <strong>File &gt; Preferences</strong>,
-under <strong>Devices</strong>, <strong>Manage hidden devices</strong>
-hides a microphone or camera in Capture alone, and you can show it again
-even while it is unplugged. A newly detected device never replaces the
-source of a take.</p>
-<h2 id="rehearse-first">Rehearse first</h2>
-<p><strong>Recording &gt; Check sources</strong> lets you hear a source
-check. <strong>Recording &gt; Five-second rehearsal</strong> records a
-short test you can play back and then discard, so you find out whether
-the microphone was on before you spend ten minutes explaining something.
-On the Mix and Rehearse tab, <strong>Rehearse the mix</strong>
-(<strong>Ctrl+F8</strong>) plays your mix as you change it, and
-<strong>Stop rehearsal</strong> (<strong>Ctrl+Shift+F8</strong>) ends
-it.</p>
-<h2 id="while-you-record">While you record</h2>
-<p>Capture keeps watch so you do not have to. If an open microphone
-sends nothing for three seconds, you hear about it once, and once more
-when sound returns. A black or frozen picture is reported the same way,
-and a desktop that is simply still is never called frozen. Press
-<strong>F6</strong> for the interactive status bar, where a Time cell
-shows how long you have been recording without ever reading itself
-out.</p>
-<p><strong>Recording &gt; Mark this moment</strong>
-(<strong>Ctrl+Alt+Shift+B</strong>) drops a mark. Marks are saved in a
-CUE sheet beside the recording, which QUILL Studio’s Chapter Workbench
-offers as chapters.</p>
-<p>When you need a private moment, hiding the picture and muting the
-microphone are separate controls, and Capture tells you which one
-changed. Hiding the picture leaves the camera and sound running.
-<strong>Pause or resume</strong> leaves both picture and sound out of
-the saved recording until you resume, and the start and stop sounds are
-yours to configure.</p>
-<p>If you want to control a recording without leaving the program you
-are demonstrating, <strong>Recording &gt; Global Recording
-Shortcuts…</strong> lets you assign keys to start or rehearse a checked
-setup, pause or resume, hide or show the screen, mute or unmute the
-microphone, ask for status, and stop and save. Nothing is assigned until
-you choose.</p>
-<h2 id="saving-the-recording">Saving the recording</h2>
-<p><strong>File &gt; Save recording as…</strong>
-(<strong>Ctrl+Shift+S</strong>, or <strong>F12</strong>) opens the
-standard Save As window. <strong>Save as type</strong> chooses the
-format and quality together: WAV at 16 or 24 bits, FLAC, MP3 from 32
-kbps for speech up to 320, M4A, Opus, Ogg Vorbis, or MP4 as recorded for
-a take with a picture. A take with separate tracks can be saved as one
-mixed file, a file per track, or both.</p>
-<p>Saving runs in the background and ends with one sentence, such as
-“Saved interview.mp3, MP3 64 kbps, 12 minutes.” Capture remembers your
-folder and format. <strong>File &gt; Save recording</strong>
-(<strong>Ctrl+S</strong>) saves again where you saved last, and
-<strong>File &gt; Save a copy…</strong> writes another file. To stop a
-save, press Escape or choose <strong>File &gt; Cancel save</strong>;
-only the unfinished file is removed, and closing during a save asks
-whether to stop it or keep going.</p>
-<p>A take you have not saved is never lost by accident. Before closing,
-and before recording another, Capture asks: Save, Don’t Save or Cancel.
-Don’t Save never deletes the take. For sound-only recordings, the file
-format in Preferences can be M4A, MP3, WAV, FLAC or Opus, and
-<strong>Effects…</strong> groups its choices into two named groups your
-screen reader announces as you Tab into them.</p>
-<h2 id="checking-what-you-recorded">Checking what you recorded</h2>
-<p><strong>Recording &gt; Check last recording…</strong>
-(<strong>Ctrl+Shift+F5</strong>) reads the saved file’s check, looks at
-a few moments of the picture, and finds the words you expect on screen,
-all on this computer. <strong>Copy Report</strong> copies the result for
-a bug report. <strong>View &gt; Recording details</strong> shows the
-setup and the last message, <strong>File &gt; Open save folder</strong>
-opens your recordings, and <strong>Help &gt; Repeat last
-announcement</strong> says Capture’s last message again.</p>
-<p>If you want a second opinion, the <strong>AI</strong> menu offers
-<strong>Ask About a Moment…</strong> (<strong>Ctrl+F5</strong>), which
-asks an AI about one moment of the recording only after you approve the
-exact picture and question. <strong>Ask…</strong>
-(<strong>Ctrl+6</strong>) asks about the last check, and it answers with
-the AI you picked in <strong>Choose Your AI…</strong>
-(<strong>Ctrl+4</strong>). One choice is the free AI the QUILL project
-hosts; you can also use your own ChatGPT subscription or your own AI
-key. <strong>Which AI Am I Using</strong> (<strong>Ctrl+8</strong>)
-tells you which one is active, and an Accounts and Usage submenu holds
-the rest. In Safe Mode, or with AI turned off, nothing is sent.</p>
-<h2 id="going-live">Going live</h2>
-<p><strong>Broadcast &gt; Go live…</strong>
-(<strong>Ctrl+Alt+Shift+G</strong>) sends your microphone, programs,
-system sound or screen reader, each at its own level, to your Icecast or
-SHOUTcast server. It is QUILL Studio’s broadcasting, shared, so the
-window, the check and every spoken sentence are the same in both apps,
-and a server’s password set up in one works in the other. Choose the
-microphone for the stream in the live window. It is remembered by name,
-and if it is not connected, the check stops rather than quietly using a
-different one.</p>
-<p>You can send to several servers at once. Add servers or mounts under
-<strong>Other servers</strong>, each with its own name, password, secure
-connection and, if you like, its own sound quality, such as a small
-stream for phones beside the main one. Each server has its own
-connection, so one that drops, or refuses its password, costs only its
-own listeners, and Capture names it when it speaks about it.</p>
-<p>Your screen reader stays off the air. If a second screen reader is
-running, or one starts during the show, system sound is silenced for
-listeners at once, with a sentence saying why, until it closes. The
-check tells you which reader is being kept out.</p>
-<p>While you are live:</p>
+<h3 id="choose-it-and-keep-it">Choose it, and keep it</h3>
+<p>Check <strong>Include microphone</strong>, then choose one in
+<strong>Microphone device</strong>. <strong>Windows default
+microphone</strong> says which one that is right now. Once a take
+starts, the device does not change, even if Windows changes its
+default.</p>
+<h3 id="clean-up-your-voice">Clean up your voice</h3>
+<p><strong>Microphone sound</strong>, on Options, has gain, a rumble
+filter, a gate, a compressor and a limiter. The rumble filter and
+limiter are on to begin with. You hear each change at once, and it
+applies to recordings and broadcasts.</p>
+<p><strong>Microphone channels</strong> is for a two-input interface.
+Record both inputs mixed, or only the one your microphone is plugged
+into.</p>
+<h3 id="hear-yourself">Hear yourself</h3>
+<p><strong>Mix &gt; Hear my microphone</strong> plays your microphone to
+you. Use headphones, or it will howl.</p>
+<h3 id="hide-devices-you-never-use">Hide devices you never use</h3>
+<p>In <strong>File &gt; Preferences</strong>, <strong>Devices</strong>,
+<strong>Manage hidden devices</strong> hides a microphone or camera in
+Capture only.</p>
+<h2 id="mix-each-source">Mix each source</h2>
+<h3 id="sources-being-recorded">Sources being recorded</h3>
+<p>The list at the top of <strong>Mix and Rehearse</strong> has a row
+for every source, and reads its level, stereo position, track and
+effects. The controls after it change the row you chose:</p>
 <ul>
-<li><strong>Hear the broadcast</strong> (<strong>Alt+Shift+H</strong>)
-plays it on your headphones exactly as listeners hear it.</li>
-<li><strong>Who is listening</strong>
-(<strong>Ctrl+Alt+Shift+A</strong>) gives the listener counts from each
-server.</li>
-<li><strong>Mute everything public</strong>
-(<strong>Ctrl+Alt+Shift+Z</strong>) silences the stream while the saved
-copy keeps recording.</li>
-<li><strong>Stop the live broadcast</strong>
-(<strong>Ctrl+Alt+Shift+E</strong>) ends the show.</li>
+<li><strong>Level</strong> (Alt+L), from 0 to 200 percent</li>
+<li><strong>Stereo position</strong> (Alt+P), from full left to full
+right</li>
+<li><strong>Track</strong> (Alt+T)</li>
+<li><strong>Effects</strong> (Alt+E)</li>
 </ul>
-<p>Capture can keep a saved copy while you are live, as FLAC, WAV or
-MP3, in one file or a new file every 15 to 120 minutes, written
-separately so a slow connection never touches it. With Loudness on, the
-saved copy gets the same loudness as the stream. Titles for listeners
-can be typed in the live window or taken from a now-playing file your
-music player writes; they go to every server and are listed with their
-times beside the saved copy.</p>
-<p>Connections can be secure, and a check before you go live blocks the
-show if something is wrong, naming each warning. You can privately test
-every server first, you only count as on air once sound reaches a
-server, and a dropped connection is retried with growing pauses.
-Recording and broadcasting happen one at a time, and closing Capture
-while live asks first.</p>
-<h2 id="finding-your-way-around">Finding your way around</h2>
-<p><strong>Help &gt; Guided Setup…</strong> walks you to a first
-recording. <strong>Help &gt; Command Palette…</strong>
-(<strong>Ctrl+Shift+P</strong>) finds any action by name,
-<strong>F1</strong> gives help for the window and the control you are
-on, and <strong>File &gt; Preferences…</strong>
-(<strong>Ctrl+,</strong>) lets you search by setting or browse by
-category. Announcements from a menu wait until the menu has closed, so
-your screen reader no longer cuts them off. If you turn on the tray
-menu, it gives you the recording status, Check, Record checked setup,
-Pause, Hide, Mute, Stop and save, and Play last file.</p>
-<h2 id="experimental-recording-one-window">Experimental: recording one
-window</h2>
-<p>Recording one window, all of one program’s windows, or two windows
-side by side is built, but it is off to begin with. Its whole purpose is
-to keep the rest of your screen private, and that has not yet been
-checked on enough real Windows computers and with every screen reader.
-If you would like to try it, turn on <strong>Offer recording one window
-or an app’s windows</strong> under <strong>Experimental</strong> in
-Preferences. It never falls back to recording the whole screen. The user
-guide lists what it promises and what Windows itself limits, such as
-menus being separate windows.</p>
-<h2 id="what-still-needs-checking">What still needs checking</h2>
-<p>Before QUILL Capture has a public release, several things need
-hands-on checks on real computers: installed recording on 64-bit
-Windows, how JAWS, NVDA and Narrator behave, the boundaries between
-programs’ sound, hiding the picture while live, global shortcuts
-arriving from other programs, the runtime setup, the installer and the
-update downloads. Until then, this page makes no promise of a release
-date, an installer or automatic updates.</p>
+<h3 id="effects-for-each-source">Effects for each source</h3>
+<p>Compression, a gate, a bass cut and a limiter are heard while you
+rehearse and recorded as they sound. Equalization, a de-esser, noise
+reduction, hum removal and loudness are applied when the recording is
+saved.</p>
+<h3 id="separate-tracks">Separate tracks</h3>
+<p>For a multitrack editor, choose <strong>Separate tracks</strong>, or
+<strong>Both</strong>, in <strong>File &gt; Preferences</strong>,
+<strong>File format</strong>, <strong>Sound tracks</strong>. Each track
+is a WAV file beside the recording. They all start together and are the
+same length, so they line up.</p>
+<h3 id="hear-the-mix-before-you-record">Hear the mix before you
+record</h3>
+<p><strong>Ctrl+F8</strong> rehearses the mix on your headphones while
+you change it, and <strong>Ctrl+Shift+F8</strong> stops.
+<strong>Recording &gt; Five-second rehearsal</strong> makes a short file
+instead, with the picture too. Play it with <strong>Play last
+file</strong>, and delete it with <strong>Discard last
+rehearsal</strong>.</p>
+<h2 id="while-you-record">While you record</h2>
+<h3 id="warnings">Warnings</h3>
+<p>Capture tells you once when the microphone sends nothing for three
+seconds, and once more when sound returns. It does the same for a black
+or frozen picture. A desktop that is simply still is not called
+frozen.</p>
+<h3 id="ask-what-is-being-recorded">Ask what is being recorded</h3>
+<p><strong>Alt+Shift+A</strong> says the microphone and each program,
+and whether its sound is reaching the recording. <strong>F6</strong>
+opens the status bar. Its <strong>Time</strong> cell shows how long you
+have been recording, and never reads itself out.</p>
+<h3 id="mark-a-moment">Mark a moment</h3>
+<p><strong>Ctrl+Alt+Shift+B</strong> marks a place to find again. The
+marks are saved in a CUE sheet beside the recording, and QUILL Studio
+can use them as chapters.</p>
+<h3 id="private-moments">Private moments</h3>
+<p><strong>Hide screen</strong> (Alt+N) records black instead of your
+screen. The camera and sound carry on. <strong>Mute microphone</strong>
+(Alt+M) is separate, and <strong>Alt+Shift+M</strong> mutes every
+program but not the microphone. <strong>Pause</strong> (Alt+U) leaves
+out picture and sound until you resume.</p>
+<h3 id="control-it-from-another-program">Control it from another
+program</h3>
+<p><strong>Recording &gt; Global Recording Shortcuts</strong> gives keys
+to start, rehearse, pause, hide, mute, mark, stop and ask for the
+status, from any program. None are set until you choose them. Capture
+can also sit in the system tray, where its menu has the same
+commands.</p>
+<h2 id="save-the-recording">Save the recording</h2>
+<h3 id="your-name-folder-and-format">Your name, folder and format</h3>
+<p>Press <strong>Ctrl+Shift+S</strong> or <strong>F12</strong> for
+<strong>File &gt; Save recording as</strong>. <strong>Save as
+type</strong> sets the format and quality together:</p>
+<ul>
+<li>WAV, 16 or 24-bit</li>
+<li>FLAC</li>
+<li>MP3, from 32 kbps for speech up to 320</li>
+<li>M4A, Opus or Ogg Vorbis</li>
+<li>MP4, as recorded, when there is a picture</li>
+</ul>
+<p>When it is done, Capture says one sentence, such as “Saved
+interview.mp3, MP3 64 kbps, 12 minutes.” <strong>Ctrl+S</strong> saves
+again in the same place. <strong>Escape</strong> stops a save and
+removes only the unfinished file.</p>
+<h3 id="a-take-you-have-not-saved">A take you have not saved</h3>
+<p>Before it closes, or records another take, Capture asks:
+<strong>Save</strong>, <strong>Don’t Save</strong> or
+<strong>Cancel</strong>. <strong>Don’t Save</strong> does not delete the
+take. It stays in the recordings folder.</p>
+<h3 id="edit-it-or-go-again">Edit it, or go again</h3>
+<p>After a take, <strong>Edit in Studio</strong> (Alt+S) opens it in
+QUILL Studio, if you have it. <strong>Record again</strong> (Alt+G)
+makes another take with the same choices.</p>
+<h2 id="check-what-you-recorded">Check what you recorded</h2>
+<h3 id="on-your-computer">On your computer</h3>
+<p><strong>Ctrl+Shift+F5</strong> opens <strong>Check last
+recording</strong>. It says whether the file has the picture and sound
+you chose, looks at a few moments of the picture, and finds the words
+you expect on screen. Nothing is sent. <strong>Copy Report</strong>
+copies the result.</p>
+<h3 id="with-an-ai-if-you-want">With an AI, if you want</h3>
+<p><strong>Ctrl+F5</strong> asks an AI about one moment of the picture.
+Capture shows you the exact picture details and question first, and
+sends nothing until you choose Yes. This needs your ChatGPT plan or your
+own AI key. <strong>Ctrl+6</strong> asks about the last check, without
+the picture or the recording.</p>
+<p>In Safe Mode, or with AI turned off, nothing is sent.</p>
+<h2 id="go-live">Go live</h2>
+<p>Press <strong>Ctrl+Alt+Shift+G</strong> for <strong>Broadcast &gt; Go
+live</strong>. Capture sends your microphone, programs and system sound
+to your own Icecast or SHOUTcast server, each at its own level. It uses
+the same window as QUILL Studio, and a server’s password saved in one
+works in the other. You can record or broadcast, but not both at
+once.</p>
+<h3 id="check-before-you-go-on-air">Check before you go on air</h3>
+<p><strong>Check</strong> (Alt+K) lists what listeners will hear, and
+anything that is wrong. <strong>Test the connection</strong> (Alt+O)
+tries each server without anyone hearing. Capture says “On air” only
+once sound is reaching a server, and tries again if a connection
+drops.</p>
+<h3 id="several-servers-at-once">Several servers at once</h3>
+<p>Add more under <strong>Other servers</strong>, each with its own
+name, password and sound quality, such as a smaller stream for phones.
+If one drops, the others carry on, and Capture names the one with the
+problem.</p>
+<h3 id="your-screen-reader-stays-off-the-air">Your screen reader stays
+off the air</h3>
+<p>System sound leaves your screen reader out. If a second screen reader
+starts, system sound goes silent for listeners until it closes, and
+Capture says why. You can put your screen reader in on purpose; Capture
+asks first.</p>
+<h3 id="while-you-are-live">While you are live</h3>
+<ul>
+<li><strong>Alt+Shift+H</strong> lets you hear what listeners hear, on
+headphones.</li>
+<li><strong>Ctrl+Alt+Shift+A</strong> says how many people are
+listening.</li>
+<li><strong>Ctrl+Alt+Shift+Z</strong> mutes everything public. Press it
+again for sound.</li>
+<li><strong>Ctrl+Alt+Shift+E</strong> ends the show.</li>
+</ul>
+<h3 id="keep-a-copy-and-send-titles">Keep a copy, and send titles</h3>
+<p><strong>Save a copy of the show on this computer</strong> writes
+FLAC, WAV or MP3, as one file or a new one every 15 to 120 minutes.
+Muting the stream does not mute the copy. Type the title listeners see
+in the live window, or let Capture read it from a text file your music
+player writes.</p>
+<h2 id="find-your-way-around">Find your way around</h2>
+<ul>
+<li><strong>F1</strong> says what the control you are on does, and what
+the window is for.</li>
+<li><strong>Ctrl+Shift+P</strong> finds any command by name.</li>
+<li><strong>Ctrl+,</strong> opens Preferences, where you can search for
+a setting.</li>
+<li><strong>Help &gt; Repeat last announcement</strong> says the last
+message again.</li>
+</ul>
+<h2 id="record-one-window-experimental">Record one window
+(experimental)</h2>
+<p>Capture can record one window, all of one program’s windows, or two
+windows side by side, and nothing else on your screen. We have not yet
+tested this on enough computers to promise that it keeps the rest
+private, so it is off to begin with.</p>
+<p>To try it, open <strong>File &gt; Preferences</strong>, go to
+<strong>Experimental</strong> and check <strong>Offer recording one
+window or an app’s windows</strong>. Do not use it near anything private
+yet. If a window cannot give its own picture, Capture stops. It never
+records the whole screen instead.</p>
 <h2 id="the-portable-edition">The portable edition</h2>
-<p>The portable edition keeps its settings, temporary files and default
-recordings beside the program, in a folder called <code>data</code>.</p>
+<p>The portable edition keeps its settings, temporary files and
+recordings in a folder called <code>data</code>, beside the program.</p>
+<h2 id="more-help">More help</h2>
+<p>The <a href="userguide.html">user guide</a> has the steps for
+everything here, and the <a href="keyboard-reference.html">keyboard
+reference</a> lists every key. If you get stuck, write to <a
+href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>
 </html>

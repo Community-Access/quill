@@ -10,6 +10,10 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | --- | --- |
 | F1 | Help for the focused control. |
 | Ctrl+F1 | Open the user guide. |
+| Ctrl+Shift+F1 | What's new in this version. |
+| Alt+Shift+F12 | Changelog: what changed in every version. |
+| Alt+Shift+/ | Key card: the most useful keys on one page. |
+| Ctrl+Alt+Page Down | Family news. |
 | F3 | Find the next match on any page. |
 | Shift+F3 | Find the previous match on any page. |
 | F4 | Refresh scanners, including installed TWAIN sources. |
@@ -55,7 +59,7 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | Ctrl+Shift+F | Replace the page's picture from a file. |
 | Alt+Shift+Z | Undo image change. |
 | Ctrl+Shift+F12 | Revert to the original image, after asking. |
-| Ctrl+Alt+B | Business Cards to Contacts (Experimental), when enabled in Scan > Experimental Features. |
+| Ctrl+Alt+B | Business Cards to Contacts (Experimental), once you turn it on in **Scan > Experimental Features** (Alt+S, then X). |
 | Ctrl+Shift+B | Diagnose blank page: why Scan judged a page blank, and what to try. |
 | Shift+F12 | Repeat the last message. |
 | Escape | Stop a scan, recognition, queue or export that is running. |
@@ -83,6 +87,8 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | Ctrl+Shift+P | Find a Setting or Command. |
 | Ctrl+Alt+U | Check for updates. |
 | Ctrl+Alt+F2 | Report an issue to QUILL support, in your own mail program. |
+| Ctrl+Shift+F10 | Back up family settings. |
+| Ctrl+Shift+F11 | Restore family settings. |
 | Shift+F10 or the Applications key | Open the context menu for the focused control. |
 | Alt+F4 | Close QUILL Scan. |
 
@@ -303,23 +309,34 @@ selected pages**, **Read all waiting pages**, **Review batch pages** and
 Alt+R or Enter retries the selected job, Alt+M or Delete removes it, and Escape
 closes the window.
 
-On Windows with wxPython 4.4 or newer, in the checked page or photo list,
-Tab moves among the list, bulk actions and the read-only summary; Up and Down
-move through rows; Space checks or unchecks the focused row. Check all,
-Clear checks and Invert checks modify selections without starting work.
-Review the summary, then choose Continue with checked pages, or Import selected
-for phone photos. Escape cancels the page selection. Older installations retain
-the existing native chooser.
-
 Ctrl+Shift+O also accepts TXT, Markdown and `.qscan`. **Save folder as separate
 documents** saves one `.qscan` per file in a folder, and **Watch folders
-(preview)** stages files from folders you choose. Escape stops the current queue. Enter in page review jumps to the
-selected editor. F9 reports status. Ctrl+Shift+S saves the session after the
+(preview)** stages files from folders you choose. Escape stops the current queue. Enter in
+page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the
 queue finishes; Ctrl+O reopens it.
+
+## Lists with check boxes
+
+**Read selected pages**, **Save all text**, **Export selected page images** and
+**Connected phone photos** use these keys.
+
+| Key | Action |
+| --- | --- |
+| Up and Down Arrow | Move through the list. |
+| Space | Check or uncheck the row. |
+| Alt+P | Move to the list. |
+| Alt+K | Check all. |
+| Alt+H | Clear checks: uncheck every row. |
+| Alt+V | Invert checks. |
+| Tab | Move on to the buttons, then to **Checked items summary**, which names every checked row. |
+| Escape | Close without going ahead. |
+
+**Continue with checked pages**, or **Import selected** for phone photos, goes
+ahead.
 
 ## Book, Find and feeder
 
-- **Ctrl+Shift+F5** captures one page using the saved Book preset. Listen for the page-stored cue before turning the page; wait for OCR to finish before pressing Ctrl+Shift+F5 again. (It was F8 before 1.3.0; F8 starts a selection in QUILL and QUILL Lite, so Scan leaves it alone.)
+- **Ctrl+Shift+F5** captures one page using the saved Book preset. Listen for the page-stored cue before turning the page; wait for OCR to finish before pressing Ctrl+Shift+F5 again.
 - **Scan > Book mode: F5 scans the next book page** makes F5 do the same with the chosen flatbed and your current settings.
 - **Ctrl+F** finds a phrase across all page editors. Arrows choose a result, Enter selects it, and **Edit > Return from document match** restores the earlier selection. **F3** and **Shift+F3** move to the next and previous match.
 - **Scan > Scan from feeder** opens the source and side chooser. Arrows choose an advertised mode, Enter starts, Escape stops. F9 reports status. Afterwards F5 runs the same feeder again until you choose a flatbed. Save retained pages after the operation finishes.
@@ -398,14 +415,48 @@ Open the Read menu or command palette and choose **Try online OCR**. Use arrows 
 
 **Shift+F10** on the page list, then **Alternative text for page image**, opens the description review. Tab moves through Purpose, Nearby context, Description length, Suggest alt text, Alternative text (Alt+T), Save alternative text as, Copy picture with description (Alt+W) and Close. A suggestion arrives in the Alternative text box itself. Escape closes and keeps the text with the page.
 
+## Business Cards to Contacts (Experimental)
 
-## Business Cards to Contacts (Experimental) review
+Turn it on in **Scan > Experimental Features** (Alt+S, then X), then press
+**Ctrl+Alt+B**. These keys work in the review window.
+
+### Move, read and save
 
 | Key | Action |
 | --- | --- |
-| Page Up / Page Down | Previous / next card. |
-| Alt+R | Read recognized card text and evidence. |
-| Ctrl+Shift+R / Ctrl+Shift+L | Turn current card right / left and reread locally. |
-| Ctrl+S | Export the explicitly reviewed contacts. |
-| Escape | Cancel an active reading or close the review after confirmation. |
+| Page Down or Alt+T | Next card. |
+| Page Up or Alt+P | Previous card. |
+| Alt+R | Read card text: everything Scan read, and what it was unsure of. |
+| Alt+V | I have verified these contact details. |
+| Alt+S | Skip this card. |
+| Ctrl+S or Alt+A | Save contacts as vCard files. |
+| Alt+B | Report a problem. |
+| Escape or Alt+O | Stop a reading that is running, or close the review after asking. |
 | F1 | Help for the focused control. |
+
+### Change the card's picture
+
+| Key | Action |
+| --- | --- |
+| Ctrl+Shift+R or Alt+G | Turn card right and read it again, after asking. |
+| Ctrl+Shift+L or Alt+H | Turn card left and read it again, after asking. |
+| Alt+Y | Rescan this card, from the flatbed or a file. |
+| Alt+K | Add back: add the other side of this card. |
+| Alt+Z | Select other side. |
+| Alt+U | Undo last reading. |
+
+### Contact fields
+
+| Key | Field |
+| --- | --- |
+| Alt+F | First name. |
+| Alt+L | Last name. |
+| Alt+J | Job title. |
+| Alt+C | Company. |
+| Alt+W | Work phones, one on each line. |
+| Alt+M | Mobile phones, one on each line. |
+| Alt+X | Fax numbers, one on each line. |
+| Alt+E | Emails, one on each line. |
+| Alt+I | Website. |
+| Alt+D | Address. |
+| Alt+N | Note. |

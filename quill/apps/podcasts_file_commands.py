@@ -39,11 +39,6 @@ CAST_FILE_COMMANDS: tuple[tuple[str, str, str], ...] = (
         "Export Listening Notes...",
         "podcast_export_listening_notes",
     ),
-    (
-        "podcasts.pinned_playback",
-        "Pinned Listening...",
-        "podcast_open_pinned_playback",
-    ),
     ("podcasts.hide_episode", "Hide Episode", "podcast_hide_episode"),
     ("podcasts.show_hidden_episodes", "Show Hidden Episodes...", "podcast_show_hidden_episodes"),
     ("podcasts.start_over", "Start from the Beginning", "podcast_start_over"),
@@ -55,15 +50,23 @@ CAST_FILE_COMMANDS: tuple[tuple[str, str, str], ...] = (
 )
 
 #: The Edit menu's rows, in order: (label, command id). Undo, History and
-#: Dictate Here keep U, H and D; these take F, A and R.
+#: Dictate Here keep U, H and D; these take F, A and R. Each follows the area
+#: that owns its command, and an export also needs what it exports.
+#: Pinned Listening is not offered: its window only keeps a list nothing can
+#: play yet (quill/core/pinned_playback.py, whose saved list is left alone).
 _EDIT_ROWS: tuple[tuple[str, str], ...] = (
     ("Copy &Files", "podcasts.copy_files"),
     ("Copy &All Files", "podcasts.copy_all_files"),
     ("Copy Files to a D&rive or Folder...", "podcasts.copy_files_to_folder"),
     ("Export Listening &Queue...", "podcasts.export_listening_queue"),
     ("Export Listening &Notes...", "podcasts.export_listening_notes"),
-    ("Pinned &Listening...", "podcasts.pinned_playback"),
 )
+
+
+_EDIT_ROWS_ALSO_NEED: dict[str, str] = {
+    "podcasts.export_listening_queue": "queue",
+    "podcasts.export_listening_notes": "notes",
+}
 
 
 class CastFileCommandsMixin:
@@ -85,9 +88,15 @@ class CastFileCommandsMixin:
         """Copy Files, Copy All Files and the folder copy, after Undo in the Edit menu."""
         import wx
 
+        from quill.core.podcasts.cast_features import area_for_command
+        from quill.ui.podcasts.feature_rows import area_on
+
         edit_menu.AppendSeparator()
         handlers = {command_id: handler for command_id, _title, handler in CAST_FILE_COMMANDS}
         for label, command_id in _EDIT_ROWS:
+            needs = (area_for_command(command_id) or "", _EDIT_ROWS_ALSO_NEED.get(command_id, ""))
+            if not all(area_on(self, area) for area in needs):
+                continue
             item_id = wx.NewIdRef()
             self._keep_menu_ids(item_id)  # type: ignore[attr-defined]
             edit_menu.Append(item_id, self._menu_label(label, command_id))  # type: ignore[attr-defined]
@@ -154,12 +163,6 @@ class CastFileCommandsMixin:
             self._announce("No podcast listening notes to export.")
             return False
         return export_listening_notes(self, notes)
-
-    def podcast_open_pinned_playback(self) -> None:
-        """Open the named pinned listening-slot manager."""
-        from quill.ui.pinned_playback_ui import open_pinned_playback
-
-        open_pinned_playback(self.frame, announce=self._announce)
 
     def podcast_hide_episode(self) -> None:
         """Hide Episode on the selected episode row (or rows)."""

@@ -233,7 +233,9 @@ def recognize_card(image: Path, prefs: Preferences, cancel: Event) -> OcrResult:
     """Private card OCR needs measured line confidence, not guessed orientation."""
     engine = legacy_engine_id(prefs.engine)
     if engine == DOCLING_ID:
-        raise RecognitionError("Choose a nongenerative local OCR model for business cards.")
+        raise RecognitionError(
+            "Choose a text reading model other than Granite Docling for business cards."
+        )
     if engine != TESSERACT_ID:
         return recognize(image, prefs, cancel)
     from quill.io.tesseract_ocr import _parse_tsv

@@ -8,14 +8,23 @@ It is part of the QUILL family, from Community Access. If you also use QUILL
 or Quill Radio, they share one library with Cast: follow a podcast in one and
 it is there in the others.
 
-## Version 2.1.0
+## New in version 2.1.0
 
-This is development source, not a release. The published version remains 2.0.1 until the review and release gates are complete. See [2.1.0 review notes](docs/release-notes-2.1.0.md).
+- **Interface Profiles** show as much or as little of Cast as you like:
+  Simple, Standard, Advanced, or your own.
+- **Customize Features** now shortens every menu when you switch a feature off.
+- **Play in This Order** plays one podcast from the top of its list to the
+  bottom.
+- **Play Checked Chapters** plays only the chapters you check.
+- **Mark Episodes** acts on episodes anywhere in a list, all at once.
+- **Collections** follow a publisher's whole list of podcasts.
+- **Transcribe Episode** works on the episode you are on, even while another
+  plays.
+- **Post What's Playing to Mastodon** writes the post, and you send it.
+- **Carry My Place Between Machines** opens again.
 
-## Published version 2.0.1
-
-What's new is in [the release notes](docs/release-notes-2.0.md) and
-[the announcement](docs/announcement-2.0.md).
+[What's New](docs/whats-new-2.1.0.md) is the short version, and the
+[release notes](docs/release-notes-2.1.0.md) have the details.
 
 ## What you can do with it
 
@@ -33,12 +42,13 @@ What's new is in [the release notes](docs/release-notes-2.0.md) and
 - Start the installed copy with Windows when you sign in, if you choose. This
   setting applies only to your Windows account; portable copies do not add a
   startup entry.
-- Turn off anything you do not use. Customize Features hides a whole feature,
-  menu rows and all.
+- Turn off anything you do not use. Customize Features takes a whole feature off
+  the menu bar and the Shift+F10 menus. Just Listen and Earshot-like are
+  ready-made sets.
 - Add your own recordings and audiobooks as Personal Audio.
-- Select a downloaded episode. Press Alt+Shift+T for a transcript or
-  Alt+Shift+H for one chapter. Choose a local model to work offline.
-  Press Alt+Shift+R to read the episode and Alt+A to save a copy.
+- Turn an episode into text with Alt+Shift+T, or one chapter with
+  Alt+Shift+H. Choose a local model to work offline. Press Alt+Shift+R to read
+  the transcript and Alt+A to save a copy.
 
 ## Install
 
@@ -55,7 +65,10 @@ separate, optional download (about 121 MB).
 ## Documentation
 
 - [User Guide](docs/userguide.md): start here.
-- [Release Notes](docs/release-notes-2.0.md): what QUILL Cast 2.0.0 can do.
+- [What's New](docs/whats-new-2.1.0.md): version 2.1.0 in two minutes.
+- [Release Notes](docs/release-notes-2.1.0.md): everything new in 2.1.0.
+- [Release Notes for 2.0](docs/release-notes-2.0.md): what QUILL Cast 2.0
+  brought.
 - [Tutorials](docs/tutorials.md): the guided lessons that are also in Help > Tutorials.
 
 Questions, or something not working? Write to support@community-access.org

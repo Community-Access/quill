@@ -87,7 +87,7 @@ DESTINATIONS: tuple[Destination, ...] = (
 DESTINATION_AREAS: dict[str, str] = {
     "queue": "queue",
     "downloads": "downloads",
-    "bookmarks": "notes",
+    "add": "directory",
     "statistics": "statistics",
     "lineups": "lineups",
     "notes": "notes",

@@ -149,7 +149,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Listening Statistics",),
         summary=(
             "Find out how much you have listened, by station and by network, "
-            "save it as a spreadsheet, and learn exactly what counts as "
+            "save it as a spreadsheet, and check exactly what counts as "
             "listening."
         ),
         steps=(

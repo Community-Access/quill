@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 8: Reading, reviewing and listening</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -268,7 +274,9 @@ when you press it again.</li>
 <li><strong>Voice…</strong> and <strong>Settings…</strong> choose the
 voice and how fast, how loud and how high it speaks.</li>
 <li><strong>Generate Audio…</strong> saves the reading as a sound file
-instead of playing it, described below.</li>
+instead of playing it. See <a
+href="#save-your-document-as-a-sound-file">Save your document as a sound
+file</a>, later in this chapter.</li>
 <li><strong>Announcement Backend…</strong> chooses how QUILL’s own short
 messages reach you: automatically, through your screen reader, or on the
 status bar only.</li>
@@ -281,23 +289,13 @@ document.</li>
 <code>Shift+R</code>) stops the current reading straight away.</li>
 <li><strong>Say Selected</strong> (<code>Ctrl+Shift+Y</code>) reads the
 text you have selected.</li>
-<li><strong>Read All</strong> (<code>Alt+F8</code>) reads from the
-cursor to the end of the document.</li>
+<li><strong>Read All</strong> (<code>Alt+F8</code>) reads the whole
+document from the top, wherever your cursor is.</li>
 <li><strong>OCR Image…</strong>, <strong>OCR Clipboard Image</strong>
 and <strong>OCR Screen Capture…</strong> turn a picture of text into
 text you can read. There is more on them under OCR Image, later in this
 chapter.</li>
 </ul>
-<p><strong>Generate Audio…</strong> makes a recording of your document
-in your Read Aloud voice. It uses the selection if you have one, and the
-whole document if you do not. Choose a name and a type in the save
-window: a Wave file always, and MP3, M4A, M4B audiobook, OGG, Opus or
-FLAC as well when the free ffmpeg tool is on your computer. Before
-saving, choose <strong>Preview document</strong> to hear a short passage
-with the exact selected export voice and settings, or choose
-<strong>Save audio</strong> to begin the full conversion. Preview does
-not save a recording and can be stopped. Making audio from your
-documents, later in this chapter, covers the bigger jobs.</p>
 <p>There is one setting worth knowing about. <strong>Move cursor to
 follow Read Aloud</strong> (in <strong>Settings &gt; Read
 Aloud</strong>) makes the cursor select each sentence as it is read, so
@@ -448,14 +446,16 @@ data.</li>
 audiobook export, and batch speech all speak it correctly.</p>
 <h3 id="text-cleanup-for-speech">Text cleanup for speech</h3>
 <p>Real documents are full of typography that trips up speech engines.
-The optional <strong>text cleanup</strong> pass (turn it on in Read
-Aloud settings) fixes curly quotes, em and en dashes, ellipses,
-invisible spaces, ligatures, bullets, symbols, fractions, and emoji, the
-same way every time. It also speaks <strong>phone numbers, emails, and
-URLs</strong> clearly. For each type you choose whether to announce it,
-speak it, or speak it and then repeat it, which makes an address easy to
-catch. Cleanup runs first, before anything else, so live Read Aloud and
-batch export sound the same.</p>
+When QUILL makes a sound file, a <strong>text cleanup</strong> pass
+deals with curly quotes, em and en dashes, ellipses, invisible spaces,
+ligatures, bullets, symbols, fractions and emoji, and makes phone
+numbers, email addresses and web addresses clearer. It is on by default,
+and it changes only what is spoken, never your document.</p>
+<p>Live Read Aloud leaves out Markdown punctuation and uses your
+pronunciations, but does not run this cleanup, so a saved recording can
+say a symbol or an address a little differently from live reading. A
+preview does run it, so the preview tells you how the recording will
+sound.</p>
 <h3 id="teaching-quill-how-to-say-a-word">Teaching QUILL how to say a
 word</h3>
 <p><strong>Tools &gt; Speech &gt; Manage Pronunciations…</strong>
@@ -935,6 +935,105 @@ documents</h2>
 whole folder, or a chaptered audiobook ready to publish. This section is
 for when you want something to keep, share or put on a phone. Live
 listening is Read Aloud, earlier in this chapter.</p>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Choose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This document, or the selection, in your Read Aloud voice</td>
+<td><strong>Tools &gt; Speech &gt; Export to Speech Audio…</strong></td>
+</tr>
+<tr>
+<td>This document, or the selection, in a cloud voice</td>
+<td><strong>AI &gt; Read Aloud &gt; Export Document as
+Audio…</strong></td>
+</tr>
+<tr>
+<td>This document, read in another language</td>
+<td><strong>Tools &gt; Speech &gt; Export to Translated Speech
+Audio…</strong></td>
+</tr>
+<tr>
+<td>A folder of documents, or an audiobook with chapters</td>
+<td><strong>Tools &gt; Speech &gt; Audiobook &amp; Batch
+Speech…</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="save-your-document-as-a-sound-file">Save your document as a
+sound file</h3>
+<p>This makes one recording of the document you are in, in the voice
+Read Aloud uses. The voices for this run on your own computer, so no
+text is sent anywhere and it costs nothing.</p>
+<ol type="1">
+<li>Select the part you want. To record the whole document, select
+nothing.</li>
+<li>Choose <strong>Tools &gt; Speech &gt; Export to Speech
+Audio…</strong>. <strong>Tools &gt; Reading and Dictation &gt; Read
+Aloud &gt; Generate Audio…</strong> is the same command.</li>
+<li>Type a name, choose the type of file, and press <code>Enter</code>.
+Nothing is saved yet.</li>
+<li>QUILL asks whether to save the recording or hear a sample first.
+Choose <strong>Preview document</strong> to listen, or <strong>Save
+audio</strong> to make the recording. <strong>Cancel</strong> stops
+here.</li>
+<li>You can keep working while the recording is made. When it is ready,
+QUILL says “Speech generation complete” and the name of the file.</li>
+</ol>
+<p><strong>The types you can choose.</strong> Wave is always there. MP3,
+M4A, M4B audiobook, OGG, Opus and FLAC are there as well when the free
+FFmpeg tool is on your computer. Add it with <strong>Help &gt; Download
+Optional Components…</strong>.</p>
+<p><strong>Which voice you hear.</strong> It is the voice, speed and
+volume set for Read Aloud. Change them with <strong>Tools &gt; Reading
+and Dictation &gt; Read Aloud &gt; Voice…</strong> and
+<strong>Settings…</strong>, or export straight from the <strong>Speech
+and Dictation</strong> window. The Windows system voice, DECtalk, Piper,
+Kokoro, Phonon and eSpeak NG can all save a file. If Read Aloud is set
+to ElevenLabs or to the macOS system voice, QUILL tells you that voice
+cannot save to a file here. Choose another voice, or use the cloud
+export below for ElevenLabs.</p>
+<p><strong>What is read.</strong> Markdown and HTML marks are left out,
+text cleanup runs, and your pronunciation dictionaries are used.</p>
+<h4 id="hear-a-sample-first">Hear a sample first</h4>
+<p><strong>Preview document</strong> plays the opening of what you are
+about to record, up to 400 characters, in the same voice and with the
+same settings as the finished file. Use it to catch a wrong voice, a
+speed that is too fast, or a name that needs a pronunciation entry,
+before you wait for a long document.</p>
+<ul>
+<li>A <strong>Speech audio progress</strong> window stays open while the
+sample is made and played. Press <strong>Cancel</strong> or
+<code>Escape</code> to stop it. If the sample is still being made, the
+window waits for that to finish and then closes without playing it.</li>
+<li>If Read Aloud, a voice preview or an AI reading is playing, choosing
+the preview stops the voice preview and the AI reading first. Stop Read
+Aloud yourself with the QUILL key, then <code>Shift+R</code>.</li>
+<li>When the sample ends, QUILL asks the same question again. Play it
+again, save, or cancel and change the voice.</li>
+<li>The sample is a temporary file. QUILL deletes it, and your recording
+is not touched.</li>
+</ul>
+<p>If you hear “Couldn’t preview the speech. Check the selected voice
+and try again”, open <strong>Voice…</strong> and check that the voice
+has been downloaded.</p>
+<h4 id="use-a-cloud-voice-instead">Use a cloud voice instead</h4>
+<p><strong>AI &gt; Read Aloud &gt; Export Document as Audio…</strong>
+makes the recording with Google Gemini or ElevenLabs, using your own
+key. If there is no <strong>Read Aloud</strong> on your AI menu, check
+<strong>AI &gt; Show advanced AI features</strong> first. Gemini saves a
+Wave file and ElevenLabs saves an MP3. It has the same <strong>Preview
+document</strong> and <strong>Save audio</strong> choices.</p>
+<p>The preview and the full recording are approved separately. Each
+time, QUILL tells you which company and model will be used, how many
+characters will be sent and the estimated cost, and the answer starts on
+<strong>No</strong>. A preview sends only its short sample. Cloud export
+is not available in Safe Mode or while you are presenting. Chapter 10,
+under Read Aloud with AI Voice, covers the voices and the key.</p>
 <h3 id="audiobook-and-batch-speech">Audiobook and Batch Speech</h3>
 <p><strong>Tools &gt; Speech &gt; Audiobook &amp; Batch Speech…</strong>
 (<code>Ctrl+Shift+Grave</code> then <code>Y</code>) is the guided home
@@ -1058,7 +1157,7 @@ you want. <strong>Remove language</strong> drops one.</li>
 </ol>
 <p>Voices are offered local ones first (eSpeak speaks nearly every
 language offline, plus any Windows voice installed for that language),
-then the <strong>premium multilingual cloud voices: OpenAI, Gemini, and
+then the <strong>premium multilingual cloud voices: Gemini and
 ElevenLabs</strong>. Those need the matching provider API key, the same
 key the AI Voice feature uses. When you press Start, each document is
 translated and written as
@@ -1759,8 +1858,9 @@ Sleep Timer</strong>) to stop the countdown early.</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
 <p>You can now have QUILL read to you in the voice and language you
-like, and teach it how to say the words it gets wrong. You can inspect a
-character, hear the hidden formatting with Reveal Codes
+like, and teach it how to say the words it gets wrong. You can save a
+document as a sound file, and hear a sample before you do. You can
+inspect a character, hear the hidden formatting with Reveal Codes
 (<code>Alt+F3</code>), read an EPUB by chapter, and step through the
 differences between two documents. You know where QUILL makes
 audiobooks, fixes their chapters and publishes them, and how to keep

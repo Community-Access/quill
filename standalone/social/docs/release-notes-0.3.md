@@ -1,7 +1,6 @@
 # QUILL Social 0.3 Release Notes
 
-Version 0.3.0 (build 2). This first release is being prepared and is not
-published yet.
+Version 0.3.0 (build 2), the first public release.
 
 It is Saturday morning. A friend has posted on Mastodon, your cousin is on
 Bluesky, the community you follow lives on a Lemmy server, and three news
@@ -17,19 +16,15 @@ news feeds together so you can simply read.
 ## Start here
 
 This is QUILL Social's first public release. The number is 0.3, not 1.0, on
-purpose. The reading side is ready for daily use. The writing side works for
-plain text posts, and some of what you will find in the menus is still early.
+purpose. Reading is the part we built first. Writing works for plain text posts,
+and some of what you will find in the menus is still early.
 These notes say plainly which is which.
 
 The short version: add an account, press **F5**, and read. Up and Down move
 between posts. Left and Right read one part of a post at a time: who wrote
-it, the text, the time, and the rest. Enter opens the whole post, and Ctrl+N
-writes a new one. Every command is on a menu, and every menu row says its
+it, the text, the time, and the rest. Tab moves to the whole post in Details, and
+Ctrl+N writes a new one. Every command is on a menu, and every menu row says its
 key.
-
-The chapters below follow a typical visit: getting it, connecting your
-accounts, reading your feeds, listening, finding your way around, writing, and
-then what happens to your information along the way.
 
 ## Getting QUILL Social
 
@@ -171,8 +166,10 @@ letter, then the command's letter. For example, Alt+S and then D opens
 ## Write a post
 
 Press **Ctrl+N** for a new post. In the composer, **Alt+P** publishes now,
-**Alt+S** schedules, **Alt+D** saves a draft, **Alt+A** adds media and
-**Alt+T** edits the selected attachment's description. Escape closes the
+**Alt+S** schedules, **Alt+D** saves a draft, **Alt+A** adds media,
+**Alt+T** edits the selected attachment's description and **Alt+G** asks your AI
+to suggest one. Publishing and scheduling both show a review first, and nothing is
+sent until you choose Yes. Escape closes the
 composer. Later, **Studio > Drafts...** (Ctrl+Shift+D) opens a saved draft
 again.
 
@@ -192,9 +189,20 @@ and **Which AI Am I Using** (Ctrl+F8) tells you which one that is.
 - **Describe a Picture...** (Ctrl+F5) asks before it downloads each picture
   in the selected post, then asks your AI to describe it.
 
+**AI task notifications** can tell you when an answer is ready while you are in
+another program. They are off until you choose a level in Choose Your AI.
+
 Nothing on this menu runs on its own. Separately, **Tools > Summarize this
 feed (AI)** (Ctrl+Alt+R) works entirely on your computer: it lists who posted
 and the first sentence of each post, and sends nothing anywhere.
+
+## Documents linked in a post
+
+**Item > Convert Linked Document with Scribe for Documents...** (Alt+Shift+F6)
+turns a PDF, document or picture linked in the focused post into an accessible
+Word file, web page, EPUB, DAISY book, MP3 or braille file. Scribe for Documents
+is a service from Pneuma Solutions. You sign in to your own Scribe account, and
+nothing is sent until you choose **Send and Convert**.
 
 ## Privacy and accounts
 
@@ -223,7 +231,11 @@ keeps them in its own data folder.
   you turned that on. Feeds must use a secure (https) address.
 - To the AI you chose: only what you ask about, and only when you use a
   command on the AI menu.
-- Open links opens your web browser. Nothing else is sent anywhere.
+- To Scribe for Documents: the address of a linked document, only after you choose
+  Send and Convert.
+- To the signed update feed: a request for the newest version, when you choose
+  Check for Updates.
+- Open links opens your web browser.
 
 ## Known limitations
 
@@ -256,13 +268,19 @@ QUILL Social is 0.3. These are the gaps we know about.
 - **Item > Play media** opens the player, but this version cannot play sound.
 - **Tools > Insights / Analytics** is early and counts mostly the demo
   account's posts.
-- Studio, Approvals, the Safety Center, Notification policies and Plugins
-  work on what is stored on your computer. They are a start, not a finished
-  publishing studio.
+- **The Safety Center does not hide or block anything yet.** It saves filters,
+  mutes and blocks, but your timeline does not use them. Use your network's own
+  site to mute or block someone. Keyword rules in Feed settings do work.
+- Notification policies, Queue schedule and Approvals save your choices, but
+  nothing acts on them yet. Plugins and the Outbox are empty.
+- Mentions and Notifications do not show everything sent to you yet. Check your
+  network's own site for replies you cannot afford to miss.
 - Open conversation shows only the posts already loaded on your computer.
 
 **Keys and help**
 
+- The F1 list also names F6, Shift+F6, Ctrl+1 to Ctrl+9 and Enter. They do nothing
+  yet.
 - Changing a key means editing a file while QUILL Social is closed. There is
   no window for it yet, and **Help > Keyboard Reference** explains how.
 - The Command Center does not list the Feeds, Listen and Find commands yet.
@@ -275,7 +293,9 @@ QUILL Social is 0.3. These are the gaps we know about.
 Press **F1** for the keys in effect now, including any you changed. **Help >
 User Guide** (Ctrl+F1) and **Help > Keyboard Reference** (Ctrl+Shift+F1) open
 in your browser and need no internet connection; the Keyboard Reference lists
-every key, grouped by task, and explains how to change one. **Help > Check for
+every key, grouped by task, and explains how to change one. **Help > What's New**
+(Ctrl+Alt+F1) is the short version of these notes, and **Help > Changelog**
+(Alt+Shift+F12) lists every change. **Help > Check for
 Updates...** (Ctrl+Alt+U) looks for a newer version, and **Help > About**
 (Alt+F1) says which version you have.
 

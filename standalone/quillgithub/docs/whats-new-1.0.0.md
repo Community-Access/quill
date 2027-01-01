@@ -1,17 +1,32 @@
 # What's new in Quill GitHub 1.0.0
 
-Quill GitHub 1.0.0 is the first release of the family's GitHub Workbench as an app of its own: issues, pull requests, workflows and releases, in lists a screen reader reads well.
+This is the first release. Quill GitHub puts issues, pull requests, builds and releases in lists you can read with a screen reader, in one window called the GitHub Workbench.
 
-## Work through issues and pull requests
+## Start here
 
-Browse issues as a list or, in View > Show > As Tree, as a plan you move through with Right and Left. Check titles for duplicates, reuse your own replies, and review changes with a checklist, a patch preview and line references.
+1. Choose File > Manage GitHub Accounts, and sign in through GitHub's own page. You can read public repositories without signing in.
+2. Press Ctrl+Shift+G to open the GitHub Workbench. Once you are signed in, it opens on your Inbox.
+3. Press Shift+F1 on any row to hear everything you can do with it.
 
-## Workflows and releases
+## Issues and pull requests
 
-Choose a workflow starter, add a pinned action or edit Dependabot rules. Verify a downloaded file with GitHub CLI and review the steps to lock a release.
+- Read issues as a list, or as a tree with View > Show > As Tree.
+- Check for duplicates before you post a new issue.
+- Save a reply you use often, and insert it into any comment.
+- Review a pull request line by line, with a checklist and a preview of any suggested change.
 
-## Help that answers
+Properties (Alt+Enter) shows everything about a row, and most of it can be changed there. Ctrl+Z takes back your last change where GitHub allows it.
 
-F1 answers for every control in the Workbench. Help > What's New (Ctrl+Shift+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change, from your own copy or from quillforall.org. Workbench Options is on Ctrl+Comma and the Command Palette on Ctrl+Shift+P, as in every QUILL app.
+## Builds and releases
 
-If you get stuck, Help > Get Help from Support reaches a person, or write to support@community-access.org.
+- What Failed (Ctrl+Shift+W) explains a failed build.
+- Start a workflow from a ready-made one, and edit Dependabot rules in a form.
+- Check where a downloaded release file came from, using GitHub CLI.
+
+## Find your way
+
+F6 moves between parts of the window, and Ctrl+1 to Ctrl+0 go to places such as your Inbox. Navigation Tools (Ctrl+Alt+Shift+N) finds any action by name.
+
+## Help
+
+F1 explains the control you are on. Help > Quill GitHub Guide (Ctrl+F1) opens the full manual in your browser. To reach a person, write to support@community-access.org.

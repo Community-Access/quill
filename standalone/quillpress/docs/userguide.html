@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QuillPress user guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,17 +249,35 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quillpress-user-guide">QuillPress user guide</h1>
+<p>QuillPress is for writing pages and posts, publishing them to your
+own WordPress site, and looking after that site. For more than this
+guide covers, choose <strong>Help &gt; QuillPress Guide</strong>
+(Ctrl+F1), which opens the full manual in your browser.</p>
+<h2 id="your-first-post">Your first post</h2>
+<ol type="1">
+<li>Connect your site, as below.</li>
+<li>Press Ctrl+N. Type a title, and choose <strong>Create</strong>.</li>
+<li>Write your post.</li>
+<li>Press Ctrl+S to save it on your computer. This does not send it to
+your site.</li>
+<li>Choose <strong>File &gt; Publish or Update…</strong>. Check the
+title and site, and confirm.</li>
+</ol>
+<p>You should hear that it was published. Press Ctrl+Shift+I to open it
+in your browser.</p>
+<p>To send it without publishing, choose <strong>File &gt; Save Draft to
+Site</strong> instead.</p>
 <h2 id="connect">Connect</h2>
-<p>Choose File &gt; Connect a Site, enter the site information, and
-verify the connection.</p>
+<p>Choose <strong>WordPress &gt; Connect a Site…</strong>. QuillPress
+opens this for you when no site is connected.</p>
 <h3 id="browser-approval">Browser approval</h3>
-<p>With no connected sites, QuillPress offers Connect at startup. Type
-the public site address without wp-admin and press Enter. Review the
-site in your browser before approving. If automatic return is
-unavailable, paste the application password WordPress shows you. To
-replace one, press Ctrl+Shift+T, select the site and choose Replace
-Application Password. A failed check leaves the saved sign-in in
-place.</p>
+<p>Type the public site address, without wp-admin, and press Enter. Your
+browser opens your site. Sign in there if it asks, and approve the
+connection. If you are not brought back automatically, paste the
+application password WordPress shows you.</p>
+<p>To replace a password later, press Ctrl+Shift+T, select the site and
+choose <strong>Replace Application Password…</strong>. If the new one
+does not work, the old one is kept.</p>
 <h3 id="waiting-sends">Waiting sends</h3>
 <p>Press Ctrl+Shift+D to open a local draft. The waiting list names the
 draft, site, and intended action. The status bar shows the count. When
@@ -285,8 +309,9 @@ Confirm its title and site. Pictures remain in the Media Library. If
 someone changed the draft on the site, open it again to review it. After
 typing, Ctrl+Z undoes your text edits.</p>
 <h2 id="write">Write</h2>
-<p>Choose File &gt; New Post or New Page, write in the editor, and save
-locally.</p>
+<p>Choose <strong>File &gt; New Post…</strong> (Ctrl+N) or <strong>New
+Page…</strong>, and write in the editor. Ctrl+S saves on your computer.
+<strong>Save Draft to Site</strong> sends a draft.</p>
 <h3 id="find-and-open-a-page-or-post">Find and open a page or post</h3>
 <p>Press Ctrl+O and choose a site if asked. Select Type and Status.
 Enter words in Find and press Enter to search the site’s titles and
@@ -331,19 +356,80 @@ changed the site copy, review it before continuing.</p>
 five-minute window or turn it off. When no recent publish applies,
 Ctrl+Z undoes typing. These options reset when the window closes.</p>
 <h2 id="workbench">Workbench</h2>
-<p>Choose WordPress &gt; Open WordPress Workbench to manage sites,
-media, comments, forms and plugin-backed content.</p>
-<h3 id="image-uploads">Image uploads</h3>
-<p>Paste Image and Picture Maker uploads stay with the document that
-started them. If you move to another document while an upload completes,
-QuillPress does not insert the picture or change featured-image metadata
-there. Reopen the original document and insert the completed upload from
-the Media Library.</p>
+<p>Choose <strong>File &gt; WordPress Workbench…</strong> to look after
+your sites: comments, media, people, menus, plugins, appearance and
+settings. It has a tree of places, a list, and the details of the
+selected row. F6 moves between them.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+1</td>
+<td>Needs My Attention</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+1</td>
+<td>Posts</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+2</td>
+<td>Pages</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+3</td>
+<td>Media</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+4</td>
+<td>Comments</td>
+</tr>
+<tr>
+<td>Alt+Enter</td>
+<td>Properties</td>
+</tr>
+<tr>
+<td>Shift+F1</td>
+<td>Everything you can do with the row</td>
+</tr>
+<tr>
+<td>Ctrl+Z</td>
+<td>Takes back your last change to the site</td>
+</tr>
+<tr>
+<td>Ctrl+Comma</td>
+<td>Workbench Options</td>
+</tr>
+</tbody>
+</table>
 <h3 id="bulk-role-changes">Bulk role changes</h3>
-<p>After a bulk Change Role action, Undo restores each person’s exact
-prior role set, including multiple roles or no role. If a person’s role
-changed after the original action, QuillPress leaves that newer role
-unchanged and reports the entry rather than replacing it.</p>
+<p>If you change the role of several people at once, Ctrl+Z gives each
+person back the roles they had before. If someone’s role was changed
+again in the meantime, that newer role is kept and you are told.</p>
+<h2 id="forms">Forms</h2>
+<p>The <strong>Forms</strong> menu works on a form you write as plain
+text.</p>
+<ul>
+<li><strong>New Form…</strong> starts one.</li>
+<li><strong>Check This Form…</strong> looks for problems.</li>
+<li><strong>Fill It In Yourself…</strong> lets you try it. On a field,
+F1 says whether it is required and what to enter.</li>
+<li><strong>Form Properties…</strong> changes settings for the whole
+form.</li>
+</ul>
+<p>QuillPress cannot send a form file to your site. To put the form
+there, build it with the free QUILL Accessible Forms plugin on the
+site.</p>
+<h2 id="ask-the-ai-about-your-writing">Ask the AI about your
+writing</h2>
+<p><strong>AI &gt; Ask About This Document…</strong> (Ctrl+Alt+Z) asks a
+question about what you are writing. Nothing is sent until you ask.
+<strong>AI &gt; Choose Your AI…</strong> (Ctrl+4) picks where the AI
+comes from.</p>
 <h2 id="ai-task-notifications">AI task notifications</h2>
 <p>When you start an AI task or ask the AI something and then go to
 another program, QuillPress can tell you when the task needs you or is

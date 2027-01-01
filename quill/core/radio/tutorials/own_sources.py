@@ -173,8 +173,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Quill Radio", "Station Catalog Status"),
         summary=(
             "Find out why browsing is instant and even works with no internet. "
-            "You will check how up to date your station list is, see what is "
-            "not stored and why, and update it whenever you like."
+            "Check how up to date your station list is, see what is not stored "
+            "and why, and update it whenever you like."
         ),
         steps=(
             Step(
@@ -272,10 +272,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=6,
         surfaces=("Browse Stations", "Search Stations", "Audio Health"),
         summary=(
-            "Stations sometimes stop working. You will learn what the status "
-            "line is telling you, let Quill Radio try to fix a broken address, "
-            "check that your computer can play sound, and report a station that "
-            "is really gone."
+            "Stations sometimes stop working. Read what the status line is "
+            "telling you, let Quill Radio try to fix a broken address, check "
+            "that your computer can play sound, and report a station that is "
+            "really gone."
         ),
         steps=(
             Step(
@@ -314,7 +314,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "The website step is the setting Recover failed streams from "
                     "the station's website, in Preferences. It is on unless you "
                     "turn it off, and off in Safe Mode. It only tries once per "
-                    "station each time you run Quill Radio."
+                    "station each time you run Quill Radio. To look for a new "
+                    "address yourself, press Shift+F10 on the favorite and "
+                    "choose Repair Stream."
                 ),
             ),
             Step(

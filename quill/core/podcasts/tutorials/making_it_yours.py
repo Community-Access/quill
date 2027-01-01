@@ -218,15 +218,15 @@ TUTORIALS: tuple[Tutorial, ...] = (
         ),
         steps=(
             Step(
-                title="Turn on the Advanced rows",
+                title="Choose how much of Cast you see",
                 body=(
-                    "Cast starts in Simple mode, with the menus you use week to week. "
-                    "Choose Advanced in Interface Profiles to see the rows you look for once "
-                    "you know they exist, such as Choose Columns and Quick Actions. Open "
-                    "the chooser again to switch back."
+                    "Interface Profiles has Simple for just listening, Standard for "
+                    "organizing, and Advanced for everything. Choose Advanced for this "
+                    "lesson, because Choose Columns and Quick Actions are Advanced rows. "
+                    "Open the same list again to switch back. Your podcasts do not change."
                 ),
                 keys=("Ctrl+Alt+Shift+G",),
-                hear="Which mode you are now in.",
+                hear="The profile's name, and where to change it again.",
             ),
             Step(
                 title="Choose the columns",
@@ -277,9 +277,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Turn off what you never use",
                 body=(
                     "Customize Features lists every feature as a checkbox. Uncheck what "
-                    "you do not want, and it leaves the menus, places and Go To. The "
-                    "Just Listen profile keeps only the essentials. Do not worry, "
-                    "whatever you turn off, you still have a podcast player."
+                    "you do not want, and it leaves the menus, places and Go To. In "
+                    "Profile, Just Listen keeps the essentials and takes away chapters, "
+                    "transcripts and AI. Everything brings them all back."
                 ),
                 keys=("Ctrl+Alt+C",),
                 hear="Feature settings saved, and what follows them.",

@@ -1,41 +1,61 @@
 # QUILL Scan
 
-Special thanks to Stephen (Steve) Clower and the Dotted Page project for
-behavioral comparison and design inspiration. QUILL Scan's parity work,
-including its Kurzweil 1000 reader over the standard `olefile` parser, is
-independently implemented.
+QUILL Scan 1.4.0 turns paper, pictures and PDFs into words you can read, correct
+and keep. Put a page on the scanner, press **F5**, and the text is waiting in an
+ordinary editor for your screen reader, your braille display or your eyes.
+Scanning and reading happen on your own computer, and every online command asks
+first. It is free, for Windows 10 or later, 64-bit.
 
-QUILL Scan 1.4.0 turns paper, pictures, PDFs and other local documents into
-page images and editable text for Windows x64. Scanning and recognition run on
-your computer, and every online command asks first. Perspective Connect jobs, a beta
-feature behind **Scan > Scanning options > Show beta features**, receive pages
-sent through Perspective Connect and send their text back; the shared client
-is `quill/core/connect`. The user guide, keyboard reference, release notes
-and changelog are in `docs/`.
+Get it from the [QUILL Scan page](https://www.quillforall.org/scan/).
+
+## New in 1.4.0
+
+- **Check just the pages you want** when you read pages, save text, export page
+  pictures or import photos from a connected phone.
+- **Read a finished page again** and keep your corrections until you have seen
+  the new reading.
+- **Turn business cards into contact files**, as an experiment that is off until
+  you turn it on.
+
+The [release notes](docs/release-notes-1.4.md) have the steps and the keys.
 
 ## What Scan can do
 
-- Acquire flatbed, feeder, native-duplex, two-pass manual-duplex, camera and
-  phone/watched-folder input; scan books with timed and book-specific presets.
-- Import PDFs, protected PDFs, pictures, multipage TIFF, text/Markdown,
-  `.qscan`, and Kurzweil 1000 documents without requiring an attached scanner.
-- Keep named scanner profiles, preserve original and working page images, undo
-  arrangements, split book spreads, estimate margins and run optional local
-  image correction.
-- Recognize with Windows OCR, RapidOCR/OpenVINO, PP-OCR variants or Tesseract;
-  compare local models; background reading keeps a queue that recovers after
-  restart.
-- Read continuously, navigate low-confidence lines, headings and sentences,
-  review simple tables, add position-aware bookmarks and locate recognized text
-  on the original picture or in the opposite direction.
-- Review local mail fields with their source text, record metadata and tags, and
-  search corrected text, notes and reviewed fields in a local session library.
-- Ask optional AI for cited OCR, table, handwriting, chart, mail-field or
-  selected-library review without allowing it to change the document.
-- Export TXT, Markdown, semantic HTML, DOCX, EPUB, Liblouis BRF, selected page
-  images, PDFs and complete page/text archives. Save sessions to the library,
-  back them up, move them to trash and restore them without overwriting
-  existing files.
+### Get pages
+
+- Scan on a flatbed or a feeder, one side or both, or scan a book page by page.
+- Take pages with a camera, with spoken help to line them up, or send them from
+  your phone.
+- Open pictures, PDFs (including password-protected ones), multipage TIFFs, text
+  and Markdown, saved sessions and Kurzweil 1000 documents. No scanner is needed.
+- Keep a scanner profile for each kind of job.
+
+### Read and correct
+
+- Read with Windows OCR, RapidOCR, PP-OCR, Tesseract or Granite Docling, and
+  compare them on one page.
+- Move by heading, sentence or bookmark, or straight to the lines worth checking.
+- Turn, crop, straighten and clean up the picture, split a book spread, and undo.
+- Check spelling, correct tables, and review the details in a letter or a bill.
+
+### Keep and find
+
+- Save plain text, Markdown, HTML, Word, EPUB, braille-ready BRF or PDF, or
+  everything in one ZIP.
+- Save page pictures, with a description inside them if you like.
+- Keep sessions in a library and search their text, notes and tags.
+
+### Ask an AI, if you want to
+
+- Ask about a page, describe a picture, or have handwriting, a table or a chart
+  explained. Scan shows what it will send and waits for your answer.
+
+## Documentation
+
+- [User guide](docs/userguide.md)
+- [Keyboard reference](docs/keyboard-reference.md)
+- [What's new](docs/whats-new-1.4.0.md)
+- [Changelog](docs/CHANGELOG.md)
 
 ## Run from source
 
@@ -50,3 +70,10 @@ scanner. Acquisition needs the pneuma-pagescan 0.1.1 wheel built by the
 the portable ZIP and the installer. Pass `-Sign` for an Authenticode-signed
 release build. The `QUILL Scan package` workflow runs it on Windows, installs
 the result, starts it twice and uninstalls it.
+
+## Acknowledgment
+
+Special thanks to Stephen (Steve) Clower and the Dotted Page project for
+behavioral comparison and design inspiration. QUILL Scan's own features,
+including its Kurzweil 1000 reader over the standard `olefile` parser, are
+independently implemented.

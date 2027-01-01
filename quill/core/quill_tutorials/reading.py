@@ -14,11 +14,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
         slug="read-aloud",
         title="Have it read to you",
         track="reading",
-        minutes=6,
+        minutes=8,
         surfaces=("QUILL",),
         summary=(
             "Start, pause and stop Read Aloud, choose a voice worth listening to, "
-            "and know which voices are on your machine and which are a download."
+            "and save a document as a sound file after hearing a sample."
         ),
         steps=(
             Step(
@@ -47,8 +47,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "The Windows system voice runs on SAPI 5 and is always there, "
                     "offline, with no download -- it is the floor that keeps Read "
-                    "Aloud working immediately. DECtalk, eSpeak NG, Piper and "
-                    "Kokoro are explicit downloads, so a base install stays small."
+                    "Aloud working immediately. DECtalk, eSpeak NG, Piper, Kokoro "
+                    "and Phonon are downloads you choose, so a base install stays "
+                    "small."
                 ),
                 hear="The voice list, with each engine named.",
             ),
@@ -77,7 +78,26 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="The document, pronounced correctly rather than phonetically.",
             ),
             Step(
-                title="Turn a document into audio",
+                title="Save this document as a sound file",
+                body=(
+                    "Select a paragraph, or select nothing to use the whole "
+                    "document. Choose Tools, Speech, Export to Speech Audio, type a "
+                    "name and press Enter. Choose Preview document to hear the "
+                    "opening in your Read Aloud voice, then Save audio when it "
+                    "sounds right."
+                ),
+                command="tools.read_aloud_generate_audio",
+                hear=(
+                    "The sample, then the same question again. After Save audio, "
+                    "Speech generation complete and the name of the file."
+                ),
+                note=(
+                    "Wave is always offered. MP3 and the other types need the free "
+                    "FFmpeg tool, from Help, Download Optional Components."
+                ),
+            ),
+            Step(
+                title="Turn a folder into audio",
                 body=(
                     "The Audiobook and Batch Speech wizard converts a folder of "
                     "documents to speech audio, or builds a chaptered audiobook. It "

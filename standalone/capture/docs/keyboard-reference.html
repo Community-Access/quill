@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Capture keyboard reference</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,17 +250,16 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-capture-keyboard-reference">QUILL Capture keyboard
 reference</h1>
-<p>This is a development preview. Use the menu or command palette to
-discover any advertised shortcut; these also work when access keys or
-assigned shortcuts differ. A mouse, a tray icon and a global shortcut
-must not be required to read the setup or save a recording.</p>
+<p>Everything in QUILL Capture works from the keyboard. Every command is
+in a menu, and <strong>Ctrl+Shift+P</strong> finds any of them by
+name.</p>
 <h2 id="moving-around">Moving around</h2>
 <ul>
 <li><strong>Tab and Shift+Tab:</strong> move between controls. Use the
 arrow keys to change a selected mode or source when its choice control
 has focus.</li>
-<li><strong>Enter or Space:</strong> activate the focused button, as
-appropriate for the control.</li>
+<li><strong>Enter or Space:</strong> activate the focused button, or
+choose the focused item.</li>
 <li><strong>Alt:</strong> enter the menu bar. Use arrows to move among
 visible menus.</li>
 <li><strong>F6 or Shift+F6:</strong> enter the status bar. Left and
@@ -267,7 +272,14 @@ Cell</strong>.</li>
 <li><strong>F1:</strong> read contextual help for the focused
 control.</li>
 <li><strong>Ctrl+F1:</strong> open the user guide.</li>
+<li><strong>Ctrl+Shift+F1:</strong> What’s New in this version.</li>
+<li><strong>Alt+Shift+F12:</strong> Changelog, with every version’s
+changes.</li>
+<li><strong>Ctrl+Alt+Page Down:</strong> Family News.</li>
 <li><strong>Ctrl+Shift+P:</strong> open the command palette.</li>
+<li><strong>F9:</strong> repeat the last result.</li>
+<li><strong>Shift+F9:</strong> Activity: recent results, with the files
+they made.</li>
 </ul>
 <h2 id="the-tabs">The tabs</h2>
 <ul>
@@ -280,9 +292,7 @@ Rehearse</strong>, <strong>Recordings</strong> and
 Options).</li>
 <li><strong>Record</strong> and <strong>Stop and save</strong> are also
 <strong>Recording &gt; Record</strong> and <strong>Recording &gt; Stop
-and save</strong>, so they work from every tab. F9 and Shift+F9 are not
-theirs: in every QuillVille app those keys are Activity and Repeat Last
-Result.</li>
+and save</strong>, so they work from every tab.</li>
 </ul>
 <h2 id="the-sources-list-what-to-record">The Sources list (What to
 Record)</h2>
@@ -452,9 +462,7 @@ then <strong>Space</strong>, <strong>Shift+F10</strong> or the
 <strong>Menu</strong> key hides or shows it in Capture.</li>
 </ul>
 <p>The <strong>Recording details</strong> area keeps important messages
-available for review. Global shortcut registration and practical
-operation with JAWS, NVDA and Narrator are not signed off for this
-preview.</p>
+available for review.</p>
 <h2 id="broadcast-live">Broadcast live</h2>
 <ul>
 <li><strong>Ctrl+Alt+Shift+G:</strong> Go live: open the Broadcast live

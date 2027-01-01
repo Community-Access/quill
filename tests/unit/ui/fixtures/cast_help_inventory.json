@@ -424,6 +424,7 @@
   "quill/ui/podcasts/show_settings_dialog.py::ShowSettingsWindow.load::wx.CheckBox#2": "helped",
   "quill/ui/podcasts/show_settings_dialog.py::ShowSettingsWindow.load::wx.CheckBox#3": "helped",
   "quill/ui/podcasts/show_settings_dialog.py::ShowSettingsWindow.load::wx.CheckBox#4": "helped",
+  "quill/ui/podcasts/show_settings_dialog.py::ShowSettingsWindow.load::wx.CheckBox#5": "helped",
   "quill/ui/podcasts/show_settings_dialog.py::ShowSettingsWindow.load::wx.Choice": "helped",
   "quill/ui/podcasts/show_settings_panel.py::_finish::wx.Button": "helped",
   "quill/ui/podcasts/show_settings_panel.py::build_control::wx.Button": "helped",

@@ -1221,8 +1221,8 @@ keys instead. You can change all three in the Keyboard Manager.
 #### The Problems pane
 
 The Problems list closes when you pick a problem. If you'd rather keep the
-problems in front of you while you fix them, turn on **View > Problems > Show Pane**
-(Alt+V, P, S). It sits under the document, above the status bar, and stays
+problems in front of you while you fix them, turn on **View > Problems > Show Pane**.
+It sits under the document, above the status bar, and stays
 there until you turn it off again. QUILL remembers whether it's on.
 
 - Turning it on checks the document straight away, and you hear the result,
@@ -1240,8 +1240,8 @@ there until you turn it off again. QUILL remembers whether it's on.
   hear "That problem is gone." and the new count.
 - **Which files it lists is yours to choose, and quick to change.** In the
   pane's list, press **F** to switch between this file and all open files.
-  On the menu it's **View > Problems > This File Only** (Alt+V, P, T) or
-  **All Open Files** (Alt+V, P, A), which also shows the pane if it's
+  On the menu it's **View > Problems > This File Only** or
+  **All Open Files**, which also shows the pane if it's
   hidden, and the pane's **Files** chooser does the same. These switch for
   now. Which one the pane starts with is a setting: **Problems pane lists
   all open files at first**, in Settings under Editing. With all open

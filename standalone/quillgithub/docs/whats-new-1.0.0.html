@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in Quill GitHub 1.0.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,27 +250,47 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-github-100">What’s new in Quill GitHub
 1.0.0</h1>
-<p>Quill GitHub 1.0.0 is the first release of the family’s GitHub
-Workbench as an app of its own: issues, pull requests, workflows and
-releases, in lists a screen reader reads well.</p>
-<h2 id="work-through-issues-and-pull-requests">Work through issues and
-pull requests</h2>
-<p>Browse issues as a list or, in View &gt; Show &gt; As Tree, as a plan
-you move through with Right and Left. Check titles for duplicates, reuse
-your own replies, and review changes with a checklist, a patch preview
-and line references.</p>
-<h2 id="workflows-and-releases">Workflows and releases</h2>
-<p>Choose a workflow starter, add a pinned action or edit Dependabot
-rules. Verify a downloaded file with GitHub CLI and review the steps to
-lock a release.</p>
-<h2 id="help-that-answers">Help that answers</h2>
-<p>F1 answers for every control in the Workbench. Help &gt; What’s New
-(Ctrl+Shift+F1) opens this page, and Help &gt; Changelog (Alt+Shift+F12)
-lists every change, from your own copy or from quillforall.org.
-Workbench Options is on Ctrl+Comma and the Command Palette on
-Ctrl+Shift+P, as in every QUILL app.</p>
-<p>If you get stuck, Help &gt; Get Help from Support reaches a person,
-or write to <a
+<p>This is the first release. Quill GitHub puts issues, pull requests,
+builds and releases in lists you can read with a screen reader, in one
+window called the GitHub Workbench.</p>
+<h2 id="start-here">Start here</h2>
+<ol type="1">
+<li>Choose File &gt; Manage GitHub Accounts, and sign in through
+GitHub’s own page. You can read public repositories without signing
+in.</li>
+<li>Press Ctrl+Shift+G to open the GitHub Workbench. Once you are signed
+in, it opens on your Inbox.</li>
+<li>Press Shift+F1 on any row to hear everything you can do with
+it.</li>
+</ol>
+<h2 id="issues-and-pull-requests">Issues and pull requests</h2>
+<ul>
+<li>Read issues as a list, or as a tree with View &gt; Show &gt; As
+Tree.</li>
+<li>Check for duplicates before you post a new issue.</li>
+<li>Save a reply you use often, and insert it into any comment.</li>
+<li>Review a pull request line by line, with a checklist and a preview
+of any suggested change.</li>
+</ul>
+<p>Properties (Alt+Enter) shows everything about a row, and most of it
+can be changed there. Ctrl+Z takes back your last change where GitHub
+allows it.</p>
+<h2 id="builds-and-releases">Builds and releases</h2>
+<ul>
+<li>What Failed (Ctrl+Shift+W) explains a failed build.</li>
+<li>Start a workflow from a ready-made one, and edit Dependabot rules in
+a form.</li>
+<li>Check where a downloaded release file came from, using GitHub
+CLI.</li>
+</ul>
+<h2 id="find-your-way">Find your way</h2>
+<p>F6 moves between parts of the window, and Ctrl+1 to Ctrl+0 go to
+places such as your Inbox. Navigation Tools (Ctrl+Alt+Shift+N) finds any
+action by name.</p>
+<h2 id="help">Help</h2>
+<p>F1 explains the control you are on. Help &gt; Quill GitHub Guide
+(Ctrl+F1) opens the full manual in your browser. To reach a person,
+write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>

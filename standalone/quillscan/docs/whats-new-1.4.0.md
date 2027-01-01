@@ -1,51 +1,67 @@
 # What's new in QUILL Scan 1.4.0
 
-## Mark just what you want
+## Choose exactly which pages and photos
 
-When Windows is running the validated wxPython 4.4 or newer runtime, you can
-check photos to import or pages to read, reread or export. Tab into the list,
-move with the arrows, and use Space to check or uncheck any combination.
-Check All, Clear Checks and Invert Checks work across the list. Review the
-read-only summary and confirm before anything starts. Earlier runtimes keep
-their established chooser.
+The lists for reading pages, saving text, exporting page pictures and importing
+phone photos now have check boxes.
 
-## Read again without losing your work
+- Move with the arrow keys and press **Space** to check or uncheck. Your choices
+  do not have to be next to each other.
+- **Check all** (Alt+K), **Clear checks** (Alt+H) and **Invert checks** (Alt+V)
+  change the whole list.
+- **Checked items summary** says how many are checked and names them. Nothing
+  starts until you choose **Continue with checked pages**, or **Import selected**
+  for photos.
 
-Batch > Read selected pages now accepts explicitly chosen completed pages.
-A retry is held for your review; your original OCR and current edited text
-are not overwritten. Read all waiting pages and the background queue keep
-their usual waiting-page behavior. Exported selected pages keep original
-document order and existing image or corrected-text rules.
+Exports keep the pages in document order and use your corrected text.
 
-Connected-phone photo import retains checks only for exactly matching photo
-metadata when refreshed. Newly offered photos are unchecked and need an
-explicit import. Phone originals are never changed. The normal copy limit
-and local copy retention rules still apply.
+## Read a page again without losing your work
 
-## Experimental: Business Cards to Contacts
+**Batch > Read selected pages** now reads any page you check, even one you have
+already read and corrected. The new reading waits. Select the page and choose
+**Read > Use the second reading** to look at it and decide. Your text stays as it
+is until you say Yes.
 
-Off by default. Enable Scan > Experimental Features, then Page > Business
-Cards to Contacts (Ctrl+Alt+B). Read up to ten separate cards locally from a
-flatbed scan or selected photo/page; Scan independently rectifies and orients
-each and offers OCR suggestions and QR contact fields. Review every contact
-with the keyboard, rotate, undo or rescan, and approve or skip each. Add Back
-explicitly pairs a second image of the same card; orient each side separately
-and review the combined suggestions again. Export reviewed contacts to vCard
-3.0 or 4.0 without overwriting files, then import manually in your contact
-application.
+**Read all waiting pages** and background reading still leave finished pages
+alone.
 
-Detection, orientation, contact-field accuracy and actual importer acceptance
-are experimental. No AI uploads, direct contact writes, automatic import or
-sensitive Card sides decoding. Give feedback through QUILL support only when
-you choose, without card images or contact details.
+## Connected phone photos keep your checks
 
-## A newer toolkit, and two fixes
+Choose **List photos** again after taking more pictures, and the photos you had
+checked stay checked. New ones arrive unchecked. Nothing on the phone is ever
+changed or deleted.
 
-- QUILL Scan is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
-- If you close QUILL Scan from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
-- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
+## Business cards to contacts (experimental)
 
-## Updates
+Scan can read up to ten business cards at once, from the scanner or a photo, and
+suggest a contact for each.
 
-The installer runs quietly, and after Install and restart now a small window
-tells you what the update is doing, step by step.
+1. Turn it on in **Scan > Experimental Features**.
+2. Press **Ctrl+Alt+B** and say where the cards are and how many there are.
+3. Check each contact. **Page Down** moves to the next card, and **Alt+R** shows
+   what Scan read.
+4. Check **I have verified these contact details**, or **Skip this card**.
+5. Press **Ctrl+S** to save vCard files. Import them in your own contact program.
+
+You can turn a card, scan it again, undo, or add its back. Scan can miss cards or
+misread them, so check every field. Nothing is sent to an AI or added to your
+address book for you. Do not use it for identity or payment cards.
+
+## Fixes, and a newer toolkit
+
+- Closing Scan from the taskbar, or by an update or Windows, while one of its
+  windows is waiting for an answer now closes all of it. Before, it could keep
+  running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in
+  JAWS, then the line you were reading comes back.
+- QUILL Scan is now built on wxPython 4.4.0, the toolkit that draws its windows,
+  menus and lists. Your menus and keys are where they were, and your settings
+  carry over.
+
+## Updates you can follow
+
+After **Install and restart now**, a small window says what the update is doing,
+step by step, and the installer runs quietly. If you have 1.3.3 or earlier, this
+is new to you too.
+
+The steps for everything here are in the user guide (**Ctrl+F1**).

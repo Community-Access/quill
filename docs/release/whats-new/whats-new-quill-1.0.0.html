@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in QUILL 1.0</title>
   <style>
@@ -11,7 +11,10 @@
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -34,31 +37,11 @@
         font-size: 1.8em;
       }
     }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -87,8 +70,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -112,7 +98,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -129,11 +115,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -155,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -172,7 +185,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -239,9 +251,8 @@
 <h1 id="whats-new-in-quill-10">What’s new in QUILL 1.0</h1>
 <p>Picture an hour-long interview waiting in a folder. You press
 Shift+F5, choose the file, and QUILL writes it out on your own computer
-while you get on with your day. When it is done, you can read it speaker
-by speaker, open it as a new document, or drop it in at the cursor. That
-is the heart of QUILL 1.0.</p>
+while you get on with your day. When it is done, read it speaker by
+speaker, open it as a new document, or drop it in at the cursor.</p>
 <h2 id="before-you-update-a-portable-copy">Before you update a portable
 copy</h2>
 <p>If you unzipped QUILL 0.9 instead of installing it, do not choose
@@ -254,9 +265,9 @@ folder. Installed copies are not affected.</p>
 document</h2>
 <p>In <strong>Transcribe a Recording</strong> (Shift+F5), start with
 <strong>Try the First Minute</strong> (Alt+I). It gives you a sample and
-an estimate of how long the whole job will take. <strong>Output and
-Sections</strong> (Alt+U) then chooses the format, sections, speaker
-labels and timestamps.</p>
+an estimate for the whole job. <strong>Output and Sections</strong>
+(Alt+U) then chooses the format, sections, speaker labels and
+timestamps.</p>
 <p>Check <strong>Find speakers</strong> (Alt+F) and QUILL offers the
 optional speaker model, about 121 MB. It notices who is talking, so a
 new speaker starts in the right place, even mid-sentence. Review the
@@ -273,10 +284,22 @@ Alt+A for <strong>Read Transcript</strong>, which leaves your document
 alone. In the reader, S jumps to the next change of speaker, Alt+S
 follows one person, and Ctrl+Shift+F lists everyone with how long they
 talked. <strong>Navigate</strong> (Alt+N) lists the rest.</p>
-<h2 id="listen-to-your-writing">Listen to your writing</h2>
-<p>Choose Tools &gt; Speech &gt; Speech and Dictation, open the Speech
-(Offline) tab and pick Phonon. A one-time download of about 75 MB brings
-37 English voices, and after that they work offline.</p>
+<h2 id="save-your-writing-as-a-sound-file">Save your writing as a sound
+file</h2>
+<p>Turn the document you are in, or just the part you select, into
+audio. Choose <strong>Tools &gt; Speech &gt; Export to Speech
+Audio…</strong> and name the file. Then choose <strong>Preview
+document</strong> to hear a short sample in the voice you will get, or
+<strong>Save audio</strong> to make the recording. It uses your Read
+Aloud voice, on your own computer.</p>
+<p>Want a Google Gemini or ElevenLabs voice? With your own key, use
+<strong>AI &gt; Read Aloud &gt; Export Document as Audio…</strong>
+(check <strong>AI &gt; Show advanced AI features</strong> if it is
+missing). QUILL shows the cost and asks before each preview and each
+recording.</p>
+<p>New voices too: Phonon brings 37 English voices that work offline, in
+one download of about 75 MB. Look in Tools &gt; Speech &gt; Speech and
+Dictation, Speech (Offline).</p>
 <h2 id="write-command-and-ask">Write, command and ask</h2>
 <p>Ctrl+Enter inserts a page break, and Ctrl+Alt+T inserts a table you
 can read cell by cell. The <strong>Command Palette</strong>
@@ -292,17 +315,12 @@ an inaccessible file into Word, tagged PDF, audio or braille once you
 sign in.</p>
 <h2 id="read-an-ai-conversation-your-way">Read an AI conversation your
 way</h2>
-<p>Ctrl+6 asks AI a question; Ctrl+3 starts a supported task. In the
-agent window, choose Agent Look (Ctrl+Shift+L where available) to keep
-Classic or try Answer List, Terminal, Workbench, Outline, Document,
-Changes, Braille-first or Guided. Your draft stays put. Alt+F2 reads the
-selection; Plan First and explicit keyboard approvals put you in
-control. Sessions returns to open tasks. Local reviewed dictation and
-reply narration are optional and off by default. Automatic voice
-sending, spoken approval, external AI forks and automated repair are not
-enabled.</p>
-<p>Help &gt; What’s New opens the full changelog. For every key and
-detail, read the <a
+<p>In the agent window, <strong>Agent Look</strong> (Ctrl+Shift+L where
+available) changes how a conversation is laid out: Answer List, Outline,
+Document, Braille-first and more. Your draft stays put. Alt+F2 reads the
+selection, and Plan First shows you the plan before any work starts.</p>
+<p>Help &gt; Changelog lists every change. For every key and detail,
+read the <a
 href="https://www.quillforall.org/docs/release1.0.0.html">QUILL 1.0
 release notes</a> or the <a
 href="https://www.quillforall.org/docs/userguide.html">QUILL user

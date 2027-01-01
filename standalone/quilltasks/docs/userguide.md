@@ -1,17 +1,20 @@
 # QUILL Tasks user guide
 
-A thought arrives halfway through something else. Give it a line in Quick Add, press Enter, and get back to what you were doing. This guide walks through a first task on your computer and an optional trip to the browser.
+QUILL Tasks is a task list you can fill without losing your place. This guide covers
+your first task, and trying the same list in a browser.
 
 ## Before you start
 
-This is an early preview with no installer yet. Use a made-up task. Once the desktop window is open, you can do the first two exercises offline.
+This is an early preview with no installer. Use made-up tasks only. Setup needs Python,
+and is explained in the [setup instructions](../README.md). You can do the first chapter
+offline.
 
 ## Choose a chapter
 
-1. [Your first task](guide/tasks-guide-01-your-first-task.html) walks through Quick Add, completion and undo. Start here with the service offline.
-2. [Try sync](guide/tasks-guide-02-try-sync.html) shows how a title reaches the browser and what happens when two edits cross.
-3. [Replace a device](guide/tasks-guide-03-replace-a-device.html) helps you open the same workspace on a replacement computer.
+1. [Your first task](guide/tasks-guide-01-your-first-task.html) adds, completes and undoes a task. Start here.
+2. [Try sync](guide/tasks-guide-02-try-sync.html) opens your task in a browser, and shows what happens when it is changed in both places.
+3. [Replace a device](guide/tasks-guide-03-replace-a-device.html) moves your tasks to another computer. It needs the separate sync test service.
 
 ## More about this preview
 
-Read the [development release notes](release-notes-development.html) for the current feature list. The [product requirements](prd.html) describe the planned app and its release gates.
+Read the [development release notes](release-notes-development.html) for what works and what is missing. The [product requirements](prd.html) describe the planned app.

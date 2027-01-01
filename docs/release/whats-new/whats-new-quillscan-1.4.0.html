@@ -249,57 +249,73 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-scan-140">What’s new in QUILL Scan 1.4.0</h1>
-<h2 id="mark-just-what-you-want">Mark just what you want</h2>
-<p>When Windows is running the validated wxPython 4.4 or newer runtime,
-you can check photos to import or pages to read, reread or export. Tab
-into the list, move with the arrows, and use Space to check or uncheck
-any combination. Check All, Clear Checks and Invert Checks work across
-the list. Review the read-only summary and confirm before anything
-starts. Earlier runtimes keep their established chooser.</p>
-<h2 id="read-again-without-losing-your-work">Read again without losing
-your work</h2>
-<p>Batch &gt; Read selected pages now accepts explicitly chosen
-completed pages. A retry is held for your review; your original OCR and
-current edited text are not overwritten. Read all waiting pages and the
-background queue keep their usual waiting-page behavior. Exported
-selected pages keep original document order and existing image or
-corrected-text rules.</p>
-<p>Connected-phone photo import retains checks only for exactly matching
-photo metadata when refreshed. Newly offered photos are unchecked and
-need an explicit import. Phone originals are never changed. The normal
-copy limit and local copy retention rules still apply.</p>
-<h2 id="experimental-business-cards-to-contacts">Experimental: Business
-Cards to Contacts</h2>
-<p>Off by default. Enable Scan &gt; Experimental Features, then Page
-&gt; Business Cards to Contacts (Ctrl+Alt+B). Read up to ten separate
-cards locally from a flatbed scan or selected photo/page; Scan
-independently rectifies and orients each and offers OCR suggestions and
-QR contact fields. Review every contact with the keyboard, rotate, undo
-or rescan, and approve or skip each. Add Back explicitly pairs a second
-image of the same card; orient each side separately and review the
-combined suggestions again. Export reviewed contacts to vCard 3.0 or 4.0
-without overwriting files, then import manually in your contact
-application.</p>
-<p>Detection, orientation, contact-field accuracy and actual importer
-acceptance are experimental. No AI uploads, direct contact writes,
-automatic import or sensitive Card sides decoding. Give feedback through
-QUILL support only when you choose, without card images or contact
-details.</p>
-<h2 id="a-newer-toolkit-and-two-fixes">A newer toolkit, and two
-fixes</h2>
+<h2 id="choose-exactly-which-pages-and-photos">Choose exactly which
+pages and photos</h2>
+<p>The lists for reading pages, saving text, exporting page pictures and
+importing phone photos now have check boxes.</p>
 <ul>
-<li>QUILL Scan is now built on wxPython 4.4.0, the toolkit that draws
-its windows, menus and lists. Nothing you use has moved, and your
-settings carry over.</li>
-<li>If you close QUILL Scan from the taskbar while one of its windows is
-waiting for an answer, or an update or Windows closes it, all of it
-closes now. Before, it could keep running with no window.</li>
+<li>Move with the arrow keys and press <strong>Space</strong> to check
+or uncheck. Your choices do not have to be next to each other.</li>
+<li><strong>Check all</strong> (Alt+K), <strong>Clear checks</strong>
+(Alt+H) and <strong>Invert checks</strong> (Alt+V) change the whole
+list.</li>
+<li><strong>Checked items summary</strong> says how many are checked and
+names them. Nothing starts until you choose <strong>Continue with
+checked pages</strong>, or <strong>Import selected</strong> for
+photos.</li>
+</ul>
+<p>Exports keep the pages in document order and use your corrected
+text.</p>
+<h2 id="read-a-page-again-without-losing-your-work">Read a page again
+without losing your work</h2>
+<p><strong>Batch &gt; Read selected pages</strong> now reads any page
+you check, even one you have already read and corrected. The new reading
+waits. Select the page and choose <strong>Read &gt; Use the second
+reading</strong> to look at it and decide. Your text stays as it is
+until you say Yes.</p>
+<p><strong>Read all waiting pages</strong> and background reading still
+leave finished pages alone.</p>
+<h2 id="connected-phone-photos-keep-your-checks">Connected phone photos
+keep your checks</h2>
+<p>Choose <strong>List photos</strong> again after taking more pictures,
+and the photos you had checked stay checked. New ones arrive unchecked.
+Nothing on the phone is ever changed or deleted.</p>
+<h2 id="business-cards-to-contacts-experimental">Business cards to
+contacts (experimental)</h2>
+<p>Scan can read up to ten business cards at once, from the scanner or a
+photo, and suggest a contact for each.</p>
+<ol type="1">
+<li>Turn it on in <strong>Scan &gt; Experimental Features</strong>.</li>
+<li>Press <strong>Ctrl+Alt+B</strong> and say where the cards are and
+how many there are.</li>
+<li>Check each contact. <strong>Page Down</strong> moves to the next
+card, and <strong>Alt+R</strong> shows what Scan read.</li>
+<li>Check <strong>I have verified these contact details</strong>, or
+<strong>Skip this card</strong>.</li>
+<li>Press <strong>Ctrl+S</strong> to save vCard files. Import them in
+your own contact program.</li>
+</ol>
+<p>You can turn a card, scan it again, undo, or add its back. Scan can
+miss cards or misread them, so check every field. Nothing is sent to an
+AI or added to your address book for you. Do not use it for identity or
+payment cards.</p>
+<h2 id="fixes-and-a-newer-toolkit">Fixes, and a newer toolkit</h2>
+<ul>
+<li>Closing Scan from the taskbar, or by an update or Windows, while one
+of its windows is waiting for an answer now closes all of it. Before, it
+could keep running with no window.</li>
 <li>With JAWS and a braille display, a message shows for the flash time
 you set in JAWS, then the line you were reading comes back.</li>
+<li>QUILL Scan is now built on wxPython 4.4.0, the toolkit that draws
+its windows, menus and lists. Your menus and keys are where they were,
+and your settings carry over.</li>
 </ul>
-<h2 id="updates">Updates</h2>
-<p>The installer runs quietly, and after Install and restart now a small
-window tells you what the update is doing, step by step.</p>
+<h2 id="updates-you-can-follow">Updates you can follow</h2>
+<p>After <strong>Install and restart now</strong>, a small window says
+what the update is doing, step by step, and the installer runs quietly.
+If you have 1.3.3 or earlier, this is new to you too.</p>
+<p>The steps for everything here are in the user guide
+(<strong>Ctrl+F1</strong>).</p>
 </main>
 </body>
 </html>

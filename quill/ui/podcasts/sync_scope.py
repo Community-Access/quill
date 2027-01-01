@@ -50,8 +50,42 @@ def state(show: Any) -> tuple[bool, bool]:
     return _key(show) in chosen, False
 
 
+#: The choice shown only for a podcast whose address looks private.
+SHARE_ANYWAY_LABEL = "Share this podcast's address, which loo&ks private"
+SHARE_ANYWAY_HELP = (
+    "This podcast's address looks as though it belongs to you alone, as paid feeds do, so "
+    "it is left off the list your other devices read. Your places in it still sync. Check "
+    "this only if the podcast is public: anyone who can open your sync folder can then "
+    "read the address and listen with it."
+)
+
+
+def share_anyway(show: Any) -> bool | None:
+    """Whether a private-looking address is shared; None when it does not look private."""
+    from quill.core.sync.feed_privacy import looks_private
+
+    if state(show)[1] or not looks_private(str(getattr(show, "feed_url", "") or "")):
+        return None
+    try:
+        from quill.core.paths import app_data_dir
+        from quill.core.sync import places_config
+
+        return _key(show) in places_config.load(app_data_dir()).share_anyway
+    except Exception:  # noqa: BLE001 - an unreadable config means "not chosen"
+        return False
+
+
+def set_share_anyway(show: Any, share: bool) -> bool:
+    """Save that choice for *show*. Returns whether it was saved."""
+    return _save_choice(show, "share_anyway", share)
+
+
 def set_kept_local(show: Any, kept: bool) -> bool:
     """Save the choice for *show*. Returns whether it was saved."""
+    return _save_choice(show, "local_only", kept)
+
+
+def _save_choice(show: Any, listed: str, on: bool) -> bool:
     key = _key(show)
     if not key:
         return False
@@ -61,12 +95,12 @@ def set_kept_local(show: Any, kept: bool) -> bool:
 
         data_dir = app_data_dir()
         config = places_config.load(data_dir)
-        chosen = set(config.local_only)
-        if kept:
+        chosen = set(getattr(config, listed))
+        if on:
             chosen.add(key)
         else:
             chosen.discard(key)
-        config.local_only = sorted(chosen)
+        setattr(config, listed, sorted(chosen))
         places_config.save(data_dir, config)
     except Exception:  # noqa: BLE001 - said by the caller, never a traceback
         return False

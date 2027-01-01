@@ -24,21 +24,23 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Understand what a profile is",
                 body=(
-                    "A profile decides which feature clusters are on, quiet or "
-                    "off. It keeps QUILL calm for somebody new without stripping "
-                    "power from somebody advanced -- and it is a starting point "
-                    "rather than a cage."
+                    "A profile marks each group of features as on, quiet or off. "
+                    "On and quiet both work fully. Off takes the commands out of "
+                    "the Command Palette, so there is less to search through. The "
+                    "ordinary menus stay the same; the coding rows appear only in "
+                    "Developer and Full Quill."
                 ),
                 hear="The profile you are on, and what it covers.",
             ),
             Step(
                 title="Pick the one that matches your work",
                 body=(
-                    "Essential is the calmest possible editor. Writer, Author or "
-                    "Student, Reader and Student, Office and Admin, Developer and "
-                    "Power Text, Low Vision, Braille and Screen Reader Power User, "
-                    "Accessibility Professional, and Full Quill each surface a "
-                    "different set."
+                    "Choose Essential for a simple editor, Casual Writer for "
+                    "letters and notes, Author or Student for papers and books, and "
+                    "Developer for code. Reader and Student, Office and Admin, Low "
+                    "Vision, Braille and Screen Reader Power User, and Accessibility "
+                    "Professional suit the work they are named for. Full Quill "
+                    "turns on everything."
                 ),
                 hear="Each profile with a plain-English preview of what you get.",
             ),

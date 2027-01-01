@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Converter User Guide: Converting Audio and Video on Your
 Own Computer</title>
@@ -36,27 +36,6 @@ Own Computer</title>
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -163,7 +142,34 @@ Own Computer</title>
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -263,38 +269,11 @@ Auphonic (Chapter 7), the AI (Chapter 8) and Scribe for Documents
 button. When it opens, focus is on the Getting started line while the
 queue is empty, and on the queue once something is in it. Every control
 has a name, most have an access key, and everything runs from the
-keyboard. It was built for screen readers from the first line: every
-action says what it did, and the status bar always carries the same
-words.</p>
-<h3 id="what-you-will-be-able-to-do">What you will be able to do</h3>
-<p>By the end of this guide you will be able to:</p>
-<ul>
-<li>turn a recording into the format your player, phone or editor
-wants;</li>
-<li>pull the sound out of a video, or make a video smaller;</li>
-<li>clean up speech, even out loudness, and hear the result before you
-convert;</li>
-<li>keep, write, find and edit chapters, so a long recording stays easy
-to move around in;</li>
-<li>join a folder of files into one audiobook, or split a book into its
-chapters;</li>
-<li>download the sound of a video, a playlist or a channel from a
-link;</li>
-<li>send recordings to your own Auphonic account for post-production (a
-beta, off until you switch on <strong>Auphonic (beta)</strong> in
-Preferences), and get the results back, without opening Auphonic’s
-website;</li>
-<li>ask an AI (artificial intelligence) of your choosing whether your
-files will play on a phone, a car stereo or a smart speaker, and what to
-convert them to if they will not;</li>
-<li>check one moment of a video’s picture before you convert it, and
-save a described, safe copy of that frame;</li>
-<li>convert documents through Scribe for Documents.</li>
-</ul>
+keyboard. Every action says what it did, and the status bar always
+carries the same words.</p>
 <h3 id="how-this-guide-is-laid-out">How this guide is laid out</h3>
-<p>Each chapter starts with what it covers and ends with a short summary
-of what you learned and where to go next. You do not have to read them
-in order.</p>
+<p>You do not have to read the chapters in order. If you are new, read
+Chapter 1 and start converting.</p>
 <ol type="1">
 <li><strong>Getting started</strong> – installing, your first
 conversion, and the main window.</li>
@@ -507,12 +486,6 @@ A file left out before the run started (a name already taken, or a sound
 file for a video format) is counted only in the spoken summary. The rows
 stay in the queue, so you can check each one without opening the
 report.</p>
-<h3 id="what-you-learned-and-where-to-go-next">What you learned, and
-where to go next</h3>
-<p>You can install Quill Converter, add files, choose a format, and
-press Ctrl+Enter. You know that your originals are never changed, and
-that the converted copies go to the output folder. Next, Chapter 2
-explains the formats, so you can choose one by what it is for.</p>
 <h2 id="chapter-2-formats">Chapter 2: Formats</h2>
 <p>Quill Converter reads 82 kinds of file and writes 34. This chapter
 lists them, explains what the fussier formats decide for you, and covers
@@ -874,13 +847,6 @@ descriptions remain available. Review descriptions afresh for the
 candidate. For privacy masking use the local black rectangles. Safe
 Mode, missing credentials and a declined or failed request leave local
 editing and export available.</p>
-<h3 id="what-you-learned-and-where-to-go-next-1">What you learned, and
-where to go next</h3>
-<p>You know what goes in and what comes out, and that a video can become
-sound or stay a video. When a format is fussy, Quill Converter makes the
-file right rather than letting it fail. Ctrl+Alt+P shows you one moment
-of the converted picture first, and a frame can be saved as a safe,
-described copy. Chapter 3 is about how the result sounds.</p>
 <h2 id="chapter-3-making-it-sound-right">Chapter 3: Making it sound
 right</h2>
 <p>A preset decides the quality of the result. An effect fixes something
@@ -1041,12 +1007,6 @@ stays until the next thing the Converter does replaces it, so press Play
 Preview again after changing a setting. There is no estimate for a video
 format (the preview encodes only the sound), for copying the sound
 without re-encoding, or when the batch keeps only part of each file.</p>
-<h3 id="what-you-learned-and-where-to-go-next-2">What you learned, and
-where to go next</h3>
-<p>Choose a preset for the quality, an effect for the problem, and press
-Ctrl+P to hear fifteen seconds before you commit. Custom Effects
-(Ctrl+E) lets you take a recipe and change one thing. Chapter 4 is about
-chapters.</p>
 <h2 id="chapter-4-chapters">Chapter 4: Chapters</h2>
 <p>Chapter marks are how you find your way around a long recording
 without seeing a waveform, so Quill Converter treats them as part of the
@@ -1186,13 +1146,6 @@ folder. Each file is named with its number and chapter title, for
 example “01 - Chapter title”, and tagged with that title and its track
 number. The chosen format, preset and effects apply to every piece.
 Files without chapters are named in the summary and left alone.</p>
-<h3 id="what-you-learned-and-where-to-go-next-3">What you learned, and
-where to go next</h3>
-<p>You can keep a file’s chapters, write your own in a plain text file,
-find them at the pauses, or have one every few minutes. You know where
-they land in each format, and that nothing is silently lost. Join
-(Ctrl+J) makes many files one book, and Split (Ctrl+Shift+S) makes one
-book many files. Chapter 5 is about the queue.</p>
 <h2 id="chapter-5-working-with-the-queue">Chapter 5: Working with the
 queue</h2>
 <p>The queue is the list of files waiting to be converted. This chapter
@@ -1386,13 +1339,6 @@ their web addresses are on the clipboard, one per line, ready to paste
 into a page.</p>
 <p>You connect your site once, in QUILL or QUILL Lite, with Connect a
 Site in the WordPress submenu of their File menu.</p>
-<h3 id="what-you-learned-and-where-to-go-next-4">What you learned, and
-where to go next</h3>
-<p>You can add, reorder and remove files, see what is inside one with
-Alt+Enter, and edit its tags with Ctrl+T. Ctrl+Enter stops a conversion
-as well as starting it, and the Conversion Report (Ctrl+R) says what
-happened to every file and why. Chapter 6 is about converting from a
-link.</p>
 <h2 id="chapter-6-converting-from-a-link">Chapter 6: Converting from a
 link</h2>
 <p>Quill Converter can download the sound of a video from YouTube and
@@ -1447,13 +1393,6 @@ content you have the right to use; no account or password of yours is
 sent to the site. Anything that is not a full <code>http://</code> or
 <code>https://</code> address is refused with a plain explanation.
 Convert from URL is unavailable in Safe Mode.</p>
-<h3 id="what-you-learned-and-where-to-go-next-5">What you learned, and
-where to go next</h3>
-<p>Paste a link into Convert from URL (Ctrl+U). One video downloads at
-once; a playlist or channel asks how much you want first, and pasting
-the same link later fetches only what is new. Chapter 7 is about
-Auphonic, which processes your recordings online, and only when you
-ask.</p>
 <h2 id="chapter-7-processing-online-with-auphonic">Chapter 7: Processing
 online with Auphonic</h2>
 <h3 id="auphonic-beta">Auphonic (beta)</h3>
@@ -2341,18 +2280,6 @@ confirmation, over a secure connection, and are then handled under
 Auphonic’s own terms – Quill Converter cannot promise when Auphonic
 deletes them. Your token, and the contents of your files, are never
 written to Quill Converter’s settings, logs or reports.</p>
-<h3 id="what-you-learned-and-where-to-go-next-6">What you learned, and
-where to go next</h3>
-<p>Process with Auphonic (Ctrl+Shift+A) sends the queue’s sound files to
-your own Auphonic account, as separate productions or one multitrack
-production, after one confirmation that names everything, with your own
-tags, cover art, chapter marks, custom processing, a second format and a
-transcript when you want them. Stop is safe at every stage, and Auphonic
-Work Waiting (Ctrl+Alt+A) fetches anything Auphonic finished later.
-Production History (Ctrl+Alt+H) finds any past production again, and
-Auphonic Account (Ctrl+Alt+Shift+A) shows your credits and plan and
-signs you in or out. Chapter 8 is about asking an AI about your
-files.</p>
 <h2 id="chapter-8-asking-the-ai">Chapter 8: Asking the AI</h2>
 <p>Quill Converter can ask an AI about the files in your queue: whether
 they will play on your phone or in your car, what a setting means, or
@@ -2495,16 +2422,6 @@ smaller without losing much”.</p>
 <p>A file Quill Converter has not read yet is sent by name only, and
 read in the background, so the next message has its details. Asking
 never makes the window wait.</p>
-<h3 id="what-you-learned-and-where-to-go-next-7">What you learned, and
-where to go next</h3>
-<p>Choose Your AI (Ctrl+Shift+F8) picks the AI, Will This Play on My
-Device? (Ctrl+Shift+D) checks the queue against a device, Make This
-Right for My Player (Ctrl+F3) works out and starts the conversion for
-you after asking, and Ask (Ctrl+Shift+8) is a conversation about your
-files. These send only the files’ details, never the sound or the
-folders; Check AI Description (Alt+Shift+F3) sends a sample picture, and
-only after asking. Safe Mode turns all of it off. Chapter 9 is about
-keeping Quill Converter out of the way while it works.</p>
 <h2 id="chapter-9-out-of-the-way-and-easy-to-find">Chapter 9: Out of the
 way, and easy to find</h2>
 <p>A long conversion can run in the notification area while you do
@@ -2521,9 +2438,7 @@ lets you choose one key that shows or hides Quill Converter from
 anywhere in Windows. There is no key until you choose one. Type the key
 you want, or leave the box empty for none. If another QuillVille app
 already uses it, Quill Converter tells you whose it is and lets you try
-another. If you tried a test copy before 2.0.0, Ctrl+Alt+Shift+C did
-this; other QuillVille apps use that key for menu commands, so it is off
-now, and Quill Converter tells you so once.</li>
+another.</li>
 <li>The tray icon’s menu has Show and Exit.</li>
 <li><strong>Exit</strong> (File &gt; Exit, Ctrl+Q) really exits. So does
 Alt+F4, or closing the window any other way; to keep Quill Converter
@@ -2594,13 +2509,6 @@ used under the MIT licence. Choose one in the Sound Scheme window of
 QUILL or QUILL Lite, and Quill Converter plays it too, from the next
 time it starts. Anything VS Code Signals has no sound for stays quiet,
 or is spoken instead.</p>
-<h3 id="what-you-learned-and-where-to-go-next-8">What you learned, and
-where to go next</h3>
-<p>Ctrl+W tucks Quill Converter into the tray and brings it back. If you
-want one key that works from any program, choose it in File &gt; Show
-and Hide Key… (Ctrl+Alt+Shift+H). Ctrl+Shift+P finds any command by
-name, and Alt+Shift+M turns Quill Converter’s own sounds off and on.
-Chapter 10 is for when something goes wrong.</p>
 <h2 id="chapter-10-when-you-need-a-hand">Chapter 10: When you need a
 hand</h2>
 <p>Everybody gets stuck sometimes. This chapter covers the help that is
@@ -2610,9 +2518,11 @@ settings live, updates, and how to reach a person.</p>
 <p>Press <strong>F1</strong> on any control to hear what the window is
 for and what that control does. Help &gt; User Guide (Ctrl+F1) opens
 this guide, and Help &gt; Keyboard Shortcuts… (Ctrl+Alt+K) lists every
-menu key in a window you can arrow through. The <strong>Quill Converter
-Keyboard Reference</strong> (<code>keyboard-reference.html</code> beside
-this guide) adds every window’s access keys.</p>
+menu key in a window you can arrow through. Help &gt; Key Card
+(Alt+Shift+/) is one page of the keys used most. The <strong>Quill
+Converter Keyboard Reference</strong>
+(<code>keyboard-reference.html</code> beside this guide) adds every
+window’s access keys.</p>
 <h3 id="troubleshooting">Troubleshooting</h3>
 <ul>
 <li><strong>Quill Converter does not open.</strong> It never fails
@@ -2741,13 +2651,6 @@ href="mailto:support@community-access.org">support@community-access.org</a></str
 yourself always works just as well. Say which app you were using and
 what happened. If a conversion failed, open the Conversion Report
 (Ctrl+R), press Copy All, and paste it into your message.</p>
-<h3 id="what-you-learned-and-where-to-go-next-9">What you learned, and
-where to go next</h3>
-<p>F1 explains wherever you are, Troubleshooting covers the common
-problems, and Help &gt; Get Help from Support… (Ctrl+Alt+F2) writes to a
-person. The Quill Converter Keyboard Reference lists every key, so it is
-a good page to come back to. Chapter 11 is about converting
-documents.</p>
 <h2 id="chapter-11-documents-with-scribe-for-documents">Chapter 11:
 Documents, with Scribe for Documents</h2>
 <p>Quill Converter converts audio and video on your computer. With
@@ -3117,13 +3020,6 @@ uses</td>
 </tr>
 </tbody>
 </table>
-<h3 id="what-you-learned-and-where-to-go-next-10">What you learned, and
-where to go next</h3>
-<p>You can convert documents with Scribe for Documents, find the results
-in Converter’s output folder, follow them in Conversions on This
-Computer, and take the audio on through Converter. The QUILL user
-guide’s Scribe for Documents chapter has the Convert dialog control by
-control, and the privacy notes.</p>
 <h2 id="licences-and-notices">Licences and notices</h2>
 <p>Quill Converter is free and released under the MIT License. It also
 includes software, data and sounds from other projects, each under its
@@ -3198,6 +3094,10 @@ key in a read-only window you can arrow through.</p>
 <tr>
 <td>Help for This Window</td>
 <td>F1</td>
+</tr>
+<tr>
+<td>Key Card: the keys used most, on one page</td>
+<td>Alt+Shift+/</td>
 </tr>
 </tbody>
 </table>

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Transcribe User Guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -316,8 +322,7 @@ tray. It still does not listen until you start dictation.</li>
 time from the Help menu (Ctrl+Alt+S).</p>
 <p>Either way, QUILL Transcribe then names the place to try dictation
 safely: “Practice Dictation (Ctrl+Alt+P) types only into its own box, a
-safe place to begin.” Practice Dictation types only into its own box,
-never into another program, so it is a good first dictation.</p>
+safe place to begin.”</p>
 <h3 id="the-tray">The tray</h3>
 <p>QUILL Transcribe lives in the notification area, the system tray. To
 reach it from the keyboard, press Windows+B, find QUILL Transcribe with
@@ -352,20 +357,12 @@ Transcribe says so when it starts.</p>
 menu, or your show and hide key if you chose one. The window shows:</p>
 <ul>
 <li><strong>State</strong> (Alt+E) - Ready, Listening, Hearing you,
-Paused, or Waiting for you to switch to a field. It was Alt+A until the
-AI (artificial intelligence) menu took that letter.</li>
+Paused, or Waiting for you to switch to a field.</li>
 <li><strong>Start Dictation</strong> - the button changes to Stop
 Dictation while dictation is on.</li>
 <li><strong>Resume</strong> (Alt+R), <strong>Resume in This
 Field</strong> (Alt+T) and <strong>Discard Held Words</strong> (Alt+C) -
-for when dictation is paused. Discard Held Words was Alt+W until
-2026-10-17, but Alt+W is the <strong>Window</strong> menu, and when a
-button and a menu share a letter Windows presses the button: Alt+W threw
-your held words away instead of opening the Window menu. Now Alt+W
-always opens Window, and Alt+C is the button. For example, if dictation
-paused because you left the field and you no longer want those words,
-press Alt+C; Dictation &gt; Discard Held Words (Ctrl+Shift+D) does the
-same from the menu.</li>
+for when dictation is paused.</li>
 <li><strong>Model and microphone</strong> - the model, microphone,
 dictation profile (and whether it is locked) and keys in use.</li>
 <li><strong>What happens next</strong> - what starting dictation will
@@ -417,7 +414,7 @@ Review Dictation, and your profile. Formatting profiles (Document,
 Email) treat the field as plain text, as they would Notepad. When
 dictation stops, by any route, it goes back to working in other programs
 as usual.</p>
-<p><strong>Example.</strong> Press Ctrl+Shift+P, then Alt+H. You hear
+<p><strong>Example.</strong> Press Ctrl+Alt+P, then Alt+H. You hear
 “Dictation on”. Say “this is my first dictation period” and pause. You
 hear your words read back, and the practice field holds “This is my
 first dictation.”</p>
@@ -636,15 +633,14 @@ this computer (see Models).</p>
 <p>If Windows does not take all of a phrase, QUILL Transcribe stops and
 says part of it may be missing. Check the field before you carry on. It
 never says a phrase went in when it is not sure.</p>
-<h2 id="programs-it-has-been-tested-with">Programs it has been tested
-with</h2>
-<p>QUILL Transcribe types into almost any program with a text field, but
-we only promise what we have tested. The table below comes from a test
-that types the same short dictation, phrase by phrase, into each program
-and then reads the program’s text back to check every phrase arrived
-exactly. It runs on a real Windows computer, not on our build servers,
-so a program that was not installed there is listed as untested, which
-does not mean it fails.</p>
+<h2 id="programs-and-how-well-dictation-works-in-them">Programs and how
+well dictation works in them</h2>
+<p>QUILL Transcribe is made to type into almost any program with a text
+field. The programs below are the ones we measure, by typing the same
+short dictation into each and checking that every phrase arrived
+exactly. <strong>None of them has been measured yet</strong>, so every
+row says Untested. That does not mean dictation fails there. Try a short
+sentence first, and check what was typed.</p>
 <ul>
 <li><strong>Supported</strong>: at least 95 out of every 100 phrases
 arrived exactly.</li>
@@ -901,8 +897,8 @@ abbreviation is typed as one phrase. Your answers are not remembered for
 next time.</p>
 <p>Some abbreviations cannot be put in by voice, and you hear why:</p>
 <ul>
-<li>one that asks for a date, a choice of several items, a check box,
-or a section that repeats. Insert it from Quill Inkwell’s Quick Insert
+<li>one that asks for a date, a choice of several items, a check box, or
+a section that repeats. Insert it from Quill Inkwell’s Quick Insert
 instead;</li>
 <li>one that presses keys, like Tab or Enter, or waits. Dictation can
 only type, so insert it from Quill Inkwell’s Quick Insert. One from a
@@ -1298,7 +1294,7 @@ company you already pay for.</p>
 <td>A model you download</td>
 <td>Stays on this computer</td>
 <td>Yes</td>
-<td>141 MB to 1.8 GB, once</td>
+<td>141 MB to 1.6 GB, once</td>
 <td>Yes, marked “not downloaded” until it is</td>
 </tr>
 <tr>
@@ -1392,9 +1388,7 @@ computer, or patience. Whisper small and large-v3-turbo. Despite the
 name, none of these that we tested on real recordings made fewer
 mistakes than Parakeet Unified.</li>
 </ul>
-<p>The tiers follow how fast each model ran on real speech. Until
-October 2026 they followed tests with a synthetic voice, which put both
-Parakeet models in Balanced and Nemotron in High accuracy.</p>
+<p>The tiers follow how fast each model ran on real speech.</p>
 <p>“Keeps up” means your words arrive soon after you pause. A model that
 does not keep up still writes everything, only later: you hear the soft
 working sound once a second while you wait (see What you hear).</p>
@@ -1485,6 +1479,50 @@ tested there.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Models that listen for names.</strong> Four more Whisper
+models are grouped as <strong>Whisper with names</strong> in the Model
+Library. Before each phrase they are told the words in your My Words and
+Phrases, so they can spell names and unusual words better. They
+transcribe recordings only, so they are never used for live dictation,
+and they are slower than the other models.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Languages</th>
+<th>Download</th>
+<th>Suits a computer with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whisper base with names</td>
+<td>English and Spanish</td>
+<td>148 MB</td>
+<td>Most computers</td>
+</tr>
+<tr>
+<td>Whisper small with names</td>
+<td>English and Spanish</td>
+<td>486 MB</td>
+<td>8 GB and four cores</td>
+</tr>
+<tr>
+<td>Distil-Whisper large-v3 with names</td>
+<td>English</td>
+<td>1.5 GB</td>
+<td>16 GB and four cores</td>
+</tr>
+<tr>
+<td>Whisper large-v3-turbo with names</td>
+<td>English and Spanish</td>
+<td>1.6 GB</td>
+<td>16 GB and four cores</td>
+</tr>
+</tbody>
+</table>
+<p>To use one, download it in the Model Library (Ctrl+L), then choose it
+under <strong>Speech model</strong> in Transcribe a Recording.</p>
 <p>A few differences worth knowing:</p>
 <ul>
 <li><strong>Parakeet Unified</strong> made the fewest English mistakes
@@ -1503,11 +1541,8 @@ The others write each phrase when you pause.</li>
 <li><strong>Parakeet</strong> never invents words out of silence.
 Whisper models sometimes write a phantom “thank you” when you said
 nothing.</li>
-<li><strong>Moonshine base</strong> now hears long phrases. Before
-October 2026 it wrote nothing at all for a phrase longer than about
-eight and a half seconds; it now hears long phrases in pieces and joins
-them. The pieces overlap by half a second, so a word that falls where
-two pieces meet is not lost.</li>
+<li><strong>Moonshine base</strong> hears a long phrase in pieces that
+overlap, and joins them.</li>
 <li><strong>Whisper large-v3-turbo</strong> is very slow on most
 computers, and too slow for us to test on real speech. It is the one for
 languages the Parakeet models do not know.</li>
@@ -1728,10 +1763,10 @@ figures come from our tests with real recordings, on one computer, and
 the advice says so; yours may differ.</p>
 <p>What it recommends depends on memory as well as speed. A model must
 fit beside your screen reader: up to 600 MB on a computer with 4 GB, and
-up to 1.6 GB on a computer with 8 GB (it used to be 1 GB). It must also
-fit in what is free when you ask, less half a gigabyte kept back, so on
-a busy computer it may name a lighter model than usual. As a guide, this
-is what it usually suggests:</p>
+up to 1.6 GB on a computer with 8 GB. It must also fit in what is free
+when you ask, less half a gigabyte kept back, so on a busy computer it
+may name a lighter model than usual. As a guide, this is what it usually
+suggests:</p>
 <table>
 <thead>
 <tr>
@@ -2288,7 +2323,11 @@ program, so neither can QUILL Transcribe.</p>
 <ul>
 <li><strong>Start QUILL Transcribe with Windows</strong> (Ctrl+Alt+W) -
 opens it in the tray when you sign in.</li>
-<li><strong>Start minimized to the tray</strong> (Ctrl+Alt+M).</li>
+<li><strong>Start minimized to the tray</strong> (Ctrl+Alt+M) - QUILL
+Transcribe opens in the tray whenever you start it.</li>
+<li><strong>Start minimized when Windows starts</strong> (Ctrl+Alt+L) -
+opens it in the tray only when Windows starts it for you. It is
+unavailable in a portable copy.</li>
 <li><strong>Close button keeps QUILL Transcribe running</strong>
 (Ctrl+Alt+C) - on by default.</li>
 <li><strong>Insert Abbreviations and Clips by Voice</strong> (Alt+O,
@@ -2933,10 +2972,8 @@ never by what it says.</li>
 <p>Your words, commands and never-type list all work as usual, because
 it is QUILL Transcribe doing the dictating. Stop with your start and
 stop key, or say “stop dictation”.</p>
-<p>Dictate Here is on the Edit menu of every copy of Quill Cast and
-Quill Radio from QUILL Transcribe’s release on 1 November 2026. For
-example, in Quill Radio press Ctrl+F to search for stations, press
-Ctrl+F11 in the station name box, say “jazz”, pause, and press
+<p>For example, in Quill Radio press Ctrl+F to search for stations,
+press Ctrl+F11 in the station name box, say “jazz”, pause, and press
 Enter.</p>
 <h2 id="the-other-quillville-apps">The other QuillVille apps</h2>
 <p>QUILL Transcribe is one of the QuillVille family of free apps. Each
@@ -3052,19 +3089,17 @@ Your recordings and transcripts are not copied, and updates do not
 change them. Then it checks for updates on the new channel straight
 away. After that, Check for Updates offers the newest version on your
 channel.</p>
-<p>A final-numbered Beta candidate is Authenticode-signed. Dev builds
-and explicitly prerelease versions are not signed, so Windows
-SmartScreen can warn. Use that bypass only when Transcribe offered the
-file through its signed feed.</p>
+<p>Dev builds and some Beta versions are not signed, so Windows
+SmartScreen can warn you about them. Run a file Windows warns about only
+if QUILL Transcribe itself offered it.</p>
 <p><strong>When other QuillVille apps are installed too.</strong> They
 run on one shared engine on your computer. When an app moves to Beta or
 Dev, it gets its own copy of that engine, about 335 MB, so the apps you
 leave on Stable are never touched. It goes away by itself when your last
 app comes back to Stable.</p>
 <p>Different products can use different channels together. Transcribe
-itself has one active channel at a time; moving it to Beta changes its
-launcher and runtime slot rather than creating a second official
-Transcribe Beta install.</p>
+itself has one channel at a time: moving it to Beta changes the copy you
+have, and does not add a second one.</p>
 <p><strong>If an update doesn’t start.</strong> After an update, QUILL
 Transcribe checks that the new version really opens. If it doesn’t open
 within two minutes, the update undoes itself and puts back the version
@@ -3121,15 +3156,11 @@ My Own AI Key</strong> (Alt+F2), <strong>AI Usage</strong>
 (Ctrl+Alt+Shift+F2) and <strong>Privacy Agreement</strong>
 (Alt+Shift+F2).</li>
 </ul>
-<p><strong>QUILL Transcribe signs in on its own.</strong> Until now
-QUILL Transcribe used QUILL’s ChatGPT sign-in. Now it signs in as
-itself, as QUILL Transcribe, the way every app in the family does, and
-it never reads QUILL’s sign-in. If you used your ChatGPT plan in Review
-Dictation before, sign in once from Choose Your AI; the first time the
-review needs a plan you have not signed in to, it tells you so, once. If
-you use your own key, the provider and model you chose in QUILL are
-copied over the first time, and the key itself stays in Windows
-Credential Manager as before.</p>
+<p><strong>QUILL Transcribe signs in on its own.</strong> Signing in to
+your ChatGPT plan in QUILL does not sign QUILL Transcribe in. Sign in
+once from Choose Your AI. If you use your own key, the provider and
+model you chose in QUILL are copied over the first time, and the key
+itself stays in Windows Credential Manager as before.</p>
 <p>Ctrl+1 to Ctrl+9 are the Window menu’s keys here, so Ask, Which AI
 and Choose Your AI use the same keys as in Quill Radio and QUILL Cast
 rather than the editors’ Ctrl+6, Ctrl+8 and Ctrl+4.</p>
@@ -3191,8 +3222,10 @@ document task. Review the proposed text before allowing changes. In
 Review Dictation, <strong>Undo Change</strong> (<strong>Ctrl+Z</strong>)
 restores the previous words. If you have words kept from another
 session, insert or discard them first.</p>
-<p>The task requires GitHub Copilot or Codex. With a different AI
-selected, you can switch before starting.</p>
+<p>The task needs an AI that can run tasks: your ChatGPT plan, GitHub
+Copilot, Codex, or your own key with a model that supports tools.
+QUILL’s free AI cannot run it. With a different AI selected, you can
+switch before starting.</p>
 <h2 id="safe-mode">Safe Mode</h2>
 <p>In Safe Mode, QUILL Transcribe does not listen, registers no keys,
 downloads no models, uses no AI and sends nothing over the internet. The
@@ -3371,8 +3404,48 @@ installed, the line and the button go away.</p>
 <td>Ctrl+F1</td>
 </tr>
 <tr>
+<td>Key card: the keys used most, on one page</td>
+<td>Alt+Shift+/</td>
+</tr>
+<tr>
 <td>Tutorials</td>
 <td>Ctrl+Alt+F1</td>
+</tr>
+<tr>
+<td>Command palette</td>
+<td>Ctrl+Shift+P</td>
+</tr>
+<tr>
+<td>Changelog</td>
+<td>Alt+Shift+F12</td>
+</tr>
+<tr>
+<td>Get help from Support</td>
+<td>Ctrl+Alt+F2</td>
+</tr>
+<tr>
+<td>Start with Windows</td>
+<td>Ctrl+Alt+W</td>
+</tr>
+<tr>
+<td>Start minimized to the tray</td>
+<td>Ctrl+Alt+M</td>
+</tr>
+<tr>
+<td>Start minimized when Windows starts</td>
+<td>Ctrl+Alt+L</td>
+</tr>
+<tr>
+<td>Close button keeps QUILL Transcribe running</td>
+<td>Ctrl+Alt+C</td>
+</tr>
+<tr>
+<td>App Sounds on or off</td>
+<td>Alt+Shift+M</td>
+</tr>
+<tr>
+<td>App Sounds Play On</td>
+<td>Ctrl+Shift+S</td>
 </tr>
 <tr>
 <td>Set up QUILL Transcribe</td>

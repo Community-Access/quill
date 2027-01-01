@@ -341,6 +341,8 @@ AI</a></li>
 <li><a href="#keep-scan-in-the-windows-notification-area">Keep Scan in
 the Windows notification area</a></li>
 <li><a href="#try-online-ocr">Try online OCR</a></li>
+<li><a href="#business-cards-to-contacts-experimental">Business Cards to
+Contacts (Experimental)</a></li>
 </ul>
 <h2 id="acknowledgment">Acknowledgment</h2>
 <p>Special thanks to Stephen (Steve) Clower and the Dotted Page project
@@ -357,7 +359,7 @@ keep. Lay a page on the scanner, press <strong>F5</strong>, and a moment
 later the text is waiting in an ordinary editor, ready for your screen
 reader, your braille display or your eyes. Each scan adds a page to the
 same window, so a whole stack becomes one document.</p>
-<p>This guide covers QUILL Scan 1.3.0, for Windows 10 or later, 64-bit.
+<p>This guide covers QUILL Scan 1.4.0, for Windows 10 or later, 64-bit.
 Run the installer and open <strong>QUILL Scan</strong> from the Start
 menu, or unpack the portable ZIP into a folder of your own and run
 <code>QuillScan.exe</code> there. Setup offers <strong>Create a desktop
@@ -435,10 +437,10 @@ to have it chosen after each F4. A TWAIN scan is one grayscale page at
 300 dots per inch (DPI) from the glass, with no driver window; a driver
 that insists on its own window or on the feeder refuses it.</p>
 <p>Scan installs no scanner software: a 32-bit-only TWAIN driver, or a
-computer without the TWAIN manager, simply lists no TWAIN rows. No
-scanner model has yet been confirmed with TWAIN on real hardware. The
-TWAIN check gives up after six seconds, and a TWAIN scan after 90
-seconds or when you press Escape.</p>
+computer without the TWAIN manager, simply lists no TWAIN rows. We have
+not yet tried TWAIN with a real scanner, so choose a Windows scanning
+row when your scanner has one. The TWAIN check gives up after six
+seconds, and a TWAIN scan after 90 seconds or when you press Escape.</p>
 <p>To use Windows scanning only, turn off <strong>Scan &gt; Scanners
 &gt; Also list TWAIN drivers</strong>: the TWAIN rows leave the list at
 once, and Scan never starts a TWAIN driver until you turn it back on and
@@ -603,9 +605,9 @@ or changing the selected scanner stops the sequence. It also stops on a
 capture, save or reading error, a skipped blank page, or the document
 page limit. If a page was skipped as blank, <strong>Page &gt; Arrange
 &gt; Undo last arrangement</strong> can bring it back. A disconnected
-scanner may not be detected until the next capture is attempted. This
-feature has been exercised with simulated scanners; behavior with your
-scanner and driver should be checked.</p>
+scanner may not be detected until the next capture is attempted. We have
+tried the sequence with simulated scanners only, so check the first few
+pages from yours before a long job.</p>
 <h2 id="what-scan-notices-about-a-page">What Scan notices about a
 page</h2>
 <p>Before reading a page, Scan looks at the picture, and afterwards it
@@ -985,7 +987,8 @@ files (Ctrl+Shift+O).”</li>
 found, “No scanner was found. Check that it is on and connected, then
 press F4. PDFs, pictures and documents open without a scanner: choose
 Batch, Add files (Ctrl+Shift+O).”</li>
-<li>“This page has not been rotated, so there is nothing to undo.”</li>
+<li>“This page’s picture has not changed, so there is nothing to
+undo.”</li>
 <li>“Scan is still working. Press Escape to stop it, or wait until it
 finishes.”</li>
 <li>“No AI is set up yet. In the AI menu, Choose Your AI sets one
@@ -1256,7 +1259,7 @@ stopping part-way could leave Scan broken.</li>
 update keeps going.</li>
 </ul>
 <p>When it is done, Scan opens again by itself and says, for example,
-“Updated to 1.3.4.” If the new version cannot be installed or does not
+“Updated to 1.4.0.” If the new version cannot be installed or does not
 start, Scan goes back to the version you had and tells you what
 happened; nothing of yours is changed. An update that brings a new
 QuillVille Runtime makes Windows close the small window part-way. The
@@ -1401,6 +1404,31 @@ reports restored and skipped sessions. Search and restore remain local.
 Search and List all stop at 250 files, 10,000 entries, a 256-character
 search, 512 MB per file and 2 GB in all, so a damaged or unusually large
 folder fails plainly.</p>
+<h3 id="library-and-processing-settings">Library and processing
+settings</h3>
+<p>Choose <strong>Scan &gt; Scanning options &gt; Library and processing
+settings</strong>. The window opens on the library folder; Tab moves
+through the rest.</p>
+<ul>
+<li><strong>Session library folder</strong>: where <strong>File &gt;
+Save to session library</strong> keeps documents. It is blank until you
+choose one. <strong>Choose library folder</strong> opens a folder
+picker.</li>
+<li><strong>Storage reserve in MB</strong>: the free disk space Scan
+insists on before it scans. It starts at 200.</li>
+<li><strong>OCR runtime threads</strong>: how much of your processor
+reading may use. It starts at 0, which decides for you. Try 1 or 2 if
+the computer is slow while Scan reads. The most is 64.</li>
+<li><strong>Braille translation table</strong>: the table for
+braille-ready files. It starts at <code>en-ueb-g2.ctb</code>, contracted
+Unified English Braille.</li>
+<li><strong>BRF cells per line</strong>: 40 to begin with, from 10 to
+100.</li>
+<li><strong>BRF lines per page</strong>: 25 to begin with, from 5 to
+100.</li>
+</ul>
+<p><strong>Restore processing defaults</strong> puts everything back
+except the library folder. Choose OK to keep your changes.</p>
 <h2 id="start-a-new-session">Start a new session</h2>
 <p>When you have finished one document and want to scan the next, press
 <strong>Ctrl+N</strong> or choose <strong>File &gt; New
@@ -1861,11 +1889,8 @@ next line it was unsure of and says it with its place: “Line to check, 2
 of 5: Thc quick fox.” <strong>Previous line to check</strong>
 (Ctrl+Alt+,) goes back. At the end, Ctrl+Alt+. wraps to the first and
 says so. These are the keys QUILL and QUILL Lite use for Next and
-Previous Problem, the next place a checker flagged. They were on F7 and
-Shift+F7 before F7 became Spelling, as it is in QUILL, QUILL Lite and
-Word, and then briefly on Ctrl+F8 and Ctrl+Shift+F8, which QUILL uses
-for Copy All and Reselect. A line you have already corrected beyond
-recognition is no longer offered.</p>
+Previous Problem, the next place a checker flagged. A line you have
+already corrected beyond recognition is no longer offered.</p>
 <p><strong>Next heading</strong> (F11) and <strong>Previous
 heading</strong> (Shift+F11), in the Read menu, select the next or
 previous line that looks like a heading and say it with its place, such
@@ -3304,52 +3329,74 @@ avoid duplicate partial pages. Review any retained pages, then use
 again, choose the phone folder again; pictures already present are
 baselined rather than imported. Scan reports an unavailable folder or
 settings-write failure.</p>
-<h3 id="checked-selections">Checked selections</h3>
-<p>For connected-phone photo import and selected page image or text
-exports, check only the intended rows. The Windows wxPython 4.4 native
-checked list supports arrow navigation, Space toggling, Check all, Clear
-checks, Invert checks and a reviewable selected-items summary. Older
-Windows installations retain their existing list/chooser behavior. Photo
-bulk actions only change checks: review the summary and choose Import
-selected explicitly, within the existing 20-photo/200 MB limit. Refresh
-retains checks only for exactly matching photo metadata on the same
-device; monitoring offers new items unchecked. Text exports use
-corrected text, image exports use the working image, and non-contiguous
-selections retain original page order.</p>
+<h3 id="check-the-pages-you-want">Check the pages you want</h3>
+<p><strong>Read selected pages</strong>, <strong>Save all text</strong>,
+<strong>Export selected page images</strong> and <strong>Connected phone
+photos</strong> all use a list of check boxes.</p>
+<ul>
+<li>Up and Down Arrow move through the list. <strong>Space</strong>
+checks or unchecks the row you are on. The rows you check do not have to
+be next to each other.</li>
+<li><strong>Check all</strong> (Alt+K) checks every row, <strong>Clear
+checks</strong> (Alt+H) unchecks every row, and <strong>Invert
+checks</strong> (Alt+V) swaps the two.</li>
+<li><strong>Checked items summary</strong>, the next stop after the
+buttons, gives the count, such as “3 of 12 checked.”, then names each
+checked row in order.</li>
+<li>In the page lists, <strong>Continue with checked pages</strong> goes
+ahead, and Escape closes the list and changes nothing. For phone photos
+the button is <strong>Import selected</strong>.</li>
+</ul>
+<p>Checking a row never starts anything by itself. Exports keep the
+pages in document order.</p>
+<p>If Scan says “The pages changed. Select pages again.”, a page was
+added, moved or removed while the list was open. Open the command
+again.</p>
 <h3 id="connected-phone-photos">Connected phone photos</h3>
-<p>The Phone folder picker above watches ordinary folders, not the
-portable-device view Windows may show for an iPhone. <strong>Scan &gt;
-From your phone &gt; Connected phone photos</strong> offers a separate
-Windows portable-device flow:</p>
+<p><strong>Scan &gt; From your phone &gt; Connected phone
+photos</strong> copies pictures from a phone plugged in to this
+computer. The phone must be unlocked and must trust the computer. It
+brings in pictures only, up to 20 photos and 200 MB at a time.</p>
+<p>We have tried this with simulated phones only, so it may not work
+with yours. If it does not, use <a
+href="#send-pages-from-your-phone-over-wi-fi">Receive over Wi-Fi</a>,
+and please tell us with <strong>Help &gt; Report an issue</strong>.</p>
 <ol type="1">
-<li>Connect and unlock the phone, and approve its trust/access prompt if
-asked. Choose the command and an existing folder where Scan can retain
-local copies.</li>
-<li>Check <strong>Allow Windows connected-device access</strong>, then
-choose <strong>Find devices</strong>. Select a device explicitly and
-choose <strong>List photos</strong>. Opening the window or checking the
-box alone does not read a device.</li>
-<li>Check the photos you want and choose <strong>Import
-selected</strong>. Scan copies at most 20 images and 200 MB per batch to
-new, generated filenames; it does not change or delete phone originals.
-Copies remain in the chosen folder even if import fails or the dialog
-closes. Added pages are not saved until you save your session.</li>
-<li><strong>Monitor new</strong> starts a fresh baseline and ten checks,
-two seconds apart, while this dialog remains open. New photos are
-offered unchecked, never copied automatically. Stop monitoring before
-selecting and importing them. This is not persistent or unattended
-monitoring.</li>
+<li>Connect the phone with a cable, unlock it, and allow access if it
+asks.</li>
+<li>Choose <strong>Scan &gt; From your phone &gt; Connected phone
+photos</strong>, then choose a folder on this computer for the
+copies.</li>
+<li>Check <strong>Allow Windows connected-device access</strong>
+(Alt+A).</li>
+<li>Choose <strong>Find devices</strong>, then choose your phone in
+<strong>Device</strong> (Alt+D).</li>
+<li>Choose <strong>List photos</strong>.</li>
+<li>In <strong>Photos to import</strong> (Alt+P), press Space on each
+photo you want. The <a href="#check-the-pages-you-want">check buttons
+and summary</a> work here too.</li>
+<li>Choose <strong>Import selected</strong>. Each photo becomes a
+page.</li>
+<li>Close the window and press <strong>Ctrl+Shift+S</strong> to save the
+session.</li>
 </ol>
-<p>Connected-device import supports images, not phone PDFs or taking a
-picture remotely. Availability depends on Windows, the phone and its
-trust state; HEIC also needs Scan’s HEIC support. If access fails or
-DCIM is unavailable, use Windows Photos or File Explorer to copy
-selected pictures to a local folder without deleting originals, then use
-<strong>Batch &gt; Add files</strong>. Receive over Wi-Fi and
-synced-folder options remain available.</p>
-<p>Connected phone photos has been tested with simulated devices only,
-not yet with real phones; tell us how it works with yours (<strong>Help
-&gt; Report an issue</strong>).</p>
+<p>Scan never changes or deletes the photos on the phone. The copies
+stay in the folder you chose. If the copying worked but adding the pages
+did not, the button becomes <strong>Import retained copies</strong>;
+choose it to try again from the copies.</p>
+<p><strong>You took more pictures.</strong> Choose <strong>List
+photos</strong> again. Photos you had checked stay checked, and new ones
+arrive unchecked.</p>
+<p><strong>You are taking pictures now.</strong> Choose <strong>Monitor
+new</strong>. Scan looks for new photos ten times, two seconds apart,
+and adds them to the list unchecked. Choose <strong>Stop</strong> before
+you import them. Nothing is copied by itself.</p>
+<p><strong>It cannot see the phone or its photos.</strong>
+<strong>Status</strong> says what happened, and <strong>Local
+fallback</strong> lists other ways. You can copy the pictures to a
+folder with Windows Photos or File Explorer, then choose <strong>Batch
+&gt; Add files</strong>.</p>
+<p>This window is off in Safe Mode.</p>
 <h3 id="watch-local-or-synced-folders">Watch local or synced
 folders</h3>
 <p><strong>Batch &gt; Watch folders (preview)</strong> can stage
@@ -3445,18 +3492,12 @@ pages keep images, corrected text, OCR attempts and metadata.
 Password-protected PDFs prompt for a password used only for that import.
 Scan appends them after captured pages without changing source
 files.</li>
-<li>Choose <strong>Read selected pages</strong> or <strong>Read all
-waiting pages</strong>. In the selection dialog, use the platform’s
-multiple-selection keys and confirm the pages before starting. On
-Windows with wxPython 4.4 or newer, Tab into the native checked list;
-arrows move, Space toggles non-contiguous pages, and Check all, Clear
-checks and Invert checks alter the selection. Tab to the read-only
-summary to review before continuing. Both commands use the configured
-local OCR engine. <strong>Read all waiting pages</strong> skips
-completed pages. <strong>Read selected pages</strong> can explicitly
-retry completed or corrected pages without replacing original OCR or
-editor text; inspect the held retry text with <strong>Review retry
-text</strong> on the relevant page.</li>
+<li>Choose <strong>Batch &gt; Read all waiting pages</strong> to read
+every page that is not read yet. To choose the pages yourself, choose
+<strong>Batch &gt; Read selected pages</strong>, check the ones you want
+and choose <strong>Continue with checked pages</strong>. See <a
+href="#check-the-pages-you-want">Check the pages you want</a>. Both use
+the local reading model you chose.</li>
 <li>You can stay in recognized text and read or correct it while the
 worker processes one page at a time. With JAWS or another screen reader,
 use <strong>F9</strong> to request current status. Scan announces the
@@ -3477,6 +3518,26 @@ command to resume waiting or failed pages. Save before closing. An
 interrupted process can lose changes made after the last explicit
 save.</li>
 </ol>
+<h3 id="read-finished-pages-again">Read finished pages again</h3>
+<p><strong>Read all waiting pages</strong> leaves finished pages alone.
+<strong>Read selected pages</strong> reads any page you check, even one
+you have corrected. Use it after you choose a different reading model,
+or after you clean up several pictures.</p>
+<ol type="1">
+<li>Choose the model in <strong>Read &gt; Reading models and
+settings</strong>.</li>
+<li>Choose <strong>Batch &gt; Read selected pages</strong>. No page is
+checked to begin with. Check the pages to read again.</li>
+<li>Choose <strong>Continue with checked pages</strong>. Scan reads them
+one at a time and says when the batch ends. Escape stops it; pages
+already finished are kept.</li>
+<li>Select one of those pages and choose <strong>Read &gt; Use the
+second reading</strong>. Scan shows the new reading and asks whether it
+should replace your text. <strong>Yes</strong> replaces it.
+<strong>No</strong> keeps what you have.</li>
+</ol>
+<p>Until you answer Yes, the page keeps its first reading and your
+corrections. The first reading is kept even then.</p>
 <h3 id="failed-recognition-jobs">Failed recognition jobs</h3>
 <p>With <strong>Read waiting pages in the background</strong> on, a page
 that still cannot be read after three tries is kept as a failed job.
@@ -3520,9 +3581,8 @@ correcting an earlier page. Use F9 to request status.</li>
 <li>To scan a book with F5 instead, turn on <strong>Scan &gt; Book mode:
 F5 scans the next book page</strong>. F5 then scans the chosen flatbed
 with your current settings and gives the same safe-to-turn cue;
-Ctrl+Shift+F5 still uses the saved Book preset. (Scan next book page was
-on F8 until 1.3.0; F8 is left alone now, because in QUILL and QUILL Lite
-it starts a selection.) The choice is kept between sessions.</li>
+Ctrl+Shift+F5 still uses the saved Book preset. The choice is kept
+between sessions.</li>
 <li>To use Read or Archive, choose <strong>Scan &gt; Scan with saved
 preset</strong>. If the scanner is missing, reconnect and refresh or
 explicitly save a replacement. If the OCR configuration has changed,
@@ -3732,16 +3792,23 @@ retrying. Searchable PDFs from Scan have no accessibility tags or
 verified reading order, and Scan does not make a text-only or tagged
 PDF: for the words alone, use <strong>Save all text</strong>.</p>
 <h2 id="save-all-text">Save all text</h2>
-<p>Choose <strong>File &gt; Save all text</strong>. All pages start
-selected. Move with the arrow keys and press Space to toggle individual
-pages. Press Enter and choose UTF-8 text (<code>.txt</code>), Markdown
-(<code>.md</code>), HTML (<code>.html</code>), Word
-(<code>.docx</code>), EPUB (<code>.epub</code>) or Braille-ready form
-(<code>.brf</code>). The BRF choice runs the installed local Liblouis
-tables using the table and page geometry selected in settings.</p>
-<p>If a selected page is empty, Scan identifies its page number.
-Continue to keep its position or cancel and recognize or edit that page
-first. Replacing an existing file requires a separate confirmation.</p>
+<ol type="1">
+<li>Choose <strong>File &gt; Save all text</strong>. Every page starts
+checked.</li>
+<li>Press Space on a page to uncheck it. To keep only a few pages,
+choose <strong>Clear checks</strong> (Alt+H), then check those. See <a
+href="#check-the-pages-you-want">Check the pages you want</a>.</li>
+<li>Choose <strong>Continue with checked pages</strong>.</li>
+<li>Type a file name and choose the kind: text (<code>.txt</code>),
+Markdown (<code>.md</code>), HTML (<code>.html</code>), Word
+(<code>.docx</code>), EPUB (<code>.epub</code>) or braille-ready
+(<code>.brf</code>). The braille table and page size come from <a
+href="#library-and-processing-settings">Library and processing
+settings</a>.</li>
+</ol>
+<p>If a checked page has no text, Scan names it and asks whether to keep
+its empty place. To fix it first, answer No, then read or type that
+page. Scan asks before it replaces a file.</p>
 <p>Text uses form-feed separators; the structured formats label the
 original page numbers. Exports use corrected text in page order and omit
 original OCR. Reviewed table headers and merges are retained in semantic
@@ -3751,12 +3818,18 @@ its column heading. HTML is local and self-contained. EPUB and DOCX do
 not infer missing headings or language beyond the metadata you provided.
 Ctrl+S exports only the current editor. A searchable PDF uses fresh OCR
 and therefore omits manual corrections.</p>
-<p>To keep one or more page pictures, choose <strong>File &gt; Export
-&gt; Export selected page images</strong>, select the pages and choose
-PNG or JPEG. QUILL Scan never resamples a stored source merely to
-produce the selection. For reproducible processing, <strong>Save all
-pages and text</strong> also writes original images, working images,
-corrected text, OCR attempts and a manifest in one ZIP.</p>
+<h3 id="save-page-pictures">Save page pictures</h3>
+<ol type="1">
+<li>Choose <strong>File &gt; Export &gt; Export selected page
+images</strong>. Every page starts checked; uncheck the ones you do not
+want.</li>
+<li>Choose <strong>Continue with checked pages</strong>.</li>
+<li>Choose PNG or JPEG, then a folder.</li>
+</ol>
+<p>Each picture is the page as it looks now, with your turns, crops and
+clean-up, at its full size. To keep everything in one ZIP, with the
+original pictures and every reading, choose <strong>File &gt; Save all
+pages and text</strong> instead.</p>
 <h2 id="adjust-a-photographed-side-locally">Adjust a photographed side
 locally</h2>
 <p>Select the sideways page and use <strong>Image &gt; Rotate
@@ -3980,43 +4053,113 @@ and the session are unchanged unless you choose to replace the editor
 text.</p>
 <h2 id="business-cards-to-contacts-experimental">Business Cards to
 Contacts (Experimental)</h2>
-<p>This optional feature is off by default. Enable <strong>Scan &gt;
-Experimental Features</strong>, then choose <strong>Page &gt; Business
-Cards to Contacts (Experimental)</strong> (Ctrl+Alt+B). Capture a
-flatbed scan or choose a page already captured from a camera/file. Enter
-the expected number (1–10); separate cards on a plain contrasting
-background, leaving clear gaps and margins. For a tightly cropped single
-business-card photo, select Use entire image as one card.</p>
-<p>Scan detects approximate borders, rectifies each crop, reads all four
-orientations locally, and reports uncertainty or mismatches. Check the
-count, and rescan if cards are missing, touched, or clipped. QR contact
-values take precedence over OCR suggestions, but are still not verified;
-each card requires explicit approval. No AI requests, downloads or
-address-book writes occur. Choose an installed nongenerative local OCR
-engine. Windows OCR without confidence may leave orientation unsure.
-Existing Card sides are treated as sensitive; keep those separate from
-business-card capture. Do not scan IDs or payment cards with this
-workflow.</p>
-<p>In the review, Tab through editable contact fields. Page Up/Down
-moves between cards. Alt+R shows the recognized text, uncertainty and
-field provenance. Ctrl+Shift+R/L rotate the current card right/left and
-reread it; Undo restores the preceding reading and edits. Rescan this
-card captures one card or replaces only its review image with a new
-picture. Add back explicitly pairs a second image of the same business
-card; Select other side switches between the independently oriented
-sides. Review the combined suggestions again. Mark verified after
-reviewing all fields, or Skip this card. Ctrl+S exports one vCard 3.0 or
-4.0 file (or separate vCard 3.0 files). Existing files are never
-overwritten; if the destination does not support safe no-overwrite
-export, choose a local folder. Use your own contact application to
-import the saved file manually.</p>
-<p>This experimental feature does not guarantee correct orientation,
-detection, field accuracy, or compatibility with every contact importer.
-Direct imports and automatic AI cleanup are not enabled in this build.
-Existing sensitive Card sides cannot be used as business-card pairs. For
-feedback, choose Report a problem in the review or Help &gt; Report an
-issue; describe the behavior without including contact details or card
-images. QUILL does not send card data or your report automatically.</p>
+<p>Scan can read up to ten business cards from one scan or photo,
+suggest a contact for each, and save the ones you approve as vCard
+files. Most contact programs can import those. Everything happens on
+this computer: nothing is sent to an AI, and nothing is added to your
+address book.</p>
+<p>This is an experiment. Scan can miss a card, or misread a name or
+number. Check every field against the card.</p>
+<p>Use it for business cards only, never for identity or payment cards.
+Those belong in <a href="#pair-two-sensitive-sides-locally">Pair two
+sensitive sides locally</a>, and a page marked as a card side cannot be
+used here.</p>
+<h3 id="turn-on-business-cards">Turn on business cards</h3>
+<ol type="1">
+<li>Choose <strong>Scan &gt; Experimental Features</strong> (Alt+S, then
+X).</li>
+<li>Check <strong>Enable Business Cards to Contacts
+(Experimental)</strong> (Alt+B) and choose OK. You should hear
+“Experimental features saved.”</li>
+</ol>
+<p>You also need a reading model that is ready to use. Any of them will
+do except Granite Docling. To choose one, see <a
+href="#choose-a-local-ocr-model">Choose a local OCR model</a>.</p>
+<h3 id="read-your-cards">Read your cards</h3>
+<ol type="1">
+<li>Lay the cards face down on the glass. Leave clear space around each
+one, and keep them away from the edges. Scan needs the background to
+look different from the cards, so put dark paper behind white ones. For
+a photo, do the same on a table.</li>
+<li>Press <strong>Ctrl+Alt+B</strong>, or choose <strong>Page &gt;
+Business Cards to Contacts (Experimental)</strong>.</li>
+<li>In <strong>Card source</strong>, choose <strong>Scan the flatbed
+now</strong>, or <strong>Selected page</strong> to use the page you are
+on.</li>
+<li>Set <strong>Expected card count</strong>, from 1 to 10. It starts at
+1. Scan uses it to warn you when it finds more or fewer.</li>
+<li>Choose OK. Scan says how many cards it found, then opens the
+review.</li>
+</ol>
+<p>If a photo shows one card and nothing else, check <strong>Use entire
+image as one card</strong> and leave the count at 1.</p>
+<p>Escape stops the reading. Nothing is saved.</p>
+<h3 id="review-each-contact">Review each contact</h3>
+<p>The review opens on the first card, in <strong>First name</strong>.
+Tab through the fields and correct them. In the phone, fax and email
+fields, put each number or address on its own line.</p>
+<ol type="1">
+<li>Press <strong>Alt+R</strong> to hear everything Scan read on the
+card, where each suggestion came from and what it was unsure of.</li>
+<li>Correct the fields. When several names are possible, Scan leaves the
+name blank for you.</li>
+<li>Check <strong>I have verified these contact details</strong>
+(Alt+V). Changing a field clears it, so check it last. To leave the card
+out, check <strong>Skip this card</strong> (Alt+S) instead.</li>
+<li>Press <strong>Page Down</strong> for the next card. <strong>Page
+Up</strong> goes back.</li>
+</ol>
+<p>A contact QR code on the card is used ahead of the printed words. It
+can be out of date, so check it too. If two codes disagree, Scan uses
+neither.</p>
+<h3 id="fix-a-card-that-read-badly">Fix a card that read badly</h3>
+<ul>
+<li><strong>Turn card right</strong> (Ctrl+Shift+R) or <strong>Turn card
+left</strong> (Ctrl+Shift+L) turns the picture a quarter turn and reads
+it again. Scan asks first, because the new reading replaces this card’s
+fields.</li>
+<li><strong>Rescan this card</strong> (Alt+Y) replaces only this card’s
+picture, from the flatbed or from a file.</li>
+<li><strong>Undo last reading</strong> (Alt+U) goes back one step, to
+the reading and corrections you had before.</li>
+</ul>
+<p>None of these change the page in Scan.</p>
+<h3 id="add-the-back-of-a-card">Add the back of a card</h3>
+<ol type="1">
+<li>Choose <strong>Add back</strong> (Alt+K), and say Yes.</li>
+<li>Scan the other side, or choose a picture of it.</li>
+<li>Scan combines both sides into new suggestions. Review the contact
+again.</li>
+</ol>
+<p><strong>Select other side</strong> (Alt+Z) chooses the side that the
+turn and rescan buttons work on.</p>
+<h3 id="save-the-contacts">Save the contacts</h3>
+<ol type="1">
+<li>Press <strong>Ctrl+S</strong> in the review. Every card must be
+verified or skipped.</li>
+<li>Choose <strong>One vCard file for all contacts</strong> (version
+3.0), <strong>One vCard 3.0 file per contact</strong> or <strong>One
+vCard 4.0 file for all contacts</strong>. If you are not sure, choose
+the first.</li>
+<li>Choose where to save. Scan never replaces a file, so choose a new
+name.</li>
+<li>Import the file in your own contact program.</li>
+</ol>
+<p>If Scan says it cannot save there, choose a folder on this computer’s
+own drive. Some USB sticks and network folders will not work. If your
+contact program refuses the file, try the other vCard version.</p>
+<p>Escape closes the review, after asking. Contacts you have not saved
+are lost.</p>
+<h3 id="if-it-finds-too-few-cards-or-too-many">If it finds too few
+cards, or too many</h3>
+<ul>
+<li>Move the cards apart and away from the edges, and scan again.</li>
+<li>Use a plain background that contrasts with the cards.</li>
+<li>Scan the card it missed by itself.</li>
+</ul>
+<p>To tell us about a problem, choose <strong>Report a problem</strong>
+(Alt+B) in the review. Scan does not add the card’s picture or details,
+and please leave them out of your message.</p>
 </main>
 </body>
 </html>

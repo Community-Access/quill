@@ -17,6 +17,7 @@ _RUNTIME_ATTRS = (
     "_spotify_session",
     "_podcast_quick_actions",
     "_podcast_stop_after_episode",
+    "_podcast_show_run",
     "_podcast_stats_key",
     "_podcast_stats_seconds",
     "_podcast_stats_speed",

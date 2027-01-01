@@ -1,10 +1,14 @@
-# QUILL Tasks local prototype
+# QUILL Tasks preview
 
-This slice follows one fictional task from offline keyboard capture in a native wxPython window to encrypted sync and editing in a browser. Flask's app factory handles two routes and serves one Jinja page. Its synchronous request model is sufficient for the prototype relay. Task titles and completion states are decrypted by the desktop and browser.
+QUILL Tasks is a task list you can fill without losing your place. This is an early
+preview for testing, with no installer. Use made-up tasks only.
 
-## Start here
+- [User guide](docs/userguide.md)
+- [Preview notes: what works and what is missing](docs/release-notes-development.md)
+- [Announcement draft](docs/announcement.md)
+- [Product requirements](docs/prd.md)
 
-Read the [user guide](docs/userguide.md) for a keyboard walkthrough, the [development release notes](docs/release-notes-development.md) for current features and limits, or the [announcement draft](docs/announcement.md) for a short introduction. The [product requirements](docs/prd.md) define the release gates.
+The rest of this page is for people setting it up or working on it.
 
 ## Run on Windows
 

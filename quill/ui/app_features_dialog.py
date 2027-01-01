@@ -1,7 +1,7 @@
 """Customize Features dialog for the standalone apps.
 
 One checkbox per switchable app area, each with a short description. Unchecking
-an area turns it off; the app omits that area's menu the next time it launches.
+an area turns it off, and the app leaves its commands out of the menus.
 Shared by Quill Radio, Quill Weather and QUILL Lite, which is why the areas and
 the profiles arrive as arguments and nothing about any one app is written here.
 wx lives only here; the state is the wx-free ``core/app_features`` model the
@@ -233,8 +233,8 @@ class AppFeaturesDialog:
             wx.StaticText(
                 self.dialog,
                 label=(
-                    "Turn parts of the app on or off. Unchecking an area removes its "
-                    "whole menu the next time you open the app."
+                    "Turn parts of the app on or off. Unchecking an area takes its "
+                    "commands out of the menus. Your data is kept."
                 ),
             ),
             0,

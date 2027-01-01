@@ -1,17 +1,61 @@
 # What's new in QUILL Capture 1.0.0
 
-QUILL Capture 1.0.0 is the first release of the family's recorder for screen readers: record your microphone, a program and your screen reader together, hear the mix before you start, and save the take as the file you need.
+QUILL Capture 1.0.0 is the first release. It records your microphone, a program
+and your screen reader together, lets you hear the mix before you start, and
+saves the take as the file you need. It can also broadcast live.
 
-## Record what you hear
+## Get started in four steps
 
-What to Record chooses the microphone and the programs to record. Sources being recorded, at the top of Mix and Rehearse, reads each source's level, stereo position, track and effects, and every one can be changed while you rehearse.
+The first time Capture opens, it offers **Guided Setup**: choose what to record,
+then your sources, then your microphone, then make a five-second test. It is
+always on the **Help** menu.
+
+## Record what you choose
+
+- **Sources** lists programs by name, and NVDA, JAWS and Narrator whenever they
+  are running. Press **Space** to include or leave out the one you are on.
+- **Alt+Up** and **Alt+Down** put the sources in order.
+- Record a screen and a camera too, or sound only.
+- **What will be recorded**, the first line in the window, always says what the
+  next recording holds.
+
+## Hear the mix first
+
+**Ctrl+F8** plays your mix on headphones while you change it. Each source has its
+own level, stereo position, track and effects, on the **Mix and Rehearse** tab.
+**Five-second rehearsal** makes a short test file you can play and throw away.
+
+## Know that it is working
+
+Capture tells you once if the microphone goes silent, or the picture goes black
+or freezes, and once more when it is back. **Alt+Shift+A** says what is being
+recorded right now. **Ctrl+Alt+Shift+B** marks a moment to find again.
+
+## Keep a private moment private
+
+**Hide screen** records black instead of your screen. **Mute microphone** is
+separate, and Capture tells you which one changed.
 
 ## Save it your way
 
-File > Save recording as (Ctrl+Shift+S, or F12 as in Word) saves WAV, FLAC, MP3, M4A, Opus, Ogg Vorbis or MP4. A save can be stopped with Escape, and a take you have not saved is asked about before Capture closes.
+**File > Save recording as** (**Ctrl+Shift+S**, or **F12**) saves WAV, FLAC, MP3,
+M4A, Opus or Ogg Vorbis, or MP4 for a recording with a picture. Separate tracks
+can be saved as one mixed file, a file for each track, or both. Escape stops a
+save, and Capture asks about a take you have not saved before it closes.
 
-## Help that answers
+## Check what you recorded
 
-F1 says what the window is for and what the control you are on does, for all 72 controls. Help > What's New (Ctrl+Shift+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change, from your own copy or from quillforall.org.
+**Ctrl+Shift+F5** reads what the saved file holds and looks for words you expect
+on screen. This happens on your own computer.
 
-If you get stuck, Help > Get Help from Support reaches a person, or write to support@community-access.org.
+## Go live
+
+**Ctrl+Alt+Shift+G** broadcasts to your Icecast or SHOUTcast server, or to several
+at once. Your screen reader stays off the air unless you put it in, and you can
+keep a copy of the show.
+
+## Get help
+
+**F1** explains the control you are on. **Ctrl+F1** opens the user guide, and
+**Ctrl+Shift+P** finds any command by name. If you get stuck, write to
+support@community-access.org.

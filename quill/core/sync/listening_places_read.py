@@ -10,10 +10,11 @@ device whose clock is wrong.
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from quill.core.sync.listening_places import DeviceFile, devices_dir, spoken_device
+from quill.core.sync.places_fields import parse_instant
 
 #: A device file larger than this is not parsed: 1,000 records are about 200 KB,
 #: so ten times that is a damaged or foreign file, not a busy listener.
@@ -107,11 +108,36 @@ def read_other_devices(
                 f"{name}'s clock looks wrong: {skewed} of its places were dated in the future, "
                 "so they were treated as written when it last synced."
             )
+        misdated = _correct_follow_times(parsed, moment)
+        if misdated:
+            said.append(
+                f"{name}'s clock looks wrong: {misdated} of its podcasts or folders were dated "
+                "in the future, so those dates were not trusted."
+            )
         found.append(parsed)
     return found
 
 
-def _shift(moment: datetime, *, days: int = 0, hours: int = 0) -> str:
-    from datetime import timedelta
+def _correct_follow_times(parsed: DeviceFile, moment: datetime) -> int:
+    """Bring podcast and folder rows dated in the future back to the file's time.
 
+    A file whose own time is ahead too has no time to offer: the row's is then
+    cleared, which makes it unreadable rather than the newest for ever.
+    Returns how many rows were corrected.
+    """
+    limit = moment + timedelta(hours=CLOCK_SKEW_LIMIT_HOURS)
+    written = parse_instant(parsed.written_at)
+    honest = parsed.written_at if written is not None and written <= limit else ""
+    corrected = 0
+    for row in parsed.raw_records:
+        if not str(row.get("id", "")).startswith(("sub:", "folder:")):
+            continue
+        instant = parse_instant(row.get("updated_at"))
+        if instant is not None and instant > limit:
+            row["updated_at"] = honest
+            corrected += 1
+    return corrected
+
+
+def _shift(moment: datetime, *, days: int = 0, hours: int = 0) -> str:
     return (moment + timedelta(days=days, hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")

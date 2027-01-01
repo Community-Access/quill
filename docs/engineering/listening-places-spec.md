@@ -61,7 +61,11 @@ everybody who can see it.
 `README.txt` is one paragraph of plain text, so somebody who stumbles on the
 folder six months later is not mystified.
 
-A device file is capped at 1,000 records (roughly 250 KB); the oldest fall off.
+A device file is capped at 1,000 records (roughly 250 KB), podcasts and folders
+included, because Earshot refuses a longer one. The oldest places fall off to
+make room, down to 250 of them. A podcast or folder is never dropped: a missing
+follow would look like a podcast nobody has, so somebody who follows more than
+750 podcasts has a longer file, which other copies of QUILL Cast still read.
 
 ## 2. The record
 
@@ -104,7 +108,7 @@ A device file is capped at 1,000 records (roughly 250 KB); the oldest fall off.
   rather than reading out a hash, and it is the one field that leaks, so it can
   be turned off.
 - `feed` is carried for disambiguation and debugging and is **not** part of the
-  key.
+  key. It is left out when the address looks private (section 7).
 - `deleted` true is a tombstone and carries no other fields. A record *missing*
   from a device file means "that device has not heard of this", never "delete
   it everywhere".
@@ -179,6 +183,39 @@ stale data.
 A known, bounded limitation rather than a solved problem. Positions are not
 money.
 
+**Podcast and folder rows** get the same treatment as places. One dated more
+than 24 hours ahead takes the file's own `written_at`; when that is ahead too,
+the row is unreadable rather than the newest for ever. A future time QUILL Cast
+had already remembered is brought back to now when its state is read.
+
+## 5a. Podcasts and folders
+
+Written only when the listener shares the podcasts they follow
+(`quill/core/sync/subscriptions_sync.py`). The newest row for an id wins; at the
+same instant a removal wins, then the higher device id, which is Earshot's rule.
+
+- **A removal never acts on doubt.** When another row for the same id cannot be
+  read, and is not known to be older, the podcast stays followed.
+- **Many removals wait.** One pass unfollows at most five podcasts by itself.
+  With more than five, none is unfollowed until the listener goes through them
+  after Sync Now. Each answer is remembered for that removal.
+- **A new shared folder starts clean.** When the folder's path changes and this
+  device's own file is not in it, removals remembered for the old folder are
+  forgotten, and a removal already in the new one counts as older than joining.
+  The same folder by another path (a new drive letter) keeps everything.
+- **Folders** can be made, renamed, moved and removed on any device. Parents are
+  placed before the folders in them at any depth, and a move that would put a
+  folder inside itself is ignored. Removing a folder moves what is in it up one
+  level on every device and unfollows nothing. A folder removed here comes back
+  only for a row newer than the removal.
+- **Memberships.** Cast files a podcast in the first folder it knows. Moving it
+  replaces that one and carries the rest back untouched.
+- **`folders` is left out, not empty, when a device does not share folders.** An
+  empty list means "in no folder", and is believed only from a file that also
+  has folder rows, and only for a podcast this device has shared before.
+- **Speeds** outside 0.5 to 4 travel in `app_private.quill-cast.speed`, because
+  Earshot refuses a row whose `prefs.speed` is outside that range.
+
 ## 6. When each half runs
 
 Never on a playback path, and never as a blocking operation.
@@ -208,11 +245,20 @@ people to ignore the message.
 
 What a third party with access to the folder learns from a tier A file: how many
 things are listened to, roughly how long each is, when, the device labels, and
-the `label` field if it is left on. Not the feed URLs and not the GUIDs, because
-those are hashed. For most people syncing through their own Dropbox that is
+the `label` field if it is left on. They also learn the address of each podcast
+with a saved place, from `feed`, unless that address looks private. Not the
+GUIDs, which are hashed. For most people syncing through their own Dropbox that is
 less than the OPML file they already export by hand.
 
 `label` is a separate switch for the people it is not fine for.
+
+**Private addresses** (`quill/core/sync/feed_privacy.py`). A feed with a sign-in
+or a named key stays on the device entirely. One whose address only *looks*
+private keeps its address here while its places still travel: a paid-feed host,
+a server inside a home, a fragment, or a long random part in the path or query.
+Hosts that give every public show such an id are listed as exceptions. It can
+be wrong in the safe direction, so Settings for This Podcast offers to share the
+address anyway; that choice stays on the device.
 
 ## 8. Where this lives in QUILL
 
@@ -221,6 +267,9 @@ less than the OPML file they already export by hand.
 | Format, identity, device files, merge, clock-skew guard | `quill/core/sync/listening_places.py` |
 | Cast's episode-position adapter | `quill/core/podcasts/position_sync.py` |
 | One sync pass over the folder | `quill/core/sync/places_interchange.py` |
+| Podcasts and folders: the pass, rows, folders, memory, held unfollows | `quill/core/sync/subscriptions_sync.py`, `subscriptions_rows.py`, `subscriptions_folders.py`, `subscriptions_state.py`, `subscriptions_review.py` |
+| Which addresses may be written down | `quill/core/sync/feed_privacy.py` |
+| Going through many unfollows | `quill/ui/sync_unfollow_review.py` |
 | Settings, device id, the three switches | `quill/core/sync/places_config.py` |
 | The window, and Sync Now | `quill/ui/sync_places_dialog.py` |
 | Launch read, background read, one-sentence report | `quill/ui/sync_places_command.py` |

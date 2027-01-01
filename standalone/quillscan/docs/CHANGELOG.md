@@ -2,38 +2,41 @@
 
 ## 1.4.0
 
-- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** QUILL Scan moves up from wxPython
-  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
-  has moved and your settings carry over.
+### Added
+
+- **Check exactly the pages and photos you want.** **Batch > Read selected
+  pages**, **File > Save all text**, **File > Export > Export selected page
+  images** and **Scan > From your phone > Connected phone photos** use a list of
+  check boxes. Space checks a row. **Check all** (Alt+K), **Clear checks** (Alt+H)
+  and **Invert checks** (Alt+V) change the whole list, and **Checked items
+  summary** names what is checked. Nothing starts until you go ahead. Exports keep
+  the pages in document order.
+- **Business Cards to Contacts (Experimental)**, off until you turn it on in
+  **Scan > Experimental Features**. **Ctrl+Alt+B** reads up to ten cards from the
+  flatbed or a page, on this computer, and suggests a contact for each. Review
+  each one, see what Scan read (Alt+R), turn or rescan the card, undo, add its
+  back, then verify or skip it. **Ctrl+S** saves vCard 3.0 or 4.0 files and never
+  replaces a file. Nothing is sent to an AI or added to your address book.
+
+### Changed
+
+- **Read selected pages reads finished pages again.** The new reading waits in
+  **Read > Use the second reading**. The first reading and your corrections stay
+  until you accept it. **Read all waiting pages** and background reading still
+  leave finished pages alone.
+- **Connected phone photos keeps your checks when you list the photos again**, for
+  exactly the same photos. New photos arrive unchecked.
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0)**, up from 4.3.2. This is the
+  toolkit that draws the windows, menus and lists. Your menus and keys are where
+  they were, and your settings carry over.
+
+### Fixed
+
 - **Closing QUILL Scan while one of its windows is waiting for an answer now
   closes all of it.** Before, closing it from the taskbar, or when an update or
   Windows asked it to close, could leave it running with no window.
 - **Messages no longer hold a JAWS braille display.** A message shows for the
   flash time set in JAWS, then the line you were reading comes back by itself.
-- **Choose precisely which pages and phone photos to work with.** On Windows
-  with wxPython 4.4 or newer, the native checked list lets you select
-  non-contiguous rows with Space, Check All, Clear Checks and Invert Checks.
-  Review the selected-items summary before continuing. The established
-  chooser remains on earlier runtimes.
-- **Read selected pages again without losing your corrections.** Explicitly
-  checked completed pages can be recognized again; results are held as retry
-  text for review, and original OCR and current corrected text stay intact.
-  The automatic waiting queue is unchanged.
-- **Export just the pages you need**, in original document order, retaining
-  existing corrected text and working image export rules. Connected-phone
-  import keeps only exact matching checks after a refresh, leaves new offers
-  unchecked, and never modifies phone originals.
-- **Experimental Business Cards to Contacts**, off by default, reads up to
-  ten separate cards locally from a flatbed or selected photo/page, including
-  manual single-card mode and explicit second-side pairing. Review each
-  contact, its QR/OCR provenance and uncertainty; rotate, rescan or undo;
-  approve or skip individual contacts and export vCard 3.0 or 4.0 with
-  no-overwrite rules. Import manually in your own contact application.
-  AI cleanup, direct account writes and existing sensitive Card sides
-  integration are not enabled. Feedback is explicit and excludes card data.
-- Includes the planned quiet installer and update progress improvements
-  described in 1.3.4; the 1.4.0 review candidate supersedes that proposed
-  standalone version.
 
 ## 1.3.4
 

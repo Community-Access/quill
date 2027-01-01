@@ -1,257 +1,96 @@
-# QuillSync and QuillBeacon -- What You Can Do
+# QuillSync and QuillBeacon
 
-A plain-language guide for the people who will use this, not the engineers
-who build it. If you use a screen reader, jump by heading: each section
-below is a heading.
+QuillSync keeps your QuillBeacon library the same on your own computers. This guide
+sets it up, step by step. It also covers places in Scribe for Documents files, and
+what each AI command sends.
 
-## The short version
+For everything else, see the [QuillBeacon User Guide](userguide.html).
 
-The next maintenance update adds **Find a setting** to native Preferences and
-Settings windows. Type a term from a label or its help, press Down for matches,
-then Enter to focus a setting. A result in another section opens that section
-without applying changes. Control+F returns to search, and Escape clears a
-nonempty search before closing. Field values are not searched; Apply and Cancel
-keep their existing behavior.
+## What syncs, and what does not
 
-QuillBeacon is the hub of the QUILL family's sync: a way to save your place in
-*anything* -- a web page, a
-heading inside a document, a moment in a podcast, a radio station, a file,
-a folder -- and find your way back to it later, with the reason you saved it
-still attached.
+Your bookmarks sync, with their notes, tags and the collections they are in. These
+stay on the computer where you made them: trails, smart collections, routing rules,
+attachments, and a collection with nothing in it. Other QUILL apps are not part of
+this sync.
 
-QuillSync is how your saved places, your settings, and your notes follow you
-from one computer (or device) to another -- without you babysitting it, and
-without handing your data to a company you have to trust.
+Sync is off until you turn it on. Before anything leaves your computer, it is
+encrypted with a passphrase only you know. **If you forget the passphrase, nobody can
+recover it**, so keep it somewhere safe.
 
-You do not need a password. You do not need to visit a website to sign in.
-And nothing leaves your machine until you decide it should.
+## Set up the first computer
 
-## What QuillBeacon lets you do
+Use a folder that another service already copies between your computers, such as
+OneDrive, Dropbox or iCloud Drive.
 
-- **Save the exact place, not just the address.** A normal bookmark remembers
-  a URL. QuillBeacon remembers the heading, the selected passage, the time
-  point in a podcast, or the line in a document -- so "where was I?" has a
-  real answer.
-- **Capture from anywhere.** Save a page from your browser with one click
-  (the QuillBeacon browser extension), or from inside QuillBeacon itself.
-  Capture the whole page, just the text you selected, a link, the nearest
-  heading, or the exact moment in a video or audio you were listening to.
-- **Find it again in seconds.** Search the full text of everything you saved
-  -- titles, notes, tags, the words inside a page -- with filters like
-  "only podcasts," "only this collection," or "only things I haven't read."
-- **Keep the reason.** Every saved item can carry a note in your own words:
-  why it mattered, what you were going to do with it, who you meant to send
-  it to.
-- **Listen and watch.** Subscribe to podcasts, refresh for new episodes, and
-  play an episode in the built-in player -- with chapters, a transcript view,
-  and the ability to drop a time-point bookmark at the exact second you want
-  to come back to.
-- **Let the app help, never decide for you.** It can suggest tags, suggest
-  related items, and summarize a long note -- but only when you ask. It never
-  changes your library in the background without your action.
+1. Choose **Sync > Sync Settings...** (Ctrl+F9).
+2. Under **Transport**, choose **Folder**.
+3. In **Folder path**, type the folder, or choose **Browse...**.
+4. Type a **Passphrase**.
+5. Choose **Set Up / Re-key**, and type the passphrase again when you are asked.
+6. Choose **Sync Now**. When it finishes, you should hear how many changes were sent
+   and fetched.
 
-## What QuillSync lets you do
+## Add another computer
 
-QuillSync is the part that makes your stuff portable across your own devices.
+On the first computer:
 
-- **Sit down at any of your machines and it is yours.** Your saved places,
-  your tags, your collections, and your notes appear on every computer you
-  turn on -- not a copy, the same library.
-- **Your settings travel too.** If you use more than one QUILL app (the
-  editor, the radio, the podcast manager), the things you set up once --
-  voices, keyboard shortcuts, your subscriptions -- can follow you between
-  machines.
-- **Nothing is lost to a bad change.** Every change is saved as a step in a
-  history you can look at and speak aloud. If an experiment goes wrong, you
-  can go back to how things were.
-- **When two devices disagree, you decide.** If you edited the same note on
-  two machines, QuillSync does not silently pick one. It shows you both
-  versions and asks you to choose. You never have to read ugly merge markers
-  -- it presents the choice in plain language.
-- **Deleting is never instant and never final everywhere.** If you trash
-  something on one machine, it goes to recoverable Trash on the others -- not
-  a permanent destroy. You can bring it back.
+1. Open **Sync Settings** and choose **Pair Device...**.
+2. Choose **Yes** to export the pairing code.
+3. Copy the code, and take it to the other computer. It is not your passphrase.
 
-## How you sign in (no password, no website)
+On the other computer:
 
-You sign in with a magic link sent to your email. There is no password to
-remember, lose, or have stolen, and no captcha to fight with a screen reader.
+1. Open **Sync Settings**, and choose **Folder** and the same folder.
+2. Choose **Pair Device...**, then **No** to import a code.
+3. Paste the code. Importing replaces any vault already on that computer, so you are
+   asked first.
+4. Type the same passphrase as on the first computer, and choose **Unlock**.
+5. Choose **Sync Now**.
 
-1. In the app, you open **Sync > Sync Settings...** and type your email
-   address. That is the only field.
-2. You press "Send sign-in link." The app emails you a single, one-time link.
-3. You open the email and activate the link. It opens the app directly -- not
-   a web page -- and finishes signing you in on that device.
-4. You name the device ("Jeff's laptop") so you can tell your devices apart
-   later and remove one if you lose it.
+## Sync day to day
 
-The link works once and expires in 15 minutes. The email is plain text with
-the link on its own line, so a screen reader hears it clearly.
+- **Sync > Sync Now** (F9) sends and fetches changes. You hear, for example,
+  "Synced. Pushed 3, pulled 1."
+- **Sync > Auto Sync...** (Ctrl+Shift+F9) syncs every 5, 15 or 30 minutes, or every
+  hour. It is off at first. An automatic sync that changes nothing says nothing.
+- **Unlock the vault each time you start QuillBeacon.** The passphrase is kept only
+  until you close it. Type it in Sync Settings and choose **Unlock**.
 
-## Across the QUILL family of apps
+Only what changed is sent. If you trash a bookmark on one computer, it goes to the
+Trash on the others, where you can restore it. Your place in the bookmark list does
+not move when a sync brings something new.
 
-QuillSync is shared across the QUILL apps, so you sign in once per machine and
-your world follows you. **QuillBeacon is the hub**: it is the first app to ship
-sync, the home the other apps plug into, and the place where the browser
-capture bridge runs. If you are wondering where to start, start in QuillBeacon.
+Example: to sync without a shortcut, press Alt+S, then N.
 
-- **QuillBeacon** -- your saved places, notes, tags, and collections. This is
-  where sync lives first, and where captures from the browser extension land.
-  When Beacon is set up to sync, your whole library -- every saved place, note,
-  tag, and collection -- is the same on every machine you sign in on.
-- **Quill** (the editor) -- your settings, keyboard shortcuts, abbreviations,
-  and your Vault of notes and ideas.
-- **Quill Radio** -- your favorite stations and your recording schedules, so
-  the same radio is ready on every machine. Radio is the first companion app
-  to follow Beacon into sync.
-- **Quill Cast** (podcast publishing) -- your episode notes and what has
-  already been published where, so two machines never double-publish the same
-  episode.
-- **Quill Pocket** (the phone app, planned) -- capture an idea by voice or
-  camera on your phone and have it land in your library on the desktop, ready
-  and tagged.
+## When two computers changed the same note
 
-Each app sees only its own part of your synced data. Signing in to Quill
-Radio does not let it read your Quill editor notes, and vice versa. One
-account, separate spaces -- but QuillBeacon is the common front door.
+If the changes are on different lines, they are combined. If they are on the same
+lines, this computer's version stays until you choose.
 
-## You own your data, and it stays private
+1. Choose **Sync > Sync History...** (Shift+F9).
+2. Select the conflict in the list.
+3. Press **Alt+V** for **Selected conflict, both versions**. It shows each version,
+   each line that differs, and what a merge would keep.
+4. Choose **Use Local**, **Use Remote** or **Use Merged**.
 
-- **End-to-end encrypted.** Before anything leaves your machine, it is
-  encrypted with a key that comes from a passphrase only you know. A server
-  breach would reveal nothing readable.
-- **You choose where it lives.** You can sync through a folder you already
-  trust (iCloud, OneDrive, Dropbox, a shared drive) with no account at all,
-  or use the hosted QuillSync service later if you do not want to think about
-  it. The folder option costs nothing and owns everything.
-- **You can leave with everything.** You can export your whole library in
-  open, standard formats at any time. No feature depends on a cloud copy you
-  cannot take with you.
-- **Sync is off until you turn it on.** Nothing is sent anywhere by default.
+## Go back to an earlier library
 
-## What happens when a piece is not ready yet
+QuillBeacon keeps a copy of your library before every sync. **Sync > Sync
+History...** lists them, such as "Today at 2:05 PM, before a sync, 1.2 MB". Choose
+one and roll back. Your library as it was a moment before is kept too, so you can
+undo a rollback. If a rollback cannot be done, nothing changes and you are told.
 
-Most of QuillBeacon and QuillSync is built and working today. The few pieces
-that are still ahead are designed to fail safely -- they never break the parts
-that work, and they never harm your data:
+## Syncing through a server
 
-- **If the optional smarter search is not turned on**, search simply works
-  the normal way. Nothing is missing; the optional piece just is not there
-  until you choose to add it.
-- **If the browser extension cannot reach the app** (the app is closed, or
-  the bridge is off), the extension tells you plainly and saves nothing. It
-  does not silently drop your captures.
-- **If sync is not set up**, QuillBeacon is a fully useful single-machine app.
-  Sync is an addition, never a requirement.
-- **If a sync transfer is interrupted**, your library is not left half-written.
-  Each change is saved as a complete step or not at all, so a crash or a lost
-  connection rolls back cleanly. Before every sync the app also snapshots your
-  library, so you can roll back to exactly how it was before a sync. Sync
-  History lists each snapshot by when it was taken and how big it is, for
-  example "Today at 2:05 PM, before a sync, 1.2 MB". Rolling back keeps the
-  library as it was a moment before as one more snapshot, "before a
-  rollback", so a rollback to the wrong point can itself be rolled back. If
-  the rollback cannot be done, nothing in the library is changed, and Beacon
-  says so.
-- **If email sending is not configured**, sign-in still works for testing --
-  the link is shown to you directly -- and it never sends mail by accident.
-- **If an external media player is not installed**, handing off playback falls
-  back to your system's default player. You are never left with nothing.
+**Hosted server**, in Sync Settings, is for a QuillSync server you run or have been
+given the address of. No public server is offered yet, so most people should use a
+folder.
 
-In short: the things that are finished work; the things that are not finished
-stay out of the way until they are.
-
-## What you can do in QuillBeacon today
-
-These are all working in the app right now:
-
-- **Smart Collections.** Save any search as a live collection -- "all my
-  podcast episodes tagged research" -- and it always reflects your current
-  library, never a frozen snapshot. Find it in the sidebar under Smart
-  Collections, or save one with **View > Save Search as Smart Collection...**
-  (Ctrl+Shift+G).
-- **Undo and bulk actions.** Select many items at once (Ctrl with arrows) and
-  trash, archive, restore, favorite, tag, or delete them together. Every
-  bulk action is one Undo step (Ctrl+Z), so a whole batch comes back at once,
-  even a permanent delete.
-- **Attachments.** Pin a file, a link, or a note to any saved item so the
-  supporting material travels with the place you saved.
-- **Collections and Trails.** Create and edit collections (with a parent,
-  description, and sharing hint) and learning Trails -- ordered paths through
-  your saved items, each step with its own note.
-- **Broken-location repair.** When a saved place has shifted or gone dark,
-  select it and open **Tools > Review Location Repair...** to see the old location and a proposed fix side
-  by side, and choose: accept the fix, keep the old location, or mark it for
-  later. It never silently rewrites an exact bookmark.
-- **Radio.** Save a station with fallback stream addresses
-  (**Media > Add Radio Station...**), or capture a specific program (show,
-  host, and air time) as its own saved item (**Media > Add Radio Program...**).
-- **Sync, fully.** Open **Sync > Sync Settings...** to choose a folder or the
-  hosted service, sign in with a magic link, and unlock your vault.
-  **Sync > Sync Now** pushes and pulls. **Sync > Sync History...** shows what
-  synced and lets you roll back.
-- **Accessibility settings.** Set announcement verbosity, high contrast, text
-  scale, and reduced motion -- all from one dialog,
-  **View > Accessibility Settings...**, saved between sessions.
-- **One Preferences window.** Press Ctrl+Comma (or **View > Preferences...**) to
-  open one hub for Accessibility, Sync, the Capture Bridge, and your Published
-  Pages. Change announcement verbosity or the auto-sync interval and Apply, or
-  use the buttons to open Sync Settings, run Sync Now, copy the bridge token, or
-  unpublish a page.
-- **Status center and tray.** **Tools > Status Center...** shows capture,
-  sync, and library health at a glance. The system-tray icon lets you capture, sync, and
-  show or hide the window without the full window open.
-- **External player.** Hand off a podcast or radio item to VLC or mpv (with
-  resume time) or your system player when the built-in player is unavailable:
-  **Media > Play in External Player**, with the player chosen under
-  **Tools > External Player...**.
-- **Attachments, in the UI.** Select a saved item and choose
-  **Edit > Attachments...** (Ctrl+Shift+E) to add a file, a URL, or a note, view it, or
-  remove it. Attachments stay on your machine; they are not synced as blobs.
-- **Trails you can step through.** Trails now appear in the sidebar with their
-  progress (3 of 5, for example). Pick one to open a step-through view: read
-  the note for the current step, open the item, mark it complete, and move
-  Previous or Next. Your place is saved, so you can leave and come back.
-- **Smart Collections you can edit.** **Tools > Smart Collections Manager...**
-  lets you rename or re-query a saved search, or delete one. Deleting a Smart
-  Collection never deletes the bookmarks it matched.
-- **More bulk actions.** Select many items and use
-  **Edit > Bulk Add to Collection...** (Ctrl+Shift+O) or
-  **Edit > Bulk Remove Tag...** (Ctrl+Shift+V). Each is one Undo step.
-- **Health rechecks.** **Tools > Revalidate Health...** re-checks whether your
-  saved links are still reachable. Local files are checked against your disk;
-  web links are checked over the network only if you allow it, and only after
-  you confirm. Broken links are marked so you can review or repair them.
-- **Sync, smarter.** Sync only sends what changed (and any deletions), not the
-  whole library every time. A note changed on one device simply takes that
-  change, and changes to different lines of a note on two devices combine. If
-  two devices change the same lines, the note keeps this device's version
-  until you choose, and the conflict
-  shows up in Sync History with Use Local / Use Remote / Use Merged buttons.
-  Below the list, **Selected conflict, both versions** (`Alt+V`) shows this
-  device's version, the other device's, each line that differs marked as
-  removed or added, and what Use Merged keeps, so you can read both before
-  you choose.
-  To share your encrypted library with a second device, open
-  **Sync > Sync Settings...** and press its Pair Device button: it exports a
-  short code you enter on the other device, then unlock there with the same
-  passphrase. **Sync > Auto Sync...** lets you set an automatic interval (off by default), and the Status Center shows how
-  many new changes are waiting on the server. An automatic sync that changed
-  nothing says nothing.
-- **The results list stays still.** A capture from your browser, a sync, or
-  an action refills the list without moving you: your cursor stays on the same
-  beacon, with anything else you selected, and the details pane follows it.
-  The number of results is said when you change the search, the sort or the
-  destination, not every time the list refills. If a sync removes the beacon
-  you were on, you hear "... is no longer in the list." once, and you are on
-  the beacon that took its place.
-- **Publish a collection to a web page.** Select a collection in the sidebar,
-  then **Tools > Publish Collection...** (Ctrl+Shift+W) to render it as a
-  self-contained, read-only, accessible web page. You get a portable HTML file
-  you can open, copy, or host anywhere, plus a localhost preview link behind a
-  publish token. Nothing on the page can modify your library, and Unpublish
-  removes the files. It is read-only by design -- there is no sign-in, no
-  capture, and no write path back into QuillBeacon.
+1. Choose **Hosted server**, and type the **Server URL** and a **Device name**.
+2. Type your **Email** and choose **Send sign-in link**. There is no password.
+3. Open the email, and copy the link.
+4. Paste it in **Sign-in link or token** and choose **Verify**.
+5. Set up or unlock the vault, as for a folder, and choose **Sync Now**.
 
 ## Places in Scribe for Documents results
 
@@ -422,103 +261,11 @@ choose them.
 | Password for Notes.pdf | A PDF's password, used once and never saved |
 | Download Again from Scribe for Documents | Getting a place's file again from your Scribe account; nothing is uploaded |
 
-
-## Keys and menus you will use most
-
-Every command in QuillBeacon is on a menu, so you can always find it by
-walking the menu bar with Alt and the arrow keys. Those that have a key show
-it beside their name. The ones most people use:
-
-- **Finding things.** **View > Search** (Ctrl+F) puts you in the search box;
-  type words or the search grammar, such as `tag:research type:episode`, and
-  press Down to move into the results. **View > Build Search...**
-  (Ctrl+Shift+F) builds the same kind of query from fields instead.
-- **Saving and opening.** **File > New Bookmark** (Ctrl+N) saves a new place;
-  **Edit > Open** (Enter) opens the selected one; **Edit > Trash** (Delete)
-  moves it to the Trash and **Edit > Restore** (Shift+Delete) brings it back.
-  **Edit > Undo** (Ctrl+Z) reverses the last change, a whole bulk action at a
-  time.
-- **Getting your bearings.** **View > Where Am I?** (Ctrl+F1) says where you
-  are; **View > Next Pane** (F6) moves between the sidebar, the results and
-  the details; F1 on its own explains the window and the control you are on.
-- **Everything else.** **View > Command Palette** (Ctrl+Shift+P) lists most
-  commands by name, with their keys: type part of one, such as `export`, and press Enter.
-
-Example: to find the podcast episodes you tagged for research and keep that
-search, press Ctrl+F, type `type:episode tag:research`, press Enter, then
-Ctrl+Shift+G and give the Smart Collection a name. It appears in the sidebar
-and stays current as your library changes.
-
-## Every menu command has a key
-
-Since 2026-10-17 every command on QuillBeacon's menus has a key of its own,
-shown beside its name, so a screen reader reads it as you arrow through the
-menu. Before that, sixteen commands -- among them Find Duplicates, the Trail
-Editor and the whole Sync menu -- could only be reached by walking the menus.
-Every command also has its own letter in its menu, so you can reach it one key
-at a time with nothing held down: press Alt, the menu's letter, then the
-command's letter. No two commands in one menu share a letter.
-
-The keys that were added, by menu:
-
-- **Edit > Find Duplicates** (Ctrl+Alt+D) lists saved items that point at the
-  same place.
-- **View > Accessibility Settings...** (Ctrl+Shift+Comma) sits beside
-  **View > Preferences...** (Ctrl+Comma).
-- **Media > Play in External Player** (Ctrl+Alt+P) hands the selected episode
-  or station to VLC, mpv or your system player.
-- **Media > Add Radio Station...** (Ctrl+Alt+R) and
-  **Media > Add Radio Program...** (Ctrl+Alt+G).
-- **Tools > Trail Editor...** (Ctrl+Alt+T).
-- **Tools > Smart Collections Manager...** (Ctrl+Alt+Shift+G): the same
-  letter as saving a search as a Smart Collection (Ctrl+Shift+G), with Alt
-  added.
-- **Tools > Revalidate Health...** (Ctrl+Alt+H), and
-  **Tools > Review Location Repair...** (Ctrl+Alt+Shift+H) for what the
-  recheck found broken.
-- **Tools > External Player...** (Ctrl+Alt+Shift+X) chooses the player.
-- **Tools > Status Center...** (Ctrl+Alt+I).
-- **Tools > Scribe for Documents** (2026-11-21), on Alt+Shift with F6 to F11:
-  Add Documents in My Scribe Account as Places, Conversions on This Computer, Documents in My Scribe
-  Account, Scribe Status, Repeat Last Scribe Message and Scribe for
-  Documents Options. See [Places in Scribe for Documents
-  results](#places-in-scribe-for-documents-results).
-- **The Sync menu is F9.** **Sync > Sync Now** (F9), **Sync > Sync Settings...**
-  (Ctrl+F9), **Sync > Sync History...** (Shift+F9) and **Sync > Auto Sync...**
-  (Ctrl+Shift+F9).
-- **Help > What's New** (Ctrl+Shift+F1) opens QuillBeacon's changelog in your
-  browser, on the same key as every other QuillVille app.
-- **Help > About** (Alt+F1).
-
-Some access letters moved so that no two commands in one menu share one.
-In the Edit menu: **Archive** is now H, **Bulk Trash Selected** S,
-**Bulk Archive Selected** V, **Bulk Restore Selected** E,
-**Bulk Toggle Favorite** L, **Bulk Remove Tag...** M,
-**Bulk Add to Collection...** I and **Find Duplicates** P. In the View menu:
-**Save Search as Smart Collection...** is M and **Command Palette** is L. In the
-Media menu: **Play in External Player** is X, **Add Radio Station...** T and
-**Add Radio Program...** G. In the Tools menu: **Smart Collections Manager...**
-is M and **Publish Collection...** L.
-
-Example: to sync now without a chord, press Alt+S, then N. To do it with one
-key, press F9. When it finishes you hear "Synced. Pushed 3, pulled 1." (with
-your own numbers), and a count of any conflicts waiting in Sync History. To
-find duplicates, press Alt+E, then P, or Ctrl+Alt+D: you hear how many groups
-of duplicates there are, and a window lists them.
-
-Limits: the keys cannot be changed yet. Several new keys hold Ctrl and Alt
-together; on keyboard layouts where the right Alt key types accented letters,
-such a key may run its command instead of typing the letter while the search
-box has focus, and the menus always work. The keys work in the main window,
-not inside a dialog.
-
 ## AI, if you want it
 
-The Assist menu has always had three helpers that run on your computer:
-Suggest Tags, Suggest Relationships and Summarize Note. They still come first,
-and they still call no AI service. Below them, after a separator, are the AI
-commands every QuillVille app now shares. None of them sends anything until you
-press it.
+The Assist menu starts with three helpers that run on your computer and call no
+AI service: Suggest Tags, Suggest Relationships and Summarize Note. The AI
+commands are below them. None of them sends anything until you choose it.
 
 - **Assist > Choose Your AI...** (Ctrl+4) picks where the AI comes from:
   QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key.
@@ -588,14 +335,3 @@ Picture says which ones can and offers to switch with one key. If you say no,
 nothing is sent, and you get the words Windows read in the picture instead. If
 Windows OCR is not on your computer, the picture still goes, just without them.
 Nothing in QuillBeacon's AI runs on a timer, and Safe Mode turns all of it off.
-
-## Getting started
-
-1. Open QuillBeacon. Your library lives on this machine by default.
-2. To capture from your browser, install the QuillBeacon extension, then in
-   the app choose **Tools > Capture Bridge...** (Ctrl+Shift+B), and copy the
-   token into the extension's Options.
-3. To sync across machines, open **Sync > Sync Settings...**, enter your
-   email, and follow
-   the magic-link sign-in. Point sync at a shared folder, or use the hosted
-   service when it is available.

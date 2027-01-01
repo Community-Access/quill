@@ -26,7 +26,13 @@ from dataclasses import dataclass
 from quill.core import dimmed_reason
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.quick_actions import DIRECT_KEY_COUNT
-from quill.ui.podcasts import hide_episode, single_setting_actions, start_over
+from quill.ui.podcasts import (
+    feature_rows,
+    hide_episode,
+    show_run_host,
+    single_setting_actions,
+    start_over,
+)
 
 
 @dataclass(slots=True)
@@ -117,7 +123,7 @@ def episode_actions(
     from quill.ui.podcasts.public_collection_play import label as play_label
     from quill.ui.podcasts.public_collection_play import row_play
 
-    return dict([
+    actions = dict([
         action("play", play_label(show, episode), lambda: row_play(dialog, show, episode)),
         action(
             "play_next",
@@ -185,16 +191,10 @@ def episode_actions(
             "Add to Play&list...",
             lambda: dialog._on_add_to_playlist(show, episode),
         ),
-        *(
-            [
-                action(
-                    "add_to_lineup",
-                    "Add to Line&up...",
-                    lambda: _add_to_lineup(dialog, show, episode),
-                )
-            ]
-            if _lineups_on(dialog)
-            else []
+        action(
+            "add_to_lineup",
+            "Add to Line&up...",
+            lambda: _add_to_lineup(dialog, show, episode),
         ),
         action("copy_link", "&Copy Episode Link", lambda: dialog._on_copy_episode_link(episode)),
         action(
@@ -275,22 +275,17 @@ def episode_actions(
             reason=start_over.NO_PLACE,
         ),
     ])
+    return feature_rows.episode_actions_on(dialog, actions, downloaded=downloaded)
 
 
 def _lineups_on(dialog: object) -> bool:
     """Whether QUILL Lineups is switched on in Customize Features.
 
     Off, Add to Lineup is left out of the row menus and Quick Actions, as the
-    Episode menu row and Go To entry are.
+    Episode menu row and Go To entry are (:mod:`feature_rows` does the leaving
+    out, for this and every other switched-off feature).
     """
-    host = getattr(dialog, "_transport_host", None) or dialog
-    enabled = getattr(host, "_cast_area_enabled", None)
-    if not callable(enabled):
-        return True
-    try:
-        return bool(enabled("lineups"))
-    except Exception:  # noqa: BLE001 - a menu is never lost to a settings read
-        return True
+    return feature_rows.area_on(dialog, "lineups")
 
 
 def _add_to_lineup(dialog: object, show: PodcastShow, episode: object = None) -> None:
@@ -321,17 +316,13 @@ def show_actions(dialog: object, show: PodcastShow) -> dict[str, ResolvedAction]
     ) -> tuple[str, ResolvedAction]:
         return action_id, ResolvedAction(action_id, label, enabled, run, reason)
 
-    return dict([
+    actions = dict([
         action(
             "play_next_episode",
             "&Play Next Episode",
             lambda: dialog._play_next_unplayed(show),
         ),
-        *(
-            [action("add_to_lineup", "Add to Line&up...", lambda: _add_to_lineup(dialog, show))]
-            if _lineups_on(dialog)
-            else []
-        ),
+        action("add_to_lineup", "Add to Line&up...", lambda: _add_to_lineup(dialog, show)),
         action(
             "refresh",
             "&Refresh Feed",
@@ -383,6 +374,13 @@ def show_actions(dialog: object, show: PodcastShow) -> dict[str, ResolvedAction]
             lambda: hide_episode.show_hidden(dialog, show),
             enabled=any(e.hidden for e in show.episodes),
             reason="No episode of this podcast is hidden.",
+        ),
+        action(
+            "play_in_order",
+            "Play in This &Order",
+            lambda: show_run_host.play_in_this_order(dialog, show),
+            enabled=any(not e.hidden for e in show.episodes),
+            reason="This podcast has no episodes yet.",
         ),
         action(
             "download_all", "Download &All Episodes", lambda: dialog._on_download_all_episodes(show)
@@ -437,6 +435,12 @@ def show_actions(dialog: object, show: PodcastShow) -> dict[str, ResolvedAction]
         ),
         action("unsubscribe", "Un&follow", lambda: dialog._on_unsubscribe(None)),
     ])
+    return feature_rows.show_actions_on(
+        dialog,
+        actions,
+        filtered=_show_has_filter(dialog, show),
+        signed_in=bool(getattr(show, "feed_username", "")),
+    )
 
 
 def ordered_actions(

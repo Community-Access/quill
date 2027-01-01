@@ -22,6 +22,8 @@ file is the itemized list.
   second time. Turn it off with **Insert Abbreviations and Clips by Voice** on
   the Options menu (Alt+O, then V); it is on to begin with.
 
+- **Whisper with names, for recordings.** Four optional models in the Model Library are told the words in My Words and Phrases before each phrase, so they can spell names better. They transcribe recordings only, not live dictation.
+
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

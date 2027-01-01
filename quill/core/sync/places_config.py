@@ -106,6 +106,9 @@ class PlacesConfig:
     #: Podcasts kept on this device only, by their ``sub:`` id. Device-local by
     #: design: this list never goes into the shared file (ear.md 6.10).
     local_only: list[str] = field(default_factory=list)
+    #: Podcasts whose address looks private and which the listener shares
+    #: anyway, by their ``sub:`` id. Device-local, like the list above.
+    share_anyway: list[str] = field(default_factory=list)
 
     def subscription_policy(self) -> object:
         """These choices as the sync's :class:`SubscriptionPolicy`."""
@@ -120,6 +123,7 @@ class PlacesConfig:
             speed=self.sync_speed,
             new_podcasts_share=self.new_podcasts_sync,
             local_only=frozenset(self.local_only),
+            share_anyway=frozenset(self.share_anyway),
         )
 
     @property
@@ -188,6 +192,7 @@ class PlacesConfig:
             "sync_speed": self.sync_speed,
             "new_podcasts_sync": self.new_podcasts_sync,
             "local_only": sorted(set(self.local_only)),
+            "share_anyway": sorted(set(self.share_anyway)),
         }
 
     @classmethod
@@ -214,12 +219,14 @@ class PlacesConfig:
             sync_folders=bool(data.get("sync_folders", True)),
             sync_speed=bool(data.get("sync_speed", True)),
             new_podcasts_sync=bool(data.get("new_podcasts_sync", True)),
-            local_only=[
-                str(item)
-                for item in (data.get("local_only") or [])
-                if isinstance(item, str) and item.startswith("sub:")
-            ],
+            local_only=_podcast_ids(data.get("local_only")),
+            share_anyway=_podcast_ids(data.get("share_anyway")),
         )
+
+
+def _podcast_ids(value: object) -> list[str]:
+    items = value if isinstance(value, list) else []
+    return [item for item in items if isinstance(item, str) and item.startswith("sub:")]
 
 
 def config_path(data_dir: Path | str) -> Path:

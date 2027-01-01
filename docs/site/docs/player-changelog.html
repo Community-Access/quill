@@ -261,73 +261,116 @@ href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 docs.</p>
 <h2 id="110">1.1.0</h2>
 <ul>
-<li><p><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> QUILL
+<li><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> QUILL
 Player moves up from wxPython 4.3.2, the toolkit that draws its windows,
 menus and lists. Nothing you use has moved and your settings carry
-over.</p></li>
-<li><p><strong>Closing QUILL Player while one of its windows is waiting
-for an answer now closes all of it.</strong> Before, closing it from the
+over.</li>
+<li><strong>Closing QUILL Player while one of its windows is waiting for
+an answer now closes all of it.</strong> Before, closing it from the
 taskbar, or when an update or Windows asked it to close, could leave it
-running with no window.</p></li>
-<li><p><strong>Post What’s Playing to Mastodon.</strong> Play &gt; Post
+running with no window.</li>
+<li><strong>Post What’s Playing to Mastodon.</strong> Play &gt; Post
 What’s Playing to Mastodon… (Alt+Shift+X) writes a post about the song,
 book or stream and opens it for you to change. Nothing is sent until you
 press Post. The same command and key are in QUILL Player, QUILL Cast and
-Quill Radio, with the Mastodon accounts QUILL already uses.</p></li>
-<li><p>Optional Classic Keyboard Mode: menu-less Deck, independent
-Playlist, Equalizer and Book Library, searchable context-aware F1 guide,
-Winamp and QUILL Preferences shortcuts, and opt-in startup with bounded
-deferred presentation. In Classic EQ, A opts in or out of explicitly
-remembered sound setups. Chapter and Bookmark navigation controls are
-deferred while their models stay ready. Native acceptance
-pending.</p></li>
-<li><p><strong>Explorer playback commands.</strong> Windows installed
-Player adds customizable classic Play, Play Next, Add to Queue, optional
-Add to Playlist and recursive folder actions. Add to Playlist creates a
-new M3U8 or copies a safe local template to a new destination; originals
-and the active queue stay intact. A queue without a loaded track
-persists and always restores stopped. Mixed folders and local playlists
-are handled separately. Native Windows acceptance and real Explorer
-multi-selection remain pending; Default apps stays independent.</p></li>
-<li><p>Missing playlist tracks remain listed and can be relocated by
-explicit file selection or reviewed exact relative-path mapping. Changes
-preserve order and duplicates and are undoable; the original playlist
-stays unchanged until saved separately. Remembered local file paths are
-repaired only when the existing media identity matches.</p></li>
-<li><p>Mark Tracks: choose any combination of playlist rows with a
-checkable list, filter, bulk check controls, known duration summary, new
-playlist export, play/queue, group move and reference-only removal.
-Normal Winamp keys remain.</p></li>
-<li><p><strong>Play Checked Chapters (wxPython 4.4+).</strong> Choose
-non-contiguous chapters, finish the current chapter before continuing or
-start the checked set now, and pause at the last checked chapter without
-advancing. Crossfade is held; turn off Plugins first.</p></li>
-<li><p><strong>Audio output recovery.</strong> Pause, wait for the
-selected device, or permit system default fallback explicitly. Playback
-never restarts on its own. Hardware verification remains
-pending.</p></li>
-<li><p>Preferences &gt; Startup restores the last local listening
-session paused by default. Opt into automatic playback or start fresh.
-File &gt; Continue Listening and File &gt; Forget Last Session let you
-decide what happens next. The local checkpoint records the current
-track, time and playlist order; explicit file launches take priority.
-Remote streams are not reopened automatically.</p></li>
-<li><p>Installed QUILL Player declares supported local audio and
-playlist file types in Windows Default apps and Open with, without
-taking over choices. Preferences offers Set as Default Media Player to
-open Windows settings. The portable edition does not register
-itself.</p></li>
-<li><p><strong>Plugins work in the portable Player.</strong> The plugin
+Quill Radio, with the Mastodon accounts QUILL already uses.</li>
+<li><strong>Player opens faster.</strong> In our timing it went from 4.5
+seconds to 2.9, and to 2.8 in Classic Keyboard Mode. Its own sounds load
+in the background, and it no longer repeats the same checks of its
+folder while it starts.</li>
+<li><strong>Your last session comes back.</strong> Player opens with the
+last track, your place in it and the whole Playlist, paused. Preferences
+&gt; Startup can start it playing, or open an empty window. <strong>File
+&gt; Continue Listening</strong> (Ctrl+Shift+L) plays it, and
+<strong>File &gt; Forget Last Session</strong> (Ctrl+Alt+Shift+L) clears
+it; your place in each file and your bookmarks stay. Web addresses and
+network files do not come back.</li>
+</ul>
+<h3 id="classic-keyboard-mode">Classic Keyboard Mode</h3>
+<ul>
+<li><strong>Only the Deck, for Winamp fingers.</strong> <strong>View
+&gt; Classic Keyboard Mode</strong> (Ctrl+Alt+Shift+F6) hides the menus,
+status bar and buttons, and the same key brings them back. It is off to
+start with. Preferences &gt; Startup can open Player in it.</li>
+<li><strong>The rest opens when you ask.</strong> Alt+E opens the
+Playlist, Alt+G the Equalizer and Alt+L the Book Library, each in its
+own window. Ctrl+Tab moves between them, Escape closes one, and F1
+searches the keys.</li>
+<li><strong>Chapters work in Classic.</strong> Ctrl+Alt+Left and
+Ctrl+Alt+Right go to the previous and next chapter from the Deck, the
+Playlist and the Equalizer. Enter on the Deck says which chapter you are
+in. Ctrl+Alt+Shift+F5, or Ctrl+Alt+T, opens Play Checked Chapters for a
+book in one file. The Chapters tree comes back when you leave
+Classic.</li>
+<li><strong>So do bookmarks.</strong> Ctrl+Alt+B adds one, F2 and
+Shift+F2 move between them, and Ctrl+Alt+M lists them so you can choose
+one. The Bookmarks page comes back when you leave Classic.</li>
+<li><strong>Winamp’s playlist editor and equalizer keys.</strong> In the
+Classic Playlist, Ctrl+Z and Ctrl+B play the first and last track and
+Alt+Backspace is Undo. In the Classic Equalizer, A turns automatic
+remembered sound on; until you do, saved sound does not load by itself
+in Classic.</li>
+</ul>
+<h3 id="choosing-tracks-and-chapters">Choosing tracks and chapters</h3>
+<ul>
+<li><strong>Mark Tracks.</strong> <strong>Playlist &gt; Mark
+Tracks…</strong> (Ctrl+Alt+Shift+T) lists the Playlist with check boxes.
+Save the checked tracks as a new playlist, play only those, queue them
+next, move them together or remove them from the list.</li>
+<li><strong>Play Checked Chapters.</strong> <strong>Play &gt; Play
+Checked Chapters…</strong> (Ctrl+Alt+Shift+F5) plays only the chapters
+you check, then pauses. They all start checked. It needs a book in one
+file, with Plugins off.</li>
+</ul>
+<h3 id="playlists-whose-files-have-moved">Playlists whose files have
+moved</h3>
+<ul>
+<li><strong>Missing tracks stay in the list.</strong> Player says how
+many there are, instead of dropping them.</li>
+<li><strong>Relocate Missing Tracks.</strong> <strong>Playlist &gt;
+Relocate Missing Tracks…</strong> (Ctrl+Alt+Shift+O) finds one track, or
+maps a moved folder, and shows every match before it changes anything.
+Ctrl+Z undoes it.</li>
+<li><strong>Relocate Remembered Files.</strong> <strong>Playlist &gt;
+Relocate Remembered Files…</strong> (Ctrl+Alt+Shift+F) keeps your place
+and bookmarks with audio you have moved.</li>
+<li><strong>PLS and XSPF playlists bring in files on this
+computer.</strong> Before, only their web addresses came in. Opening a
+playlist from File Explorer now loads it as a playlist.</li>
+</ul>
+<h3 id="quill-player-in-windows">QUILL Player in Windows</h3>
+<ul>
+<li><strong>Play from File Explorer.</strong> The installed Player adds
+Play, Play Next and Add to Queue for one audio file, playlist or folder.
+Three more, for new playlists and for folders with their subfolders, are
+off to start with. Choose them in Preferences &gt; Windows
+Integration.</li>
+<li><strong>Player can be your default.</strong> It is in Windows’ Open
+with list and Default apps settings for audio and playlists, and takes
+nothing over. A portable copy changes nothing in Windows.</li>
+</ul>
+<h3 id="sound">Sound</h3>
+<ul>
+<li><strong>Player pauses when its sound device disappears.</strong> It
+keeps your place and never starts again by itself. Preferences &gt;
+Sound and Effects &gt; Audio Output Recovery… chooses whether to wait
+for the device or use Windows’ default. Player also pauses when you
+choose another device, or Windows changes its default one; press X to
+carry on.</li>
+<li><strong>Plugins work in the portable Player.</strong> The plugin
 support download it offers when you turn plugins on is now published: 32
-MB from QUILL’s own releases.</p></li>
-<li><p><strong>Messages no longer hold a JAWS braille display.</strong>
-A message shows for the flash time set in JAWS, then the line you were
-reading comes back by itself.</p></li>
-<li><p><strong>Safer decoding for plugins.</strong> The PyAV library
-that reads files for VST3 plugins moves from 19.0.1 to 19.0.2. Its
-makers withdrew 19.0.1 because some audio with an unusual channel layout
-could corrupt memory.</p></li>
-<li><p><strong>Install and restart now says what it is doing.</strong>
+MB from QUILL’s own releases.</li>
+</ul>
+<h3 id="updates-and-fixes">Updates and fixes</h3>
+<ul>
+<li><strong>Messages no longer hold a JAWS braille display.</strong> A
+message shows for the flash time set in JAWS, then the line you were
+reading comes back by itself.</li>
+<li><strong>Safer decoding for plugins.</strong> The PyAV library that
+reads files for VST3 plugins moves from 19.0.1 to 19.0.2. Its makers
+withdrew 19.0.1 because some audio with an unusual channel layout could
+corrupt memory.</li>
+<li><strong>Install and restart now says what it is doing.</strong>
 QUILL Player closes and a small window titled “Updating QUILL Player”
 follows the update in words and with a progress bar: waiting for QUILL
 Player to close, preparing, closing programs, installing the shared
@@ -339,10 +382,10 @@ and never stops the update. When it is done, the Player opens again and
 says “Updated to 1.1.0.”; a failed update goes back to the version you
 had, as before, and says so. The installer runs quietly unless
 QuillVille’s Options, Show Each Installer’s Full Setup Window, is
-on.</p></li>
-<li><p><strong>The installer reports its progress, and a quiet first
+on.</li>
+<li><strong>The installer reports its progress, and a quiet first
 install from QuillVille gives you a desktop icon and leaves out the
-documentation.</strong></p></li>
+documentation.</strong></li>
 </ul>
 <h2 id="100">1.0.0</h2>
 <ul>
@@ -1077,7 +1120,7 @@ running window. Before, the second launch did nothing.</li>
 file” and “in the file” for a file with no chapters; audiobooks keep
 their book wording. Go to Position also works on a stream now.</li>
 </ul>
-<h3 id="sound">Sound</h3>
+<h3 id="sound-1">Sound</h3>
 <ul>
 <li><strong>A second sound scheme: VS Code Signals</strong>
 (2026-11-02). Quill Media Player plays the QUILL family’s sound scheme,

@@ -1,17 +1,137 @@
-# Quill Weather 3.2.0 Release Notes
+# Quill Weather 3.2 Release Notes
+
+These notes cover every 3.2 release, newest first. To see which version and
+build you have, open Help > About Quill Weather (Ctrl+Alt+A).
 
 ## 3.2.5
 
-Quill Weather 3.2.5 tells you what an update is doing. After **Install and
-restart now**, a small window titled "Updating Quill Weather" follows the
-update in words and with a progress bar, offers Cancel while stopping is safe,
-and Weather opens again by itself and says "Updated to 3.2.5."
+Quill Weather 3.2.5 changes what happens around your weather, not the weather
+itself. Updates tell you what they are doing from start to finish. Installing
+from QuillVille asks you nothing. Two faults are fixed: one could leave Weather
+running with no window, and the other held short messages on a JAWS braille
+display.
 
-### A newer toolkit, and two fixes
+Your places, alert choices and settings carry over.
 
-- Quill Weather is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
-- If you close Quill Weather from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
-- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
+## Updating in 3.2.5
+
+### A window that follows the update
+
+Open Help > Check for Updates (Ctrl+Alt+U) and choose **Install and restart
+now**. Quill Weather closes, and a window titled "Updating Quill Weather" takes
+its place. Focus is on one line of text that says what is happening. Arrow
+through it, or read it again, whenever you like.
+
+The line moves through these steps, in words, with a percentage when the
+installer gives one:
+
+- Waiting for Quill Weather to close
+- Preparing to install
+- Closing programs that use the files being replaced
+- Installing the shared runtime, when the update brings a new one
+- Installing Quill Weather
+- Finishing
+
+A progress bar shows the same thing. New steps are spoken and sent to braille
+at most once every thirty seconds, so a quick update does not talk over you.
+
+The version you already have starts this window, and 3.2.4 and earlier do not
+have it. Updating to 3.2.5 therefore looks the way updates always have. You
+should meet the window the next time you update after that.
+
+### Cancel while it is safe
+
+**Cancel** stops the update before anything is changed, and Quill Weather opens
+again as it was. It is offered only while stopping is safe. Once files are being
+replaced the button goes, focus moves to **Close**, and you hear why.
+
+### Close the window and carry on
+
+**Close**, or Escape, closes only the window. The update keeps going, and
+Quill Weather opens again when it is done.
+
+### Quill Weather says how it went
+
+When the new version opens, it says "Updated to 3.2.5.", with the number of the
+version you now have. If you cancelled, it says that nothing was changed. If the
+new version could not be installed or would not start, Quill Weather goes back
+to the version you had and tells you what happened.
+
+### When the update brings a new runtime
+
+The QuillVille Runtime is the shared program that Quill Weather and the other
+QuillVille apps run on. Windows closes every program that uses the runtime
+before it can be replaced, and that includes the update window. If the window
+goes away part-way through, wait. The update carries on without it, and Quill
+Weather should open again by itself.
+
+### The installer's own pages, if you prefer them
+
+Updates now run quietly, with no pages to answer. To see the installer's pages
+instead, open QuillVille and turn on **Show Each Installer's Full Setup Window**
+in its Options menu. It applies to every QuillVille app, Quill Weather included.
+
+### Portable copies
+
+A portable copy updates itself as before, without the new window, because it has
+to replace the folder it runs from. It still says which version you have when it
+opens again.
+
+## Installing 3.2.5
+
+### A quiet first install from QuillVille
+
+When QuillVille installs Quill Weather for the first time, there are no pages to
+answer. You get an icon on your desktop. What's New and the changelog are
+installed, and the tutorials are part of Quill Weather. The user guide and
+release notes are left out, so Help > User Guide and Help > Release Notes have
+nothing to open. Read the
+[Quill Weather user guide](https://www.quillforall.org/docs/weather-userguide.html)
+on the web instead.
+
+### Every choice, if you run the installer yourself
+
+The installer you download still shows all its pages. Choose the full
+installation to have the user guide and release notes on your computer. Help >
+User Guide (Ctrl+Alt+G) then opens without an internet connection. You can run
+it over a copy that QuillVille installed.
+
+## Windows and braille in 3.2.5
+
+### Closing Quill Weather closes all of it
+
+You can close Quill Weather from the taskbar while one of its windows is waiting
+for an answer. An update, or Windows shutting down, can close it at the same
+moment. In each case the waiting window is now cancelled and all of Quill
+Weather closes. Before, it could keep running with no window to return to.
+
+If you have set the Close button to keep monitoring in the tray, closing still
+leaves Quill Weather watching there.
+
+### JAWS braille messages clear themselves
+
+With JAWS and a braille display, a short message from Quill Weather now shows
+for the flash message time set in JAWS. Then the line you were reading comes
+back. Before, the message could stay on the display.
+
+### A newer toolkit
+
+Quill Weather is now built on wxPython 4.4.0, the toolkit that draws its
+windows, menus and lists. Nothing has moved, and every key is the same.
+
+## Get 3.2.5
+
+### If you already have Quill Weather
+
+Open Help > Check for Updates (Ctrl+Alt+U) and choose **Install and restart
+now**.
+
+### If you are new to Quill Weather
+
+Download it from the
+[Quill Weather download page](https://www.quillforall.org/weather/#downloads).
+Choose the installer for your own computer, or the portable copy for a USB
+drive.
 
 ## 3.2.4
 
@@ -38,11 +158,15 @@ gives its new snowfall separately, for example "New snowfall depth: 3.5
 inches.", and says "not reported" when the observer did not measure snow,
 which never means no snow fell.
 
-Help > What's New now always opens: the installer always puts the changelog
-in place, and a copy without one opens the changelog on quillforall.org. The
-user guide has a new section on moving to a new computer. Help > Check for
-Updates offers 3.2.4 to 3.2.3, and your places, alert choices and settings
-carry over.
+Help > What's New (Ctrl+Shift+F1) opens the notes for the version you have, and
+Help > Changelog (Alt+Shift+F12) has every version's.
+
+File > Back Up Family Settings (Ctrl+Shift+F10) and File > Restore Family
+Settings (Ctrl+Shift+F11) keep the settings of every QUILL app in one zip file,
+your places and alert choices among them. The user guide explains how to move
+to a new computer with it.
+
+Your places, alert choices and settings carry over.
 
 ## 3.2.3
 
@@ -59,11 +183,54 @@ the Community Collaborative Rain, Hail and Snow Network. Help > Check for
 Updates offers 3.2.3 to 3.2.2, and your places, alert choices and settings
 carry over.
 
-Quill Weather 3.2.0 was released on 24 December 2026, the first app offered
-in QuillVille, and build 2 follows it. These notes cover everything that is
-new since 3.1. Help > About shows the exact build you have.
+## 3.2.2
 
-## Build 2
+### Recent Rain works again
+
+In 3.2.1, Recent Rain said its data was unavailable for every place. It now
+gives one of three answers: how much fell, no rain in the 24 hours ending at a
+time you hear, or unavailable, with the reason. Choosing a 7 AM window in Rain
+Details works too.
+
+### Radar rain amounts are right
+
+Radar-only figures were read in the wrong unit and could be many times too
+high. They now agree with NOAA's gauge-informed estimate and nearby gauges.
+
+### Every source is named
+
+The last line of the weather report names every service whose figures it shows,
+once each, in plain sentences.
+
+## 3.2.1
+
+### Nearby volunteer rain gauges
+
+For a place in the United States, Recent Rain also lists up to three CoCoRaHS
+volunteer gauges within about 25 miles, with what each measured and when. Your
+coordinates stay on your computer.
+
+### A clearer Recent Rain
+
+The summary starts with the place, the amount and the 24 hours it covers. Rain
+Details has the source, times and raw figures, a choice of 24-hour window, and
+a button to copy it all.
+
+### AI that waits for you
+
+In Choose Your AI, you can have a Windows notification tell you when an AI task
+needs your answer, stops or finishes while Quill Weather is in the background.
+It is off until you choose it. Install and restart now also waits when an AI
+reply is still arriving or you have typed a message and not sent it.
+
+### Help that says more
+
+Get Help from Support includes how the last announcement reached you: through
+your screen reader, through a Windows voice, or not at all and why. It never
+includes what was said. About tells you about QuillVille when it is not on your
+computer.
+
+## 3.2.0 build 2
 
 Build 2 fixes an "Out of window IDs" error that could appear when closing
 Quill Weather after a long session. It also makes **Install and restart now**
@@ -72,9 +239,10 @@ the shared program Quill Weather runs on, Quill Weather now opens again after
 the update finishes. Help > Check for Updates offers build 2 to build 1, and your
 places, alert choices and settings carry over.
 
-## Start here
+## 3.2.0: start here
 
-Three things change in this release, and each has its own part below.
+Quill Weather 3.2.0 was released on 24 December 2026. Three things changed in
+it, and each has its own part below.
 
 - **You can check alerts anywhere, without saving the place.** Weather > Browse
   Weather Alerts looks up official alerts for a region or for any place you

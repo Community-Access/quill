@@ -1,7 +1,200 @@
 # Quill Radio 4.0 release notes
 
-*These notes cover Quill Radio 4.0.0, which follows 3.0.4. To see which
-version you have, press **Alt+F1** for **Help > About**.*
+These notes cover Quill Radio 4.1.0, 4.0.1 and 4.0.0. The newest version comes
+first. To see which version you have, press **Alt+F1** for **Help > About**.
+
+## New in 4.1.0: at a glance
+
+- **Post What's Playing to Mastodon** (Alt+Shift+X) shares the song and station.
+- **Follow Online Playlist** (Alt+Shift+Y) keeps a whole public station list as
+  one favorite.
+- **Sync Public Radio Library** (Ctrl+Alt+F12) shares stations between your
+  computers.
+- **Radio Receivers** (Ctrl+Alt+Shift+F7) finds two more kinds of receiver.
+- **Repair Stream** gives a favorite a new address when its station moves.
+- **A window that follows each update**, so you know what is happening.
+- **Repairs** to Identify This Song, Community Picks, the AI commands, Say or
+  Type a Command, and braille with JAWS.
+
+Your stations, favorites, recordings and settings stay as they are.
+
+## New in 4.1.0: updating
+
+### Updating from 4.0.1 or 4.0.0
+
+1. Finish any recording.
+2. Press **Ctrl+Alt+U** (**Help > Check for Updates...**).
+3. When an update is offered, choose **Update**, then **Install and restart
+   now** when it is ready.
+4. When Quill Radio opens again, press **Alt+F1**. **Help > About** should show
+   4.1.0.
+
+If you have 3.0.4 or earlier, follow "Before you update", further down. There
+was no public 4.0.2: its fixes are in 4.1.0.
+
+### A window that follows the update
+
+After **Install and restart now**, Quill Radio closes and a small window titled
+"Updating Quill Radio" says what is happening, with a progress bar. New steps
+are spoken, at most every thirty seconds.
+
+- **Cancel** stops the update before anything is changed. When stopping is no
+  longer safe, the button goes and you hear why.
+- **Close**, or Escape, closes only the window. The update keeps going.
+
+Quill Radio then opens again and says "Updated to 4.1.0." If the new version
+does not start, you go back to the one you had and hear what happened. Windows
+may close the window part-way; the update carries on.
+
+The older version runs the update to 4.1.0, so you may first see this window
+the next time you update.
+
+### Quieter installs
+
+Updates run without the installer's own pages. To see those pages, turn on
+**Show Each Installer's Full Setup Window** in QuillVille's Options menu.
+
+A first install from QuillVille is quiet too. It adds a desktop icon and leaves
+out the documentation, which you can read at quillforall.org. Running the
+installer yourself still shows every choice.
+
+## New in 4.1.0: sharing and finding stations
+
+### Post what's playing to Mastodon
+
+Tell people what you are listening to, without leaving the radio.
+
+1. While something plays, press **Alt+Shift+X** (**Playback > Post What's
+   Playing to Mastodon...**).
+2. The first time, Quill Radio asks you to add a Mastodon account. If QUILL
+   already has one, it uses that.
+3. Read the post. It says "Listening to", the song when the station sends one,
+   and the station. The station's web page is added when it has a public one.
+4. Change anything you like, including who can see it and the content warning.
+   **F7** checks the spelling.
+5. Choose **Post**. You should hear "Posted to Mastodon."
+
+Nothing is sent until you choose Post. The same key works in QUILL Player and
+QUILL Cast. It is off in Safe Mode.
+
+### Follow an online playlist
+
+Some people publish a list of stations and keep it up to date. Follow it, and
+the whole list is one favorite.
+
+1. Press **Alt+Shift+Y** (**Station > Follow Online Playlist...**).
+2. Paste the address of an M3U, PLS, XSPF or ASX list and press **Enter**.
+3. Give it a name and press **Enter**.
+4. Later, press **Enter** on that favorite. Quill Radio refreshes the list, says
+   what was added, removed or renamed, and lets you pick a station.
+
+If the list does not answer, you keep the last good one.
+
+These stations are guarded, because anyone can change an online list. They play
+as MP3, AAC or sound-only HLS from public addresses. They cannot be recorded,
+scheduled or identified, and they do not reconnect by themselves.
+
+### Sync your public library between computers
+
+Share part of your radio through a folder both computers can reach, such as one
+in OneDrive or Dropbox.
+
+1. Close your other QUILL apps.
+2. Press **Ctrl+Alt+F12** (**Station > Sync Public Radio Library...**).
+3. Choose one thing to share: favorite stations, followed playlists, saved
+   playlist stations, receivers, or receiver presets.
+4. Choose the folder.
+5. Read **Review the sync**, then choose **Apply and Sync**. Escape changes
+   nothing.
+6. Do the same on the other computer, with the same folder.
+
+Nothing syncs in the background, and private addresses stay on this computer.
+Anyone who can open the folder can read the list.
+
+### Repair a station that moved
+
+On a favorite in the main window, press **Shift+F10** and choose **Repair
+Stream...**. Quill Radio looks for a new address and asks before saving it. The
+favorite keeps its name, its place and its pin. Play it afterwards to check:
+Quill Radio does not test the new address for you.
+
+### More radio receivers
+
+**Station > Radio Receivers...** (**Ctrl+Alt+Shift+F7**) now also finds UberSDR
+and PhantomSDR receivers, mostly for shortwave, and shows their owners' notes.
+Choose **Refresh** to fetch the lists. For these two kinds, choose **Open
+Receiver Website** and listen there.
+
+If an owner publishes a Kiwi-compatible address and allows guests, **Add Manual
+Receiver** can open one listening session inside Quill Radio. Quill Radio cannot
+confirm the frequency on these receivers.
+
+### Podcast artwork
+
+In Browse Stations, press **Shift+F10** on a podcast episode and choose **Show
+Artwork...** for the publisher's picture, with the publisher's own words about
+it when there are any. It is fetched only when you ask.
+
+## New in 4.1.0: repairs
+
+### Identify This Song says what went wrong
+
+**Identify This Song** (**Ctrl+K**) could keep asking you to listen longer when
+the real trouble was taking the sample. Now it asks you to wait only when you
+have just tuned in. When it cannot take a sample, it says so and points you to
+Audio Health.
+
+### Community Picks explains itself
+
+**Community Picks** (**Ctrl+Alt+0**) always opens with a list, because one comes
+with the app. Quill Radio can now also use a newer list from the web, once it
+has checked that the list really came from Community Access. When it cannot, the
+heading says you have the list that came with the app, and **Recent Problems**
+(**Ctrl+Alt+Shift+P**) says why.
+
+### Steadier sound on stations that stutter
+
+When a station keeps running short, Quill Radio waits for more sound before it
+carries on. **Audio Health** (**Ctrl+Alt+Shift+M**) now shows how long, on the
+row **Stream refill target**.
+
+### Commands that stopped or failed
+
+- **Ask** (**Ctrl+Shift+8**), **Which AI Am I Using** (**Ctrl+F8**) and **Choose
+  Your AI** (**Ctrl+Shift+F8**) keep working after you change a setting or a key.
+- **Say or Type a Command** (**Alt+F11**) and **What Can I Say Here?**
+  (**Ctrl+Alt+Shift+F1**) open their windows.
+
+### Two commands taken off the Station menu
+
+**Pinned Listening** and **Mark Live Moment** are not in 4.1.0. Pinned Listening
+kept a list that Quill Radio could not play, and Mark Live Moment saved times
+that no window showed. They can come back when they do the whole job. Anything
+you saved with them is still on your computer.
+
+- To start a station with one key, use **Alt+1** to **Alt+0**.
+- To come back to a moment, use **Bookmark This Moment** (**Ctrl+Alt+A**).
+
+### Closing, and braille with JAWS
+
+- If you close Quill Radio from the taskbar while one of its windows is waiting
+  for an answer, or an update or Windows closes it, all of it closes. Before, it
+  could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in
+  JAWS, then the line you were reading comes back.
+- Quill Radio is now built on wxPython 4.4.0, the toolkit that draws its windows,
+  menus and lists. Nothing you use has moved.
+
+## What 4.0.1 changed
+
+- **Installs and updates are faster**, with about 2,400 files instead of about
+  9,200.
+- **One backup for every QUILL app.** **Station > Back Up Family Settings...**
+  (**Ctrl+Shift+F10**) saves them all in one file, ready for a new computer.
+- **Help > What's New** (**Ctrl+Shift+F1**) opens the notes for your version.
+  **Help > Changelog** (**Alt+Shift+F12**) has every version's.
+
+## The story of 4.0
 
 It is late on a Saturday, and a station from Lisbon is playing something
 lovely. The singer's voice is warm, the guitar is busy, and the station sends
@@ -11,27 +204,11 @@ You can press **Ctrl+Shift+8** and ask who she is and where to hear more. And if
 the moment has already passed, you can rewind the live station, jump back to
 the start of that song, and save it to its own file.
 
-That is what this release is about. Version 3.0 answered the first question
+That is what 4.0 is about. Version 3.0 answered the first question
 people have when they open a radio app: what can I hear? Version 4.0 answers
 the questions that come next. Who is this? What was that song? Did anything
 happen while I was busy? Can I play my own music here too? These notes tell
 the whole story, one task at a time.
-
-## What 4.1.0 adds
-
-See Help > What's New in 4.1.0 for online playlists you can follow, syncing
-your public library, more radio receivers, and three repairs: Identify This
-Song validates the captured buffer sample and explains capture failures;
-Community Picks keeps its bundled fallback and explains download and signature
-failures; Community menu AI commands remain available after Radio rebuilds
-its menus. Fresh online picks still require the authorized publisher to restore
-the website signature.
-
-### A newer toolkit, and two fixes
-
-- Quill Radio is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
-- If you close Quill Radio from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
-- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
 
 ## Start here
 
@@ -85,18 +262,20 @@ On 3.0.4, choosing Install and restart can close Quill Radio without
 installing the update. Please update by hand this one time. After that,
 updates install themselves again.
 
-1. Finish any recording, then close Quill Radio, including its icon in the
+1. Download the installer or the portable zip from the
+   [Quill Radio download page](https://www.quillforall.org/radio.html).
+2. Finish any recording, then close Quill Radio, including its icon in the
    notification area.
-2. If you want a safety net, choose **Station > Back Up Stations and
+3. If you want a safety net, choose **Station > Back Up Stations and
    Settings...** (**Ctrl+Shift+U**) first. Your favorites, settings, podcasts
    and recordings come with you either way.
-3. **For an installed copy,** run `Quill-Radio-Setup-Shared-4.0.0.exe`, then
+4. **For an installed copy,** run `Quill-Radio-Setup-Shared-<version>.exe`, then
    start Quill Radio from its Start menu shortcut.
-4. **For a portable copy,** back up its folder first. Unzip
-   `Quill-Radio-Portable-4.0.0.zip` into a new folder, then move the `data`
+5. **For a portable copy,** back up its folder first. Unzip
+   `Quill-Radio-Portable-<version>.zip` into a new folder, then move the `data`
    folder from your old copy into the new one, replacing the empty `data`
    folder the zip brought. Open `QuillRadio.exe` from the new folder.
-5. Press **Alt+F1** to check that **Help > About** shows 4.0.0, and look over
+6. Press **Alt+F1** to check that **Help > About** shows the new version, and look over
    your stations, favorites and podcasts.
 
 If the version has not changed, please do not run the same installer again or
@@ -810,9 +989,6 @@ song, named after the song and numbered in play order. A cut can land a few
 seconds early or late, and if the split cannot be done, the recording is kept
 whole and you hear why. **Split into Songs** (**Alt+Shift+T**) in Radio
 Recordings does the same for a recording you already have.
-
-Mark Live Moment (**Ctrl+Alt+Shift+F9**) marks a moment in live radio: press it
-once to start the mark and again to end it, and Quill Radio keeps it for later.
 
 And a few things that used to go wrong now go right:
 

@@ -1,8 +1,9 @@
 """Quill Weather, track 3 (continued): looking further.
 
-The extra report fields, pollen and the sea, the forecasters' own text, and the
-hourly forecast with the moon. Split from ``looking_further`` to keep each
-module inside its line budget (GATE-11); the lessons run on from that module.
+Alerts anywhere, recent rain, the extra report fields, pollen and the sea, the
+forecasters' own text, and the hourly forecast with the moon. Split from
+``looking_further`` to keep each module inside its line budget (GATE-11); the
+lessons run on from that module.
 """
 
 from __future__ import annotations
@@ -10,6 +11,136 @@ from __future__ import annotations
 from quill.core.tutorials.model import Step, Tutorial
 
 TUTORIALS: tuple[Tutorial, ...] = (
+    Tutorial(
+        slug="browse-alerts",
+        title="Look up alerts anywhere",
+        track="more",
+        minutes=5,
+        surfaces=("Weather Alert Browser",),
+        summary=(
+            "Check official alerts for a region or any place, without saving it, and "
+            "narrow a long list to the ones that matter."
+        ),
+        steps=(
+            Step(
+                title="Open Browse Weather Alerts",
+                body=(
+                    "Browse Weather Alerts is in the Weather menu. It looks up alerts when "
+                    "you ask. It does not change your saved places or what the alert watch "
+                    "tells you."
+                ),
+                command="weather.alert_browser",
+                hear="The Weather Alert Browser window opens.",
+            ),
+            Step(
+                title="Choose where to look",
+                body=(
+                    "Scope offers every National Weather Service area, one U.S. state or "
+                    "territory, Canada, a MeteoAlarm country or Norway, or Search for a "
+                    "place. For a state, type its two-letter code, such as AZ. For a place, "
+                    "type a city, postal code or address."
+                ),
+                keys=("Alt+S", "Alt+P"),
+                hear="Each scope as you arrow, then the field it needs.",
+            ),
+            Step(
+                title="Load the alerts",
+                body=(
+                    "Press Load Alerts, then read the Check status line. It names the source "
+                    "and the time. It also tells you when a place is not covered or the "
+                    "service could not be reached, which is not the same as no alerts."
+                ),
+                keys=("Alt+L",),
+                hear="What was found, where it came from and when it was checked.",
+            ),
+            Step(
+                title="Narrow the list",
+                body=(
+                    "Severity keeps one level. Hazard type keeps one category or event. "
+                    "Filter by hazard, area or issuer keeps alerts that contain your words, "
+                    "such as a county name. Hazard Summary counts the matching alerts by "
+                    "hazard."
+                ),
+                keys=("Alt+V", "Alt+H", "Alt+F", "Alt+M"),
+                hear="Fewer rows in Results as you filter.",
+                note=(
+                    "Save Filters as Default keeps your filters for next time. You hear: "
+                    "Saved the default alert browser filters."
+                ),
+            ),
+            Step(
+                title="Read one in full",
+                body=(
+                    "In Results, arrow to an alert and press Enter. The issuer's own words "
+                    "and instructions open in a window you can read line by line and copy. "
+                    "Escape brings you back to the list."
+                ),
+                keys=("Alt+R", "Enter"),
+                hear="The alert's full text.",
+            ),
+        ),
+        closing="Use it for a trip, or for family somewhere else.",
+        then=("recent-rain",),
+    ),
+    Tutorial(
+        slug="recent-rain",
+        title="How much rain or snow fell",
+        track="more",
+        minutes=4,
+        surfaces=("Quill Weather", "Recent Rain Details"),
+        summary=(
+            "Hear how much rain and melted snow fell near a place in the United States, "
+            "and check the details behind the figure."
+        ),
+        steps=(
+            Step(
+                title="Choose Recent Rain",
+                body=(
+                    "Show the place you want, then press Alt+S and arrow to Recent Rain, or "
+                    "choose Recent Rain in the Weather menu. It covers the lower 48 U.S. "
+                    "states."
+                ),
+                keys=("Alt+S",),
+                hear="Recent Rain, as the selected report.",
+            ),
+            Step(
+                title="Read the answer",
+                body=(
+                    "Press Alt+R and arrow through the report. It gives an amount, says that "
+                    "nothing measurable fell, or says that the figure is unavailable and "
+                    "why. Unavailable never means it stayed dry. The amount is rain plus "
+                    "melted snow and ice."
+                ),
+                keys=("Alt+R", "Down arrow"),
+                hear=(
+                    "An amount with the time its 24 hours ended, or a sentence that says why "
+                    "there is none."
+                ),
+            ),
+            Step(
+                title="Compare it with nearby gauges",
+                body=(
+                    "Further down are up to three volunteer gauges within about 25 miles, "
+                    "with what each one measured and when. New snow is given separately. Not "
+                    "reported means the observer did not measure snow, not that none fell."
+                ),
+                keys=("Down arrow",),
+                hear="Each gauge's total and its new snowfall.",
+            ),
+            Step(
+                title="Open Rain Details",
+                body=(
+                    "Press Alt+D for the source, the exact times and the place measured. The "
+                    "24-hour window end chooser can end the window at midnight, 7 AM or 10 "
+                    "AM, to match a morning gauge reading. Alt+C copies the details."
+                ),
+                keys=("Alt+D", "Alt+2"),
+                hear="The Recent Rain Details window.",
+                note="Both buttons appear only while Recent Rain is showing.",
+            ),
+        ),
+        closing="For what is coming, choose Next hour in Show weather instead.",
+    ),
     Tutorial(
         slug="report-fields",
         title="Choose extra Report Fields",
@@ -81,12 +212,16 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Find them in the report",
                 body=(
-                    "Open the Weather Center and refresh. The fields appear as extra "
-                    "sentences after the current conditions, in your order. A field "
-                    "the service has no value for is left out."
+                    "Weather Now brings you to the weather report with Current conditions "
+                    "showing. Press F5 to refresh. The fields follow the current conditions, in "
+                    "your order. A field the service has no value for is left out. They are in "
+                    "the Weather Center too."
                 ),
                 command="weather.now",
-                hear="The extra sentences, after the conditions paragraph.",
+                hear=(
+                    "The weather report. Arrow down to the extra sentences after the current "
+                    "conditions."
+                ),
             ),
         ),
         closing=(
@@ -107,13 +242,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Know where each one appears",
                 body=(
-                    "Pollen comes from a European forecast and is read only for "
-                    "places in Europe, roughly 30 to 72 degrees north and 25 west "
-                    "to 45 east. Sea conditions are read only for coastal places "
-                    "where Open-Meteo has sea data. Anywhere else the line is "
-                    "simply absent."
+                    "Pollen comes from a European forecast and is read only for places in "
+                    "Europe. Sea conditions are read only for coastal places where Open-Meteo "
+                    "has sea data. Anywhere else the line is left out."
                 ),
-                hear="Nothing: this is why an inland place says nothing about the sea.",
+                hear="Nothing is spoken for this step.",
             ),
             Step(
                 title="Check they are switched on",
@@ -126,10 +259,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="Each box and its state as you reach it.",
             ),
             Step(
-                title="Read them in the Weather Center",
+                title="Read them in the report",
                 body=(
-                    "Open the Weather Center. Pollen and Sea are sentences at the "
-                    "end of Current conditions, after the other extras."
+                    "Weather Now brings you to the weather report with Current conditions "
+                    "showing. Pollen and Sea are at the end, after the other extras. They are "
+                    "in the same place in the Weather Center."
                 ),
                 command="weather.now",
                 hear=(
@@ -180,10 +314,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Find the Forecast Sources submenu",
                 body=(
-                    "Weather menu, then Forecast Sources. Each command answers for "
-                    "your primary place and has its own key, and each is in the "
-                    "Command Palette as Weather: followed by its name. Weather Now "
-                    "includes the same lines when they have something to say."
+                    "Open the Weather menu, then Forecast Sources. Each command has its own key "
+                    "and is in the Command Palette. The first six answer for your primary "
+                    "place. Tropical Storms answers for the place you are showing."
                 ),
                 hear="The submenu with seven items, each showing its key.",
                 note=(
@@ -276,14 +409,19 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Tropical Storms",
                 body=(
-                    "The active tropical storms and hurricanes near your place from "
-                    "the National Hurricane Center, for the United States. Like the "
-                    "outlook, it always answers when asked."
+                    "Checks the National Hurricane Center for storms that matter to the place "
+                    "you are showing, in the United States. If Tropical Systems is already in "
+                    "Show weather, the report changes to it. If not, a window opens with the "
+                    "answer."
                 ),
                 command="weather.tropical_storms",
                 hear=(
-                    "Getting the active tropical storms near the place. Then the "
-                    "storms. Or: Hurricane Center storms cover the United States."
+                    "Checking tropical systems for the place. Then focus moves to the report, "
+                    "or to a window with the answer."
+                ),
+                note=(
+                    "No relevant systems means none matched this place in the latest report. It "
+                    "is not an all-clear. Keep official alerts on."
                 ),
             ),
             Step(
@@ -315,12 +453,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open the Weather Center and find the hourly list",
                 body=(
-                    "Hourly forecast is the list after Forecast, with Selected hour "
-                    "under it. Alt+U moves to it. It shows one line per hour for the "
-                    "coming 24 hours at first."
+                    "Open the Weather Center from the Places menu, then press Alt+U. Hourly "
+                    "forecast shows one line for each of the coming 24 hours at first. Selected "
+                    "hour, under it, repeats the one you are on."
                 ),
-                command="weather.now",
-                keys=("Alt+U",),
+                keys=("Ctrl+Shift+C", "Alt+U"),
                 hear="Hourly forecast, then the first hour's line.",
             ),
             Step(

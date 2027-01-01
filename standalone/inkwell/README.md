@@ -1,66 +1,44 @@
 # Quill Inkwell
 
-Abbreviation expansion in every Windows application, built screen-reader-first,
-and free.
+Type a short word and a space, and Quill Inkwell types what you saved: an address,
+a signature, a whole paragraph. It works in every Windows program, it is free, and
+it is made for people who use a screen reader.
 
-Type `addr` and a space in a browser, a mail client, a spreadsheet, or a form,
-and the address you saved appears. Type `sig.` and your signature appears with
-the full stop still in place. The same abbreviations work inside QUILL's editor,
-because they are the same abbreviations: Inkwell and QUILL read and write one
-shared library, so anything you add in either is usable in both immediately --
-no import, no export, no synchronising.
+- Type `btw` and a space to try it. Press **Backspace** straight away to take an
+  expansion back.
+- QUILL's editor uses the same abbreviations. Add one in either app.
+- Templates can ask you questions and fill in dates.
+- Tools spell check, count or change the case of text you select in any program.
+- A clipboard history and AI help are there if you want them. Both start off.
+- It never expands in password managers or Windows sign-in prompts.
 
-Inkwell lives in the system tray. Expansion is a background service; the window
-is only where you manage the list.
+Version 1.0.0 is the first release and has not been published yet. When it is, get
+it from the [QUILL download page](https://www.quillforall.org). There is an
+installer and a portable zip, and nothing downloads on first use.
 
-## What it does
+- [User guide](docs/userguide.md)
+- [What's new](docs/whats-new-1.0.0.md)
+- [Release notes](docs/release-notes-1.0.md)
+- [Community libraries](docs/inkwell-community-libraries.md)
+- [Key card](docs/key-card.md)
+- [Changelog](docs/CHANGELOG.md)
 
-- **Expands abbreviations anywhere.** A short word plus a space or punctuation
-  becomes whatever you saved: a phrase, an address, a paragraph, a template.
-- **One library with QUILL.** Add an abbreviation in either app; it works in
-  both. There is exactly one `abbreviations.json`.
-- **Per-abbreviation settings.** Each entry decides for itself whether it is
-  case sensitive, what expands it (a space, punctuation, both, or nothing at
-  all), whether it adds a trailing space, what your screen reader says when it
-  fires, and whether it plays a sound.
-- **Categories and Quick Insert.** Group entries however you like, and press
-  Ctrl+K to find one by name and insert it without remembering its trigger.
-- **Variables.** `${date}`, `${time}`, `${datetime}`, `${day}`, `${month}`,
-  `${year}`, `${username}`, `${clipboard}`, and `${cursor}` to place the caret.
-- **Case follows your typing.** `btw` expands as written, `Btw` capitalises, and
-  `BTW` shouts.
-- **It refuses to type in the wrong places.** Password managers, Windows
-  sign-in prompts, and the UAC dialog are excluded permanently, and you can add
-  applications of your own.
+For help, write to **support@community-access.org**.
 
-## What it deliberately does not do
-
-Inkwell keeps no clipboard history. It reads the clipboard only at the moment an
-expansion containing `${clipboard}` fires, and never stores what it finds. The
-clipboard belongs to you and to whichever clipboard manager you have chosen.
-
-## Install
-
-Quill Inkwell ships as a Windows installer and as a portable zip. Both are
-self-contained: nothing is downloaded on first run.
-
-- Installed, it shares `%APPDATA%\Quill` with QUILL and the sibling apps, which
-  is what makes the shared abbreviation library work.
-- Portable, it carries its own `data` folder, so the library travels with the
-  stick.
-
-## Keyboard
+## Keys in Inkwell's window
 
 | Action | Keys |
 | --- | --- |
-| Show or hide Inkwell | The key you choose in File > Show and Hide Key (Ctrl+Alt+Shift+H); none at first |
-| Quick Insert (from anywhere) | The key you choose in File > Quick Insert Key (Ctrl+Alt+Shift+K); none at first |
-| Expand the word just typed (from anywhere) | The key you choose in File > Expand Word Key (Ctrl+Alt+Shift+E); none at first |
 | Manage abbreviations | Ctrl+M |
-| Quick Insert (in the window) | Ctrl+K |
+| Quick Insert | Ctrl+K |
 | New abbreviation from the clipboard | Ctrl+Shift+N |
 | Turn expansion on or off | Ctrl+Shift+E |
+| Test expansion in the field you were in | Ctrl+T |
+| Preferences | Ctrl+, |
 | Minimize to the tray | Ctrl+W |
+
+Keys that work from any program are yours to choose, on the Keys page of
+Preferences. There are none at first.
 
 ## Privacy
 
@@ -69,20 +47,14 @@ exactly, and what it refuses to do, is written out in full in
 [docs/userguide.md](docs/userguide.md#privacy) and enforced in code:
 
 - At most 64 characters are held, in memory only.
-- Nothing is written to disk, logged, or sent anywhere. There is no network code
-  in the expansion path at all.
+- Expansion writes nothing to disk, logs nothing and sends nothing. The optional
+  Suggestions feature, off at first, keeps what it learns encrypted on your computer.
 - The buffer is cleared on every expansion, on Escape, on any navigation or
   editing key, whenever focus moves to another window, and whenever expansion is
   paused.
 - Nothing is ever decided from the *content* of what you typed. The check that
   suppresses expansion looks only at which window has focus.
 - `QUILL_SAFE_MODE=1` disables the keyboard hook entirely.
-
-## Documentation
-
-- [User guide](docs/userguide.md)
-- [Product requirements](docs/prd.md)
-- [Changelog](docs/CHANGELOG.md)
 
 ## Building
 
