@@ -202,7 +202,9 @@ def test_keep_setting_is_never_asked(desk: Device) -> None:
 
 
 @pytest.mark.parametrize(
-    ("bad", "kept"), [(at(hours=1), True), ("nonsense", True), (at(days=1), False)]
+    ("bad", "kept"),
+    [(at(hours=1), True), ("nonsense", True), (at(days=1), False)],
+    ids=["later row", "no readable date", "earlier row"],
 )
 def test_an_unreadable_row_holds_back_only_an_older_unfollow(
     desk: Device, bad: str, kept: bool

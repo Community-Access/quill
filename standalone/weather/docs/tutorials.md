@@ -1,6 +1,6 @@
 # Quill Weather Tutorials
 
-Welcome. There are 30 short lessons here, about 144 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
+Welcome. There are 30 short lessons here, about 145 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
 
 This page is the lessons written out, so you can read them anywhere. If you would rather be walked through, open **Help > Tutorials...** in Quill Weather. It does a step for you when you ask, and moves on by itself once it hears you have done one.
 
@@ -32,7 +32,7 @@ The keys here are the ones Quill Weather comes with. If you have changed a key, 
   - Weather Around Me (5 minutes)
   - Look up alerts anywhere (5 minutes)
   - How much rain or snow fell (4 minutes)
-  - Choose extra Report Fields (4 minutes)
+  - Choose extra Report Fields (5 minutes)
   - Pollen and the sea (5 minutes)
   - Hear the forecasters: Forecast Sources (8 minutes)
   - The hourly forecast and the moon (4 minutes)
@@ -695,7 +695,7 @@ For what is coming, choose Next hour in Show weather instead.
 
 Add extra fields to the Weather Center's current conditions, such as wind gusts, snow on the ground or the freezing level, and choose the order they are read in.
 
-*6 steps, about 4 minutes.*
+*6 steps, about 5 minutes.*
 
 1. **Open Report Fields.** It lists extra fields from Open-Meteo that Weather Now does not already say. The ones you add are read in the order you put them, at the end of the current conditions.
    - Keys: Ctrl+Shift+E

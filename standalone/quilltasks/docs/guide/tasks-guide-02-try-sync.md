@@ -2,7 +2,7 @@
 
 ## Take the atlas to your browser
 
-For this exercise, use the local demo on one computer. Start the local service as described in the [setup instructions](../../README.md), then choose **Sync** on the desktop. Open the local demo page, copy the code from **Development enrollment** into **Development enrollment from desktop**, and choose **Unlock**. Treat that code like a key. It belongs only in your own local demo page.
+For this exercise, use the local demo on one computer. Start the local service as described in the [setup instructions](https://github.com/Community-Access/quill/blob/main/standalone/quilltasks/README.md), then choose **Sync** on the desktop. Open the local demo page, copy the code from **Development enrollment** into **Development enrollment from desktop**, and choose **Unlock**. Treat that code like a key. It belongs only in your own local demo page.
 
 Change the title to "Return the moon atlas on Friday" and choose **Save title**. Choose **Sync** on the desktop to see the new wording. In this preview, "Friday" is part of the title. It does not schedule a reminder.
 

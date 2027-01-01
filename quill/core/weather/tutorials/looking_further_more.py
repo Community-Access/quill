@@ -145,7 +145,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         slug="report-fields",
         title="Choose extra Report Fields",
         track="more",
-        minutes=4,
+        minutes=5,
         surfaces=("Report Fields",),
         summary=(
             "Add extra fields to the Weather Center's current conditions, such as "
