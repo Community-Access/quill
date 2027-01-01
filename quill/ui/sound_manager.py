@@ -48,6 +48,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    import threading
+
     from quill.core.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -67,12 +69,17 @@ _route: tuple[str, object] = ("", None)
 # ---------------------------------------------------------------------------
 
 
-def init(settings: Settings) -> None:
-    """Create (or replace) the manager and load the configured pack."""
+def init(settings: Settings, *, load_in_background: bool = False) -> None:
+    """Create (or replace) the manager and load the configured pack.
+
+    With *load_in_background* the pack is read on a worker, so an app's window
+    answers keys while its hundred-odd clips come off the disk. A cue posted
+    before they arrive is silent.
+    """
     global _manager
     if _manager is not None:
         _manager.shutdown()
-    _manager = _SoundManager(settings)
+    _manager = _SoundManager(settings, load_in_background=load_in_background)
     # A re-init keeps the card the app chose: settings know nothing about it,
     # so nobody else would put it back.
     if _route[0]:
@@ -281,7 +288,11 @@ _KEEPALIVE_INTERVAL_SECONDS = 20.0
 
 
 class _SoundManager:
-    def __init__(self, settings: Settings) -> None:
+    #: The worker reading the first pack, while there is one.
+    _loading: threading.Thread | None = None
+    _load_in_background: bool = False
+
+    def __init__(self, settings: Settings, *, load_in_background: bool = False) -> None:
         import threading
 
         from quill.platform.sound_player import SoundPlayer
@@ -312,10 +323,13 @@ class _SoundManager:
         # earcon after a pause. The thread exists only while enabled.
         self._keepalive_stop = threading.Event()
         self._keepalive_thread: threading.Thread | None = None
+        self._load_in_background = load_in_background
         self.apply_settings(settings)
+        self._load_in_background = False
 
     def apply_settings(self, settings: Settings) -> None:
         global _feedback_mode
+        self._finish_loading()
         _feedback_mode = str(getattr(settings, "action_feedback", "sound") or "sound")
         self.enabled = bool(getattr(settings, "sound_enabled", True))
         new_pack_path = str(getattr(settings, "sound_pack_path", ""))
@@ -337,6 +351,10 @@ class _SoundManager:
         # Reload pack only when the path actually changed.
         if new_pack_path != self._pack_path:
             self._pack_path = new_pack_path
+            if self._load_in_background:
+                self._start_loading(new_pack_path, disabled, new_indent_scale)
+                self._apply_volume(volume)
+                return
             self._load_pack(new_pack_path, disabled)
             # Re-apply indent overlay after primary pack reload.
             if new_indent_scale:
@@ -382,11 +400,37 @@ class _SoundManager:
 
     def shutdown(self) -> None:
         self._keepalive_stop.set()
+        self._finish_loading()
         self.player.shutdown()
 
     # ------------------------------------------------------------------
     # Private helpers
     # ------------------------------------------------------------------
+
+    def _start_loading(self, pack_path: str, disabled: frozenset[str], scale: str) -> None:
+        """Read the first pack, and its indent overlay, on a worker."""
+        import threading
+
+        self._indent_scale = scale
+
+        def _load() -> None:
+            try:
+                self._load_pack(pack_path, disabled)
+                if scale:
+                    self._overlay_indent_tones(scale)
+            except Exception:  # noqa: BLE001 - no sound is never a startup failure
+                logger.exception("SoundManager: background sound pack load failed")
+
+        self._loading = threading.Thread(  # GATE-40-OK: one bounded read at launch.
+            target=_load, daemon=True, name="quill-sound-pack-load"
+        )
+        self._loading.start()
+
+    def _finish_loading(self) -> None:
+        """Wait for the first pack, so a later change is never overwritten by it."""
+        loading, self._loading = self._loading, None
+        if loading is not None:
+            loading.join()
 
     def _load_pack(self, pack_path: str, disabled: frozenset[str]) -> None:
         from quill.core.sound_pack import (
@@ -425,6 +469,7 @@ class _SoundManager:
         sound_events: tuple[tuple[str, str], ...],
     ) -> None:
         """Merge WAV bytes from a Quillin's sound_pack into the active player pack."""
+        self._finish_loading()
         from quill.core.sound_pack import is_unsafe_path
 
         # A Quillin is sandboxed: every path it supplies must stay inside its own
@@ -467,6 +512,7 @@ class _SoundManager:
 
     def get_loaded_events(self) -> frozenset[str]:
         """Return all event IDs present in the player (primary + overlay packs)."""
+        self._finish_loading()
         primary = frozenset(self.player.loaded_event_ids())
         return primary | self._indent_event_ids
 
@@ -479,6 +525,10 @@ class _SoundManager:
         between scales or turning the overlay off never leaves stale indent
         events in the player.
         """
+        self._finish_loading()
+        self._overlay_indent_tones(scale)
+
+    def _overlay_indent_tones(self, scale: str) -> None:
         from quill.core.sound_pack import SoundPackError, load_sound_pack
 
         # Always drop the previous overlay's events, even when scale is empty

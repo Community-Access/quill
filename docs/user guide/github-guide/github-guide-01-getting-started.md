@@ -74,7 +74,7 @@ Until you have signed in, the Workbench opens on **Start Here**, which says
 what the window is and the five keys to learn first. Once you are signed in,
 it opens on **Inbox**: everything waiting on you. You can choose Start Here,
 or wherever you were last time, in **Tools > Workbench Options...**
-(`Ctrl+Shift+O`), on the General page.
+(`Ctrl+,`), on the General page.
 
 If you came in through Open by URL, that repository becomes the Workbench's
 current repository, and `Ctrl+2` goes straight to it. The window remembers, for each account, its

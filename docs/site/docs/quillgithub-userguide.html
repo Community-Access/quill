@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill GitHub user guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,15 +249,99 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-github-user-guide">Quill GitHub user guide</h1>
+<p>Quill GitHub is for working with GitHub from the keyboard and a
+screen reader. This guide gets you started and covers a few tasks in
+detail. For everything else, choose <strong>Help &gt; Quill GitHub
+Guide</strong> (Ctrl+F1), which opens the full manual in your
+browser.</p>
+<h2 id="sign-in">Sign in</h2>
+<p>You can read public repositories without an account. To sign in:</p>
+<ol type="1">
+<li>Choose <strong>File &gt; Manage GitHub Accounts…</strong>.</li>
+<li>Choose <strong>Sign In with GitHub…</strong>. A code is copied for
+you, and GitHub’s page opens in your browser.</li>
+<li>Paste the code, choose <strong>Continue</strong>, then
+<strong>Authorize</strong>.</li>
+<li>Go back to Quill GitHub. You should hear that your account was
+added.</li>
+</ol>
+<p>The first time you use a GitHub command, Quill GitHub asks whether it
+may connect. Choose <strong>Continue</strong>.</p>
+<h2 id="open-the-workbench">Open the Workbench</h2>
+<p>Choose <strong>File &gt; Open GitHub Workbench…</strong>
+(Ctrl+Shift+G). Everything you do on GitHub happens in this window. If
+you are signed in, it opens on your Inbox.</p>
+<p>To go straight to one repository, choose <strong>File &gt; Open by
+URL…</strong> (Ctrl+Alt+O) and paste its address.</p>
+<h2 id="move-around">Move around</h2>
+<p>The Workbench has a tree of places, a filter box, a list, the details
+of the selected row, and a status bar. F6 moves between them.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+1</td>
+<td>Inbox</td>
+</tr>
+<tr>
+<td>Ctrl+2</td>
+<td>Current repository</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+1</td>
+<td>Issues</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+2</td>
+<td>Pull requests</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Opens the selected row</td>
+</tr>
+<tr>
+<td>Alt+Enter</td>
+<td>Properties: everything about the row</td>
+</tr>
+<tr>
+<td>Shift+Enter</td>
+<td>Opens the row on GitHub</td>
+</tr>
+<tr>
+<td>Shift+F1</td>
+<td>Everything you can do with the row</td>
+</tr>
+<tr>
+<td>Ctrl+E</td>
+<td>Filter box</td>
+</tr>
+<tr>
+<td>Ctrl+Z</td>
+<td>Takes back your last change, where GitHub allows it</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Help for where you are</td>
+</tr>
+</tbody>
+</table>
+<h2 id="read-a-file">Read a file</h2>
+<p>Open a file from the Workbench to read it in Quill GitHub’s main
+window. <strong>File &gt; Save As…</strong> (Ctrl+Shift+S) saves a copy
+on your computer. It does not change the file on GitHub.</p>
 <h2 id="browse-an-issue-plan">Browse an issue plan</h2>
-<p>In Issues, choose View &gt; Show &gt; As Tree. To return to the
-columns, choose View &gt; Show &gt; As List. A repository with child
-issues can open as a tree. Use F6 to reach the issue pane. The Navigator
-still lists places.</p>
-<p>Press Right to expand a parent and Right again to move to its first
-child. Left collapses the branch or moves to its parent. Enter opens the
-details. Use Shift+F10 for commands. Choose Open Sub-issues Only to hide
-closed children without changing the parent’s progress count.</p>
+<p>In the Workbench, go to Issues and choose View &gt; Show &gt; As
+Tree. To return to the columns, choose View &gt; Show &gt; As List. A
+repository with child issues can open as a tree. Press Right to expand a
+parent and Right again to move to its first child. Left collapses the
+branch or moves to its parent. Enter opens the details. Use Shift+F10
+for commands. Choose Open Sub-issues Only to hide closed children
+without changing the parent’s progress count.</p>
 <p>A search keeps each match at the top level. A child from another
 repository starts with its repository name. When more children are
 available, select Load more sub-issues and press Enter. If a load fails,
@@ -296,11 +386,12 @@ existing registry names separated by commas. Never enter passwords.
 Groups and cooldown take JSON objects. Ignore takes an array of rules.
 Use F1 for examples. Review the changes before confirming a save.</p>
 <h2 id="navigation-tools">Navigation tools</h2>
-<p>Press Ctrl+Alt+Shift+N or choose Navigation Tools on the Edit menu.
-Choose Find an Action and type part of a command name. Select a result
-and press Enter to run it. Recent Locations lists places on the Back and
-Forward paths. The Workbench remembers up to 50 steps in each direction
-per account, for locations still available when you reopen it.</p>
+<p>In the Workbench, press Ctrl+Alt+Shift+N or choose Navigation Tools
+on the Edit menu. Choose Find an Action and type part of a command name.
+Select a result and press Enter to run it. Recent Locations lists places
+on the Back and Forward paths. The Workbench remembers up to 50 steps in
+each direction per account, for locations still available when you
+reopen it.</p>
 <p>Use Save View on a list to name its columns, sort and filter. Choose
 Open View on the same list and repository to restore it. Names and
 filters stay on this computer. Use a new name for each view.</p>
@@ -334,16 +425,11 @@ permission stops the change.</p>
 lines when GitHub supplies them. A shortened prompt says so. Thread
 summaries receive comment numbers. Check the evidence before using a
 draft.</p>
-<h2 id="open-the-workbench">Open the Workbench</h2>
-<p>Choose File &gt; Open GitHub Workbench. Sign in or continue with a
-guest account when prompted.</p>
-<h2 id="move-around">Move around</h2>
-<p>Use the Navigator tree, filter box, Items list, Details pane and
-status bar. F6 moves through the panes.</p>
-<p>Enter opens the selected item, and Alt+Enter opens Properties.</p>
-<h2 id="editor">Editor</h2>
-<p>Open a GitHub file from the Workbench to read it in the local text
-editor. Save As creates a local copy.</p>
+<h2 id="ask-the-ai-about-a-file">Ask the AI about a file</h2>
+<p><strong>AI &gt; Ask About This Document…</strong> (Ctrl+Alt+Z) asks a
+question about the file in the main window. Nothing is sent until you
+ask. <strong>AI &gt; Choose Your AI…</strong> (Ctrl+4) picks where the
+AI comes from.</p>
 <h2 id="ai-task-notifications">AI task notifications</h2>
 <p>When you start an AI task or ask the AI something and then go to
 another program, Quill GitHub can tell you when the task needs you or is

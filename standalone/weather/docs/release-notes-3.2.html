@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Quill Weather 3.2.0 Release Notes</title>
+  <title>Quill Weather 3.2 Release Notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -242,8 +248,123 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-weather-320-release-notes">Quill Weather 3.2.0 Release
+<h1 id="quill-weather-32-release-notes">Quill Weather 3.2 Release
 Notes</h1>
+<p>These notes cover every 3.2 release, newest first. To see which
+version and build you have, open Help &gt; About Quill Weather
+(Ctrl+Alt+A).</p>
+<h2 id="325">3.2.5</h2>
+<p>Quill Weather 3.2.5 changes what happens around your weather, not the
+weather itself. Updates tell you what they are doing from start to
+finish. Installing from QuillVille asks you nothing. Two faults are
+fixed: one could leave Weather running with no window, and the other
+held short messages on a JAWS braille display.</p>
+<p>Your places, alert choices and settings carry over.</p>
+<h2 id="updating-in-325">Updating in 3.2.5</h2>
+<h3 id="a-window-that-follows-the-update">A window that follows the
+update</h3>
+<p>Open Help &gt; Check for Updates (Ctrl+Alt+U) and choose
+<strong>Install and restart now</strong>. Quill Weather closes, and a
+window titled “Updating Quill Weather” takes its place. Focus is on one
+line of text that says what is happening. Arrow through it, or read it
+again, whenever you like.</p>
+<p>The line moves through these steps, in words, with a percentage when
+the installer gives one:</p>
+<ul>
+<li>Waiting for Quill Weather to close</li>
+<li>Preparing to install</li>
+<li>Closing programs that use the files being replaced</li>
+<li>Installing the shared runtime, when the update brings a new one</li>
+<li>Installing Quill Weather</li>
+<li>Finishing</li>
+</ul>
+<p>A progress bar shows the same thing. New steps are spoken and sent to
+braille at most once every thirty seconds, so a quick update does not
+talk over you.</p>
+<p>The version you already have starts this window, and 3.2.4 and
+earlier do not have it. Updating to 3.2.5 therefore looks the way
+updates always have. You should meet the window the next time you update
+after that.</p>
+<h3 id="cancel-while-it-is-safe">Cancel while it is safe</h3>
+<p><strong>Cancel</strong> stops the update before anything is changed,
+and Quill Weather opens again as it was. It is offered only while
+stopping is safe. Once files are being replaced the button goes, focus
+moves to <strong>Close</strong>, and you hear why.</p>
+<h3 id="close-the-window-and-carry-on">Close the window and carry
+on</h3>
+<p><strong>Close</strong>, or Escape, closes only the window. The update
+keeps going, and Quill Weather opens again when it is done.</p>
+<h3 id="quill-weather-says-how-it-went">Quill Weather says how it
+went</h3>
+<p>When the new version opens, it says “Updated to 3.2.5.”, with the
+number of the version you now have. If you cancelled, it says that
+nothing was changed. If the new version could not be installed or would
+not start, Quill Weather goes back to the version you had and tells you
+what happened.</p>
+<h3 id="when-the-update-brings-a-new-runtime">When the update brings a
+new runtime</h3>
+<p>The QuillVille Runtime is the shared program that Quill Weather and
+the other QuillVille apps run on. Windows closes every program that uses
+the runtime before it can be replaced, and that includes the update
+window. If the window goes away part-way through, wait. The update
+carries on without it, and Quill Weather should open again by
+itself.</p>
+<h3 id="the-installers-own-pages-if-you-prefer-them">The installer’s own
+pages, if you prefer them</h3>
+<p>Updates now run quietly, with no pages to answer. To see the
+installer’s pages instead, open QuillVille and turn on <strong>Show Each
+Installer’s Full Setup Window</strong> in its Options menu. It applies
+to every QuillVille app, Quill Weather included.</p>
+<h3 id="portable-copies">Portable copies</h3>
+<p>A portable copy updates itself as before, without the new window,
+because it has to replace the folder it runs from. It still says which
+version you have when it opens again.</p>
+<h2 id="installing-325">Installing 3.2.5</h2>
+<h3 id="a-quiet-first-install-from-quillville">A quiet first install
+from QuillVille</h3>
+<p>When QuillVille installs Quill Weather for the first time, there are
+no pages to answer. You get an icon on your desktop. What’s New and the
+changelog are installed, and the tutorials are part of Quill Weather.
+The user guide and release notes are left out, so Help &gt; User Guide
+and Help &gt; Release Notes have nothing to open. Read the <a
+href="https://www.quillforall.org/docs/weather-userguide.html">Quill
+Weather user guide</a> on the web instead.</p>
+<h3 id="every-choice-if-you-run-the-installer-yourself">Every choice, if
+you run the installer yourself</h3>
+<p>The installer you download still shows all its pages. Choose the full
+installation to have the user guide and release notes on your computer.
+Help &gt; User Guide (Ctrl+Alt+G) then opens without an internet
+connection. You can run it over a copy that QuillVille installed.</p>
+<h2 id="windows-and-braille-in-325">Windows and braille in 3.2.5</h2>
+<h3 id="closing-quill-weather-closes-all-of-it">Closing Quill Weather
+closes all of it</h3>
+<p>You can close Quill Weather from the taskbar while one of its windows
+is waiting for an answer. An update, or Windows shutting down, can close
+it at the same moment. In each case the waiting window is now cancelled
+and all of Quill Weather closes. Before, it could keep running with no
+window to return to.</p>
+<p>If you have set the Close button to keep monitoring in the tray,
+closing still leaves Quill Weather watching there.</p>
+<h3 id="jaws-braille-messages-clear-themselves">JAWS braille messages
+clear themselves</h3>
+<p>With JAWS and a braille display, a short message from Quill Weather
+now shows for the flash message time set in JAWS. Then the line you were
+reading comes back. Before, the message could stay on the display.</p>
+<h3 id="a-newer-toolkit">A newer toolkit</h3>
+<p>Quill Weather is now built on wxPython 4.4.0, the toolkit that draws
+its windows, menus and lists. Nothing has moved, and every key is the
+same.</p>
+<h2 id="get-325">Get 3.2.5</h2>
+<h3 id="if-you-already-have-quill-weather">If you already have Quill
+Weather</h3>
+<p>Open Help &gt; Check for Updates (Ctrl+Alt+U) and choose
+<strong>Install and restart now</strong>.</p>
+<h3 id="if-you-are-new-to-quill-weather">If you are new to Quill
+Weather</h3>
+<p>Download it from the <a
+href="https://www.quillforall.org/weather/#downloads">Quill Weather
+download page</a>. Choose the installer for your own computer, or the
+portable copy for a USB drive.</p>
 <h2 id="324">3.2.4</h2>
 <p>Quill Weather 3.2.4 is about trusting what the measurements say.
 Current conditions used to come from the first station on the National
@@ -267,11 +388,14 @@ heard on its own still says which it is. Each nearby CoCoRaHS gauge
 gives its new snowfall separately, for example “New snowfall depth: 3.5
 inches.”, and says “not reported” when the observer did not measure
 snow, which never means no snow fell.</p>
-<p>Help &gt; What’s New now always opens: the installer always puts the
-changelog in place, and a copy without one opens the changelog on
-quillforall.org. The user guide has a new section on moving to a new
-computer. Help &gt; Check for Updates offers 3.2.4 to 3.2.3, and your
-places, alert choices and settings carry over.</p>
+<p>Help &gt; What’s New (Ctrl+Shift+F1) opens the notes for the version
+you have, and Help &gt; Changelog (Alt+Shift+F12) has every
+version’s.</p>
+<p>File &gt; Back Up Family Settings (Ctrl+Shift+F10) and File &gt;
+Restore Family Settings (Ctrl+Shift+F11) keep the settings of every
+QUILL app in one zip file, your places and alert choices among them. The
+user guide explains how to move to a new computer with it.</p>
+<p>Your places, alert choices and settings carry over.</p>
 <h2 id="323">3.2.3</h2>
 <p>Quill Weather 3.2.3 makes <strong>Next hour</strong> say clock times
 instead of “periods”. The forecast comes in 15-minute periods that end
@@ -286,11 +410,40 @@ volunteer rain gauges in <strong>Recent Rain</strong> now end with a
 source line naming CoCoRaHS, the Community Collaborative Rain, Hail and
 Snow Network. Help &gt; Check for Updates offers 3.2.3 to 3.2.2, and
 your places, alert choices and settings carry over.</p>
-<p>Quill Weather 3.2.0 was released on 24 December 2026, the first app
-offered in QuillVille, and build 2 follows it. These notes cover
-everything that is new since 3.1. Help &gt; About shows the exact build
-you have.</p>
-<h2 id="build-2">Build 2</h2>
+<h2 id="322">3.2.2</h2>
+<h3 id="recent-rain-works-again">Recent Rain works again</h3>
+<p>In 3.2.1, Recent Rain said its data was unavailable for every place.
+It now gives one of three answers: how much fell, no rain in the 24
+hours ending at a time you hear, or unavailable, with the reason.
+Choosing a 7 AM window in Rain Details works too.</p>
+<h3 id="radar-rain-amounts-are-right">Radar rain amounts are right</h3>
+<p>Radar-only figures were read in the wrong unit and could be many
+times too high. They now agree with NOAA’s gauge-informed estimate and
+nearby gauges.</p>
+<h3 id="every-source-is-named">Every source is named</h3>
+<p>The last line of the weather report names every service whose figures
+it shows, once each, in plain sentences.</p>
+<h2 id="321">3.2.1</h2>
+<h3 id="nearby-volunteer-rain-gauges">Nearby volunteer rain gauges</h3>
+<p>For a place in the United States, Recent Rain also lists up to three
+CoCoRaHS volunteer gauges within about 25 miles, with what each measured
+and when. Your coordinates stay on your computer.</p>
+<h3 id="a-clearer-recent-rain">A clearer Recent Rain</h3>
+<p>The summary starts with the place, the amount and the 24 hours it
+covers. Rain Details has the source, times and raw figures, a choice of
+24-hour window, and a button to copy it all.</p>
+<h3 id="ai-that-waits-for-you">AI that waits for you</h3>
+<p>In Choose Your AI, you can have a Windows notification tell you when
+an AI task needs your answer, stops or finishes while Quill Weather is
+in the background. It is off until you choose it. Install and restart
+now also waits when an AI reply is still arriving or you have typed a
+message and not sent it.</p>
+<h3 id="help-that-says-more">Help that says more</h3>
+<p>Get Help from Support includes how the last announcement reached you:
+through your screen reader, through a Windows voice, or not at all and
+why. It never includes what was said. About tells you about QuillVille
+when it is not on your computer.</p>
+<h2 id="320-build-2">3.2.0 build 2</h2>
 <p>Build 2 fixes an “Out of window IDs” error that could appear when
 closing Quill Weather after a long session. It also makes
 <strong>Install and restart now</strong> more dependable: when an update
@@ -298,9 +451,9 @@ brings a newer copy of the QuillVille Runtime, the shared program Quill
 Weather runs on, Quill Weather now opens again after the update
 finishes. Help &gt; Check for Updates offers build 2 to build 1, and
 your places, alert choices and settings carry over.</p>
-<h2 id="start-here">Start here</h2>
-<p>Three things change in this release, and each has its own part
-below.</p>
+<h2 id="320-start-here">3.2.0: start here</h2>
+<p>Quill Weather 3.2.0 was released on 24 December 2026. Three things
+changed in it, and each has its own part below.</p>
 <ul>
 <li><strong>You can check alerts anywhere, without saving the
 place.</strong> Weather &gt; Browse Weather Alerts looks up official

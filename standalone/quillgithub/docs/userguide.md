@@ -1,22 +1,70 @@
 # Quill GitHub user guide
 
+Quill GitHub is for working with GitHub from the keyboard and a screen reader. This
+guide gets you started and covers a few tasks in detail. For everything else, choose
+**Help > Quill GitHub Guide** (Ctrl+F1), which opens the full manual in your browser.
+
+## Sign in
+
+You can read public repositories without an account. To sign in:
+
+1. Choose **File > Manage GitHub Accounts...**.
+2. Choose **Sign In with GitHub...**. A code is copied for you, and GitHub's page
+   opens in your browser.
+3. Paste the code, choose **Continue**, then **Authorize**.
+4. Go back to Quill GitHub. You should hear that your account was added.
+
+The first time you use a GitHub command, Quill GitHub asks whether it may connect.
+Choose **Continue**.
+
+## Open the Workbench
+
+Choose **File > Open GitHub Workbench...** (Ctrl+Shift+G). Everything you do on GitHub
+happens in this window. If you are signed in, it opens on your Inbox.
+
+To go straight to one repository, choose **File > Open by URL...** (Ctrl+Alt+O) and
+paste its address.
+
+## Move around
+
+The Workbench has a tree of places, a filter box, a list, the details of the selected
+row, and a status bar. F6 moves between them.
+
+| Key | What it does |
+|---|---|
+| Ctrl+1 | Inbox |
+| Ctrl+2 | Current repository |
+| Ctrl+Shift+1 | Issues |
+| Ctrl+Shift+2 | Pull requests |
+| Enter | Opens the selected row |
+| Alt+Enter | Properties: everything about the row |
+| Shift+Enter | Opens the row on GitHub |
+| Shift+F1 | Everything you can do with the row |
+| Ctrl+E | Filter box |
+| Ctrl+Z | Takes back your last change, where GitHub allows it |
+| F1 | Help for where you are |
+
+## Read a file
+
+Open a file from the Workbench to read it in Quill GitHub's main window. **File > Save
+As...** (Ctrl+Shift+S) saves a copy on your computer. It does not change the file on
+GitHub.
+
 ## Browse an issue plan
 
-In Issues, choose View > Show > As Tree. To return to the columns, choose
+In the Workbench, go to Issues and choose View > Show > As Tree. To return to the columns, choose
 View > Show > As List. A repository with child issues can open as a tree.
-Use F6 to reach the issue pane. The Navigator still lists places.
-
 Press Right to expand a parent and Right again to move to its first child.
 Left collapses the branch or moves to its parent. Enter opens the details.
 Use Shift+F10 for commands. Choose Open Sub-issues Only to hide closed
-children without changing the parent’s progress count.
+children without changing the parent's progress count.
 
 A search keeps each match at the top level. A child from another repository
 starts with its repository name. When more children are available, select
 Load more sub-issues and press Enter. If a load fails, press Enter on the
 error to retry. The other branches stay available.
 
-This view is for reading. Switch to the issue’s repository list to make
+This view is for reading. Switch to the issue's repository list to make
 changes. Signed-out readers can open a level without progress counts.
 
 ## Verify a downloaded file
@@ -55,7 +103,7 @@ Review the changes before confirming a save.
 
 ## Navigation tools
 
-Press Ctrl+Alt+Shift+N or choose Navigation Tools on the Edit menu. Choose Find an Action and type part of a command name. Select a result and press Enter to run it. Recent Locations lists places on the Back and Forward paths. The Workbench remembers up to 50 steps in each direction per account, for locations still available when you reopen it.
+In the Workbench, press Ctrl+Alt+Shift+N or choose Navigation Tools on the Edit menu. Choose Find an Action and type part of a command name. Select a result and press Enter to run it. Recent Locations lists places on the Back and Forward paths. The Workbench remembers up to 50 steps in each direction per account, for locations still available when you reopen it.
 
 Use Save View on a list to name its columns, sort and filter. Choose Open View on the same list and repository to restore it. Names and filters stay on this computer. Use a new name for each view.
 
@@ -86,22 +134,11 @@ Explain Selected Change and the optional draft tools link to changed lines
 when GitHub supplies them. A shortened prompt says so. Thread summaries
 receive comment numbers. Check the evidence before using a draft.
 
-## Open the Workbench
+## Ask the AI about a file
 
-Choose File > Open GitHub Workbench. Sign in or continue with a guest account
-when prompted.
-
-## Move around
-
-Use the Navigator tree, filter box, Items list, Details pane and status bar.
-F6 moves through the panes.
-
-Enter opens the selected item, and Alt+Enter opens Properties.
-
-## Editor
-
-Open a GitHub file from the Workbench to read it in the local text editor.
-Save As creates a local copy.
+**AI > Ask About This Document...** (Ctrl+Alt+Z) asks a question about the file in the
+main window. Nothing is sent until you ask. **AI > Choose Your AI...** (Ctrl+4) picks
+where the AI comes from.
 
 ## AI task notifications
 

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in QUILL Capture 1.0.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,27 +250,62 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-capture-100">What’s new in QUILL Capture
 1.0.0</h1>
-<p>QUILL Capture 1.0.0 is the first release of the family’s recorder for
-screen readers: record your microphone, a program and your screen reader
-together, hear the mix before you start, and save the take as the file
-you need.</p>
-<h2 id="record-what-you-hear">Record what you hear</h2>
-<p>What to Record chooses the microphone and the programs to record.
-Sources being recorded, at the top of Mix and Rehearse, reads each
-source’s level, stereo position, track and effects, and every one can be
-changed while you rehearse.</p>
+<p>QUILL Capture 1.0.0 is the first release. It records your microphone,
+a program and your screen reader together, lets you hear the mix before
+you start, and saves the take as the file you need. It can also
+broadcast live.</p>
+<h2 id="get-started-in-four-steps">Get started in four steps</h2>
+<p>The first time Capture opens, it offers <strong>Guided
+Setup</strong>: choose what to record, then your sources, then your
+microphone, then make a five-second test. It is always on the
+<strong>Help</strong> menu.</p>
+<h2 id="record-what-you-choose">Record what you choose</h2>
+<ul>
+<li><strong>Sources</strong> lists programs by name, and NVDA, JAWS and
+Narrator whenever they are running. Press <strong>Space</strong> to
+include or leave out the one you are on.</li>
+<li><strong>Alt+Up</strong> and <strong>Alt+Down</strong> put the
+sources in order.</li>
+<li>Record a screen and a camera too, or sound only.</li>
+<li><strong>What will be recorded</strong>, the first line in the
+window, always says what the next recording holds.</li>
+</ul>
+<h2 id="hear-the-mix-first">Hear the mix first</h2>
+<p><strong>Ctrl+F8</strong> plays your mix on headphones while you
+change it. Each source has its own level, stereo position, track and
+effects, on the <strong>Mix and Rehearse</strong> tab.
+<strong>Five-second rehearsal</strong> makes a short test file you can
+play and throw away.</p>
+<h2 id="know-that-it-is-working">Know that it is working</h2>
+<p>Capture tells you once if the microphone goes silent, or the picture
+goes black or freezes, and once more when it is back.
+<strong>Alt+Shift+A</strong> says what is being recorded right now.
+<strong>Ctrl+Alt+Shift+B</strong> marks a moment to find again.</p>
+<h2 id="keep-a-private-moment-private">Keep a private moment
+private</h2>
+<p><strong>Hide screen</strong> records black instead of your screen.
+<strong>Mute microphone</strong> is separate, and Capture tells you
+which one changed.</p>
 <h2 id="save-it-your-way">Save it your way</h2>
-<p>File &gt; Save recording as (Ctrl+Shift+S, or F12 as in Word) saves
-WAV, FLAC, MP3, M4A, Opus, Ogg Vorbis or MP4. A save can be stopped with
-Escape, and a take you have not saved is asked about before Capture
-closes.</p>
-<h2 id="help-that-answers">Help that answers</h2>
-<p>F1 says what the window is for and what the control you are on does,
-for all 72 controls. Help &gt; What’s New (Ctrl+Shift+F1) opens this
-page, and Help &gt; Changelog (Alt+Shift+F12) lists every change, from
-your own copy or from quillforall.org.</p>
-<p>If you get stuck, Help &gt; Get Help from Support reaches a person,
-or write to <a
+<p><strong>File &gt; Save recording as</strong>
+(<strong>Ctrl+Shift+S</strong>, or <strong>F12</strong>) saves WAV,
+FLAC, MP3, M4A, Opus or Ogg Vorbis, or MP4 for a recording with a
+picture. Separate tracks can be saved as one mixed file, a file for each
+track, or both. Escape stops a save, and Capture asks about a take you
+have not saved before it closes.</p>
+<h2 id="check-what-you-recorded">Check what you recorded</h2>
+<p><strong>Ctrl+Shift+F5</strong> reads what the saved file holds and
+looks for words you expect on screen. This happens on your own
+computer.</p>
+<h2 id="go-live">Go live</h2>
+<p><strong>Ctrl+Alt+Shift+G</strong> broadcasts to your Icecast or
+SHOUTcast server, or to several at once. Your screen reader stays off
+the air unless you put it in, and you can keep a copy of the show.</p>
+<h2 id="get-help">Get help</h2>
+<p><strong>F1</strong> explains the control you are on.
+<strong>Ctrl+F1</strong> opens the user guide, and
+<strong>Ctrl+Shift+P</strong> finds any command by name. If you get
+stuck, write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>

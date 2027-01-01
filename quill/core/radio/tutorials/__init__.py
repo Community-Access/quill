@@ -47,9 +47,9 @@ TRACKS: tuple[Track, ...] = (
     Track(
         "first-hour",
         "Your first hour",
-        "Start here. By the end of this track you will have found a station and "
-        "kept it, you will know the player keys that work in every window, and "
-        "you will know how to get yourself unstuck.",
+        "Start here. Find a station and keep it, use the player keys that work "
+        "in every window, and get yourself unstuck when something is not where "
+        "you expect.",
     ),
     Track(
         "finding",

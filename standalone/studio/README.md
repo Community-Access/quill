@@ -1,37 +1,39 @@
 # QUILL Studio
 
-Accessible, screen-reader-first audio production as a standalone Windows app, from the QUILL project.
-
-QUILL Studio is not a fork. The whole application lives in the [quill](https://github.com/Community-Access/quill) package (`quill.apps.studio`) and runs the exact same audio feature code QUILL itself uses: the same waveform editing, chapter markers, TTS narration, loudness checks, and publishing. This folder holds only what exists because QUILL is not in the picture: the product wrapper (entry point), the installer, and this app's own documentation. Everything shared stays upstream, so QUILL Studio tracks QUILL automatically.
+Make audiobooks, record what you show on screen, and broadcast live, all from the keyboard and with your screen reader in mind. QUILL Studio is a free Windows app from the QUILL project. It used to be called QUILL Audio Studio.
 
 ## What it does
 
-- Edit spoken-word audio (audiobooks, podcasts, narration) keyboard-first, with a screen reader in mind at every step.
-- Add and navigate chapter markers; export chaptered MP3/M4B audiobooks.
-- Narrate text with neural text-to-speech (Kokoro / Piper), fetched on demand.
-- Run an ACX-style loudness/quality check so an audiobook meets the retailer's spec before you submit it.
-- Convert and export common formats via bundled FFmpeg (MP3, M4A/M4B, OGG, Opus, FLAC), including a batch converter with presets, advanced DSP, and audio import from a link.
-- Transcribe audio or video to `.srt` / `.vtt` captions offline.
-- Speak, braille, cue and display every announcement through the shared announcement service, with an arrow-navigable status bar (F6) that keeps a long run reviewable from the tray.
-- Live in the system tray; share settings and voices with QUILL, Quill Radio, and QUILL Cast (one data store in `%APPDATA%\Quill`).
-- Check for its own updates from Help > Check for Updates.
+- **Narrate documents.** Turn Word, Markdown, HTML or text files into speech, or into one audiobook with chapters. The voices can run on your own computer.
+- **Build a book from recordings.** Each file in a folder becomes a chapter.
+- **Edit a book by ear.** Move, split, merge and name chapters, edit the tags, and check the loudness against the ACX audiobook limits.
+- **Record a demonstration.** Record your screen, your camera, or sound alone. You choose every sound that goes in, and your screen reader stays out unless you add it.
+- **Broadcast live** to your own Icecast or SHOUTcast server.
+- **Mix the sound you hear.** Send each program to the sound card you want.
+- **Caption and convert.** Make captions on your own computer, and change audio from one format to another.
+- **Describe pictures.** Take screenshots, and describe a picture or a whole folder with the AI you choose.
+- **Publish** as a podcast feed, over SFTP, or through Auphonic.
 
-Formerly **QUILL Audio Studio**. The executable, package and download filenames retain their legacy names for upgrade compatibility; the application and shortcuts display **QUILL Studio**.
+Studio shares its voices and settings with QUILL, Quill Radio and QUILL Cast.
 
 ## Install
 
-QUILL Studio targets version 2.0.0 and has **not been publicly released yet**, so there is no download page for it. When it ships it will be published, like every QuillVille app, from the [quill](https://github.com/Community-Access/quill) Releases page, where each app recognizes its own downloads. There are two:
+QUILL Studio 2.0.0 has **not been released yet**, so there is nothing to download today. When it is released, it will be on the [QUILL download page](https://www.quillforall.org). There will be two downloads:
 
-- **`QUILL-Audio-Studio-Setup-Shared-<version>.exe`** -- the system install: its own directory, Start Menu entry, uninstaller. Choose per-user or per-machine at install time. Installs the shared QuillVille Runtime if it is not already present, plus the app. Uses the shared Quill data in your Windows profile.
-- **`QUILL-Audio-Studio-Portable-Lean-<version>.zip`** -- extract anywhere (a USB stick included) and run `QuillAudioStudio\QuillAudioStudio.exe`. Fully self-contained: a genuine, unmodified CPython plus the offline speech engines, ffmpeg, and mpv. The bundled `data` folder keeps your settings inside the app folder, so the whole thing travels -- exactly like QUILL portable.
+- **`QUILL-Audio-Studio-Setup-Shared-<version>.exe`** -- the installer. It adds a Start Menu entry and an uninstaller, and installs the QuillVille Runtime that every QuillVille app shares, if you do not have it. Your settings are kept in your Windows profile, in `%APPDATA%\Quill`.
+- **`QUILL-Audio-Studio-Portable-Lean-<version>.zip`** -- extract anywhere (a USB stick included) and run `QuillAudioStudio\QuillAudioStudio.exe`. It needs no installation and no internet. Your settings stay inside the app folder, so they travel with it.
 
-FFmpeg is bundled. The neural TTS engine and any transcription engine are fetched on demand through QUILL's shared, SHA-verified component system (the assets-v1 mirrors); to ship a fully-offline Studio with TTS bundled, see the note in `quill-audio-studio.spec`.
+FFmpeg comes with both. Larger voices and speech models are downloaded only when you ask for them.
 
-Help > Check for Updates knows which of the two you run, resolves Audio Studio's own artifact from the shared releases page, and can install it and restart the app for you in one step.
+Once Studio is installed, **Help > Check for Updates...** (Ctrl+Alt+U) finds the right download for your copy and can install it and restart Studio for you.
 
-### A note on the SmartScreen warning (unsigned builds)
+### If Windows SmartScreen warns you
 
-These releases are not yet code-signed, so Windows SmartScreen may warn the first time you run the installer or the portable exe. Choose **More info**, then **Run anyway**. The builds are produced directly from this repository's source by the maintainers; code signing is planned, and the warning will disappear once releases are signed.
+Windows may warn the first time you run the installer or the portable app. Choose **More info**, then **Run anyway**.
+
+## How it is built
+
+The app itself is in the [quill](https://github.com/Community-Access/quill) package (`quill.apps.studio`) and uses the same audio code as QUILL. This folder holds the launcher, the installer and Studio's own documentation. The executable, package and download names still say "Audio Studio", so that older copies can update.
 
 ## Run from source
 
@@ -57,6 +59,8 @@ The portable bundle is a genuine, unmodified CPython embeddable runtime with a s
 ## Documentation
 
 - [User Guide](docs/userguide.md)
+- [What's New in 2.0.0](docs/whats-new-2.0.0.md)
+- [Key Card](docs/key-card.md) -- the keys used most, on one page
 - [Release Notes 2.0](docs/release-notes-2.0.md) -- the current build
 - [Release Notes 1.0](docs/release-notes-1.0.md) -- the first release
 - [Changelog](CHANGELOG.md)

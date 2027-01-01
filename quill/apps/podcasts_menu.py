@@ -27,6 +27,7 @@ from quill.apps.podcasts_scribe import CastScribeMixin
 from quill.core import app_version, http_client
 from quill.ui.key_card import open_shell_key_card
 from quill.ui.menu_lifetime import rebuilt_menu_bar
+from quill.ui.podcasts import feature_rows
 from quill.ui.whats_new import append_changelog_item, append_whats_new_item
 
 #: QUILL Cast's identity. It lives beside the menu bar because that is where
@@ -81,11 +82,12 @@ class CastMenuBarMixin(
         subs_menu.Append(refresh_id, "Refres&h Feed\tF5")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_library_refresh_feed(), id=refresh_id)
         subs_menu.Append(manager_id, "Refresh All N&ow\tCtrl+F5")
-        subs_menu.Append(add_id, "&Add Podcast...\tCtrl+N")
+        self._area_row(subs_menu, "directory", add_id, "&Add Podcast...\tCtrl+N")
         browse_id = wx.NewIdRef()
         # No access letter: every letter of the title is taken here, and an
         # appended "(&G)" read as a stray letter. Its route is its chord.
-        subs_menu.Append(browse_id, self._menu_label("Browse Podcasts...", "podcasts.browse"))
+        browse_label = self._menu_label("Browse Podcasts...", "podcasts.browse")
+        self._area_row(subs_menu, "directory", browse_id, browse_label)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._podcast_open_add_dialog("browse"), id=browse_id
         )
@@ -93,7 +95,8 @@ class CastMenuBarMixin(
         # Open Episode Link sits with Add and Browse: all three bring something in.
         from quill.ui.podcasts.episode_link_window import append_open_episode_link
 
-        append_open_episode_link(self, subs_menu)
+        if feature_rows.area_on(self, "directory"):
+            append_open_episode_link(self, subs_menu)
         self._advanced_row(subs_menu, "import_opml", import_id, "&Import OPML...\tCtrl+Alt+I")
         self._advanced_row(subs_menu, "export_opml", export_id, "&Export OPML...\tCtrl+Alt+E")
         folder_id = wx.NewIdRef()
@@ -220,20 +223,21 @@ class CastMenuBarMixin(
         # moving computers in Simple mode needs them most.
         from quill.ui.family_backup_commands import append_family_backup_rows
 
-        append_family_backup_rows(
-            self,
-            subs_menu,
-            app_key="cast",
-            app_name="QUILL Cast",
-            backup_label="Back Up Family Settings...",
-            restore_label="Restore Family Settin&gs...",
-        )
+        if feature_rows.feature_on(self, "backups"):  # the switch, not a profile
+            append_family_backup_rows(
+                self,
+                subs_menu,
+                app_key="cast",
+                app_name="QUILL Cast",
+                backup_label="Back Up Family Settings...",
+                restore_label="Restore Family Settin&gs...",
+            )
         prefs_id = wx.NewIdRef()
         subs_menu.Append(prefs_id, "Prefere&nces...\tCtrl+,")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_preferences(), id=prefs_id)
         subs_menu.AppendSeparator()
         tray_id, exit_id = wx.NewIdRef(), wx.NewIdRef()
-        subs_menu.Append(tray_id, "Send to Tra&y\tCtrl+W")
+        self._area_row(subs_menu, "tray", tray_id, "Send to Tra&y\tCtrl+W")
         subs_menu.Append(exit_id, "Exit\tCtrl+Q")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_check_all_feeds(), id=manager_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._podcast_open_add_dialog(), id=add_id)
@@ -293,12 +297,12 @@ class CastMenuBarMixin(
             downloads_menu.Destroy()
         self._build_tools_menu(menu_bar)  # podcasts_menu_tools.py
         # AI before Window, as in QUILL; it was Help > AI Features until R-MENUS.
-        if self._cast_area_enabled("ai_features"):
-            self._append_cast_ai_menu(menu_bar)  # register commands even when hidden
-            from quill.core.podcasts.interface_profiles import area_visible
-
-            if not area_visible(self._podcast_library, "ai_features"):
-                menu_bar.Remove(menu_bar.GetMenuCount() - 1).Destroy()
+        # Built even when it is off, then taken away: building it registers the
+        # commands, and the palette can only say "off in Customize Features" of
+        # a command it has.
+        self._append_cast_ai_menu(menu_bar)
+        if not self._cast_area_visible("ai_features"):
+            menu_bar.Remove(menu_bar.GetMenuCount() - 1).Destroy()
 
         # No Community menu here (Jeff, 2026-09-30): the pre-release assistant it
         # carried was removed from the whole family.
@@ -324,7 +328,8 @@ class CastMenuBarMixin(
         # Quiet Hours, Bookmarks, setup and Spotify elsewhere: P and U are the
         # shared Recent Problems' and Repeat Last Result's, so Palette and User
         # Guide take E and D (GATE-14).
-        help_menu.Append(palette_id, self._menu_label("Command Pal&ette...", "app.command_palette"))
+        palette_label = self._menu_label("Command Pal&ette...", "app.command_palette")
+        self._area_row(help_menu, "palette", palette_id, palette_label)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_command_palette(), id=palette_id)
         # The Keyboard Shortcuts editor opens the same already-accessible dialog
         # QUILL uses (KeymapEditorMixin), scoped to this app's own commands. In
@@ -343,7 +348,7 @@ class CastMenuBarMixin(
         help_menu.Append(
             sheet_id, self._menu_label("Keyboard Shortcuts S&heet...", "app.shortcut_sheet")
         )
-        help_menu.Append(go_to_id, self._menu_label("G&o To...", "app.go_to"))
+        self._area_row(help_menu, "palette", go_to_id, self._menu_label("G&o To...", "app.go_to"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_go_to(), id=go_to_id)
         self._advanced_row(
             help_menu,
@@ -375,6 +380,11 @@ class CastMenuBarMixin(
         wire_support_surfaces(
             self, menu_bar, help_menu, wx, setup=False, bookmarks=False, app_key="cast"
         )
+        if not feature_rows.area_on(self, "notifications"):
+            # The shared rows come as one group, so the one this switch owns is
+            # taken back out; the label refresh then has no row to look for.
+            help_menu.Delete(int(self._notices_menu_id))
+            self._notices_menu_id = None
         ffmpeg_id = wx.NewIdRef()
         self._advanced_row(help_menu, "get_ffmpeg", ffmpeg_id, "&Get FFmpeg...\tCtrl+Alt+Shift+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.download_ffmpeg_component(), id=ffmpeg_id)
@@ -385,7 +395,8 @@ class CastMenuBarMixin(
         # look up. Ctrl+Alt+F1 is the family key -- the same chord opens the
         # lessons in Quill Radio, Quill Weather and QUILL.
         tutorials_id = wx.NewIdRef()
-        help_menu.Append(tutorials_id, self._menu_label("&Tutorials...", "podcasts.tutorials"))
+        tutorials_label = self._menu_label("&Tutorials...", "podcasts.tutorials")
+        self._area_row(help_menu, "tutorials", tutorials_id, tutorials_label)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_tutorials(), id=tutorials_id)
         help_menu.Append(guide_id, "User Gui&de\tCtrl+Alt+D")
         # Help > Key Card (#2217), named "Quick Key Card" here alone: every
@@ -477,6 +488,7 @@ class CastMenuBarMixin(
             media_tools_id,
             go_to_id,
         )
+        feature_rows.tidy_bar(menu_bar)  # a group switched off leaves no separator
         self.frame.SetMenuBar(menu_bar)
         self._refresh_sort_mode_menu()
 

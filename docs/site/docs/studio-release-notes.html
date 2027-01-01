@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Studio 2.0.0 - Release Notes</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,9 +250,8 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-studio-200---release-notes">QUILL Studio 2.0.0 - Release
 Notes</h1>
-<p>QUILL Studio 2.0 is being prepared for release. It has not been
-published yet, and there is no download page for it. These notes
-describe what is in the build that is waiting for that day.</p>
+<p>QUILL Studio 2.0 has not been released yet. These notes describe what
+will be in it.</p>
 <p>Picture a teacher who cannot see her screen, about to record a lesson
 for her students. She wants them to see the browser and hear it, and to
 hear her explain each step. She does not want them to hear her screen
@@ -276,11 +281,13 @@ play on the speakers while your screen reader stays in your
 headset.</li>
 <li><strong>Screenshots and AI help with pictures</strong>, every
 request approved by you before anything is sent.</li>
+<li><strong>Descriptions for a whole folder of pictures</strong>, and a
+description you can keep inside a copy of each photo.</li>
 <li><strong>Captions, transcripts and chapters</strong> made on your
 computer, including a speech engine that never invents words out of
 silence.</li>
 <li><strong>New English voices</strong> to narrate with, downloaded only
-when you ask.</li>
+when you ask, and narration made for you by Scribe for Documents.</li>
 <li><strong>Quicker installs and one-click updates</strong>, through the
 runtime every QuillVille app shares.</li>
 </ul>
@@ -497,6 +504,40 @@ Choose YouTube, square, vertical or the picture’s own size, a slow zoom,
 and a sound wave along the bottom. A recording’s markers become YouTube
 chapters, and a text file beside the video holds the title and a
 description with chapter times, ready to paste.</p>
+<h3 id="describe-a-folder-or-what-is-in-front-of-the-camera">Describe a
+folder, or what is in front of the camera</h3>
+<p><strong>AI &gt; Describe a Folder…</strong> (Ctrl+Shift+F5) describes
+every picture in a folder and opens the descriptions as one document in
+QUILL, with a heading for each picture. Before anything is sent, one
+question says how many pictures will go and who receives them. If you
+stop, the next run carries on where you left off. Correct a description
+in that document, save it, and Studio keeps your words.</p>
+<ul>
+<li><strong>Describe Again</strong> (Ctrl+Alt+F5) adds another
+description in a different style, and keeps the first.</li>
+<li><strong>Save Described Copies</strong> (Ctrl+Alt+F6) puts each
+description inside a copy of its picture. Your own pictures are never
+changed.</li>
+<li><strong>Copy Picture with Description</strong> (Ctrl+Shift+F6)
+copies a picture with its description as alt text, ready to paste into
+Word or an email.</li>
+<li><strong>Describe from Camera</strong> (Ctrl+Alt+C) reads a letter, a
+label or a packet you hold up. Studio asks every time before the camera
+turns on.</li>
+<li><strong>Check AI Description</strong> (Alt+Shift+F3) sends one
+sample picture, to tell you whether the AI you chose can describe
+pictures at all.</li>
+</ul>
+<h3 id="let-an-ai-watch-or-write-for-you">Let an AI watch or write for
+you</h3>
+<p><strong>Start Watching for Changes</strong> (Ctrl+F9) tells you when
+something on screen changes, such as an installer finishing.
+<strong>Stop Watching for Changes</strong> is Ctrl+Shift+F9.
+<strong>Narrate a Recording…</strong> (Ctrl+Shift+3) writes up what is
+seen and said in a video, for you to read before it is saved. If you go
+to another program while an AI task runs, <strong>AI Task
+Notifications…</strong> in Preferences can have Windows tell you when it
+needs you. It is off until you turn it on.</p>
 <p>Several of these ideas came from Kelly Ford’s Quick Describe, a free,
 open-source app that describes the screen with Windows’ own AI, and from
 the lessons Kelly has shared so openly. Thank you, Kelly, for the ideas
@@ -554,6 +595,15 @@ offline. If you are in another program when a download finishes, Windows
 can show the result as a notification; choose it to go straight to that
 download in Progress. Quiet Hours can hold back a success, but a failure
 always reaches you.</p>
+<h3 id="narration-from-scribe-for-documents">Narration from Scribe for
+Documents</h3>
+<p><strong>Studio &gt; Narration from Scribe for Documents…</strong>
+(Alt+Shift+F6) sends a document to Scribe for Documents, a service from
+Pneuma Solutions, and brings back an MP3 and a DAISY book. Studio writes
+the document’s headings into the MP3 as chapters, and you can open it in
+the Chapter Workbench. You use your own Scribe account and pay Scribe
+for your own pages. Nothing is sent until you press <strong>Send and
+Convert</strong>.</p>
 <p>The default chapter transition is now an original page-turn-like
 sound made for QUILL. You can still choose your own.</p>
 <h2 id="editing-and-converting-audio">Editing and converting audio</h2>
@@ -588,6 +638,10 @@ supports, fetches the audio, and drops it straight into the converter.
 The downloader is not included with Studio: it installs when you first
 need it, after a one-time consent and rights notice, and the whole
 feature is unavailable in Safe Mode.</p>
+<p><strong>WordPress &gt; Post an Episode to WordPress…</strong>
+(Ctrl+Shift+W) uploads a finished recording to your own site and writes
+a draft post with a player, the chapters and the transcript. Nothing is
+published until you publish the draft yourself, in QUILL.</p>
 <p>If you polish your sound with Auphonic, <strong>Book Tools &gt;
 Process with Auphonic in Quill Converter…</strong> (Alt+Shift+Q) hands
 the file over. A result whose name is already in the folder is saved
@@ -642,11 +696,13 @@ Library Window…</strong> (Ctrl+Alt+Y) is where you browse and manage
 your books, so the main window can stay quiet, and <strong>Studio &gt;
 Minimize to Tray</strong> (Ctrl+Alt+T) tucks Studio away without closing
 it. Leaving Preferences updates the status line without speaking over
-you. <strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens
-Studio’s changelog in your browser, on the same key as every other Quill
-app, and the user guide now explains the speech recognition engines and
-how to download them, with a keyboard reference that matches the menus:
-Alt+V is View and Alt+I is Voices.</p>
+you. <strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens what is
+new in this version, and <strong>Help &gt; Changelog</strong>
+(Alt+Shift+F12) lists every change. In the Library Window, F2 renames
+one of your folders and Delete removes it, without removing any book.
+The user guide now explains the speech recognition engines and how to
+download them, with a keyboard reference that matches the menus: Alt+V
+is View and Alt+I is Voices.</p>
 <h2 id="installing-and-updating">Installing and updating</h2>
 <p>Every Quill app now shares one engine, the <strong>QuillVille
 Runtime</strong>, installed once for your Windows account and used by
@@ -663,14 +719,10 @@ there, then Studio, and lets you choose Full, Compact (the program
 without the bundled documentation), or Custom. The small “Lite”
 installer and “Companion” zip from earlier test builds are gone: take
 the installer or the portable zip instead.</p>
-<p>Studio now starts through a small program of its own, alongside an
-official, unmodified copy of Python. Earlier versions used a renamed
-copy of Python’s own launcher, which some antivirus tools mistook for a
-threat, so warnings like that should now be much rarer. Studio is also
-built straight from QUILL’s own source, so a fix made in QUILL reaches
-the next Studio build with nothing to copy across, and the downloads
-leave out large libraries Studio never uses. Piper voices now come from
-the project’s own mirror rather than an outside model host.</p>
+<p>Studio now starts through a small program of its own. Earlier
+versions used a renamed copy of Python’s launcher, which some antivirus
+tools mistook for a threat, so those warnings should be much rarer.
+Piper voices now come from the project’s own mirror.</p>
 <p>When an update is ready, choose <strong>Download</strong>, then
 <strong>Install and restart now</strong>. Studio applies it itself and
 starts again with every setting, voice and book position kept.
@@ -714,9 +766,8 @@ notes say, please tell us.</p>
 <p><strong>A window recording records that part of the screen.</strong>
 A window that covers it is recorded too, and if you move the window, the
 recording does not follow it.</p>
-<p><strong>Studio is not code-signed yet.</strong> Windows SmartScreen
-may warn the first time you run it; choose “More info”, then “Run
-anyway”.</p>
+<p><strong>Windows SmartScreen may warn the first time you run
+Studio.</strong> Choose “More info”, then “Run anyway”.</p>
 <p><strong>Windows first, with macOS support.</strong> SAPI 5 and
 DECtalk are Windows engines, and saved secrets use Windows Credential
 Manager. On other systems those fields work for the session but are not

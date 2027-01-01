@@ -593,7 +593,7 @@ class PodcastsAppFrame(
         titles = {
             "userguide": "QUILL Cast User Guide",
             "release-notes-2.0": "QUILL Cast Release Notes",
-            "release-notes-2.1.0": "QUILL Cast 2.1.0 Review Notes",
+            "release-notes-2.1.0": "QUILL Cast 2.1.0 Release Notes",
             "prd": "QUILL Cast Product Requirements",
             "tutorials": "QUILL Cast Tutorials",
         }

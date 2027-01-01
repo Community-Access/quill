@@ -1,17 +1,31 @@
 # What's new in QUILL Social 0.3.0
 
-QUILL Social 0.3.0 reads your Mastodon and Bluesky timelines, and your RSS feeds, in one list a screen reader reads well, and writes posts with the same care.
+This is the first release. QUILL Social reads your Mastodon and Bluesky timelines, Lemmy servers and news feeds in one window, with one set of keys.
 
-## Read and write
+## Start reading
 
-The timeline, the lists in Manage and the Command Center (Ctrl+Shift+P) say their names to your screen reader. While the demo account is your only account, the title says "(demo)", and Add Account (Ctrl+Shift+A) connects Mastodon or Bluesky.
+The app opens with a demo timeline, so you can try the keys first. Up and Down move between posts. Left and Right read one part of a post at a time. Press Tab for the whole post.
 
-## Help that answers
+Add Account (Ctrl+Shift+A) connects Mastodon or Bluesky. Add Feed (Ctrl+Shift+N) adds a news feed, by its address or its website's. F5 fetches new posts, and the list never moves you while you read.
 
-F1 has help for all 143 controls, read for the control you are on first, then what the window is for. Help > What's New (Ctrl+Alt+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change, from your own copy or from quillforall.org.
+## Listen, and find things
+
+Listen to this view (Ctrl+Shift+L) reads your unread articles aloud, one after another. Next unread is Alt+Period. The Command Center (Ctrl+Shift+P) finds a command by name.
+
+## Write a post
+
+Press Ctrl+N. Plain text posts can be sent now, scheduled, or saved as drafts. You review each one before it goes.
+
+Pictures, polls and quotes are not sent yet, and Publish now sends a reply as a new post.
+
+## Know this first
+
+The Safety Center saves filters, mutes and blocks, but does not act on them yet. Use your network's own site to mute or block someone. The full list of limits is at the end of Help > User Guide (Ctrl+F1).
 
 ## AI, only if you want it
 
-The AI menu chooses a connection, says which AI is in use, and asks about a post or describes a picture only when you ask.
+The AI menu answers questions about a post and describes its pictures. In the composer, Suggest alt text (Alt+G) describes a picture you attach. Nothing is sent until you ask.
 
-If you get stuck, Help > Get Help from Support reaches a person, or write to support@community-access.org.
+## Get help
+
+Press F1 for the keys, or for help with the control you are on in any other window. Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.

@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Tasks development release notes</title>
+  <title>QUILL Tasks preview notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -242,30 +248,36 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-tasks-development-release-notes">QUILL Tasks development
-release notes</h1>
-<h2 id="a-task-that-can-travel">A task that can travel</h2>
-<p>You can type a task once, keep working offline, then bring it into a
-browser through the local sync service. Start with “Return the moon
-atlas”. One Enter saves it and leaves Quick Add ready for your next
-idea.</p>
-<h2 id="changes-you-can-try">Changes you can try</h2>
+<h1 id="quill-tasks-preview-notes">QUILL Tasks preview notes</h1>
+<p>QUILL Tasks is an early preview for testing. <strong>Use made-up
+tasks only.</strong></p>
+<h2 id="what-you-can-do">What you can do</h2>
 <ul>
-<li><strong>Capture and find.</strong> Press Ctrl+N to reach Quick Add.
-Find the saved title in Inbox using the arrow keys.</li>
-<li><strong>Finish or undo.</strong> Complete the selected task or
-reopen it. Undo the last completion change or rename in the current
-desktop window.</li>
-<li><strong>Try a second view.</strong> Sync, open the local web page,
-edit the title and sync again. If two edits cross, the preview keeps
-both versions.</li>
+<li><strong>Add a task.</strong> Press Ctrl+N, type it and press Enter.
+You hear or see “Saved on this device”, and can type the next one.</li>
+<li><strong>Find it.</strong> Your tasks are in the Inbox list. Use the
+arrow keys.</li>
+<li><strong>Complete, reopen or rename it.</strong> These are buttons,
+and are on the Task menu too.</li>
+<li><strong>Undo.</strong> This takes back your last rename or
+completion change, until you close the window.</li>
+<li><strong>Sync.</strong> If you run the test service, you can open the
+same tasks in your browser on the same computer. If a task was changed
+in both places, both versions are kept.</li>
 </ul>
-<h2 id="before-you-use-it">Before you use it</h2>
-<p>This preview has no installer yet and is meant for fictional data.
-The private-sync checks passed with PostgreSQL, Chromium and a native
-Linux window. Windows hardware and screen-reader validation, production
-sign-in and key protection are still ahead. For a keyboard walkthrough,
-open the <a href="quilltasks-userguide.html">QUILL Tasks user guide</a>.</p>
+<h2 id="what-is-missing">What is missing</h2>
+<ul>
+<li>There is no installer. You start it with Python, as the setup
+instructions explain.</li>
+<li>There are no reminders, due dates or projects.</li>
+<li>There is no real account sign-in, and the key that protects your
+tasks is not stored securely.</li>
+<li>You cannot choose between two conflicting versions yet.</li>
+<li>It has not been tested on Windows, or with JAWS, NVDA or
+Narrator.</li>
+</ul>
+<p>The <a href="quilltasks-userguide.html">user guide</a> starts with your first
+task.</p>
 </main>
 </body>
 </html>

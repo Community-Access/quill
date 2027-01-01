@@ -50,11 +50,15 @@ class ManagerActionsMixin:
         """Actions that act on the whole selection, above the single-episode
         ones. Only present when more than one row is selected, so a normal
         right-click menu is not padded with "1 episode" variants."""
+        from quill.ui.podcasts.feature_rows import area_on
+
         wx = self._wx
-        queue_item = menu.Append(wx.ID_ANY, f"Add {count} Episodes to &Queue")
-        menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_queue(), queue_item)
-        download_item = menu.Append(wx.ID_ANY, f"&Download {count} Episodes")
-        menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_download(), download_item)
+        if area_on(self, "queue"):
+            queue_item = menu.Append(wx.ID_ANY, f"Add {count} Episodes to &Queue")
+            menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_queue(), queue_item)
+        if area_on(self, "downloads"):
+            download_item = menu.Append(wx.ID_ANY, f"&Download {count} Episodes")
+            menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_download(), download_item)
         played_item = menu.Append(wx.ID_ANY, f"Mark {count} Episodes as &Played")
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_mark_played(), played_item)
         rows = self._selected_rows()
@@ -68,11 +72,12 @@ class ManagerActionsMixin:
         # actually needed, and the one it did not have. Offered only when
         # something in the selection is routed there, since filing an episode
         # of a show that never reaches the Inbox files it nowhere.
-        if any(show.route_to_inbox for _index, show, _episode in rows):
+        if area_on(self, "inbox") and any(show.route_to_inbox for _index, show, _episode in rows):
             file_item = menu.Append(wx.ID_ANY, f"F&ile {count} Episodes to Inbox Folder...")
             menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_file_to_inbox(), file_item)
-        playlist_item = menu.Append(wx.ID_ANY, f"Add {count} Episodes to Play&list...")
-        menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_add_to_playlist(), playlist_item)
+        if area_on(self, "playlists"):
+            playlist_item = menu.Append(wx.ID_ANY, f"Add {count} Episodes to Play&list...")
+            menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_add_to_playlist(), playlist_item)
         if any(episode.downloaded_path for _index, _show, episode in rows):
             remove_item = menu.Append(wx.ID_ANY, f"&Remove {count} Downloaded Copies")
             menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_remove_download(), remove_item)

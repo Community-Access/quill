@@ -27,6 +27,7 @@ from quill.core.podcasts.tutorials import (
     listening_well,
     making_it_yours,
     per_podcast,
+    show_notes,
 )
 from quill.core.tutorials.model import Track, TutorialSet, build
 
@@ -75,6 +76,7 @@ CATALOGUE: TutorialSet = build(
     keeping_up.TUTORIALS,
     lineups.TUTORIALS,
     listening_well.TUTORIALS,
+    show_notes.TUTORIALS,
     per_podcast.TUTORIALS,
     making_it_yours.TUTORIALS,
 )

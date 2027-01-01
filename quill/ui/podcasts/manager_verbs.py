@@ -253,8 +253,9 @@ class ManagerVerbsMixin:
         # Podcasting 2.0 details, which is independent of whether it published a
         # transcript -- so it is decided on its own, before the early return.
         from quill.ui.podcasts.extras_command import has_extras, open_episode_extras
+        from quill.ui.podcasts.feature_rows import area_on
 
-        if has_extras(show, episode):
+        if area_on(self, "notes") and has_extras(show, episode):
             about_item = menu.Append(wx.ID_ANY, "&About This Episode...")
             menu.Bind(
                 wx.EVT_MENU,
@@ -266,7 +267,7 @@ class ManagerVerbsMixin:
         from quill.ui.podcasts.transcript_actions import has_transcript
 
         append_rows(self, menu, episode_transcribe.rows(self, show, episode, include_read=False))
-        if not has_transcript(show, episode):
+        if not area_on(self, "transcripts") or not has_transcript(show, episode):
             return
         # In the Transcript menu's order, with its keys (R-MENUS).
         read_tr_item = menu.Append(wx.ID_ANY, "&Read Transcript...\tAlt+Shift+R")

@@ -114,8 +114,9 @@ That advice comes from listening to real people, not a synthetic voice. On a
 typical computer with 8 GB of memory and four cores, it recommends NVIDIA
 Parakeet Unified 0.6B for English, which got about half as many words wrong as
 the built-in Moonshine on audiobooks no model had heard before. For Spanish it
-recommends NVIDIA Parakeet TDT 0.6B v3, which made a small fraction of the
-built-in Whisper's mistakes. On a computer with 4 GB, the built-in models
+recommends Parakeet Ultra 0.6B, a further-trained version of the model that
+made a small fraction of the built-in Whisper's mistakes in our tests. We have
+not tested Ultra itself yet. On a computer with 4 GB, the built-in models
 remain the best advice.
 
 Larger models download from the **Model Library** (**Ctrl+L**) only when you
@@ -126,6 +127,11 @@ model you downloaded, QUILL Transcribe offers to delete the old one and says
 how much space that frees, with No as the answer if you just press Enter.
 QUILL, QUILL Lite and QUILL Transcribe share these files, and the question
 says so.
+
+If your recordings are full of names, look for **Whisper with names** in the
+Model Library. These four models are told the words in My Words and Phrases
+before each phrase, so they can spell names better. They are for recordings, not
+live dictation.
 
 The model you choose is the one that runs. If it cannot run, you are told,
 and nothing else is quietly used in its place. When you just want to keep
@@ -198,13 +204,13 @@ If you use AI, **Speakers, Sections and Summary** (**Ctrl+F3**) on the AI
 menu reads the transcript as text, suggests names for the speakers from what
 they say, adds section headings, and writes a summary and a list of actions.
 You see the whole result before anything changes, and only Apply puts it in.
-This needs an AI that can run tasks. The AI only ever sees the words, never
-your recording.
+This needs an AI that can run tasks, such as your ChatGPT plan, GitHub Copilot
+or Codex. The AI only ever sees the words, never your recording.
 
 **Ask** (**Ctrl+Shift+8**) lets you ask questions about the transcript you
-last reviewed, or the phrases you dictated this session. Both answer on the AI
-you picked in **Choose Your AI** (**Ctrl+Shift+F8**), and one of the choices
-there is the free AI hosted by the QUILL project. **Which AI Am I Using**
+last reviewed, or the phrases you dictated this session. It answers on the AI
+you picked in **Choose Your AI** (**Ctrl+Shift+F8**), which can be the free AI
+hosted by the QUILL project. **Which AI Am I Using**
 (**Ctrl+F8**) tells you in one line which one is answering.
 
 ### Sending a recording to a cloud service
@@ -253,8 +259,11 @@ the box you are in, starting it in the tray if it is not already running.
   kept. Words that could not be typed are kept, sealed to your Windows account,
   until you type or discard them.
 - Press F1 on any window or control to hear what it is for. **What's New**
-  (**Ctrl+Shift+F1**) on the Help menu opens the list of changes in your
-  browser, on the same key as in every standalone QuillVille app.
+  (**Ctrl+Shift+F1**) on the Help menu opens what is new in this version, and
+  **Changelog** (**Alt+Shift+F12**) lists every change.
+- You can put your Quill Inkwell abbreviations and your clips into any program
+  by voice: say "QUILL insert abbreviation" or "QUILL insert clip" and its name.
+  Inkwell does not need to be running.
 - **App Sounds Play On** (**Ctrl+Shift+S**) on the Options menu chooses where
   QUILL Transcribe's sounds play, and **App Sounds** (**Alt+Shift+M**) turns
   them off.

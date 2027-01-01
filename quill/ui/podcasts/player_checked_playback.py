@@ -72,6 +72,22 @@ class PodcastCheckedPlaybackMixin:
                 else "Checked chapter playback stopped because seeking did not complete."
             )
 
+    def finish_now(self) -> bool:
+        """Finish the playing episode here, as if it had reached its end.
+
+        For Next Chapter on the last chapter: the listener is done with it.
+        Does nothing, and returns False, unless it is playing.
+        """
+        if not self.is_playing() or not self._state.episode_guid:
+            return False
+        self.cancel_checked_chapters(announce=False)
+        self._outro_fired = True  # the outro skip must not finish it again
+        if self._engine is not None:
+            self._engine.close()
+        self._enhance_relay.stop()
+        self._on_finished()
+        return True
+
     def _on_finished(self) -> None:
         from quill.ui.podcasts.player_controller import PodcastPlayerState
 

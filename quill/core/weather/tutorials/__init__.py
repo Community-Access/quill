@@ -1,6 +1,6 @@
 """Quill Weather's guided tutorials: its tracks, and its lessons assembled.
 
-Twenty-five lessons in four tracks. The engine -- what a step is, how one renders,
+Thirty lessons in four tracks. The engine -- what a step is, how one renders,
 where progress is kept -- is shared with Quill Radio, QUILL Cast and QUILL in
 :mod:`quill.core.tutorials`; this is Weather's content and nothing else.
 

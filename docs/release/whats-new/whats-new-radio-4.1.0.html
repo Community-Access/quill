@@ -252,78 +252,75 @@
 4.1.0</h1>
 <p>Your stations, favorites, recordings and settings stay as they
 are.</p>
+<h2 id="post-whats-playing-to-mastodon">Post what’s playing to
+Mastodon</h2>
+<p>Playback &gt; Post What’s Playing to Mastodon (Alt+Shift+X) writes a
+post about the song and station and opens it for you to change. Nothing
+is sent until you press Post. The same key works in QUILL Player and
+QUILL Cast.</p>
 <h2 id="follow-an-online-playlist">Follow an online playlist</h2>
 <p>Station &gt; Follow Online Playlist (Alt+Shift+Y) keeps a whole
 public station list as one favorite. Press Enter on it to refresh the
-list, hear what was added, removed or renamed, and pick a station. If
-the source does not answer, you keep the last good list. Stations played
-this way are guarded: they play as MP3, AAC or audio-only HLS, but
-cannot be recorded, identified or scheduled.</p>
+list, hear what changed, and pick a station. If the list does not
+answer, you keep the last good one. These stations cannot be recorded,
+identified or scheduled.</p>
 <h2 id="sync-your-public-library">Sync your public library</h2>
-<p>Station &gt; Sync Public Radio Library (Ctrl+Alt+F12) shares one kind
-of thing at a time through a folder you choose: favorite stations,
-followed playlists, saved playlist stations, receivers or receiver
-presets. You review every change first. Nothing syncs in the background,
+<p>Station &gt; Sync Public Radio Library (Ctrl+Alt+F12) shares
+stations, playlists or receivers between computers, through a folder you
+choose. You review every change first. Nothing syncs in the background,
 and private addresses stay on this computer. Anyone who can open that
 folder can read the list.</p>
 <h2 id="more-radio-receivers">More radio receivers</h2>
 <p>Station &gt; Radio Receivers (Ctrl+Alt+Shift+F7) now also finds
-UberSDR and PhantomSDR receivers and reads their owners’ notes. Use Open
-Receiver Website to listen and tune. Radio cannot confirm the frequency
-on these two types.</p>
+UberSDR and PhantomSDR receivers, mostly for shortwave. Choose Refresh
+to fetch the lists, then Open Receiver Website to listen to these two
+kinds.</p>
 <h2 id="smaller-additions">Smaller additions</h2>
 <ul>
-<li><strong>Repair Stream</strong>, in a favorite’s context menu, finds
-a new address for a station that moved and keeps its name, order and
-pin.</li>
-<li><strong>Show Artwork</strong>, in a podcast episode’s context menu,
-shows the publisher’s picture and its description.</li>
-<li><strong>Audio Health</strong> (Ctrl+Alt+Shift+M) says the buffer
-target in use.</li>
+<li><strong>Repair Stream</strong>, on a favorite’s Shift+F10 menu,
+finds a new address for a station that moved. The name, order and pin
+stay.</li>
+<li><strong>Show Artwork</strong>, on a podcast episode’s Shift+F10
+menu, shows the publisher’s picture.</li>
+<li><strong>Audio Health</strong> (Ctrl+Alt+Shift+M) shows the stream
+refill target: how much sound Quill Radio waits for after a gap.</li>
 </ul>
+<h2 id="a-window-that-follows-each-update">A window that follows each
+update</h2>
+<p>After Install and restart now, a window titled “Updating Quill Radio”
+says what is happening. Cancel stops the update while that is safe.
+Close, or Escape, closes only the window. If the new version does not
+start, you go back to the one you had. Your older version runs the
+update to 4.1.0, so you may first see this next time.</p>
+<p>For the installer’s own pages, turn on Show Each Installer’s Full
+Setup Window in QuillVille’s Options menu. A first install from
+QuillVille adds a desktop icon and leaves out the documentation, which
+is at quillforall.org.</p>
 <h2 id="fixes">Fixes</h2>
 <ul>
-<li><strong>Identify This Song</strong> (Ctrl+K) checks the sample it
-takes and says when taking it failed, instead of asking you to keep
-listening.</li>
-<li><strong>Community Picks</strong> (Ctrl+Alt+0) can now use the online
-list, so new picks appear without an update. Earlier versions could
-never check it. If it cannot be checked, Radio uses the built-in list
-and says why in Recent Problems.</li>
+<li><strong>Identify This Song</strong> (Ctrl+K) says when it could not
+take a sample, instead of asking you to keep listening.</li>
+<li><strong>Community Picks</strong> (Ctrl+Alt+0) can use a newer list
+from the web once it has checked where it came from. Otherwise you get
+the list that came with the app, and Recent Problems says why.</li>
 <li><strong>Ask</strong> (Ctrl+Shift+8), <strong>Which AI Am I
 Using</strong> (Ctrl+F8) and <strong>Choose Your AI</strong>
-(Ctrl+Shift+F8) keep working after a settings or keyboard change.</li>
-<li><strong>Say or Type a Command</strong> and <strong>What Can I Say
-Here</strong> (Help menu) open their windows, and Station &gt;
-<strong>Mark Live Moment</strong> marks the moment. All three failed
+(Ctrl+Shift+F8) keep working after you change a setting or a key.</li>
+<li><strong>Say or Type a Command</strong> (Alt+F11) and <strong>What
+Can I Say Here?</strong> (Ctrl+Alt+Shift+F1) work. Both failed
 before.</li>
+<li><strong>Pinned Listening</strong> and <strong>Mark Live
+Moment</strong> are off the Station menu, because neither was finished.
+Anything you saved with them is kept.</li>
+<li>Closing Quill Radio from the taskbar while a window is waiting for
+an answer closes all of it.</li>
+<li>With JAWS and a braille display, a message shows for your flash
+time, then your line comes back.</li>
+<li>Quill Radio is now built on wxPython 4.4.0. Nothing you use has
+moved.</li>
 </ul>
-<h2 id="post-whats-playing-to-mastodon">Post what’s playing to
-Mastodon</h2>
-<p>Playback &gt; Post What’s Playing to Mastodon… (Alt+Shift+X) writes a
-post about the song and station and opens it for you to change. Nothing
-is sent until you press Post. The command and its key are the same in
-QUILL Player, QUILL Cast and Quill Radio.</p>
-<h2 id="a-window-that-follows-the-update">A window that follows the
-update</h2>
-<p>After Help &gt; Check for Updates (Ctrl+Alt+U) and <strong>Install
-and restart now</strong>, a window titled “Updating Quill Radio” says
-what is happening, with a progress bar. You hear each new step, at most
-every thirty seconds.</p>
-<ul>
-<li><strong>Cancel</strong> stops the update before anything is changed.
-When it is no longer safe, it goes, and you hear why.</li>
-<li><strong>Close</strong>, or Escape, closes only the window. The
-update keeps going.</li>
-</ul>
-<p>Quill Radio then opens again and says “Updated to 4.1.0.” If the new
-version does not start, you go back to the one you had and hear what
-happened. Windows may close the window part-way; the update carries
-on.</p>
-<p>Prefer the installer’s own pages? Turn on Show Each Installer’s Full
-Setup Window in QuillVille’s Options menu. A first install from
-QuillVille is quiet too: it adds a desktop icon and leaves out the
-documentation, which is always in Help.</p>
+<p>Step-by-step help for all of this is in Help &gt; Release Notes
+(Shift+F1).</p>
 </main>
 </body>
 </html>

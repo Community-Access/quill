@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.menu_text import unique_access_keys
+from quill.ui.podcasts.feature_rows import area_on, tidy_separators
 
 __all__ = [
     "episode_row_menu",
@@ -57,27 +58,32 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
     if place_id == "queue":
         rows.append(("&Clear Entire Queue...", host.podcast_clear_entire_queue))
         rows.append(("Play Queue &Shuffled", host.podcast_shuffle_queue))
-        rows.append(("Save &Lineup...", host.podcast_save_queue_lineup))
-        rows.append(("Appl&y Lineup...", host.podcast_apply_queue_lineup))
+        if area_on(host, "lineups"):
+            rows.append(("Save &Lineup...", host.podcast_save_queue_lineup))
+            rows.append(("Appl&y Lineup...", host.podcast_apply_queue_lineup))
         rows.append(("Arrange in the Play Queue &Window...", lambda: _open_queue_window(host)))
     if place_id == "downloads":
         rows.append(("&Pause All Downloads", host.podcast_pause_all_downloads))
         rows.append(("&Resume All Downloads", host.podcast_resume_all_downloads))
-        rows.append(("&Free Up Space", host.podcast_free_up_space))
+        if area_on(host, "retention"):
+            rows.append(("&Free Up Space", host.podcast_free_up_space))
     if place_id == "podcasts":
         # _on_check_all_feeds is Podcasts > Refresh All Now's own handler; the
         # row named a method no frame had, so the Podcasts place had no menu.
         rows.append(("&Refresh All Now\tCtrl+F5", host._on_check_all_feeds))
-        rows.append(("&Add Podcast...", host._podcast_open_add_dialog))
-        rows.append(("New &Folder...", host._new_library_folder))
+        if area_on(host, "directory"):
+            rows.append(("&Add Podcast...", host._podcast_open_add_dialog))
+        if area_on(host, "folders"):
+            rows.append(("New &Folder...", host._new_library_folder))
     if place_id == "inbox":
         rows.append(("Inbox &Folder...", host.choose_inbox_folder_scope))
     if place_id == "recently_expired":
         rows.append(("Restore &All to the Queue", host._on_restore_all_expired))
     if place_id == "playlists":
         rows.append(("New &Playlist...", host._on_new_manual_playlist))
-        rows.append(("New &Smart Playlist...", host._on_new_smart_playlist))
-        rows.append(("Add Starter Playlis&ts", host._on_add_starter_playlists))
+        if area_on(host, "filters"):  # smart playlists are rules, like the filters
+            rows.append(("New &Smart Playlist...", host._on_new_smart_playlist))
+            rows.append(("Add Starter Playlis&ts", host._on_add_starter_playlists))
     if place_id == "notifications":
         rows.append(("Mark All as &Read", host.mark_all_notices_read))
         rows.append(("Clear &List", host.clear_all_notices))
@@ -89,9 +95,9 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
         "queue",
         "downloads",
         "personal_audio",
-    ):
+    ) and area_on(host, "customizing"):
         rows.append(("Choose Col&umns...", lambda: _open_columns(host)))
-    if place_id not in ("notifications",):
+    if place_id not in ("notifications",) and area_on(host, "downloads"):
         # Edit > Copy All, on the place's own menu: its downloaded files.
         from quill.ui.podcasts.context_rows import _label
 
@@ -99,7 +105,8 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
             _label(host, "Copy All F&iles", "podcasts.copy_all_files", "Alt+Shift+A"),
             host.podcast_copy_all_files,
         ))
-    rows.append(("", None))
+    if rows:
+        rows.append(("", None))
     rows.append(("Re&name This Place...\tF2", lambda: host._on_place_rename(place_id)))
     rows.append(("&Hide This Place\tDelete", lambda: host._on_place_hide(place_id)))
     rows.append(("&Places...", host.open_places_chooser))
@@ -128,6 +135,7 @@ def place_menu(host: Any, place_id: str) -> None:
 
     _append(host, menu, place_menu_rows(host, place_id))
     append_menu(host, menu, "places")
+    tidy_separators(menu)
     unique_menu_keys(menu)
     places = host._places.box
     try:
@@ -222,13 +230,14 @@ def episode_row_menu(host: Any) -> None:
         if (queued_item is not None and queued_item.status == "paused")
         else "Pause Do&wnload"
     )
-    pause_item = more.Append(wx.ID_ANY, pause_label)
-    pause_item.Enable(in_flight)
-    if not in_flight:  # a dimmed item says why, like every row action below it
-        from quill.core import dimmed_reason
+    if in_flight or area_on(host, "downloads"):  # a running download stays stoppable
+        pause_item = more.Append(wx.ID_ANY, pause_label)
+        pause_item.Enable(in_flight)
+        if not in_flight:  # a dimmed item says why, like every row action below it
+            from quill.core import dimmed_reason
 
-        pause_item.SetHelp(dimmed_reason.explain(pause_label, dimmed_reason.not_downloading()))
-    more.Bind(wx.EVT_MENU, lambda _e: host._on_pause_resume_download(None), pause_item)
+            pause_item.SetHelp(dimmed_reason.explain(pause_label, dimmed_reason.not_downloading()))
+        more.Bind(wx.EVT_MENU, lambda _e: host._on_pause_resume_download(None), pause_item)
     from quill.ui.podcasts import context_rows
 
     # Cancel Download, Copy File, Copy Files to Folder, and Go to Podcast in a
@@ -248,7 +257,7 @@ def episode_row_menu(host: Any) -> None:
         forget = menu.Append(wx.ID_ANY, "&Forget This One")
         menu.Bind(wx.EVT_MENU, lambda _e: host._on_forget_expired((show, episode)), forget)
     host._append_transcript_items(menu, show, episode)
-    if show.feed_url and not show.is_local:
+    if show.feed_url and not show.is_local and area_on(host, "keep_episode"):
         # Earshot parity R3: get the file again from wherever the feed says it is.
         from quill.ui.podcasts.refresh_audio_command import refresh_episode_audio
 
@@ -282,10 +291,12 @@ def episode_row_menu(host: Any) -> None:
             chords=chords,
             positions=positions,
         )
+        tidy_separators(more)
         context_rows.unique_menu_keys(more)
         menu.AppendSubMenu(more, "&More Actions")
     else:
         build_menu(host, menu, actions, chords=chords)
+    tidy_separators(menu)
     context_rows.unique_menu_keys(menu)  # the listener's order can pair any two letters
     _popup(host, menu)
 
@@ -304,6 +315,10 @@ def _append_bulk_cast_items(host: Any, menu: Any, count: int) -> None:
         ),
         (f"&Hide {count} Episodes\t{HIDE_KEY}", lambda: hide_selected(host)),
     ]
+    if not area_on(host, "downloads") and not any(
+        episode.downloaded_path for _index, _show, episode in host._selected_rows()
+    ):
+        rows.pop(0)
     context_rows.append_rows(host, menu, rows)
 
 
@@ -358,9 +373,10 @@ def podcast_row_menu(host: Any) -> None:
     # No "Check Now" here: it ran the same handler as Refresh Feed, which the
     # Quick Actions rows below already carry (and can put on a key), so one
     # menu offered the same verb twice under two names.
-    schedule_item = menu.Append(wx.ID_ANY, "Change Sc&hedule...")
-    menu.Bind(wx.EVT_MENU, lambda _e: host.change_show_schedule(show), schedule_item)
-    if show.feed_url and not getattr(host, "_safe_mode", False):
+    if area_on(host, "feed_timer"):
+        schedule_item = menu.Append(wx.ID_ANY, "Change Sc&hedule...")
+        menu.Bind(wx.EVT_MENU, lambda _e: host.change_show_schedule(show), schedule_item)
+    if show.feed_url and not getattr(host, "_safe_mode", False) and area_on(host, "feed_check"):
         # Feed Repair's search for this one show (repair.md); the same command
         # as the tree's and Feed Check's. W, because N is Announce New Episodes.
         from quill.ui.podcasts.feed_repair_hooks import find_new_address
@@ -377,6 +393,7 @@ def podcast_row_menu(host: Any) -> None:
 
     append_menu(host, menu, "list")
     build_menu(host, menu, ordered_actions(host, "show", show_actions(host, show)), chords=_KEYS)
+    tidy_separators(menu)
     context_rows.unique_menu_keys(menu)
     _popup(host, menu)
 

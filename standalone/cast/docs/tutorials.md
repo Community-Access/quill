@@ -678,7 +678,7 @@ Next: Chapters, and skipping what you did not come for.
 
 Move by chapter, skip a chapter you never want, and skip the same intro and outro every week. Cast can even work out chapters for an episode that came without any.
 
-*7 steps, about 7 minutes.*
+*8 steps, about 7 minutes.*
 
 1. **Move by chapter.** Many episodes are split into chapters: the news, the interview, the listener questions. Next and Previous Chapter hop straight between them, and Cast says each chapter's name as you arrive.
    - Keys: Ctrl+Alt+Right, Ctrl+Alt+Left
@@ -694,20 +694,25 @@ Move by chapter, skip a chapter you never want, and skip the same intro and outr
    - You should hear: Skipping and the title, or No longer skipping and the title.
    - Worth knowing: Changing episodes clears these marks. To leave the chapter you are in just once, select it and choose Skip > Skip This Chapter Now.
 
-4. **Keep a short passage as a clip.** In Now Playing, move out of text boxes. Press the left bracket at the start of a passage and the right bracket at the end. Return to the main window and choose Episode > Make Clip. Review Start and End in the Clip Editor. Press Enter to save.
+4. **Play only the chapters you check.** On a downloaded episode with chapters, choose Episode > Play Checked Chapters. Every chapter starts checked, and Space clears one. Then choose Finish Current Chapter or Start Checked Chapters Now. Cast pauses after the last checked chapter.
+   - Keys: Ctrl+Alt+Shift+F5, Space
+   - You should hear: How many chapters are checked, then that they are playing.
+   - Worth knowing: Open the window again and choose End Checked Playback to go back to normal. Sound Enhancements must be off.
+
+5. **Keep a short passage as a clip.** In Now Playing, move out of text boxes. Press the left bracket at the start of a passage and the right bracket at the end. Return to the main window and choose Episode > Make Clip. Review Start and End in the Clip Editor. Press Enter to save.
    - Keys: [, ], Ctrl+1, Enter
    - You should hear: Clip start and the time, then Clip end and the time and length.
    - Worth knowing: Choose Episode > Clips (Alt+Shift+C) to find the result by title, then time. If the clip commands are missing, check Transcripts and chapters under View > Customize Features.
 
-5. **Skip the intro and outro every time.** Tired of the same long intro every week? In Settings for This Podcast, Skip the first jumps over it, and Stop this far before the end leaves off the credits. The intro skip only happens when an episode starts from the beginning.
+6. **Skip the intro and outro every time.** Tired of the same long intro every week? In Settings for This Podcast, Skip the first jumps over it, and Stop this far before the end leaves off the credits. The intro skip only happens when an episode starts from the beginning.
    - Keys: Ctrl+Alt+,
    - You should hear: Your settings saved for that podcast.
 
-6. **Let Cast work out chapters.** Most episodes come without chapters, and Cast can find some for you. In Preferences, under Chapters, How long to spend looking offers not long, a while, or as long as it takes. The longest listens to the whole episode on your own computer, without the internet.
+7. **Let Cast work out chapters.** Most episodes come without chapters, and Cast can find some for you. In Preferences, under Chapters, How long to spend looking offers not long, a while, or as long as it takes. The longest listens to the whole episode on your own computer, without the internet.
    - Keys: Ctrl+,
    - You should hear: The Chapters section, and its first choice.
 
-7. **Ask for chapters on one episode now.** Analyse Chapters, on a downloaded episode's menu, works them out while you wait, then opens Review Chapters. Preview This Mark plays a few seconds either side. If one is in the wrong place, Nudge Earlier and Nudge Later fix it. Save Chapters keeps them.
+8. **Ask for chapters on one episode now.** Analyse Chapters, on a downloaded episode's menu, works them out while you wait, then opens Review Chapters. Preview This Mark plays a few seconds either side. If one is in the wrong place, Nudge Earlier and Nudge Later fix it. Save Chapters keeps them.
    - Keys: Shift+F10, Alt+P
    - You should hear: How Cast is getting on, then the chapters it found.
 
@@ -753,7 +758,7 @@ Next: Keep a moment.
 
 Bookmark a moment with one key, add a note to say why, and find your bookmarks again later. You will also write a longer note and share a moment with a friend.
 
-*6 steps, about 6 minutes.*
+*7 steps, about 6 minutes.*
 
 1. **Bookmark this moment.** A guest recommends a book and you want to remember where. One key marks that spot. There is no window and nothing to type, and the episode keeps playing.
    - Keys: Ctrl+Alt+A
@@ -779,6 +784,11 @@ Bookmark a moment with one key, add a note to say why, and find your bookmarks a
    - Keys: Shift+F10
    - You should hear: Cast saying the moment is copied.
 
+7. **Post what is playing to Mastodon.** While an episode is in the player, press Alt+Shift+X. A post opens with the episode, the podcast and how far in you are. Change anything you like, then press Post. Escape closes it and sends nothing.
+   - Keys: Alt+Shift+X
+   - You should hear: Post to Mastodon, with the words already written.
+   - Worth knowing: The first time, you sign in to your Mastodon server. If you do not use Mastodon, skip this step.
+
 Your bookmarks and notes stay on your computer, go with you in a backup, and are shared with Quill Radio.
 
 Next: Show notes, and what else the podcast sent.
@@ -787,7 +797,7 @@ Next: Show notes, and what else the podcast sent.
 
 Read the show notes like a small document and follow a link or a time in them. You will also copy the notes, see who is on an episode, read a transcript, and ask AI about notes that run long.
 
-*6 steps, about 6 minutes.*
+*7 steps, about 6 minutes.*
 
 1. **Read the show notes.** Wondering what an episode is about before you play it? Its notes are one Tab away from the list. Read them with your usual reading keys.
    - Keys: Tab, Alt+N
@@ -809,7 +819,11 @@ Read the show notes like a small document and follow a link or a time in them. Y
    - Keys: Shift+F10
    - You should hear: The transcript, following along as the episode plays.
 
-6. **Ask AI about notes that run long.** AI help stays off until you turn it on in Preferences, under The window, and nothing is sent until you ask. Once it is on, the AI menu has Ask About These Show Notes and the Free AI Assistant, which can sum up, explain or shorten them for you.
+6. **Make a transcript yourself.** No transcript? Select the episode and choose Transcribe Episode. If it is not downloaded, Cast can offer to download it first. Review the options, then start it. A local model keeps the audio on this computer.
+   - Keys: Alt+Shift+T
+   - You should hear: The transcription options. Nothing starts until you choose it.
+
+7. **Ask AI about notes that run long.** AI help stays off until you turn it on in Preferences, under The window, and nothing is sent until you ask. Once it is on, the AI menu has Ask About These Show Notes and the Free AI Assistant, which can sum up, explain or shorten them for you.
    - Keys: Ctrl+Alt+Z, Ctrl+Alt+G
    - You should hear: The privacy agreement the first time; after that, a box for your question.
 
@@ -1001,9 +1015,9 @@ Your screen reader reads each row in full, and you get to decide what goes in it
 
 *6 steps, about 6 minutes.*
 
-1. **Turn on the Advanced rows.** Cast starts in Simple mode, with the menus you use week to week. Choose Advanced in Interface Profiles to see the rows you look for once you know they exist, such as Choose Columns and Quick Actions. Open the chooser again to switch back.
+1. **Choose how much of Cast you see.** Interface Profiles has Simple for just listening, Standard for organizing, and Advanced for everything. Choose Advanced for this lesson, because Choose Columns and Quick Actions are Advanced rows. Open the same list again to switch back. Your podcasts do not change.
    - Keys: Ctrl+Alt+Shift+G
-   - You should hear: Which mode you are now in.
+   - You should hear: The profile's name, and where to change it again.
 
 2. **Choose the columns.** In Choose Columns, pick a list in Columns for, then move a column up or down, or hide it. A row will read lets you hear what one row will sound like before you press OK. Time Left starts hidden and is worth a try.
    - Keys: Ctrl+Alt+Shift+C
@@ -1021,7 +1035,7 @@ Your screen reader reads each row in full, and you get to decide what goes in it
    - Keys: Ctrl+2
    - You should hear: What the action did.
 
-6. **Turn off what you never use.** Customize Features lists every feature as a checkbox. Uncheck what you do not want, and it leaves the menus, places and Go To. The Just Listen profile keeps only the essentials. Do not worry, whatever you turn off, you still have a podcast player.
+6. **Turn off what you never use.** Customize Features lists every feature as a checkbox. Uncheck what you do not want, and it leaves the menus, places and Go To. In Profile, Just Listen keeps the essentials and takes away chapters, transcripts and AI. Everything brings them all back.
    - Keys: Ctrl+Alt+C
    - You should hear: Feature settings saved, and what follows them.
 

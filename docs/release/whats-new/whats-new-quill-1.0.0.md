@@ -1,6 +1,6 @@
 # What's new in QUILL 1.0
 
-Picture an hour-long interview waiting in a folder. You press Shift+F5, choose the file, and QUILL writes it out on your own computer while you get on with your day. When it is done, you can read it speaker by speaker, open it as a new document, or drop it in at the cursor. That is the heart of QUILL 1.0.
+Picture an hour-long interview waiting in a folder. You press Shift+F5, choose the file, and QUILL writes it out on your own computer while you get on with your day. When it is done, read it speaker by speaker, open it as a new document, or drop it in at the cursor.
 
 ## Before you update a portable copy
 
@@ -8,7 +8,7 @@ If you unzipped QUILL 0.9 instead of installing it, do not choose Install and re
 
 ## Turn a recording into a document
 
-In **Transcribe a Recording** (Shift+F5), start with **Try the First Minute** (Alt+I). It gives you a sample and an estimate of how long the whole job will take. **Output and Sections** (Alt+U) then chooses the format, sections, speaker labels and timestamps.
+In **Transcribe a Recording** (Shift+F5), start with **Try the First Minute** (Alt+I). It gives you a sample and an estimate for the whole job. **Output and Sections** (Alt+U) then chooses the format, sections, speaker labels and timestamps.
 
 Check **Find speakers** (Alt+F) and QUILL offers the optional speaker model, about 121 MB. It notices who is talking, so a new speaker starts in the right place, even mid-sentence. Review the labels before you share.
 
@@ -18,9 +18,13 @@ Prefer Google Gemini, OpenAI or Microsoft Azure? **Add a Cloud Service** (Alt+V)
 
 **Progress** (Ctrl+Shift+PageUp) holds every long job, and **Say Progress** (Ctrl+Shift+PageDown) says where things stand without moving you. Select a finished recording and press Alt+A for **Read Transcript**, which leaves your document alone. In the reader, S jumps to the next change of speaker, Alt+S follows one person, and Ctrl+Shift+F lists everyone with how long they talked. **Navigate** (Alt+N) lists the rest.
 
-## Listen to your writing
+## Save your writing as a sound file
 
-Choose Tools > Speech > Speech and Dictation, open the Speech (Offline) tab and pick Phonon. A one-time download of about 75 MB brings 37 English voices, and after that they work offline.
+Turn the document you are in, or just the part you select, into audio. Choose **Tools > Speech > Export to Speech Audio...** and name the file. Then choose **Preview document** to hear a short sample in the voice you will get, or **Save audio** to make the recording. It uses your Read Aloud voice, on your own computer.
+
+Want a Google Gemini or ElevenLabs voice? With your own key, use **AI > Read Aloud > Export Document as Audio...** (check **AI > Show advanced AI features** if it is missing). QUILL shows the cost and asks before each preview and each recording.
+
+New voices too: Phonon brings 37 English voices that work offline, in one download of about 75 MB. Look in Tools > Speech > Speech and Dictation, Speech (Offline).
 
 ## Write, command and ask
 
@@ -30,6 +34,6 @@ Ctrl+Enter inserts a page break, and Ctrl+Alt+T inserts a table you can read cel
 
 ## Read an AI conversation your way
 
-Ctrl+6 asks AI a question; Ctrl+3 starts a supported task. In the agent window, choose Agent Look (Ctrl+Shift+L where available) to keep Classic or try Answer List, Terminal, Workbench, Outline, Document, Changes, Braille-first or Guided. Your draft stays put. Alt+F2 reads the selection; Plan First and explicit keyboard approvals put you in control. Sessions returns to open tasks. Local reviewed dictation and reply narration are optional and off by default. Automatic voice sending, spoken approval, external AI forks and automated repair are not enabled.
+In the agent window, **Agent Look** (Ctrl+Shift+L where available) changes how a conversation is laid out: Answer List, Outline, Document, Braille-first and more. Your draft stays put. Alt+F2 reads the selection, and Plan First shows you the plan before any work starts.
 
-Help > What's New opens the full changelog. For every key and detail, read the [QUILL 1.0 release notes](https://www.quillforall.org/docs/release1.0.0.html) or the [QUILL user guide](https://www.quillforall.org/docs/userguide.html), also at Help > Open User Guide (Ctrl+Shift+F1).
+Help > Changelog lists every change. For every key and detail, read the [QUILL 1.0 release notes](https://www.quillforall.org/docs/release1.0.0.html) or the [QUILL user guide](https://www.quillforall.org/docs/userguide.html), also at Help > Open User Guide (Ctrl+Shift+F1).

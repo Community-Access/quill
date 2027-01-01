@@ -127,8 +127,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=4,
         surfaces=("Quill Radio", "Quill Radio Tutorials"),
         summary=(
-            "Make the most of this tutorials window, and learn which part of the "
-            "Help menu to use for which question: the control you are on, the "
+            "Make the most of this tutorials window, and pick the right part of "
+            "the Help menu for each question: the control you are on, the "
             "user guide, what changed, and what is new."
         ),
         steps=(

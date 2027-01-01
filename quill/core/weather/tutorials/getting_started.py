@@ -59,51 +59,51 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Pick the right one out of the results",
                 body=(
-                    "A search can match more than one place -- there are "
-                    "Springfields in Illinois, Missouri and several other states -- "
-                    "so the app never guesses. Arrow to the one you meant, and "
-                    "choose Add Selected."
+                    "A search can match more than one place. There are Springfields in "
+                    "Illinois, Missouri and several other states. Arrow to the one you meant, "
+                    "and choose Add Selected."
                 ),
                 keys=("Down arrow", "Alt+A"),
                 hear="Each result read as a whole place, then: Added, and the name.",
                 note=(
-                    "If you press Add Selected with nothing chosen you hear: "
-                    "Choose a place from the results first. If the place is "
-                    "already saved you hear that, and it is added again."
+                    "If you press Add Selected with nothing chosen you hear: Choose a place "
+                    "from the results first. If the place is already saved you hear that, and "
+                    "it is not added twice. If Enter in the search field finds exactly one "
+                    "place, it is added at once."
                 ),
                 check="location-added",
             ),
             Step(
                 title="Give it a name you would say out loud",
                 body=(
-                    "Type a friendly name -- Home, Mom's, Work -- into the name "
-                    "field before you add it. The official name of a place is often "
-                    "a county and a state you would never use in conversation, and "
-                    "this is the name every announcement will use."
+                    "Type a friendly name, such as Home, Mom's or Work, into the Friendly name "
+                    "field (Alt+N) before you add the place. This is the name every "
+                    "announcement uses. Leave it empty to use the name from the search."
                 ),
                 hear="The place added under your own name for it.",
             ),
             Step(
                 title="Know what the first place means",
                 body=(
-                    "The first place you add becomes your primary location: the one "
-                    "Quick Weather answers about, and the one the NOAA Weather Radio "
-                    "lookup and the Weather menu's one-place commands use. Choosing "
-                    "another place in the Weather Center's Location list makes that "
-                    "one primary instead. Add as many more as you like afterwards."
+                    "The first place you add becomes your primary place, the one Quick Weather "
+                    "and the Weather menu's one-place commands answer about. To change it, show "
+                    "another place and choose Make This the Primary Place in the Places menu. "
+                    "Add as many more places as you like."
                 ),
-                hear="Nothing: this is the fact that explains Quick Weather's answer.",
+                hear=(
+                    "Nothing now. When you change it: the place is now your primary place. "
+                    "Quick Weather follows it."
+                ),
             ),
             Step(
                 title="Read the safety note once",
                 body=(
-                    "Quill Weather is an additional accessible weather tool. "
-                    "Delivery can be delayed by network, device or provider "
-                    "problems, so keep a NOAA Weather Radio, Wireless Emergency "
-                    "Alerts and local emergency instructions as your primary "
-                    "channels. That is stated here rather than buried."
+                    "Quill Weather is an additional accessible weather tool. Delivery can be "
+                    "delayed by network, device or provider problems. Keep a NOAA Weather "
+                    "Radio, Wireless Emergency Alerts and local emergency instructions as your "
+                    "primary channels."
                 ),
-                hear="Nothing: this is the paragraph worth reading twice.",
+                hear="Nothing is spoken for this step.",
             ),
         ),
         closing=(
@@ -141,7 +141,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Read or skip the alert",
                 body=(
-                    "If you land on Active alerts, press Enter for the issuer’s full "
+                    "If you land on Active alerts, press Enter for the issuer's full "
                     "text, or Tab to skip to the report. Escape returns you from the "
                     "alert to the control that opened it."
                 ),
@@ -182,7 +182,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Read the full alert",
                 body=(
-                    "Choose Weather, then Active Alerts, to hear the issuer’s full "
+                    "Choose Weather, then Active Alerts, to hear the issuer's full "
                     "warning. A linked update can say what changed above the full text."
                 ),
             ),
@@ -238,11 +238,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open the Weather Center",
                 body=(
-                    "It reads top to bottom in priority order, which is the whole "
-                    "design: the most urgent thing is the first thing, not the "
-                    "prettiest thing."
+                    "Choose Open in Weather Center in the Places menu. It shows the same "
+                    "weather as the main window, as lists you can arrow through. The most "
+                    "urgent things come first."
                 ),
-                command="weather.now",
                 hear=(
                     "The Weather Center opens, and the summary is spoken: Weather "
                     "for Tucson. There is 1 active alert. The most urgent is a "
@@ -253,6 +252,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "report refreshing when the window opens. With no place saved "
                     "the status line says so and focus is on Add Location."
                 ),
+                keys=("Ctrl+Shift+C",),
             ),
             Step(
                 title="Start with the alerts, if there are any",
@@ -273,15 +273,13 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Read the current conditions as a paragraph",
                 body=(
-                    "Temperature, feels-like, sky, humidity, dew point, wind and "
-                    "gusts, cloud, pressure, visibility, chance of precipitation, "
-                    "sunrise and sunset, the moon, ultraviolet index and air quality "
-                    "-- written out as sentences for speech rather than as a table "
-                    "of abbreviations. Any extras you have switched on follow, such "
-                    "as rain starting soon."
+                    "Temperature, feels-like, sky, humidity, dew point, wind and gusts, cloud, "
+                    "pressure, visibility, chance of precipitation, sunrise and sunset, the "
+                    "moon, ultraviolet index and air quality, written out as sentences. Any "
+                    "extras you have switched on follow, such as rain starting soon."
                 ),
                 keys=("Tab",),
-                hear="A warm paragraph, with the observation time in the place's own zone.",
+                hear="A paragraph, with the observation time in the place's own time zone.",
             ),
             Step(
                 title="Notice the two clocks",
@@ -324,13 +322,13 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Check where the numbers came from",
                 body=(
-                    "The status line names the National Weather Service office and "
-                    "the observation station. Two stations a few miles apart can "
-                    "disagree about the wind, and knowing which one you are reading "
-                    "is the difference between a puzzle and a fact."
+                    "The status line names every source whose figures are shown, then the zone, "
+                    "the observing station and when it was checked. Two stations a few miles "
+                    "apart can disagree about the wind, so it helps to know which one you are "
+                    "reading."
                 ),
                 keys=("Tab",),
-                hear="The office and the station, by name.",
+                hear="The sources, the zone and the station, by name.",
             ),
             Step(
                 title="Refresh, and leave",
@@ -344,8 +342,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
                 keys=("Alt+R", "Escape"),
                 hear=(
-                    "Loading weather for the place, then the summary again. On "
-                    "Escape, Exited Weather Center."
+                    "Loading weather for the place, then the summary again. On Escape, your "
+                    "screen reader says where focus went."
                 ),
                 note=(
                     "If a refresh fails the window keeps the earlier reading and "
@@ -374,9 +372,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Ask, and listen",
                 body=(
-                    "One key, one sentence, no window. This is the key to keep in "
-                    "your fingers: it is the answer to the question people actually "
-                    "ask twenty times a day."
+                    "One key gives you one spoken summary of your primary place, and no window "
+                    "opens. It works from anywhere in Quill Weather."
                 ),
                 command="weather.quick",
                 hear=(
@@ -394,24 +391,19 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Hear the alert count in it",
                 body=(
-                    "When something is active, the line says how many alerts there "
-                    "are and names the most urgent. That is deliberate: the quick "
-                    "answer should never be the one that leaves out the warning. "
-                    "With none it says: There are no active alerts. The count "
-                    "follows your Settings severity floor and hidden events, as "
-                    "Weather Now does."
+                    "When something is active, the line says how many alerts there are and "
+                    "names the most urgent. With none it says: There are no active alerts. The "
+                    "count follows the severity and hidden events you choose in Settings."
                 ),
                 hear="There is 1 active alert. The most urgent is an Excessive Heat Warning.",
             ),
             Step(
                 title="Decide what the line says",
                 body=(
-                    "Settings has a Quick Weather line includes section: "
-                    "feels-like, wind, humidity, the active-alert count and the "
-                    "data age can each be switched on or off. Humidity is off until "
-                    "you switch it on; data age, such as This reading is 12 minutes "
-                    "old, is on. A one-line answer that takes eight seconds "
-                    "to speak is not a quick answer."
+                    "In Settings, choose the Quick Weather category. Feels-like, wind, "
+                    "humidity, the active-alert count and the data age can each be switched on "
+                    "or off. Humidity is off until you switch it on. Data age, such as This "
+                    "reading is 12 minutes old, is on."
                 ),
                 command="weather.settings",
                 hear=(
@@ -422,14 +414,14 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Jump straight to the alerts instead",
                 body=(
-                    "Active Alerts opens the Weather Center with focus already on "
-                    "the alerts list, which is the fewest keystrokes between you and "
-                    "the official text of a warning."
+                    "Active Alerts opens the official text of the alerts for the place you are "
+                    "showing. With more than one, Previous and Next move between them. Escape "
+                    "closes the window."
                 ),
                 command="weather.alerts",
                 hear=(
-                    "The Weather Center opens with focus on the Active Alerts "
-                    "list, and the summary is spoken."
+                    "The Weather Alert window, with focus in the alert's text. With nothing to "
+                    "show, a sentence that says so, or says that alerts could not be checked."
                 ),
             ),
         ),

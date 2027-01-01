@@ -648,6 +648,25 @@
       "pypi": "comtypes"
     },
     {
+      "id": "blake3",
+      "name": "blake3",
+      "group": "runtime",
+      "version": "1.0.12",
+      "licenses": [
+        "Apache-2.0",
+        "CC0-1.0"
+      ],
+      "license_label": "CC0-1.0 OR Apache-2.0 (your choice)",
+      "copyright": "Copyright Jack O'Connor and contributors",
+      "homepage": "https://github.com/oconnor663/blake3-py",
+      "what": "Fast checksums, used by the Bluesky library.",
+      "products": [
+        "all"
+      ],
+      "delivery": "bundled",
+      "pypi": "blake3"
+    },
+    {
       "id": "cryptography",
       "name": "cryptography",
       "group": "runtime",
@@ -1011,7 +1030,7 @@
       "id": "libipld",
       "name": "libipld",
       "group": "runtime",
-      "version": "3.4.1",
+      "version": "4.2.0",
       "licenses": [
         "MIT"
       ],

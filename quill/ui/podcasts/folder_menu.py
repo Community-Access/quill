@@ -31,11 +31,16 @@ def folder_items(
     are set one podcast at a time.
     """
     from quill.ui.podcasts import folder_commands
+    from quill.ui.podcasts.feature_rows import area_on
 
     items: list[tuple[str, Callable[[], None]]] = [
         ("&Play All Unplayed", lambda: folder_commands.play_folder(dialog, folder_id)),
-        ("Add All to &Queue", lambda: folder_commands.add_folder_to_queue(dialog, folder_id)),
     ]
+    if area_on(dialog, "queue"):
+        items.append((
+            "Add All to &Queue",
+            lambda: folder_commands.add_folder_to_queue(dialog, folder_id),
+        ))
     if moves:  # Cast groups these in its Arrange submenu. The Manager keeps its rows.
         items.extend([
             ("Move &Up", lambda: folder_commands.reorder(dialog, folder_id, -1)),
@@ -46,10 +51,11 @@ def folder_items(
             "Folder &Settings...",
             lambda: folder_commands.open_folder_settings(dialog, folder_id),
         ))
-    items.append((
-        "&Export This Folder as OPML...",
-        lambda: folder_commands.export_folder_opml(dialog, folder_id),
-    ))
+    if area_on(dialog, "backups"):
+        items.append((
+            "&Export This Folder as OPML...",
+            lambda: folder_commands.export_folder_opml(dialog, folder_id),
+        ))
     return items
 
 

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in Quill Weather 3.2.5</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,46 +250,61 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-weather-325">What’s new in Quill Weather
 3.2.5</h1>
-<p>Until now, Install and restart now closed Quill Weather, and you
-heard nothing until it came back. In Quill Weather 3.2.5 a small window
-tells you what the update is doing the whole way through, and Weather
-says when it is done. Your places, alert choices and settings carry over
-when you update.</p>
+<p>Updates now tell you what they are doing, from start to finish.
+Installing from QuillVille asks you nothing, and two faults are fixed.
+Your places, alert choices and settings carry over.</p>
 <h2 id="a-window-that-follows-the-update">A window that follows the
 update</h2>
-<p>When you choose Help &gt; Check for Updates (Ctrl+Alt+U), then
-<strong>Install and restart now</strong>, Quill Weather closes and a
-window titled “Updating Quill Weather” opens in its place. It says what
-is happening, such as “Waiting for Quill Weather to close”, “Installing
-the shared runtime: 40 percent” or “Finishing”, with a progress bar, and
-you hear each new step, at most every thirty seconds. The installer runs
-quietly, with no pages to answer.</p>
+<p>Choose Help &gt; Check for Updates (Ctrl+Alt+U), then <strong>Install
+and restart now</strong>. Quill Weather closes and a window titled
+“Updating Quill Weather” opens in its place. One line says what is
+happening, such as “Waiting for Quill Weather to close”, “Installing the
+shared runtime: 40 percent” or “Finishing”. A progress bar follows
+along. New steps are spoken at most once every thirty seconds.</p>
 <ul>
 <li><strong>Cancel</strong> stops the update before anything is changed,
-and Weather opens again as it was. It is offered only while stopping is
-safe; when it goes, you hear why.</li>
+and Quill Weather opens again as it was. It is offered only while
+stopping is safe. When it goes, you hear why.</li>
 <li><strong>Close</strong>, or Escape, closes only the window. The
 update keeps going.</li>
 </ul>
+<p>The version you already have starts this window, and 3.2.4 and
+earlier do not have it. You should meet it the next time you update
+after 3.2.5.</p>
 <h2 id="it-says-how-it-went">It says how it went</h2>
-<p>When the update is done, Weather opens again by itself and says
-“Updated to 3.2.5.” If the new version cannot be installed or does not
-start, Weather goes back to the version you had and tells you what
-happened. An update that brings a new QuillVille Runtime makes Windows
-close the window part-way; the update carries on, and Weather still
-opens again.</p>
-<h2 id="also-in-this-update">Also in this update</h2>
-<ul>
-<li><strong>A quiet first install.</strong> When QuillVille installs
-Quill Weather for the first time, it puts an icon on your desktop and
-leaves out the documentation, which is always in Help and on the QUILL
-website. Running the installer yourself still shows every choice.</li>
-<li><strong>Prefer the installer’s pages?</strong> Turn on Show Each
-Installer’s Full Setup Window in QuillVille’s Options menu. Weather then
-shows the installer’s own pages when it updates.</li>
-</ul>
-<p>For every change, open Help &gt; Release Notes (Ctrl+Alt+R). To learn
-the app, open Help &gt; User Guide (Ctrl+Alt+G) or read the <a
+<p>When the update is done, Quill Weather opens again by itself and says
+which version you now have, such as “Updated to 3.2.5.” If the new
+version cannot be installed or does not start, Quill Weather goes back
+to the version you had and tells you what happened.</p>
+<p>If the window goes away part-way through, wait. Windows closes it
+when an update brings a new QuillVille Runtime, the program the
+QuillVille apps share. The update carries on, and Quill Weather should
+open again by itself.</p>
+<h2 id="a-quiet-first-install-from-quillville">A quiet first install
+from QuillVille</h2>
+<p>When QuillVille installs Quill Weather for the first time, there are
+no pages to answer and you get an icon on your desktop. The user guide
+and release notes are left out. Read them on the web, or run the Quill
+Weather installer yourself and choose the full installation.</p>
+<p>To see the installer’s pages whenever Quill Weather updates, open
+QuillVille and turn on <strong>Show Each Installer’s Full Setup
+Window</strong> in its Options menu.</p>
+<h2 id="closing-quill-weather-closes-all-of-it">Closing Quill Weather
+closes all of it</h2>
+<p>If you close Quill Weather from the taskbar while one of its windows
+is waiting for an answer, all of it closes. The same goes when an update
+or Windows closes it. Before, it could keep running with no window.</p>
+<h2 id="jaws-braille-messages-clear-themselves">JAWS braille messages
+clear themselves</h2>
+<p>With JAWS and a braille display, a message shows for the flash
+message time set in JAWS. Then the line you were reading comes back.</p>
+<h2 id="a-newer-toolkit">A newer toolkit</h2>
+<p>Quill Weather is now built on wxPython 4.4.0, the toolkit that draws
+its windows, menus and lists. Nothing has moved, and every key is the
+same.</p>
+<h2 id="find-out-more">Find out more</h2>
+<p>For every detail, open Help &gt; Release Notes (Ctrl+Alt+R). To learn
+the app, open Help &gt; Tutorials (Ctrl+Alt+F1), or read the <a
 href="https://www.quillforall.org/docs/weather-userguide.html">Quill
 Weather user guide</a>. If you get stuck, Help &gt; Get Help from
 Support (Ctrl+Alt+F2) reaches a person, or write to <a

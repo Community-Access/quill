@@ -7,8 +7,8 @@ this computer, whether it is running, and whether a newer version is out. From
 the same window you can find an app by saying what you want to do, install it,
 open it, update it, repair it or remove it, and read what changed.
 
-Version 1.0.0 (build 3). Help > About QuillVille shows the
-exact build you have.
+This guide covers version 1.2.0. Help > About QuillVille (**Ctrl+Alt+I**) shows
+the exact build you have.
 
 ## What it promises
 
@@ -93,11 +93,10 @@ is published, so a new app appears in your list the next time QuillVille
 checks, without a new QuillVille. An app still being built is not listed at
 all, so there are no "coming soon" rows and no downloads that fail.
 
-For now QuillVille offers only three apps, **Perspective Meetings**, **Quill
-Weather** and **QUILL Player**, each as soon as it is ready. Being ready is not
-quite enough: each app is also tested in QuillVille before it is offered
-there, and the others come back one at a time: QUILL Scan next, then Quill
-Cast and Quill Radio, then Quill Converter and Quill Transcribe.
+QuillVille offers six apps today: **Perspective Meetings**, **QUILL Cast**,
+**QUILL Player**, **QUILL Scan**, **Quill Radio** and **Quill Weather**. Each app
+is tested in QuillVille before it is offered here, and the others join as they
+are ready.
 
 An app that is not offered yet does not appear anywhere in QuillVille: not in
 the list, in a search, in the status bar, on the What's New page or on the
@@ -510,6 +509,16 @@ option in the Preferences of QUILL, Quill Radio or QUILL Cast instead. The whole
 story, with where each app keeps its data, is on the website: [Moving to a new
 computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
 
+## Find a command, or hear a result again
+
+- **Help > Find a Setting or Command...** (**Ctrl+Shift+P**) searches every menu.
+  Type part of what you want, press Down to reach the list, and press Enter to
+  run the command.
+- **Help > Repeat Last Result** (**F9**) says the last result again, in case you
+  missed it.
+- **Help > Activity...** (**Shift+F9**) lists the results from this session.
+- **Help > Key Card** (**Alt+Shift+/**) opens every key on one page.
+
 ## Keys
 
 | Key | Command |
@@ -528,6 +537,10 @@ computer](https://community-access.github.io/quill/moving-to-a-new-computer.html
 | **Ctrl+Shift+F** | Open Its Folder |
 | **Ctrl+Shift+L** | Copy Its Download Link |
 | **F5** | Refresh |
+| **Ctrl+Shift+1** | All Apps |
+| **Ctrl+Shift+2** | Installed |
+| **Ctrl+Shift+3** | Updates Available |
+| **Ctrl+Shift+4** | Not Installed |
 | **Ctrl+F** | Find the Right App |
 | **Alt+1** | Apps Page |
 | **Alt+2** | What's New Page |
@@ -546,6 +559,17 @@ computer](https://community-access.github.io/quill/moving-to-a-new-computer.html
 | **Ctrl+Shift+K** | Install New Apps as Portable |
 | **Ctrl+Shift+Y** | Put New Apps on Beta |
 | **Ctrl+Shift+J** | Show Each Installer's Full Setup Window |
+| **Ctrl+Shift+A** | Check for Updates Automatically |
+| **Ctrl+Shift+I** | Install Updates Automatically |
+| **Ctrl+Shift+W** | Start QuillVille with Windows |
+| **Ctrl+W** | Minimize to Tray |
+| **Ctrl+Q** | Exit |
+| **Ctrl+Shift+P** | Find a Setting or Command... |
+| **Alt+Shift+/** | Key Card |
+| **Shift+F9** | Activity... |
+| **F9** | Repeat Last Result |
+| **Ctrl+Alt+Shift+F3** | Notifications |
+| **Ctrl+Alt+PageDown** | Family News... |
 | **Ctrl+F1** | QuillVille User Guide |
 | **Ctrl+Shift+F3** | Welcome Again... |
 | **Ctrl+Shift+F1** | What's New in QuillVille |

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL 1.0.0 is here</title>
   <style>
@@ -11,7 +11,10 @@
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -34,31 +37,11 @@
         font-size: 1.8em;
       }
     }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -87,8 +70,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -112,7 +98,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -129,11 +115,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -155,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -172,7 +185,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -275,6 +287,8 @@ the right way for each one, and changing a document’s format really
 converts it.</li>
 <li>Dictation and reading aloud run on your own computer by
 default.</li>
+<li>Any document can become a sound file, and you can hear a sample
+before you make it.</li>
 <li>AI is optional, stays silent until you set it up, and never changes
 your document without asking.</li>
 <li>Two new apps in the family do the web work: Quill GitHub for GitHub,
@@ -418,10 +432,8 @@ dictating</h2>
 <p>Read Aloud speaks the whole document, a section or a selection, and
 leaves out Markdown punctuation so you hear words, not a string of hash
 marks. Voices include Windows SAPI 5, DECtalk, eSpeak-NG, the local
-neural engines Piper and Kokoro, the macOS system voice, and optional
-cloud voices with your own key. Audiobook and Batch Speech turns a whole
-folder into chaptered audio, with real MP3 chapter markers and the
-loudness that audiobook stores expect.</p>
+neural engines Piper and Kokoro, the macOS system voice, Phonon’s 37
+English voices, and optional cloud voices with your own key.</p>
 <p>Dictation runs on your own computer by default. The built-in
 Moonshine and Whisper need no download, and larger models such as
 NVIDIA’s Nemotron and Parakeet and the wider Whisper family are there
@@ -434,6 +446,30 @@ yes. Your audio is saved before transcription starts, so a failed
 transcription never costs you a session. <strong>Live Dictation</strong>
 (<strong>Ctrl+F11</strong>) writes each phrase at the cursor as you
 pause, in English or in Spanish.</p>
+<h2 id="turn-your-writing-into-a-sound-file">Turn your writing into a
+sound file</h2>
+<p>Sometimes you want to take a document with you: on a walk, in the
+car, or to somebody who would sooner listen. Choose <strong>Tools &gt;
+Speech &gt; Export to Speech Audio…</strong>, name the file, and QUILL
+records the document, or just the part you selected, in your Read Aloud
+voice. It happens on your own computer and costs nothing. You can save a
+Wave file, or MP3, M4A, M4B, OGG, Opus or FLAC once the free FFmpeg tool
+is installed.</p>
+<p>Before you wait for a long recording, choose <strong>Preview
+document</strong>. You hear the opening of your own text, up to 400
+characters, in the voice and at the speed the finished file will have.
+If a name comes out wrong, stop there, teach QUILL how to say it with
+<strong>Manage Pronunciations</strong>, and listen again. When it sounds
+right, choose <strong>Save audio</strong>.</p>
+<p>If you would like a Google Gemini or ElevenLabs voice and have your
+own key, use <strong>AI &gt; Read Aloud &gt; Export Document as
+Audio…</strong>. Check <strong>AI &gt; Show advanced AI
+features</strong> if you do not see it. QUILL tells you how much text
+will be sent and the estimated cost, and asks before the preview and
+again before the full recording.</p>
+<p>For bigger jobs, <strong>Audiobook &amp; Batch Speech</strong> turns
+a whole folder into chaptered audio, with real MP3 chapter markers and
+the loudness that audiobook stores expect.</p>
 <h2 id="ai-only-if-you-want-it">AI, only if you want it</h2>
 <p>QUILL’s AI is optional. It stays off and silent until you set it up,
 and if you never do, no menu nags you. When you do, you have plenty of
@@ -534,12 +570,14 @@ QUILL with extensions, AI and network features all switched off.</p>
 <h2 id="start-where-you-want-to-start">Start where you want to
 start</h2>
 <p>The first time you open QUILL, it asks one question: what kind of
-writing do you do? Your answer picks a feature profile, from Just a Text
+writing do you do? There are seven starting points, from Just a Text
 Editor through Writer, Braille Professional and AI-Powered Author to
-Full QUILL. Before you choose, you hear a plain description of what each
-one turns on, and you can switch profiles at any time or turn any single
-feature on or off. If something you read about here is not on your
-menus, choose Help, Why Don’t I See a Feature?</p>
+Developer and Power User. Each one comes with a plain description, and
+sets a feature profile: the set of features QUILL puts in front of you.
+Press <strong>Alt+Shift+P</strong> to switch at any time, or to choose
+Full Quill for everything at once. You can also turn any single feature
+on or off. If something you read about here is not on your menus, choose
+Help, Why Don’t I See a Feature?</p>
 <p>Install QUILL with the Windows installer, unpack the portable ZIP
 onto a USB stick, or take the Offline Edition, which carries every
 optional part inside it for a computer with no internet connection. Once
@@ -548,8 +586,8 @@ in place of Notepad if you ask it to.</p>
 <p>Help, Release Channel lets you stay on Stable, the version we
 recommend, or try new features early on Beta. QUILL saves a copy of your
 settings before it moves, and coming back to Stable is the same window.
-Help, What’s New opens the list of everything that changed, in your
-browser.</p>
+Help, What’s New opens a short page about this version, and Help,
+Changelog lists everything that changed.</p>
 <h2 id="or-take-the-small-one">Or take the small one</h2>
 <p>Not everybody wants a writing suite. QUILL Lite is QUILL’s editor on
 its own: about the size of Notepad, made for screen readers, and a

@@ -856,8 +856,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+Shift+F7 | Radio Receivers... | `radio.receivers` |
-| Ctrl+Alt+Shift+F8 | Pinned Listening... | `radio.pinned_playback` |
-| Ctrl+Alt+Shift+F9 | Mark Live Moment | `radio.mark_live_moment` |
 | Ctrl+Alt+Shift+G | Internet Radio: Update Station Catalog | `radio.update_catalog` |
 | Ctrl+Alt+Shift+Home | Lowest Frequency | `radio.receiver_band_low` |
 | Ctrl+Alt+Shift+I | Recording Settings... | `radio.recording_settings` |

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in QUILL Studio 2.0.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,29 +250,52 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-studio-200">What’s new in QUILL Studio
 2.0.0</h1>
-<p>QUILL Studio 2.0.0 is the family’s audio workshop under its new name:
-record, narrate, caption and broadcast, and make audiobooks, with every
-control spoken and every result said once.</p>
-<h2 id="record-and-narrate">Record and narrate</h2>
-<p>The Recording Pre-flight Check makes sure the microphone is heard
-before you start, and a recording that cannot start lets go of the
-microphone and says why. Narrate a Recording, Phonon English voices and
-narration from Scribe for Documents turn text into speech you can
-keep.</p>
-<h2 id="caption-describe-and-send-on">Caption, describe and send on</h2>
-<p>Caption a recording with local speech models that run on your own
-computer. Describe a Picture, Describe a Folder and Save Described
-Copies write descriptions you can check. Book Tools &gt; Process with
-Auphonic in Quill Converter (Alt+Shift+Q) hands a finished file to Quill
-Converter, which asks before every upload.</p>
-<h2 id="broadcast-without-surprises">Broadcast without surprises</h2>
-<p>A live broadcast copes with a slow link and short gaps, and an update
-offer never interrupts a broadcast or a recording.</p>
-<h2 id="help-that-answers">Help that answers</h2>
-<p>F1 says what the window is for and what the control you are on does,
-for all 417 controls. Help &gt; What’s New (Ctrl+Shift+F1) opens this
-page, and Help &gt; Changelog (Alt+Shift+F12) lists every change, from
-your own copy or from quillforall.org.</p>
+<p>QUILL Studio is the new name for QUILL Audio Studio. Your books,
+voices and settings stay where they are. It still makes audiobooks, and
+it can now record what you show, broadcast live and work with
+pictures.</p>
+<h2 id="record-a-demonstration">Record a demonstration</h2>
+<p>Capture &gt; Record a demonstration (Ctrl+Alt+Shift+V) records your
+screen, your camera, or sound alone. You choose every sound that goes
+in, and your screen reader stays out unless you add it. Press Check
+before you start to hear what will be recorded. After you stop, Studio
+checks the file and tells you what is in it.</p>
+<p>Recording Pre-flight Check (Ctrl+3) has an AI go over your set-up and
+lists what to fix.</p>
+<h2 id="broadcast-live">Broadcast live</h2>
+<p>Capture &gt; Broadcast live (Ctrl+Alt+Shift+G) streams to your own
+Icecast or SHOUTcast server, or to several at once. Mute everything
+public (Ctrl+Alt+Shift+Z) silences listeners at once.</p>
+<h2 id="mix-the-sound-you-hear">Mix the sound you hear</h2>
+<p>Studio Mixer (Ctrl+Alt+Shift+M) sets the volume and the sound card
+for each program. You can keep your screen reader in your headset and
+send a browser to the speakers.</p>
+<h2 id="screenshots-and-pictures">Screenshots and pictures</h2>
+<p>Capture screen (Ctrl+Alt+Shift+S) takes a picture of a window, and
+the Screenshot Inspector reads the text in it on your computer. Describe
+a Picture (Ctrl+F5), Describe from Camera (Ctrl+Alt+C) and Describe a
+Folder (Ctrl+Shift+F5) use the AI you choose. Save Described Copies
+(Ctrl+Alt+F6) keeps each description with a copy of its picture.</p>
+<h2 id="narrate-caption-and-edit">Narrate, caption and edit</h2>
+<ul>
+<li>Phonon English voices are a download of about 75 MB, and then work
+offline. Get them in the Speech Hub (Ctrl+Shift+H).</li>
+<li>Narration from Scribe for Documents (Alt+Shift+F6) makes a book with
+chapters from a document. It uses your own Scribe account.</li>
+<li>Narrate a Recording (Ctrl+Shift+3) writes up what is seen and said
+in a video.</li>
+<li>Generate Captions (Ctrl+Shift+C) listens on your own computer.</li>
+<li>Copy Sections (Ctrl+Shift+S) collects the good parts of a recording
+into one file.</li>
+<li>Find Chapters in a Recording (Ctrl+Shift+R) proposes chapters from
+the silences.</li>
+<li>Process with Auphonic in Quill Converter (Alt+Shift+Q) hands over a
+finished file. Quill Converter asks before every upload.</li>
+</ul>
+<h2 id="help">Help</h2>
+<p>F1 says what a window is for and what the control you are on does.
+Help &gt; What’s New (Ctrl+Shift+F1) opens this page, and Help &gt;
+Changelog (Alt+Shift+F12) lists every change.</p>
 <p>If you get stuck, Help &gt; Get Help from Support reaches a person,
 or write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.</p>

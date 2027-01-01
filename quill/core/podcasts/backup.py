@@ -160,7 +160,7 @@ class BackupManifest:
             else ""
         )
         extra = (
-            " Includes guarded collection subscriptions and positions, not their audio files."
+            " Includes your collection podcasts and your places in them, not their audio files."
             if guarded.FILENAME in self.data_files
             else ""
         )

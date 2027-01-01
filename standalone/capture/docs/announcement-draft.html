@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Announcement draft: Meet QUILL Capture</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -250,19 +256,20 @@ accessibility checks are verified.</strong></p>
 <p>Sometimes you don’t need a studio. You just need to press Record.</p>
 <p>Think of the last time you explained something out loud for ten
 minutes, a form, a setting, a shortcut, and then found out the
-microphone had been muted all along. QUILL Capture is built so that
-never happens again. Before the real take, make a five-second rehearsal
-and play it back. If you hear yourself, you are ready. If you don’t, you
-have lost five seconds instead of ten minutes.</p>
+microphone had been muted all along. QUILL Capture helps you find out
+first. Before the real take, make a five-second rehearsal and play it
+back. If you hear yourself, you are ready. If you don’t, you have lost
+five seconds instead of ten minutes.</p>
 <p>Meet QUILL Capture, a smaller companion to QUILL Studio for showing
 someone how to do something, recording a quick voice note, or making a
 short tutorial. Choose sound, video or both. Check what is included,
-rehearse if you like, then record and save. The recording stays on your
-computer.</p>
+rehearse if you like, then record, and save it as MP3, WAV, FLAC or
+whatever you need. The recording stays on your computer.</p>
 <p>Capture knows a screen reader user is at the keyboard. Your screen
 reader is listed by name among the sources, so you decide whether
-listeners hear it. Programs are listed by their real names, not file
-names. And when you need a private moment, hiding the picture and muting
+listeners hear it. Each program and screen reader has its own level,
+position and effects, and you can hear the mix on headphones before you
+start. And when you need a private moment, hiding the picture and muting
 the microphone are two separate controls, and Capture tells you exactly
 which one changed.</p>
 <p>Making a demo? Add your camera in a corner so viewers see the person
@@ -277,11 +284,9 @@ the same broadcasting QUILL Studio uses, so the windows and the spoken
 messages are the same in both. Studio remains the place for editing,
 mixing and producing; Capture is for the moment you just want to press
 Record, or go on the air.</p>
-<p>When the Windows checks pass, this announcement can also point to the
-recording shortcuts you can assign, which work without leaving the
-program you are demonstrating. If recording one window passes its
-privacy checks, explain it with a real example: your editor on the left
-and the preview on the right, without the rest of the desktop.</p>
+<p>You can also give Capture recording keys that work from any program,
+so you never have to leave the one you are demonstrating. None are set
+until you choose them.</p>
 <p><strong>Publication checklist:</strong> replace the preview wording
 with the verified platform, downloads and accessibility results. Add the
 official Capture download and guide links only once they are live.

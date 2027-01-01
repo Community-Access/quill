@@ -912,7 +912,8 @@ def test_the_sort_menu_offers_size_date_and_format_only_for_files(d: Any) -> Non
 def test_a_long_scan_that_finds_streams_ends_with_the_finish_cue(d: Any, monkeypatch: Any) -> None:
     from quill.ui.radio import find_streams_cues
 
-    clock = iter([100.0, 100.0 + 7.0])
-    monkeypatch.setattr(find_streams_cues.time, "monotonic", lambda: next(clock))
+    # Other code on this clock may read it too, so the last reading repeats.
+    clock = iter([100.0])
+    monkeypatch.setattr(find_streams_cues.time, "monotonic", lambda: next(clock, 107.0))
     _scan(d, _rows())
     assert d.sounds[-1] == str(SoundEvent.RADIO_SEARCH_DONE)

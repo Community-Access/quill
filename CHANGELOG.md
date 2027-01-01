@@ -2,6 +2,11 @@
 
 ## 1.0.0
 
+### Hear a sample before you save a document as audio (2026-12-31)
+
+- **Preview document.** Tools > Speech > Export to Speech Audio... now asks whether to save the recording or play a sample first. The sample is up to 400 characters of your own text, in the same voice and with the same settings as the finished file. You can cancel it, and nothing is saved. Tools > Reading and Dictation > Read Aloud > Generate Audio... is the same command.
+- **Cloud voices too.** AI > Read Aloud > Export Document as Audio... has the same choice for Google Gemini and ElevenLabs. The preview and the full recording each show the provider, model, number of characters and estimated cost, and ask before anything is sent.
+
 ### Post what's playing to Mastodon (2026-12-31)
 
 - **A new command for Internet Radio.** Internet Radio: Post What's Playing to Mastodon..., in the Command Palette, writes a post about the song and station and opens it for you to change. Nothing is sent until you press Post. QUILL Player, QUILL Cast and Quill Radio have the same command on their menus, on Alt+Shift+X.
@@ -13323,8 +13328,9 @@ undo that reversed forty lines apart from an undo at the bottom of the stack ---
 two things ordinary Ctrl+Z reports identically, which is to say not at all.
 
 **A QUILL Lite profile** (Preferences > Profiles and Features): QUILL with
-QUILL Lite's nine menus and nothing else, switching features *off* rather than
-hiding them so wanting one back is one check box away. **Bring My QUILL Lite Settings...**
+the features QUILL Lite does not have switched off, so its Command Palette is the
+shortest of all. QUILL's own menus stay, and wanting a feature back is one check
+box away. **Bring My QUILL Lite Settings...**
 (`Alt+Shift+F11`) starts you from the setup you already have: your
 abbreviations, dictionary, copy tray, clip library and bookmarks are shared from
 then on, your preferences and rebound keys are copied once, and nothing already

@@ -533,6 +533,11 @@ which is the natural way to take in a finished draft. And `Ctrl+Shift+Y`, which
 you met in the selection chapter, speaks just the current selection — right
 for testing whether one rewritten sentence finally sounds like a sentence.
 
+You can also take the reading with you. **Tools > Speech > Export to Speech
+Audio...** saves the document, or just your selection, as a sound file. Type a
+name, then choose **Preview document** to hear a sample first, or **Save audio**
+to make the whole recording.
+
 The practice for this chapter is really a habit for life: before anything
 important leaves your hands — the email that matters, the cover letter, the
 chapter — have QUILL read it to you once, start to finish, and fix what your

@@ -8,6 +8,7 @@ from quill.core.podcasts import queue as queue_ops
 from quill.ui.podcasts import queue_catch_up
 from quill.ui.podcasts import queue_group_commands as group
 from quill.ui.podcasts.context_rows import Row, append_rows, unique_menu_keys
+from quill.ui.podcasts.feature_rows import area_on
 
 
 def _index(host: Any, show_id: str, guid: str) -> int:
@@ -80,7 +81,7 @@ def episode_queue_rows(host: Any, show: Any, episode: Any) -> list[tuple[str, Ro
         return []
     show_id, guid = show.id, episode.guid
     index = _index(host, show_id, guid)
-    if index < 0:
+    if index < 0 or not area_on(host, "queue"):
         return []
     rows = [
         (

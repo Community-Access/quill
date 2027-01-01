@@ -14,9 +14,10 @@ Features)" so a listener who remembers the name learns where it went.
 
 Two things make the list exhaustive rather than aspirational. Every command
 id Cast registers or binds maps to exactly one area through
-:func:`area_for_command`, and ``tests/unit/core/podcasts/test_cast_features.py``
-walks the Cast modules for every id and fails on one this file does not
-place -- so a new command cannot arrive without a switch. And the profiles
+:func:`area_for_command` (the table is :mod:`.cast_command_areas`), and
+``tests/unit/apps/test_cast_menus_follow_features.py`` asks the running app for
+every id and fails on one the table does not place -- so a new command cannot
+arrive without a switch. And the profiles
 are written as what they take *away*, so a profile never hides a feature it
 was written before.
 
@@ -28,6 +29,7 @@ nobody's saved choices change meaning.
 from __future__ import annotations
 
 from quill.core.app_features import AppArea, AppProfile
+from quill.core.podcasts.cast_command_areas import COMMAND_AREAS, area_for_command
 
 __all__ = [
     "AREAS",
@@ -76,8 +78,9 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "places",
         "downloads",
         "Downloads",
-        "The Downloads place and menu: keeping episodes on this computer rather "
-        "than streaming them.",
+        "The Downloads place, the Downloads menu, and the download and Copy Files rows. "
+        "Off, episodes stream, and one you have already downloaded keeps its rows to "
+        "show and remove it. Automatic downloads have their own setting in Preferences.",
     ),
     _area(
         "places",
@@ -96,8 +99,8 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "places",
         "notifications",
         "Notifications",
-        "The Notifications place, its status-bar count and its window: what Cast "
-        "told you while you were elsewhere.",
+        "The Notifications place, its status bar count and its Help menu row. Off, Cast "
+        "still keeps the list.",
     ),
     # -- Playing --------------------------------------------------------------
     _area(
@@ -118,103 +121,110 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "playing",
         "transcripts",
         "Transcripts and chapters",
-        "Reading along, jumping by chapter, and the chapter inference that "
-        "produces chapters for podcasts whose publishers did not.",
+        "The Transcript menu, the chapter and clip rows, and the chapter buttons. Clips "
+        "you have already made stay on the Episode menu.",
     ),
     _area(
         "playing",
         "notes",
         "Show notes and your notes",
-        "The show-notes pane under the library, the Show Notes window, Links in "
-        "These Notes, and the note you write on an episode.",
+        "The rows for show notes, About This Episode, bookmarking and writing notes. "
+        "Bookmarks you have already made stay on the Episode menu.",
     ),
     _area(
         "playing",
         "sleep_timer",
         "Sleep timer",
-        "Stopping after a set time or at the end of the episode.",
+        "The Sleep menu under Playback, and the sleep timer's status bar cell.",
     ),
     _area(
         "playing",
         "speed",
         "Speed controls",
-        "Speed Up, Speed Down, Reset Speed and the speed readout. Off, every "
-        "episode plays at normal speed.",
+        "The Speed menu under Playback, each podcast's Playback Speed row, and the "
+        "speed in the status bar. The speed you have set still applies.",
     ),
     _area(
         "playing",
         "sound",
         "Sound Enhancements",
-        "The equaliser, loudness, mono and boost, and the audio output device.",
+        "The equaliser, loudness, mono and output device rows under Playback, Sound. "
+        "What you have set still applies.",
     ),
     _area(
         "playing",
         "skipping",
         "Skipping",
-        "Skip forward and back, intro and outro skipping, and Skip Silence.",
+        "The Skip Forward, Skip Back and Skip Silence rows. What you have set still applies.",
     ),
     _area(
         "playing",
         "winamp_keys",
         "Winamp playback keys",
-        "The letter keys for the transport in the lists. Off, the letters go back "
-        "to list typeahead.",
+        "Nothing on the menus yet. To turn the letter keys off, use Winamp playback "
+        "keys in Preferences.",
     ),
     _area(
         "playing",
         "global_hotkeys",
         "Global hotkeys",
-        "Play, Pause and Stop from any program, and the hotkey that raises Now Playing.",
+        "The Global Hotkeys row under Tools. Hotkeys you have already set keep working.",
     ),
     # -- Library ---------------------------------------------------------------
     _area(
         "library",
         "folders",
         "Folders and custom order",
-        "Folders in the Podcasts tree, and moving podcasts and folders into your own order.",
+        "Making folders, moving podcasts into them, and putting rows in your own order. "
+        "Folders you already have stay, and can still be renamed and deleted.",
     ),
     _area(
         "library",
         "find",
         "Find",
-        "The Find box above the places: typing flattens the library into matches.",
+        "The Find row on the View menu. The Find box itself stays above the places.",
     ),
     _area(
         "library",
         "feed_check",
         "Feed Check",
-        "The report of which feeds need something, with Retry and schedules.",
+        "Feed Check, Review Feed Repairs and Find New Address. Off, Cast still repairs "
+        "feeds on its own.",
     ),
     _area(
         "library",
         "filters",
         "Episode filters and smart playlists",
-        "Rules that keep episodes out, and rules that gather them into a playlist.",
+        "The rows that write Episode Filters and make smart playlists. A filter already "
+        "written still applies, and its podcast keeps the row that changes it.",
     ),
     _area(
         "library",
         "customizing",
         "Quick Actions and Choose Columns",
-        "Reordering the context menus, and choosing which columns each list reads.",
+        "The rows that reorder the context menus, choose columns and layouts, and edit "
+        "My Commands. Everything you have already chosen stays as it is.",
     ),
     _area(
         "library",
         "caught_up",
         "Hide caught-up podcasts",
-        "The View switch that hides podcasts with nothing unplayed.",
+        "The View switch that hides podcasts with nothing unplayed. It stays while it "
+        "is hiding some.",
     ),
     _area(
         "library",
         "watched_folders",
         "Watched folders",
-        "Folders of your own audio that Cast watches for new files.",
+        "The Watched Folders row under Tools. Folders you already watch are still watched.",
     ),
     # -- Getting podcasts --------------------------------------------------------
     _area(
         "getting",
         "directory",
         "Directory search and Add by address",
-        "Add Podcast: finding a podcast by name in a directory, or by its feed address.",
+        "Add Podcast, Browse Podcasts, Open Episode Link, and adding an audiobook or "
+        "podcast collection.",
     ),
     _area(
         "getting",
@@ -226,15 +236,16 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "getting",
         "backups",
         "Backups and OPML",
-        "Backing up the library, restoring it, and importing or exporting a "
-        "subscription list. Advanced mode shows these; this switches them off "
-        "entirely.",
+        "Backing up the library, your setup and the family's settings, restoring "
+        "them, and importing or exporting a subscription list. This switches them "
+        "off entirely.",
     ),
     _area(
         "getting",
         "credentials",
         "Private feeds and directory credentials",
-        "A username and password for a private feed, and a Podcast Index key.",
+        "The rows for a private feed's username and password and for a Podcast Index "
+        "key. A podcast that is signed in keeps its row.",
     ),
     _area(
         "getting",
@@ -247,14 +258,15 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "keeping",
         "auto_download",
         "Automatic downloads",
-        "Downloading new episodes without being asked, by the count you set.",
+        "Nothing on the menus yet. How many new episodes Cast downloads by itself is "
+        "set in Preferences and in Settings for This Podcast.",
     ),
     _area(
         "keeping",
         "retention",
         "Retention and housekeeping",
-        "Deleting played downloads, the storage cap, Free Up Space and Run "
-        "Housekeeping Now. Off, nothing is ever deleted for you.",
+        "Free Up Space, Run Housekeeping Now and Episodes to Keep. The clean-up rules "
+        "you have set still run; change those in Preferences.",
     ),
     _area(
         "keeping",
@@ -266,21 +278,23 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "keeping",
         "export_data",
         "Export my data and Delete all data",
-        "Taking everything out, and the one row that empties the library.",
+        "Export My Data, Clear All Podcast Data, and the Edit menu's listening queue "
+        "and notes exports.",
     ),
     # -- Telling you ---------------------------------------------------------------
     _area(
         "telling",
         "toasts",
         "Toasts",
-        "The desktop notification for a new episode or a finished download. The "
-        "Notifications list still keeps the record.",
+        "Nothing on the menus yet. To stop the pop-up notifications, use Desktop toasts "
+        "in Preferences.",
     ),
     _area(
         "telling",
         "earcons",
         "Sounds",
-        "The short sounds for a new episode, a finished download and a check that ran.",
+        "Nothing on the menus yet. To turn Cast's sounds off, use App Sounds under "
+        "Playback, Sound.",
     ),
     _area(
         "telling",
@@ -292,40 +306,45 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "telling",
         "feed_notices",
         "Feed failure and gone-quiet notices",
-        "Being told once when a feed keeps failing, or when a podcast has gone quiet.",
+        "Nothing on the menus yet. What Cast tells you about a failing or quiet feed is "
+        "set in Preferences.",
     ),
     _area(
         "telling",
         "feed_timer",
         "Automatic feed check",
-        "Looking for new episodes on a schedule. Off, feeds are checked only when "
-        "you press Refresh.",
+        "The Change Schedule row on a podcast's menu. Checks still run on the schedules "
+        "you have set; turn them off in Preferences.",
     ),
     _area(
         "telling",
         "transitions",
         "Dialog transition announcements",
-        "Saying a window's name as it opens and closes.",
+        "Nothing on the menus yet. To stop Cast saying a window's name, use Announce "
+        "dialog transitions in Preferences.",
     ),
     # -- Listening data --------------------------------------------------------------
     _area(
         "data",
         "statistics",
         "Statistics",
-        "Listening statistics, streaks and Year in Review. Nothing here leaves "
-        "this computer; switch it off if you would rather not be counted at all.",
+        "Listening statistics, streaks and Year in Review. Nothing here leaves this "
+        "computer. Off, your listening is not counted, and the numbers you already have "
+        "are kept.",
     ),
     _area(
         "data",
         "recently_played",
         "Recently played and Continue Listening",
-        "The record of what you played and where you stopped.",
+        "The Continue Listening place and the Recently Played menu. Off, Cast still "
+        "remembers where you stopped in each episode.",
     ),
     _area(
         "data",
         "sync",
         "Listening Places sync",
-        "Carrying your place between machines through a synced folder.",
+        "The Carry My Place Between Machines row under Tools. Off, a folder you have "
+        "already set up still syncs; stop it there first.",
     ),
     # -- Around the app ------------------------------------------------------------------
     _area(
@@ -344,32 +363,39 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "around",
         "tutorials",
         "Tutorials",
-        "The guided lessons under Help.",
+        "The Tutorials row under Help.",
     ),
     _area(
         "around",
         "palette",
         "Command Palette and Go To",
-        "The searchable list of every command, and the one key for every place.",
+        "The Command Palette and Go To rows under Help, with their keys.",
     ),
     _area(
         "around",
         "share",
         "Share and export audio",
-        "Sharing a moment or a link, and saving an episode's audio as a file.",
+        "Sharing a moment or a link, posting to WordPress or Mastodon, sending an "
+        "episode to Auphonic, and saving an episode's audio as a file.",
+    ),
+    _area(
+        "around",
+        "scribe",
+        "Scribe for Documents",
+        "Converting a document an episode links to, and the Scribe for Documents menu under Tools.",
     ),
     _area(
         "around",
         "quillins",
         "Quillins",
-        "Extensions, and their menu.",
+        "The Quillins menu, for extensions.",
     ),
     _area(
         "around",
         "ai_features",
         "AI features",
-        "The AI menu: the family's AI on the show notes. Each AI feature is "
-        "also behind the AI help switch in Preferences and the privacy agreement.",
+        "The AI menu. Off, signing out and the privacy agreement move to Tools, AI "
+        "Accounts and Privacy.",
     ),
 )
 
@@ -387,139 +413,6 @@ def group_of(area_id: str) -> str:
 
 def areas_in_group(group_id: str) -> list[AppArea]:
     return [area for group, area in _GROUPED if group == group_id]
-
-
-# -- commands to areas ---------------------------------------------------------- #
-
-#: Every command id Cast registers or binds, and the area that owns it. "" is
-#: an id that belongs to the app itself and has no switch (Exit, Preferences,
-#: the transport). The gate test walks the Cast modules for ids this table
-#: does not know.
-COMMAND_AREAS: dict[str, str] = {
-    # the app itself: always present
-    "app.announcement_self_test": "",
-    "app.repeat_last_announcement": "",
-    "app.repeat_last_result": "",
-    "app.activity": "",
-    "app.undo_last": "",
-    "app.recent_problems": "",
-    "app.quiet_hours": "",
-    "app.quiet_hours_toggle": "",
-    "app.export_setup": "",
-    "app.import_setup": "",
-    "app.media_tools": "",
-    "app.shortcut_sheet": "",
-    "view.toggle_window_to_tray": "tray",
-    "app.go_to": "palette",
-    "app.notifications": "notifications",
-    "app.bookmarks": "notes",
-    "app.bookmark_moment": "notes",
-    "app.backup": "backups",
-    "app.restore": "backups",
-    # playing
-    "podcasts.play_pause": "",
-    "podcasts.stop": "",
-    "podcasts.mute": "",
-    "podcasts.go_to_position": "",
-    "podcasts.now_playing": "now_playing",
-    "podcasts.lineups": "lineups",
-    "podcasts.add_to_lineup": "lineups",
-    "podcasts.say_now_playing": "",
-    "podcasts.speed_up": "speed",
-    "podcasts.speed_down": "speed",
-    "podcasts.speed_reset": "speed",
-    "podcasts.set_speed": "speed",
-    "podcasts.speed_steps": "speed",
-    "podcasts.fastest_speed": "speed",
-    "podcasts.skip_forward": "skipping",
-    "podcasts.skip_back": "skipping",
-    "podcasts.skip_settings": "skipping",
-    "podcasts.skip_silence": "skipping",
-    "podcasts.bookmark_note": "notes",
-    "podcasts.episode_bookmarks": "notes",
-    "podcasts.sound_enhancements": "sound",
-    "podcasts.next_chapter": "transcripts",
-    "podcasts.previous_chapter": "transcripts",
-    "podcasts.find_chapters": "transcripts",
-    "podcasts.analyze_chapters": "transcripts",
-    # The Transcript menu (R-MENUS, apps/podcasts_menu_transcript.py).
-    "podcasts.make_transcript": "transcripts",
-    "podcasts.make_chapter_transcript": "transcripts",
-    "podcasts.recording_outline": "ai_features",
-    "podcasts.read_transcript": "transcripts",
-    "podcasts.save_transcript": "transcripts",
-    "podcasts.open_transcript": "transcripts",
-    "podcasts.episode_extras": "notes",
-    "podcasts.episode_notes": "notes",
-    "podcasts.add_note": "notes",
-    "podcasts.stop_after_episode": "",
-    "media.continue_listening": "recently_played",
-    "media.sync_places": "sync",
-    # queue
-    "podcasts.open_queue": "queue",
-    "podcasts.next_in_queue": "queue",
-    "podcasts.previous_in_queue": "queue",
-    "podcasts.mark_played_and_next": "queue",
-    "podcasts.clear_queue": "queue",
-    "podcasts.shuffle_queue": "queue",
-    "podcasts.play_unheard": "",
-    "podcasts.play_unheard_oldest": "",
-    "podcasts.inbox": "inbox",
-    "podcasts.inbox_folder": "inbox",
-    "podcasts.mark_all_played": "",
-    # the episodes as files, and taking one out of its list
-    "podcasts.copy_files": "",
-    "podcasts.copy_all_files": "",
-    "podcasts.copy_files_to_folder": "",
-    "podcasts.hide_episode": "",
-    "podcasts.show_hidden_episodes": "",
-    "podcasts.start_over": "",
-    "podcasts.process_with_auphonic": "",
-    "podcasts.post_playing": "",
-    # downloads and keeping
-    "podcasts.downloads": "downloads",
-    "podcasts.pause_all_downloads": "downloads",
-    "podcasts.resume_all_downloads": "downloads",
-    "podcasts.free_space": "retention",
-    "podcasts.run_maintenance": "retention",
-    "podcasts.keep_episode": "keep_episode",
-    "podcasts.export_data": "export_data",
-    "podcasts.delete_all_data": "export_data",
-    # getting podcasts
-    "podcasts.add": "directory",
-    "podcasts.add_local": "personal_audio",
-    "podcasts.personal_audio": "personal_audio",
-    "podcasts.scan_watched": "watched_folders",
-    "podcasts.watched_folders": "watched_folders",
-    "podcasts.acb_media": "acb_media",
-    "podcasts.add_audiobook_collection": "",
-    "podcasts.import_opml": "backups",
-    "podcasts.export_opml": "backups",
-    "spotify.connect": "spotify",
-    "spotify.browse": "spotify",
-    # library
-    "podcasts.feed_check": "feed_check",
-    "podcasts.feed_repairs": "feed_check",
-    "podcasts.quick_actions": "customizing",
-    "podcasts.settings": "",
-    "podcasts.open_manager": "",
-    # listening data
-    "podcasts.statistics": "statistics",
-    # around the app
-    "podcasts.tutorials": "tutorials",
-}
-
-_PREFIX_AREAS: tuple[tuple[str, str], ...] = (("tools.hosted_ai_", "ai_features"),)
-
-
-def area_for_command(command_id: str) -> str | None:
-    """The area that owns *command_id*; "" for the app's own; None if unknown."""
-    if command_id in COMMAND_AREAS:
-        return COMMAND_AREAS[command_id]
-    for prefix, area in _PREFIX_AREAS:
-        if command_id.startswith(prefix):
-            return area
-    return None
 
 
 # -- profiles ---------------------------------------------------------------------- #
@@ -568,6 +461,8 @@ _EARSHOT_LIKE_OFF = frozenset({
     "quillins",
     "ai_features",
     "share",
+    "scribe",
+    "toasts",
 })
 
 PROFILES: tuple[AppProfile, ...] = (
@@ -581,20 +476,27 @@ PROFILES: tuple[AppProfile, ...] = (
     AppProfile(
         "just_listen",
         "Just Listen",
-        "The places, Now Playing, the sleep timer, speed and skipping, the show "
-        "notes, Continue Listening, Find, folders and Add Podcast -- and nothing "
-        "else. No automatic checks, no toasts, no statistics, no extensions. "
-        "Choose it for a quiet app that plays podcasts.",
+        "Short menus for playing podcasts. Keeps the Inbox, Play Queue, Downloads, "
+        "Continue Listening, Now Playing, the sleep timer, speed, skipping, notes and "
+        "bookmarks, Find, folders, Add Podcast and the status bar. Takes away the rows "
+        "for every other feature, such as transcripts and chapters, playlists, Personal "
+        "Audio, Lineups, sound settings, sharing, backups, statistics, tutorials, the "
+        "Command Palette, extensions and AI, in the menu bar and the context menus. "
+        "Listening is no longer counted. Automatic checks, notifications and sounds "
+        "carry on as you set them in Preferences.",
         _JUST_LISTEN_OFF,
     ),
     AppProfile(
         "earshot_like",
         "Earshot-like",
-        "What the Earshot phone app has: the places, playback, downloads, the "
-        "Inbox, filters, settings and sync-free listening data. Off are the "
-        "desktop-only extras: notifications, Winamp keys, global hotkeys, Feed "
-        "Check, watched folders, Spotify, toasts and sounds, statistics, "
-        "tutorials, extensions and AI.",
+        "Close to the Earshot phone app. Keeps the Inbox, Play Queue, Downloads, "
+        "Personal Audio, transcripts and chapters, filters, sound settings, backups and "
+        "the Command Palette. Takes away the rows for every other feature, such as "
+        "playlists, the Notifications list, global hotkeys, Feed Check, watched "
+        "folders, ACB Media, Spotify, sharing, Scribe for Documents, statistics, "
+        "tutorials, extensions and AI, in the menu bar and the context menus. Listening "
+        "is no longer counted. Notifications, sounds and the Winamp keys carry on as "
+        "you set them in Preferences.",
         _EARSHOT_LIKE_OFF,
     ),
 )

@@ -197,6 +197,14 @@ class ShowSettingsWindow:
         self._kept_local.Enable(not locked)
         self._kept_local_at_open = kept
         root.Add(self._kept_local, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        self._share_anyway = None
+        shared = sync_scope.share_anyway(show)
+        if shared is not None:
+            self._share_anyway = wx.CheckBox(body, label=sync_scope.SHARE_ANYWAY_LABEL)
+            self._share_anyway.SetValue(shared)
+            self._share_anyway.SetHelpText(sync_scope.SHARE_ANYWAY_HELP)
+            self._share_anyway_at_open = shared
+            root.Add(self._share_anyway, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self._filters_btn = wx.Button(body, label="Episode Fi&lters...")
@@ -439,7 +447,7 @@ class ShowSettingsWindow:
         show.is_favorite = self._favorite.GetValue()
         show.route_to_inbox = self._route_inbox.GetValue()
         show.auto_queue = self._auto_queue.GetValue()
-        kept_note = self._save_kept_local(show)
+        kept_note = f"{self._save_kept_local(show)} {self._save_share_anyway(show)}".strip()
         self._changed = True
         if changed:
             first = changed[0].say(self._pending[changed[0].id][1])
@@ -470,6 +478,21 @@ class ShowSettingsWindow:
         if kept:
             return f"{show.title} now stays on this device only."
         return f"{show.title} syncs with your other devices again."
+
+    def _save_share_anyway(self, show: PodcastShow) -> str:
+        """Save the private-looking address choice if it changed; what to say, or ""."""
+        from quill.ui.podcasts import sync_scope
+
+        box = getattr(self, "_share_anyway", None)
+        if box is None or bool(box.GetValue()) == self._share_anyway_at_open:
+            return ""
+        share = bool(box.GetValue())
+        if not sync_scope.set_share_anyway(show, share):
+            return "Whether its address is shared could not be saved."
+        self._share_anyway_at_open = share
+        if share:
+            return f"{show.title}'s address is shared with your other devices."
+        return f"{show.title}'s address stays on this device."
 
     def _speed_held(self, show: PodcastShow) -> str:
         """The clause for a saved speed the episode playing did not take, or ""."""

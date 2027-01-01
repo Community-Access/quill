@@ -100,3 +100,35 @@ def test_untrusted_xspf_entity_expansion_is_refused(tmp_path):
     result = read_playlist_text(text, tmp_path / "unsafe.xspf")
     assert result.items == []
     assert result.skipped == 1
+
+
+def test_xspf_locations_are_addresses_so_escaped_names_find_their_files(tmp_path):
+    """A location is a URI: My%20Song.mp3 names "My Song.mp3" beside the playlist."""
+    (tmp_path / "My Song.mp3").write_bytes(b"synthetic audio only")
+    (tmp_path / "50%20off.mp3").write_bytes(b"synthetic audio only")
+    sub = tmp_path / "Caf\u00e9 live"
+    sub.mkdir()
+    (sub / "One & two.mp3").write_bytes(b"synthetic audio only")
+    locations = [
+        "My%20Song.mp3",
+        "My Song.mp3",
+        "50%20off.mp3",
+        "Caf%C3%A9%20live/One%20%26%20two.mp3",
+        "100%.mp3",
+        "bad%00name.mp3",
+        "https://example.org/a%20b.mp3",
+    ]
+    tracks = "".join(
+        f"<track><location>{place.replace('&', '&amp;')}</location></track>" for place in locations
+    )
+    text = f'<playlist xmlns="http://xspf.org/ns/0/"><trackList>{tracks}</trackList></playlist>'
+    result = read_playlist_text(text, tmp_path / "list.xspf")
+    assert [item_path(item) for item in result.items[:5]] == [
+        str(tmp_path / "My Song.mp3"),
+        str(tmp_path / "My Song.mp3"),
+        str(tmp_path / "50%20off.mp3"),
+        str(sub / "One & two.mp3"),
+        str(tmp_path / "100%.mp3"),
+    ]
+    assert result.items[5][1] == ("load", "https://example.org/a%20b.mp3")
+    assert result.skipped == 1

@@ -8,7 +8,7 @@ The keys here are the ones Quill Radio comes with. If you have changed a key, th
 
 ## Contents
 
-- **Your first hour**: Start here. By the end of this track you will have found a station and kept it, you will know the player keys that work in every window, and you will know how to get yourself unstuck.
+- **Your first hour**: Start here. Find a station and keep it, use the player keys that work in every window, and get yourself unstuck when something is not where you expect.
   - Play your first station (5 minutes)
   - Keep a station, and find it tomorrow (4 minutes)
   - The player follows you (6 minutes)
@@ -67,11 +67,11 @@ The keys here are the ones Quill Radio comes with. If you have changed a key, th
 
 ## Your first hour
 
-Start here. By the end of this track you will have found a station and kept it, you will know the player keys that work in every window, and you will know how to get yourself unstuck.
+Start here. Find a station and keep it, use the player keys that work in every window, and get yourself unstuck when something is not where you expect.
 
 ### Play your first station
 
-In five minutes you will have a station playing that you picked yourself. You will open the list of stations, find one that is on the air, and hear it. Along the way you will learn the one move you use everywhere in Quill Radio: arrow to something, press Enter.
+Open the list of stations, find one that is on the air, and hear it. It takes about five minutes, and it uses the one move that works everywhere in Quill Radio: arrow to something, press Enter.
 
 *8 steps, about 5 minutes.*
 
@@ -196,7 +196,7 @@ Next: Do anything by name.
 
 ### Do anything by name
 
-Forgot a key? No problem. You will learn three ways to reach anything without remembering a key: the command palette, the numbered list of places, and a sheet that lists every key you have.
+Forgot a key? There are three ways to reach anything without one: the command palette, the numbered list of places, and a sheet that lists every key you have.
 
 *6 steps, about 4 minutes.*
 
@@ -275,7 +275,7 @@ Lots of ways to find something you will love: browsing, searching every director
 
 ### Wander the browse tree
 
-Get comfortable exploring Browse Stations. You will open folders, learn what a row tells you before you play it, search inside one folder, and tidy away the sources you do not want.
+Explore Browse Stations: open folders, hear what a row tells you before you play it, search inside one folder, and tidy away the sources you do not want.
 
 *8 steps, about 8 minutes.*
 
@@ -321,7 +321,7 @@ Next: Search every directory at once; Find stations by name, tag and country.
 
 ### Search every directory at once
 
-Run one search across every source you have turned on. You will learn how to read the answer, and what it means when a source does not reply in time.
+Run one search across every source you have turned on, read the answer, and find out what it means when a source does not reply in time.
 
 *5 steps, about 5 minutes.*
 
@@ -352,7 +352,7 @@ Next: Find stations by name, tag and country; Find a station by its web address.
 
 ### Find a station by its web address
 
-Some stations are not in any directory. Here you will type the station's own web address into a search box and let Quill Radio find the stream on its page. It is the answer to: I know this station exists, so why can I not find it?
+Some stations are not in any directory. Type the station's own web address into a search box and let Quill Radio find the stream on its page. It is the answer to: I know this station exists, so why can I not find it?
 
 *4 steps, about 4 minutes.*
 
@@ -378,7 +378,7 @@ Next: Add a station nobody lists.
 
 ### Find stations by name, tag and country
 
-Use the search window with separate boxes for name, tag and country. You will also bring back an earlier search in one key, and choose which directories get asked.
+Use the search window with separate boxes for name, tag and country, bring back an earlier search in one key, and choose which directories get asked.
 
 *6 steps, about 6 minutes.*
 
@@ -497,7 +497,7 @@ Next: The catalog on your own disk; When a station will not play.
 
 ### The catalog on your own disk
 
-Find out why browsing is instant and even works with no internet. You will check how up to date your station list is, see what is not stored and why, and update it whenever you like.
+Find out why browsing is instant and even works with no internet. Check how up to date your station list is, see what is not stored and why, and update it whenever you like.
 
 *6 steps, about 5 minutes.*
 
@@ -527,7 +527,7 @@ Your catalog is why Quill Radio still works on a train, and why every folder can
 
 ### When a station will not play
 
-Stations sometimes stop working. You will learn what the status line is telling you, let Quill Radio try to fix a broken address, check that your computer can play sound, and report a station that is really gone.
+Stations sometimes stop working. Read what the status line is telling you, let Quill Radio try to fix a broken address, check that your computer can play sound, and report a station that is really gone.
 
 *6 steps, about 6 minutes.*
 
@@ -536,7 +536,7 @@ Stations sometimes stop working. You will learn what the status line is telling 
 
 2. **Let it repair the address.** Sometimes a station's address in a directory has stopped working. Quill Radio does not just give up. It tries a few things in turn: it looks the player up again, gets a fresh address from the directory, and, if the setting is on, looks on the station's own website for its Listen Live player. If it finds one clear stream, it plays it and remembers it for that favorite.
    - You should hear: Either the station starting after a pause, or how many streams were found for you to choose from.
-   - Worth knowing: The website step is the setting Recover failed streams from the station's website, in Preferences. It is on unless you turn it off, and off in Safe Mode. It only tries once per station each time you run Quill Radio.
+   - Worth knowing: The website step is the setting Recover failed streams from the station's website, in Preferences. It is on unless you turn it off, and off in Safe Mode. It only tries once per station each time you run Quill Radio. To look for a new address yourself, press Shift+F10 on the favorite and choose Repair Stream.
 
 3. **Check whether the problem is this installation.** Audio Health answers one question: is this going to work? It lists which sound player is in use, whether mpv and FFmpeg are there and what you miss without them, where the sound is going, and whether a recording could be saved right now. It does not play anything or open any device, so it is safe to open even while you are recording.
    - Keys: Ctrl+Alt+Shift+M
@@ -795,7 +795,7 @@ From one key that records what is on, to a show that records itself every Tuesda
 
 ### Record what is on now
 
-Record the station you are listening to, stop it, find the file and play it back. You will also learn what the Record item in the status bar is telling you.
+Record the station you are listening to, stop it, find the file and play it back. The Record item in the status bar tells you how it is going.
 
 *8 steps, about 6 minutes.*
 
@@ -833,7 +833,7 @@ Record the station you are listening to, stop it, find the file and play it back
    - You should hear: Recording Settings, then Format and the format chosen now.
    - Worth knowing: You can also set a temporary folder. Recordings are made there and moved when they finish, so you never find a half finished file among your recordings.
 
-One key starts it, the same key stops it, and the file is easy to find. Next, learn how to record a show while you are out.
+One key starts it, the same key stops it, and the file is easy to find. Next, record a show while you are out.
 
 Next: Book a show that has not started yet.
 
@@ -923,7 +923,7 @@ Next: Live in the Recordings list.
 
 ### Live in the Recordings list
 
-The Recordings window works like a music player, and it uses the classic Winamp letter keys. Here you will learn the dozen keys that matter most.
+The Recordings window works like a music player, and it uses the classic Winamp letter keys. These are the dozen that matter most.
 
 *8 steps, about 7 minutes.*
 
@@ -1003,7 +1003,7 @@ Podcasts, audiobooks, YouTube, television and the ACB Media schedule. They all l
 
 ### Follow a podcast
 
-Find a podcast, subscribe to it, see what you have not heard yet, and read a transcript without playing anything. You will also find out what Quill Radio does with podcasts and what QUILL Cast does.
+Find a podcast, subscribe to it, see what you have not heard yet, and read a transcript without playing anything. Quill Radio and QUILL Cast each do part of the job, and this says which does what.
 
 *9 steps, about 8 minutes.*
 
@@ -1050,7 +1050,7 @@ Next: Audiobooks, archives and free music.
 
 ### Audiobooks, archives and free music
 
-Find an audiobook, keep your place in it, and download a whole book while you keep listening. You will also learn which sources let you save things, and why some do not.
+Find an audiobook, keep your place in it, and download a whole book while you keep listening. Some sources let you save things and some do not, and this says why.
 
 *8 steps, about 8 minutes.*
 
@@ -1092,7 +1092,7 @@ Next: YouTube, with no account anywhere.
 
 ### YouTube, with no account anywhere
 
-Turn a YouTube link, playlist or channel into rows you can play, keep as favorites and record. You will also hear plainly what this cannot do.
+Turn a YouTube link, playlist or channel into rows you can play, keep as favorites and record. It also says plainly what this cannot do.
 
 *8 steps, about 7 minutes.*
 
@@ -1403,7 +1403,7 @@ Next: Watch television; YouTube, with no account anywhere.
 
 ### Community Picks, and suggesting one
 
-Add stations and podcasts from a hand-picked list that is kept up to date for you, and suggest something for the list yourself by email. No account and no website needed.
+Add stations and podcasts from a hand-picked list that comes with Quill Radio, and suggest something for the list yourself by email. No account and no website needed.
 
 *5 steps, about 5 minutes.*
 
@@ -1484,6 +1484,7 @@ Heard a song you loved? Here are four ways to find out what it was: ask out loud
 
 3. **Copy it straight to the clipboard.** Copy What's Playing skips the window when all you want is the text, for a search, a note, or a message to whoever told you about the station. It is in the command palette, and the Copy button in the Now Playing window does the same.
    - You should hear: Copied, and the text that went to the clipboard.
+   - Worth knowing: To tell people on Mastodon instead, press Alt+Shift+X. A post opens for you to change, and nothing is sent until you press Post.
 
 4. **Look back at what has played.** Song History lists every song the stations you listened to said they were playing, with the station and the time. It is perfect for when you think of the question ten minutes too late.
    - Keys: Ctrl+Shift+H
@@ -1540,7 +1541,7 @@ Next: Sleeping, waking, and being left alone.
 
 ### Sleeping, waking, and being left alone
 
-Set the radio to switch off by itself, to switch on by itself, and to stop talking to you at night. You will also learn exactly what each one leaves alone.
+Set the radio to switch off by itself, to switch on by itself, and to stop talking to you at night. Each one leaves some things alone, and this says which.
 
 *7 steps, about 6 minutes.*
 
@@ -1611,7 +1612,7 @@ Next: Keep a list of what you heard on ListenBrainz.
 
 ### Keep a list of what you heard on ListenBrainz
 
-Find where scrobbling is turned on, learn exactly what it sends, and where your ListenBrainz token goes. Nothing here needs an account to follow.
+Find where scrobbling is turned on, exactly what it sends, and where your ListenBrainz token goes. Nothing here needs an account to follow.
 
 *5 steps, about 4 minutes.*
 
@@ -1771,7 +1772,7 @@ Next: How much did I actually listen?.
 
 ### How much did I actually listen?
 
-Find out how much you have listened, by station and by network, save it as a spreadsheet, and learn exactly what counts as listening.
+Find out how much you have listened, by station and by network, save it as a spreadsheet, and check exactly what counts as listening.
 
 *6 steps, about 4 minutes.*
 
@@ -1881,7 +1882,7 @@ Next: Keep a moment, and move around inside one.
 
 ### The help that comes with it
 
-Make the most of this tutorials window, and learn which part of the Help menu to use for which question: the control you are on, the user guide, what changed, and what is new.
+Make the most of this tutorials window, and pick the right part of the Help menu for each question: the control you are on, the user guide, what changed, and what is new.
 
 *6 steps, about 4 minutes.*
 

@@ -2,9 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Quill Weather 3.2.0</title>
+  <title>Quill Weather 3.2</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -242,39 +248,57 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-weather-320">Quill Weather 3.2.0</h1>
+<h1 id="quill-weather-32">Quill Weather 3.2</h1>
 <p>It is Friday evening and you are packing for a weekend at your
 sister’s place, three states away. Your own sky is clear, but what about
-hers? Is there a flood watch where she lives? Until now, finding out
-meant adding her town to your saved places, checking it, and remembering
-to tidy it away afterwards. In Quill Weather 3.2.0 you simply ask.</p>
-<p>Open <strong>Weather &gt; Browse Weather Alerts…</strong>, choose
-<strong>Search for a place</strong>, type her town, and press
-<strong>Load Alerts</strong>. Quill Weather checks the official sources
-and tells you, in plain words, what it found and when it looked. Nothing
-is added to your saved places. The same window reaches every National
-Weather Service area in the United States, all of Canada, Norway, and
-the countries that publish through MeteoAlarm, so it works just as well
-for a cousin in Toronto or a holiday in Oslo.</p>
-<p>When the list is long, narrow it down. Choose a severity, pick a
-hazard, or type a word such as a county name, and only the alerts that
-match remain. <strong>Hazard Summary</strong> gives you the short
-version: how many alerts there are for each hazard, and the earliest
-time any of them is due to end. When one alert matters, press Enter on
-it to read the issuer’s own wording and instructions, line by line,
-ready to copy.</p>
-<p>The rest of 3.2.0 makes the places you keep feel more like yours.
-When you add a place you can browse each country’s bundled cities, and
-you can move your saved places into the order you actually use them, so
-Next Place and Previous Place walk the list the way you think about it.
-And if you like your weather short, Compact Report now reaches the
-hourly and daily forecasts, Weather Center, Weather on a Past Date and
-Weather Around Me, with the high, the low and the chance of rain each on
-a line of its own.</p>
-<p>Quill Weather is free for Windows, and version 3.2.0 is being
-prepared now. The <a href="weather-userguide.html">Quill Weather user guide</a>
-walks through each task with the keyboard, and the <a
-href="weather-release-notes-3.2.html">Quill Weather 3.2.0 release notes</a> have
+hers? Is there a flood watch where she lives? In Quill Weather 3.2 you
+simply ask.</p>
+<p>Open <strong>Weather &gt; Browse Weather Alerts…</strong>
+(Ctrl+Alt+Shift+B), choose <strong>Search for a place</strong>, type her
+town, and press <strong>Load Alerts</strong>. Quill Weather checks the
+official sources and tells you what it found and when it looked. Nothing
+is added to your saved places. The same window covers the United States,
+Canada, Norway, and the countries that publish through MeteoAlarm.</p>
+<h2 id="find-the-alert-that-matters">Find the alert that matters</h2>
+<p>When the list is long, choose a severity, pick a hazard, or type a
+word such as a county name. Only the alerts that match remain.
+<strong>Hazard Summary</strong> gives you the short version: how many
+alerts there are for each hazard, and the earliest time any of them is
+due to end. Press Enter on an alert to read the issuer’s own wording and
+instructions, line by line, ready to copy.</p>
+<h2 id="keep-your-places-your-way">Keep your places your way</h2>
+<p>When you add a place you can browse each country’s cities. You can
+also move your saved places into the order you use them, so Next Place
+and Previous Place follow it.</p>
+<p>If you like your weather short, Compact Report puts the high, the low
+and the chance of rain each on a line of its own. It works in the hourly
+and daily forecasts, Weather Center, Weather on a Past Date and Weather
+Around Me.</p>
+<h2 id="trust-the-figures">Trust the figures</h2>
+<p>Current conditions come from a nearby station that suits your place.
+Quill Weather says which station it is, how far away it is, and how much
+higher or lower than you.</p>
+<p><strong>Recent Rain</strong> tells you how much rain and melted snow
+fell in the last 24 hours, and lists nearby volunteer gauges.
+<strong>Next hour</strong> tells you, in clock times, when rain or snow
+is first expected.</p>
+<h2 id="new-in-325-updates-that-talk-to-you">New in 3.2.5: updates that
+talk to you</h2>
+<p>Once you have 3.2.5, later updates open a small window that says what
+is happening and how far it has got. You can cancel while it is safe.
+When Quill Weather opens again, it says which version you now have.</p>
+<p>QuillVille can now install Quill Weather with no pages to answer.
+Closing Quill Weather from the taskbar closes all of it, even when a
+window is waiting for an answer. With JAWS and a braille display, short
+messages clear themselves and the line you were reading comes back.</p>
+<h2 id="get-quill-weather">Get Quill Weather</h2>
+<p>Quill Weather is free for Windows. Get it from the <a
+href="https://www.quillforall.org/weather/#downloads">Quill Weather
+download page</a>. If you already have it, open Help &gt; Check for
+Updates (Ctrl+Alt+U).</p>
+<p>The <a href="weather-userguide.html">Quill Weather user guide</a> walks
+through each task with the keyboard, and the <a
+href="weather-release-notes-3.2.html">Quill Weather 3.2 release notes</a> have
 every detail.</p>
 </main>
 </body>

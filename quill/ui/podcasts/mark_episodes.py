@@ -148,7 +148,7 @@ def choose(host: Any, marks: Marks) -> tuple[set[Key], str] | None:
             for label, method in _ACTIONS
             if not method or callable(getattr(host, method, None))
         ]
-        root.Add(wx.StaticText(dialog, label="Act&ion:"), 0, wx.ALL, 6)
+        root.Add(wx.StaticText(dialog, label="Ac&tion:"), 0, wx.ALL, 6)
         action = wx.Choice(dialog, choices=[label for label, _ in actions], name="Action")
         action.SetSelection(0)
         action.SetHelpText("Choose what to do with the checked episodes.")

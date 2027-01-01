@@ -12,8 +12,10 @@ If you only have five minutes, do this.
 
 1. The first time QUILL starts, the **Personalise QUILL** wizard offers to set
    up your keyboard layout, your profile and any optional features you want. It
-   takes about two minutes. Finish it, or close it and come back later from
-   **Help > Personalise QUILL...** whenever you like.
+   takes about two minutes. If you are not sure what to answer, choose **Just
+   a Text Editor** for the simplest start, or **Writer** for letters, notes and
+   reports. You can change it later with `Alt+Shift+P`, or run the wizard again
+   from **Help > Personalise QUILL...**.
 2. Press `Ctrl+N` to make a new document, or `Ctrl+O` to open one you already
    have.
 3. Type a few lines.

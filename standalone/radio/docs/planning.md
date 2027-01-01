@@ -16,9 +16,9 @@ check.
 ## After 4.0: listening and interoperability work
 
 Parts of this work are in 4.0, all on the Station menu: Radio Receivers...
-(Ctrl+Alt+Shift+F7), Pinned Listening... (Ctrl+Alt+Shift+F8), Mark Live
-Moment (Ctrl+Alt+Shift+F9) and Export for Victor Reader Stream...
-(Ctrl+Alt+Shift+F10). Where an item below says something is complete, it is in
+(Ctrl+Alt+Shift+F7) and Export for Victor Reader Stream...
+(Ctrl+Alt+Shift+F10). Pinned Listening and Mark Live Moment were taken off the
+menu in 4.1.0 until something can play the first and show the second. Where an item below says something is complete, it is in
 4.0; everything else in it is not in 4.0. The issues are the working
 acceptance criteria, and an item is finished only once it has been checked
 with real hardware, receiver operators and screen readers. Credit for the review and ideas:

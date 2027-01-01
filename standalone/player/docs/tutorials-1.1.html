@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Player 1.1.0 keyboard walkthrough</title>
+  <title>QUILL Player 1.1.0 tutorials</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -248,45 +248,172 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-player-110-keyboard-walkthrough">QUILL Player 1.1.0
-keyboard walkthrough</h1>
-<p>This walkthrough describes the development candidate, pending native
-Windows acceptance.</p>
-<h2 id="try-classic-keyboard-mode">Try Classic Keyboard Mode</h2>
-<p>Press Ctrl+Alt+Shift+F6 to enter or leave Classic. F1 opens a
-searchable guide. Alt+E opens Playlist; Alt+G opens Equalizer; Alt+L
-opens Library. Ctrl+Tab cycles between visible classic windows. Escape
-or Ctrl+F4 closes an auxiliary. Ctrl+P and Ctrl+Comma open Preferences.
-The ordinary layout, current track and queue remain intact.</p>
-<h2 id="build-a-playlist-from-marked-tracks">Build a playlist from
-marked tracks</h2>
-<p>Open Mark Tracks from the Playlist menu. Arrow through the list and
-press Space to mark tracks, including non-adjacent ones. Filter by title
-if needed; marks survive filtering. Review the summary, choose Save
-checked as new playlist, and press Apply. The current playlist is
-undisturbed.</p>
-<h2 id="listen-close-and-return">Listen, close, and return</h2>
+<h1 id="quill-player-110-tutorials">QUILL Player 1.1.0 tutorials</h1>
+<p>Each tutorial stands alone, so start with whichever you need. Where a
+step has something to hear, it says what, and what to do if you hear
+something else. Your screen reader may add its own words.</p>
+<p>To stop sound at any time, press Escape to get to the Deck, then
+V.</p>
+<h2 id="listen-close-and-carry-on-tomorrow">Listen, close, and carry on
+tomorrow</h2>
 <ol type="1">
-<li>Open a local file with Ctrl+O. Play with X, pause with C. Add tracks
-using Shift+Insert on the visible playlist.</li>
-<li>Exit with Ctrl+Q, then launch Player again. By default, the last
-local track opens paused with its saved time. Press X to continue.</li>
-<li>Press Ctrl+Comma for Preferences, choose Startup, and choose one of
-the three startup behaviors. Press F1 on the choice for help, and select
-OK to save. Cancel keeps the existing setting.</li>
-<li>To discard the session, use the File menu’s Forget Last Session
-command. Existing per-file positions are not removed. If media is moved
-or changed, open it again explicitly rather than restoring the wrong
-track.</li>
+<li>Press Ctrl+O, choose an audio file on this computer, and press
+Enter. You should hear “Loaded” and its length.</li>
+<li>Press X to play it.</li>
+<li>After a minute, press Ctrl+Q to exit.</li>
+<li>Open QUILL Player again. You should hear “Resuming where you left
+off, at” and the time. The file itself is silent: it is paused.</li>
+<li>Press X. You should hear “Playing”, and the audio from where you
+left it.</li>
 </ol>
-<h2 id="open-a-file-with-player">Open a file with Player</h2>
-<p>Install Player, open Preferences, and choose Set as Default Media
-Player. In Windows Settings &gt; Apps &gt; Default apps, search for
-QUILL Player and choose the file extensions you want. Alternatively use
-Open with on an audio file in File Explorer. If the app is already
-running, it receives that explicit file. The portable edition is not
-registered and existing defaults stay unchanged unless you select a new
-one in Windows.</p>
+<p>If Player opens empty instead, check two things. Open Preferences
+(Ctrl+,), choose Startup, and make sure <strong>When Player
+starts</strong> is not set to Start fresh. Then make sure the file is on
+this computer and not on a network: network files and web addresses are
+not restored.</p>
+<p>To have it play by itself next time, choose <strong>Restore and
+resume playback</strong> on the same page, then OK.</p>
+<h2 id="try-classic-keyboard-mode">Try Classic Keyboard Mode</h2>
+<p>Open a book or an album first, so there is something to control.</p>
+<h3 id="go-in-look-around-and-come-back">Go in, look around and come
+back</h3>
+<ol type="1">
+<li>Press Ctrl+Alt+Shift+F6. You should hear “Classic Keyboard Mode. F1
+for keys. Ctrl+Alt+Shift+F6 restores normal view.”</li>
+<li>Press Up and Down. You should hear the volume change.</li>
+<li>Press F1. A search box opens. Type “playlist”, press Tab twice to
+reach the results, and read them with the arrow keys. Press Escape to
+close it.</li>
+<li>Press Alt+E. You are in a window titled Classic Playlist. Move with
+the arrow keys and press Enter on a track to play it.</li>
+<li>Press Alt+G. You are in the Classic Equalizer, on one line that
+reads your settings.</li>
+<li>Press 1 to raise the lowest band, then Q to lower it again. You
+should hear its new level each time.</li>
+<li>Press Ctrl+Tab until you are back on the Deck.</li>
+<li>Press Ctrl+Alt+Shift+F6. You should hear “Classic Keyboard Mode off.
+Normal layout restored.”</li>
+</ol>
+<p>If you lose your way, press Alt+W. It always goes to the Deck.</p>
+<h3 id="move-through-a-books-chapters">Move through a book’s
+chapters</h3>
+<ol type="1">
+<li>With a book that has chapters open, press Ctrl+Alt+Shift+F6 to enter
+Classic.</li>
+<li>Press Ctrl+Alt+Right. You should hear the next chapter’s title.</li>
+<li>Press Ctrl+Alt+Left to go back.</li>
+<li>Press Enter on the Deck. You should hear where you are, with
+“Chapter 2 of 12” or similar.</li>
+<li>Press Ctrl+Alt+Shift+F5 for the list of chapters, if the book is one
+file. Press Escape to leave it without changing anything.</li>
+</ol>
+<p>If you hear “This item has no chapters.”, the file has no chapter
+marks. Try another book.</p>
+<h2 id="make-a-playlist-from-a-few-favorites">Make a playlist from a few
+favorites</h2>
+<ol type="1">
+<li>Press Shift+L and choose a folder of music.</li>
+<li>Press Ctrl+Alt+Shift+T. Mark Tracks opens with focus in the list of
+tracks.</li>
+<li>Press Space on a track you like. You should hear “checked”.</li>
+<li>Arrow to others and press Space on each one. They need not be next
+to each other.</li>
+<li>Press Tab until you reach <strong>Checked summary</strong>. You
+should hear how many are checked and how long they run.</li>
+<li>Press Tab to <strong>Action</strong>. It starts on <strong>Save
+checked as new playlist</strong>, so leave it.</li>
+<li>Tab to <strong>Apply</strong> and press Enter. Type a name and save.
+You should hear “Saved 3 checked tracks as Favorites.m3u8.”, with your
+own number and name.</li>
+</ol>
+<p>If Player says that file already exists, choose a new name. Mark
+Tracks never replaces a playlist.</p>
+<h2 id="hear-three-chapters-and-stop">Hear three chapters and stop</h2>
+<ol type="1">
+<li>Open an audiobook that is one file with chapters, such as an
+M4B.</li>
+<li>Press Ctrl+Alt+Shift+F5. A list of chapters opens, and every one is
+checked.</li>
+<li>Press Alt+L to clear them all.</li>
+<li>Press Space on three chapters. <strong>Checked chapter
+count</strong> should say “3 of” and the number in your book.</li>
+<li>Press Alt+S to start. You should hear “Playing checked chapters.”,
+then the first one.</li>
+<li>When the third ends, you should hear “Checked chapters finished.”,
+and Player pauses.</li>
+</ol>
+<p>If you hear “Turn off Plugins before playing checked chapters.”,
+press Ctrl+Alt+Shift+U to turn them off and start again at step 2. If
+you hear that checked playback supports one audio file, your book is
+made of several files and cannot be used here; use Mark Tracks to choose
+its files.</p>
+<h2 id="repair-a-playlist-after-moving-your-music">Repair a playlist
+after moving your music</h2>
+<ol type="1">
+<li>Press Ctrl+Alt+O and open the playlist. If some files have moved,
+you should hear how many are missing.</li>
+<li>Press Ctrl+Alt+Shift+O for Relocate Missing Tracks.</li>
+<li>Choose <strong>Map a moved folder</strong>.</li>
+<li>Give the old folder, the one the playlist expects, then choose the
+new one.</li>
+<li>A window called Review Track Relocation opens. Read the old and new
+places with the arrow keys.</li>
+<li>If they are right, choose <strong>Apply reviewed matches</strong>.
+You should hear “Relocated”, the number of tracks, and that Ctrl+Z
+undoes it.</li>
+<li>Press Ctrl+S and save under a new name, to keep both versions.</li>
+</ol>
+<p>If tracks are unmatched, their names or subfolders changed in the
+move. Run it again and choose <strong>Locate one track</strong> for
+each.</p>
+<h2 id="play-something-from-file-explorer">Play something from File
+Explorer</h2>
+<p>You need the installed Player for this; a portable copy does not add
+these commands.</p>
+<ol type="1">
+<li>In File Explorer, move to an audio file.</li>
+<li>Press Shift+F10. On Windows 11, choose <strong>Show more
+options</strong>.</li>
+<li>Choose <strong>Play with QUILL Player</strong>. It should start from
+the beginning.</li>
+<li>Go back to File Explorer, move to another file, and choose
+<strong>Play Next in QUILL Player</strong> the same way. The first file
+should keep playing, and the new one follow it.</li>
+</ol>
+<p>If the commands are not there, open Preferences in Player, choose
+Windows Integration, and make sure they are checked in <strong>Explorer
+actions</strong>.</p>
+<h2 id="make-quill-player-your-default">Make QUILL Player your
+default</h2>
+<ol type="1">
+<li>In the installed Player, press Ctrl+, and choose <strong>Windows
+Integration</strong>.</li>
+<li>Choose <strong>Set as Default Media Player…</strong>. Windows
+Settings should open, and you should hear what to do there.</li>
+<li>In Settings, open Apps, then Default apps, and search for QUILL
+Player.</li>
+<li>Choose QUILL Player for each kind of file you want, such as
+.mp3.</li>
+<li>Press Enter on a file of that kind in File Explorer. Player should
+open and play it.</li>
+</ol>
+<p>Only you can change this. Installing Player never changes your
+defaults.</p>
+<h2 id="get-your-sound-back-after-unplugging-a-headset">Get your sound
+back after unplugging a headset</h2>
+<ol type="1">
+<li>In Player, press Ctrl+Shift+K and choose your headset. Press X to
+play.</li>
+<li>Unplug it. Player should pause and say that the selected device
+became unavailable.</li>
+<li>Plug it in again. You should hear “Selected output is available
+again. Choose Audio Output Device to retry.”</li>
+<li>Press Ctrl+Shift+K, choose the headset again, and press X. Playback
+should carry on from the same place.</li>
+</ol>
+<p>To skip step 4, open Preferences, go to Sound and Effects, choose
+<strong>Audio Output Recovery…</strong>, and choose the setting that
+waits for the selected device. Then only X is needed.</p>
 </main>
 </body>
 </html>

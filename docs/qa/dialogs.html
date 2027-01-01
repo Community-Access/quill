@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL dialog regression checklist</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -869,72 +875,74 @@ dialogs</h2>
 <p>These open only from inside another dialog or flow. Test each by
 reaching its parent first.</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />Recent Rain Details (from Quill
+<li><p><label><input type="checkbox" />Recent Rain Details (from Quill
 Weather: choose Recent Rain in Show weather, then Rain Details): 24-hour
 window-end choice, read-only details, Copy Rain Details and Close;
 initial focus in details, copy keeps focus on Copy, Escape
-closes</label></li>
-<li><label><input type="checkbox" />Cast Notes Reader find prompt:
-Search in the Notes Reader window</label></li>
-<li><label><input type="checkbox" />Add or Edit Watch Profile (from
-Watch Folder Profiles)</label></li>
-<li><label><input type="checkbox" />Browse for folder (from Add or Edit
-Watch Profile)</label></li>
-<li><label><input type="checkbox" />Watch profile dry-run preview (from
-Add or Edit Watch Profile, Preview (dry run) button)</label></li>
-<li><label><input type="checkbox" />Select font for HTML headings (from
-Heading Organizer)</label></li>
-<li><label><input type="checkbox" />Rename list item (from List
-Manager)</label></li>
-<li><label><input type="checkbox" />New list item (from List
-Manager)</label></li>
-<li><label><input type="checkbox" />Confirm list deletion (from List
-Manager)</label></li>
-<li><label><input type="checkbox" />New macro name (from Manage
-Macros)</label></li>
-<li><label><input type="checkbox" />Confirm profile option (from
-Profiles and Features)</label></li>
-<li><label><input type="checkbox" />Rename profile (from Profiles and
-Features)</label></li>
-<li><label><input type="checkbox" />Select profile template (from
-Profiles and Features)</label></li>
-<li><label><input type="checkbox" />Export profile (from Profiles and
-Features)</label></li>
-<li><label><input type="checkbox" />Import profile (from Profiles and
-Features)</label></li>
-<li><label><input type="checkbox" />Review AI Changes (from Ask Quill
+closes</label></p></li>
+<li><p><label><input type="checkbox" />Cast Notes Reader find prompt:
+Search in the Notes Reader window</label></p></li>
+<li><p><label><input type="checkbox" />Add or Edit Watch Profile (from
+Watch Folder Profiles)</label></p></li>
+<li><p><label><input type="checkbox" />Browse for folder (from Add or
+Edit Watch Profile)</label></p></li>
+<li><p><label><input type="checkbox" />Watch profile dry-run preview
+(from Add or Edit Watch Profile, Preview (dry run)
+button)</label></p></li>
+<li><p><label><input type="checkbox" />Select font for HTML headings
+(from Heading Organizer)</label></p></li>
+<li><p><label><input type="checkbox" />Rename list item (from List
+Manager)</label></p></li>
+<li><p><label><input type="checkbox" />New list item (from List
+Manager)</label></p></li>
+<li><p><label><input type="checkbox" />Confirm list deletion (from List
+Manager)</label></p></li>
+<li><p><label><input type="checkbox" />New macro name (from Manage
+Macros)</label></p></li>
+<li><p><label><input type="checkbox" />Confirm profile option (from
+Profiles and Features)</label></p></li>
+<li><p><label><input type="checkbox" />Rename profile (from Profiles and
+Features)</label></p></li>
+<li><p><label><input type="checkbox" />Select profile template (from
+Profiles and Features)</label></p></li>
+<li><p><label><input type="checkbox" />Export profile (from Profiles and
+Features)</label></p></li>
+<li><p><label><input type="checkbox" />Import profile (from Profiles and
+Features)</label></p></li>
+<li><p><label><input type="checkbox" />Review AI Changes (from Ask Quill
 Chat, when approving an AI replacement that differs from the
-selection)</label></li>
-<li><label><input type="checkbox" />Copilot answer choice (from Do a
-Document Task, when Copilot asks a question with choices)</label></li>
-<li><label><input type="checkbox" />Copilot custom answer (from Copilot
-answer choice, Enter a different answer; or a freeform-only
-question)</label></li>
-<li><label><input type="checkbox" />Add custom prompt (from Prompt
-Studio)</label></li>
-<li><label><input type="checkbox" />Run Python (from Tools, Python
-sandbox)</label></li>
-<li><label><input type="checkbox" />Confirm download model (from AI
-Model Settings)</label></li>
-<li><label><input type="checkbox" />Browse sticky note import and export
-(from Sticky Notes)</label></li>
-<li><label><input type="checkbox" />Add sticky note from document (from
-Sticky Notes)</label></li>
-<li><label><input type="checkbox" />Spell check ignore and learn (from
-Spell Check)</label></li>
-<li><label><input type="checkbox" />Confirm item deletion (from YAML
-Structure Editor)</label></li>
-<li><label><input type="checkbox" />Regex Helper (from
-Tools)</label></li>
-<li><label><input type="checkbox" />Update downloaded (from Check for
-Updates, after a successful download)</label></li>
-<li><label><input type="checkbox" />Remove Quillin confirm (from
-Quillins Manager, Remove… button)</label></li>
-<li><label><input type="checkbox" />Quillin permission request (from
+selection)</label></p></li>
+<li><p><label><input type="checkbox" />Copilot answer choice (from Do a
+Document Task, when Copilot asks a question with
+choices)</label></p></li>
+<li><p><label><input type="checkbox" />Copilot custom answer (from
+Copilot answer choice, Enter a different answer; or a freeform-only
+question)</label></p></li>
+<li><p><label><input type="checkbox" />Add custom prompt (from Prompt
+Studio)</label></p></li>
+<li><p><label><input type="checkbox" />Run Python (from Tools, Python
+sandbox)</label></p></li>
+<li><p><label><input type="checkbox" />Confirm download model (from AI
+Model Settings)</label></p></li>
+<li><p><label><input type="checkbox" />Browse sticky note import and
+export (from Sticky Notes)</label></p></li>
+<li><p><label><input type="checkbox" />Add sticky note from document
+(from Sticky Notes)</label></p></li>
+<li><p><label><input type="checkbox" />Spell check ignore and learn
+(from Spell Check)</label></p></li>
+<li><p><label><input type="checkbox" />Confirm item deletion (from YAML
+Structure Editor)</label></p></li>
+<li><p><label><input type="checkbox" />Regex Helper (from
+Tools)</label></p></li>
+<li><p><label><input type="checkbox" />Update downloaded (from Check for
+Updates, after a successful download)</label></p></li>
+<li><p><label><input type="checkbox" />Remove Quillin confirm (from
+Quillins Manager, Remove… button)</label></p></li>
+<li><p><label><input type="checkbox" />Quillin permission request (from
 running a third-party Quillin that requests a consent-gated capability:
-fs.read, fs.write, or net)</label></li>
-<li><label><input type="checkbox" />Site editor sub-dialog (from Manage
-Remote Sites, New site… or Edit site… button)</label></li>
+fs.read, fs.write, or net)</label></p></li>
+<li><p><label><input type="checkbox" />Site editor sub-dialog (from
+Manage Remote Sites, New site… or Edit site… button)</label></p></li>
 </ul>
 <h2 id="w-power-tools-and-recirculated-editor-conveniences">W. Power
 Tools and recirculated editor conveniences</h2>
@@ -1030,13 +1038,6 @@ waits for confirmation</li>
 <li>Save Receiver Preset keeps a stable named frequency, mode and
 filter</li>
 </ul></li>
-<li><label><input type="checkbox" />Pinned Listening: Station &gt;
-Pinned Listening (<code>Ctrl+Alt+Shift+F8</code>) — add/remove named
-slots, confirm targets, and refuse unavailable or empty
-slots</label></li>
-<li><label><input type="checkbox" />Mark Live Moment: Station &gt; Mark
-Live Moment (<code>Ctrl+Alt+Shift+F9</code>) — start and end a named
-moment, then review or hand off the exact start/end section</label></li>
 </ul>
 <h2 id="z-quill-radio-station-websites">Z. QUILL Radio station
 websites</h2>

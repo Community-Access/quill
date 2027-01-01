@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import wx
 
-from quill.apps.radio_receiver_menu import _append_dial_menu
+from quill.apps.radio_receiver_menu import _append_dial_menu, append_receiver_item
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
 
 
@@ -53,4 +53,20 @@ def test_every_dial_row_advertises_a_key_and_drives_the_session(wx_session_app):
     assert scanner.scan.call_count == 2
     scanner.stop.assert_called_once()
     scanner.find_prompt.assert_called_once()
+    frame.Destroy()
+
+
+def test_commands_with_nothing_behind_them_are_not_offered(wx_session_app):
+    """Pinned Listening could play nothing, and no window showed a live moment."""
+    from quill.core.command_catalogue import radio
+
+    frame = wx.Frame(None)
+    station_menu = wx.Menu()
+    append_receiver_item(station_menu, _host(frame, Mock(), Mock()))
+    labels = [item.GetItemLabelText() for item in station_menu.GetMenuItems()]
+    assert labels == ["Radio Receivers...", "Receiver Dial"]
+    unfinished = {"radio.pinned_playback", "radio.mark_live_moment"}
+    assert not unfinished & set(RADIO_KEYMAPS)
+    source = radio.__loader__.get_source(radio.__name__)
+    assert not any(command in source for command in unfinished)
     frame.Destroy()

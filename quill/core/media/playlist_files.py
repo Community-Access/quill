@@ -73,6 +73,23 @@ def _reference(result: PlaylistRead, raw: str, title: str, folder: Path) -> None
     result.items.append((title or name, item[1]))
 
 
+def _xspf_location(raw: str, folder: Path) -> str:
+    """An XSPF ``location`` is a URI, so ``My%20Song.mp3`` names ``My Song.mp3``.
+
+    Web and ``file:`` addresses are left for :func:`_reference`. Some players
+    write plain file names, so a file really called ``50%20off.mp3`` still wins.
+    """
+    line = raw.strip()
+    if "%" not in line or "://" in line or line.lower().startswith("file:"):
+        return line
+    try:
+        if Path(parse_local_reference(line, folder)).is_file():
+            return line
+    except (OSError, ValueError):
+        pass
+    return unquote(line)
+
+
 def _m3u(text: str, folder: Path) -> PlaylistRead:
     result = PlaylistRead()
     title = ""
@@ -110,7 +127,8 @@ def read_playlist_text(text: str, path: Path) -> PlaylistRead:
             if track.tag.rsplit("}", 1)[-1] != "track":
                 continue
             fields = {child.tag.rsplit("}", 1)[-1]: child.text or "" for child in track}
-            _reference(result, fields.get("location", ""), fields.get("title", ""), path.parent)
+            location = _xspf_location(fields.get("location", ""), path.parent)
+            _reference(result, location, fields.get("title", ""), path.parent)
         return result
     return _m3u(text, path.parent)
 

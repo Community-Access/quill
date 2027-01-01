@@ -156,7 +156,7 @@ class CastViewMenuMixin:
         from quill.core.podcasts import places as places_model
 
         find_id = wx.NewIdRef()
-        view_menu.Append(find_id, "&Find\tCtrl+F")
+        self._area_row(view_menu, "find", find_id, "&Find\tCtrl+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.focus_library_find(), id=find_id)
         self._keep_menu_ids(find_id)
         rows = {
@@ -274,6 +274,10 @@ class CastViewMenuMixin:
             ("title_za", "&Descending (Z to A)"),
             ("custom", "&Custom Order"),
         ):
+            # Custom order goes with Folders, unless it is the order in force.
+            if mode == "custom" and not self._cast_area_visible("folders"):
+                if self._podcast_library.settings.show_sort_mode != "custom":
+                    continue
             mode_id = wx.NewIdRef()
             self._sort_mode_menu_ids[mode] = mode_id
             sort_menu.AppendRadioItem(mode_id, label)
@@ -290,9 +294,12 @@ class CastViewMenuMixin:
         # Check the item itself, never by id: a menu searches its submenus by
         # id, and an id the pool hands out again can name a submenu row there,
         # which wx refuses to check (seen on a Quillins rebuild of the bar).
-        library.AppendCheckItem(
-            self._hide_caught_up_item_id, "Hide Caught-&Up Podcasts\tCtrl+Shift+H"
-        ).Check(self._podcast_history.hide_caught_up)
+        # Kept while it is hiding something, whatever the switch says: this row
+        # is the way to get those podcasts back.
+        if self._cast_area_visible("caught_up") or self._podcast_history.hide_caught_up:
+            library.AppendCheckItem(
+                self._hide_caught_up_item_id, "Hide Caught-&Up Podcasts\tCtrl+Shift+H"
+            ).Check(self._podcast_history.hide_caught_up)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_hide_caught_up(), id=self._hide_caught_up_item_id
         )
@@ -306,9 +313,13 @@ class CastViewMenuMixin:
         # Every layout and order for the library and the Inbox in one window
         # whose choices take effect as they are made (Jeff, 2026-10-03).
         arrange_id = wx.NewIdRef()
-        library.Append(arrange_id, "&Rearrange Library and Inbox...\tCtrl+Shift+R")
+        rearrange = "&Rearrange Library and Inbox...\tCtrl+Shift+R"
+        self._area_row(library, "folders", arrange_id, rearrange)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_library_view(), id=arrange_id)
         self._keep_menu_ids(self._hide_caught_up_item_id, scope_id, arrange_id)
+        if not library.GetMenuItemCount():
+            library.Destroy()
+            return  # every row switched off: no empty submenu
         view_menu.AppendSubMenu(
             library,
             "Library a&nd Inbox",
@@ -326,9 +337,10 @@ class CastViewMenuMixin:
 
     def _append_appearance_items(self, view_menu: wx.Menu) -> None:
         self._status_bar_item_id = wx.NewIdRef()
-        view_menu.AppendCheckItem(self._status_bar_item_id, "Show Status &Bar\tCtrl+Shift+B").Check(
-            self._podcast_history.show_status_bar
-        )
+        if self._cast_area_visible("status_bar"):
+            view_menu.AppendCheckItem(
+                self._status_bar_item_id, "Show Status &Bar\tCtrl+Shift+B"
+            ).Check(self._podcast_history.show_status_bar)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_cast_status_bar(), id=self._status_bar_item_id
         )
@@ -354,10 +366,18 @@ class CastViewMenuMixin:
         return menu_mode.normalize_mode(getattr(self._podcast_history, "menu_mode", ""))
 
     def _cast_shows_row(self, row: str) -> bool:
-        """Whether an advanced row is built. What ``_build_menu_bar`` asks."""
-        from quill.core.podcasts.interface_profiles import advanced_visible
+        """Whether an advanced row is built. What ``_build_menu_bar`` asks.
 
-        return advanced_visible(self._podcast_library, row, self._cast_menu_mode())
+        Both layers: the mode or interface profile shows it, and its feature is
+        on in Customize Features, so the menu and the palette never disagree.
+        """
+        from quill.core.podcasts.interface_profiles import ADVANCED_AREA, advanced_visible
+
+        # An area the interface profiles made up (advanced_tools) is no switch,
+        # so it is never in the switched-off set.
+        return self._cast_area_enabled(ADVANCED_AREA.get(row, "")) and advanced_visible(
+            self._podcast_library, row, self._cast_menu_mode()
+        )
 
     def _toggle_advanced_menus(self) -> None:
         """Switch the mode, save it, and rebuild the bar so it takes effect now.

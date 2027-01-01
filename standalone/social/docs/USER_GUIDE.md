@@ -1,121 +1,271 @@
-# QUILL Social — User Guide
-**Every conversation within reach.**
+# QUILL Social User Guide
 
-QUILL Social is not just a social media client; it is a professional social operating environment. Designed from the ground up for screen-reader users and those who value a calm, organized, and powerful workspace, QUILL Social brings Mastodon, Bluesky, and GitHub together into a single, accessibility-first experience.
+QUILL Social reads your Mastodon and Bluesky timelines, Lemmy servers and news
+feeds in one window, with one set of keys. You can write posts with it too. It is
+made for people who use a screen reader and a keyboard.
 
----
+This is version 0.3. Reading works well. Some of the writing and planning
+features are early, and this guide says which. See
+[What does not work yet](#what-does-not-work-yet).
 
-## 1. Getting Started
+## Your first ten minutes
 
-Press **F1** in the main window to open the keyboard guide. In a Social dialog, move to a control with Tab and press **F1** for help with that control. Press Escape to return to the dialog.
+1. Open QUILL Social. A new copy starts with a **Demo timeline**, so there is
+   something to read. Its posts are samples, and the window title ends with
+   "(demo)".
+2. Press **Tab** until you reach the **Timeline** list.
+3. Press **Down** and **Up** to move between posts.
+4. Press **Right** and **Left** to hear one part of a post at a time: who wrote
+   it, the text, the time and the rest.
+5. Press **Tab** to read the whole post in **Details**.
+6. Press **Ctrl+Shift+A** to add an account of your own, or **Ctrl+Shift+N** to
+   add a news feed.
+
+Press **F1** in the main window for the list of keys. In any other window, move
+to a control and press **F1** for help with it.
 
 ### Installing
-Setup offers **Create a desktop icon**; it starts unchecked, and an update keeps whatever you chose last time. The last page has **Launch QUILL Social now**, already checked, so QUILL Social opens when you choose **Finish**.
 
-### The Accessibility-First Experience
-QUILL Social is built for the blind and low-vision community. It prioritizes keyboard navigation, semantic structure, and clear textual state over visual cues.
-- **Screen Reader Support**: Fully optimized for JAWS, NVDA, and Narrator.
-- **Textual State**: No critical information is conveyed by color or icons alone.
-- **Focus Management**: Focus is stable and predictable; it never "disappears" or jumps unexpectedly.
+Setup offers **Create a desktop icon**. It starts unchecked, and an update keeps
+whatever you chose last time. The last page has **Launch QUILL Social now**,
+already checked, so QUILL Social opens when you choose **Finish**.
 
-### The demo timeline
-A new installation starts with a local demo account, "You (demo)", so every
-feature can be tried before you add a real one. While it is your only account,
-the window title ends with "(demo)", and QUILL Social says when it starts:
-"QUILL Social ready. Demo timeline only. Add Account (Ctrl+Shift+A) connects
-Mastodon or Bluesky." The same sentence is on the status bar.
+There is also a portable ZIP. Unpack it anywhere; it keeps its settings in its
+own data folder.
 
-### Account Management
-Connect to multiple identities across different networks:
-- **Supported Networks**: Mastodon (federated), Bluesky (AT Protocol), and GitHub.
-- **Secure Storage**: Credentials are stored in the Windows Credential Manager (keyring). The application database stores only references, ensuring your tokens never sit in plain text.
-- **Multi-Account Workspaces**: Group accounts into Workspaces (e.g., "Personal", "Professional", "Project") to keep your digital identities separate and organized.
+## Add an account
 
----
+Choose **File > Add Account...** (Ctrl+Shift+A) and pick a **Network**.
 
-## 2. The Social Reader
+### Mastodon, Pixelfed, GoToSocial and Firefish
 
-### Timelines and Unified Views
-Navigate your social world without switching apps:
-- **Unified Home**: A single, accessible stream of content from all your connected accounts.
-- **Network-Specific Views**: Access Home, Local, Federated, and Hashtag timelines for Mastodon, or Custom Feeds and Starter Packs for Bluesky.
-- **Unified Attention**: One place for all Mentions, Replies, and Notifications across all networks.
-- **Customizable Rows**: Configure exactly which fields are spoken or displayed (e.g., Author, Network, Visibility, Engagement) and save these profiles.
-- **A timeline that stays still**: When posts arrive in the background, or the scheduler publishes, the list changes around you without moving you. You stay on the same post, on the same line, and it is not marked read again. New posts wait: you hear "3 new posts. Press F5 to show them." once, and they join the list when you press **F5** (**Tools > Refresh**), which then says how many arrived. If the post you were on has gone, you hear "The post by ... is no longer in the list." and you are on the post that took its place. A post you have just read stays where it is in the Unread view until you leave it.
+1. In **Server / instance**, pick or type your server, such as mastodon.social.
+2. Type your **Handle**.
+3. Choose **Sign in with browser**. Your server's page should open in your
+   browser.
+4. Approve access there, and copy the code it shows.
+5. Come back and paste it in **Authorization code**.
+6. Choose **Finish sign-in**.
+7. Choose **Verify connection**. You should hear that it connected. If not, the
+   **Status** line says why.
+8. Choose **OK**, then press **F5** to fetch your posts.
 
-### The "Catch-Up" Experience
-Manage social overload with precision:
-- **Position Recovery**: The app remembers exactly where you left off in every feed.
-- **Catch-Up Mode**: Review unread content chronologically, grouped by person or conversation, with optional AI summaries to get the gist before diving in.
-- **Gap Detection**: The system detects if posts were missed during a session and offers to load the missing range.
+### Bluesky
 
-### Conversations and Threads
-- **Thread Navigation**: Move through complex conversations with a clear sense of hierarchy and thread position. A refresh in the background never takes you out of a conversation you have open.
-- **Conversation Tools**: Save entire threads to your library, export them as Markdown, or turn a conversation into a GitHub issue.
+1. Choose **bluesky** in the Network list.
+2. Type your full **Handle**, such as name.bsky.social.
+3. Choose **Open app password page**, and make an app password there. Do not use
+   your main password.
+4. Paste it in **access token / app password**.
+5. Choose **Verify connection**, then **OK**, then press **F5**.
 
----
+Only accounts on bsky.social can sign in for now.
 
-## 3. The Social Composer
+### Lemmy, and the practice network
 
-### Expressive Composition
-Write with power and precision:
-- **Intelligent Thread Splitting**: Write long-form content in one go. The "Intelligent Splitter" automatically breaks text into valid network segments, respecting paragraph boundaries and avoiding the breaking of links or mentions.
-- **Cross-Network Variants**: Write a post once and create tailored versions for Mastodon and Bluesky, adjusting hashtags, mentions, and media for each network.
-- **Native Composer Features**: Support for content warnings, visibility settings (Public, Limited, Private), polls, and thread gates.
-- **Accessibility Check**: Use the built-in check to ensure your post has alt text and a clear structure before publishing.
+- **lemmy** needs only the server, such as lemmy.world. QUILL Social reads that
+  server's newest posts. There is no sign-in, and you cannot post or vote.
+- **mock** is a practice network on your own computer.
 
-### Drafts and Preservation
-- **Auto-Save**: Frequent local saves ensure you never lose a thought, even during a crash or network failure.
-- **Version History**: Track changes to your drafts and restore previous versions.
+Your token or app password is kept in Windows Credential Manager, never in QUILL
+Social's own files. There is no command to remove an account yet.
 
----
+## Read your timeline
 
-## 4. The Publishing Studio
+The main window has four parts: the **Navigation** tree, the **Search** box, the
+**Timeline** list and **Details**. **Tab** and **Shift+Tab** move between them.
 
-### Buffer-Class Scheduling
-Move from "posting" to "publishing" with a professional studio:
-- **Queues and Calendars**: Organize content into queues and view your upcoming posts in an accessible agenda or calendar.
-- **Campaigns**: Group posts into themed campaigns with specific goals, hashtags, and media sets.
-- **Scheduling Tiers**:
-    - **Native**: Use the server's own scheduling (where available).
-    - **Local**: QUILL Social publishes the post for you while the app is running.
-    - **Cloud**: (Optional) Reliable offline delivery and recurring post management.
-- **Optimal-Time Suggestions**: Receive data-driven suggestions on the best time to post for maximum engagement.
+Choose a place in the Navigation tree:
 
-### Approval Workflows
-For professional and team use:
-- **Approval States**: Move content from `Idea` -> `Draft` -> `Awaiting Approval` -> `Scheduled`.
-- **Role-Based Access**: Define who can contribute, review, and publish.
+- **Home**: **Unified Home** is every account and feed together. **Unread** is
+  what you have not read.
+- **Attention**: **Flagged** is the posts you flagged. **Mentions** and
+  **Notifications** are early; see [What does not work yet](#what-does-not-work-yet).
+- **Library**: **Bookmarks** and **Favourites**.
+- **Publishing**: **Drafts**, **Queue**, **Scheduled**, **Failed** and **Sent**.
+- **Discover**: **Search Results** and **Catch Up**.
+- **GitHub**: sample items only, for now.
+- **Feeds** and **Smart Folders** appear once you have some.
 
----
+QUILL Social remembers your place in each one.
 
-## 5. The Social Library & Organization
+### New posts never move you
 
-### A Place for Everything
-Stop relying on network bookmarks and start building a personal knowledge base:
-- **Manual Folders**: Organize posts, threads, profiles, and GitHub issues into nested folders.
-- **Smart Folders**: Create automatic collections based on rules (e.g., "All posts with audio," "Unreplied mentions," or "AI-classified as Research").
-- **Private Notes**: Attach personal, private annotations to any profile or post. These are local-only and never posted to the network.
-- **Saved Replies & Templates**: Store frequently used responses and templates with support for variables and network-specific signatures.
+News feeds are checked in the background. Press **F5** (**Tools > Refresh**) to
+fetch new posts from Mastodon, Bluesky and Lemmy.
 
----
+When posts arrive behind you, you stay on the same post. You hear, for example,
+"3 new posts. Press F5 to show them." Press F5, and they join the list. If the
+post you were on has gone, you hear that it is no longer in the list, and you are
+on the one that took its place. A post you have just read stays in the Unread
+view until you leave it.
 
-## 6. Media and The QUILL Ecosystem
+### Act on a post
 
-### Integrated Media Player
-- **First-Class Playback**: Powered by libmpv for high-performance audio and video.
-- **Accessible Transcripts**: Read supplied transcripts or generate private ones. Jump playback directly to a specific line of text.
-- **Time-Point Beacons**: Mark exact moments in an audio clip or video and save them as "Beacons" for instant retrieval.
+| Key | What it does |
+|---|---|
+| Ctrl+G | Opens the conversation, from the posts already on your computer |
+| Ctrl+O | Opens every link in the post in your browser |
+| Ctrl+K | Marks it read |
+| Alt+. and Alt+, | Moves to the next and the previous unread post |
+| Ctrl+F | Favourite. Press again to undo |
+| Alt+B | Bookmark. Press again to undo |
+| Ctrl+Shift+R | Boost or repost. Press again to undo |
+| Ctrl+Shift+G | Flags it for follow-up. Press again to undo |
+| F7 | Checks it for missing picture descriptions and similar problems |
+| Ctrl+Shift+Q | Send to QUILL |
 
-### The QUILL Bridge
-QUILL Social is a hub for the wider QUILL ecosystem:
-- **Send-to-QUILL**: Move a social thread directly into a QUILL document for deeper research. The thread is saved as a Markdown file in the exports folder of QUILL Social's data folder; once it is written, QUILL Social says "Saved the thread for QUILL in exports." and shows the file's full path. If it cannot be written, it says so and shows nothing.
-- **Radio & Cast**: Share episodes from QUILL Cast or add streams to QUILL Radio.
-- **Audio Studio**: Open social media clips in QUILL Audio Studio for professional trimming and normalization.
+**Send to QUILL** saves the post and its conversation as a Markdown file in the
+exports folder of QUILL Social's data folder. You hear "Saved the thread for
+QUILL in exports.", and a window shows the full path.
 
----
+### Catch up, search and find
 
-### Scribe for Documents: a linked document, made accessible
+- **Tools > Catch Up** (Ctrl+Shift+H) lists recent posts with repeated boosts,
+  and the same post on two networks, joined into one.
+- **Tools > Search** (Ctrl+L) moves to the search box. Type some words and press
+  **Enter**. The results are under Discover.
+- **Tools > Find Text...** (Ctrl+Shift+F) finds words in the list you are in, in
+  any kind of view. Choose **Forward** or **Backward**. You hear where you landed,
+  such as "3 of 20". **F3** finds the next one and **Shift+F3** the previous one.
+
+**Tools > Where Am I** (Ctrl+Shift+I) says your account, your network, the view
+you are in and which post of how many you are on.
+
+## Read news feeds
+
+QUILL Social reads RSS, Atom and JSON Feed. Feeds must use a secure (https)
+address.
+
+1. Choose **Feeds > Add Feed...** (Ctrl+Shift+N).
+2. Paste the feed's address, or the website's address.
+3. For a website, choose **Find feeds**, then pick one in **Feeds found**.
+4. Choose a folder in **Add to folder** if you want one, then **OK**.
+
+- **Feeds > New Folder...** (Ctrl+Alt+F) makes a folder. Each folder's name says
+  how many articles are unread, such as "News (12 unread)".
+- **Feeds > Mark all read** (Ctrl+Shift+K) marks the view you are in. **Feeds >
+  Undo mark all read** (Ctrl+Z) puts exactly those back.
+- **Feeds > Import OPML...** (Ctrl+I) brings in feeds from another reader.
+  **Feeds > Export OPML...** (Ctrl+E) saves yours, folders included.
+- **Feeds > Unsubscribe from feed** (Ctrl+Alt+Shift+U) removes the selected feed
+  and its articles, after asking.
+
+### Feed settings
+
+Select a feed in the tree and press **Ctrl+Shift+C** (**Feeds > Feed
+settings...**). You can change:
+
+- **Feed title**.
+- **Refresh**: every 5, 15 or 30 minutes, every hour, every 6 hours, or **Manual
+  only**.
+- **Keep articles for**, in days. 0 keeps them forever.
+- **Fetch the full article for truncated feeds**.
+- **Announce new articles from this feed**.
+- **Keyword rules**. Type a word or phrase, choose hide, mark read or star, and
+  choose **Add rule**. Rules apply to new articles, from top to bottom.
+
+### Smart folders
+
+A smart folder gathers posts and articles that match a rule. Press
+**Ctrl+Shift+M** (**Feeds > New smart folder...**), name it, and choose at least
+one condition: a word or phrase, an author, **Unread only**, **Only items with
+media**, **Bookmarked only**, or the least number of replies, boosts and likes.
+**Ctrl+Alt+M** edits the selected one. **Ctrl+Shift+Delete** deletes it after
+asking, and leaves the articles alone.
+
+## Listen to your reading list
+
+**Listen > Listen to this view** (Ctrl+Shift+L) reads the unread articles in the
+current view aloud with a Windows voice, one after another. If nothing is unread,
+it reads them all.
+
+| Key | Command |
+|---|---|
+| Ctrl+Shift+Space | Play / Pause |
+| Ctrl+Shift+Period | Next article |
+| Ctrl+Shift+Comma | Previous article |
+| Ctrl+Shift+S | Stop listening |
+
+"Paused" and "Stopped" come from your screen reader, not from the reading voice.
+
+## Write a post
+
+1. Press **Ctrl+N**. You start in **Post text**.
+2. Write your post. **Status** says how many characters you have used, and any
+   problems.
+3. Press **Shift+Tab** to check the accounts it goes to, and to add a **Content
+   warning** if you want one.
+4. Choose who can see it in **Visibility**: public, unlisted, followers or direct.
+5. For a long post, check **Split into a thread**. It is split between paragraphs
+   and sentences, never inside a link or a mention.
+6. Press **Alt+P** for **Publish now**.
+7. A review lists the accounts, the audience and the text. Choose **Yes** to send
+   it. **No** is the default and leaves it open.
+
+**Alt+D** saves it as a draft instead. **Studio > Drafts...** (Ctrl+Shift+D)
+opens a saved draft again. Nothing is saved for you while you write, so save a
+draft before you press Escape. A reopened draft brings back its text, content
+warning and thread choice; choose the accounts and visibility again.
+
+**Ctrl+R** replies to a post and **Ctrl+Q** quotes one, but both are limited in
+this version. **Pictures and polls can be added but are not sent.** Read [What
+does not work yet](#what-does-not-work-yet) before you rely on them.
+
+### Schedule a post
+
+1. In the composer, type the **Schedule date** and the **Time UTC**. The time is
+   UTC, not your local time.
+2. Press **Alt+S** for **Schedule**, and choose **Yes** in the review.
+
+Keep QUILL Social open. It sends scheduled posts only while it is running.
+**Studio > Agenda / Calendar...** (Ctrl+Shift+Y) lists what is scheduled, by day,
+week or month, and names posts that are too close together.
+
+## AI, only if you want it
+
+The AI menu does nothing until you use it. Choose **AI > Choose Your AI...**
+(Ctrl+Shift+F8) to pick one. **AI > Which AI Am I Using** (Ctrl+F8) says which
+one it is.
+
+- **AI > Ask...** (Ctrl+Shift+8) answers a question about the selected post. To
+  ask about a conversation, open it with **Ctrl+G** first. Ask sends up to 6,000
+  characters of that post or conversation. Close it before you move to another
+  post.
+- **AI > Describe a Picture...** (Ctrl+F5) asks before it downloads each picture
+  in the post: **Yes** describes it, **No** moves to the next, and **Cancel**
+  stops.
+- **Suggest alt text** (Alt+G), in the composer, suggests a description of the
+  attached picture you selected. **Yes** in the review puts it in the draft.
+
+AI makes mistakes, so check details that matter.
+
+**Tools > Summarize this feed (AI)** (Ctrl+Alt+R) does not use the AI you chose.
+It works on your computer, lists who posted with the first sentence of each post,
+and sends nothing.
+
+### AI task notifications
+
+When you start an AI task or ask the AI something and then go to another program, QUILL Social can tell you when the task needs you or is done. It is off until you turn it on.
+
+There are three levels:
+
+- **Off**, the default: nothing pops up.
+- **Only when a task needs me**: a Windows notification when a task is waiting for your answer, or when it stopped.
+- **Every finished turn**: those, and a notification each time a task or a question to the AI finishes.
+
+To turn it on, open **Choose Your AI** in the AI menu and choose a level in **Notify me about AI tasks**. Your choice is saved at once.
+
+What to expect:
+
+- A notification appears only while QUILL Social is in the background. When QUILL Social is in front, it tells you the usual way instead.
+- QUILL Social never speaks while you are in another program. The notification is the telling, and your screen reader reads it.
+- Choose the notification to bring the task's window back. If a question is still waiting, it opens there.
+- The notification says only what happened and the task's name, such as "AI task finished: Ask". It never shows your question, your document or a command, because it can appear on the lock screen.
+- Do Not Disturb, Focus Assist and Quiet Hours hold the notification back. Quiet Hours never hold back a task that needs you. A sound plays with the notification only when this app's sounds are on.
+- You'll also find each one in the Notification Center, so a notification you missed is not lost. Opening it there brings the task back too, and once you answer the question it is no longer marked New.
+
+## Scribe for Documents: a linked document, made accessible
 Posts often link a PDF, a document or a picture of text. Scribe for Documents, a service from Pneuma Solutions, can turn it into an accessible document: Word, accessible HTML, tagged PDF, EPUB, DAISY with audio, MP3 audio or braille, with the headings, reading order and tables rebuilt and the pictures described. This part of QUILL Social is Powered by Scribe for Documents. Nothing leaves your computer until you press **Send and Convert** in the Convert dialog, which first says exactly what will be fetched and where it goes.
 
 - **Item > Convert Linked Document with Scribe for Documents...** (Alt+Shift+F6): the focused post's linked documents, from its text, its own link and its pictures and other media.
@@ -186,8 +336,6 @@ Studio, QUILL Cast, Quill Beacon and QUILL Social. QUILL and QUILL Lite are
 different: there Alt+Shift with F6 to F11 are editing commands, and the
 Scribe commands have no key until you give them one in the Keymap Editor.
 
-When something goes wrong:
-
 When something goes wrong, you hear one sentence that names Scribe for
 Documents and the file, and usually Scribe's own reason. QUILL Social adds a code,
 such as QUILL-SCRIBE-PAGES, which you never hear. It is in the Details box in
@@ -247,101 +395,52 @@ F1 in the Scribe windows:
 | Password for Notes.pdf | A PDF's password, used once and never saved |
 | Choose a Linked Document | The links here that point straight at a file Scribe can take |
 
+## Preferences and keys
 
-## 7. AI Assistance
+**File > Preferences...** (Ctrl+Comma) has:
 
-Choose **AI > Choose Your AI...** (Ctrl+Shift+F8). Press Ctrl+F8 for **AI > Which AI Am I Using**. Ctrl with a number still moves to a view.
+- **Announcement verbosity**: minimal, normal or verbose.
+- **High contrast**.
+- **Speak network on each row**: starts each row with Mastodon, Bluesky and so on.
+- **Speak engagement counts on each row**: adds replies, boosts and likes.
 
-Select a post and press Ctrl+Shift+8 for **AI > Ask...**. To ask about a conversation, open it with Ctrl+G first and select a post. Ask uses up to 6,000 characters of the selected text or the visible conversation from that account. It keeps that selection for this conversation. Close Ask before selecting another subject. Review private text before sending a question. You can use Social without AI.
+### Change a key
 
-For an image in the selected post, press Ctrl+F5 for **AI > Describe a Picture...**. Choose Yes to download that image for description, No to move to the next picture or Cancel to stop. The service may ask for permission before processing a picture. Check important details yourself.
+There is no window for this yet.
 
-In the composer, select an attached picture. Choose **Suggest alt text** (Alt+G) to ask your chosen AI about the picture. The review dialog reads the full suggestion. Choose Yes to put it in the draft or No to keep the previous text. Use Edit alt text to make corrections. Neither choice posts the draft.
+1. Close QUILL Social. It writes its key file again when it closes.
+2. Open `keymap.json` in `%APPDATA%\QuillSocial`, or in the data folder of a
+   portable copy.
+3. Change the key beside the command's name, and save.
 
-Publish now and Schedule both show a review. Check the accounts, audience, content warning, post, attachments and proposed time. No is the default and leaves the draft open. Only confirm if you intend to send.
+**Help > Keyboard Reference** (Ctrl+Shift+F1) has an example. The menus and the
+F1 list show your new key.
 
----
+### The Command Center
 
-### AI task notifications
-
-When you start an AI task or ask the AI something and then go to another program, QUILL Social can tell you when the task needs you or is done. It is off until you turn it on.
-
-There are three levels:
-
-- **Off**, the default: nothing pops up.
-- **Only when a task needs me**: a Windows notification when a task is waiting for your answer, or when it stopped.
-- **Every finished turn**: those, and a notification each time a task or a question to the AI finishes.
-
-To turn it on, open **Choose Your AI** in the AI menu and choose a level in **Notify me about AI tasks**. Your choice is saved at once.
-
-What to expect:
-
-- A notification appears only while QUILL Social is in the background. When QUILL Social is in front, it tells you the usual way instead.
-- QUILL Social never speaks while you are in another program. The notification is the telling, and your screen reader reads it.
-- Choose the notification to bring the task's window back. If a question is still waiting, it opens there.
-- The notification says only what happened and the task's name, such as "AI task finished: Ask". It never shows your question, your document or a command, because it can appear on the lock screen.
-- Do Not Disturb, Focus Assist and Quiet Hours hold the notification back. Quiet Hours never hold back a task that needs you. A sound plays with the notification only when this app's sounds are on.
-- You'll also find each one in the Notification Center, so a notification you missed is not lost. Opening it there brings the task back too, and once you answer the question it is no longer marked New.
-
-## 8. GitHub as a Social Surface
-
-Stop treating GitHub as a separate "work" tool and start experiencing it as part of your social flow. QUILL Social treats GitHub repositories as living communities.
-
-### Socialized Issues & Discussions
-- **Discussion Forums as Feeds**: Browse GitHub Discussions just like a social timeline. Follow the conversation flow, jump between participants, and stay updated on community sentiment.
-- **In-Line Social Replies**: Reply to a GitHub discussion or an issue directly from your social view. No need to jump to a browser or a heavy IDE—just use the composer and send your response.
-- **Issue-to-Social Flow**: 
-    - Browse an issue's comments as a chronological thread.
-    - Reply to a specific comment in a "social-style" interaction.
-    - Pivot from a community discussion to a formal issue in a single stroke.
-- **Unified Attention**: GitHub mentions, assigned items, and review requests are woven into your Unified Notifications, treating your project contributions with the same immediacy as a social mention.
-
-### The "Developer's Social" Workflow
-- **Release Campaigns**: Turn a GitHub release into a social campaign. Automatically generate announcement threads across Mastodon and Bluesky based on the release notes.
-- **Feedback Loop**: Save social feedback into a project folder and "promote" it to a GitHub issue draft, preserving the original social context and attribution.
-
----
-
-## 9. Safety, Privacy, and Moderation
-
-### The Safety Center
-A unified hub for maintaining your digital boundaries:
-- **Global Moderation**: Manage mutes, blocks, and domain filters across all networks in one place.
-- **Local Filters**: Create powerful local rules to hide, warn, or collapse content based on text, regex, or AI classification.
-- **Privacy Boundaries**: Clear, announced distinctions between Public, Limited, and Private content.
-
----
-
-## 10. The "Accessible OS" Interface
-
-### Command Center and Navigation
-Operate the app at the speed of thought:
-- **Command Center** (**Ctrl+Shift+P**): search for a command by name. Type part of it, such as `reply`, and press Enter to run it.
-- **Where Am I** (**Ctrl+Shift+I**): one announcement of your workspace, account, network, and which post of how many you are on.
-- **Keys you can change**: every command's key can be changed by editing `keymap.json` in QUILL Social's data folder while the app is closed. **Help > Keyboard Reference** explains how, with an example. The menus show the key in effect, so after a change the menu, the key and the F1 list all agree.
-- **Soundpacks**: Optional audio cues for different events and accounts to provide non-visual awareness.
+Press **Ctrl+Shift+P**, type part of a command's name, such as `reply`, and press
+**Enter**. It does not list the Feeds, Listen and Find commands yet.
 
 ### Where every command lives
-Every command is on a menu, so you can always find it by walking the menu bar with Alt and the arrow keys, and since 2026-10-17 every command also has a key, read beside its name. Every command has its own letter in its menu too: press Alt, the menu's letter, then the command's letter, one key at a time. For example, Alt+S, then D opens Studio > Drafts..., and Alt+I, then K bookmarks the focused post. The menus, left to right:
+
+Press **Alt**, then the menu's letter, then the command's letter. For example,
+Alt+S and then D opens Studio > Drafts.... Every row says its key.
 
 - **File** (Alt+F): **File > Add Account...** (Ctrl+Shift+A), **File > Preferences...** (Ctrl+Comma) for announcement verbosity, high contrast and what each row speaks, and **File > Exit** (Alt+F4).
 - **Compose** (Alt+C): **Compose > New Post** (Ctrl+N), **Compose > Reply** (Ctrl+R) and **Compose > Quote** (Ctrl+Q). Reply and Quote work on the focused post.
 - **Item** (Alt+I), for the focused post: **Item > Boost / Repost** (Ctrl+Shift+R), **Item > Favourite** (Ctrl+F), **Item > Bookmark** (Alt+B), **Item > Flag for follow-up** (Ctrl+Shift+G), **Item > Open conversation** (Ctrl+G), **Item > Open links** (Ctrl+O), **Item > Mark read** (Ctrl+K), **Item > Next unread** (Alt+.), **Item > Previous unread** (Alt+,), **Item > Accessibility check** (F7), **Item > Send to QUILL** (Ctrl+Shift+Q), **Item > Play media** (Ctrl+Enter) and **Item > Convert Linked Document with Scribe for Documents...** (Alt+Shift+F6).
-- **Feeds** (Alt+D): **Feeds > Add Feed...** (Ctrl+Shift+N), **Feeds > New Folder...** (Ctrl+Alt+F), **Feeds > Feed settings...** (Ctrl+Shift+C), **Feeds > Mark all read** (Ctrl+Shift+K) and **Feeds > Undo mark all read** (Ctrl+Z), then **Feeds > New smart folder...** (Ctrl+Shift+M), **Feeds > Edit smart folder...** (Ctrl+Alt+M), **Feeds > Delete smart folder** (Ctrl+Shift+Delete), **Feeds > Import OPML...** (Ctrl+I), **Feeds > Export OPML...** (Ctrl+E) and **Feeds > Unsubscribe from feed** (Ctrl+Alt+Shift+U). Delete smart folder and Unsubscribe ask before they remove anything.
-- **Item** (Alt+I), for the focused post: **Item > Boost / Repost** (Ctrl+Shift+R), **Item > Favourite** (Ctrl+F), **Item > Bookmark** (Alt+B), **Item > Flag for follow-up** (Ctrl+Shift+G), **Item > Open conversation** (Ctrl+G), **Item > Open links** (Ctrl+O), **Item > Mark read** (Ctrl+K), **Item > Accessibility check** (F7), **Item > Send to QUILL** (Ctrl+Shift+Q), **Item > Play media** (Ctrl+Enter) and **Item > Convert Linked Document with Scribe for Documents...** (Alt+Shift+F6).
 - **Feeds** (Alt+D): **Feeds > Add Feed...** (Ctrl+Shift+N), **Feeds > New Folder...** (Ctrl+Alt+F), **Feeds > Feed settings...** (Ctrl+Shift+C), **Feeds > Mark all read** (Ctrl+Shift+K) and **Feeds > Undo mark all read** (Ctrl+Z), then **Feeds > New smart folder...** (Ctrl+Shift+M), **Feeds > Edit smart folder...** (Ctrl+Alt+M), **Feeds > Delete smart folder** (Ctrl+Shift+Delete), **Feeds > Import OPML...** (Ctrl+I), **Feeds > Export OPML...** (Ctrl+E) and **Feeds > Unsubscribe from feed** (Ctrl+Alt+Shift+U). Delete smart folder and Unsubscribe ask before they remove anything. Export OPML says how many feeds went to which file in which folder once the file is written, for example "Exported 12 feeds to quill-social-feeds.opml in Downloads."
 - **Listen** (Alt+L): **Listen > Listen to this view** (Ctrl+Shift+L) reads the unread articles in the current view aloud, one after another; **Listen > Play / Pause** (Ctrl+Shift+Space), **Listen > Next article** (Ctrl+Shift+Period), **Listen > Previous article** (Ctrl+Shift+Comma) and **Listen > Stop listening** (Ctrl+Shift+S) control it.
 - **Studio** (Alt+S): **Studio > Drafts...** (Ctrl+Shift+D), **Studio > Agenda / Calendar...** (Ctrl+Shift+Y), **Studio > Queue schedule...** (Ctrl+Shift+U) and **Studio > Approvals...** (Ctrl+Shift+W).
 - **Tools** (Alt+T): **Tools > Command Center** (Ctrl+Shift+P), **Tools > Where Am I** (Ctrl+Shift+I), **Tools > Search** (Ctrl+L), **Tools > Find Text...** (Ctrl+Shift+F), **Tools > Find Next** (F3), **Tools > Find Previous** (Shift+F3), **Tools > Refresh** (F5), **Tools > Catch Up** (Ctrl+Shift+H), **Tools > Insights / Analytics** (Ctrl+Alt+I), **Tools > Safety Center** (Ctrl+Alt+T), **Tools > Notification policies** (Ctrl+Alt+P), **Tools > Plugins** (Ctrl+Alt+G), **Tools > Outbox** (Ctrl+Shift+B), **Tools > Summarize this feed (AI)** (Ctrl+Alt+R), then the Scribe for Documents rows: **Tools > Conversions on This Computer** (Alt+Shift+F7), **Tools > Documents in My Scribe Account** (Alt+Shift+F8), **Tools > Scribe Status** (Alt+Shift+F9), **Tools > Repeat Last Scribe Message** (Alt+Shift+F10) and **Tools > Scribe for Documents Options...** (Alt+Shift+F11).
-- **AI** (Alt+A) has Ask, Describe a Picture, Which AI Am I Using and Choose Your AI.
+- **AI** (Alt+A): **AI > Ask...** (Ctrl+Shift+8), **AI > Describe a Picture...** (Ctrl+F5), **AI > Which AI Am I Using** (Ctrl+F8) and **AI > Choose Your AI...** (Ctrl+Shift+F8).
 - **Help** (Alt+H): the documents described below, and **Help > About** (Alt+F1).
 
-Example: to plan the week's posts, press Ctrl+Shift+Y for Studio > Agenda / Calendar... and read what is scheduled, then Ctrl+Shift+D for your drafts. Without chords, the same two are Alt+S, then A, and Alt+S, then D. Limits: the keys work in the main window, not inside the composer or another dialog, which have their own buttons and access keys. Rarely used commands have longer keys on purpose. On keyboard layouts where the right Alt key types accented letters, a Ctrl+Alt key may run its command instead of typing the letter while the search box has focus; the menu always works.
+The keys work in the main window. The composer and other windows have their own
+buttons and access keys.
 
-**Finding text in a list.** **Tools > Find Text...** (Ctrl+Shift+F) asks for a word or phrase and a direction (Forward or Backward), then moves to the first row of the current list that contains it and tells you where it is, such as "3 of 20". **Tools > Find Next** (F3) and **Tools > Find Previous** (Shift+F3) repeat the search; if you have not searched yet, they open Find Text first. Example: in Unified Home, press Ctrl+Shift+F, type `release`, and press Enter to land on the first post that mentions a release; press F3 for the next. Find searches the rows of the list you are looking at, in any kind of view, and wraps around at the end. It does not search other views; for that, use **Tools > Search** (Ctrl+L). Find Text was on Ctrl+F until 2026-10-17, but Ctrl+F is Favourite, which always answered first.
+### Help, updates and support
 
-### Help and Documentation
-Everything below is installed alongside QUILL Social, so it works with no internet connection. All four open in your browser, where your screen reader already gives you heading, link, and find-in-page navigation.
 - **Help > User Guide** (Ctrl+F1): this document.
 - **Help > Keyboard Reference** (Ctrl+Shift+F1): every key QUILL Social ships with, grouped by task, with the menu each command lives on and how to change a key.
 - **Help > Product Requirements** (Alt+Shift+F1): what QUILL Social is meant to be, for the curious.
@@ -357,7 +456,45 @@ Everything below is installed alongside QUILL Social, so it works with no intern
   small settings files before moving. Different QuillVille products can use
   different channels on one computer; one product has one active channel.
 - **Help > Keyboard Guide (shortcuts)** (`F1`): the quick in-app list of the shortcuts currently in effect, including any you have remapped. This is the one that reflects *your* keymap rather than the shipped defaults.
+- **Help > Get Help from Support...** (Ctrl+Alt+F2): writes a message to
+  Community Access in your own mail program. Nothing is sent until you send it.
+  You can also write to **support@community-access.org**.
 
----
+## What does not work yet
 
-**QUILL Social — Every conversation within reach.**
+**Writing**
+
+- Pictures, their descriptions, polls and quotes are not sent. Only the text, the
+  content warning and the visibility go out.
+- **Publish now** sends a reply as a new post, not as a reply. A scheduled reply to
+  a Mastodon post does go out as a reply.
+- On Bluesky, replies and split threads go out as separate posts.
+- **Insert template** in the composer is unavailable, because there is no way to
+  make a template yet.
+
+**Reading**
+
+- **Mentions** and **Notifications** do not show everything sent to you. Check your
+  network's own site or app for replies and mentions you cannot afford to miss.
+- **Saved Searches** is always empty.
+- A conversation shows only the posts already on your computer.
+- **GitHub** shows sample items, and you cannot connect a GitHub account.
+- **Item > Play media** (Ctrl+Enter) opens a player, but it cannot play sound yet.
+
+**Safety and planning windows that save choices but do not act on them**
+
+- **Tools > Safety Center** (Ctrl+Alt+T) keeps filters, mutes and blocks, and tells
+  you how many posts a filter would hide. It does **not** hide anything from your
+  timeline, and it does not mute or block anyone on your network. Use your
+  network's own site for that. The keyword rules in Feed settings do work.
+- **Tools > Notification policies** (Ctrl+Alt+P) saves quiet hours and choices, but
+  they do not change what you hear.
+- **Studio > Queue schedule...** (Ctrl+Shift+U) saves posting times, but no post
+  uses them. Give each post its own date and time.
+- **Studio > Approvals...** (Ctrl+Shift+W) keeps a record of approvals. It does not
+  hold a post back.
+- **Tools > Plugins** (Ctrl+Alt+G) lists plugins, but none come with this version.
+- **Tools > Outbox** (Ctrl+Shift+B) lists posts waiting to be sent, but nothing is
+  put there yet. Look in **Publishing > Failed** for scheduled posts that failed.
+- **Tools > Insights / Analytics** (Ctrl+Alt+I) mostly counts the demo account's
+  posts.

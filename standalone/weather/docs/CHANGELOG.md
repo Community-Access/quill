@@ -6,11 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
-- **Messages no longer hold a JAWS braille display.** A message shows for the
-  flash time set in JAWS, then the line you were reading comes back by itself.
-
 ## [3.2.5]
 
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** Quill Weather moves up from wxPython
+  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
+  has moved and your settings carry over.
+- **Closing Quill Weather while one of its windows is waiting for an answer now
+  closes all of it.** Before, closing it from the taskbar, or when an update or
+  Windows asked it to close, could leave it running with no window.
+- **Tab reaches Rain Details and Copy Rain Details.** The two buttons appear
+  while Recent Rain is showing, and Tab used to walk past both. Alt+D and Alt+C
+  work as before.
+- **Messages no longer hold a JAWS braille display.** A message shows for the
+  flash time set in JAWS, then the line you were reading comes back by itself.
 - **Install and restart now says what it is doing.** Quill Weather closes and a small
   window titled "Updating Quill Weather" follows the update in words and with a
   progress bar: waiting for Quill Weather to close, preparing, closing programs,
@@ -21,9 +29,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   window and never stops the update. When it is done, Weather opens again and
   says "Updated to 3.2.5."; a failed update goes back to the version you
   had, as before, and says so. The installer runs quietly unless
-  QuillVille's Options, Show Each Installer's Full Setup Window, is on.
-- **The installer reports its progress, and a quiet first install from
-  QuillVille gives you a desktop icon and leaves out the documentation.**
+  Show Each Installer's Full Setup Window is on in QuillVille's Options menu. The
+  version you already have starts this window, so you should meet it the first
+  time you update from 3.2.5. Portable copies update without it.
+- **A quiet first install from QuillVille.** There are no pages to answer. You
+  get a desktop icon, and the user guide and release notes are left out; both
+  are on quillforall.org. Running the installer yourself still shows every
+  choice.
 
 ## [3.2.4]
 

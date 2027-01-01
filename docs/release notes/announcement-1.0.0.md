@@ -35,6 +35,8 @@ If you read nothing else, these are the things to know:
 - Word, Markdown, HTML, PDF, EPUB and many more formats are handled the right way for
   each one, and changing a document's format really converts it.
 - Dictation and reading aloud run on your own computer by default.
+- Any document can become a sound file, and you can hear a sample before you
+  make it.
 - AI is optional, stays silent until you set it up, and never changes your document
   without asking.
 - Two new apps in the family do the web work: Quill GitHub for GitHub, and
@@ -178,9 +180,8 @@ complex file and leaves you hoping everything survived.
 Read Aloud speaks the whole document, a section or a selection, and leaves out
 Markdown punctuation so you hear words, not a string of hash marks. Voices include
 Windows SAPI 5, DECtalk, eSpeak-NG, the local neural engines Piper and Kokoro, the
-macOS system voice, and optional cloud voices with your own key. Audiobook and Batch
-Speech turns a whole folder into chaptered audio, with real MP3 chapter markers and
-the loudness that audiobook stores expect.
+macOS system voice, Phonon's 37 English voices, and optional cloud voices with your
+own key.
 
 Dictation runs on your own computer by default. The built-in Moonshine and Whisper
 need no download, and larger models such as NVIDIA's Nemotron and Parakeet and the
@@ -192,6 +193,29 @@ listening with your own account, off until you choose one and say yes. Your audi
 is saved before transcription starts, so a failed transcription never costs you a
 session. **Live Dictation** (**Ctrl+F11**) writes each phrase at the cursor as you
 pause, in English or in Spanish.
+
+## Turn your writing into a sound file
+
+Sometimes you want to take a document with you: on a walk, in the car, or to
+somebody who would sooner listen. Choose **Tools > Speech > Export to Speech
+Audio...**, name the file, and QUILL records the document, or just the part you
+selected, in your Read Aloud voice. It happens on your own computer and costs
+nothing. You can save a Wave file, or MP3, M4A, M4B, OGG, Opus or FLAC once the free
+FFmpeg tool is installed.
+
+Before you wait for a long recording, choose **Preview document**. You hear the
+opening of your own text, up to 400 characters, in the voice and at the speed the
+finished file will have. If a name comes out wrong, stop there, teach QUILL how to say
+it with **Manage Pronunciations**, and listen again. When it sounds right, choose
+**Save audio**.
+
+If you would like a Google Gemini or ElevenLabs voice and have your own key, use
+**AI > Read Aloud > Export Document as Audio...**. Check **AI > Show advanced AI
+features** if you do not see it. QUILL tells you how much text will be sent and the
+estimated cost, and asks before the preview and again before the full recording.
+
+For bigger jobs, **Audiobook & Batch Speech** turns a whole folder into chaptered
+audio, with real MP3 chapter markers and the loudness that audiobook stores expect.
 
 ## AI, only if you want it
 
@@ -296,10 +320,11 @@ off.
 ## Start where you want to start
 
 The first time you open QUILL, it asks one question: what kind of writing do you do?
-Your answer picks a feature profile, from Just a Text Editor through Writer, Braille
-Professional and AI-Powered Author to Full QUILL. Before you choose, you hear a plain
-description of what each one turns on, and you can switch profiles at any time or
-turn any single feature on or off. If something you read about here is not on your
+There are seven starting points, from Just a Text Editor through Writer, Braille
+Professional and AI-Powered Author to Developer and Power User. Each one comes with a
+plain description, and sets a feature profile: the set of features QUILL puts in front
+of you. Press **Alt+Shift+P** to switch at any time, or to choose Full Quill for
+everything at once. You can also turn any single feature on or off. If something you read about here is not on your
 menus, choose Help, Why Don't I See a Feature?
 
 Install QUILL with the Windows installer, unpack the portable ZIP onto a USB stick,
@@ -309,8 +334,8 @@ editor in Windows, and even open in place of Notepad if you ask it to.
 
 Help, Release Channel lets you stay on Stable, the version we recommend, or try new
 features early on Beta. QUILL saves a copy of your settings before it moves, and
-coming back to Stable is the same window. Help, What's New opens the list of
-everything that changed, in your browser.
+coming back to Stable is the same window. Help, What's New opens a short page about
+this version, and Help, Changelog lists everything that changed.
 
 ## Or take the small one
 

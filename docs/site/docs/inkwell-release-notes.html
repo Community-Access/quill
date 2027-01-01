@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Inkwell 1.0 Release Notes</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,8 +250,7 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-inkwell-10-release-notes">Quill Inkwell 1.0 Release
 Notes</h1>
-<p>Version 1.0.0 (build 2). Quill Inkwell’s first public release is
-being prepared, and it has not been published yet.</p>
+<p>Version 1.0.0 (build 2), the first public release.</p>
 <p>You are filling in your fourth web form of the morning. Name,
 address, phone, the same polite sentence about your access needs. Your
 screen reader reads back every character, and every character is one
@@ -267,11 +272,8 @@ in your browser, your email or a form, then a space or a punctuation
 mark, and it expands. If you did not want it, press
 <strong>Backspace</strong> straight away and your abbreviation comes
 back. Nothing you type is kept, and nothing is sent anywhere.</p>
-<p>The rest of these notes follow the way you will meet Inkwell:
-expanding your first abbreviations, building your list, the shortcuts
-that make it quicker, and the optional AI help. Then come the downloads,
-the keys, the privacy promises and the honest list of what is not
-finished.</p>
+<p>These notes start with abbreviations, then cover the tools, the
+optional features, the downloads, the keys, privacy and the limits.</p>
 <h2 id="what-you-can-do-with-it">What you can do with it</h2>
 <h3 id="expand-abbreviations-anywhere-you-type">Expand abbreviations
 anywhere you type</h3>
@@ -310,6 +312,7 @@ abbreviation</h3>
 <li>its category;</li>
 <li>what expands it: a space or punctuation, a space only, punctuation
 only, or never;</li>
+<li>the programs it works in, or never works in;</li>
 <li>what is spoken when it expands: nothing, the abbreviation, or the
 text;</li>
 <li>whether it plays a sound;</li>
@@ -324,6 +327,14 @@ the cursor</h3>
 year, your Windows user name, or whatever is on the clipboard right now.
 <code>${cursor}</code> puts the cursor at that spot once the text is
 typed. The user guide lists every one.</p>
+<h3 id="templates-built-step-by-step">Templates, built step by step</h3>
+<p>You do not have to type any template code. <strong>Build with
+Wizard…</strong>, in the window where you edit an abbreviation, lets you
+type the words that stay the same and add what changes from a list: a
+question, a date in your format, an optional section and more. A preview
+shows what it will type. <strong>Insert Variable…</strong>
+(<strong>Alt+V</strong>) adds one piece at the cursor. When you press
+OK, Inkwell checks the entry and says any problem in words.</p>
 <h3 id="expansions-that-ask-you-something">Expansions that ask you
 something</h3>
 <p>Put a field in an expansion, such as <code>${field:Name}</code>, and
@@ -331,6 +342,25 @@ Inkwell asks for it before typing. A small form has one labelled box per
 field, and a name used twice is asked once and filled in both places.
 Escape cancels, and cancelling leaves your abbreviation exactly as you
 typed it.</p>
+<h3 id="groups">Groups</h3>
+<p>Every category is also a group. <strong>Groups…</strong>
+(<strong>Alt+G</strong>) in Manage Abbreviations turns a whole group off
+or on and sets the programs it works in. It also lists abbreviations
+that clash.</p>
+<h3 id="libraries-and-importing-from-other-programs">Libraries, and
+importing from other programs</h3>
+<p><strong>Abbreviations &gt; Libraries…</strong>
+(<strong>Ctrl+L</strong>) subscribes to a set of abbreviations somebody
+else keeps up to date: a file, a shared folder, a web address you agree
+to, a built-in set, or one of the reviewed <strong>Community
+Libraries</strong>. Your own abbreviations always come first.
+<strong>Export Group as Library…</strong>
+(<strong>Ctrl+Shift+L</strong>) shares one of yours.</p>
+<p><strong>Abbreviations &gt; Import Abbreviations…</strong>
+(<strong>Ctrl+O</strong>) reads Espanso, AutoHotkey, Beeftext, Raycast
+and Clipman files, and Word’s AutoCorrect list. It shows you what will
+come in first. <strong>Undo Last Import</strong>
+(<strong>Ctrl+Shift+Z</strong>) takes it back.</p>
 <h3 id="quick-insert">Quick Insert</h3>
 <p>Sometimes you remember what you want but not what you called it.
 <strong>Abbreviations &gt; Quick Insert…</strong>
@@ -340,7 +370,9 @@ arrow to the one you want, and press Enter, and the text is typed into
 the program you were working in. Quick Insert is also the way to reach
 an abbreviation you have set never to expand on its own. In Inkwell’s
 window, the <strong>Quick Insert…</strong> button is
-<strong>Alt+I</strong>.</p>
+<strong>Alt+I</strong>. <strong>Hear</strong> (<strong>Alt+H</strong>)
+reads a whole entry without typing it, and <strong>Review</strong>
+(<strong>Alt+R</strong>) shows the finished text first.</p>
 <h3 id="expand-on-demand-and-take-one-back">Expand on demand, and take
 one back</h3>
 <p><strong>Abbreviations &gt; Expand the Word I Just Typed</strong>
@@ -355,17 +387,79 @@ reader’s reading keys, such as Insert+Up Arrow to hear the line, do not
 count as typing, so you can check first and then undo.</p>
 <h3 id="keys-that-work-from-any-program">Keys that work from any
 program</h3>
-<p>You can choose up to three keys that work in every program: one to
-show or hide Inkwell’s window, one for Quick Insert, and one to expand
-the word you just typed. None of them exists until you choose it,
-because a key like that is taken away from every other program. You will
-find them on the <strong>Keys</strong> page of <strong>Tools &gt;
-Preferences…</strong> (<strong>Ctrl+,</strong>), each with a
-<strong>Change</strong> button and a <strong>Clear</strong> button. The
-clipboard history’s keys are listed on the same page.</p>
+<p>Some keys can work in every program: one to show or hide Inkwell’s
+window, one for Quick Insert, one to expand the word you just typed, and
+others to test expansion, say whether Inkwell is running, or copy a
+file’s path or a page’s web address. None of them exists until you
+choose it, because a key like that is taken away from every other
+program. Choose them on the <strong>Keys</strong> page of <strong>Tools
+&gt; Preferences…</strong> (<strong>Ctrl+,</strong>), each with a
+<strong>Change</strong> button and a <strong>Clear</strong> button.</p>
 <p>Type the key you want and press Enter, and Inkwell says the key back.
 If another QuillVille app or another program already uses it, Inkwell
 tells you, and your old choice stays.</p>
+<h3 id="the-inkwell-key">The Inkwell key</h3>
+<p>The <strong>Inkwell key</strong> is one key of your choosing that
+runs any of Inkwell’s tools from any program. Press it, then a letter:
+<strong>S</strong> for spell check, <strong>C</strong> for Insert by Alt
+Code, <strong>Q</strong> for Quick Note. <strong>F1</strong> after it
+lists the letters. Choose it with <strong>Change Inkwell Key</strong> on
+the Keys page.</p>
+<h3 id="tools-for-the-text-in-any-program">Tools for the text in any
+program</h3>
+<p>These work on the text you selected, or the word you just typed, in
+the program behind Inkwell. They are on the <strong>Tools</strong> menu,
+and each has a letter after the Inkwell key.</p>
+<ul>
+<li><strong>Spell Check the Selection</strong>
+(<strong>F7</strong>).</li>
+<li><strong>Spell and Define the Word</strong>
+(<strong>Shift+F7</strong>): its letters, meanings and synonyms. Press
+Enter on a synonym to use it.</li>
+<li><strong>Change Case of the Selection</strong>
+(<strong>Shift+F3</strong>) and <strong>Count the Selection</strong>
+(<strong>Ctrl+Alt+Shift+C</strong>).</li>
+<li><strong>Symbols and Emoji</strong> (<strong>Ctrl+Shift+F2</strong>),
+found by name, and <strong>Insert by Alt Code</strong>
+(<strong>Ctrl+Shift+F3</strong>).</li>
+<li><strong>Copy a Table</strong> (<strong>Ctrl+Alt+T</strong>): the
+table, row, column or cell you are in.</li>
+<li><strong>Quick Note</strong> (<strong>Ctrl+Alt+N</strong>) and
+<strong>Notes for Programs</strong>
+(<strong>Ctrl+Alt+Shift+N</strong>).</li>
+</ul>
+<p>What a tool changes goes back only where it came from, and a password
+field is never read.</p>
+<h3 id="suggestions-from-your-typing-if-you-want-them">Suggestions from
+your typing, if you want them</h3>
+<p>Inkwell can notice a phrase you type often and offer to make it an
+abbreviation. It is off until you turn it on. What it learns is
+encrypted for your Windows account and never sent anywhere.
+<strong>Abbreviations &gt; Suggestions from Your Typing…</strong>
+(<strong>Ctrl+Shift+G</strong>) lists them. Turning it off deletes
+everything it learned.</p>
+<h3 id="learn-a-list-and-catch-slips">Learn a list, and catch slips</h3>
+<ul>
+<li><strong>Learn Mode</strong> (<strong>Ctrl+Shift+R</strong>) says
+what an abbreviation would type, and types nothing. Use it to explore a
+library.</li>
+<li>On the <strong>Expansion</strong> and <strong>Sound and
+Speech</strong> pages of Preferences you can turn on fixes for common
+typos in every program, a tone for a misspelled word, and a tone when a
+word is one letter away from an abbreviation. All are off at first.</li>
+</ul>
+<h3 id="is-it-working">Is it working?</h3>
+<ul>
+<li><strong>Test Expansion Here</strong> (<strong>Ctrl+T</strong>) types
+a test sentence in the field you were in, reads it back, says whether it
+passed, and takes it out again.</li>
+<li><strong>Statistics…</strong> (<strong>Ctrl+Shift+T</strong>) says
+how many expansions you made this week and the minutes they saved. It
+keeps counts, never what you typed.</li>
+<li><strong>Edit &gt; Copy Unconfirmed Text</strong>
+(<strong>Ctrl+Shift+C</strong>) gets back an expansion that may not have
+arrived.</li>
+</ul>
 <h3 id="a-clipboard-history-if-you-want-one">A clipboard history, if you
 want one</h3>
 <p>Inkwell can keep a history of what you copy in any program. It is off
@@ -385,13 +479,18 @@ Clipman’s own history.</p>
 you want it</h3>
 <p>Inkwell never needs AI, and the AI never sees what you type in other
 programs. If you would like help building your list, the
-<strong>AI</strong> menu is there. <strong>Ask…</strong>
-(<strong>Ctrl+Shift+8</strong>) answers questions about your
-abbreviations on the AI you choose in <strong>Choose Your AI…</strong>
-(<strong>Ctrl+Shift+F8</strong>). One of the choices is the free AI the
-QUILL project hosts; others are your own ChatGPT plan or your own API
-key. <strong>Which AI Am I Using</strong> (<strong>Ctrl+F8</strong>)
-tells you which one is answering.</p>
+<strong>AI</strong> menu is there. <strong>Rewrite the
+Selection…</strong> (<strong>Ctrl+Shift+W</strong>) works on text you
+selected in any program: fix its grammar, shorten it, translate it, or
+follow your own instruction. You see the answer first, and can accept or
+reject each change.</p>
+<p><strong>Ask…</strong> (<strong>Ctrl+Shift+8</strong>) answers
+questions about your abbreviations on the AI you choose in
+<strong>Choose Your AI…</strong> (<strong>Ctrl+Shift+F8</strong>). One
+of the choices is the free AI the QUILL project hosts; others are your
+own ChatGPT plan or your own API key. <strong>Which AI Am I
+Using</strong> (<strong>Ctrl+F8</strong>) tells you which one is
+answering.</p>
 <p><strong>Suggest Abbreviations from a Document…</strong>
 (<strong>Ctrl+Shift+A</strong>) reads a plain text, Markdown, Word or
 rich text document you choose, asks before any of its text is sent, and
@@ -406,21 +505,30 @@ say yes.</p>
 <h3 id="everything-else">Everything else</h3>
 <ul>
 <li><strong>Tools &gt; Preferences…</strong> (<strong>Ctrl+,</strong>)
-has every setting, in six pages: General, Expansion, Excluded
-Applications, Sound and Speech, Clipboard, and Keys. Sound and Speech
-has <strong>Play a sound when text expands</strong>, on at first, and
-<strong>App Sounds Play On…</strong>, to choose where Inkwell’s own
-sounds play. <strong>Alt+Shift+M</strong> turns those sounds off and
-on.</li>
+has every setting, in seven pages: General, Expansion, Excluded
+Applications, Sound and Speech, Clipboard, Suggestions, and Keys. Sound
+and Speech has <strong>Play a sound when text expands</strong>, on at
+first, and <strong>App Sounds Play On…</strong>, to choose where
+Inkwell’s own sounds play. <strong>Alt+Shift+M</strong> turns those
+sounds off and on.</li>
 <li>In every list, the Applications key or Shift+F10 opens a menu of
 what you can do with the selected row, and a menu command that cannot
 act right now is dimmed.</li>
 <li><strong>Help &gt; Find a Setting or Command…</strong>
 (<strong>Ctrl+Shift+P</strong>) searches every menu at once. Type part
 of a name and press Enter on the row you want.</li>
+<li><strong>Help &gt; Ask Inkwell How To…</strong>
+(<strong>Ctrl+F1</strong>) answers a question in your own words from the
+user guide, on your computer.</li>
 <li><strong>Help &gt; What’s New</strong>
-(<strong>Ctrl+Shift+F1</strong>) opens Inkwell’s changelog in your
-browser, on the same key as every other QuillVille app.</li>
+(<strong>Ctrl+Shift+F1</strong>) opens the short version of these notes,
+and <strong>Help &gt; Changelog</strong>
+(<strong>Alt+Shift+F12</strong>) lists every change.</li>
+<li><strong>File &gt; Back Up Family Settings…</strong>
+(<strong>Ctrl+Shift+F10</strong>) saves the settings of every QUILL app
+on this computer in one file, and <strong>Restore Family
+Settings…</strong> (<strong>Ctrl+Shift+F11</strong>) brings them
+back.</li>
 <li><strong>Help &gt; Key Card</strong> (<strong>Alt+Shift+/</strong>)
 is one page of the keys you will use most.</li>
 <li>Inkwell keeps text sharp at 125, 150 and 200 percent display scaling
@@ -524,8 +632,9 @@ for.</p>
 Here is exactly what that means.</p>
 <ul>
 <li>It holds at most 64 characters at a time, in memory only.</li>
-<li>Nothing you type is saved, logged or sent anywhere. Expansion has no
-network code at all.</li>
+<li>Expansion never saves, logs or sends what you type. The one feature
+that learns from your typing, Suggestions, is off until you turn it on,
+and it sends nothing.</li>
 <li>That memory is cleared after every expansion, on Escape, on arrow
 and other movement keys, on any Ctrl or Alt combination, when you switch
 windows, and when expansion is off.</li>
@@ -543,8 +652,9 @@ and deletes everything it kept when you turn it off.</li>
 it.</li>
 </ul>
 <p>The AI features send only what you choose to send: your question and
-your abbreviation list for Ask, or a document’s text after you say yes
-for the two document commands.</p>
+your abbreviation list for Ask, a document’s text after you say yes for
+the two document commands, the text you selected for Rewrite the
+Selection, or one word for Define with AI.</p>
 <h2 id="known-limits">Known limits</h2>
 <ul>
 <li><strong>Programs running as administrator.</strong> Windows does not
@@ -561,26 +671,20 @@ only.</li>
 abbreviation keeps its bold, italic, links and lists in Word, Outlook
 and web editors that accept formatting. Everywhere else it is typed as
 plain text.</li>
-<li><strong>One list for every program.</strong> You cannot yet make an
-abbreviation that works only in one program.</li>
 <li><strong>Windows only.</strong> There is no Mac version.</li>
 </ul>
 <h2 id="not-done-yet">Not done yet</h2>
-<p>We would rather tell you what is unfinished than have you find
-out.</p>
 <ul>
 <li><strong>Trying it program by program is not finished.</strong>
 Inkwell is meant to work wherever you can type, but a careful round in
 particular programs, such as Notepad, Edge, Chrome, Firefox, Word and
-Outlook, with NVDA, JAWS and Narrator, is still to come. If something
-does not expand where you expect, please tell us where.</li>
-<li><strong>More commands for other programs are planned.</strong>
-Snippets, spelling, grammar review and changing text you have selected
-in another program are not in 1.0.</li>
+Outlook, with NVDA, JAWS and Narrator, is still to come. Press
+<strong>Ctrl+T</strong> to test a field. If something does not expand
+where you expect, please tell us where.</li>
 <li><strong>Abbreviations from Quillins.</strong> QUILL’s editor expands
-abbreviations that Quillins add. Inkwell does not yet. Inkwell has no
-macros or scripting. That is on purpose, not unfinished.</li>
+abbreviations that Quillins add. Inkwell does not yet.</li>
 </ul>
+<p>Inkwell has no macros or scripting. That is on purpose.</p>
 <h2 id="your-version-and-updates">Your version, and updates</h2>
 <p><strong>Help &gt; About Quill Inkwell</strong>
 (<strong>Ctrl+Alt+I</strong>) says <strong>1.0.0 (build 2)</strong>. A

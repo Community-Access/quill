@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from quill.core.menu_text import unique_access_keys
-from quill.ui.podcasts import collection_tree, context_rows
+from quill.ui.podcasts import collection_tree, context_rows, feature_rows
 
 
 class CastLibraryActionsMixin:
@@ -95,6 +95,7 @@ class CastLibraryActionsMixin:
                 ("Un&follow...\tDelete", self._on_library_remove),
                 ("New F&older...\tCtrl+Shift+E", self._on_library_new_folder),
             ]
+            entries = feature_rows.tree_rows_on(self, show, entries)
             entries += context_rows.tree_show_rows(self, show)  # the list's verbs too
         elif kind == "folder":
             # The listening verbs lead (folder_menu says why), from the one
@@ -110,8 +111,9 @@ class CastLibraryActionsMixin:
                 ("New F&older...\tCtrl+Shift+E", self._on_library_new_folder),
                 # On branches, never on shows or episodes -- those already ARE
                 # subscriptions; Add belongs where new things get filed.
-                ("&Add Podcast...", lambda: self._podcast_open_add_dialog()),
+                ("&Add Podcast...", self._podcast_open_add_dialog),
             ]
+            entries = feature_rows.tree_rows_on(self, None, entries)
         elif kind == "episode":
             pair = self._selected_episode()
             if pair is None:
@@ -147,6 +149,7 @@ class CastLibraryActionsMixin:
                     ),
                     ("&Download Episode", self._on_library_download_episode),
                 ]
+            entries = feature_rows.tree_rows_on(self, None, entries)
             entries += context_rows.tree_episode_rows(self, show, episode)
         elif kind == "action":
             # The empty-library filler rows: their menu is what they do, and the
@@ -166,7 +169,7 @@ class CastLibraryActionsMixin:
             # Podcasts place, which is where the tree already is.
             primary = self._library_row_primary(kind, key)
             entries = [primary] if primary is not None else []
-            if kind not in ("review", "review_show"):
+            if kind not in ("review", "review_show") and feature_rows.area_on(self, "directory"):
                 entries.append(("&Add Podcast...", lambda: self._podcast_open_add_dialog()))
         labels = unique_access_keys([label for label, _run in entries])  # one key each
         return [(label, run) for label, (_old, run) in zip(labels, entries, strict=True)]

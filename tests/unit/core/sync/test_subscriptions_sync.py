@@ -225,7 +225,8 @@ def test_folders_off_keeps_folders_on_this_device(tmp_path: Path) -> None:
     rows = _rows(tmp_path, "aaaaaaaa")
     assert not [r for r in rows if str(r.get("id", "")).startswith("folder:")]
     sub = next(r for r in rows if str(r.get("id", "")).startswith("sub:"))
-    assert sub["folders"] == []
+    # Left out rather than empty: empty would say "in no folder" to the others.
+    assert "folders" not in sub
     laptop = PodcastLibrary()
     _sync_with(tmp_path, "laptop", "bbbbbbbb", laptop, SubscriptionPolicy(folders=False))
     assert laptop.shows[0].folder_id in (None, "")

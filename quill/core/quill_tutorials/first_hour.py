@@ -240,7 +240,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "QUILL in front of you -- not the one in a manual written a "
                     "year ago. It lives on the Help menu as Open Keyboard Reference."
                 ),
-                keys=("Alt+H, R",),
+                command="tools.open_keyboard_reference",
                 hear="The reference, opening as an ordinary document tab.",
             ),
             Step(

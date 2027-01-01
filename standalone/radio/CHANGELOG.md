@@ -6,6 +6,14 @@ All notable changes to Quill Radio are documented here. See `docs/release-notes-
 
 There was no public 4.0.2; its fixes are part of this version.
 
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** Quill Radio moves up from wxPython
+  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
+  has moved and your settings carry over.
+- **Closing Quill Radio while one of its windows is waiting for an answer now
+  closes all of it.** Before, closing it from the taskbar, or when an update or
+  Windows asked it to close, could leave it running with no window.
+- **Messages no longer hold a JAWS braille display.** A message shows for the
+  flash time set in JAWS, then the line you were reading comes back by itself.
 - **Post What's Playing to Mastodon.** Playback > Post What's Playing to
   Mastodon... (Alt+Shift+X) writes a post about the song and station and
   opens it for you to change. Nothing is sent until you press Post. The same
@@ -30,29 +38,39 @@ There was no public 4.0.2; its fixes are part of this version.
   station that moved, and keeps its name, order and pin.
 - **Show Artwork**, in a podcast episode's context menu, shows the publisher's
   picture and text when you ask for it.
-- **Audio Health** (Ctrl+Alt+Shift+M) says the buffer target in use, and
-  repeated gaps in the sound raise it.
-- **Identify This Song** (Ctrl+K) now uses a correctly formatted sample of
-  the playing buffer, validates that audio was captured, and distinguishes
-  a genuinely short buffer from an extraction problem. It no longer asks
-  you indefinitely to keep listening when extraction fails. The selected
-  recognition service and its privacy rules are unchanged. (#5353)
-- **Community Picks** (Ctrl+Alt+0) keeps the bundled list available when
-  a download or signature check fails, explains the reason in Recent
-  Problems, and says if the bundled copy cannot be read. A verified fresh
-  list is no longer labelled as bundled. Radio now checks the online list
-  with the key that protects its updates. Earlier versions looked for a
-  signature that was never published, with a key that was not in the app,
-  so they always showed the bundled list. Unsigned picks are still
-  refused. (#5352)
-- **Community menu AI commands** keep working after Radio rebuilds its
-  menus. Ask (Ctrl+Shift+8), Which AI Am I Using (Ctrl+F8), and Choose
-  Your AI (Ctrl+Shift+F8) no longer silently return to the main window
-  after a menu rebuild. (#5359)
-- **Three commands that failed now work.** Say or Type a Command and What Can I
-  Say Here, in the Help menu, open their windows, and Station > Mark Live Moment
-  marks the moment. While several recordings run, the mark belongs to the
-  oldest one.
+- **Audio Health** (Ctrl+Alt+Shift+M) shows the stream refill target: how much
+  sound Quill Radio waits for after a gap. It rises when a station keeps running
+  short.
+- **Identify This Song** (Ctrl+K) says when it could not take a sample of the
+  station, and points to Audio Health, instead of asking you again and again to
+  keep listening. It asks you to wait only when you have just tuned in.
+- **Community Picks** (Ctrl+Alt+0) always has the list that came with the app. It
+  can use a newer list from the web, but only after checking that it came from
+  Community Access; earlier versions could never check one. When it cannot use
+  an online list, the window says so and Recent Problems gives the reason.
+- **The AI commands on the Community menu keep working.** Ask (Ctrl+Shift+8),
+  Which AI Am I Using (Ctrl+F8) and Choose Your AI (Ctrl+Shift+F8) could stop
+  answering after you changed a setting or a key.
+- **Install and restart now says what it is doing.** Quill Radio closes and a small
+  window titled "Updating Quill Radio" follows the update in words and with a
+  progress bar: waiting for Quill Radio to close, preparing, closing programs,
+  installing the shared runtime or Quill Radio with its percentage, finishing.
+  Each new step is spoken at most every thirty seconds. Cancel stops the
+  update before anything is changed and is offered only while that is safe;
+  when it goes, one sentence says why. Close, or Escape, closes only the
+  window and never stops the update. When it is done, Quill Radio opens again and
+  says "Updated to 4.1.0."; a failed update goes back to the version you
+  had, as before, and says so. The installer runs quietly unless
+  QuillVille's Options, Show Each Installer's Full Setup Window, is on.
+- **A quieter first install from QuillVille.** It adds a desktop icon and leaves
+  out the documentation. Running the installer yourself still shows every
+  choice.
+- **Two commands that failed now work.** Say or Type a Command and What Can I
+  Say Here, in the Help menu, open their windows.
+- **Pinned Listening and Mark Live Moment are off the Station menu.** The first
+  kept a list that nothing could play, and the second saved times that no window
+  showed. Their keys, Ctrl+Alt+Shift+F8 and Ctrl+Alt+Shift+F9, are free. Anything
+  you saved is kept.
 
 ## [4.0.1]
 

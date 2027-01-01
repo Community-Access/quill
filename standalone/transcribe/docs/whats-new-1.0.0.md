@@ -14,7 +14,7 @@ The built-in Moonshine and Whisper models run on your computer, and **Model Libr
 
 ## Transcribe a recording
 
-Choose **Transcribe a Recording** (Shift+F5) and pick an audio or video file. **Try the First Minute** (Alt+I) gives you a quick sample using a local model, so you know the result before you spend an hour. **Output and Sections** (Alt+U) sets the format, Word to begin with, plus speaker labels and timestamps.
+Choose **Transcribe a Recording** (Shift+F5) and pick an audio or video file. **Try the First Minute** (Alt+I) gives you a quick sample using a local model, so you can judge the result before you wait for an hour-long recording. **Output and Sections** (Alt+U) sets the format, Word to begin with, plus speaker labels and timestamps.
 
 Check **Find speakers** (Alt+F) and Transcribe works out who is talking before it writes the words, so a new speaker starts at the right word, even mid-sentence. It needs an optional speaker model of about 121 MB from Speech Models. If you know how many people are talking, tell it in **How many speakers** (Alt+H).
 
@@ -24,6 +24,6 @@ A local model is always the default. You can add Google Gemini, OpenAI or Micros
 
 **Progress** (Ctrl+Shift+PageUp) shows every job in the background. Select a finished one and choose **Read Transcript** (Alt+A). In the reader, S jumps to the next change of speaker, Alt+S follows one person, H moves by section, and W tells you where you are. F2 renames a speaker everywhere, Ctrl+Shift+F lists who talked and for how long, and **Navigate** (Alt+N) lists every key.
 
-**Speakers, Sections and Summary** (Ctrl+F3) asks the AI you pick in **Choose Your AI** (Ctrl+Shift+F8) to suggest speaker names, headings and a summary. One choice is QUILL's free hosted AI. It reads the transcript's words, never the audio, and you see everything before you choose Apply.
+**Speakers, Sections and Summary** (Ctrl+F3) asks an AI to suggest speaker names, headings and a summary. It needs an AI that runs tasks, such as your ChatGPT plan, GitHub Copilot or Codex; pick one in **Choose Your AI** (Ctrl+Shift+F8). It reads the words, never the audio, and you see everything before you choose Apply.
 
-For the full story, open **Help > What's New** (Ctrl+Shift+F1) or **Help > User Guide** (Ctrl+F1), or read the [QUILL Transcribe release notes](https://www.quillforall.org/docs/transcribe-release-notes.html) and the [QUILL Transcribe user guide](https://www.quillforall.org/docs/transcribe-userguide.html).
+For more, open **Help > User Guide** (Ctrl+F1), or read the [QUILL Transcribe release notes](https://www.quillforall.org/docs/transcribe-release-notes.html) and the [QUILL Transcribe user guide](https://www.quillforall.org/docs/transcribe-userguide.html).

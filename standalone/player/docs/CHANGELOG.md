@@ -6,53 +6,95 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
-## 1.1.0 (development source; not released)
+## 1.1.0
 
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** QUILL Player moves up from wxPython
+  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
+  has moved and your settings carry over.
+- **Closing QUILL Player while one of its windows is waiting for an answer now
+  closes all of it.** Before, closing it from the taskbar, or when an update or
+  Windows asked it to close, could leave it running with no window.
 - **Post What's Playing to Mastodon.** Play > Post What's Playing to
   Mastodon... (Alt+Shift+X) writes a post about the song, book or stream and
   opens it for you to change. Nothing is sent until you press Post. The same
   command and key are in QUILL Player, QUILL Cast and Quill Radio, with the
   Mastodon accounts QUILL already uses.
+- **Player opens faster.** In our timing it went from 4.5 seconds to 2.9, and to
+  2.8 in Classic Keyboard Mode. Its own sounds load in the background, and it
+  no longer repeats the same checks of its folder while it starts.
+- **Your last session comes back.** Player opens with the last track, your place
+  in it and the whole Playlist, paused. Preferences > Startup can start it
+  playing, or open an empty window. **File > Continue Listening**
+  (Ctrl+Shift+L) plays it, and **File > Forget Last Session**
+  (Ctrl+Alt+Shift+L) clears it; your place in each file and your bookmarks stay.
+  Web addresses and network files do not come back.
 
-- Optional Classic Keyboard Mode: menu-less Deck, independent Playlist, Equalizer and Book Library,
-  searchable context-aware F1 guide, Winamp and QUILL Preferences shortcuts,
-  and opt-in startup with bounded deferred presentation. In Classic EQ, A opts
-  in or out of explicitly remembered sound setups. Chapter and Bookmark
-  navigation controls are deferred while their models stay ready. Native acceptance pending.
+### Classic Keyboard Mode
 
-- **Explorer playback commands (review candidate).** Windows installed Player adds customizable
-  classic Play, Play Next, Add to Queue, optional Add to Playlist and recursive
-  folder actions. Add to Playlist creates a new M3U8 or copies a safe local
-  template to a new destination; originals and the active queue stay intact.
-  A queue without a loaded track persists and always restores stopped.
-  Mixed folders and local playlists are handled separately. Native Windows acceptance
-  and real Explorer multi-selection remain pending; Default apps stays independent.
+- **Only the Deck, for Winamp fingers.** **View > Classic Keyboard Mode**
+  (Ctrl+Alt+Shift+F6) hides the menus, status bar and buttons, and the same key
+  brings them back. It is off to start with. Preferences > Startup can open
+  Player in it.
+- **The rest opens when you ask.** Alt+E opens the Playlist, Alt+G the Equalizer
+  and Alt+L the Book Library, each in its own window. Ctrl+Tab moves between
+  them, Escape closes one, and F1 searches the keys.
+- **Chapters work in Classic.** Ctrl+Alt+Left and Ctrl+Alt+Right go to the
+  previous and next chapter from the Deck, the Playlist and the Equalizer. Enter
+  on the Deck says which chapter you are in. Ctrl+Alt+Shift+F5, or Ctrl+Alt+T,
+  opens Play Checked Chapters for a book in one file. The Chapters tree comes
+  back when you leave Classic.
+- **So do bookmarks.** Ctrl+Alt+B adds one, F2 and Shift+F2 move between them,
+  and Ctrl+Alt+M lists them so you can choose one. The Bookmarks page comes back
+  when you leave Classic.
+- **Winamp's playlist editor and equalizer keys.** In the Classic Playlist,
+  Ctrl+Z and Ctrl+B play the first and last track and Alt+Backspace is Undo. In
+  the Classic Equalizer, A turns automatic remembered sound on; until you do,
+  saved sound does not load by itself in Classic.
 
-- Missing playlist tracks remain listed and can be relocated by explicit file
-  selection or reviewed exact relative-path mapping. Changes preserve order
-  and duplicates and are undoable; the original playlist stays unchanged
-  until saved separately. Remembered local file paths are repaired only when
-  the existing media identity matches.
+### Choosing tracks and chapters
 
+- **Mark Tracks.** **Playlist > Mark Tracks...** (Ctrl+Alt+Shift+T) lists the
+  Playlist with check boxes. Save the checked tracks as a new playlist, play only
+  those, queue them next, move them together or remove them from the list.
+- **Play Checked Chapters.** **Play > Play Checked Chapters...**
+  (Ctrl+Alt+Shift+F5) plays only the chapters you check, then pauses. They all
+  start checked. It needs a book in one file, with Plugins off.
 
-- Mark Tracks: choose any combination of playlist rows with a checkable list,
-  filter, bulk check controls, known duration summary, new playlist export,
-  play/queue, group move and reference-only removal. Normal Winamp keys remain.
+### Playlists whose files have moved
 
-- **Play Checked Chapters (wxPython 4.4+).** Choose non-contiguous chapters, finish the current chapter before continuing or start the checked set now, and pause at the last checked chapter without advancing. Crossfade is held; turn off Plugins first.
-- **Audio output recovery.** Pause, wait for the selected device, or permit system default fallback explicitly. Playback never restarts on its own. Hardware verification remains pending.
+- **Missing tracks stay in the list.** Player says how many there are, instead of
+  dropping them.
+- **Relocate Missing Tracks.** **Playlist > Relocate Missing Tracks...**
+  (Ctrl+Alt+Shift+O) finds one track, or maps a moved folder, and shows every
+  match before it changes anything. Ctrl+Z undoes it.
+- **Relocate Remembered Files.** **Playlist > Relocate Remembered Files...**
+  (Ctrl+Alt+Shift+F) keeps your place and bookmarks with audio you have moved.
+- **PLS and XSPF playlists bring in files on this computer.** Before, only their
+  web addresses came in. Opening a playlist from File Explorer now loads it as a
+  playlist.
 
-- Preferences > Startup restores the last local listening session paused by default.
-  Opt into automatic playback or start fresh. File > Continue Listening and
-  File > Forget Last Session let you decide what happens next. The local
-  checkpoint records the current track, time and playlist order; explicit
-  file launches take priority. Remote streams are not reopened automatically.
-- Installed QUILL Player declares supported local audio and playlist file types
-  in Windows Default apps and Open with, without taking over choices. Preferences
-  offers Set as Default Media Player to open Windows settings. The portable
-  edition does not register itself.
+### QUILL Player in Windows
+
+- **Play from File Explorer.** The installed Player adds Play, Play Next and Add
+  to Queue for one audio file, playlist or folder. Three more, for new playlists
+  and for folders with their subfolders, are off to start with. Choose them in
+  Preferences > Windows Integration.
+- **Player can be your default.** It is in Windows' Open with list and Default
+  apps settings for audio and playlists, and takes nothing over. A portable copy
+  changes nothing in Windows.
+
+### Sound
+
+- **Player pauses when its sound device disappears.** It keeps your place and
+  never starts again by itself. Preferences > Sound and Effects > Audio Output
+  Recovery... chooses whether to wait for the device or use Windows' default.
+  Player also pauses when you choose another device, or Windows changes its
+  default one; press X to carry on.
 - **Plugins work in the portable Player.** The plugin support download it offers
   when you turn plugins on is now published: 32 MB from QUILL's own releases.
+
+### Updates and fixes
+
 - **Messages no longer hold a JAWS braille display.** A message shows for the
   flash time set in JAWS, then the line you were reading comes back by itself.
 - **Safer decoding for plugins.** The PyAV library that reads files for VST3

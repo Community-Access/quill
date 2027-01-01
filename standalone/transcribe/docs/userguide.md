@@ -72,8 +72,7 @@ Press **Finish** to keep your choices or **Skip** to change nothing. You can
 open setup again at any time from the Help menu (Ctrl+Alt+S).
 
 Either way, QUILL Transcribe then names the place to try dictation safely:
-"Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin." Practice Dictation types only into its own box, never into another
-program, so it is a good first dictation.
+"Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin."
 
 ### The tray
 
@@ -106,9 +105,9 @@ Press Enter on **Show QUILL Transcribe** in the tray menu, or your show and
 hide key if you chose one. The window shows:
 
 - **State** (Alt+E) - Ready, Listening, Hearing you, Paused, or Waiting for you to
-  switch to a field. It was Alt+A until the AI (artificial intelligence) menu took that letter.
+  switch to a field.
 - **Start Dictation** - the button changes to Stop Dictation while dictation is on.
-- **Resume** (Alt+R), **Resume in This Field** (Alt+T) and **Discard Held Words** (Alt+C) - for when dictation is paused. Discard Held Words was Alt+W until 2026-10-17, but Alt+W is the **Window** menu, and when a button and a menu share a letter Windows presses the button: Alt+W threw your held words away instead of opening the Window menu. Now Alt+W always opens Window, and Alt+C is the button. For example, if dictation paused because you left the field and you no longer want those words, press Alt+C; Dictation > Discard Held Words (Ctrl+Shift+D) does the same from the menu.
+- **Resume** (Alt+R), **Resume in This Field** (Alt+T) and **Discard Held Words** (Alt+C) - for when dictation is paused.
 - **Model and microphone** - the model, microphone, dictation profile (and
   whether it is locked) and keys in use.
 - **What happens next** - what starting dictation will do, or why it paused or
@@ -155,7 +154,7 @@ your profile. Formatting profiles (Document, Email) treat the field as plain
 text, as they would Notepad. When dictation stops, by any route, it goes back
 to working in other programs as usual.
 
-**Example.** Press Ctrl+Shift+P, then Alt+H. You hear "Dictation on". Say
+**Example.** Press Ctrl+Alt+P, then Alt+H. You hear "Dictation on". Say
 "this is my first dictation period" and pause. You hear your words read back,
 and the practice field holds "This is my first dictation."
 
@@ -376,14 +375,13 @@ If Windows does not take all of a phrase, QUILL Transcribe stops and says part
 of it may be missing. Check the field before you carry on. It never says a
 phrase went in when it is not sure.
 
-## Programs it has been tested with
+## Programs and how well dictation works in them
 
-QUILL Transcribe types into almost any program with a text field, but we only
-promise what we have tested. The table below comes from a test that types the
-same short dictation, phrase by phrase, into each program and then reads the
-program's text back to check every phrase arrived exactly. It runs on a real
-Windows computer, not on our build servers, so a program that was not
-installed there is listed as untested, which does not mean it fails.
+QUILL Transcribe is made to type into almost any program with a text field. The
+programs below are the ones we measure, by typing the same short dictation into
+each and checking that every phrase arrived exactly. **None of them has been
+measured yet**, so every row says Untested. That does not mean dictation fails
+there. Try a short sentence first, and check what was typed.
 
 - **Supported**: at least 95 out of every 100 phrases arrived exactly.
 - **Best effort**: at least half did. Dictation works, but check what was
@@ -833,7 +831,7 @@ text, Spanish, or a speech company you already pay for.
 | Moonshine, built in (the default) | Stays on this computer | Yes | None: about 124 MB, already installed | Yes |
 | Whisper, built in | Stays on this computer | Yes | None: about 104 MB, already installed | Yes |
 | Windows speech recognition | Stays on this computer | No: say "comma", "period" | None: part of Windows | Yes |
-| A model you download | Stays on this computer | Yes | 141 MB to 1.8 GB, once | Yes, marked "not downloaded" until it is |
+| A model you download | Stays on this computer | Yes | 141 MB to 1.6 GB, once | Yes, marked "not downloaded" until it is |
 | OpenAI, with your own key | Sent to OpenAI | Yes | None | Only once an OpenAI key is saved |
 | A speech provider, with your own account | Sent to that company | Yes | None | No: choose it in Dictation Settings |
 
@@ -904,9 +902,7 @@ everywhere in QuillVille:
   Whisper small and large-v3-turbo. Despite the name, none of these that we tested on
   real recordings made fewer mistakes than Parakeet Unified.
 
-The tiers follow how fast each model ran on real speech. Until October 2026
-they followed tests with a synthetic voice, which put both Parakeet models in
-Balanced and Nemotron in High accuracy.
+The tiers follow how fast each model ran on real speech.
 
 "Keeps up" means your words arrive soon after you pause. A model that does
 not keep up still writes everything, only later: you hear the soft working
@@ -934,6 +930,22 @@ speech"); lower is better, and a dash means it was not tested there.
 | Whisper small | English and Spanish | 375 MB | High accuracy | 8 GB | 4.7% |
 | Whisper large-v3-turbo | English and Spanish | 1.0 GB | High accuracy | 16 GB | - |
 
+**Models that listen for names.** Four more Whisper models are grouped as
+**Whisper with names** in the Model Library. Before each phrase they are told the
+words in your My Words and Phrases, so they can spell names and unusual words
+better. They transcribe recordings only, so they are never used for live
+dictation, and they are slower than the other models.
+
+| Model | Languages | Download | Suits a computer with |
+|---|---|---|---|
+| Whisper base with names | English and Spanish | 148 MB | Most computers |
+| Whisper small with names | English and Spanish | 486 MB | 8 GB and four cores |
+| Distil-Whisper large-v3 with names | English | 1.5 GB | 16 GB and four cores |
+| Whisper large-v3-turbo with names | English and Spanish | 1.6 GB | 16 GB and four cores |
+
+To use one, download it in the Model Library (Ctrl+L), then choose it under
+**Speech model** in Transcribe a Recording.
+
 A few differences worth knowing:
 
 - **Parakeet Unified** made the fewest English mistakes of every model that
@@ -949,10 +961,8 @@ A few differences worth knowing:
   phrase when you pause.
 - **Parakeet** never invents words out of silence. Whisper models sometimes
   write a phantom "thank you" when you said nothing.
-- **Moonshine base** now hears long phrases. Before October 2026 it wrote
-  nothing at all for a phrase longer than about eight and a half seconds; it
-  now hears long phrases in pieces and joins them. The pieces overlap by half
-  a second, so a word that falls where two pieces meet is not lost.
+- **Moonshine base** hears a long phrase in pieces that overlap, and joins
+  them.
 - **Whisper large-v3-turbo** is very slow on most computers, and too slow
   for us to test on real speech. It is the one for languages the Parakeet
   models do not know.
@@ -1108,7 +1118,7 @@ computer, and the advice says so; yours may differ.
 
 What it recommends depends on memory as well as speed. A model must fit
 beside your screen reader: up to 600 MB on a computer with 4 GB, and up to
-1.6 GB on a computer with 8 GB (it used to be 1 GB). It must also fit in what
+1.6 GB on a computer with 8 GB. It must also fit in what
 is free when you ask, less half a gigabyte kept back, so on a busy computer
 it may name a lighter model than usual. As a guide, this is what it usually
 suggests:
@@ -1503,7 +1513,8 @@ Transcribe.
 ### Options
 
 - **Start QUILL Transcribe with Windows** (Ctrl+Alt+W) - opens it in the tray when you sign in.
-- **Start minimized to the tray** (Ctrl+Alt+M).
+- **Start minimized to the tray** (Ctrl+Alt+M) - QUILL Transcribe opens in the tray whenever you start it.
+- **Start minimized when Windows starts** (Ctrl+Alt+L) - opens it in the tray only when Windows starts it for you. It is unavailable in a portable copy.
 - **Close button keeps QUILL Transcribe running** (Ctrl+Alt+C) - on by default.
 - **Insert Abbreviations and Clips by Voice** (Alt+O, then V) - on by default.
   "QUILL insert abbreviation" and "QUILL insert clip" while dictating; see
@@ -1983,8 +1994,7 @@ Your words, commands and never-type list all work as usual, because it is
 QUILL Transcribe doing the dictating. Stop with your start and stop key, or say
 "stop dictation".
 
-Dictate Here is on the Edit menu of every copy of Quill Cast and Quill Radio
-from QUILL Transcribe's release on 1 November 2026. For example, in Quill
+For example, in Quill
 Radio press Ctrl+F to search for stations, press Ctrl+F11 in the station name
 box, say "jazz", pause, and press Enter.
 
@@ -2079,9 +2089,9 @@ and transcripts are not copied, and updates do not change them. Then it checks
 for updates on the new channel straight away. After that, Check for Updates
 offers the newest version on your channel.
 
-A final-numbered Beta candidate is Authenticode-signed. Dev builds and
-explicitly prerelease versions are not signed, so Windows SmartScreen can warn.
-Use that bypass only when Transcribe offered the file through its signed feed.
+Dev builds and some Beta versions are not signed, so Windows SmartScreen can
+warn you about them.
+Run a file Windows warns about only if QUILL Transcribe itself offered it.
 
 **When other QuillVille apps are installed too.** They run on one shared engine
 on your computer. When an app moves to Beta or Dev, it gets its own copy of that
@@ -2089,8 +2099,8 @@ engine, about 335 MB, so the apps you leave on Stable are never touched. It goes
 away by itself when your last app comes back to Stable.
 
 Different products can use different channels together. Transcribe itself has
-one active channel at a time; moving it to Beta changes its launcher and runtime
-slot rather than creating a second official Transcribe Beta install.
+one channel at a time: moving it to Beta changes the copy you have, and does not
+add a second one.
 
 **If an update doesn't start.** After an update, QUILL Transcribe checks that
 the new version really opens. If it doesn't open within two minutes, the update
@@ -2144,12 +2154,8 @@ QUILL Cast and the editors have.
 - **Use My ChatGPT Subscription** (Alt+F5), **Use My Own AI Key** (Alt+F2),
   **AI Usage** (Ctrl+Alt+Shift+F2) and **Privacy Agreement** (Alt+Shift+F2).
 
-**QUILL Transcribe signs in on its own.** Until now QUILL Transcribe used
-QUILL's ChatGPT sign-in. Now it signs in as itself, as QUILL Transcribe, the way
-every app in the family does, and it never reads QUILL's sign-in. If you used
-your ChatGPT plan in Review Dictation before, sign in once from Choose Your AI;
-the first time the review needs a plan you have not signed in to, it tells you
-so, once. If you use your own key, the provider and model you chose in QUILL
+**QUILL Transcribe signs in on its own.** Signing in to your ChatGPT plan in
+QUILL does not sign QUILL Transcribe in. Sign in once from Choose Your AI. If you use your own key, the provider and model you chose in QUILL
 are copied over the first time, and the key itself stays in Windows Credential
 Manager as before.
 
@@ -2203,8 +2209,9 @@ the proposed text before allowing changes. In Review Dictation, **Undo
 Change** (**Ctrl+Z**) restores the previous words. If you have words kept
 from another session, insert or discard them first.
 
-The task requires GitHub Copilot or Codex. With a different AI selected,
-you can switch before starting.
+The task needs an AI that can run tasks: your ChatGPT plan, GitHub Copilot,
+Codex, or your own key with a model that supports tools. QUILL's free AI cannot
+run it. With a different AI selected, you can switch before starting.
 
 ## Safe Mode
 
@@ -2291,7 +2298,17 @@ In the QUILL Transcribe window:
 | Minimize to tray | Ctrl+W |
 | Exit | Ctrl+Q |
 | User guide | Ctrl+F1 |
+| Key card: the keys used most, on one page | Alt+Shift+/ |
 | Tutorials | Ctrl+Alt+F1 |
+| Command palette | Ctrl+Shift+P |
+| Changelog | Alt+Shift+F12 |
+| Get help from Support | Ctrl+Alt+F2 |
+| Start with Windows | Ctrl+Alt+W |
+| Start minimized to the tray | Ctrl+Alt+M |
+| Start minimized when Windows starts | Ctrl+Alt+L |
+| Close button keeps QUILL Transcribe running | Ctrl+Alt+C |
+| App Sounds on or off | Alt+Shift+M |
+| App Sounds Play On | Ctrl+Shift+S |
 | Set up QUILL Transcribe | Ctrl+Alt+S |
 | What's new | Ctrl+Shift+F1 |
 | Activity: this session's results, with Open Folder (Help menu) | Shift+F9 |

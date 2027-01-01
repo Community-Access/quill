@@ -7,7 +7,7 @@ from typing import Any
 from quill.core import arrange
 from quill.core.podcasts import arrange_history, arrange_tree, arrangements, places
 from quill.core.podcasts.library_view import setting
-from quill.ui.podcasts import arrange_undo, place_shortcuts
+from quill.ui.podcasts import arrange_undo, feature_rows, place_shortcuts
 from quill.ui.podcasts.arrange_position import choose_position
 
 # These are row gestures, not frame accelerators. In particular Ctrl+X and
@@ -50,6 +50,38 @@ COMMANDS = (
     ("clear_context_commands", "Clear Context Command Pins", ""),
 )
 DROP = ("before", "after")
+#: Command -> the Customize Features area that owns it. Undo Arrange, Cancel
+#: Pick Up, favorites, places and the hidden-row commands belong to none: they
+#: put back, or reach, what is already there.
+_MOVES = ("up", "down", "top", "bottom", "position", "pick", "after", "before", "pin")
+_COMMAND_AREAS: dict[str, str] = {
+    **dict.fromkeys((*_MOVES, "cancel"), "folders"),
+    **dict.fromkeys(
+        (
+            "view_details",
+            "place_columns",
+            "place_speech",
+            "speech_columns",
+            "save_layout",
+            "switch_layout",
+            "export_layout",
+            "import_layout",
+            "reset_layout",
+            "pin_context_command",
+            "clear_context_commands",
+        ),
+        "customizing",
+    ),
+}
+
+
+def _owner(command: str, area: str) -> str:
+    """The feature *command* needs; moving a place is the Places list's own."""
+    return (
+        ""
+        if area == "places" and command in (*_MOVES, "cancel")
+        else _COMMAND_AREAS.get(command, "")
+    )
 
 
 def _pin_title(host: Any, area: str) -> str:
@@ -88,6 +120,8 @@ def append_menu(host: Any, menu: Any, area: str = "", *, include_pins: bool = Tr
     submenu = getattr(host, "_wx", wx).Menu()
     for command, title, key in COMMANDS:
         if area and command.endswith("_layout"):
+            continue
+        if not feature_rows.area_on(host, _owner(command, area)):
             continue
         if command not in (
             "number",
@@ -374,6 +408,9 @@ def run(host: Any, command: str, area: str = "") -> None:
             host._announce("Pick up cancelled. Nothing moved.")
         else:
             host._announce("No row is picked up.")
+        return
+    if not feature_rows.feature_on(host, _owner(command, area)):
+        host._announce("That is off in Customize Features, on the View menu.")
         return
     try:
         if command in (

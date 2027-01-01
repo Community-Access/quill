@@ -615,7 +615,8 @@ before it leaves your computer.
 
 - **Sync > Sync Settings...** (**Ctrl+F9**) chooses how to sync (a folder you
   already trust, such as OneDrive or Dropbox, or a QuillSync server), unlocks
-  the vault, and pairs another device.
+  the vault, and pairs another device. You unlock it with your passphrase each
+  time you start QuillBeacon.
 - **Sync > Sync Now** (**F9**) sends and fetches changes.
 - **Sync > Sync History...** (**Shift+F9**) shows what synced, lets you choose
   between two versions of something changed on two computers, and rolls back
@@ -708,7 +709,7 @@ The details are in
 
 **View > Preferences...** (**Ctrl+,**) gathers QuillBeacon's settings in one
 window. The list on the left chooses a section, and its settings appear beside
-it:
+it. Type in **Find a setting** at the top to go straight to one.
 
 - **Accessibility**: announcement verbosity, high contrast, text scale and
   reduced motion.

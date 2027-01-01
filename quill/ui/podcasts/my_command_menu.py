@@ -6,6 +6,7 @@ from typing import Any
 
 from quill.core.arrange import arrange
 from quill.core.podcasts import my_commands as model
+from quill.ui.podcasts.feature_rows import area_on, command_on
 from quill.ui.podcasts.place_shortcuts import _choose
 
 TITLE = "My Commands"
@@ -38,10 +39,18 @@ def append_menu(host: Any, parent: Any) -> None:
     for command in model.visible_commands(
         host.commands, host.features, model.selected(host._podcast_library)
     ):
+        if not command_on(host, command.id):
+            continue  # kept in the list, absent while its feature is off
         item_id = wx.NewIdRef()
         submenu.Append(item_id, _label(host, command))
         host.frame.Bind(wx.EVT_MENU, lambda _e, key=command.id: _run(host, key), id=item_id)
         host._keep_menu_ids(item_id)
+    if not area_on(host, "customizing"):  # the chosen commands stay; choosing goes
+        if submenu.GetMenuItemCount():
+            parent.AppendSubMenu(submenu, "My Co&mmands")
+        else:
+            submenu.Destroy()
+        return
     if submenu.GetMenuItemCount():
         submenu.AppendSeparator()
     edit_id = wx.NewIdRef()
@@ -70,9 +79,13 @@ def append_pins(host: Any, menu: Any, area: str) -> None:
     import wx
 
     context = context_key(host, area)
-    commands = model.visible_commands(
-        host.commands, host.features, model.pins(host._podcast_library, context)
-    )
+    commands = [
+        command
+        for command in model.visible_commands(
+            host.commands, host.features, model.pins(host._podcast_library, context)
+        )
+        if command_on(host, command.id)
+    ]
     for index, command in enumerate(commands):
         item = menu.Insert(index, wx.ID_ANY, _label(host, command))
         menu.Bind(wx.EVT_MENU, lambda _e, key=command.id: _run(host, key), item)

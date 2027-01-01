@@ -40,6 +40,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
+from quill.core.sync.feed_privacy import shareable_address
 from quill.core.sync.listening_places import PlaceRecord, episode_id
 
 __all__ = [
@@ -135,7 +136,8 @@ def record_for(show: Any, episode: Any, *, include_label: bool = True) -> PlaceR
         played=played,
         updated_at=str(getattr(episode, "position_updated_at", "") or ""),
         label=label,
-        feed=str(getattr(show, "feed_url", "") or ""),
+        # Readable by anybody who can open the folder, so never a private address.
+        feed=shareable_address(str(getattr(show, "feed_url", "") or "")),
     )
 
 

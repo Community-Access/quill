@@ -20,8 +20,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         surfaces=("Quill Radio", "Radio Recordings"),
         summary=(
             "Record the station you are listening to, stop it, find the file and "
-            "play it back. You will also learn what the Record item in the "
-            "status bar is telling you."
+            "play it back. The Record item in the status bar tells you how it "
+            "is going."
         ),
         steps=(
             Step(
@@ -131,7 +131,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         ),
         closing=(
             "One key starts it, the same key stops it, and the file is easy to "
-            "find. Next, learn how to record a show while you are out."
+            "find. Next, record a show while you are out."
         ),
         then=("book-a-show",),
     ),

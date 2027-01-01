@@ -43,6 +43,7 @@ from typing import Any
 from quill.core.sync.listening_places import (
     Disagreement,
     PlaceRecord,
+    device_file_path,
     merge_records,
     read_other_devices,
     remote_sources,
@@ -94,6 +95,8 @@ class InterchangeReport:
             news = (news + f" {self.private_skipped} private {noun} stayed on this device.").strip()
         if self.problems and not self.changed:
             return (self.problems[0] + " " + news).strip()
+        if not self.changed and self.subscription_news:
+            return news  # something to say, so never "already up to date"
         if not self.changed:
             return ("Everything was already up to date. " + news).strip()
         parts: list[str] = []
@@ -208,7 +211,14 @@ def sync_interchange(
         from quill.core.sync.subscriptions_sync import sync_subscriptions
 
         try:
-            subs = sync_subscriptions(library, Path(data_dir), others, subscription_policy)
+            subs = sync_subscriptions(
+                library,
+                Path(data_dir),
+                others,
+                subscription_policy,
+                share=str(root),
+                already_there=device_file_path(root, device_id).is_file(),
+            )
         except Exception as error:  # noqa: BLE001 - a sentence, never a traceback
             report.problems.append(f"Podcasts you follow could not be shared: {error}")
         else:
@@ -217,6 +227,14 @@ def sync_interchange(
             report.subscription_news = subs.said
             report.private_skipped = subs.private_skipped
             report.newly_local = list(subs.newly_local)
+            if subs.held:
+                # First, so it is the one sentence an automatic sync speaks.
+                report.problems.insert(
+                    0,
+                    f"{subs.held} podcasts you follow here were unfollowed on another device. "
+                    "None was removed, because that is a lot at once. Open Carry My Place "
+                    "Between Machines and choose Sync Now to go through them.",
+                )
 
     if applied or subscriptions_changed:
         try:

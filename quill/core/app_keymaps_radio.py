@@ -55,8 +55,6 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.find_streams": "Ctrl+Alt+S",
     "radio.manage_favorites": "Ctrl+Shift+M",
     "radio.receivers": "Ctrl+Alt+Shift+F7",
-    "radio.pinned_playback": "Ctrl+Alt+Shift+F8",
-    "radio.mark_live_moment": "Ctrl+Alt+Shift+F9",
     "radio.export_victor": "Ctrl+Alt+Shift+F10",
     # Receiver Dial (#5028, phase 1): tune the FM-DX receiver Radio is playing.
     # Left and Right are down and up the dial; Alt+Shift+Page Up/Down is the big

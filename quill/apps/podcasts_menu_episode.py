@@ -24,6 +24,16 @@ import wx
 __all__ = ["CastEpisodeMenuMixin"]
 
 
+def _has_clips(host: Any) -> bool:
+    """Whether any clip has been made; an unreadable list counts as none."""
+    from quill.ui.podcasts.clip_host import store
+
+    try:
+        return bool(store(host).clips)
+    except Exception:  # noqa: BLE001 - a menu is never lost to a file
+        return False
+
+
 class CastEpisodeMenuMixin:
     """Builds &Episode. Mixed into ``PodcastsAppFrame`` through the menu bar."""
 
@@ -82,7 +92,12 @@ class CastEpisodeMenuMixin:
         menu.AppendSeparator()
         # Clips is Alt+Shift+C: Ctrl+Alt+Shift+P is the family's Recent Problems (rule 2).
         row("transcripts", "Make &Clip...\tCtrl+Alt+Shift+M", lambda: app.podcast_make_clip())
-        row("transcripts", "Clip&s...\tAlt+Shift+C", lambda: app.open_podcast_clips())
+        # Clips already made stay reachable when the feature is switched off.
+        row(
+            "" if _has_clips(app) else "transcripts",
+            "Clip&s...\tAlt+Shift+C",
+            lambda: app.open_podcast_clips(),
+        )
         menu.AppendSeparator()
         row("notes", "Add Ep&isode Note...\tCtrl+Alt+N", lambda: app.add_podcast_note())
         row(
@@ -127,26 +142,28 @@ class CastEpisodeMenuMixin:
         from quill.apps.podcasts_wordpress import post_selected_episode
 
         row(
-            "",
+            "share",
             "Post This Episode to &WordPress...\tCtrl+Alt+P",
             lambda: post_selected_episode(app),
         )
         from quill.ui.share_listening import post_playing_episode
 
         row(
-            "",
+            "share",
             label("Post W&hat's Playing to Mastodon...", "podcasts.post_playing"),
             lambda: post_playing_episode(app),
         )
         from quill.ui.podcasts.auphonic_handoff import MENU_LABEL as auphonic_label
 
         row(  # #2189: queues in Quill Converter; its own confirmation gates uploads
-            "",
+            "share",
             label(auphonic_label, "podcasts.process_with_auphonic"),
             lambda: app.podcast_process_with_auphonic(),
         )
-        app._append_scribe_episode_row(menu)  # PRD 8.6, podcasts_scribe.py
-        if list(getattr(app._podcast_history, "episodes", ()) or ()):
+        if app._cast_area_visible("scribe"):
+            app._append_scribe_episode_row(menu)  # PRD 8.6, podcasts_scribe.py
+        played = list(getattr(app._podcast_history, "episodes", ()) or ())
+        if played and app._cast_area_visible("recently_played"):
             menu.AppendSeparator()
             app._append_podcast_recent_submenu(menu)  # absent until something has played
         for item_id, handler in rows:

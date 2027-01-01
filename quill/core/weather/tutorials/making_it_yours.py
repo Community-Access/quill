@@ -24,9 +24,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Add a second place",
                 body=(
-                    "Home is rarely the only place that matters -- work, a parent's "
-                    "town, the city a flight lands in tomorrow. Add each one the "
-                    "same way, and name each one the way you would say it."
+                    "Add each place you care about, such as work, a parent's town or the city "
+                    "you are flying to. Add each one the same way, and name each one the way "
+                    "you would say it."
                 ),
                 command="weather.add_location",
                 hear="The place added, under your name for it.",
@@ -35,23 +35,24 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Switch between them",
                 body=(
-                    "The Location chooser at the top of the Weather Center moves "
-                    "between your saved places, and everything below it -- alerts, "
-                    "conditions, forecast, outlook -- follows."
+                    "In the main window, Alt+L moves to Location. Arrow to a place and its "
+                    "weather loads. From anywhere in the window, Next Place and Previous Place "
+                    "go through your list, and Alt+1 to Alt+9 go straight to the first nine."
                 ),
-                command="weather.now",
-                hear=(
-                    "Loading weather for the place you chose, then its summary. "
-                    "Choosing a place also makes it your primary place."
+                hear="The place's name, then a short summary when its weather arrives.",
+                keys=("Alt+L", "Ctrl+PgDn", "Ctrl+PgUp"),
+                note=(
+                    "Move This Place Earlier and Move This Place Later, in the Places menu, "
+                    "change the order."
                 ),
             ),
             Step(
                 title="Know which one Quick Weather answers about",
                 body=(
-                    "Quick Weather always answers for your primary place: the "
-                    "first one you added, until you choose another in the Weather "
-                    "Center's Location list. That is what makes it a one-key "
-                    "answer: it never has to ask which place you meant."
+                    "Quick Weather always answers for your primary place, which is the first "
+                    "one you added. To choose another, show it and press Ctrl+Alt+Shift+Home, "
+                    "or choose Make This the Primary Place in the Places menu. Looking at a "
+                    "place does not change it."
                 ),
                 command="weather.quick",
                 hear="The primary place, named at the start of the line.",
@@ -59,24 +60,24 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Know which ones the watch covers",
                 body=(
-                    "All of them, unless you switch one off in Alert Choices or "
-                    "with Watch This Place. Starting the watch says so as one "
-                    "sentence across the places -- Weather monitoring on for 3 "
-                    "places: Tucson, Boston, and Reno. No active alerts right now -- and "
-                    "every alert names its own place in the Weather Alert window."
+                    "All of them, unless you switch one off in Alert Choices or with Watch This "
+                    "Place. The start summary names them, and every alert names its own place "
+                    "in the Weather Alert window."
                 ),
-                hear="The combined summary, naming each place.",
+                hear=(
+                    "Weather monitoring on for 3 places: Tucson, Boston, and Reno. No active "
+                    "alerts right now."
+                ),
             ),
             Step(
                 title="Remove one you no longer need",
                 body=(
-                    "Select it in the Location chooser and press Remove Location "
-                    "(Alt+M), or the Delete key in the list. You are asked first, "
-                    "and the answer is No unless you choose Yes, so Enter or "
-                    "Escape keeps the place. The watch stops covering a place you "
-                    "remove."
+                    "Show the place, then choose Remove This Place in the Places menu, or press "
+                    "Delete in Location. You are asked first, and the answer is No unless you "
+                    "choose Yes, so Enter or Escape keeps the place. The watch stops covering a "
+                    "place you remove."
                 ),
-                keys=("Delete",),
+                keys=("Ctrl+Shift+Del", "Delete"),
                 hear=(
                     "A Remove Location question: Remove the place from your "
                     "saved locations? Then either Removed, and the name, or Kept "
@@ -105,73 +106,60 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Settings and start with units",
                 body=(
-                    "Temperature in Fahrenheit or Celsius; wind in miles per hour, "
-                    "kilometres per hour, knots or metres per second. Set these "
-                    "first, because every other number in the app is read in them. "
-                    "Settings is one long window that scrolls, with Save and Cancel "
-                    "always at the bottom."
+                    "Settings opens on a list of categories, with General first. Press Tab for "
+                    "its settings: temperature in Fahrenheit or Celsius, and wind in miles per "
+                    "hour, kilometers per hour, knots or meters per second. Ctrl+Tab moves to "
+                    "the next category from anywhere. Save and Cancel are always at the bottom."
                 ),
                 command="weather.settings",
-                hear="Each unit read back as you reach it.",
+                hear="The Categories list, on General. Then each unit as you reach it.",
             ),
             Step(
                 title="Decide how much forecast you want",
                 body=(
-                    "Forecast periods to show (1 to 14), extended daily outlook in "
-                    "days (0 to 16) and hourly forecast in hours (0 to 48). Setting "
-                    "the outlook or the hourly forecast to 0 turns that list off "
-                    "entirely rather than leaving an empty control to arrow past."
+                    "In the Report and Forecast category, set Forecast periods to show (1 to "
+                    "14), Extended daily outlook in days (0 to 16) and Hourly forecast in hours "
+                    "(0 to 48). Setting the outlook or the hourly forecast to 0 removes that "
+                    "list. Report style here chooses sentences, or one figure to a line."
                 ),
                 hear="Each length read back as you change it.",
             ),
             Step(
                 title="Choose what is in the conditions paragraph",
                 body=(
-                    "A check box each for feels-like, humidity, dew point, wind and "
-                    "gusts, cloud cover, pressure, visibility, chance of "
-                    "precipitation, sunrise and sunset, the moon, the ultraviolet "
-                    "index, air quality and the current local time there, and for "
-                    "the newer lines: rain or snow starting soon, the next four "
-                    "hours at a glance, daylight against yesterday, pollen and "
-                    "sea conditions. Temperature and sky always show."
+                    "The Current Conditions category has a check box for each detail: "
+                    "feels-like, humidity, dew point, wind, cloud, pressure, visibility, chance "
+                    "of precipitation, sunrise and sunset, the moon, ultraviolet index, air "
+                    "quality and local time. Below them are rain starting soon, the next four "
+                    "hours, daylight, pollen and the sea. Temperature and sky always show."
                 ),
                 hear="Each detail and its state as you check or uncheck it.",
-                note=(
-                    "This is a speech setting wearing a display setting's clothes: "
-                    "every box you leave checked is a clause you hear on every "
-                    "reading, for the rest of your life with the app."
-                ),
+                note="Every box you leave checked adds to what you hear in every report.",
             ),
             Step(
                 title="Keep the moon, or drop it",
                 body=(
-                    "Moon phase, moonrise and moonset, with how full it is, are "
-                    "computed on your own machine with no extra lookup, so keeping "
-                    "them costs no time and no network -- only the seconds it "
-                    "takes to speak them. The box is called Moon phase, moonrise "
-                    "and moonset."
+                    "Moon phase, moonrise and moonset is one of the Current Conditions check "
+                    "boxes. It is worked out on your own computer, so it needs no internet "
+                    "connection. Uncheck it for a shorter report."
                 ),
                 hear=(
-                    "In the Weather Center, a sentence such as: The moon is a "
-                    "waxing gibbous, 82 percent lit. It rises at 3:10 PM and sets "
-                    "at 1:20 AM."
+                    "In the report, a sentence such as: The moon is a waxing gibbous, 82 "
+                    "percent lit. It rises at 3:10 PM and sets at 1:20 AM."
                 ),
             ),
             Step(
                 title="Turn off the second clock if you never travel",
                 body=(
-                    "The local-time line is there because a forecast for somewhere "
-                    "two zones away is easy to misread. If all your places share "
-                    "your clock, switching it off makes every reading shorter."
+                    "Current local time at the location adds the time there and the time where "
+                    "you are to each report. If all your places share your time zone, uncheck "
+                    "it to make every report shorter."
                 ),
                 hear=(
                     "One fewer sentence at the top of every reading, and on the "
                     "end of Quick Weather."
                 ),
-                note=(
-                    "The box is called Current local time at the location. Save "
-                    "keeps every choice and says: Weather settings saved."
-                ),
+                note="Save keeps every choice and says: Weather settings saved.",
             ),
         ),
         closing=(
@@ -195,10 +183,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Turn off an area you never use",
                 body=(
-                    "Customize Features, in the Options menu, leaves out a whole "
-                    "area and every command under it: Alert Monitoring, or NOAA "
-                    "Weather Radio if you never listen. Nothing is deleted; check "
-                    "it again and it comes back."
+                    "Customize Features, in the Options menu, turns off a whole area and most "
+                    "of its commands: Alert Monitoring, or NOAA Weather Radio. Nothing is "
+                    "deleted. Check it again and it comes back."
                 ),
                 keys=("Ctrl+Alt+F",),
                 hear=(
@@ -210,10 +197,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Find the help that is already here",
                 body=(
-                    "The User Guide and the Release Notes ship beside the app and "
-                    "open from the Help menu, as do What's New and Product "
-                    "Requirements. They open in your browser, so the app can be "
-                    "closed to the tray meanwhile."
+                    "The Help menu has the User Guide, Release Notes, What's New, Changelog and "
+                    "Key Card. They open in your browser, so you can read them by heading. If "
+                    "QuillVille installed Quill Weather for you, the User Guide and Release "
+                    "Notes are on quillforall.org instead."
                 ),
                 keys=("Ctrl+Alt+G", "Ctrl+Alt+R"),
                 hear="The document opening in your browser.",
@@ -232,16 +219,20 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Stay current",
                 body=(
-                    "Check for Updates, in the Help menu, compares your version "
-                    "with the newest Quill Weather release and, when there is one, "
-                    "downloads it with spoken progress and offers to install it. "
-                    "Being current matters more here than in most apps: this one is "
-                    "watching for warnings."
+                    "Check for Updates, in the Help menu, looks for a newer Quill Weather. When "
+                    "there is one, choose Install and restart now. Quill Weather closes, a "
+                    "small window says what the update is doing, and Quill Weather opens again "
+                    "by itself."
                 ),
                 keys=("Ctrl+Alt+U",),
                 hear=(
-                    "Checking for updates, then either what is available or that "
-                    "you are up to date."
+                    "What is available, or that you are up to date. After an update: Updated "
+                    "to, and the version you now have."
+                ),
+                note=(
+                    "Cancel in that window stops the update, and is there only while stopping "
+                    "is safe. Close or Escape hides the window and the update keeps going. A "
+                    "portable copy updates without the window."
                 ),
             ),
         ),

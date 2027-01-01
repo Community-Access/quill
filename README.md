@@ -20,6 +20,11 @@ documents in a screen-reader-friendly environment.
 - **Literate** -- about words, code, Markdown, documents, learning, and
   thoughtful communication.
 
+In QUILL 1.0 you can turn a recording into text, save any document as a sound
+file after hearing a sample, and choose a feature profile that suits your work.
+The [QUILL user guide](https://www.quillforall.org/docs/userguide.html) explains
+each one.
+
 New to the repository? This README covers getting started; **[REPO-GUIDE.md](REPO-GUIDE.md)**
 is the complete map of every folder, and **[CHANGELOG.md](CHANGELOG.md)** is
 what shipped, release by release.

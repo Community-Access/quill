@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Earshot parity in QUILL Cast, round two</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -667,11 +673,24 @@ Actions</td>
 </table>
 <h2 id="7-progress-log">7. Progress log</h2>
 <ul>
-<li><strong>2026-11-15.</strong> Review against Earshot
+<li><p><strong>2026-11-15.</strong> Review against Earshot
 <code>c11dda93</code>. FW shipped (#1844), with its guide EPUB in #1845.
 E1, E2, E3 and F1 built and tested; E4 to E7, then E8 to E10, then D1.
 This document, the Cast PRD section 23.26, both changelogs, the user
-guide, the tutorials, and the generated F1 help reference updated.</li>
+guide, the tutorials, and the generated F1 help reference
+updated.</p></li>
+<li><p><strong>2027-01-01. Round three, sync only,</strong> against
+Earshot <code>a7917dbc</code> (build 374), which now reads other
+devices’ files and can exchange podcasts and folders (since build 370).
+Cast now keeps private-looking addresses out of the plain file, asks
+before unfollowing more than five podcasts at once, leaves a podcast
+followed when another device’s row for it cannot be read, corrects
+follows dated in the future, starts clean in a new shared folder, and
+keeps folders in step. It also keeps its file within Earshot’s 1,000
+records and settles ties as Earshot does. The rules are in
+<code>docs/engineering/listening-places-spec.md</code>, section 5a. Not
+carried over: Earshot’s review of the first exchange, because Cast adds
+what it finds and never removes anything when joining.</p></li>
 </ul>
 <h2 id="8-remaining-tasks">8. Remaining tasks</h2>
 <ul>
@@ -689,10 +708,11 @@ Light, which is a little gentler than the old fixed setting (-18 dB,
 Volume as on or off; the strength is chosen in Preferences or Settings
 for This Podcast. A strength choice in the window itself means changing
 the editor Quill Radio shares, so it waits for a reason.</li>
-<li><strong>Round three</strong> starts from Earshot
-<code>c11dda93</code>. Earshot’s Listening Places still writes only;
-when it starts reading other devices’ files, check the records Cast
-writes against what it expects.</li>
+<li><strong>The rest of round three</strong>: Earshot’s changes between
+<code>c11dda93</code> and <code>a7917dbc</code> outside sync.</li>
+<li><strong>Try sync with a real phone</strong> running Earshot build
+370 or later, folders and unfollows included. Only files made for the
+tests have been exchanged so far.</li>
 </ul>
 </main>
 </body>

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in QuillPress 1.0.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,25 +249,43 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quillpress-100">What’s new in QuillPress 1.0.0</h1>
-<p>QuillPress 1.0.0 is the first release of the family’s WordPress
-companion: write a page or a post, check it, and publish it to your own
-site without leaving the keyboard.</p>
+<p>This is the first release. QuillPress is for writing pages and posts,
+publishing them to your own WordPress site, and looking after that site
+from the keyboard.</p>
+<h2 id="start-here">Start here</h2>
+<ol type="1">
+<li>The first time you start QuillPress, it asks for your site’s
+address. Your browser opens your site, where you approve
+QuillPress.</li>
+<li>Press Ctrl+N for a new post, and write.</li>
+<li>Choose File &gt; Publish or Update. QuillPress checks the page, then
+asks you to confirm the title and the site.</li>
+</ol>
+<p>Ctrl+S saves on your computer only. Nothing reaches your site until
+you send it.</p>
 <h2 id="write-and-publish">Write and publish</h2>
-<p>Open a Word or Rich Text document as a page draft and review its
-pictures. Check Before Publishing lists anything to fix, and publishing
-always confirms the document and the site. Schedule in plain words, and
-undo a recent publication from the Edit menu.</p>
-<h2 id="find-and-fix-your-site">Find and fix your site</h2>
-<p>Search pages and posts from Ctrl+O, filter by status, move items to
-Trash and restore drafts after you confirm. Site-wide Find and Replace
-and Undo Site Fix are on the keyboard too.</p>
-<h2 id="help-that-answers">Help that answers</h2>
-<p>F1 in every window says what it is for, then what the control you are
-on does. Help &gt; What’s New (Ctrl+Shift+F1) opens this page, and Help
-&gt; Changelog (Alt+Shift+F12) lists every change, from your own copy or
-from quillforall.org.</p>
-<p>If you get stuck, Help &gt; Get Help from Support reaches a person,
-or write to <a
+<ul>
+<li>Open a Word or Rich Text document as a page draft, pictures included
+(Ctrl+Alt+Shift+D).</li>
+<li>Check a page for problems at any time (Ctrl+Shift+K).</li>
+<li>Schedule in plain words, such as “tomorrow 3pm”.</li>
+<li>Changed your mind? Ctrl+Z undoes a publish for five minutes.</li>
+</ul>
+<h2 id="find-and-fix">Find and fix</h2>
+<p>Open any page or post with Ctrl+O, by searching or by status.
+Site-wide Find and Replace (Ctrl+Shift+H) shows every match before it
+changes anything, and Undo Site Fix puts the pages back.</p>
+<h2 id="look-after-your-site">Look after your site</h2>
+<p>File &gt; WordPress Workbench opens comments, media, people, menus,
+plugins and settings in one window.</p>
+<h2 id="write-forms">Write forms</h2>
+<p>The Forms menu makes an accessible form, checks it, and lets you fill
+it in yourself. It cannot send the form to your site. To put it there,
+build it with the free QUILL Accessible Forms plugin on the site.</p>
+<h2 id="help">Help</h2>
+<p>F1 says what a window is for, then what the control you are on does.
+Help &gt; QuillPress Guide (Ctrl+F1) opens the full manual in your
+browser. To reach a person, write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>

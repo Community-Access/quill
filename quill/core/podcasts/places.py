@@ -89,7 +89,7 @@ PLACES: tuple[Place, ...] = (
         "continue_listening",
         "Continue Listening",
         KIND_EPISODES,
-        "",
+        "recently_played",
         "Nothing half-heard. Start any episode and stop part way, and it will be here.",
     ),
     Place(

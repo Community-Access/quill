@@ -1,6 +1,8 @@
 # QUILL Capture user guide
 
-**Development preview.** QUILL Capture records audio, video, or both to your computer, and can broadcast your sound live to Icecast and SHOUTcast servers. You do not need to open Studio, create an account, or upload anything. Nothing leaves your computer unless you go live or ask an AI. There is no public release yet: test builds are unsigned and are given to testers directly.
+QUILL Capture records audio, video, or both to your computer, and can broadcast your sound live to Icecast and SHOUTcast servers. You do not need to open Studio, create an account, or upload anything. Nothing leaves your computer unless you go live or ask an AI.
+
+This guide covers version 1.0.0, which is not released yet. If you have a test copy, Windows may warn you that it is from an unknown publisher.
 
 ## Make your first recording
 
@@ -195,7 +197,7 @@ Capture tells you about a problem when it starts, once, and again once when it i
 
 - **A black or frozen picture.** If the screen or camera picture goes black, or freezes, for about 3 seconds, you hear it, and again when the picture is back. A camera is expected to move all the time. A still screen is never called frozen: it counts as frozen only when the pointer moves on the recorded screen and the picture does not follow. A hidden screen is not watched.
 - **A silent microphone.** See [Your microphone](#your-microphone).
-- **A program or device that stops.** As before: the source is named, and the rest keeps recording.
+- **A program or device that stops.** Capture names the source, and the rest keeps recording.
 
 ## Check what was recorded
 
@@ -371,7 +373,7 @@ At the next launch, review **Sources** and **Microphone device**. A saved **Wind
 
 ## Single-window, app-window, and two-window recording
 
-Recording one window, all the windows of one app, or two windows side by side is experimental: it has not yet been checked on many Windows machines or with every screen reader, and it exists to keep everything else on your screen private. To try it, open **File > Preferences** (Ctrl+,), go to **Experimental**, check **Offer recording one window or an app's windows** (Alt+O), and Save. The screen choices then include each window, marked "Experimental:", and **All windows from** an app; turn it off the same way. Rehearse first and listen to the result. One display and the full desktop are ordinary choices either way. These modes never fall back to the desktop.
+Recording one window, all the windows of one app, or two windows side by side is experimental. It is meant to keep everything else on your screen private, but we have not yet tried it on many computers or with every screen reader. To try it, open **File > Preferences** (Ctrl+,), go to **Experimental**, check **Offer recording one window or an app's windows** (Alt+O), and Save. The screen choices then include each window, marked "Experimental:", and **All windows from** an app; turn it off the same way. Rehearse first and listen to the result. One display and the full desktop are ordinary choices either way. These modes never fall back to the desktop.
 
 What these modes promise, by how they are built:
 
@@ -390,13 +392,13 @@ What Windows itself limits:
 - A minimized window gives no picture, so it records as black.
 - Windows 10 draws a yellow border around a window being recorded and does not let it be turned off; Windows 11 does, and Capture asks it to.
 - A screen reader's or magnifier's own windows, such as a speech viewer, are not in the recording.
-- Resizing the window during a take ends that part of the recording. In app mode, the recording follows an approved window from the selected app and shows black when an unrelated app takes focus. Adding windows opened mid-recording is optional and limited to already approved app processes. Don't use these modes for private material until real Windows visibility, window ownership and transitions have been tested.
+- Resizing the window during a take ends that part of the recording. In app mode, the recording follows an approved window from the selected app and shows black when an unrelated app takes focus. Adding windows opened mid-recording is optional and limited to already approved app processes. We have not tested these modes on enough computers to promise that they keep everything else private, so do not use them near private material yet.
 
 To record only some of an app's windows, choose **All windows from** that app, then **Choose windows…** (Alt+W). **Recorded windows** lists the windows that are recorded: select one and press **Leave out** (Alt+L). **Left out** (Alt+T) lists the others, with **Include** (Alt+I) to bring one back. At least one window always stays recorded. Choose OK, and Recording details lists the recorded windows and says how many are left out. A window left out is black in the recording while it is in front. Choosing another screen, or refreshing the sources, records every window again.
 
 To show two windows at once, choose **Experimental: Two windows side by side**. Tab to **Left window** and **Right window** and use the arrow keys to choose a different window in each. They can come from different apps. **Check** names both and makes sure each can provide a picture before you record. You choose audio separately.
 
-Both windows stay in their own slot even when a different program has focus. When one window closes or is minimized, its slot goes black; the other does not move. **Hide screen** blacks out both slots, but not explicitly enabled camera or audio. Use a rehearsal and play back the file. This layout is still experimental and is not verified on Windows.
+Both windows stay in their own slot even when a different program has focus. When one window closes or is minimized, its slot goes black; the other does not move. **Hide screen** blacks out both slots, but not explicitly enabled camera or audio. Use a rehearsal and play back the file.
 
 ## Use the status bar and system tray
 
@@ -439,13 +441,13 @@ Press Alt to reach the menu bar. Several commands match a button on the main win
   - **Record**, plus **Start recording a checked setup** and **Rehearse a checked setup**, which start the setup you last checked without bringing Capture forward.
   - **Pause or resume** and **Announce recording status**, which tells you what Capture is doing without moving focus.
   - **Toggle screen privacy** (the **Hide screen** button), with separate **Hide screen picture** and **Show screen picture** commands, and **Toggle microphone mute**.
-  - **Mark this moment** (Ctrl+Alt+Shift+B).
-  - **Stop and save**, then **Check last recording** (Ctrl+Shift+F5).
+  - **Mute every app** (Alt+Shift+M) and **Mark this moment** (Ctrl+Alt+Shift+B).
+  - **Stop and save**, **Check last recording** (Ctrl+Shift+F5) and **What's Being Recorded?** (Alt+Shift+A).
   - **Global Recording Shortcuts** and **Recording Sounds**.
+- **Mix** (Alt+X): **Advanced stereo position**, **Test this source**, **Back to sources**, **Play from beginning**, **Stop rehearsal** (Ctrl+Shift+F8), **Rehearse the mix** (Ctrl+F8), **Capture a rehearsal**, **Compare with previous settings**, **Undo last adjustment**, **Discard captured audio** and **Hear my microphone**.
 - **Broadcast** (Alt+B): **Go live** (Ctrl+Alt+Shift+G), **Show the live window**, **Mute everything public** (Ctrl+Alt+Shift+Z), **Who is listening** (Ctrl+Alt+Shift+A), **Hear the broadcast** (Alt+Shift+H) and **Stop the live broadcast** (Ctrl+Alt+Shift+E). See [Broadcast live](#broadcast-live-to-icecast-or-shoutcast).
 - **AI** (Alt+I): **Ask** (Ctrl+6), **Ask About a Moment** (Ctrl+F5), **Which AI Am I Using** (Ctrl+8) and **Choose Your AI** (Ctrl+4), then the **Accounts and Usage** submenu: **Use My ChatGPT Subscription** (Alt+F5), **Use My Own AI Key** (Alt+F2), **AI Usage** (Ctrl+Alt+Shift+F2) and **Privacy Agreement** (Ctrl+Alt+Shift+K).
-- **Mix** includes **Advanced stereo position**, **Test this source**, **Back to sources**, **Play from beginning**, **Stop rehearsal** (Ctrl+Shift+F8), **Rehearse the mix** (Ctrl+F8), **Capture a rehearsal**, **Compare with previous settings**, **Undo last adjustment**, **Discard captured audio** and **Hear my microphone**.
-- **Help:** **Command Palette** (Ctrl+Shift+P), **Guided Setup**, this **User Guide** (Ctrl+F1), the **Keyboard Reference**, the **Release Notes**, **Check for Updates** and **Repeat last announcement**.
+- **Help:** **Command Palette** (Ctrl+Shift+P), **Guided Setup**, this **User Guide** (Ctrl+F1), the **Keyboard Reference**, the **Release Notes**, **What's New** (Ctrl+Shift+F1), **Changelog** (Alt+Shift+F12), **Check for Updates**, **Family News** (Ctrl+Alt+Page Down) and **Repeat last announcement**.
 
 ## Keyboard and help
 
@@ -462,7 +464,7 @@ When something does not work, tell us:
 3. Your screen reader and its version, your Windows version, and whether you use the installed or the portable edition.
 4. If it is about a recording, the **Copy Report** text from **Check last recording**. It describes the file without including the recording itself.
 
-Send it to support@community-access.org, or open an issue on the QUILL project on GitHub. Do not attach a recording that shows anything private.
+Send it to support@community-access.org. Do not attach a recording that shows anything private.
 
 ## When something goes wrong
 
@@ -482,7 +484,7 @@ Send it to support@community-access.org, or open an issue on the QUILL project o
 - **One of several servers keeps dropping:** only its listeners are affected. Test it, give it a lower quality of its own, or turn it off for this show.
 - **"... is the same server and mount as ...":** two servers point at one mount. Change one, or turn one off.
 - **Titles do not change:** that server streams Ogg; Icecast takes titles for MP3 and AAC only.
-- **You are looking for an update:** check Help or search the palette for **Check for updates**. Only the Capture release channel applies to Capture.
+- **You are looking for an update:** choose **Help > Check for Updates**. Until 1.0.0 is released, it says there is nothing to download.
 
 ## Installed and portable editions
 

@@ -1,18 +1,34 @@
 # QUILL Social
 
-**Accessibility-first social reading, publishing, and community workspace for Mastodon and Bluesky.**
+QUILL Social reads your Mastodon and Bluesky timelines, Lemmy servers and news
+feeds in one window, with one set of keys. It is a free Windows app from Community
+Access, made for people who use a screen reader and a keyboard.
 
-Part of the QUILL family (QuillBeacon, QUILL Radio, QUILL Cast, QUILL Audio Studio, QuilleSync). QUILL Social is designed first for a blind keyboard and screen-reader user: every core action is reachable by keyboard, every important state is available as text, and reading, drafting, organizing, splitting, and scheduling all work locally before a single credential is entered.
+- It starts with a demo timeline, so you can try it before you add an account.
+- Left and Right read one part of a post at a time.
+- It reads RSS, Atom and JSON feeds, and can read your unread articles aloud.
+- You can write, schedule and save plain text posts.
 
-Tagline: *Every conversation within reach.*
+Version 0.3.0 is the first release and has not been published yet. Some parts are
+early: pictures and polls are not sent, and the Safety Center does not hide or
+block anything. The [release notes](docs/release-notes-0.3.md) list every limit.
 
-## What this build is
+When it is released, get it from the
+[QUILL download page](https://www.quillforall.org).
 
-This repository implements the **full PRD roadmap** ([product requirements](docs/QUILL_Social_PRD_Working_Draft.md)) — every priority (P0–P2) and phase (0–8). See [docs/PHASES.md](docs/PHASES.md) for the phase→module map. It is a self-contained engine plus an accessible wxPython shell, following the same pattern as QuillBeacon and QUILL Audio Studio (a package that vendors its own dependency closure so it builds and runs from one repo). The production target moves the engine onto `quill.ui.app_shell.AppShellFrame` (PRD section 44).
+- [User guide](docs/USER_GUIDE.md)
+- [What's new](docs/whats-new-0.3.0.md)
+- [Keyboard reference](docs/KEYMAP_SPEC.md)
+- [Changelog](CHANGELOG.md)
 
-Everything runs against local storage and deterministic mock backends, so you can try the whole experience — timelines, threading, composing, splitting, scheduling, campaigns, moderation, analytics, AI, GitHub, media — with no account, no AI key, and no network. **363 tests pass, ruff-clean.**
+For help, write to **support@community-access.org**.
 
-### Implemented
+## For developers
+
+The code is in `quill/apps/social`. Some of the services below have code and tests
+but are not connected to the window yet; the user guide says which.
+
+### What the code contains
 
 - **Accessible three-pane shell** — navigation tree, item list, details. Up/Down move between posts; Left/Right read the configured fields of the focused post; Enter opens details. Focus is never stolen by a refresh. Command center, Where Am I, context help, remappable keymap.
 - **Capability-driven architecture** — the UI adapts to what each account supports instead of assuming every network is the same. Mastodon, Bluesky, and GitHub ship as capability descriptors with a live-probe path; deterministic mock backends make everything runnable.
@@ -30,7 +46,7 @@ Everything runs against local storage and deterministic mock backends, so you ca
 
 ### Live network sign-in
 
-The Mastodon, Bluesky, and GitHub adapters have real dual-mode implementations. Add an account with an access token / app password (stored in the OS credential vault via `keyring` — the database only holds a reference) and, when the network's client library is installed, the adapter calls the live service and maps responses into the domain model. With no client or credential it keeps a clear "not enabled" boundary and the app runs on the mock backends. The local scheduler runs on a timer while the app is open, so scheduled posts actually publish.
+The Mastodon, Bluesky, and GitHub adapters have real dual-mode implementations. Add an account with an access token / app password (stored in the OS credential vault via `keyring` — the database only holds a reference) and, when the network's client library is installed, the adapter calls the live service and maps responses into the domain model. With no client or credential it keeps a clear "not enabled" boundary and the app runs on the mock backends. The local scheduler runs on a timer while the app is open.
 
 ### Remaining documented boundaries
 
@@ -56,27 +72,6 @@ quill-social-cli refresh
 quill-social-cli search accessibility
 quill-social-cli split "a long post..." --limit 300
 ```
-
-## Keyboard model
-
-| Key | Action |
-| --- | --- |
-| Up / Down | Previous / next post |
-| Left / Right | Read previous / next field of the focused post |
-| Enter | Open the post in Details |
-| Ctrl+N | Compose |
-| Ctrl+R | Reply |
-| Ctrl+Shift+R | Boost / repost |
-| Ctrl+Q | Quote |
-| Ctrl+F | Favourite |
-| Alt+B | Bookmark |
-| Ctrl+G | Open conversation |
-| Ctrl+Shift+P | Command center |
-| Ctrl+Shift+I | Where Am I |
-| F5 | Refresh |
-| F1 | Help |
-
-All shortcuts are remappable (Preferences).
 
 ## Development
 

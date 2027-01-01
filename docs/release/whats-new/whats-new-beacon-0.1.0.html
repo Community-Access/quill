@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in Quill Beacon 0.1.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,34 +250,48 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-beacon-010">What’s new in Quill Beacon
 0.1.0</h1>
-<p>QuillBeacon 0.1.0 is the first release of the QUILL family’s bookmark
-library: save a page, a podcast episode or a radio program once, then
-find it again by speaking a few words of what you remember.</p>
-<h2 id="find-what-you-saved">Find what you saved</h2>
-<p>The sidebar goes straight to Home, Collections, Smart Collections,
-Listen Later and Podcasts, and each shows exactly what its name says.
-Search takes words, tags and dates such as <code>added:lastweek</code>
-or <code>opened:before:2026</code>, and Enter in the search box moves to
-the first result or says there are none.</p>
-<h2 id="collections-and-trails">Collections and trails</h2>
-<p>Gather bookmarks in collections, let smart collections fill
-themselves, and build a trail of steps to work through in order. Tools
-&gt; Rename Trail (Alt+Shift+F2), Tools &gt; Delete Trail
-(Alt+Shift+Delete) and Tools &gt; Delete Collection (Alt+Delete) ask
-before they change anything, and deleting a collection never deletes the
-bookmarks in it.</p>
-<h2 id="help-that-answers">Help that answers</h2>
-<p>F1 says what the window is for and what the control you are on does,
-for all 142 controls. Help &gt; User Guide (Shift+F1) opens the new
-guide. Help &gt; What’s New (Ctrl+Shift+F1) opens this page, and Help
-&gt; Changelog (Alt+Shift+F12) lists every change, from your own copy or
-from quillforall.org.</p>
+<p>This is the first release. Quill Beacon saves your bookmarks, and
+your place inside them: a heading on a page, a moment in a podcast, a
+radio station, a file or a folder.</p>
+<h2 id="save-and-find">Save and find</h2>
+<ul>
+<li>Press Ctrl+N to save a page or file. Add a note saying why you saved
+it.</li>
+<li>Press Ctrl+F and type a word to find it. You can search by time too,
+such as <code>added:lastweek</code>.</li>
+<li>Import (Ctrl+I) brings in the bookmarks you already have in your
+browser.</li>
+</ul>
+<h2 id="keep-things-together">Keep things together</h2>
+<p>Collections group bookmarks, and routing rules in Preferences can
+file new ones for you. A smart collection is a search that keeps itself
+up to date. A trail is a path of bookmarks to follow in order, with a
+note at each step.</p>
+<p>Deleting a collection or a trail never deletes the bookmarks in it,
+and Ctrl+Z brings it back.</p>
+<h2 id="listen">Listen</h2>
+<p>Subscribe to a podcast (Ctrl+Shift+S) or save a radio station
+(Ctrl+Alt+R). In the built-in player you can save the exact second you
+want to come back to.</p>
+<h2 id="keep-links-working">Keep links working</h2>
+<p>Revalidate Health (Ctrl+Alt+H) checks your saved links, after asking.
+Review Location Repair (Ctrl+Alt+Shift+H) shows a fix for a broken one,
+and you decide.</p>
+<h2 id="use-it-on-two-computers">Use it on two computers</h2>
+<p>Sync Settings (Ctrl+F9) keeps your library the same through a folder
+you already share, such as OneDrive or Dropbox. It is encrypted with
+your passphrase first, and it is off until you turn it on.</p>
 <h2 id="ai-only-if-you-want-it">AI, only if you want it</h2>
-<p>QuillBeacon uses the same AI as the rest of the family, and a Windows
-notification can tell you when an AI task needs your answer while
-QuillBeacon is in the background. It is off until you choose it.</p>
-<p>If you get stuck, Help &gt; Get Help from Support (Ctrl+Alt+F2)
-reaches a person, or write to <a
+<p>The Assist menu can describe a saved picture (Ctrl+F5), read
+something you hold up to the camera (Ctrl+Alt+C), or suggest how to
+organize your library (Ctrl+3). Nothing is sent until you ask, and
+nothing changes until you agree.</p>
+<h2 id="not-here-yet">Not here yet</h2>
+<p>The browser extensions are not in the download or in any browser’s
+store.</p>
+<h2 id="help">Help</h2>
+<p>F1 says what each window and control does. User Guide is Shift+F1.
+Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>

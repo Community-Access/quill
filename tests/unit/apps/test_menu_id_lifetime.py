@@ -157,6 +157,9 @@ class Menu:
         return True
 
     def Delete(self, item):
+        # wx takes either the row or its id.
+        if isinstance(item, int):
+            item = next(row for row in self.rows if row.GetId() == item)
         self.rows.remove(item)
 
     def GetTitle(self):

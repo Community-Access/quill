@@ -32,6 +32,7 @@ from pathlib import Path
 
 from quill.core.paths import app_data_dir
 from quill.core.podcasts import quick_actions, stats
+from quill.ui.podcasts.feature_rows import feature_on
 
 
 class PodcastSessionMixin:
@@ -45,6 +46,7 @@ class PodcastSessionMixin:
         #: "Stop after this episode": one-off, cleared the moment it fires and
         #: never persisted, so a restart is always a clean slate.
         self._podcast_stop_after_episode = False
+        self._podcast_show_run = None  # Play in This Order (show_run_host)
         #: Statistics accumulator: (show, episode) -> seconds at the speed in
         #: force. Buffered in memory; see _podcast_flush_stats.
         self._podcast_stats_key: tuple[str, str] | None = None
@@ -111,7 +113,8 @@ class PodcastSessionMixin:
             self._podcast_flush_stats()
             self._podcast_stats_key = key
             self._podcast_stats_seconds = 0.0
-        self._podcast_stats_seconds += 1.0
+        if feature_on(self, "statistics"):  # switched off is not counted at all
+            self._podcast_stats_seconds += 1.0
         self._podcast_stats_speed = float(controller.rate or 1.0)
         self._podcast_apply_chapter_skip(state.show_id, state.episode_guid)
 
@@ -174,7 +177,7 @@ class PodcastSessionMixin:
         # afterwards: writing a session and deleting it a moment later would
         # still have put it on the disk, which is precisely what somebody who
         # chose that option asked not to happen.
-        if self._podcast_stats_retention_days() < 0:
+        if self._podcast_stats_retention_days() < 0 or not feature_on(self, "statistics"):
             return
         session = stats.ListeningSession(
             show_id=key[0],

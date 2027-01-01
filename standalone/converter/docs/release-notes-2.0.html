@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Converter 2.0.0 Release Notes</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,8 +250,8 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-converter-200-release-notes">Quill Converter 2.0.0 Release
 Notes</h1>
-<p><em>Version 2.0.0, the first public release, which is being prepared
-now. Help &gt; About shows the exact build you have.</em></p>
+<p><em>Version 2.0.0 is the first public release. Help &gt; About shows
+the exact build you have.</em></p>
 <p>A podcaster finishes an interview at midnight. The recording is a
 two-hour WAV file, far too big to send, and the guest’s voice has a low
 hum running under every word. She knows what she wants: a small MP3, the
@@ -261,10 +267,8 @@ chapters at the pauses, and presses <strong>Ctrl+Enter</strong>.
 Progress is spoken as it goes, and when it finishes she hears where the
 new file went.</p>
 <h2 id="start-here">Start here</h2>
-<p>This is Quill Converter’s first public release. It began as a small
-audio converter, and the months since went into making it the converter
-we wanted to hand people. Here is what you will find, with a chapter for
-each further down.</p>
+<p>This is Quill Converter’s first public release. These are the main
+things it does, with a section for each further down.</p>
 <ul>
 <li><strong>Hear it before you commit.</strong> Effects are named for
 the problem they solve, and <strong>Ctrl+P</strong> plays fifteen
@@ -348,11 +352,10 @@ rather than by acronym. M4B, for instance, is announced as the audiobook
 format that remembers your place in book players. The list only offers
 formats the converter can really write, so a hundred-file batch never
 stops halfway because something was missing.</p>
-<p>Some formats are fussy, and that is now the converter’s problem
-instead of yours. A format that only accepts certain sample rates, such
-as AC-3, MP2, Opus or AMR, gets the nearest rate it accepts. AMR is made
-mono. Lossless formats simply ignore a bit rate that means nothing to
-them.</p>
+<p>You do not need to know each format’s rules. A format that only
+accepts certain sample rates, such as AC-3, MP2, Opus or AMR, gets the
+nearest rate it accepts. AMR is made mono. Lossless formats simply
+ignore a bit rate that means nothing to them.</p>
 <h3 id="video">Video</h3>
 <p>Converting a video to a sound format keeps its sound. Converting it
 to a video format keeps it a video: MP4 (H.264 or H.265), MKV, WebM,
@@ -559,6 +562,10 @@ on the device you name, and what to convert them to if not.</li>
 (<strong>Ctrl+F3</strong>) starts one conversion from a sentence, after
 telling you what it will do. It needs an AI that can carry out
 tasks.</li>
+<li><strong>AI task notifications</strong>, off until you turn them on,
+tell you when a task needs your answer or has finished while you are in
+another program. Choose a level with <strong>AI Task
+Notifications…</strong> in Preferences.</li>
 <li><strong>Check AI Description…</strong>
 (<strong>Alt+Shift+F3</strong>) sends one small sample picture that
 comes with Quill Converter, nothing of yours, after asking, and tells
@@ -644,9 +651,9 @@ player.</li>
 the converted copy.</li>
 </ul>
 <p>A conversion runs on your computer, and so does the frame comparison.
-The things that do, Check for Updates, Convert from URL, Auphonic,
-Scribe for Documents, the AI menu, picture suggestions and WordPress,
-each run only when you ask.</p>
+The features that go online, Check for Updates, Convert from URL,
+Auphonic, Scribe for Documents, the AI menu, picture suggestions and
+WordPress, each run only when you ask.</p>
 <h2 id="downloads">Downloads</h2>
 <p>There are two downloads. Choose one.</p>
 <ul>
@@ -660,30 +667,6 @@ always unpacks into one <code>QuillConverter</code> folder, whichever
 unzipping program you use, keeps its settings in its own
 <code>data</code> folder next to the app, and writes nothing to the
 computer it runs on.</li>
-</ul>
-<h2 id="small-things-done-right">Small things, done right</h2>
-<p>A first release still has a history, and these are the rough edges
-smoothed before anyone else met them.</p>
-<ul>
-<li><strong>Mono stays at its proper level.</strong> Converting mono
-audio with Channels set to Mono no longer makes it quieter.</li>
-<li><strong>Long fade-outs use far less memory</strong>, even on a very
-long recording.</li>
-<li><strong>Damaged remembered settings never stop the app from
-starting.</strong> A value that makes no sense is replaced with a safe
-default, one setting at a time.</li>
-<li><strong>DAISY tracks stay in order</strong>, and an Auphonic preset
-that is no longer in your account is named before Quill Converter
-chooses the account’s default.</li>
-<li><strong>AIFF and AU files are written correctly</strong>, and 32-bit
-WAV is real 32-bit float, as the Bit depth setting says.</li>
-<li><strong>Several File Explorer selections make one queue</strong>,
-not a string of lost launches.</li>
-<li><strong>A format’s limits never fail a file</strong> halfway through
-a batch.</li>
-<li><strong>More secure sites connect.</strong> A site whose name has
-capital letters connects, and one whose first address drops the
-connection is tried at its next address, as a web browser does.</li>
 </ul>
 <h2 id="known-limits">Known limits</h2>
 <ul>
@@ -713,7 +696,10 @@ have, the installer or the portable ZIP.</p>
 what the control you are on does. The user guide (<strong>Help &gt; User
 Guide</strong>, <strong>Ctrl+F1</strong>) walks through everything,
 starting with your first conversion, and the Quill Converter Keyboard
-Reference beside it lists every key. <strong>Help &gt; Release
+Reference beside it lists every key. <strong>Help &gt; Key Card</strong>
+(<strong>Alt+Shift+/</strong>) is one page of the keys used most,
+<strong>Help &gt; What’s New</strong> (<strong>Ctrl+Shift+F1</strong>)
+is the short version of these notes, and <strong>Help &gt; Release
 Notes</strong> (<strong>Shift+F1</strong>) brings you back to this
 page.</p>
 <p>Write to <strong><a

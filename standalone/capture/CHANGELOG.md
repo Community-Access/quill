@@ -14,8 +14,6 @@
 
 - **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart QUILL Capture. A box says what is unfinished, and the update is installed when you close the app.
 
-- **Get Help from Support says how speech reached you.** The report has a new Speech route line: whether the last announcement went through your screen reader, through a Windows voice because no screen reader was running, or was not spoken and why. It never includes what was said. If a screen reader is running and QUILL Capture cannot reach it, Notifications says so once, and QUILL Capture still never starts a second voice over your screen reader.
-
 - **F1 answers in every window.** Each window says what it is for, and all 72 controls have help of their own, including Guided Setup's pages, the device Hide button, the window chooser's lists and the level control. F1 reads the help for the control you are on first, then what the window is for. Before, F1 gave the same general paragraph everywhere.
 - **Preferences: Sound tracks is now Alt+R.** It shared its letter with another control, so pressing it only moved between the two.
 - **The tray menu and the menu bar give their window IDs back** when they close or are rebuilt. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
@@ -41,8 +39,7 @@
 - **The row's menu** (Applications key or Shift+F10): include, exclude, move, Start this app muted, level, track and stereo position.
 - **Hear my microphone** (Mix and Rehearse, and the Mix menu): your microphone live in your headphones while you test or rehearse. Off to begin with.
 - **Guided Setup** (Help menu, and offered on first run): four short steps to a first recording and a five-second test.
-- **Removed Choose app file.** **Start selected app muted** is now **Start this app muted** in each app's row menu, since it always applied to one app.
-- Rehearse the mix is Ctrl+F8. Five-second rehearsal no longer has Alt+O, which now goes to Options; use Recording > Five-second rehearsal.
+- Rehearse the mix is Ctrl+F8. For a test file, use Recording > Five-second rehearsal.
 - Closing the stereo position window no longer announces "Exited", which your screen reader already makes clear.
 
 - **Ask About a Moment works with your ChatGPT plan.** Sign in with AI > Use My ChatGPT Subscription (Alt+F5) and choose a model that accepts pictures, and Ask About This Moment (Ctrl+F5) sends the chosen frame to OpenAI on your plan, after the same approval, which now names your account, the model, the endpoint and the picture's fingerprint. It counts toward your plan's allowance and needs no API key. Your own AI key still works as before. The frame and question follow the family's alternative text and image rules: one metadata-free picture, one typed question, nothing sent in Safe Mode or with AI off.
@@ -54,7 +51,7 @@
 - **Several apps at once.** Application audio is now a list: Space includes or leaves out a program, a Now column says which are playing, and **Show apps** filters to All apps, Playing now or Included. Rows keep their place across refreshes.
 - After a save, **Edit in Studio** opens the recording in QUILL Studio's Chapter Workbench (a Studio already running opens it too), and **Record again** records another take with the same choices.
 - **Choose windows…** beside an app's windows lets you leave some of them out of the recording, in two lists (Recorded windows and Left out); at least one stays recorded.
-- Window recording (one window, an app's windows, two windows side by side) is now an experimental setting, Preferences > Experimental, off to begin with, instead of the `QUILL_CAPTURE_TEST_WINDOW` environment variable.
+- Window recording (one window, an app's windows, two windows side by side) is now an experimental setting, Preferences > Experimental, off to begin with.
 - The tray tooltip, Recording status and the status bar say **Saving**, **Starting** and **Error** (until your next action), not just Busy; the tray menu has **Rehearse checked setup**.
 - The last camera framing result stays in the status bar's Sources cell while that camera is chosen, and the cell's menu can say it again.
 - After a recording is saved, focus moves to **Play last file**; when nothing could be saved, to Recording details, which says why.
@@ -62,19 +59,17 @@
 - Added **Windows default microphone** as a choice in Microphone device, naming the device it stands for now; Check resolves it and the take keeps that device even if Windows changes its default. A microphone chosen by name is still never replaced by the default.
 - Application audio lists programs by their own names ("Visual Studio Code", "Microsoft Teams (web content)") rather than "Code.exe (process 57824)"; process numbers appear only for two copies of one program. Fixed: JAWS's speech process (fsSynth32.exe) was offered as an ordinary program, which would record JAWS's speech without the screen-reader warning; and another running Capture was offered.
 - Fixed: the arrow keys in the interactive status bar (F6) now stay in the bar: Right on the last cell, or Left on the first, used to move focus out of the bar into the window. The numeric keypad's arrows, Home and End work there too.
-- Added Microphone channels (both inputs mixed, Input 1 only, Input 2 only) and Microphone sound (gain, 80 Hz rumble filter, gate, compressor, limiter; rumble filter and limiter on by default), applied live in recordings and broadcasts (`quill/core/mic_processing.py`, `quill/ui/mic_sound_dialog.py`). A microphone that sends nothing for 3 seconds is said once, and its return once. Capture's microphone list asks about each device on its own, so one bad device no longer empties it.
+- Added Microphone channels (both inputs mixed, Input 1 only, Input 2 only) and Microphone sound (gain, 80 Hz rumble filter, gate, compressor, limiter; rumble filter and limiter on by default), applied live in recordings and broadcasts. A microphone that sends nothing for 3 seconds is said once, and its return once. Capture's microphone list asks about each device on its own, so one bad device no longer empties it.
 - Added Mark this moment (Ctrl+Alt+Shift+B, tray, optional global shortcut), saved in a CUE sheet beside the recording; live black and frozen picture warnings; a one-ear check in the saved recording's verification; and a sound-only file format choice (M4A, MP3, WAV, FLAC, Opus).
 - Broadcast: a microphone choice for the stream, remembered by name and never swapped for another; a guard that keeps every screen reader off the air; Hear the broadcast (Alt+Shift+H); Who is listening (Ctrl+Alt+Shift+A); the check says which screen reader is kept out. Shared with QUILL Studio.
 - Fixed: Mute everything public silenced the saved copy too; the saved copy was not loudness-processed when the stream was; closing while live asked from inside the close event, which can fail silently with a screen reader running.
 - The screen-reader guard looks ten times a second rather than twice, so a reader that starts during a show is held back before any of its sound leaves the mixer; QUILL Studio gains the same Microphone sound window.
-- Announcements raised from a menu wait until the menu has closed (UX-013); a missing save folder is no longer read out as a full path.
+- Announcements raised from a menu wait until the menu has closed; a missing save folder is no longer read out as a full path.
 
-- Added Broadcast live (Broadcast menu; Ctrl+Alt+Shift+G, Z and E, Studio's keys): Icecast and SHOUTcast, plain or secure, to several servers at once, each with its own connection, password and optional quality. A saved copy as FLAC, WAV or MP3, optionally split every 15 to 120 minutes; titles typed or read from a now-playing file, sent to every server and listed with their times beside the copy. Shared with QUILL Studio (`quill/ui/broadcast_live.py`). Recording and broadcasting are one at a time; closing while live asks first.
-- The Screen source help no longer mentions window choices that are not offered.
+- Added Broadcast live (Broadcast menu; Ctrl+Alt+Shift+G, Z and E, Studio's keys): Icecast and SHOUTcast, plain or secure, to several servers at once, each with its own connection, password and optional quality. A saved copy as FLAC, WAV or MP3, optionally split every 15 to 120 minutes; titles typed or read from a now-playing file, sent to every server and listed with their times beside the copy. Shared with QUILL Studio. Recording and broadcasting are one at a time; closing while live asks first.
 
 - Added Check last recording (Ctrl+Shift+F5): the saved file's check, a few moments of the picture marked blank or read with local Windows OCR, and words to look for. Nothing is sent. Where Windows text recognition is not available, it says so and each word reads "Not checked" rather than "Not found". The installer and portable builds now include Windows text recognition.
 - Added the family AI menu: Ask about the last check (text only, never the recording, a path, a window title or screen text) and Ask About a Moment (Ctrl+F5), one approved frame on the reviewed-picture route QUILL Scan uses. Copilot and Codex are not offered.
-- Moved Change save folder to Alt+G and Five-second rehearsal to Alt+O, so Alt+I opens the AI menu as in the other QuillVille apps.
 - Added optional global recording shortcuts with exact-source checks, real Pause and Resume, and separate Hide and Show Picture controls.
 - Added a standalone source launcher backed by Studio's shared recording engine.
 - Added audio, video and combined capture, source checks, a five-second rehearsal with local playback and discard, and a reusable local preset.
@@ -83,10 +78,8 @@
 - Added Announce recording status, Focus capture sources, Open save folder, Repeat last announcement, and Copy Report in Check last recording.
 - Added the camera mirror-image setting to Check Camera Framing.
 - Added full-frame camera recording, optional presenter inset, and local spoken camera framing.
-- Added developer-only isolated window experiments, including two explicitly chosen windows side by side. No desktop fallback is used for these choices.
 - Added opt-in system tray controls, interactive F6 status fields and context menus, and a Capture-only signed update check. The source preview does not offer installation.
 - Added configurable recording start and stop cues.
-- Added user guide, keyboard reference, release notes, announcement draft and Windows verification checklist. A public installer and Windows screen-reader verification are not included.
 
 - Added a source-test batch launcher and Windows x64 installer and portable ZIP build definitions. Portable startup does not fall back to AppData.
 - Added searchable native Preferences and Capture-only microphone and camera visibility.

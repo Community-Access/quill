@@ -8,6 +8,11 @@ than one the podcast published -- the family's one landing sentence
 after its first three seconds, the rule Radio and the Media Player follow;
 before this it never did, and twenty minutes into chapter 1 said "Already at
 the first chapter."
+
+Next Chapter on the last chapter of an episode that is **playing** finishes the
+episode, as Earshot does: it is marked played and whatever follows an episode
+here (the queue, the podcast, or nothing) follows. Paused, it says there are no
+more chapters and changes nothing.
 """
 
 from __future__ import annotations
@@ -38,6 +43,12 @@ def step_chapter(host: Any, direction: int) -> None:
     else:
         target = previous_chapter(chapters, position, restart_ms=CHAPTER_RESTART_MS)
     if target is None:
+        if direction > 0:
+            title = host._podcast_controller.state.title
+            if host._podcast_controller.finish_now():
+                if not host._podcast_controller.state.title:  # else "Up next" was said
+                    host._announce(f"Finished {title}.")
+                return
         host._announce(describe_boundary("chapter", forward=direction > 0))
         return
     note_jump(host, target.start_ms)  # Back to Where I Was returns here (FUX-01)

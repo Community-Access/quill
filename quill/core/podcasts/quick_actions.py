@@ -101,6 +101,12 @@ SHOW_ACTIONS: tuple[QuickAction, ...] = (
     QuickAction(
         "show_hidden", "Show Hidden Episodes", "Bring back every episode hidden from this show."
     ),
+    # Tenth, so the nine direct keys above keep what they always did.
+    QuickAction(
+        "play_in_order",
+        "Play in This Order",
+        "Play the episodes from the top of this show's list down, leaving the queue alone.",
+    ),
     QuickAction("download_all", "Download All Episodes", "Queue the whole catalog for download."),
     QuickAction(
         "show_settings",

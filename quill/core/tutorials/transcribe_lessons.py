@@ -79,8 +79,8 @@ def transcribe_lessons(track: str) -> tuple[Tutorial, ...]:
                 ),
             ),
             closing=(
-                "You have dictated, and you know how well your microphone and model hear "
-                "you. Next, dictate into a real program."
+                "Repeat the test whenever you change your microphone or model. When the "
+                "score is good enough for you, dictate into a real program."
             ),
             then=("transcribe-pause-resume",),
         ),
@@ -101,8 +101,12 @@ def transcribe_lessons(track: str) -> tuple[Tutorial, ...]:
                         "Open Notepad, put the focus in it, and press your start and stop "
                         "key. Dictation writes into that field and only that field."
                     ),
-                    command="tools.windows_dictation_toggle",
+                    keys=("Alt+Shift+Backslash",),
                     hear='A rising tone and "Dictation on".',
+                    note=(
+                        "If you chose a key of your own in Start and Stop Key, on the File "
+                        "menu, press that one."
+                    ),
                 ),
                 Step(
                     title="Move away while you talk",
@@ -111,7 +115,7 @@ def transcribe_lessons(track: str) -> tuple[Tutorial, ...]:
                         "is typed into the window you moved to; your words are held."
                     ),
                     keys=("Alt+Tab",),
-                    hear='"Paused", and how many phrases are held.',
+                    hear='"Dictation paused", and the reason.',
                 ),
                 Step(
                     title="Resume where you started",

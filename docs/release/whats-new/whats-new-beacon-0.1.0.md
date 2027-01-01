@@ -1,21 +1,39 @@
 # What's new in Quill Beacon 0.1.0
 
-QuillBeacon 0.1.0 is the first release of the QUILL family's bookmark library: save a page, a podcast episode or a radio program once, then find it again by speaking a few words of what you remember.
+This is the first release. Quill Beacon saves your bookmarks, and your place inside them: a heading on a page, a moment in a podcast, a radio station, a file or a folder.
 
-## Find what you saved
+## Save and find
 
-The sidebar goes straight to Home, Collections, Smart Collections, Listen Later and Podcasts, and each shows exactly what its name says. Search takes words, tags and dates such as `added:lastweek` or `opened:before:2026`, and Enter in the search box moves to the first result or says there are none.
+- Press Ctrl+N to save a page or file. Add a note saying why you saved it.
+- Press Ctrl+F and type a word to find it. You can search by time too, such as `added:lastweek`.
+- Import (Ctrl+I) brings in the bookmarks you already have in your browser.
 
-## Collections and trails
+## Keep things together
 
-Gather bookmarks in collections, let smart collections fill themselves, and build a trail of steps to work through in order. Tools > Rename Trail (Alt+Shift+F2), Tools > Delete Trail (Alt+Shift+Delete) and Tools > Delete Collection (Alt+Delete) ask before they change anything, and deleting a collection never deletes the bookmarks in it.
+Collections group bookmarks, and routing rules in Preferences can file new ones for you. A smart collection is a search that keeps itself up to date. A trail is a path of bookmarks to follow in order, with a note at each step.
 
-## Help that answers
+Deleting a collection or a trail never deletes the bookmarks in it, and Ctrl+Z brings it back.
 
-F1 says what the window is for and what the control you are on does, for all 142 controls. Help > User Guide (Shift+F1) opens the new guide. Help > What's New (Ctrl+Shift+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change, from your own copy or from quillforall.org.
+## Listen
+
+Subscribe to a podcast (Ctrl+Shift+S) or save a radio station (Ctrl+Alt+R). In the built-in player you can save the exact second you want to come back to.
+
+## Keep links working
+
+Revalidate Health (Ctrl+Alt+H) checks your saved links, after asking. Review Location Repair (Ctrl+Alt+Shift+H) shows a fix for a broken one, and you decide.
+
+## Use it on two computers
+
+Sync Settings (Ctrl+F9) keeps your library the same through a folder you already share, such as OneDrive or Dropbox. It is encrypted with your passphrase first, and it is off until you turn it on.
 
 ## AI, only if you want it
 
-QuillBeacon uses the same AI as the rest of the family, and a Windows notification can tell you when an AI task needs your answer while QuillBeacon is in the background. It is off until you choose it.
+The Assist menu can describe a saved picture (Ctrl+F5), read something you hold up to the camera (Ctrl+Alt+C), or suggest how to organize your library (Ctrl+3). Nothing is sent until you ask, and nothing changes until you agree.
 
-If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.
+## Not here yet
+
+The browser extensions are not in the download or in any browser's store.
+
+## Help
+
+F1 says what each window and control does. User Guide is Shift+F1. Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.

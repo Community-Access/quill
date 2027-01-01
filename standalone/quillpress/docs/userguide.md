@@ -1,18 +1,35 @@
 # QuillPress user guide
 
+QuillPress is for writing pages and posts, publishing them to your own WordPress site,
+and looking after that site. For more than this guide covers, choose **Help >
+QuillPress Guide** (Ctrl+F1), which opens the full manual in your browser.
+
+## Your first post
+
+1. Connect your site, as below.
+2. Press Ctrl+N. Type a title, and choose **Create**.
+3. Write your post.
+4. Press Ctrl+S to save it on your computer. This does not send it to your site.
+5. Choose **File > Publish or Update...**. Check the title and site, and confirm.
+
+You should hear that it was published. Press Ctrl+Shift+I to open it in your browser.
+
+To send it without publishing, choose **File > Save Draft to Site** instead.
+
 ## Connect
 
-Choose File > Connect a Site, enter the site information, and verify the
-connection.
+Choose **WordPress > Connect a Site...**. QuillPress opens this for you when no site is
+connected.
 
 ### Browser approval
 
-With no connected sites, QuillPress offers Connect at startup. Type the public
-site address without wp-admin and press Enter. Review the site in your browser
-before approving. If automatic return is unavailable, paste the application
-password WordPress shows you. To replace one, press Ctrl+Shift+T, select the
-site and choose Replace Application Password. A failed check leaves the
-saved sign-in in place.
+Type the public site address, without wp-admin, and press Enter. Your browser opens
+your site. Sign in there if it asks, and approve the connection. If you are not
+brought back automatically, paste the application password WordPress shows you.
+
+To replace a password later, press Ctrl+Shift+T, select the site and choose
+**Replace Application Password...**. If the new one does not work, the old one is
+kept.
 
 ### Waiting sends
 
@@ -51,7 +68,8 @@ undoes your text edits.
 
 ## Write
 
-Choose File > New Post or New Page, write in the editor, and save locally.
+Choose **File > New Post...** (Ctrl+N) or **New Page...**, and write in the editor.
+Ctrl+S saves on your computer. **Save Draft to Site** sends a draft.
 
 ### Find and open a page or post
 
@@ -108,22 +126,46 @@ These options reset when the window closes.
 
 ## Workbench
 
-Choose WordPress > Open WordPress Workbench to manage sites, media, comments,
-forms and plugin-backed content.
+Choose **File > WordPress Workbench...** to look after your sites: comments, media,
+people, menus, plugins, appearance and settings. It has a tree of places, a list, and
+the details of the selected row. F6 moves between them.
 
-### Image uploads
-
-Paste Image and Picture Maker uploads stay with the document that started
-them. If you move to another document while an upload completes, QuillPress
-does not insert the picture or change featured-image metadata there. Reopen
-the original document and insert the completed upload from the Media Library.
+| Key | What it does |
+|---|---|
+| Ctrl+1 | Needs My Attention |
+| Ctrl+Shift+1 | Posts |
+| Ctrl+Shift+2 | Pages |
+| Ctrl+Shift+3 | Media |
+| Ctrl+Shift+4 | Comments |
+| Alt+Enter | Properties |
+| Shift+F1 | Everything you can do with the row |
+| Ctrl+Z | Takes back your last change to the site |
+| Ctrl+Comma | Workbench Options |
 
 ### Bulk role changes
 
-After a bulk Change Role action, Undo restores each person's exact prior role
-set, including multiple roles or no role. If a person's role changed after the
-original action, QuillPress leaves that newer role unchanged and reports the
-entry rather than replacing it.
+If you change the role of several people at once, Ctrl+Z gives each person back the
+roles they had before. If someone's role was changed again in the meantime, that
+newer role is kept and you are told.
+
+## Forms
+
+The **Forms** menu works on a form you write as plain text.
+
+- **New Form...** starts one.
+- **Check This Form...** looks for problems.
+- **Fill It In Yourself...** lets you try it. On a field, F1 says whether it is
+  required and what to enter.
+- **Form Properties...** changes settings for the whole form.
+
+QuillPress cannot send a form file to your site. To put the form there, build it with the
+free QUILL Accessible Forms plugin on the site.
+
+## Ask the AI about your writing
+
+**AI > Ask About This Document...** (Ctrl+Alt+Z) asks a question about what you are
+writing. Nothing is sent until you ask. **AI > Choose Your AI...** (Ctrl+4) picks where
+the AI comes from.
 
 ## AI task notifications
 

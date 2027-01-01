@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 12: Making QUILL yours</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -260,77 +266,297 @@ pack decides which keys you already know, and the Keymap Editor lets you
 change any single key. All three live under <strong>Tools &gt; Customize
 and Support</strong>.</p>
 <h3 id="feature-profiles">Feature profiles</h3>
-<p>A feature profile decides which groups of features are on, quiet or
-off. It lets QUILL stay calm when you are new to it, without taking
-anything away from you once you want more.</p>
+<p>A feature profile is a starting set: it marks each group of features
+as on, quiet or off, to suit one kind of work. You can change profile at
+any time, and you can turn single features on or off afterwards.
+Changing profile never touches your documents.</p>
+<h4 id="what-on-quiet-and-off-mean">What on, quiet and off mean</h4>
+<ul>
+<li><strong>On.</strong> The feature is part of this profile. Its
+commands are in the menus, in the Command Palette
+(<code>Ctrl+Shift+P</code>) and in the keyboard reference, and its keys
+work.</li>
+<li><strong>Quiet.</strong> The feature works exactly as if it were on:
+same menu rows, same place in the palette, same keys. Quiet is only a
+label, for something this profile does not put first. You meet the word
+when you compare profiles or look a feature up.</li>
+<li><strong>Off.</strong> The feature’s commands leave the Command
+Palette, Go to Anything and the keyboard reference, so there is less to
+search through. Status bar cells and settings that belong to it can go
+too. Most of its menu rows stay.</li>
+</ul>
+<h4 id="what-a-profile-does-to-your-menus">What a profile does to your
+menus</h4>
+<p>Less than you might expect. The menu bar has the same menus in every
+profile, and most rows are there whether their feature is on, quiet or
+off.</p>
+<ul>
+<li><strong>Rows that come and go.</strong> Two groups follow the
+profile. The coding rows appear only when <strong>Developer
+Tools</strong> is on, which means the Developer and Full Quill profiles:
+<strong>Open Project Folder…</strong> and <strong>Close Project</strong>
+on File, <strong>Agent Work</strong> on Edit, the agent output and
+transcript on View, <strong>Commands Allowed in This Project…</strong>
+and <strong>Local Git</strong> on Tools, and <strong>Do a Project
+Task…</strong>, <strong>Explain Last Turn</strong> and <strong>Engine
+Tools for This Project…</strong> on AI. The five abbreviation rows on
+Insert leave when <strong>Abbreviations and Snippet Packs</strong> is
+off.</li>
+<li><strong>Rows that stay.</strong> Choosing a row whose feature is off
+usually still works, and so does its key. A few commands decline instead
+and say so, such as “Watch folder is unavailable in this profile”.</li>
+<li><strong>Right-click menu.</strong> Formatting, spelling and sticky
+note rows leave the editor’s context menu when their feature is
+off.</li>
+<li><strong>Greyed-out rows are something else.</strong> A row is never
+grey because of your profile. It is usually grey because it does not
+apply at this moment. Press <code>Alt+F1</code> on it to hear why.</li>
+</ul>
+<p>To take rows off the menus yourself, whatever your profile, use
+<strong>Tools &gt; Customize and Support &gt; Customize
+Menus…</strong>.</p>
 <h4 id="choosing-a-profile">Choosing a profile</h4>
-<p>A profile is a starting point, not a cage. You can switch any time
-from <strong>Profiles and Features…</strong>, and you can fine-tune
-single features afterwards without losing the rest of the profile’s
-choices.</p>
-<p>The first-run Personalise QUILL wizard offers seven profiles as
-starting points, each with a plain-English preview of what you get. The
-full set of ten lives in <strong>Profiles and Features…</strong>, along
-with the QUILL Lite profile. That includes profiles the wizard does not
-show, such as Reader and Student, Office and Admin, and Low Vision.</p>
+<p>Press <code>Alt+Shift+P</code>, or choose <strong>Help &gt; Feature
+Profiles &gt; Switch Profile…</strong>. As you arrow through the list, a
+description says what each one gives you. If the change is not what you
+wanted, <strong>Help &gt; Feature Profiles &gt; Undo Last Profile
+Change</strong> puts the old one back. Switching clears any single
+features you had turned on or off by hand, and Undo does not bring those
+back.</p>
+<p>The lists below say <strong>word prediction as you type</strong>
+because that is the only part a profile changes. <code>Ctrl+.</code>
+offers words in every profile.</p>
+<p>If you are unsure, choose <strong>Essential</strong>. Nothing you
+need for everyday writing is missing from it.</p>
+<h5 id="essential">Essential</h5>
 <ul>
-<li><strong>Essential.</strong> The calmest editor QUILL can be. Just
-text, files and the basics, with everything else a quiet opt-in
-away.</li>
-<li><strong>Casual Writer.</strong> Everyday writing, formatting and
-cleanup, with the more powerful features close by when you reach for
-them. For papers, citations and a table of contents, see Author or
-Student below.</li>
-<li><strong>Author or Student.</strong> Long-form writing with a table
-of contents, footnotes, and MLA, Chicago or APA citations, for papers,
-theses and class assignments. Choose footnote-style or full academic
-citations with <strong>Format &gt; Markdown &gt; Select Citation
+<li><strong>Who it is for:</strong> anyone who wants a dependable editor
+with little to search through.</li>
+<li><strong>On:</strong> files, editing, search, moving around,
+spelling, abbreviations, recovery, accessibility and help.</li>
+<li><strong>Quiet:</strong> formatting, links, Read Aloud, text
+recognition (OCR), word count and Compare, watch folders, Markdown
+tools, text encoding tools, the Keymap Editor, adding QUILL to File
+Explorer, and AI.</li>
+<li><strong>Off:</strong> macros, sticky notes, the regular expression
+helper, tidying spaces and tabs, word prediction as you type, and the
+coding tools.</li>
+<li><strong>Menus:</strong> the standard menus, with no coding
+rows.</li>
+</ul>
+<h5 id="casual-writer">Casual Writer</h5>
+<ul>
+<li><strong>Who it is for:</strong> letters, notes, journals and
+reports, with no interest in technical tools or AI.</li>
+<li><strong>On:</strong> files, editing, search, moving around,
+spelling, abbreviations, formatting, links, sticky notes, recovery,
+accessibility and help.</li>
+<li><strong>Quiet:</strong> Read Aloud, text recognition, macros, the
+regular expression helper, tidying spaces, Markdown and encoding tools,
+and the Keymap Editor.</li>
+<li><strong>Off:</strong> AI, Compare and word count, watch folders,
+notebooks, remote sites, Emmet, word prediction as you type, and the
+coding tools. Because document analysis is off, the page, word,
+character and line counts and the reading time leave the status
+bar.</li>
+<li><strong>Menus:</strong> the same as Essential. The AI menu stays. To
+switch AI off altogether, uncheck <strong>AI &gt; Use Artificial
+Intelligence</strong>.</li>
+</ul>
+<h5 id="author-or-student">Author or Student</h5>
+<ul>
+<li><strong>Who it is for:</strong> papers, theses, books and class
+assignments.</li>
+<li><strong>On:</strong> formatting, links, a table of contents and
+citations in MLA, Chicago or APA style, Compare and word count, Read
+Aloud, text encoding tools, sticky notes and notebooks. Choose your
+citation style with <strong>Format &gt; Markdown &gt; Select Citation
 Style…</strong>.</li>
-<li><strong>Reader and Student.</strong> Reading, highlights, references
-and light writing, for working through someone else’s material more than
-producing your own.</li>
-<li><strong>Office and Admin.</strong> Reliable file work, sessions,
-cleanup and printing for everyday office documents.</li>
-<li><strong>Developer.</strong> Regular expressions, cleanup, inspection
-and document-analysis tools, right up front, and the only profile apart
-from Full Quill with the coding tools: project tasks with an AI,
-commands and tests, the Developer Console, and Local Git. See “Project
-tasks: coding with an AI” in Chapter 10.</li>
-<li><strong>Low Vision.</strong> Higher contrast, larger reading aids
-and friendly inspection tools.</li>
-<li><strong>Braille and Screen Reader Power User.</strong> Navigation
-that suits a screen reader, with the advanced text tools within easy
-reach instead of buried.</li>
-<li><strong>Accessibility Professional.</strong> Reading, inspection,
-trust and accessibility diagnostics, for checking other people’s
-documents.</li>
-<li><strong>Full Quill.</strong> Everything visible, including advanced
-and experimental paths, for people who would rather see it all than
-wonder why something is missing.</li>
-<li><strong>QUILL Lite.</strong> QUILL with QUILL Lite’s nine menus and
-nothing else: a plain-text editor with rich text, spelling, the line
-tools and the clipboard, without the writing environment around them.
-Choose it if you are coming from the small editor and want QUILL to be
-the shape you already know.</li>
+<li><strong>Quiet:</strong> AI, macros, watch folders, text recognition,
+the regular expression helper, tidying spaces and the Keymap
+Editor.</li>
+<li><strong>Off:</strong> word prediction as you type, and the coding
+tools.</li>
+<li><strong>Menus:</strong> the same as Essential.</li>
 </ul>
-<blockquote>
-<p><strong>QUILLBee’s shortcut:</strong> You can switch profiles from
-anywhere. Press <code>Alt+Shift+P</code>, pick one, and you are
-done.</p>
-</blockquote>
-<h4 id="the-quill-lite-profile">The QUILL Lite profile</h4>
-<p>The QUILL Lite profile does two things the others do not.</p>
+<h5 id="reader-and-student">Reader and Student</h5>
 <ul>
-<li>It <strong>switches features off rather than hiding them</strong>.
-Everything it takes away is still in <strong>Customize Features</strong>
-and the command palette, so getting one thing back is a single checkbox,
-not a reinstall.</li>
-<li>It sets <code>Ctrl+N</code> to make a plain text document, because
-that is what QUILL Lite makes.</li>
+<li><strong>Who it is for:</strong> reading and taking notes on other
+people’s material, with a little writing.</li>
+<li><strong>On:</strong> Read Aloud, links, Compare and word count,
+watch folders, sticky notes, notebooks and AI.</li>
+<li><strong>Quiet:</strong> formatting, text recognition, the regular
+expression helper and the Keymap Editor.</li>
+<li><strong>Off:</strong> macros, tidying spaces, word prediction as you
+type, and the coding tools.</li>
+<li><strong>Menus:</strong> the same as Essential.</li>
 </ul>
-<p><strong>Bring my QUILL Lite settings.</strong> The first time you
-choose the profile, QUILL offers to start from your QUILL Lite setup.
-You can also do it any time with <strong>Tools &gt; Customize and
+<h5 id="office-and-admin">Office and Admin</h5>
+<ul>
+<li><strong>Who it is for:</strong> steady document work: files that
+arrive, get tidied, printed and sent on.</li>
+<li><strong>On:</strong> formatting, links, Compare and word count,
+watch folders, remote sites, the Keymap Editor and AI.</li>
+<li><strong>Quiet:</strong> Read Aloud, macros, text recognition, the
+regular expression helper and tidying spaces.</li>
+<li><strong>Off:</strong> word prediction as you type, and the coding
+tools.</li>
+<li><strong>Menus:</strong> the same as Essential.</li>
+</ul>
+<h5 id="developer">Developer</h5>
+<ul>
+<li><strong>Who it is for:</strong> anyone who writes code or works with
+large plain text files.</li>
+<li><strong>On:</strong> the coding tools: project tasks with an AI,
+running commands and tests, undo for what an agent changed, Local Git
+and the Developer Console. Also macros, the regular expression helper,
+formatting, links, Compare and word count, text recognition, the Keymap
+Editor and AI. See “Project tasks: coding with an AI” in Chapter
+10.</li>
+<li><strong>Quiet:</strong> Read Aloud, watch folders, tidying spaces
+and word prediction as you type.</li>
+<li><strong>Off:</strong> nothing that the other profiles offer.</li>
+<li><strong>Menus:</strong> the coding rows listed above are added,
+including <strong>Tools &gt; Local Git</strong>.</li>
+</ul>
+<h5 id="low-vision">Low Vision</h5>
+<ul>
+<li><strong>Who it is for:</strong> people who read the screen with some
+sight and like to listen too.</li>
+<li><strong>On:</strong> Read Aloud, text recognition, formatting,
+links, Compare and word count, watch folders and AI.</li>
+<li><strong>Quiet:</strong> macros, the regular expression helper,
+tidying spaces and the Keymap Editor.</li>
+<li><strong>Off:</strong> word prediction as you type, and the coding
+tools.</li>
+<li><strong>Menus:</strong> the same as Essential.</li>
+<li><strong>Worth knowing:</strong> the profile does not change colours
+or text size. Choose those yourself: <code>Ctrl+=</code> and
+<code>Ctrl+-</code> change the text size.</li>
+</ul>
+<h5 id="braille-and-screen-reader-power-user">Braille and Screen Reader
+Power User</h5>
+<ul>
+<li><strong>Who it is for:</strong> braille readers, transcribers and
+experienced screen reader users.</li>
+<li><strong>On:</strong> Read Aloud, text recognition, links, Compare
+and word count, watch folders, the Keymap Editor and AI. Braille Mode is
+on here, as it is in every profile except QUILL Lite.</li>
+<li><strong>Quiet:</strong> formatting, macros, the regular expression
+helper and tidying spaces.</li>
+<li><strong>Off:</strong> word prediction as you type, and the coding
+tools.</li>
+<li><strong>Menus:</strong> the same as Essential.</li>
+</ul>
+<h5 id="accessibility-professional">Accessibility Professional</h5>
+<ul>
+<li><strong>Who it is for:</strong> people who check and repair other
+people’s documents.</li>
+<li><strong>On, quiet and off:</strong> the same as Braille and Screen
+Reader Power User. The first-run wizard is where the two differ: its
+Accessibility Professional and Braille Professional choices turn on
+different built-in Quillins.</li>
+<li><strong>Menus:</strong> the same as Essential.</li>
+</ul>
+<h5 id="full-quill">Full Quill</h5>
+<ul>
+<li><strong>Who it is for:</strong> people who would rather see
+everything than wonder what is missing.</li>
+<li><strong>On:</strong> every feature in this version of QUILL. Nothing
+is quiet. Features on the <strong>Experimental</strong> page of Settings
+still wait for you to turn them on there.</li>
+<li><strong>Menus:</strong> the fullest set, with the coding rows.</li>
+</ul>
+<h4 id="the-quill-lite-profile">The QUILL Lite profile</h4>
+<ul>
+<li><strong>Who it is for:</strong> people coming from QUILL Lite who
+want a short list of commands while they settle in.</li>
+<li><strong>On:</strong> files, editing, search, formatting, links,
+spelling, the line tools, abbreviations, the clipboard, recovery and
+help.</li>
+<li><strong>Quiet:</strong> nothing.</li>
+<li><strong>Off:</strong> AI, Read Aloud, dictation and voice commands,
+text recognition, Braille Mode, macros, sticky notes, notebooks, Compare
+and word count, watch folders, remote sites, Markdown tools, Emmet,
+Quill Eraser, tidying spaces and the coding tools. This is the shortest
+Command Palette of all.</li>
+<li><strong>Menus:</strong> QUILL’s own menus stay, including AI, and
+the Help menu gains an <strong>Enable Braille Mode…</strong> row. The
+profile does not swap in QUILL Lite’s menu bar. For a small editor with
+small menus, use QUILL Lite itself.</li>
+</ul>
+<p>Choose this profile in <strong>Profiles and Features…</strong> and
+QUILL also makes <code>Ctrl+N</code> create a plain text document, as
+QUILL Lite does, and offers to bring your QUILL Lite settings over.
+Choosing it with <code>Alt+Shift+P</code> changes only the features.</p>
+<p>Anything the profile turns off comes back with one check box in
+<strong>Help &gt; Feature Profiles &gt; Manage Individual
+Features…</strong> (<code>Ctrl+Alt+F10</code>).</p>
+<h4 id="the-starting-points-in-the-wizard">The starting points in the
+wizard</h4>
+<p>The first-run <strong>Personalise QUILL</strong> wizard asks what
+kind of writing you do and offers seven starting points. Each one sets a
+profile, then adjusts it. It also turns built-in Quillins on or off, and
+those can add or remove menu rows of their own.</p>
+<table>
+<thead>
+<tr>
+<th>Starting point</th>
+<th>Profile it sets</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Just a Text Editor</td>
+<td>Essential</td>
+<td>AI, abbreviations and watch folders off, every built-in Quillin off.
+The smallest menus of the seven</td>
+</tr>
+<tr>
+<td>Writer</td>
+<td>Casual Writer</td>
+<td>Adds the journal, document reminder and word count Quillins</td>
+</tr>
+<tr>
+<td>Markdown and Web Author</td>
+<td>Developer</td>
+<td>AI off. You get the coding rows too</td>
+</tr>
+<tr>
+<td>Accessibility Professional</td>
+<td>Accessibility Professional</td>
+<td>AI off</td>
+</tr>
+<tr>
+<td>Braille Professional</td>
+<td>Braille and Screen Reader Power User</td>
+<td>AI off, and the braille Quillins on</td>
+</tr>
+<tr>
+<td>AI-Powered Author</td>
+<td>Casual Writer</td>
+<td>AI on</td>
+</tr>
+<tr>
+<td>Developer and Power User</td>
+<td>Developer</td>
+<td>AI off until you ask for it on the Extras page. Every built-in
+Quillin on</td>
+</tr>
+</tbody>
+</table>
+<p>“AI off” takes the AI writing commands out of the palette. The AI
+menu is still there, and nothing is sent until you choose an AI and use
+it.</p>
+<p>The other profiles, Author or Student, Reader and Student, Office and
+Admin, Low Vision, Full Quill and QUILL Lite, are not in the wizard.
+Choose them with <code>Alt+Shift+P</code>.</p>
+<h4 id="bring-your-quill-lite-settings">Bring your QUILL Lite
+settings</h4>
+<p>The first time you choose the QUILL Lite profile in <strong>Profiles
+and Features…</strong>, QUILL offers to start from your QUILL Lite
+setup. You can also do it any time with <strong>Tools &gt; Customize and
 Support &gt; Bring My QUILL Lite Settings…</strong>
 (<code>Alt+Shift+F11</code>), even if you only want your QUILL Lite
 abbreviations and not its menus. Before it does anything, QUILL tells
@@ -377,8 +603,9 @@ only the locked core safety features turned on.</li>
 features</h3>
 <p>Sometimes a profile is almost right, and you just want to add or
 remove one or two things. <strong>Help &gt; Feature Profiles &gt; Manage
-Individual Features</strong> lets you do that on top of your active
-profile, without making a whole new profile.</p>
+Individual Features…</strong> (<code>Ctrl+Alt+F10</code>) lets you do
+that on top of your active profile, without making a whole new
+profile.</p>
 <p>The dialog has a checkbox for each feature you can turn on or off. A
 <strong>Show</strong> radio button at the top chooses between
 <strong>All features</strong> and <strong>Disabled features
@@ -1216,6 +1443,9 @@ it asks for, reads your manifest so you never retype your name, version
 or description, and checks the publisher signature on every signature
 file sent with the submission.</p>
 <h3 id="authoring-quillins">Authoring Quillins</h3>
+<p><strong>Tools &gt; Quillins &gt; New Quillin…</strong> starts one for
+you. Fill in its name, version, author, license and description, add its
+commands, and QUILL writes the starting files.</p>
 <p>If you write code, Quillins are built screen-reader-first. Each one
 must ask for the smallest set of permissions it needs, and anything
 sensitive (such as writing to a file or changing a setting) asks you for

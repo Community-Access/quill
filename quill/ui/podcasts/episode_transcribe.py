@@ -211,8 +211,9 @@ def download_complete(host: Any, item: Any) -> None:
 
 def rows(host: Any, show: Any, episode: Any, *, include_read: bool = True) -> list[tuple[str, Any]]:
     from quill.ui.podcasts.context_rows import Row
+    from quill.ui.podcasts.feature_rows import area_on
 
-    if owner(host) is None:
+    if owner(host) is None or not area_on(host, "transcripts"):
         return []
     show_id, guid, address = show.id, episode.guid, getattr(episode, "audio_url", "")
 

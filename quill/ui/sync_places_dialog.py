@@ -44,6 +44,7 @@ from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
+from quill.ui.sync_unfollow_review import review_unfollows
 
 
 def _start_io(work: Callable[[], None]) -> None:
@@ -200,12 +201,12 @@ class SyncPlacesDialog:
         self._collections = self._collection_conflicts = self._guarded_memberships = None
         if allow_collections:
             self._collections = wx.CheckBox(
-                shared.GetStaticBox(), label="Share public Collections (&J)"
+                shared.GetStaticBox(), label="S&hare the podcast lists I follow"
             )
             self._collections.SetHelpText(
-                "Share public OPML source addresses, labels, aliases, folders and pins "
-                "when you choose Sync Now. People with access to the folder can read them. "
-                "No feed is subscribed to, and no collection cache, private URL or media is shared."
+                "Sync Now shares the public addresses of the podcast collections you follow, "
+                "with their names, folders and pins. Anyone who can open the folder can read "
+                "them. Nothing is followed for you, and no private address or audio is shared."
             )
             self._collections.SetValue(config.share_collections)
             shared.Add(self._collections, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
@@ -213,25 +214,25 @@ class SyncPlacesDialog:
 
             if membership_enabled():
                 self._guarded_memberships = wx.CheckBox(
-                    shared.GetStaticBox(), label="Share guarded podcast memberships (&G)"
+                    shared.GetStaticBox(), label="Share my collection podcasts"
                 )
                 self._guarded_memberships.SetHelpText(
-                    "Sync Now shares public publisher and feed addresses and titles only. "
-                    "Other devices get pending memberships; Refresh Feed is required to fetch "
-                    "episodes. Unfollowing here or there changes the membership, but keeps "
-                    "private local positions and downloaded audio. Anyone with the folder can "
-                    "read the membership list."
+                    "Sync Now shares the public addresses and titles of the podcasts you follow "
+                    "from a collection. Your other devices list them, and Refresh Feed there "
+                    "fetches the episodes. Unfollowing on one device unfollows on the others, "
+                    "but each keeps its own places and downloaded audio. Anyone who can open "
+                    "the folder can read the list."
                 )
                 self._guarded_memberships.SetValue(config.share_guarded_memberships)
                 shared.Add(self._guarded_memberships, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
             self._collection_conflicts = wx.CheckBox(
-                shared.GetStaticBox(), label="Keep local collection edits if devices disagree (&Z)"
+                shared.GetStaticBox(), label="Keep this computer's changes if devices disa&gree"
             )
             self._collection_conflicts.SetHelpText(
-                "For the next Sync Now only, resolve reported collection and guarded membership "
-                "conflicts in favor "
-                "of your local edits. Leave unchecked to stop on conflicts without changing "
-                "either library. Review both devices before choosing this."
+                "For the next Sync Now only. When your podcast lists or collection podcasts "
+                "were changed differently on two devices, keep what this computer has. Leave "
+                "unchecked to stop without changing either one. Check both devices before "
+                "choosing this."
             )
             shared.Add(self._collection_conflicts, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         describe_group(
@@ -369,6 +370,7 @@ class SyncPlacesDialog:
             new_podcasts_sync=bool(self._new_share.GetValue()),
             # Chosen podcast by podcast in Settings for This Podcast; kept as is.
             local_only=list(self._config.local_only),
+            share_anyway=list(self._config.share_anyway),
         )
 
     def _build_subscription_rules(self, sizer: Any, config: PlacesConfig) -> None:
@@ -543,6 +545,11 @@ class SyncPlacesDialog:
                 conflicts.SetValue(False)
             self._set_status(finish())
             self._sync_heading()
+            shares = config.interchange and config.share_subscriptions
+            if shares and review_unfollows(
+                self._dialog, announce=self._set_status, show_modal=self._show_modal_dialog
+            ):
+                self.sync()  # acts on the answer, and says what it did
 
         def run() -> None:
             try:

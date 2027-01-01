@@ -1,8 +1,7 @@
 # QUILL Studio 2.0.0 - Release Notes
 
-QUILL Studio 2.0 is being prepared for release. It has not been published yet,
-and there is no download page for it. These notes describe what is in the
-build that is waiting for that day.
+QUILL Studio 2.0 has not been released yet. These notes describe what will be
+in it.
 
 Picture a teacher who cannot see her screen, about to record a lesson for her
 students. She wants them to see the browser and hear it, and to hear her
@@ -34,9 +33,12 @@ brings:
   while your screen reader stays in your headset.
 - **Screenshots and AI help with pictures**, every request approved by you
   before anything is sent.
+- **Descriptions for a whole folder of pictures**, and a description you can keep
+  inside a copy of each photo.
 - **Captions, transcripts and chapters** made on your computer, including a
   speech engine that never invents words out of silence.
-- **New English voices** to narrate with, downloaded only when you ask.
+- **New English voices** to narrate with, downloaded only when you ask, and
+  narration made for you by Scribe for Documents.
 - **Quicker installs and one-click updates**, through the runtime every
   QuillVille app shares.
 
@@ -257,6 +259,35 @@ bottom. A recording's markers become YouTube chapters, and a text file beside
 the video holds the title and a description with chapter times, ready to
 paste.
 
+### Describe a folder, or what is in front of the camera
+
+**AI > Describe a Folder...** (Ctrl+Shift+F5) describes every picture in a
+folder and opens the descriptions as one document in QUILL, with a heading for
+each picture. Before anything is sent, one question says how many pictures will
+go and who receives them. If you stop, the next run carries on where you left
+off. Correct a description in that document, save it, and Studio keeps your
+words.
+
+- **Describe Again** (Ctrl+Alt+F5) adds another description in a different
+  style, and keeps the first.
+- **Save Described Copies** (Ctrl+Alt+F6) puts each description inside a copy of
+  its picture. Your own pictures are never changed.
+- **Copy Picture with Description** (Ctrl+Shift+F6) copies a picture with its
+  description as alt text, ready to paste into Word or an email.
+- **Describe from Camera** (Ctrl+Alt+C) reads a letter, a label or a packet you
+  hold up. Studio asks every time before the camera turns on.
+- **Check AI Description** (Alt+Shift+F3) sends one sample picture, to tell you
+  whether the AI you chose can describe pictures at all.
+
+### Let an AI watch or write for you
+
+**Start Watching for Changes** (Ctrl+F9) tells you when something on screen
+changes, such as an installer finishing. **Stop Watching for Changes** is
+Ctrl+Shift+F9. **Narrate a Recording...** (Ctrl+Shift+3) writes up what is seen
+and said in a video, for you to read before it is saved. If you go to another
+program while an AI task runs, **AI Task Notifications...** in Preferences can
+have Windows tell you when it needs you. It is off until you turn it on.
+
 Several of these ideas came from Kelly Ford's Quick Describe, a free,
 open-source app that describes the screen with Windows' own AI, and from the
 lessons Kelly has shared so openly. Thank you, Kelly, for the ideas and for all
@@ -313,6 +344,15 @@ finishes, Windows can show the result as a notification; choose it to go
 straight to that download in Progress. Quiet Hours can hold back a success, but
 a failure always reaches you.
 
+### Narration from Scribe for Documents
+
+**Studio > Narration from Scribe for Documents...** (Alt+Shift+F6) sends a
+document to Scribe for Documents, a service from Pneuma Solutions, and brings
+back an MP3 and a DAISY book. Studio writes the document's headings into the MP3
+as chapters, and you can open it in the Chapter Workbench. You use your own
+Scribe account and pay Scribe for your own pages. Nothing is sent until you
+press **Send and Convert**.
+
 The default chapter transition is now an original page-turn-like sound made
 for QUILL. You can still choose your own.
 
@@ -347,6 +387,11 @@ one of the many other sites the downloader supports, fetches the audio, and
 drops it straight into the converter. The downloader is not included with
 Studio: it installs when you first need it, after a one-time consent and rights
 notice, and the whole feature is unavailable in Safe Mode.
+
+**WordPress > Post an Episode to WordPress...** (Ctrl+Shift+W) uploads a finished
+recording to your own site and writes a draft post with a player, the chapters
+and the transcript. Nothing is published until you publish the draft yourself,
+in QUILL.
 
 If you polish your sound with Auphonic, **Book Tools > Process with Auphonic in
 Quill Converter...** (Alt+Shift+Q) hands the file over. A result whose name is
@@ -403,9 +448,10 @@ translated speech export, now have one. **View > Library Window...**
 (Ctrl+Alt+Y) is where you browse and manage your books, so the main window can
 stay quiet, and **Studio > Minimize to Tray** (Ctrl+Alt+T) tucks Studio away
 without closing it. Leaving Preferences updates the status line without
-speaking over you. **Help > What's New** (Ctrl+Shift+F1) opens Studio's
-changelog in your browser, on the same key as every other Quill app, and the
-user guide now explains the speech recognition engines and how to download
+speaking over you. **Help > What's New** (Ctrl+Shift+F1) opens what is new in this version, and
+**Help > Changelog** (Alt+Shift+F12) lists every change. In the Library Window,
+F2 renames one of your folders and Delete removes it, without removing any
+book. The user guide now explains the speech recognition engines and how to download
 them, with a keyboard reference that matches the menus: Alt+V is View and
 Alt+I is Voices.
 
@@ -426,14 +472,10 @@ program without the bundled documentation), or Custom. The small "Lite"
 installer and "Companion" zip from earlier test builds are gone: take the
 installer or the portable zip instead.
 
-Studio now starts through a small program of its own, alongside an official,
-unmodified copy of Python. Earlier versions used a renamed copy of Python's
-own launcher, which some antivirus tools mistook for a threat, so warnings like
-that should now be much rarer. Studio is also built straight from QUILL's own
-source, so a fix made in QUILL reaches the next Studio build with nothing to
-copy across, and the downloads leave out large libraries Studio never uses.
-Piper voices now come from the project's own mirror rather than an outside
-model host.
+Studio now starts through a small program of its own. Earlier versions used a
+renamed copy of Python's launcher, which some antivirus tools mistook for a
+threat, so those warnings should be much rarer. Piper voices now come from the
+project's own mirror.
 
 When an update is ready, choose **Download**, then **Install and restart
 now**. Studio applies it itself and starts again with every setting, voice and
@@ -481,8 +523,8 @@ behave as these notes say, please tell us.
 it is recorded too, and if you move the window, the recording does not follow
 it.
 
-**Studio is not code-signed yet.** Windows SmartScreen may warn the first time
-you run it; choose "More info", then "Run anyway".
+**Windows SmartScreen may warn the first time you run Studio.** Choose "More
+info", then "Run anyway".
 
 **Windows first, with macOS support.** SAPI 5 and DECtalk are Windows engines,
 and saved secrets use Windows Credential Manager. On other systems those fields

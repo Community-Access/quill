@@ -3142,9 +3142,8 @@ Choose the provider, model and voice under **Settings > Read Aloud**:
   languages) or Gemini 3.8 Flash-Lite (costs less).
 - **ElevenLabs (export only)**: premium, audiobook-grade narration, with
   Multilingual v2 (high quality) or Flash v2.5 (fast). ElevenLabs is for
-  **audio export**, not live reading. It needs ElevenLabs support, which the
-  standard download does not include yet, and an **ElevenLabs API key**
-  credential, the same key the ElevenLabs transcription provider uses.
+  **audio export** here, not live reading. It needs an **ElevenLabs API key**,
+  the same key the ElevenLabs transcription provider uses.
 
 Add the API key for your chosen provider in the AI Hub. ElevenLabs uses your
 stored "ElevenLabs API key" credential.
@@ -3163,12 +3162,32 @@ longer reads its answers in an OpenAI voice either; they come through your
 screen reader.
 
 - **AI > Read Aloud > Stop AI Reading** stops the current reading.
-- **AI > Read Aloud > Export Document as Audio...** saves the selected text or document as MP3 for ElevenLabs or WAV for Gemini.
-  Choose **Preview document** to hear up to 400 characters before saving.
-  Each preview and export separately identifies the provider, model, number of
-  characters and estimated cost for your approval. Preview audio is temporary;
-  Cancel returns without saving a final file. If you pick ElevenLabs
-  for *live* reading, QUILL reminds you it is for export only for now.
+- **AI > Read Aloud > Export Document as Audio...** saves the selection, or the
+  whole document, as a sound file.
+
+If you pick ElevenLabs for *live* reading here, QUILL tells you it is for
+export only.
+
+### Save a document as audio in a cloud voice
+
+1. Select the part you want. To record the whole document, select nothing.
+2. Choose **AI > Read Aloud > Export Document as Audio...**. If **Read Aloud**
+   is not on your AI menu, check **AI > Show advanced AI features** first.
+3. Choose **Preview document** to hear up to 400 characters first, or **Save
+   audio** to go on to the full recording.
+4. For a preview, QUILL tells you the company, the model, the number of
+   characters and the estimated cost. Choose **Yes** to send the sample. The
+   answer starts on **No**. Afterwards you are back at step 3.
+5. For the full recording, choose a name and a folder. Gemini saves a Wave
+   file, ElevenLabs an MP3.
+6. QUILL asks again, this time with the characters and cost for the whole
+   text. Choose **Yes** to start. When it is done, QUILL says "Audio exported"
+   and where the file is.
+
+The preview is a temporary file, and QUILL deletes it after you hear it. To
+make the recording with a voice on your own computer, at no cost and with
+nothing sent, use **Tools > Speech > Export to Speech Audio...**. Chapter 8
+covers it.
 
 Long documents are split only between sentences, never in the middle of a
 word, so the audio never stops at an awkward spot. Gemini exports add a short

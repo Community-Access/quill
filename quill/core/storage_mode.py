@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import os
 import sys
+import time
+from functools import lru_cache
 from pathlib import Path
 
 from quill.core.storage import read_json, write_json_atomic
@@ -51,7 +53,37 @@ PORTABLE_LAUNCHER_EXES: tuple[str, ...] = (
 )
 
 
+#: Answers already worked out, by folder: (the folder's own timestamp, when the
+#: answer was worked out, answer). Starting an app asks this over a hundred
+#: times, and each answer costs about nine disk lookups.
+_evidence_seen: dict[str, tuple[int, float, bool]] = {}
+
+#: How long an answer is kept. Adding or removing anything in an NTFS folder
+#: changes its timestamp, so a change is noticed at once; a FAT or exFAT stick
+#: may not record it, and there the answer is out of date for this long at most.
+#: A folder that changed this recently is always looked at again, because two
+#: changes close together can carry the same timestamp.
+_EVIDENCE_SECONDS = 2.0
+
+
 def _has_portable_evidence(anchor: Path) -> bool:
+    """Return True when *anchor* looks like a portable QUILL bundle."""
+    try:
+        stamp = anchor.stat().st_mtime_ns
+    except OSError:
+        return False
+    key = str(anchor)
+    seen = _evidence_seen.get(key)
+    now = time.monotonic()
+    settled = abs(time.time() - stamp / 1e9) > _EVIDENCE_SECONDS
+    if seen is not None and settled and seen[0] == stamp and now - seen[1] < _EVIDENCE_SECONDS:
+        return seen[2]
+    answer = _look_for_portable_evidence(anchor)
+    _evidence_seen[key] = (stamp, now, answer)
+    return answer
+
+
+def _look_for_portable_evidence(anchor: Path) -> bool:
     """Return True when *anchor* looks like a portable QUILL bundle.
 
     The portable bundle layout is now ``quill.exe`` at the anchor root
@@ -79,6 +111,19 @@ def _has_portable_evidence(anchor: Path) -> bool:
     return has_cmd
 
 
+@lru_cache(maxsize=8)
+def _executable_folders(executable: str) -> tuple[Path, ...]:
+    """The folders around the running program, which cannot move while it runs."""
+    exe = Path(executable).resolve()
+    # Walk up to three levels: bundle root, bundle/python/ (where the
+    # embedded runtime lives), and one more in case the launcher was
+    # started via a wrapper that lives a level deeper than the bundle.
+    parents: list[Path] = [exe.parent, exe.parent.parent]
+    if exe.parent.parent != exe.parent:
+        parents.append(exe.parent.parent.parent)
+    return tuple(parents)
+
+
 def _resolve_app_root() -> Path | None:
     """Return the verified portable-install root, or None.
 
@@ -100,14 +145,7 @@ def _resolve_app_root() -> Path | None:
         candidate = Path(env_root).expanduser().resolve()
         if _has_portable_evidence(candidate):
             return candidate
-    exe = Path(sys.executable).resolve()
-    # Walk up to three levels: bundle root, bundle/python/ (where the
-    # embedded runtime lives), and one more in case the launcher was
-    # started via a wrapper that lives a level deeper than the bundle.
-    parents: list[Path] = [exe.parent, exe.parent.parent]
-    if exe.parent.parent != exe.parent:
-        parents.append(exe.parent.parent.parent)
-    for candidate in parents:
+    for candidate in _executable_folders(sys.executable):
         if _has_portable_evidence(candidate):
             return candidate
     return None

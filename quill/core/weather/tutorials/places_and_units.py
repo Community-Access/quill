@@ -30,22 +30,21 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "for the alerts for that whole zone. This is for the United "
                     "States only."
                 ),
-                hear="Nothing: this is why the code is worth the typing.",
+                hear="Nothing is spoken for this step.",
             ),
             Step(
                 title="Find the code",
                 body=(
-                    "A forecast zone looks like MDZ013 and a county like MDC031: "
-                    "two letters for the state, a Z for a zone or a C for a "
-                    "county, and three digits. Once a place is saved, the Weather "
-                    "Center's status line names its zone, after Source and the "
-                    "office, so you can read the code from there."
+                    "A forecast zone looks like MDZ013 and a county like MDC031: two letters "
+                    "for the state, a Z for a zone or a C for a county, and three digits. For a "
+                    "place you have saved, open the Weather Center and Tab to its status line, "
+                    "which names the zone after the sources."
                 ),
-                command="weather.now",
                 hear=(
                     "Sources: the National Weather Service office and any other "
                     "source, then Zone and the code, then the observing station."
                 ),
+                keys=("Ctrl+Shift+C",),
             ),
             Step(
                 title="Type the code into Add Location",

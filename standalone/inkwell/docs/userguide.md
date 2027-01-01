@@ -34,6 +34,7 @@ abbreviations QUILL's editor expands. There is one library, shared.
 12. [Typing versus pasting](#12-typing-versus-pasting)
 13. [Import and export](#13-import-and-export)
 14. [Preferences](#14-preferences)
+14a. [Where Inkwell's own sounds play](#14a-where-inkwells-own-sounds-play)
 14b. [Clipboard history](#14b-clipboard-history)
 15. [Keyboard reference](#15-keyboard-reference)
 16. [Portable mode](#16-portable-mode)
@@ -95,12 +96,7 @@ Inkwell into the notification area; the tray icon's menu reopens it, offers Quic
 Insert, and can turn expansion off.
 
 **What to look for.** Quill Inkwell's icon is a gold nib dipped into a white
-inkwell, on a terracotta-orange tile. If you have used an earlier build, this is
-new: Inkwell used to share Quill Radio's blue broadcast-wave icon, so on a
-desktop with more than one QuillVille app installed several of them looked
-identical. Every app in the family now has its own: they all share the same
-rounded tile shape and the same gold accent, but each has its own colour and its
-own picture.
+inkwell, on a terracotta-orange tile.
 
 **View > Minimize to Tray** (Ctrl+W) tucks the window away at any time, and the
 tray icon brings it back. In **Tools > Preferences** (Ctrl+,), on the
@@ -109,10 +105,10 @@ would rather the close button really exit, and turn on **Start Quill Inkwell
 with Windows** to have it ready when you sign in, which is how most people run
 it.
 
-**Keys that work from any program.** Inkwell can have three keys that work
-wherever you are: one that shows and hides its window, one that opens Quick
-Insert, and one that expands the word you just typed (section 9). None exists
-until you choose it, so Inkwell never takes a key another program needs. Choose
+**Keys that work from any program.** Some of Inkwell's keys can work wherever you
+are: one that shows and hides its window, one that opens Quick Insert, one that
+expands the word you just typed (section 9), and the others on the Keys page. None
+exists until you choose it, so Inkwell never takes a key another program needs. Choose
 them on the **Keys** page of Preferences:
 
 1. Press **Ctrl+,** for Preferences, press Tab to reach the list of pages, and
@@ -127,10 +123,7 @@ them on the **Keys** page of Preferences:
 
 A key changes the moment you choose it, so Cancel in Preferences does not undo
 it. A key has to include Ctrl or Alt, and it cannot be one Inkwell already uses
-for something else. If you used an earlier build, the show and hide key was
-Ctrl+Alt+Shift+I, Quick Insert was Ctrl+Alt+Shift+K and Expand Word was
-Ctrl+Alt+Shift+X from anywhere; other QuillVille apps use those keys, so they
-are off now, and Inkwell tells you once after you update.
+for something else.
 
 ## 4. Creating abbreviations
 
@@ -1300,6 +1293,14 @@ nothing about the window changes.
 | Activity: this session's results, with Open Folder | Shift+F9 |
 | Copy Last Announcement: what Inkwell said last, to the clipboard | Ctrl+F9 |
 | Ask Inkwell How To | Ctrl+F1 |
+| Help for the window or control you are on | F1 |
+| Key Card | Alt+Shift+/ |
+| Find a Setting or Command | Ctrl+Shift+P |
+| What's New | Ctrl+Shift+F1 |
+| Changelog | Alt+Shift+F12 |
+| Get Help from Support | Ctrl+Alt+F2 |
+| Check for Updates | Ctrl+Alt+U |
+| About Quill Inkwell | Ctrl+Alt+I |
 | Spell Check the Selection | F7 |
 | Spell and Define the Word before the cursor | Shift+F7 |
 | Change Case of the Selection | Shift+F3 |

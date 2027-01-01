@@ -1,7 +1,7 @@
 # Quill Converter 2.0.0 Release Notes
 
-*Version 2.0.0, the first public release, which is being prepared now. Help >
-About shows the exact build you have.*
+*Version 2.0.0 is the first public release. Help > About shows the exact build
+you have.*
 
 A podcaster finishes an interview at midnight. The recording is a two-hour WAV
 file, far too big to send, and the guest's voice has a low hum running under
@@ -19,9 +19,8 @@ hears where the new file went.
 
 ## Start here
 
-This is Quill Converter's first public release. It began as a small audio
-converter, and the months since went into making it the converter we wanted to
-hand people. Here is what you will find, with a chapter for each further down.
+This is Quill Converter's first public release. These are the main things it does,
+with a section for each further down.
 
 - **Hear it before you commit.** Effects are named for the problem they solve,
   and **Ctrl+P** plays fifteen seconds exactly as the result will sound.
@@ -106,8 +105,7 @@ remembers your place in book players. The list only offers formats the
 converter can really write, so a hundred-file batch never stops halfway because
 something was missing.
 
-Some formats are fussy, and that is now the converter's problem instead of
-yours. A format that only accepts certain sample rates, such as AC-3, MP2,
+You do not need to know each format's rules. A format that only accepts certain sample rates, such as AC-3, MP2,
 Opus or AMR, gets the nearest rate it accepts. AMR is made mono. Lossless
 formats simply ignore a bit rate that means nothing to them.
 
@@ -316,6 +314,9 @@ API key. Whatever you choose there is what answers everything below.
 - **Make This Right for My Player...** (**Ctrl+F3**) starts one conversion from
   a sentence, after telling you what it will do. It needs an AI that can carry
   out tasks.
+- **AI task notifications**, off until you turn them on, tell you when a task
+  needs your answer or has finished while you are in another program. Choose a
+  level with **AI Task Notifications...** in Preferences.
 - **Check AI Description...** (**Alt+Shift+F3**) sends one small sample picture
   that comes with Quill Converter, nothing of yours, after asking, and tells you
   whether the AI you are using can describe pictures.
@@ -396,7 +397,7 @@ Nothing downloads the first time you use a feature. Both downloads carry:
 - **mutagen**, for carrying cover art and chapters into the converted copy.
 
 A conversion runs on your computer, and so does the frame comparison.
-The things that do, Check for Updates, Convert from URL, Auphonic, Scribe for
+The features that go online, Check for Updates, Convert from URL, Auphonic, Scribe for
 Documents, the AI menu, picture suggestions and WordPress, each run only when
 you ask.
 
@@ -412,27 +413,6 @@ There are two downloads. Choose one.
   `QuillConverter` folder, whichever unzipping program you use, keeps its
   settings in its own `data` folder next to the app, and writes nothing to the
   computer it runs on.
-
-## Small things, done right
-
-A first release still has a history, and these are the rough edges smoothed
-before anyone else met them.
-
-- **Mono stays at its proper level.** Converting mono audio with Channels set
-  to Mono no longer makes it quieter.
-- **Long fade-outs use far less memory**, even on a very long recording.
-- **Damaged remembered settings never stop the app from starting.** A value
-  that makes no sense is replaced with a safe default, one setting at a time.
-- **DAISY tracks stay in order**, and an Auphonic preset that is no longer in
-  your account is named before Quill Converter chooses the account's default.
-- **AIFF and AU files are written correctly**, and 32-bit WAV is real 32-bit
-  float, as the Bit depth setting says.
-- **Several File Explorer selections make one queue**, not a string of lost
-  launches.
-- **A format's limits never fail a file** halfway through a batch.
-- **More secure sites connect.** A site whose name has capital letters
-  connects, and one whose first address drops the connection is tried at its
-  next address, as a web browser does.
 
 ## Known limits
 
@@ -462,8 +442,10 @@ installer or the portable ZIP.
 Press **F1** anywhere to hear what the window is for and what the control you
 are on does. The user guide (**Help > User Guide**, **Ctrl+F1**) walks through
 everything, starting with your first conversion, and the Quill Converter
-Keyboard Reference beside it lists every key. **Help > Release Notes**
-(**Shift+F1**) brings you back to this page.
+Keyboard Reference beside it lists every key. **Help > Key
+Card** (**Alt+Shift+/**) is one page of the keys used most, **Help > What's New**
+(**Ctrl+Shift+F1**) is the short version of these notes, and **Help > Release
+Notes** (**Shift+F1**) brings you back to this page.
 
 Write to **support@community-access.org**, or use **Help > Get Help from
 Support...** (**Ctrl+Alt+F2**), which writes the message in your own mail

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill GitHub 1.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,11 +249,68 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-github-10">Quill GitHub 1.0</h1>
-<p>Quill GitHub 1.0 is being prepared and is not published yet.</p>
-<p>Quill GitHub brings QUILL’s GitHub Workbench into a window of its
-own, with the same sign-in, editor, command palette and status bar you
-know from QUILL, so you can work with GitHub from the keyboard without
-opening the full editor.</p>
+<p>Quill GitHub is for working with GitHub from the keyboard and a
+screen reader. This is its first release. It is free, and you need only
+a GitHub account.</p>
+<h2 id="the-github-workbench">The GitHub Workbench</h2>
+<p>Choose <strong>File &gt; Open GitHub Workbench</strong>
+(Ctrl+Shift+G). One window holds everything: a tree of places on the
+left, a list of what is in each place, and the details of the row you
+are on. F6 moves between them.</p>
+<p>You can read public repositories without an account. To sign in,
+choose <strong>File &gt; Manage GitHub Accounts</strong> and approve
+Quill GitHub on GitHub’s own page. You can keep several accounts.</p>
+<ul>
+<li><strong>Inbox and your work.</strong> Notifications, and the issues
+and pull requests waiting for you.</li>
+<li><strong>Issues.</strong> Browse as a list or a tree, filter, group
+and sort, check for duplicates before you post, and triage several at
+once.</li>
+<li><strong>Pull requests.</strong> Read changes line by line, comment,
+keep a reviewer checklist, preview and apply a suggested change, and
+merge.</li>
+<li><strong>Builds.</strong> Find out what failed (Ctrl+Shift+W), run
+jobs again, start a workflow from a ready-made one, and edit Dependabot
+rules.</li>
+<li><strong>Releases.</strong> Read release evidence, and check where a
+downloaded file came from. This check needs GitHub CLI.</li>
+<li><strong>Repositories and people.</strong> Files, branches,
+discussions, gists, projects, security alerts, settings and who has
+access.</li>
+</ul>
+<h2 id="changing-things-safely">Changing things safely</h2>
+<p>Small changes, such as a label, are saved at once, and Ctrl+Z takes
+them back where GitHub allows it. Changes to access and settings show a
+preview first. Anything hard to reverse, such as a merge, has you type
+its name or number. <strong>Dry Run</strong> (Ctrl+Alt+D) lets you
+practice without sending changes.</p>
+<h2 id="finding-commands">Finding commands</h2>
+<ul>
+<li><strong>Shift+F1</strong> lists everything you can do with the
+selected row, and says why something is unavailable.</li>
+<li><strong>Navigation Tools</strong> (Ctrl+Alt+Shift+N) finds an action
+by name, returns to recent places and restores saved views.</li>
+<li><strong>Say or Type a Command</strong> (F11) takes a command in
+plain words.</li>
+<li><strong>Help &gt; Quill GitHub Guide</strong> (Ctrl+F1) opens the
+full manual in your browser.</li>
+</ul>
+<h2 id="ai-if-you-want-it">AI, if you want it</h2>
+<p><strong>AI &gt; Ask About This Document</strong> (Ctrl+Alt+Z) asks
+about the file you have open. It sends nothing until you ask.
+<strong>Choose Your AI</strong> (Ctrl+4) picks where the AI comes from,
+and can send a Windows notification when an AI task needs you or
+finishes. Notifications are off at first.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>The main window shows one file at a time, as plain text. Save As
+saves a copy on your computer. It does not send anything to GitHub.</li>
+<li>Quill GitHub does not include Git. For a repository on your own
+computer, use QUILL’s Local Git.</li>
+</ul>
+<h2 id="help">Help</h2>
+<p>Press F1 anywhere. To reach a person, write to <strong><a
+href="mailto:support@community-access.org">support@community-access.org</a></strong>.</p>
 </main>
 </body>
 </html>

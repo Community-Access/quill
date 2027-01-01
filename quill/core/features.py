@@ -383,9 +383,9 @@ PROFILE_DEFINITIONS: dict[str, FeatureProfile] = {
         id=PROFILE_QUILLLITE,
         name=lazy_gettext("QUILL Lite"),
         description=lazy_gettext(
-            "QUILL with QUILL Lite's nine menus and nothing else: a plain-text "
-            "editor with rich text, spelling, the line tools and the clipboard, "
-            "and none of the writing environment around them."
+            "QUILL set up like QUILL Lite: plain and rich text, spelling, the line "
+            "tools and the clipboard, with most of QUILL's larger features off. "
+            "QUILL keeps its own menus."
         ),
         states=dict.fromkeys(_QUILLLITE_OFF, FEATURE_STATE_OFF),
         # The half a list of menus cannot say: QUILL Lite makes a plain text

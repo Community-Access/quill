@@ -1,22 +1,27 @@
 # QUILL Capture keyboard reference
 
-This is a development preview. Use the menu or command palette to discover any advertised shortcut; these also work when access keys or assigned shortcuts differ. A mouse, a tray icon and a global shortcut must not be required to read the setup or save a recording.
+Everything in QUILL Capture works from the keyboard. Every command is in a menu, and **Ctrl+Shift+P** finds any of them by name.
 
 ## Moving around
 
 - **Tab and Shift+Tab:** move between controls. Use the arrow keys to change a selected mode or source when its choice control has focus.
-- **Enter or Space:** activate the focused button, as appropriate for the control.
+- **Enter or Space:** activate the focused button, or choose the focused item.
 - **Alt:** enter the menu bar. Use arrows to move among visible menus.
 - **F6 or Shift+F6:** enter the status bar. Left and Right move between Recording, Time (while recording), Sources, Privacy and Saved. **Enter** runs the field’s default action; **Shift+F10** or the **Menu** key opens its actions. **Escape** returns to the previous control. Each field's menu ends with **Copy** and **Help for This Cell**.
 - **F1:** read contextual help for the focused control.
 - **Ctrl+F1:** open the user guide.
+- **Ctrl+Shift+F1:** What's New in this version.
+- **Alt+Shift+F12:** Changelog, with every version's changes.
+- **Ctrl+Alt+Page Down:** Family News.
 - **Ctrl+Shift+P:** open the command palette.
+- **F9:** repeat the last result.
+- **Shift+F9:** Activity: recent results, with the files they made.
 
 ## The tabs
 
 - **Ctrl+Tab** and **Ctrl+Shift+Tab**, or **Ctrl+Page Down** and **Ctrl+Page Up:** move between **What to Record**, **Mix and Rehearse**, **Recordings** and **Options**. Focus lands on the tab's first control.
 - **Alt+O:** go to **Options** (View > Options).
-- **Record** and **Stop and save** are also **Recording > Record** and **Recording > Stop and save**, so they work from every tab. F9 and Shift+F9 are not theirs: in every QuillVille app those keys are Activity and Repeat Last Result.
+- **Record** and **Stop and save** are also **Recording > Record** and **Recording > Stop and save**, so they work from every tab.
 
 ## The Sources list (What to Record)
 
@@ -75,7 +80,7 @@ Each button has its own Alt key, on its own tab. A button that does not apply ri
 - **In Check Camera Framing:** **The camera gives a mirror image** (Alt+M), and Escape to close.
 - **In Capture Device Visibility** (Preferences > Devices > **Manage hidden devices**): arrow to a device, then **Space**, **Shift+F10** or the **Menu** key hides or shows it in Capture.
 
-The **Recording details** area keeps important messages available for review. Global shortcut registration and practical operation with JAWS, NVDA and Narrator are not signed off for this preview.
+The **Recording details** area keeps important messages available for review.
 
 ## Broadcast live
 

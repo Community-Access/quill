@@ -46,6 +46,7 @@ from typing import TYPE_CHECKING
 # 2026-09-10 split.
 from quill.platform.earcon_burst import BurstGate
 from quill.platform.sound_backends import WavBackend as _WavBackend
+from quill.platform.sound_lib_folders import open_output
 
 if TYPE_CHECKING:
     from quill.core.sound_pack import SoundPack
@@ -100,9 +101,7 @@ class _SoundLibBackend:
         # Import deferred to keep the module importable without sound_lib.
         import threading
 
-        from sound_lib.output import Output  # type: ignore[import-untyped]
-
-        self._output = Output()
+        self._output = open_output()
         self._live: list[object] = []
         self._live_lock = threading.Lock()
         logger.debug("SoundPlayer: using sound_lib (BASS) backend")

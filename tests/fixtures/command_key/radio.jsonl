@@ -626,8 +626,6 @@
 {"text": "uninstall the app", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "push to GitHub", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "Radio Receivers", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "Pinned Listening", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "Mark Live Moment", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "Export for Victor Reader Stream", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "Say or Type a Command", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "Key Card", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}

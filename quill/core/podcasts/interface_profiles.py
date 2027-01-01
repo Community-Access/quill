@@ -91,6 +91,13 @@ VISIBLE_AREAS = frozenset({
     "sync",
     "global_hotkeys",
     "folders",
+    "share",
+    "scribe",
+    "filters",
+    "playlists",
+    "notifications",
+    "caught_up",
+    "feed_timer",
 })
 EXTRA_AREAS = frozenset({"collections", "advanced_tools", "transcripts_detail"})
 ALL_VISIBLE = VISIBLE_AREAS | BUTTON_AREAS | EXTRA_AREAS

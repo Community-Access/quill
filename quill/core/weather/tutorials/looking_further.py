@@ -285,8 +285,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "your own units."
                 ),
                 hear=(
-                    "Through 5 PM: 61 now, falling to 55. Sky: cloudy now, then "
-                    "light rain from 3 PM."
+                    "Forecast through 5 PM: 61 this hour, falling to 55. Sky: cloudy this hour, "
+                    "then light rain from 3 PM."
                 ),
             ),
             Step(
@@ -299,13 +299,13 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear=("10 hours 15 minutes of daylight today, 2 minutes less than yesterday."),
             ),
             Step(
-                title="Choose which lines the Weather Center carries",
+                title="Choose which lines the report carries",
                 body=(
-                    "Settings has three check boxes -- Rain or snow starting soon, "
-                    "The next four hours at a glance, and Daylight today against "
-                    "yesterday -- all checked at first. They decide which of these "
-                    "lines end your Weather Center reading. The Next Few Hours "
-                    "command always says all three."
+                    "In Settings, the Current Conditions category has three check boxes: Rain "
+                    "or snow starting soon, The next four hours at a glance, and Daylight today "
+                    "against yesterday. All are checked at first. They decide which of these "
+                    "lines end your weather report. The Next Few Hours command always says all "
+                    "three."
                 ),
                 command="weather.settings",
                 hear="Each box and its state as you reach it.",

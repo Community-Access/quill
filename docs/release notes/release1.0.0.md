@@ -56,6 +56,14 @@ tell you what happened without talking over anyone. Missed something? **F9**
 says it again. **Shift+F9** shows everything QUILL has told you, with what you
 can do about each one. See "How QUILL Talks to You".
 
+### Turn your writing into a sound file
+
+Want to listen to a report on the bus, or send a letter to somebody who would
+sooner hear it? Choose **Tools > Speech > Export to Speech Audio...** and QUILL
+records the document, or just the part you selected, in your own Read Aloud
+voice. **Preview document** plays the opening first, so you know how it sounds
+before you wait for the whole thing. See "Turning documents into audio".
+
 ### Every document, handled the right way
 
 Word documents open and save as Word. PDFs open as text you can read and
@@ -108,7 +116,8 @@ has the proper introductions.
 ## Try this first
 
 1. Open QUILL. The first time, a short welcome asks what kind of writing you
-   do. Answer it, or choose Full QUILL to get everything.
+   do. Pick the nearest answer. You can change it later with **Alt+Shift+P**,
+   and that is also where you choose Full Quill to get everything.
 2. Type something, and press **Ctrl+S** to save it.
 3. Press **Ctrl+Shift+P** and type a word, such as "sort" or "count". The
    Command Palette finds the command and tells you its key.
@@ -662,11 +671,12 @@ The Command Palette (**Ctrl+Shift+P**, first in the Tools menu) now finds everyt
 
 ### Help > What's New
 
-**Help > What's New** opens QUILL's changelog, the list of everything that
-changed, in your web browser. Press **Alt+H**, then **W**. Every app in the
-QuillVille family has it on its Help menu now.
+**Help > What's New** opens a short page about the version you have, in your web
+browser. Press the QUILL key, then **W**. **Help > Changelog** lists everything
+that changed: the QUILL key, then **Shift+E**. Every app in the QuillVille
+family has both on its Help menu.
 
-**Try this:** press Alt+H, then W, and use your screen reader's heading keys to jump from one change to the next.
+**Try this:** open the Changelog, and use your screen reader's heading keys to jump from one change to the next.
 
 ### The guides, from every download
 
@@ -1689,8 +1699,9 @@ big-endian or old Mac CR line endings, a **keep as is** row keeps it that way,
 so saving never quietly converts your file.
 
 **Start from the setup you already have.** A **QUILL Lite** feature profile
-gives QUILL the same nine menus as QUILL Lite and nothing else. The other
-features are switched off, not hidden, so getting one back is one check box away.
+switches off what QUILL Lite does not have, which gives QUILL its shortest
+Command Palette. QUILL's own menus stay, and getting a feature back is one check
+box away.
 **Tools > Customize and Support > Bring My QUILL Lite Settings...**
 (**Alt+Shift+F11**) brings your QUILL Lite abbreviations, dictionary, copy
 tray, clip library and bookmarks into QUILL, and from then on the two editors
@@ -2304,7 +2315,7 @@ table column or a row.
   QUILL asks before a large insertion.
 - **Word Prediction** (**Ctrl+Period**) suggests endings from the words
   already in your document, and from HTML and Markdown tags.
-- **Insert > Markdown Tag** (**Ctrl+Alt+I**) is on the Insert menu only while
+- **Insert > Insert Markdown Tag...** (**Ctrl+Alt+I**) is on the Insert menu only while
   you are in a Markdown document, and comes back as soon as you are. Pressed
   anywhere else, its key tells you that Markdown tags are for Markdown
   documents, instead of doing nothing.
@@ -2595,9 +2606,9 @@ writes math as MathML too.
 **Read Aloud** speaks the document, a section, or a selection. Start, pause,
 stop and voice choice are all commands you can put on keys. It leaves out
 Markdown punctuation as it reads, so you hear the words and not a string of
-hash marks and asterisks. Exported audio gets the same treatment. A cleanup
-pass also tidies typography and reads phone numbers, email addresses and URLs
-the way a person would say them.
+hash marks and asterisks. Saved audio gets the same treatment, and a cleanup
+pass as well, which tidies typography and makes phone numbers, email addresses
+and web addresses easier to follow.
 
 You can read with:
 
@@ -2615,8 +2626,8 @@ You can read with:
   **Ctrl+Shift+PageUp** opens Progress to stop or retry.
   **Ctrl+Shift+PageDown** reads the status. Your text stays on the computer.
 - The **macOS system voice**, the same engine VoiceOver uses.
-- **Cloud voices** with your own key: OpenAI, Google Gemini, and ElevenLabs.
-  Each shows a cost estimate before anything is spent, and can export MP3.
+- **Cloud voices** with your own key: Google Gemini and ElevenLabs. QUILL
+  shows a cost estimate and asks before it makes a recording with one.
 
 You can preview every voice before you choose it. When you install a new
 engine from the Download Optional Components list, you can make it the
@@ -2634,6 +2645,39 @@ including Edge's Online (Natural) voices. It reads section by section, and
 Pause remembers your place.
 
 ### Turning documents into audio
+
+**Export to Speech Audio** makes one sound file of the document you are in, or
+of the part you have selected. It is on **Tools > Speech**, and on **Tools >
+Reading and Dictation > Read Aloud** as **Generate Audio...**.
+
+1. Choose **Tools > Speech > Export to Speech Audio...**.
+2. Type a name, choose the type of file, and press Enter.
+3. Choose **Preview document** to hear a sample, or **Save audio** to make the
+   recording.
+
+- The voice, speed and volume are the ones Read Aloud uses. The Windows system
+  voice, DECtalk, Piper, Kokoro, Phonon and eSpeak NG can all save a file, and
+  your text stays on your computer.
+- **Preview document** plays up to the first 400 characters, with the same
+  voice and settings as the finished file. Press **Cancel** to stop it. The
+  sample is temporary. Afterwards QUILL asks again, so you can listen twice,
+  save, or cancel and change the voice.
+- Wave is always offered. MP3, M4A, M4B audiobook, OGG, Opus and FLAC are
+  offered as well when the free FFmpeg tool is installed.
+- Markdown and HTML marks are left out, and your pronunciation dictionaries
+  are used.
+- You can keep working while it records. QUILL says "Speech generation
+  complete" and the file's name when it is ready.
+
+**Export Document as Audio**, on **AI > Read Aloud**, does the same with a cloud
+voice and your own key: a Wave file from Google Gemini, or an MP3 from
+ElevenLabs. Check **AI > Show advanced AI features** if you do not see it. The
+preview and the full recording each ask first, naming the company, the model,
+the number of characters and the estimated cost. The answer starts on No. It
+is not available in Safe Mode or while you are presenting.
+
+**Try this:** select one paragraph, choose **Tools > Speech > Export to Speech
+Audio...**, give it a name, and choose **Preview document**.
 
 **Audiobook and Batch Speech** turns a whole folder of documents into audio
 in one run.
@@ -3056,18 +3100,31 @@ one.
 ### The first two minutes
 
 The first time you start QUILL, a startup wizard asks one question: what kind
-of writing do you do? Your answer picks a **feature profile**, which decides
-how much of QUILL is switched on to begin with. The profiles are Just a Text
-Editor, Writer, Markdown and Web Author, Accessibility Professional, Braille
-Professional, AI-Powered Author, and Developer and Power User, plus Full QUILL
-for everything at once. A plain-English preview tells you what each one turns
-on before you choose.
+of writing do you do? There are seven answers:
 
-You can change your mind at any time. **Alt+Shift+P** switches profiles.
-**Manage Individual Features** turns any one feature on or off, whatever your
-profile. And when something in these notes is not on your menus, **Help > Why
-Don't I See a Feature?** tells you why. To skip the wizard, pick Full QUILL
-and trim it later.
+- **Just a Text Editor**, for the simplest start.
+- **Writer**, for letters, notes and reports.
+- **Markdown and Web Author**, for web pages.
+- **Accessibility Professional**, for checking other people's documents.
+- **Braille Professional**, for braille files and translation.
+- **AI-Powered Author**, for writing with AI to help.
+- **Developer and Power User**, for code, or for nearly everything.
+
+A plain-English preview tells you what each one gives you before you choose.
+
+Your answer sets a **feature profile**. Each feature in it is on, quiet or off.
+On and quiet both work fully. An off feature leaves the Command Palette, so
+there is less to search through. The ordinary menus stay the same in every
+profile; the coding rows, such as Local Git, appear only in Developer and Full
+Quill.
+
+You can change your mind at any time. **Alt+Shift+P** switches profiles, and
+has five the wizard does not show: Author or Student, Reader and Student,
+Office and Admin, Low Vision and Full Quill, as well as QUILL Lite. **Help >
+Feature Profiles > Manage Individual Features...** (**Ctrl+Alt+F10**) turns any
+one feature on or off, whatever your profile. When you cannot find something,
+**Help > Why Don't I See a Feature?** tells you whether it is on, quiet or off.
+Chapter 12 of the user guide describes every profile.
 
 ### Safe Mode
 
@@ -3199,7 +3256,7 @@ happen.
 - **Errors tell you what to do next.** More and more messages end with the
   next step, such as "Install Pandoc from Help > Download Optional Components
   to convert this format", or "Check the address, credentials, and connection
-  under File > Manage Remote Sites." Voice and component downloads, Quillin
+  under File > Open from Remote > Manage Remote Sites." Voice and component downloads, Quillin
   problems, and remote transfers over SSH, FTP, S3 and WebDAV all do this. A
   "What to try next" section you can open appears when opening, exporting or
   importing a file fails.

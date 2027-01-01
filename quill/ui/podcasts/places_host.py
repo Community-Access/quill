@@ -426,9 +426,13 @@ class CastPlacesHostMixin(CastPlaceContentMixin, CastPlaceNoticeMixin):
 
     def _queue_selected_episode(self) -> None:
         from quill.core.podcasts import queue as queue_ops
+        from quill.ui.podcasts.feature_rows import feature_on
 
         pair = self._selected_episode()  # type: ignore[attr-defined]
         if pair is None:
+            return
+        if not feature_on(self, "queue"):
+            self._announce("The Play Queue is off in Customize Features.")  # type: ignore[attr-defined]
             return
         show, episode = pair
         if queue_ops.add_to_queue(self._podcast_library, show.id, episode.guid):  # type: ignore[attr-defined]

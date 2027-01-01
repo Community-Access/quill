@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -261,6 +267,14 @@ Changelog (Alt+Shift+F12), which opens the one on quillforall.org when
 your copy has none. The installer now puts both in the part of the
 install that is always installed, so a Compact or Custom install has
 them too.</p></li>
+<li><p><strong>Post an Episode to WordPress</strong> (WordPress menu,
+Ctrl+Shift+W). Choose a finished recording. Studio uploads it to your
+own site’s Media Library and writes a draft post with a player, the
+chapters and the transcript, then opens the draft in QUILL. Nothing is
+published until you publish it there.</p></li>
+<li><p><strong>Find a setting.</strong> Preferences has a search box.
+Type part of a setting’s name, press Down for the matches and Enter to
+go to one. Control+F returns to the box.</p></li>
 <li><p><strong>About recommends QuillVille.</strong> When QuillVille is
 not on this computer, Help &gt; About says that QuillVille installs and
 updates the whole QUILL family in one place, and a Get QuillVille button
@@ -980,7 +994,7 @@ Richer user-guide examples, troubleshooting and a PRD coverage audit
 distinguish this from still-pending UIA selection, annotations and full
 screenshot acceptance.</li>
 <li><strong>Configurable global screenshot hotkeys.</strong> Capture
-&gt; Screenshot global hotkeys offers active-window, full-desktop,
+&gt; Capture global hotkeys offers active-window, full-desktop,
 repeat-last-target and cancellation actions while Studio is in the tray
 or another application is active. Assign or clear keys in the shared
 native manager. No global capture key is registered by default. Windows

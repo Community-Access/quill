@@ -43,11 +43,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Pick a ready-made set",
                 body=(
-                    "Everything is every alert the National Weather Service issues "
-                    "for your places. Essentials is tornado, severe thunderstorm "
-                    "and flash flood warnings, and anything Extreme. Safety is all "
-                    "warnings, and the watches that are Extreme or Severe. Custom "
-                    "lets you build your own. A line under the chooser describes "
+                    "Everything is every official alert issued for your places. Essentials is "
+                    "tornado, severe thunderstorm and flash flood warnings, and anything "
+                    "Extreme. Safety is all warnings, and the watches that are Extreme or "
+                    "Severe. Custom lets you build your own. A line under the chooser describes "
                     "the one you are on."
                 ),
                 keys=("Down arrow",),

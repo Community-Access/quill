@@ -29,10 +29,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=5,
         surfaces=("Quill Radio", "Browse Stations"),
         summary=(
-            "In five minutes you will have a station playing that you picked "
-            "yourself. You will open the list of stations, find one that is on "
-            "the air, and hear it. Along the way you will learn the one move you "
-            "use everywhere in Quill Radio: arrow to something, press Enter."
+            "Open the list of stations, find one that is on the air, and hear "
+            "it. It takes about five minutes, and it uses the one move that "
+            "works everywhere in Quill Radio: arrow to something, press Enter."
         ),
         steps=(
             Step(
@@ -401,9 +400,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=4,
         surfaces=("Quill Radio", "Browse Stations", "Player"),
         summary=(
-            "Forgot a key? No problem. You will learn three ways to reach "
-            "anything without remembering a key: the command palette, the "
-            "numbered list of places, and a sheet that lists every key you have."
+            "Forgot a key? There are three ways to reach anything without one: "
+            "the command palette, the numbered list of places, and a sheet that "
+            "lists every key you have."
         ),
         steps=(
             Step(

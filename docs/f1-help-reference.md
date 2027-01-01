@@ -809,7 +809,7 @@ Control coverage: 418 audited sites (418 helped).
 
 ## QUILL Cast
 
-Control coverage: 470 audited sites (470 helped).
+Control coverage: 471 audited sites (471 helped).
 
 ### Every window, and what it is for
 

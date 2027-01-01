@@ -2,36 +2,28 @@
 
 Version 2.0.0
 
-## Upcoming Preferences Search
+QUILL Studio is audiobook and audio production the way a screen reader user would design it: a small home window with a menu bar, a wizard that asks one question at a time and announces every step, a chapter editor you drive entirely by ear, and spoken progress for every long run. It shares its settings with QUILL, so a voice you choose here reads aloud in QUILL too.
 
-Preferences gains **Find a setting** in the next maintenance update. Type a
-term from a setting's label or help, press Down for matching settings, then Enter
-to focus one. Control+F returns to search; Escape clears a search before closing.
-Search navigates only: OK still saves, Cancel still cancels, and values are not
-indexed. Disabled settings stay disabled.
+QUILL Studio was called QUILL Audio Studio before version 2.0. An installed copy of the old app upgrades in place.
 
-(QUILL Studio 2.0.0 follows Audio Studio 1.0.0. The previously unpublished 2.2.0 build is renumbered for this release.)
-
-QUILL Studio is audiobook and audio production the way a screen reader user would design it: a small home window with a menu bar, a wizard that asks one question at a time and announces every step, a chapter editor you drive entirely by ear, and spoken progress for every long run. It runs the exact same Audio Studio code that ships inside the QUILL editor and shares QUILL's data store, so a voice you configure here reads aloud in QUILL too, and nothing you set up is ever stranded.
-
-Three journeys cover the whole workshop:
+Most book work starts with one of three journeys:
 
 - **Narrate Documents** - point at a folder of Word, Markdown, HTML, or text files and get speech audio, or one chaptered audiobook.
 - **Build From Recordings** - point at a folder of audio you already recorded and get one chaptered master, each file a chapter.
 - **Edit a Book** - open any finished MP3 or M4B in the Chapter Workbench: listen, fix chapters by ear, edit tags, run the ACX check, publish.
 
+The **Capture** menu does the rest: take screenshots, record a demonstration, mix the sound you hear, and broadcast live.
+
 ## Installing and running
 
-### The QuillVille Runtime: install Python once, use it everywhere
+### The QuillVille Runtime
 
-Every QuillVille app - QUILL, Quill Radio, Quill Weather, and QUILL Studio - now shares one Python runtime, called the **QuillVille Runtime**. It is installed once per user and reused by all of them. Install it a single time (with any Quill app), and every app you add afterward launches instantly, because the shared runtime is already there.
-
-The runtime is reference-counted: it is removed only when the last app that needs it is uninstalled, so removing one app never leaves the others unable to start.
+Every installed QuillVille app shares one engine, the **QuillVille Runtime**. It is installed once for your Windows account, with the first app you install. It is removed only when the last app that needs it is uninstalled.
 
 The Studio comes as two downloads. Pick the one that fits how you work:
 
 - **Installer** (`QUILL-Audio-Studio-Setup-Shared-<version>.exe`) - installs the shared runtime, if it is not already present, plus the app. See "The installer" below.
-- **Portable** (`QUILL-Audio-Studio-Portable-Lean-<version>.zip`, about 675 MB) - fully self-contained. It runs from a USB stick with no installation and no internet, carrying a genuine, unmodified copy of Python plus bundled offline speech and text-to-speech engines (whisper.cpp, eSpeak-NG, Piper, and neural Kokoro). DECtalk is not distributed with QUILL.
+- **Portable** (`QUILL-Audio-Studio-Portable-Lean-<version>.zip`, about 675 MB) - fully self-contained. It runs from a USB stick with no installation and no internet, carrying its own copy of Python plus bundled offline speech and text-to-speech engines (whisper.cpp, eSpeak-NG, Piper, and neural Kokoro). DECtalk is not distributed with QUILL.
 
 Earlier test builds also came as a small "Lite" installer and a "Companion" zip. Those are gone. If you have one, take the installer in place of the Lite installer, or the portable zip in place of the Companion zip. Help > Check for Updates offers the right one for you.
 
@@ -41,7 +33,7 @@ Run the installer (`QUILL-Audio-Studio-Setup-Shared-<version>.exe`). It makes su
 
 Setup offers **Create a desktop icon**; it starts unchecked, and an update keeps whatever you chose last time. The last page has **Launch QUILL Studio now**, already checked, so QUILL Studio opens when you choose **Finish**.
 
-Windows SmartScreen may warn on first run because this release is not code-signed; choose "More info" then "Run anyway".
+If Windows SmartScreen warns you the first time you run it, choose "More info" then "Run anyway".
 
 ### The portable zip
 
@@ -51,11 +43,11 @@ Both packaged flavors bundle ffmpeg and the mpv player engine in a `tools` folde
 
 ### Downloading the QuillVille Runtime
 
-The installer and the portable zip both carry everything the Studio needs, so you should never see this. If the shared runtime has gone missing from an installed copy - removed by hand, say - the Studio offers to download it again, about 230 MB, one time. This download always shows a **fully accessible progress bar** that works with NVDA, JAWS, and Narrator, whether the download was triggered by the installer or by the app's own first launch. Progress is announced as a percentage, so you always know how far along it is and never face a silent wait. Once the runtime is installed, this app and every other QuillVille app start instantly, and you are never asked to download it again unless every Quill app has been removed.
+The installer and the portable zip both carry everything the Studio needs, so you should never see this. If the shared runtime has gone missing from an installed copy - removed by hand, say - the Studio offers to download it again, about 230 MB, one time. The download has a progress bar your screen reader can read, and you should hear the percentage as it goes.
 
 ### A note on antivirus
 
-The Studio's launcher is now a genuine, tiny native program, and the bundled Python is the official unmodified build. Earlier versions used a renamed and modified copy of Python's `pythonw.exe` as the launcher, which some antivirus tools flagged as a false positive. That pattern is completely gone, so the Quill apps are far less likely to be flagged. If an antivirus tool ever does flag a Quill app, it is a false positive; the downloads come from the project's official releases.
+Earlier versions started through a renamed copy of Python's launcher, which some antivirus tools flagged. Studio now has a small launcher of its own, so that should happen much less. If your antivirus program flags Studio, check that your copy came from the QUILL download page, then write to support@community-access.org.
 
 ## The home window
 
@@ -103,8 +95,21 @@ The library fills in as you work: every book you open in the Chapter Workbench j
 - **Recently Played** - the books you have opened most recently.
 - **Inbox** - everything else.
 
-In the Library Window, expand and collapse the groups with Left and Right. Press **Enter** on a book to open it in the Chapter Workbench. On a book, the context menu (Application key, or Shift+F10) has **Open in Chapter Workbench**, **Edit Tags Only**, **Reveal in Folder**, **Add to Favorites** (or **Remove from Favorites**), **Move to Folder**, **New Folder**, and **Remove from Library**. On a group or a folder it has **New Folder**. F1 on a group or folder says that Enter opens nothing there, and F1 on a book whose file has moved says so and how to remove it. **Reveal in Folder** opens your operating system's file manager (Windows File Explorer, or the macOS Finder) with the book file selected, so you can find it on disk. **Remove from Library** (or Delete) asks first, then takes the book out of your library but never touches the file on disk, and says so. The tree remembers which book you had selected when the library reloads.
-In the Library Window, expand and collapse the groups with Left and Right. Press **Enter** on a book to open it in the Chapter Workbench. The context menu (Application key, or Shift+F10) is keyboard-complete on both books and folders: **Open**, **Reveal in Folder**, **Favorite** (toggle), **Move to Folder**, **New Folder**, and **Remove**. **Reveal in Folder** opens your operating system's file manager (Windows File Explorer, or the macOS Finder) with the book file selected, so you can find it on disk. **Remove** takes the book out of your library but never touches the file on disk, and says so. The tree remembers which book you had selected when the library reloads: the same copy of it, when a book shows both under a view such as Favorites and under its folder. If that book has gone, you land on the one after it, not the top of the tree. When a narration or another job finishes and nothing in the library changed, the tree is left alone, so your screen reader does not read your row again.
+Move around the Library Window with the arrow keys:
+
+- **Left** and **Right** collapse and expand a group. **Enter** on a group does the same.
+- **Enter** on a book opens it in the Chapter Workbench.
+- **Delete** on a book asks first, then takes it out of your library. The file on disk is never touched.
+- **F2** on one of your folders renames it. **Delete** on one removes the folder, and its books move up a level. No book is removed.
+
+The context menu (Application key, Shift+F10 or right-click) depends on the row:
+
+- On a book: **Open in Chapter Workbench**, **Edit Tags Only...**, **Reveal in Folder**, **Add to Favorites** (or **Remove from Favorites**), **Move to Folder...**, **New Folder...** and **Remove from Library**. **Reveal in Folder** opens File Explorer (or the macOS Finder) with the book file selected.
+- On a group: **Expand** or **Collapse**, and **New Folder...**. One of your own folders also has **Rename Folder...** and **Delete Folder**.
+
+F1 on a group says what Enter does there. F1 on a book whose file has moved says so, and how to remove it.
+
+The tree keeps your place when the library reloads. If the book you were on has gone, you land on the one after it.
 
 ## The Studio wizard
 
@@ -176,6 +181,18 @@ Seven steps: Start, What should I read?, Who should read it?, How should chapter
 The summary reads every choice back in plain sentences; press **Back** to change any of it. **Save a job file...** pins this exact run to a portable `.quilljob` (see "Job files"). Press **Start** and the run begins in the background: per-file progress in the status bar, spoken milestones at 25, 50, and 75 percent, and the finished book lands in Your books. **Cancel** (or Escape) stops a run cleanly - the file being synthesized right now finishes first, so you are never left with a half-written audio file, and nothing new is started after it. The diagnostics log records the same chunk-by-chunk detail the progress dialog shows, so reading the log after a run tells you as much as watching it did.
 
 When the run ends, the Studio says once what it made and where, for example "Made audio for 10 documents in Reports." Anything skipped or failed is counted, and a failure points you to the run's log. A book's own check is said as its own sentence after the build, for example "Built the audiobook Reports.m4b in Reports. Its check found all 12 chapters.", so a book that was built but did not check out never sounds finished. If you cancelled, you hear how many documents' audio is kept, how many have none yet, and how to make the rest. The same sentence stays in **Activity** (Shift+F9), where **Open Folder** opens that folder, and **Repeat Last Result** (F9) says it again. No window opens, so whatever you were doing keeps the focus.
+
+## Narrate one document in another language
+
+**Studio > Narrate a Document in Another Language...** (Ctrl+Alt+Shift+L) translates one document and reads it aloud in the languages you choose. To translate a whole folder, use Narrate Documents instead.
+
+1. Press Ctrl+Alt+Shift+L and choose the document. It can be Markdown, HTML, Word or plain text.
+2. Choose the output format: MP3, M4B or WAV.
+3. Choose a language and the voice that should read it, then press **Add**. Add as many as you like.
+4. In **Translate with**, choose your AI provider, or LibreTranslate running on this computer.
+5. Press **Export**.
+
+Each language is saved beside the document, named for its language. With your AI provider, the document's text goes to that provider; with LibreTranslate on this computer it does not leave. This is off in Safe Mode.
 
 ## Journey 2: Build From Recordings
 
@@ -265,7 +282,11 @@ Both propose, never impose - proposals land in the list for review, and **Restor
 
 Title (album), author, narrator, genre, and year are edited right in the dialog.
 
-Saving is honest about physics:
+**All tags...** opens the Tag Editor, with every tag the file can carry and its cover art, over five pages. Ctrl+Tab moves between the pages. Nothing is written until you save.
+
+To change tags without opening the Workbench, choose **Studio > Edit Tags Only...** (Ctrl+Shift+E) and pick the file, or choose **Edit Tags Only...** from a book's context menu in the Library Window.
+
+How you save depends on the kind of file:
 
 - An **MP3** saves **in place** with **Save** - only the tags are rewritten; the audio is untouched. **Save As...** writes an edited copy instead.
 - An **M4B** cannot be rewritten in place; the Save button is disabled and **Save As...** performs a lossless re-mux (no re-encode, no quality loss) into a new file.
@@ -284,7 +305,7 @@ Opens the Publish dialog for this book - save your chapter edits first. See "Pub
 - **DECtalk** - the classic formant synthesizer, usable if you have installed it separately. QUILL does not distribute it or its preview samples.
 - **Piper** - neural voices that run entirely offline; download individual voices from a catalog.
 - **Kokoro** - modern neural voices, entirely on your machine, in several languages; a one-time model download.
-- **Phonon** - 37 English neural voices that come with Studio, so there is nothing to download. Quick to start, good with numbers and email addresses, and its speed runs from 0.85 to 1.3 times normal. It needs a processor from about 2015 or later; on an older one the voices are marked "needs a newer computer" and Studio suggests Piper instead. Phonon 31m is by Gradium, free under Apache 2.0, and builds on Pocket TTS and the Mimi codec by Kyutai. In Speech Hub, select Phonon on Speech (Offline) to find Brooklyn, Reuben, Sterling or Tilly. Select a voice marked “not downloaded” and choose Download Phonon Voice. QUILL downloads only the selected voice from [Gradium’s public catalogue](https://huggingface.co/gradium/phonon-voices/tree/48cc4f312168a83651a71485b58640f09ad4bc36), under the [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0). It works offline afterward; downloading does not change your default voice.
+- **Phonon** - 37 English neural voices, by Gradium, that run on your own computer after a one-time download of about 75 MB. They start quickly and read numbers and email addresses well. Speed runs from 0.85 to 1.3 times normal. They need a processor from about 2015 or later; on an older one, use Piper instead. Free under the [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0). See the next section to get them.
 - **eSpeak-NG** - compact and fast, speaks a very large number of languages.
 - **macOS (system voice)** - on a Mac, the system `say` voices.
 - **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
@@ -292,8 +313,8 @@ Opens the Publish dialog for this book - save your chapter edits first. See "Pub
 ### Get the Phonon English voices
 
 1. Press **Ctrl+Shift+H** for the Speech Hub. On **Speech (Offline)**,
-   choose **Phonon (neural, offline)**. A copy that came with an older
-   version of Studio or QUILL still works. Both apps use the same voices.
+   choose **Phonon (neural, offline)**. If you already have these voices from
+   QUILL or an older Studio, you can use them straight away.
 2. If the list says **not downloaded**, press **Enter** on the voice or
    choose **Download Phonon English** (Alt+D). Check the folder and licence.
    Choose **No** to keep the current voice. **Yes** gets all the voices
@@ -454,7 +475,7 @@ Press **Continue** and Studio counts the pictures. Nothing has been sent yet. Th
 
 While it works, you hear how far it has got now and then, like "20 of 200 described", never once per picture. When it is done you hear the count of pictures described, the ones described after a retry and in which style, the ones the AI declined with its reason, any pictures it couldn't read by name, and how many are left, and the descriptions open in QUILL. **Stop Describing the Folder** (Alt+Shift+F5) stops after the picture being described; what was described is kept, and the document is written but not opened.
 
-**When the AI declines a picture.** A declined picture is not a failure and is never silently missing. It is kept as declined, listed in the document under its own heading with what the AI said, and left out of described copies. Studio notices a decline carefully: only a short answer that opens by refusing counts, so a description that begins "I can't tell who this is, but" is still a description. A provider that refuses on a content or safety policy is counted as declined too, and the run carries on. Describe Again in another style is always there to try once more. **Stop Describing the Folder** (Alt+Shift+F5) stops after the picture being described; what was described is kept, and the document is written but not opened.
+**When the AI declines a picture.** A declined picture is not a failure and is never silently missing. It is kept as declined, listed in the document under its own heading with what the AI said, and left out of described copies. Studio notices a decline carefully: only a short answer that opens by refusing counts, so a description that begins "I can't tell who this is, but" is still a description. A provider that refuses on a content or safety policy is counted as declined too, and the run carries on. Describe Again in another style is always there to try once more.
 
 **Picking up where it stopped.** Studio keeps each description in a small file of its own, under Studio's own data folder, never in your picture folder. Run Describe a Folder on the same folder again and only the pictures without a description, or pictures that changed since, are sent. A run cut short by Stop, a lost connection or a plan limit carries on where it ended, and nothing is paid for twice.
 
@@ -618,9 +639,19 @@ Two items on the **Studio** menu track your listening across launches:
 - **Check for updates automatically on launch** - a quiet daily check; see "Checking for updates".
 - **Alt+F4 minimizes to the system tray** (off by default) - when on, Alt+F4 tucks the Studio into the tray with any narration run still going, instead of closing the window. The titlebar X and Studio > Exit keep the "When closing the window" behavior.
 - **Speak progress milestones during long runs** (on by default) - announce 25, 50, and 75 percent during a narration or build run.
+- **Use ASIO sound cards (after restarting Studio)** (off by default) - lets recordings and the mixer use a professional audio interface through its ASIO driver. See "ASIO sound cards" below.
 - **When closing the window** - Ask when work is running / Exit / Minimize to Tray. "Ask" only prompts while an export is still going; an idle window just closes. The prompt names the work that would be lost and defaults to keeping the Studio open.
 
-These preferences are stored in a small app-local file, so the shared settings QUILL wrote stay exactly as QUILL wrote them. Speech settings (engine, voices, rates) deliberately stay in the shared store - configure a voice here and QUILL reads aloud with it too.
+The buttons below them open choices of their own:
+
+- **App Sounds Play On...** - where Studio's own sounds play. See the next section.
+- **AI Task Notifications...** - whether Windows tells you about an AI task while you are in another program. See "AI task notifications" above.
+- **Slider Keys...** - which way the arrow keys move the Volume slider.
+- **Fastest Speed...** and **Speed Steps...** - how fast the player can go, and how far each speed key moves it.
+
+To find a setting, type part of its name in **Find a setting**, press Down for the matches, then Enter to go to the one you want. Control+F returns to the search box. Escape clears the search first; press it again to close the window. Searching changes nothing: OK still saves and Cancel still cancels.
+
+Your voice, engine and speed are not here. They are in the Speech Hub (Ctrl+Shift+H), and QUILL uses the same ones.
 
 ## Where the Studio's own sounds play
 
@@ -642,7 +673,7 @@ Which sounds you hear comes from the family's sound scheme, and two come with it
 
 ## The system tray
 
-QUILL Studio's icon is three white-and-gold waveform bars on a dark slate tile. If you have used an earlier build, this is new: the Studio used to share Quill Radio's blue broadcast-wave icon, so on a desktop with more than one QuillVille app installed several of them looked identical. Every app in the family now has its own - the same rounded tile shape and the same gold accent throughout, but its own colour and its own picture each.
+QUILL Studio's icon is three white-and-gold waveform bars on a dark slate tile.
 
 While minimized to the tray the Studio keeps running - a long narration continues with the window tucked away. Use **Studio > Minimize to Tray** (Ctrl+Alt+T) to send the window there without closing it. Right-click (or keyboard-invoke) the tray icon for:
 
@@ -684,13 +715,36 @@ channel at a time.
 
 ## Quillins
 
-**Quillins** are QUILL's small, sandboxed, permission-gated add-ons. They run in QUILL, Quill Radio, and QUILL Cast today; **The Studio does not offer a Quillins menu yet.** The groundwork is in place - an add-on can declare that it contributes an extra step to the Studio's audio processing, such as a loudness pass at the mastering stage, and a sample add-on demonstrates exactly that - but the Studio does not load add-ons in this version. When it does, they will be off in Safe Mode like everywhere else.
+**Quillins** are QUILL's small, sandboxed, permission-gated add-ons. They run in QUILL, Quill Radio, and QUILL Cast today; the Studio does not have them yet.
 
 ## Keyboard reference
 
 | Action | Key |
 | --- | --- |
 | Open Studio Wizard... | Ctrl+N |
+| Narrate Documents | Ctrl+Shift+N |
+| Narrate a Document in Another Language | Ctrl+Alt+Shift+L |
+| Build From Recordings | Ctrl+Shift+B |
+| Edit a Book | Ctrl+E |
+| Edit Tags Only | Ctrl+Shift+E |
+| Find Chapters in a Recording | Ctrl+Shift+R |
+| Open Job File | Ctrl+J |
+| Publish a Finished Book | Ctrl+Shift+U |
+| Make a Podcast Feed From a Folder | Ctrl+Shift+F |
+| Process with Auphonic in Quill Converter | Alt+Shift+Q |
+| ACX Compliance Check | Ctrl+Shift+A |
+| Sleep Timer | Ctrl+Shift+T |
+| Play Queue | Ctrl+Shift+Q |
+| Speech Hub (Voices and Engines) | Ctrl+Shift+H |
+| Manage Speech Models | Ctrl+Shift+M |
+| Pronunciation Dictionaries | Ctrl+Shift+D |
+| Generate Captions (Offline) | Ctrl+Shift+C |
+| Convert Audio | Ctrl+Shift+V |
+| Convert from URL | Ctrl+Shift+L |
+| Copy Sections | Ctrl+Shift+S |
+| Download Optional Components | Ctrl+Alt+Shift+D |
+| Get FFmpeg | Ctrl+Alt+Shift+F |
+| Post an Episode to WordPress | Ctrl+Shift+W |
 | Minimize to Tray | Ctrl+Alt+T |
 | Open Library Window | Ctrl+Alt+Y |
 | Open Book File | Ctrl+O |
@@ -712,6 +766,14 @@ channel at a time.
 | AI menu | Alt+A |
 | View menu | Alt+V |
 | Help menu | Alt+H |
+| User Guide | Ctrl+Alt+G |
+| Key Card (the keys used most, on one page) | Alt+Shift+/ |
+| Product Requirements | Ctrl+Alt+P |
+| Release Notes | Ctrl+Alt+R |
+| Check for Updates | Ctrl+Alt+U |
+| Get Help from Support | Ctrl+Alt+F2 |
+| View Log | Ctrl+Alt+L |
+| Save Diagnostics | Ctrl+Alt+D |
 | What's New (this version, in your browser) | Ctrl+Shift+F1 |
 | Changelog (every version, in your browser) | Alt+Shift+F12 |
 | Open Progress for background work (Help menu) | Ctrl+Shift+PageUp |
@@ -851,7 +913,7 @@ Two Help items are worth knowing before anything else goes wrong. **Help > View 
 - **"Propose AI titles" says it needs a configured AI provider.** Run **AI > Accounts and Usage > Set Up AI...** first - or you are in Safe Mode, where every AI surface is disabled.
 - **A translated edition was skipped.** The cloud voice you chose for that language has no API key configured; the run notes the skip and continues rather than stopping.
 - **Closing the window warns about work in progress.** A narration or build run is still going. Choose No to keep the Studio open, or minimize to the tray and let it finish; the "When closing the window" preference sets a fixed answer.
-- **Windows SmartScreen blocks the installer.** The release is not code-signed; choose "More info" then "Run anyway".
+- **Windows SmartScreen warns about the installer.** Choose "More info" then "Run anyway".
 - **Text looks blurry, or a window is the wrong size.** QUILL Studio scales itself for each monitor. Text stays sharp at 125, 150 or 200
   percent, and when you move a window to a monitor with different scaling;
   windows and list columns keep their proportions. If a window looks wrong at
@@ -862,13 +924,13 @@ Two Help items are worth knowing before anything else goes wrong. **Help > View 
   variable to put scaling back, and tell support what you saw.
 
 
-## Screenshots and the Screenshot Inspector (unreleased)
+## Screenshots and the Screenshot Inspector
 
-The new Capture menu keeps screenshot work separate from your book library. It does not record sound or change your audio devices.
+The screenshot commands on the Capture menu need no AI. They do not record sound or change your audio devices.
 
 Choose **Capture screen** to select a named visible window, one display, the full desktop, an active window after a delay, or a guided region. For the easiest first capture, choose the whole named window: no size settings are needed. Guided regions use familiar portions of a window or display; exact coordinates are optional advanced settings. Displays left of or above your primary display can have negative coordinates. Minimized windows must be restored first.
 
-By default, the window list aims to stay short by listing top-level task windows (similar to what Alt+Tab shows). Use **Show all windows (advanced)** when you need tool windows or helper dialogs that are not normally listed. If you need more than a window title to decide, use **Window properties...** for the selected window. If the window list shows only Desktop/Display targets, update: a preview build had a regression that hid named windows.
+By default, the window list aims to stay short by listing top-level task windows (similar to what Alt+Tab shows). Use **Show all windows (advanced)** when you need tool windows or helper dialogs that are not normally listed. If you need more than a window title to decide, use **Window properties...** for the selected window.
 
 Refresh windows and displays when the list is stale; a missing target remains unavailable rather than silently becoming a desktop screenshot.
 
@@ -933,7 +995,7 @@ The reply appears in the same conversation. Ask follow-ups about that image with
 
 Changing the AI in use, or its model, pauses automatic analysis until you approve the new connection. AI Off and Safe Mode override this setting. Clearing the checkbox stops future and queued unsent automatic requests; it cannot recall a request already sent. Capturing remains an explicit user action. The result is available in Screenshot Inspector and the report.
 
-Screenshots do not yet offer scrolling capture or UIA-element selection. Video recording with sound is in "Record a demonstration" below. Release acceptance still requires JAWS, NVDA, Narrator, braille, mixed-DPI and installed/portable testing.
+Scrolling capture, and capturing a single control, are not available. To record video with sound, see "Record a demonstration" below.
 
 ### Worked example: an error dialog for a support request
 
@@ -966,7 +1028,7 @@ Follow-ups include earlier observations about the current image. A provider may 
 
 The PNG is the saved screenshot. The same-named verification JSON is machine-readable; the verification Markdown is readable text. A description export contains file evidence and recorded observations. Full decode, dimensions and SHA-256 establish that the saved image is decodable and identify its bytes. They do not establish privacy, completeness, visual quality, accessibility or that the intended dialog is visible. “Uniform pixels” can indicate an empty-looking result; it cannot identify every protected or failed capture.
 
-AI and OCR findings are separate from objective checks. AI does not automatically fix, redact, annotate or publish an image. This milestone exports PNG; JPEG conversion, editable annotation layers and comprehensive evidence bundles are still pending.
+AI and OCR findings are separate from objective checks. AI does not automatically fix, redact, annotate or publish an image. Screenshots are saved as PNG.
 
 ### Screenshot troubleshooting
 
@@ -979,11 +1041,7 @@ AI and OCR findings are separate from objective checks. AI does not automaticall
 - **Automatic AI has paused.** The approved provider, model or endpoint may have changed. Review the new destination and explicitly approve it. Turning automatic mode off stops future/unsent work; it cannot recall a sent request.
 - **A global hotkey does nothing.** Confirm it was assigned and Windows reported registration success. Safe Mode leaves global keys inactive. Another application or screen reader may own the combination; choose and test another.
 
-### Completion status and next steps
-
-The full screenshot PRD is not complete. UIA control selection, content-aware regions, scrolling/sequence capture, comparison, named workspaces, keyboard crop/zoom, annotation/redaction and Capture and Dictate remain. Actual JAWS/NVDA/Narrator/braille usability, mixed-DPI hardware, live-provider privacy and installer/portable acceptance also remain. Video demonstrations with sound, the Studio Mixer, picture making, YouTube videos, asking AI about a video and live broadcasting each have their own section below.
-
-## Record a demonstration (unreleased)
+## Record a demonstration
 
 This records what you are showing and what you choose to let people hear, as one MP4 video you can post or send, or as a sound file when there is no picture. It is built for a presenter who cannot see the screen: everything is set up from lists and check boxes, you hear one summary before you start, and afterwards you are told what is actually in the file, not what Studio meant to put there.
 
@@ -1197,7 +1255,7 @@ You want to show how to fill in a web form with your screen reader, with your vo
 
 ### What this does not do yet
 
-A window recording follows the window's area of the screen rather than the window itself, so a covering window is recorded and moving the window is not followed. There is no trimming or editing, no click highlighting, and no virtual camera. Real screen-reader, braille and hardware acceptance runs are still to be done.
+A window recording follows the window's area of the screen rather than the window itself, so a covering window is recorded and moving the window is not followed. There is no trimming or editing, no click highlighting, and no virtual camera.
 
 ## Narration from Scribe for Documents
 
@@ -1368,7 +1426,7 @@ Documents uses the voices on your computer and sends nothing anywhere.
 | Password for Notes.pdf | A PDF's password, used once and never saved |
 
 
-## The Studio Mixer (unreleased)
+## The Studio Mixer
 
 **Capture > Studio Mixer...** (Ctrl+Alt+Shift+M, or **Mixer: sounds you hear** in the Record a demonstration window) changes what *you* hear, not just what is recorded. It does what the Windows volume mixer and sound settings do, in one window you can use entirely from the keyboard. It has two tabs; Ctrl+Tab moves between them.
 
@@ -1399,17 +1457,17 @@ The list has your playback and recording devices.
 
 A program muted in the mixer is silent for you and in any recording of the system sound. A recording of that program's own sound still has it, because that is taken directly from the program.
 
-## ASIO sound cards (unreleased)
+## ASIO sound cards
 
 If you have a professional audio interface with an ASIO driver, Studio can record from its inputs with the lowest delay.
 
 1. Open **Studio > Preferences...** (Ctrl+,).
-2. Turn on **Use ASIO sound cards**.
+2. Check **Use ASIO sound cards (after restarting Studio)**.
 3. Restart Studio.
 
 The interface's inputs then appear under **Microphone device** in Record a demonstration, listed first, with "(ASIO)" after the name. Most ASIO drivers let only one program use the interface at a time, so close other audio programs first. The setting is off by default because a faulty ASIO driver can stall the program that loads it. If Studio misbehaves after you turn it on, turn it off again and restart Studio.
 
-## Make a picture with AI (unreleased)
+## Make a picture with AI
 
 **Capture > New picture with AI...** (Ctrl+Alt+Shift+J) makes a picture from your description, such as a cover for a podcast or the picture for a YouTube video. You describe it in words and change it in words; you never have to see it.
 
@@ -1438,7 +1496,7 @@ Your description is sent to the provider you approved; nothing is sent until you
 3. Choose Inspect selected version and review the result. If it says the words read "QUIL Talk", type "the title must read QUILL Talk, spelled Q U I L L" and make the change.
 4. When the description matches what you want, choose **Make a video with this picture...** to pair it with your episode.
 
-## Make a YouTube video from a picture and sound (unreleased)
+## Make a YouTube video from a picture and sound
 
 **Capture > Make a YouTube video from a picture and sound...** (Ctrl+Alt+Shift+Y) turns a recording or any audio file into a video YouTube accepts, showing a picture for the whole length. The sound goes in exactly as it is.
 
@@ -1461,7 +1519,7 @@ Press **Make the video**. The video is saved beside the sound as "name - video.m
 
 Studio never uploads anything itself.
 
-## Ask AI about a video (unreleased)
+## Ask AI about a video
 
 **Capture > Ask AI questions about a video...** (Ctrl+Alt+Shift+K), or **Ask AI about this video...** in a recording's result window, lets you ask what is on screen in a video: whether a dialog appeared, whether the text was readable, what a viewer sees at a given moment.
 
@@ -1482,7 +1540,7 @@ The AI sees only the frames, not the moving video, so something that appears and
 3. Ask: "Is an error dialog visible in any frame? If so, quote its text and give the frame time."
 4. Follow up: "Is any text cut off or too small to read?"
 
-## Broadcast live to Icecast or SHOUTcast (unreleased)
+## Broadcast live to Icecast or SHOUTcast
 
 **Capture > Broadcast live...** (Ctrl+Alt+Shift+G) streams a show to your own Icecast or SHOUTcast server, the kind internet radio stations use. You decide exactly what listeners hear, separately from what you hear and from any recording.
 
@@ -1652,7 +1710,7 @@ If the connection is too slow for the quality, listeners fall behind first. Stud
 - **One server keeps saying it dropped.** Only that server's listeners are affected. Check its address and password with **Test the connection**, give it a lower **Sound quality** of its own, or turn it off for this show.
 - **The title does not change for listeners.** That server streams Ogg, which takes no new titles on Icecast; choose MP3 or AAC for it. If titles come from a file, check that the program writes the title on the file's first line.
 
-## Inspect and describe a still picture (development build)
+## Inspect and describe a still picture
 
 Open **Capture > Open picture in Inspector** from the keyboard or command palette. Choose a single-frame PNG, JPEG, BMP, WebP or TIFF. Under **Advanced**, review the filename, origin, dimensions and fingerprint. **Read text locally** uses local OCR. Treat OCR and AI answers as observations. To inspect a crop or flattened redaction, use **Edit a copy**, export the result and open that file in Inspector.
 

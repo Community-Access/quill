@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Cast Tutorials</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -1567,7 +1573,7 @@ skipping what you did not come for</h3>
 <p>Move by chapter, skip a chapter you never want, and skip the same
 intro and outro every week. Cast can even work out chapters for an
 episode that came without any.</p>
-<p><em>7 steps, about 7 minutes.</em></p>
+<p><em>8 steps, about 7 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Move by chapter.</strong> Many episodes are split into
 chapters: the news, the interview, the listener questions. Next and
@@ -1599,6 +1605,18 @@ the title.</li>
 <li>Worth knowing: Changing episodes clears these marks. To leave the
 chapter you are in just once, select it and choose Skip &gt; Skip This
 Chapter Now.</li>
+</ul></li>
+<li><p><strong>Play only the chapters you check.</strong> On a
+downloaded episode with chapters, choose Episode &gt; Play Checked
+Chapters. Every chapter starts checked, and Space clears one. Then
+choose Finish Current Chapter or Start Checked Chapters Now. Cast pauses
+after the last checked chapter.</p>
+<ul>
+<li>Keys: Ctrl+Alt+Shift+F5, Space</li>
+<li>You should hear: How many chapters are checked, then that they are
+playing.</li>
+<li>Worth knowing: Open the window again and choose End Checked Playback
+to go back to normal. Sound Enhancements must be off.</li>
 </ul></li>
 <li><p><strong>Keep a short passage as a clip.</strong> In Now Playing,
 move out of text boxes. Press the left bracket at the start of a passage
@@ -1707,7 +1725,7 @@ episode still plays, and Cast tells you why.</p>
 <p>Bookmark a moment with one key, add a note to say why, and find your
 bookmarks again later. You will also write a longer note and share a
 moment with a friend.</p>
-<p><em>6 steps, about 6 minutes.</em></p>
+<p><em>7 steps, about 6 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Bookmark this moment.</strong> A guest recommends a book
 and you want to remember where. One key marks that spot. There is no
@@ -1759,6 +1777,17 @@ with a link. It makes sense to anyone, even read out over the phone.</p>
 <li>Keys: Shift+F10</li>
 <li>You should hear: Cast saying the moment is copied.</li>
 </ul></li>
+<li><p><strong>Post what is playing to Mastodon.</strong> While an
+episode is in the player, press Alt+Shift+X. A post opens with the
+episode, the podcast and how far in you are. Change anything you like,
+then press Post. Escape closes it and sends nothing.</p>
+<ul>
+<li>Keys: Alt+Shift+X</li>
+<li>You should hear: Post to Mastodon, with the words already
+written.</li>
+<li>Worth knowing: The first time, you sign in to your Mastodon server.
+If you do not use Mastodon, skip this step.</li>
+</ul></li>
 </ol>
 <p>Your bookmarks and notes stay on your computer, go with you in a
 backup, and are shared with Quill Radio.</p>
@@ -1768,7 +1797,7 @@ else the podcast sent</h3>
 <p>Read the show notes like a small document and follow a link or a time
 in them. You will also copy the notes, see who is on an episode, read a
 transcript, and ask AI about notes that run long.</p>
-<p><em>6 steps, about 6 minutes.</em></p>
+<p><em>7 steps, about 6 minutes.</em></p>
 <ol type="1">
 <li><p><strong>Read the show notes.</strong> Wondering what an episode
 is about before you play it? Its notes are one Tab away from the list.
@@ -1813,6 +1842,15 @@ Enter to hear the moment it was spoken.</p>
 <li>Keys: Shift+F10</li>
 <li>You should hear: The transcript, following along as the episode
 plays.</li>
+</ul></li>
+<li><p><strong>Make a transcript yourself.</strong> No transcript?
+Select the episode and choose Transcribe Episode. If it is not
+downloaded, Cast can offer to download it first. Review the options,
+then start it. A local model keeps the audio on this computer.</p>
+<ul>
+<li>Keys: Alt+Shift+T</li>
+<li>You should hear: The transcription options. Nothing starts until you
+choose it.</li>
 </ul></li>
 <li><p><strong>Ask AI about notes that run long.</strong> AI help stays
 off until you turn it on in Preferences, under The window, and nothing
@@ -2204,14 +2242,15 @@ goes in it. Choose the columns, how an episode row is spoken, what Enter
 and Ctrl+1 to Ctrl+9 do, and which parts of Cast you see at all.</p>
 <p><em>6 steps, about 6 minutes.</em></p>
 <ol type="1">
-<li><p><strong>Turn on the Advanced rows.</strong> Cast starts in Simple
-mode, with the menus you use week to week. Choose Advanced in Interface
-Profiles to see the rows you look for once you know they exist, such as
-Choose Columns and Quick Actions. Open the chooser again to switch
-back.</p>
+<li><p><strong>Choose how much of Cast you see.</strong> Interface
+Profiles has Simple for just listening, Standard for organizing, and
+Advanced for everything. Choose Advanced for this lesson, because Choose
+Columns and Quick Actions are Advanced rows. Open the same list again to
+switch back. Your podcasts do not change.</p>
 <ul>
 <li>Keys: Ctrl+Alt+Shift+G</li>
-<li>You should hear: Which mode you are now in.</li>
+<li>You should hear: The profile’s name, and where to change it
+again.</li>
 </ul></li>
 <li><p><strong>Choose the columns.</strong> In Choose Columns, pick a
 list in Columns for, then move a column up or down, or hide it. A row
@@ -2250,9 +2289,9 @@ then on. If one cannot run on a row, Cast tells you why.</p>
 </ul></li>
 <li><p><strong>Turn off what you never use.</strong> Customize Features
 lists every feature as a checkbox. Uncheck what you do not want, and it
-leaves the menus, places and Go To. The Just Listen profile keeps only
-the essentials. Do not worry, whatever you turn off, you still have a
-podcast player.</p>
+leaves the menus, places and Go To. In Profile, Just Listen keeps the
+essentials and takes away chapters, transcripts and AI. Everything
+brings them all back.</p>
 <ul>
 <li>Keys: Ctrl+Alt+C</li>
 <li>You should hear: Feature settings saved, and what follows them.</li>

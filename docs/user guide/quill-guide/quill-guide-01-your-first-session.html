@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 1: Your first session</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -253,9 +259,12 @@ end and move on to Chapter 2.</p>
 <ol type="1">
 <li>The first time QUILL starts, the <strong>Personalise QUILL</strong>
 wizard offers to set up your keyboard layout, your profile and any
-optional features you want. It takes about two minutes. Finish it, or
-close it and come back later from <strong>Help &gt; Personalise
-QUILL…</strong> whenever you like.</li>
+optional features you want. It takes about two minutes. If you are not
+sure what to answer, choose <strong>Just a Text Editor</strong> for the
+simplest start, or <strong>Writer</strong> for letters, notes and
+reports. You can change it later with <code>Alt+Shift+P</code>, or run
+the wizard again from <strong>Help &gt; Personalise
+QUILL…</strong>.</li>
 <li>Press <code>Ctrl+N</code> to make a new document, or
 <code>Ctrl+O</code> to open one you already have.</li>
 <li>Type a few lines.</li>

@@ -1,10 +1,8 @@
 # Quill Radio User Guide
 
-This guide describes Quill Radio 4.0. Help > About (Alt+F1) shows the
-version and build you have. Coming from 3.0.4? **Help > Release Notes**
-(Shift+F1) tells you what 4.0 adds, one task at a time.
-
-**4.1.0 note:** The public playlist, receiver discovery, and library sync sections below are new in 4.1.0, which is not released yet. Native Windows/accessibility acceptance and permitted receiver tests are still outstanding. No native UberSDR or PhantomSDR applied-frequency acknowledgement, dial tuning, retune or automatic reconnect is claimed.
+This guide describes Quill Radio 4.1. Help > About (Alt+F1) shows the
+version and build you have. To read what each version added, choose **Help >
+Release Notes** (Shift+F1).
 
 **SomaFM is no longer built in.** Its terms no longer allow new apps to play
 its streams, so its stations are gone from Browse Stations and Search. A
@@ -25,19 +23,11 @@ If you have JAWS, NVDA or Narrator and you enjoy radio, podcasts or audiobooks,
 Quill Radio is for you. There is no account to make, nothing to pay and nothing
 to sign up for.
 
-### What you will be able to do
+### Where to start
 
-By the end of this guide you will be able to find a station from anywhere in
-the world, keep the ones you love, and start any of them with one key. You will
-be able to pause, rewind live radio, record a show tonight or every Tuesday,
-and set the radio to wake you up or send you to sleep. You will know where
-podcasts, audiobooks, YouTube and television fit in, how to gather any of them
-into a Lineup that keeps itself up to date, and how to make the keys and
-settings your own. And when something puzzles you, you will know where to
-find help.
-
-None of that needs to happen today. Chapter 2 gets you listening in about half
-an hour. Everything after it is there for when you are curious.
+Chapter 2 gets you listening in about half an hour. Everything after it is
+there for when you are curious: finding stations, keeping favorites, recording,
+podcasts, audiobooks, YouTube and your own music.
 
 ### How this guide is laid out
 
@@ -57,7 +47,7 @@ The chapters follow the order you are likely to want things.
    and wake-up timers.
 6. **Chapter 6: Finding something to listen to.** Browse Stations, searching,
    your own servers, the catalog on your computer, and adding stations nobody
-   lists.
+   lists, following online playlists, and public radio receivers.
 7. **Chapter 7: Keeping your favorites.** Folders, order, the Favorites
    Manager, backups, and taking it all to another computer.
 8. **Chapter 8: Recording.** Recording now, recording later, several at once,
@@ -134,7 +124,7 @@ answers with what the window is for and what the control you are on does.
 
 ### Where to go from here
 
-You now know how this guide is laid out and how to move around it. If Quill
+If Quill
 Radio is not on your computer yet, carry on with Chapter 1, Installing Quill
 Radio. If it is already installed, jump to Chapter 2, Your first half hour,
 and we will play your first station together.
@@ -164,7 +154,7 @@ the version number, shown below as `<version>`.
 
 ### Installing with the installer, step by step
 
-1. Download `Quill-Radio-Setup-Shared-3.0.4.exe` and open it from your
+1. Download `Quill-Radio-Setup-Shared-<version>.exe` and open it from your
    Downloads folder.
 2. If Windows SmartScreen shows a warning, see "If your antivirus or
    SmartScreen speaks up" below.
@@ -189,14 +179,14 @@ Next time, open Quill Radio from the Start menu: press the Windows key, type
 
 ### Using the portable copy, step by step
 
-1. Download `Quill-Radio-Portable-3.0.4.zip`.
+1. Download `Quill-Radio-Portable-<version>.zip`.
 2. In File Explorer, select the zip, press the Applications key, and choose
    **Extract All...**. Choose a folder, for example on a USB stick, and choose
    **Extract**.
 3. Open the folder you extracted, then the `QuillRadio` folder inside it.
 4. Select `QuillRadio.exe` and press Enter. Quill Radio opens with your cursor
    in the Favorite stations list.
-5. If it does not open, give it a moment. Since 3.0.4, a message tells you
+5. If it does not open, give it a moment. A message should tell you
    what went wrong and what to do. See "If Quill Radio does not start" in
    Chapter 16.
 
@@ -229,7 +219,7 @@ Quill Radio 2.x kept your favorites in this computer's profile, even when it
 ran from the portable zip. A 3.0 or later portable copy keeps its own, so the
 first time it starts, it looks for your old ones.
 
-1. Unzip `Quill-Radio-Portable-3.0.4.zip` and start `QuillRadio.exe`, as
+1. Unzip `Quill-Radio-Portable-<version>.zip` and start `QuillRadio.exe`, as
    above.
 2. If an earlier Quill Radio on this computer has favorites, and this copy has
    none yet, a question opens titled "Favorites from an earlier Quill Radio".
@@ -255,7 +245,7 @@ Good to know:
 Test versions of 3.0 also offered a small "Lite" installer and a Companion zip.
 Both are retired, and nothing is lost.
 
-- If you used the Lite installer, run `Quill-Radio-Setup-Shared-3.0.4.exe`. It
+- If you used the Lite installer, run `Quill-Radio-Setup-Shared-<version>.exe`. It
   upgrades you in place and keeps your data.
 - If you used the Companion zip, run the installer, or unpack the portable zip
   instead. Check for Updates on a Companion copy offers you the installer.
@@ -290,20 +280,16 @@ SmartScreen may show a caution. To carry on:
 1. In the SmartScreen window, choose **More info**.
 2. Check that the publisher is shown, then choose **Run anyway**.
 
-### What you learned, and where to go next
+### Where to go next
 
-You chose between the installer and the portable copy, installed Quill Radio,
-and know where it keeps your things. If you came from Quill Radio 2.x, your
-favorites came with you. Now the fun part: go on to Chapter 2, Your first half
-hour, and play your first station. The tutorial **Play your first station**,
-in the Your first hour track, covers the same ground with a voice beside you.
+Go on to Chapter 2, Your first half hour, and play your first station. The
+tutorial **Play your first station**, in the Your first hour track, covers the
+same ground.
 
 ## Chapter 2: Your first half hour
 
 This chapter assumes nothing. I will stay with you the whole way, and every
-step says what to press and what you should hear. Work straight down it and
-you will finish with a station playing, a favorite saved, a recording made,
-and the keys that matter under your fingers.
+step says what to press and what you should hear. Work straight down it.
 
 Two things to hold on to as you go. **Escape** always steps you back out of
 wherever you are. And nothing below can lose anything you have not
@@ -540,14 +526,10 @@ It happens to everybody. Any of these will get you back on your feet:
   what the window is for, in a box you can arrow through.
 - **Ctrl+F1** opens this guide.
 
-### What you learned, and where to go next
+### Where to go next
 
-In half an hour you played a station, saved it as a favorite, used the player
-from another window, ran a command by name, and made and deleted a recording.
-That is genuinely most of what Quill Radio is for. When you are ready, Chapter
-3, Finding your way around, shows you the rest of the main window and its
-menus. If you would like to practise first, the tutorial **Getting unstuck**
-is a gentle next step.
+Chapter 3, Finding your way around, shows you the rest of the main window and
+its menus. To practise first, take the tutorial **Getting unstuck**.
 
 ## Chapter 3: Finding your way around
 
@@ -640,7 +622,10 @@ On a **station**, the menu offers **Play** (or **Stop**), **Station
 Details...**, **Rename...** (F2), **Move Up** (Alt+Shift+Up), **Move Down**
 (Alt+Shift+Down), **Move to Folder...**, **Remove...** (Delete), **New
 Folder...** (Ctrl+Shift+E), **Mark for Move**, **Add to Lineup...**, and
-**Manage Favorites...**.
+**Manage Favorites...**. It also has **Move to Position...**, **Pin to Top**,
+**Hide from Favorites**, **System-Wide Key...** and **Repair Stream...**, which
+finds a new address for a station that moved. A followed playlist offers **Open
+Playlist** and **Refresh Playlist**.
 Once you have marked a station, **Move Marked Above** and **Move Marked Below**
 join the list.
 
@@ -708,8 +693,7 @@ Status Bar**).
 speaks what the Progress cell says, in full words, without moving you: "Nothing
 is running in the background", or "Transcribing meeting, 42 percent, about 6
 minutes left." **Progress...** (**Ctrl+Shift+PageUp**, beside it) opens the
-Progress window. They are the same keys in every QuillVille app. Neither has an
-access key: every letter of both is taken in the Help menu.
+Progress window. They are the same keys in every QuillVille app.
 
 Choose a running job. **Pause** (Alt+P) waits for the next safe break.
 The row changes from **Pausing** to **Paused**. **Resume** (Alt+E)
@@ -735,10 +719,14 @@ words are chosen to tell them apart:
 
 So **buffering** means the stream is still there and the sound ran out for a
 moment, and **reconnecting** means the connection was lost and is being
-rebuilt. With mpv, repeated underruns raise the adaptive refill target.
-Open **View > Audio Health** to read the applied target in seconds while
-a station is loaded; it is not a measurement of the audio already buffered.
-Changing station resets the target.
+rebuilt.
+
+When a station keeps running short, Quill Radio waits for more sound before it
+carries on: 1 second at first, then 3, 9 and at most 15. That means fewer gaps.
+After a minute without a gap it goes back to 1 second, and changing station
+also starts it again. To hear the number in use, open **View > Audio Health...**
+(Ctrl+Alt+Shift+M) while a station plays and read **Stream refill target**. It
+needs the mpv playback engine.
 
 ### Go To: one key for every place
 
@@ -789,7 +777,7 @@ order.
    numbered. Arrow to one.
 4. Press **Tab** to **Move Up** or **Move Down** and press **Space** to move
    it. Quill Radio tells you its new number.
-5. To take a place off, select it and choose **Remove** (Alt+P). It moves to
+5. To take a place off, select it and choose **Remove** (Alt+R). It moves to
    the second list.
 6. The second list, **Not in the menu** (Alt+N), holds places you can add:
    Scheduled Recordings, Station Catalog Status, Audio Health, Keyboard
@@ -937,7 +925,7 @@ Ask for the Sleep Timer and Favourite This Station by name, or use their keys.
 
 The main window's menu bar, from left to right, is **Station** (Alt+S),
 **Edit** (Alt+E), **View** (Alt+V), **Playback** (Alt+P), **Audio** (Alt+A),
-**Video** (Alt+D), **Record** (Alt+P), **Community** (Alt+C), **Help**
+**Video** (Alt+D), **Record** (Alt+R), **Community** (Alt+C), **Help**
 (Alt+H) and **Window** (Alt+W).
 
 Every menu item shows its own key, and if you change a key, the menu shows
@@ -949,6 +937,11 @@ rather than something to learn.
 
 - **Browse Stations...** (Ctrl+B): the tree of every source. See "Browse
   Stations" in Chapter 6.
+- **Radio Receivers...** (Ctrl+Alt+Shift+F7): public radio receivers around the
+  world that you can listen to and often tune. See "Radio Receivers" in
+  Chapter 6.
+- **Receiver Dial**: a submenu that tunes the receiver you are listening to.
+  Its keys are in the Keyboard reference.
 - **Local Media...** (Ctrl+O): your own music, audiobooks and video, in
   playlists. See Chapter 10, Local Media, your own music and audiobooks.
 - **Update Radio Reading Services...** (Ctrl+Alt+F10): fetches the latest list
@@ -971,10 +964,10 @@ rather than something to learn.
   newest YouTube helper.
 - **Find Streams from a Website...** (Ctrl+Alt+S): look through a station's web
   page for its stream.
-- **Play Random Station** (Alt+Shift+O) and **Play Random Favorite**
+- **Play Random Station** (Alt+Shift+O) and **Play Random Favorites**
   (Alt+Shift+R): put something on without choosing. Play Random Station
   picks from the list you last searched or scanned, and from your favorites when
-  none is open; Play Random Favorite always picks from your favorites. It never
+  none is open; Play Random Favorites always picks from your favorites. It never
   plays the same station twice in a row when there is a choice, and says what it
   picked and where from, for example "Playing KEXP, picked at random from 12
   favorites."
@@ -989,6 +982,11 @@ rather than something to learn.
   your computer up to date now.
 - **Refresh Audiobook List** (Ctrl+Alt+F11): download the newest list of
   Project Gutenberg audiobooks for Browse Stations, in the background.
+- **Audiobookshelf Servers...** (Alt+Shift+K): connect your own audiobook
+  server. See Chapter 18.
+- **Sync Public Radio Library...** (Ctrl+Alt+F12): share stations, playlists or
+  receivers between your computers. See "Syncing your public Radio library
+  between computers" in Chapter 7.
 - **Connect to Spotify...** (Ctrl+Alt+P) and **Browse Spotify...**
   (Ctrl+Alt+O): experimental, and on the menu from the start; nothing is sent
   to Spotify until you connect. See "Spotify (experimental)" in Chapter 9.
@@ -1000,12 +998,17 @@ rather than something to learn.
 - **New Folder...** (Ctrl+Shift+E): a new favorites folder, wherever you like.
 - **Import Stations from Playlist...** (Ctrl+I): read stations from an M3U,
   M3U8, PLS, XSPF or ASX file.
+- **Follow Online Playlist...** (Alt+Shift+Y): keep a whole public station list
+  as one favorite. See "Follow Online Playlist" in Chapter 6.
 - **Export Favorites to Playlist...** (Ctrl+Shift+X): write your favorites to
   an M3U file.
 - **Export for Victor Reader Stream...** (Ctrl+Alt+Shift+F10): review and
   save selected favorites as an XSPF Internet Radio playlist.
 - **Back Up Stations and Settings...** (Ctrl+Shift+U) and **Restore from
   Backup...** (Ctrl+Alt+Shift+W): see "Backing up and restoring" in Chapter 7.
+- **Back Up Family Settings...** (Ctrl+Shift+F10) and **Restore Family
+  Settings...** (Ctrl+Shift+F11): the settings of every QUILL app in one file.
+  See "One backup for every QUILL app" in Chapter 7.
 - **Play Last Station** (Ctrl+L): whatever you had on last.
 - **Recently Played**: a submenu of your last nine stations, newest first.
   Inside it, **Alt+Shift+1** plays the newest. It reads "(none yet)" when it is
@@ -1051,6 +1054,10 @@ rather than something to learn.
   (Ctrl+Alt+Shift+F4), **Descending (Z to A)** (Ctrl+Alt+Shift+F5) and
   **Unsorted (manual order)** (Ctrl+Alt+Shift+F6). The order you are using
   reads as checked. It is the same setting as the one in Preferences.
+- **Show or Hide Hidden Stations** (Alt+Shift+S), **Station Display Name...**
+  (Alt+Shift+L), **Save Favorites View...** (Alt+Shift+V), **Switch Favorites
+  View...** (Alt+Shift+C) and **Reset Favorites View** (Alt+Shift+Z): see
+  "Pins, hidden favorites and numbered moves" in Chapter 7.
 - **Expand All Folders** (Ctrl+Alt+E) and **Collapse All Folders**
   (Ctrl+Alt+Shift+E): open or close every folder in the favorites tree at
   once.
@@ -1104,8 +1111,8 @@ rather than something to learn.
 - **Chapters...** (Ctrl+Shift+C), **Next Chapter** (Ctrl+Shift+.) and
   **Previous Chapter** (Ctrl+Shift+,).
 - **Transcript...** (Ctrl+Shift+T): read what a video says.
-- **Play Faster** (Ctrl+Shift+Up), **Play Slower** (Ctrl+Shift+Down) and
-  **Normal Speed** (Ctrl+Shift+0).
+- **Play Faster** (Ctrl+Shift+Up), **Play Slower** (Ctrl+Shift+Down),
+  **Normal Speed** (Ctrl+Shift+0) and **Set Speed...** (Ctrl+Alt+Shift+Up).
 - **Where Am I?** (Ctrl+Shift+W): where you are, how long it is, and which
   chapter.
 - **Go to Position...** (Ctrl+Alt+J): jump to an exact time.
@@ -1142,6 +1149,10 @@ What's playing, and how it sounds.
   begin with.
 - **Forget Every Station's Own Volume...** (Ctrl+Alt+Shift+V).
 - **Announce Track Titles** (Ctrl+Alt+T): a checkable item, off to begin with.
+- **App Sounds** (Alt+Shift+M): a checkable item. Turns Quill Radio's own short
+  sounds on or off.
+- **Where Is the Sound?** (Alt+Shift+A): says what is playing and on which
+  device.
 - **Sound Enhancements...** (Ctrl+E): tone controls, evening out the volume,
   which ear the sound goes to, night mode and broadcast polish.
 - **Background Station on Another Device...** (Alt+Shift+B) and **Mirror to
@@ -1165,6 +1176,10 @@ tell you so.
 - **Full Screen** (F11).
 - **Read Comments...** (Ctrl+Shift+7): the comments on the YouTube video that
   is playing. See "Read a video's comments" in Chapter 11.
+- **YouTube**: a submenu with **Live Chat...** (Ctrl+Alt+Shift+7), **YouTube
+  Video...** (Ctrl+Alt+Shift+8), **Skip Sponsor Segments...**
+  (Ctrl+Alt+Shift+9) and **Search YouTube with Filters...**
+  (Ctrl+Alt+Shift+0). See Chapter 11.
 - **Video Size** > **Fit** (Ctrl+Alt+4) maximizes the video window on its
   current display and leaves the taskbar available. To return to a regular
   window, choose **50%** (Ctrl+Alt+5), **100%** (Ctrl+Alt+6) or **200%**
@@ -1172,7 +1187,7 @@ tell you so.
 
 See "Video, captions and described audio" in Chapter 5.
 
-#### Record menu (Alt+P)
+#### Record menu (Alt+R)
 
 - **Record Now / Stop Recording** (Ctrl+R).
 - **Record Station...** (Ctrl+Alt+R).
@@ -1189,8 +1204,9 @@ See Chapter 8, Recording.
 - **Ask...** (Ctrl+Shift+8): a conversation that already knows what is playing,
   on the AI you chose.
 - **AI**: **Find and Record...** (Ctrl+F3), **Which AI Am I Using** (Ctrl+F8),
-  **Choose Your AI...** (Ctrl+Shift+F8), **Use My ChatGPT Subscription...**
-  (Alt+F5), **Use My Own AI Key...** (Alt+F2), **AI Usage...**
+  **Choose Your AI...** (Ctrl+Shift+F8), and an **Accounts and Usage** submenu
+  with **Use My Own AI Key...** (Alt+F2), **Use My ChatGPT Subscription...**
+  (Alt+F5), **AI Usage...**
   (Ctrl+Alt+Shift+F2) and **Privacy Agreement...** (Alt+Shift+F2).
 - **ACB Media Schedule...** (Ctrl+Shift+N), **What Is On Now** (Ctrl+Alt+H),
   **Upcoming...** (Ctrl+Alt+Shift+F) and **Refresh the Schedule** (F5).
@@ -1213,9 +1229,14 @@ Community menu.
 - **Recent Problems...** (Ctrl+Alt+Shift+P).
 - **Activity...** (Shift+F9) and **Repeat Last Result** (F9). See "Activity and
   Repeat Last Result" in Chapter 15.
+- **Progress...** (Ctrl+Shift+PageUp) and **Say Progress**
+  (Ctrl+Shift+PageDown): long work running in the background. See "The status
+  bar" earlier in this chapter.
 - **Notifications...** (Ctrl+Alt+Shift+F3): everything you have been told
   about. When some are unread, the item says how many, such as
   "Notifications (3 new)...". See "Notifications" in Chapter 12.
+- **Family News...** (Ctrl+Alt+PageDown): messages from the people who make
+  Quill Radio. See "Family News" in Chapter 16.
 - **Quiet Hours...** (Ctrl+Alt+Shift+Z).
 - **Bookmarks...** (Ctrl+Alt+Shift+J).
 - **Export My Setup...** (Ctrl+Alt+Shift+X) and **Import My Setup...**
@@ -1232,6 +1253,8 @@ Community menu.
 - **What Is This?** (F1): help for the window you are in and the control you
   are on.
 - **Tutorials...** (Ctrl+Alt+F1).
+- **Key Card** (Alt+Shift+/): one short page with the keys you will use most, in
+  your web browser.
 - **User Guide** (Ctrl+F1), **Release Notes** (Shift+F1), **What's New**
   (Ctrl+Shift+F1) and **Product Requirements...** (Alt+Shift+F1). Each opens
   in your web browser. What's New is what is new in the version you have;
@@ -1270,10 +1293,10 @@ Window menu. Each window's own menu has its own key:
 | Window | Its own menu |
 | --- | --- |
 | Browse Stations | Browse (Alt+B) |
-| Search Stations ("Internet Radio") | Go (Alt+G) |
+| Search Stations ("Internet Radio") | Radio (Alt+R) |
 | Player | Player (Alt+P) |
 | Manage Favorite Stations | Favorites (Alt+F) |
-| Radio Recordings | Recordings (Alt+P) |
+| Radio Recordings | Recordings (Alt+R) |
 | Schedule Recording | Schedule (Alt+D) |
 | Song History | Songs (Alt+G) |
 | Now Playing | View (Alt+V) |
@@ -1350,14 +1373,10 @@ recording is running and that exiting will stop it:
 
 Closing any window other than the main one never stops what is playing.
 
-### What you learned, and where to go next
+### Where to go next
 
-You now know the six stops in the main window, how to reach the status bar
-with F6, how Go To takes you anywhere with one number, and how to move between
-windows. You have a map of every menu, and you know how to use the tray and
-close the app the way you prefer. Next, Chapter 4, Playing and moving around,
-shows you the keys that control what is playing from any window. The tutorial
-**The player follows you** is a good companion to it.
+Chapter 4, Playing and moving around, has the keys that control what is
+playing from any window. The tutorial **The player follows you** goes with it.
 
 ## Chapter 4: Playing and moving around
 
@@ -1820,15 +1839,11 @@ one, the song. Your screen reader reads that panel when it appears. Quill
 Radio does not announce it out loud each time the song changes; it is there
 for when you want it.
 
-### What you learned, and where to go next
+### Where to go next
 
-You can now control what is playing from any window, open the Player, pause
-anything that is not live, rewind live radio and catch up again, change the
-speed, move by chapter, and bookmark a moment to come back to. Your keyboard's
-media keys work too. Next, Chapter 5, What's playing, and how it sounds, helps
-you find out what that song was and get the sound just right. The tutorials
-**Keep a moment, and move around inside one** and **Pick up where you left
-off** practise what this chapter covered.
+Chapter 5, What's playing, and how it sounds, helps you find out what a song
+was and get the sound right. The tutorials **Keep a moment, and move around
+inside one** and **Pick up where you left off** practise this chapter.
 
 ## Chapter 5: What's playing, and how it sounds
 
@@ -2032,12 +2047,12 @@ Good to know:
 
 - It listens to what you are already hearing, from Quill Radio's own buffer,
   so it never hears the advert some stations play to every new listener.
-- It needs the mpv playback engine and enough of the station in the buffer.
-  Just after you tune in, it asks you to try again in half a minute.
-  It uses up to a minute from the cache (twenty seconds with AudD).
-  FFmpeg prepares and checks a short audio sample locally. If Radio says it
-  could not capture playable audio, rather than asking you to wait, check
-  View > Audio Health for FFmpeg and try another station or restart playback.
+- It needs the mpv playback engine and at least ten seconds of the station in
+  the buffer. Just after you tune in, it asks you to try again in half a minute.
+- If you hear that Quill Radio "could not capture playable audio", waiting will
+  not help. Open **View > Audio Health...** (Ctrl+Alt+Shift+M) and check that
+  FFmpeg is there, then stop and play the station again.
+- It is not available on stations from a followed online playlist.
 - What is sent is your key and a fingerprint, a summary of the sound that
   cannot be played back. No audio leaves your computer. Nothing is sent until
   you press Ctrl+K, and nothing at all in Safe Mode.
@@ -2396,7 +2411,7 @@ Open Sound Enhancements while a favorite plays, and your settings are saved
 for that station only. Open it with nothing playing, or while a station that
 is not a favorite plays, and you set the shared settings that every other
 station follows. When a favorite's own settings are open, **Reset to Default**
-(Alt+P) puts that station back on the shared settings. **Reset All Stations'
+(Alt+R) puts that station back on the shared settings. **Reset All Stations'
 Sound Enhancements...** in Preferences does that for every station at once.
 
 ### Video, captions and described audio
@@ -2537,17 +2552,12 @@ Quill Radio must be running at that time. Running in the tray counts; a
 closed app does not. The Wake-Up Timer does not wake a sleeping computer. To
 turn it off, open it and uncheck **Wake up with the radio**.
 
-### What you learned, and where to go next
+### Where to go next
 
-You can now find out what is playing and look back at what played, see how
-much you have listened, set the volume your way, boost a quiet station, send
-the radio to another sound card, and shape the sound. You know how to show a
-video, read its captions and choose described audio, and how to use the sleep
-and wake-up timers. Next, Chapter 6, Finding something to listen to, opens up
-the whole world of stations. The tutorials **What was that song?**, **Shape
-the sound**, **How much did I actually listen?**, **Sleeping, waking, and
-being left alone** and **The picture, captions and described audio** go with
-this chapter.
+Chapter 6, Finding something to listen to, covers every way to find a station.
+The tutorials **What was that song?**, **Shape the sound**, **How much did I
+actually listen?**, **Sleeping, waking, and being left alone** and **The
+picture, captions and described audio** go with this chapter.
 
 ## Chapter 6: Finding something to listen to
 
@@ -3089,9 +3099,17 @@ address with no stream on it gets "Nothing found on that website."
 
 ### Arrange station directory results
 
-From a folder of already loaded stations in Browse Stations, use **Browse > Arrange Stations** (Ctrl+Shift+F12) or the context menu. This shares station-result preferences with Search Stations, whose **Arrange Stations** button is also reachable when every result is hidden. Pin or unpin, hide or restore, reveal hidden stations, choose a display name, save or switch named views, or reset the current view. Directory station IDs are used privately; names and stream addresses do not change.
+You can pin, hide and rename stations in a list of results.
 
-Only loaded station-only folders with unique, playable identities are arranged. Folders containing subfolders, menu actions or unresolved station identities retain their directory order so navigation and lazy loading cannot be disrupted. The Favorites tree uses its own presentation state. Existing Source filters, column chooser, and sorting remain independent from named station views.
+1. In Browse Stations, open a folder of stations.
+2. Press **Ctrl+Shift+F12** (**Browse > Arrange Stations**). In Search Stations,
+   use the **Arrange Stations** button.
+3. Choose what to do: pin or unpin, hide or restore, show hidden stations, give
+   a station a display name, save or switch a named view, or reset the view.
+
+Browse Stations and Search Stations share these choices. The station's real name
+and address do not change, and your favorites have their own arrangement. Folders
+that hold other folders or commands keep their usual order.
 
 ### Search Stations
 
@@ -3438,7 +3456,7 @@ the catalog's copy steps in, and every such row says how old it is, such as
    of the offline catalog.”
 3. Choose **Update Now** (Alt+U) to bring it up to date now. The window closes
    and the update runs.
-4. Or choose **Rebuild From Shipped Snapshot** (Alt+P) to put back the catalog
+4. Or choose **Rebuild From Shipped Snapshot** (Alt+R) to put back the catalog
    that came with Quill Radio. **It does not ask first.** Your favorites and
    your own stations are never touched.
 5. Press **Escape** to close.
@@ -3471,7 +3489,7 @@ once the project has agreed how it may use them.
    no pack is installed yet. Your cursor is in the **Find stations** box
    (Alt+F).
 2. Type what you know, such as **94.9**, **98.5 FM**, **KIRO**, **Seahawks**
-   or **jazz Seattle**. The **Results** list (Alt+P) fills as you type.
+   or **jazz Seattle**. The **Results** list (Alt+R) fills as you type.
 3. Press **Enter** to move to the results. Each row says why it matched, for
    example "KIRO-FM, matched slogan: Official home of the Seattle Seahawks".
    If nothing matched as you typed, Enter also looks for stations whose name
@@ -3708,259 +3726,231 @@ rest of the list.
 
 #### Follow Online Playlist
 
-Use **Station > Follow Online Playlist...**, or press **Alt+Shift+Y**, to keep a whole public station
-collection as one favorite instead of importing its stations separately. Enter
-the public playlist address and a name. Radio saves the favorite only after
-reading an eligible station list. A live HLS manifest is one audio stream, not
-a station list; add that stream as a station instead.
+Some people publish a list of stations on the web and keep it up to date.
+Follow it, and the whole list is one favorite that Quill Radio refreshes each
+time you open it. Importing a playlist, by contrast, copies its stations once.
 
-Select your new favorite and press Enter. Radio refreshes the list and reports
-the number of stations added, removed or renamed. Arrow to a station and press
-Enter; choose **Play guarded MP3/AAC or audio-only HLS**, **Copy station address**,
-**Save station to Favorites (guarded)**, **Station Information**,
-**Export playlist snapshot**, or **Copy playlist address**. Press Escape to cancel.
-Guarded playback accepts plain MP3 and ADTS AAC, plus compatible public,
-unencrypted HLS using those packed audio formats or complete single-audio-track
-MPEG-TS segments. Radio checks every manifest, redirect and segment; only
-validated audio frames reach the local player. A compatible master selects a
-supported audio-only variant. Encryption, keys, video, fragmented MP4, byte
-ranges, low-latency parts, credential or signed-query addresses, configured
-proxies and unsupported tags are refused. Stop or changing station cancels
-further segment fetches. Live playlists begin near the latest available
-segments; missing or changed segments are refused rather than silently skipped.
-Saved guarded stations are independent Favorites with their original public
-address. Open one explicitly to play with the same restrictions. Ordinary
-playlist export, dial, recording, song recognition, wake/scheduling, preloading and automatic
-reconnection remain unavailable for these guarded records; the separate public
-playlist-stations sync category preserves guarded provenance. Older apps cannot
-play these saved places. Existing favorites remain unchanged when saving a
-matching station. Details shows Found on playlist; its context menu offers Add
-Playlist to Favorites if you no longer follow the source.
-The playlist follows subsequent publisher updates, while individual saved
-stations and their personal names stay independent. Rename, move, pin or
-remove the favorite using the ordinary Favorites controls. Removing it does
-not remove stations saved separately. The Favorites context menu offers
-**Refresh Playlist**. In Browse Favorites, activate the playlist row to open
-the same safe address-review window. Highlighting the row does not fetch it.
+To follow a list:
 
-If the source does not answer or sends an invalid or empty list, Radio keeps
-the last good snapshot and reports its timestamp. In Safe Mode Radio does not
-fetch the list. Only public HTTP/HTTPS station addresses without credentials,
-query strings or fragments are accepted by this feature. A snapshot export
-does not verify playback or speaker compatibility. Ordinary playlist import
-remains a separate, static snapshot action.
+1. Press **Alt+Shift+Y** (**Station > Follow Online Playlist...**).
+2. Type or paste the address of the playlist and press **Enter**. It can be an
+   M3U, PLS, XSPF or ASX list.
+3. Type a name for it and press **Enter**.
+4. Quill Radio reads the list. You should hear "Following", the name, and how
+   many stations it holds. The list is now in your favorites.
 
-For an existing station with a moved stream, choose **Repair Stream...**
-from its Favorites context menu. Radio looks for a replacement from the
-known public playlist or its existing recovery sources. Choose a candidate
-or type a known public address, review the confirmation, and save only if
-correct. No reimport is necessary. The station's existing name, order and
-pin remain. If a URL-keyed private or temporary address cannot be repaired
-without changing its identity, Radio refuses rather than silently losing it.
+To play a station from it:
+
+1. In the favorites tree, arrow to the playlist and press **Enter**. Quill
+   Radio refreshes the list and says what changed, for example "Refreshed 40
+   stations. 2 added, 1 removed, 0 renamed."
+2. Arrow to a station and press **Enter**. A list of actions opens.
+3. Press **Enter** on **Play guarded MP3/AAC or audio-only HLS**, the first
+   action.
+
+The other actions are **Save station to Favorites (guarded)**, **Station
+Information**, **Copy station address**, **Export playlist snapshot** and
+**Copy playlist address**. Escape leaves without doing anything.
+
+**If the list does not answer**, or arrives broken, you keep the last good one,
+and Quill Radio says when that was. In Safe Mode it shows the last good list and
+fetches nothing.
+
+**What guarded means.** Anyone can change an online list, so Quill Radio checks
+each address before it plays it. Stations play when they are on the public
+internet and send MP3, AAC or sound-only HLS without encryption. While one of
+them plays, these are not available: recording, scheduling, Identify This Song
+and automatic reconnection. A station you save from the list
+keeps the same limits. To record one of these stations, find it in Search
+Stations (Ctrl+F) and play it from there.
+
+**What it will not follow:**
+
+- An address with a password, or with a question mark and anything after it.
+- An address on your own network.
+- A single live stream. Add that with **Add Custom Station** (Ctrl+N) instead.
+- A list whose website asks programs not to read it.
+- A list with more than 5,000 stations.
+
+Rename, move, pin or remove the playlist like any favorite. Removing it does not
+remove stations you saved from it. Older versions of Quill Radio cannot play
+what you save here.
+
+#### Repair Stream: a station that moved
+
+When a station changes its address, you can put the new one into the favorite
+you already have. Its name, its place in the list and its pin stay.
+
+1. In the favorites tree, arrow to the station and press **Shift+F10**.
+2. Choose **Repair Stream...**. You should hear "Looking for a replacement
+   stream."
+3. Arrow to one of the addresses it found and press **Enter**. If it found
+   nothing, you can type an address you know.
+4. Quill Radio asks whether to save it. **No** is already chosen, so press
+   **Y** to save.
+5. Play the station to check it. Quill Radio has not tried the new address.
+
+Repair Stream is off in Safe Mode, and takes only public addresses.
 
 #### Radio Receivers
 
-Choose **Station > Radio Receivers...**, or press **Ctrl+Alt+Shift+F7**.
-The window searches public FM-DX, AetherSDR KiwiSDR, UberSDR and PhantomSDR listings. Search
-place names, call signs or receiver names, and filter by receiver type or
-access. Each row says the receiver name, location, type and access state.
-Unknown access is distinct from listen-only and denied access. The window
-does not play or occupy a receiver merely because a row is highlighted.
+All over the world, people connect a radio to the internet and let anyone
+listen. With these receivers you can hear local FM in another country, or
+shortwave without an aerial of your own.
 
-Arrow through the receiver list, then Tab to **Operator notes and source**.
-UberSDR and PhantomSDR listing information can include call sign, location,
-antenna, equipment, operator remarks, frequency range or listener capacity.
-Radio reads the published fields, not guesses. Missing fields are unknown.
-Use **Open Receiver Website** for directory-discovered receivers of these two
-types: native audio and tuning are not verified merely by a listing. Radio never probes a receiver simply because
-it is listed. The directory does not prove support for optional Kiwi-compatible
-ports or a guest connection, and never bypasses an operator restriction.
+1. Press **Ctrl+Alt+Shift+F7** (**Station > Radio Receivers...**).
+2. Tab to **Refresh** and press **Space** to fetch the lists. Do this the first
+   time, and whenever you want newer ones. Quill Radio says how many receivers
+   it knows, and names any list that did not answer.
+3. In **Search place, country, call sign or receiver**, type what you want, such
+   as a city. **Type** and **Access** narrow the list further.
+4. Arrow through **Receivers**. Each row says the name, the place, the type and
+   whether guests may tune. Nothing connects as you arrow.
+5. Tab to **Operator notes and source** to read what the owner wrote.
+6. Choose **Listen** to hear it in Quill Radio, or **Open Receiver Website** to
+   use it in your browser.
 
-If a PhantomSDR-Plus operator explicitly publishes an enabled Kiwi bridge
-on a real input and permits guests to request a receive frequency, choose
-**Add Manual Receiver**, select **PhantomSDR**, and give that exact public
-HTTPS origin and a name. Confirm the optional bridge question only if the
-operator permits it. Enter the initial frequency and select the permitted
-receive mode. **Listen** asks again before opening one native listening
-session. Radio can hear demodulated audio, but the bridge does not confirm
-the applied frequency. Radio therefore never displays a confirmed dial,
-retunes, scans or reconnects automatically. Stop releases the slot. The
-bridge choice is not remembered, stored, or synced. This path needs native
-Windows and permitted live receiver acceptance before release.
+| Type | What it receives | Where you listen |
+| --- | --- | --- |
+| FM-DX | FM | In Quill Radio |
+| KiwiSDR | About 10 kHz to 30 MHz, shortwave included | In Quill Radio |
+| OpenWebRX | The band its owner chose | In Quill Radio |
+| UberSDR | Mostly shortwave | On its website |
+| PhantomSDR | Mostly shortwave | On its website |
+| WebSDR | Varies | On its website |
 
-UberSDR can use the same one-session workflow when an operator explicitly
-publishes a dedicated public HTTPS origin for its optional KiwiSDR protocol
-and permits guest listening and a receive-frequency request. Select
-**UberSDR** in Add Manual Receiver; use the operator's exact Kiwi origin, not
-the ordinary UberSDR website. The connection must explicitly accept guest
-access. Radio identifies itself as QUILL Radio. No credentials, challenge
-bypass, or automatic reconnect are used. Native audio remains unconfirmed as
-to frequency; use the website to tune. This is not the native UberSDR JSON
-tune API, and live receiver and Windows acceptance are still required.
+The lists cover FM-DX, KiwiSDR, UberSDR and PhantomSDR. Add an OpenWebRX or
+WebSDR receiver yourself with **Add Manual Receiver**.
 
-Refresh preserves the search and filters and reports failed providers and
-cached-data age. **Open Receiver Website** hands the highlighted receiver
-to the default browser. **Add Manual Receiver** accepts a public HTTPS
-address and keeps it in the session for review. Radio also remembers eligible
-public HTTPS receiver listings when you close and reopen the app. It does not
-save credentials, recording data or a tuning permission in the directory.
-Addresses with paths stay in the session only; credential-bearing, local-network,
-query and fragment addresses are refused.
+**Add Manual Receiver** asks for the type, the address, which must start with
+`https://`, and a name. Most receivers you add are remembered the next time you
+open Quill Radio. An address with a path after the site name lasts until you
+close it. Addresses on your own network, or with a password or a question mark,
+are refused.
 
-For an FM-DX receiver whose operator allows guest tuning, enter a frequency
-such as `88.1 MHz` or `88100 kHz`, choose the mode, and press **Preview**
-before **Apply**. QUILL keeps the current audio while previewing, rechecks
-guest controls immediately before a tune, waits for confirmation, and
-reports RDS station name and signal when the receiver provides them.
-Unknown permission and listen-only access cannot tune. FM-DX tuning changes
-may be heard by other listeners, and the operator's time limits and native
-policy still apply.
+**Save Receiver** keeps a receiver in your own list, ready for Sync Public Radio
+Library. **Forget Saved Receiver** takes it out again; a public list may still
+show it.
 
-**Listen inside Radio (FM-DX).** Highlight an FM-DX receiver and press
-**Listen**. The first time you connect to a receiver, Radio asks. The answer
-defaults to **Don't Connect**, and nothing is sent until you choose **Connect**.
-Check **Remember my choice for this receiver** to skip the question for that one
-receiver; every other receiver still asks. The receiver's operator can see your
-internet address while you listen, and may limit listeners or session length.
-Radio never reconnects in a loop: after a drop it tries a small, announced
-number of times and then tells you, so you can pick another receiver. Safe Mode
-makes no receiver connection.
+**UberSDR and PhantomSDR.** Listen is dimmed for these. Choose **Open Receiver
+Website** and tune there. There is one exception, for owners who publish a
+Kiwi-compatible address and allow guests:
 
-The audio plays through Radio's ordinary player, so pause, volume, Stop,
-recording, Pinned Listening and Mark Live Moment work as they do for a
-station. Radio says the frequency, the station name when the receiver reports
-one, and signal strength.
+1. Choose **Add Manual Receiver**, then **UberSDR** or **PhantomSDR**. Give the
+   exact address the owner published, and a name.
+2. Answer **Yes** only if the owner allows it. Type the frequency to start on,
+   and choose the mode.
+3. Choose **Listen**, then **Connect**.
 
-While the receiver is playing, click in the **Frequency** box and press **Up**
-or **Down** to step by 0.1 MHz, **Page Up** or **Page Down** to step by 1 MHz,
-or **Ctrl+Home** or **Ctrl+End** for the bottom or top of the band. The band
-limits come from the receiver when it states them, otherwise the FM broadcast
-band. Radio waits until you stop pressing the key, sends one tune, and says
-the result once. Type a frequency and press **Apply** to go straight to it.
-A receiver that does not let guests tune still plays, and Radio says so
-instead of sending a tune.
+That opens one session, on the frequency you asked for. Quill Radio cannot tell
+you whether the receiver really moved there, and it does not retune, scan or
+reconnect. Nothing about the session is remembered.
 
-With the window closed, use **Station > Receiver Dial**: **Tune Up**
-(Ctrl+Alt+Shift+Right), **Tune Down** (Ctrl+Alt+Shift+Left), **Big Step Up** (Alt+Shift+PageUp),
-**Big Step Down** (Alt+Shift+PageDown),
-**Lowest Frequency** (Ctrl+Alt+Shift+Home), **Highest Frequency**
-(Ctrl+Alt+Shift+End), **Tune to
-Frequency...** (Ctrl+Alt+Shift+1), and **Next Preset** (Ctrl+Alt+Shift+3) and
-**Previous Preset** (Ctrl+Alt+Shift+2) for presets you saved for that receiver.
-Press **Stop Listening**, or Radio's own Stop, to end the session and release
-the connection. FM-DX, KiwiSDR and OpenWebRX play inside Radio; WebSDR
-rows open the receiver's website, because WebSDR's audio protocol is not public.
+##### Listening to a receiver
 
-**Listen inside Radio (KiwiSDR).** A KiwiSDR is a shortwave receiver that covers
-roughly 10 kHz to 30 MHz. Highlight one and press **Listen**; the same
-**Connect to Receiver** question is asked first and defaults to **Don't
-Connect**. Radio joins as a guest, with no account and no password, and the
-audio plays through the ordinary player. Most Kiwis have only a few listener
-slots. If every slot is taken, or the receiver wants a password or is down,
-Radio says so in one sentence and nothing plays; choose another receiver. Press
-**Stop Listening** and the slot is released at once.
+1. Arrow to the receiver and choose **Listen**.
+2. The first time, Quill Radio asks before it connects. **Don't Connect** is
+   already chosen, and nothing is sent until you choose **Connect**. Check
+   **Remember my choice for this receiver** to skip the question next time.
+3. The sound plays through the ordinary player, so pause, volume, Stop
+   and recording work as they do for a station.
+4. Choose **Stop Listening**, or press Stop, to let the receiver go.
 
-A Kiwi is tuned in kilohertz and has a **mode**. In the **Frequency** box a bare
-number is kilohertz, so type 7200 for 7.2 MHz, or add MHz to say otherwise.
-Choose the mode in the **Mode** box: AM, AM narrow, synchronous AM, USB, LSB,
-CW, CW narrow or narrow FM. The Up and Down keys step by the mode's own grid:
-9 kHz for AM (or 10 kHz, see below), 1 kHz for USB and LSB, and 100 Hz for CW;
-Page Up and Page Down take ten times that for AM, 10 kHz for USB and LSB, and
-1 kHz for CW. A frequency that is off the grid steps to the next grid point, so
-you never skip over a station. Radio waits until you stop pressing, sends one
-tune, and says the result once, for example "7200 kHz, AM, signal strength -73
-dBm". The signal figure is the receiver's own S-meter, in dBm.
+You join as a guest, with no account and no password. The owner can see your
+internet address while you listen, and may limit how many people listen or for
+how long. If every place is taken, or the receiver wants a password, Quill Radio
+says so and nothing plays. If the connection drops, it tries a few times, tells
+you each time, and then stops. Safe Mode connects to no receiver.
 
-With the window closed, **Station > Receiver Dial** has the same commands, plus
-**Next Mode** (Ctrl+Alt+Shift+PageUp) and **Previous Mode** (Ctrl+Alt+Shift+PageDown),
-**Next Band** (Ctrl+Alt+Shift+Insert) and **Previous Band** (Ctrl+Alt+Shift+Delete), and
-**AM Step, 9 or 10 kHz** (Ctrl+Alt+Shift+Down). Bands jump to the start of the
-next or previous shortwave broadcast band (49 metre, 41 metre, 31 metre and the
-rest) or amateur band (80, 40, 20 metres and the rest) that the receiver covers,
-in that band's usual mode: AM for broadcast; for amateur, LSB on 160, 80 and 40
-metres, CW on 30 metres and USB on the rest. **Tune to Frequency** takes a kilohertz value and, if you like, a mode
-after it, such as 7200 LSB. Broadcast AM uses a 9 kHz grid in most of the world
-and 10 kHz in the Americas; the AM Step command switches between them, and
-Radio starts with 9 kHz each time it opens. Saved presets remember their mode.
+##### Tuning a receiver
 
-Radio uses the public KiwiSDR protocol. If a receiver behaves differently
-from the others, tell support which one, with **Help > Get Help from
-Support...** (Ctrl+Alt+F2).
+In the Radio Receivers window:
 
-**Listen inside Radio (OpenWebRX).** An OpenWebRX receiver is played the way a
-Kiwi is: highlight it, press **Listen**, answer the same **Connect to Receiver**
-question (default **Don't Connect**), and Radio joins as a guest with no account
-and no password. An OpenWebRX receiver streams one slice of spectrum at a time
-(a band or two, not the whole shortwave range). Radio starts where the receiver
-itself starts, and the dial is limited to that slice. If you type a frequency
-outside it, Radio says what the slice is, for example "That frequency is outside
-what this receiver is streaming now, 7.1 to 7.3 megahertz," and sends nothing;
-Radio never switches the receiver's profile, because that would change what every
-other listener hears. Select the receiver in **Radio Receivers**, then choose
-**Open Receiver Website**. If the site offers profile controls and the
-operator allows you to change them, choose the desired profile there. Return to
-Radio, stop the old receiver session, and choose Listen again to read the new
-band. Radio does not open a browser or change a profile automatically.
-The modes are AM, USB, LSB, CW and narrow FM, and the
-signal figure is in dB on the receiver's own scale, not dBm, so it is not
-comparable with a Kiwi's. A full receiver, a receiver with no radio attached, or
-one that sends unsupported compressed audio each get one plain sentence and
-nothing plays. Radio also supports synchronized IMA ADPCM compressed audio. This was written against OpenWebRX's public source and a built-in
-test receiver, and has not been checked against a live one.
+- In the **Frequency** box, **Up** and **Down** take a small step, **Page Up**
+  and **Page Down** a big one, and **Ctrl+Home** and **Ctrl+End** go to the
+  bottom and top of the band.
+- Or type a frequency, choose the **Mode**, and choose **Apply**. **Preview**
+  first says what would happen without changing anything.
 
-**WebSDR.** Radio cannot play WebSDR receivers, because the WebSDR audio
-protocol is not published. Pressing **Listen** on one says so at once, before
-any connection or question, and **Open Receiver Website** works as before.
+With the window closed, use **Station > Receiver Dial**. It has tuning, presets,
+modes, bands and scanning, and every command has a key. See "Radio receivers" in
+the Keyboard reference.
 
-**Add Manual Receiver** now asks which kind of receiver it is (FM-DX, KiwiSDR,
-OpenWebRX or WebSDR) before the address and the name.
+Quill Radio waits until you stop pressing, sends one tune, and says the result
+once. A receiver that does not let guests tune still plays; Quill Radio says so
+and sends nothing.
 
-**Scan Presets.** With a Kiwi or OpenWebRX receiver playing, **Station > Receiver
-Dial > Scan Presets** (Ctrl+Alt+Shift+4) steps through the presets you saved for
-that receiver, two seconds on each, and stops on the first one whose signal is
-strong (at or above minus 85 dBm on a Kiwi). It says, for example, "Scan stopped
-on BBC World Service, 5975 kHz AM, signal minus 70 dBm," and leaves the dial
-there. If none is strong it says so. It scans at most 32 presets, one pass, and
-uses the connection you already have: it opens no other connection and sends one
-tune every two seconds at most. **Stop Scan** (Ctrl+Alt+Shift+5), or any tuning
-key you press, ends it. It never scans an FM-DX receiver, because an FM-DX tuner
-is shared by everyone listening.
+##### FM-DX receivers
 
-**Scan Band.** In the same Receiver Dial submenu, choose Scan Band (Alt+Shift+4) to move
-upward from the current frequency using the current mode's tuning step, with
-the same two-second dwell and 32-position cap. It never wraps at a band edge.
-If no strong signal is found, choose Scan Band again to continue from the last
-successful tune. Stop Scan or a manual tune ends the sweep.
+Small steps are 0.1 MHz and big steps 1 MHz. Type a frequency such as `88.1 MHz`
+or `88100 kHz`. You hear the station's name when the receiver reports one, and
+the signal strength. Everyone listening shares one tuner, so other people may
+hear you tune.
 
-**Find This Station Elsewhere.** **Station > Receiver Dial > Find This Station
-Elsewhere** (Ctrl+Alt+Shift+6) asks for a station name you saved as a preset, or a
-frequency in kilohertz with a mode such as 5975 AM. Radio then looks at other
-Kiwi and OpenWebRX receivers it has seen this session, but only those you
-answered **Connect** and checked **Remember my choice** for. It looks at them one
-at a time, at most six, holding each for about two seconds to read its signal and
-then disconnecting, and does not look at the same receiver again for a minute.
-It then says the best few, one sentence each, for example "Hilltop: 5975 kHz AM,
-minus 62 dBm, 11 better than here," and "better than here" appears only when
-both readings are in the same unit. It never connects to any of them to stay: to
-listen, choose one in Radio Receivers. Stop Scan ends a search. All of this is
-off in Safe Mode.
+##### KiwiSDR receivers
 
-Named frequency presets can be saved for the highlighted receiver and are
-kept in the shared Radio data folder. KiwiSDR and OpenWebRX ranges and
-presets are shown from advertised receiver capabilities where available;
-native protocol tuning can be handed to the receiver's own website until
-that receiver reports a supported native session.
+A KiwiSDR covers roughly 10 kHz to 30 MHz. A plain number in the Frequency box
+is in kilohertz, so type 7200 for 7.2 MHz.
 
-#### Mark a live moment and keep pinned listening
+- **Modes** are AM, AM narrow, synchronous AM, USB, LSB, CW, CW narrow and narrow
+  FM.
+- **Steps** follow the mode: 9 or 10 kHz for AM, 1 kHz for USB and LSB, and
+  100 Hz for CW. Big steps are ten times that.
+- **AM Step, 9 or 10 kHz** (Ctrl+Alt+Shift+Down) switches the AM step. Most of
+  the world uses 9 kHz, and the Americas use 10. It starts at 9 each time Quill
+  Radio opens.
+- **Next Band** (Ctrl+Alt+Shift+Insert) and **Previous Band**
+  (Ctrl+Alt+Shift+Delete) jump between broadcast and amateur bands, in the mode
+  each band normally uses.
+- **Tune to Frequency...** (Ctrl+Alt+Shift+1) also takes a mode, as in 7200 LSB.
 
-Choose **Mark Live Moment** on the Station menu to start a named section.
-Choose it again to mark the end and save the precise start/end position.
-The moment keeps the station or capture identity and can be handed to Studio
-or a local file where available.
+You hear the result in one sentence, for example "7200 kHz, AM, signal strength
+-73 dBm". Nearer to zero is stronger.
 
-Choose **Pinned Listening** to manage named slots for a station, queue or
-playlist. Pinned slots stay opt-in and can be assigned system-wide shortcuts.
-An empty or unavailable slot is announced and never opens unrelated content.
+##### OpenWebRX receivers
+
+An OpenWebRX receiver sends one slice of the radio spectrum at a time, and you
+can tune inside that slice. Modes are AM, USB, LSB, CW and narrow FM. If you ask
+for a frequency outside it, Quill Radio says what the slice is and sends nothing.
+
+The owner's page may let you choose another slice, which changes it for everyone
+listening. To use it, choose **Open Receiver Website**, pick the profile there,
+then come back, choose **Stop Listening**, and choose **Listen** again.
+
+Signal figures here are on the receiver's own scale, so do not compare them with
+a Kiwi's.
+
+##### WebSDR receivers
+
+Quill Radio cannot play these. Choose **Open Receiver Website** to listen in your
+browser.
+
+##### Scanning, and finding a station elsewhere
+
+These work with KiwiSDR and OpenWebRX receivers. They never scan an FM-DX
+receiver, because its tuner is shared.
+
+- **Scan Presets** (Ctrl+Alt+Shift+4) steps through the presets you saved for
+  this receiver, two seconds on each, and stops on the first strong signal. It
+  tries up to 32.
+- **Scan Band** (Alt+Shift+4) does the same upward from where you are, for up to
+  32 steps. Choose it again to carry on.
+- **Stop Scan** (Ctrl+Alt+Shift+5), or any tuning key, ends a scan.
+- **Find This Station Elsewhere...** (Ctrl+Alt+Shift+6) asks for the name of a
+  saved preset, or a frequency and mode such as 5975 AM. It checks up to six
+  other receivers and tells you which hear it best. It uses only receivers you
+  have seen since opening Quill Radio, and where you chose **Connect** and checked
+  **Remember my choice**. To listen to one, choose it in Radio Receivers.
+
+If a receiver behaves differently from the others, tell support which one, with
+**Help > Get Help from Support...** (Ctrl+Alt+F2).
+
+##### Receiver presets
+
+While you listen, tune to the frequency, choose **Save
+Preset** and give it a name. You can also type a frequency and choose
+**Preview** first. Presets belong to one receiver, and **Next Preset**
+(Ctrl+Alt+Shift+3) and **Previous Preset** (Ctrl+Alt+Shift+2) move through them.
 
 #### Export for Victor Reader Stream
 
@@ -4002,15 +3992,11 @@ removed, Radio says so and nothing is claimed as saved.
 To bring the file back into Radio, use **Import Stations from Playlist**
 (Ctrl+I) and choose a Favorites folder.
 
-### What you learned, and where to go next
+### Where to go next
 
-You can now wander Browse Stations, look up what a row offers, leave yourself
-a note on any station, search one folder or every directory at once, and find
-a station from nothing more than its web address. You know how to choose your
-sources, add your own servers and stations, and what the catalog on your
-computer does for you. Next, Chapter 7, Keeping your favorites, shows you how
-to organise everything you have found. The tutorials in the **Finding
-something to listen to** track are a friendly way to practise this chapter.
+Chapter 7, Keeping your favorites, shows you how to organise what you have
+found. The tutorials in the **Finding something to listen to** track practise
+this chapter.
 
 ## Chapter 7: Keeping your favorites
 
@@ -4050,9 +4036,26 @@ Folders** (Ctrl+Alt+Shift+E) open or close every folder at once.
 
 ### Pins, hidden favorites and numbered moves
 
-In the Favorites tree, open the context menu on a station and select **Move to Position**, **Pin to Top** or **Unpin**, or **Hide from Favorites** or **Restore Hidden Station**. Pins stay at the beginning of their own folder, not the entire tree. Moving within the pinned band preserves the normal sort. **View > Show or Hide Hidden Stations** (Alt+Shift+S) reveals hidden favorites, even if every station was hidden. A hidden station is not deleted, and exporting favorites still exports all stations. These preferences survive a restart. **View > Station Display Name** (Alt+Shift+L) changes the label in the current view without renaming the saved station. Use **View > Save Favorites View** (Alt+Shift+V) to name a configuration, **Switch Favorites View** (Alt+Shift+C) to bring it back, and **Reset Favorites View** (Alt+Shift+Z) to clear the active presentation without deleting its named views. These snapshots contain pins, hiding, and display names; the existing folder sort settings stay independent.
+On a station in the favorites tree, press **Shift+F10**:
 
-The existing **Arrange > Move to Position** in Lineups also checks that the selected lineup and rows still match when the position dialog closes, so it does not move a newly selected item unexpectedly.
+- **Move to Position...** puts it at the number you type.
+- **Pin to Top** keeps it at the start of its own folder. **Unpin** lets it go.
+- **Hide from Favorites** takes it out of sight without deleting it. Exporting
+  your favorites still includes it.
+
+On the **View** menu:
+
+- **Show or Hide Hidden Stations** (Alt+Shift+S) shows the hidden ones, so you
+  can choose **Restore Hidden Station** on a row.
+- **Station Display Name...** (Alt+Shift+L) changes what the row says in this
+  view. The saved station keeps its own name.
+- **Save Favorites View...** (Alt+Shift+V) saves your pins, hidden stations and
+  display names under a name. **Switch Favorites View...** (Alt+Shift+C) brings
+  a saved view back.
+- **Reset Favorites View** (Alt+Shift+Z) clears the pins, hiding and display
+  names now in use. Your saved views stay.
+
+All of this is remembered when you close Quill Radio. Folder sorting is separate.
 
 ### Playing a favorite without the list
 
@@ -4221,10 +4224,9 @@ brings those stations back. M3U has no folders, so your folders
 are not carried across. To export one folder, use **Export This Folder...** in
 Manage Favorite Stations.
 
-Ordinary public station selection query parameters (such as station or format)
-are preserved exactly in this local export. Credentials, private addresses,
-unknown or authentication query fields, and guarded playlist station records
-are excluded. This does not change the stricter rule for public library sync.
+Some stations are left out on purpose: addresses that carry a password or a
+sign-in, addresses on your own network, and stations saved from a followed
+online playlist.
 
 The count is the number actually saved. A message
 such as "Skipped 2 streams without a usable address" means those entries
@@ -4237,15 +4239,41 @@ or test whether the stations are on the air.
 
 ### Syncing your public Radio library between computers
 
-Choose Station > Sync Public Radio Library to share one category at a time: public favorite stations (including folders, aliases and pins), followed public playlists, saved public receiver addresses, named public receiver frequency presets, or saved public playlist stations (both their publisher-list source and station address, for guarded listening only). A shared guarded station keeps its separate saved-place identity and does not grant permission to play or contact a source. This is independent of a full backup and does not sync listening history, app settings, recordings, private feeds or receiver permissions.
+Sync Public Radio Library shares part of your radio between your computers,
+through a folder they can both reach, such as one in OneDrive or Dropbox. You
+choose one kind of thing at a time, and read every change before it happens.
 
-To carry a receiver address without saving a frequency, open Radio Receivers, highlight it, then choose Save Receiver. Forget Saved Receiver removes the saved identity, not the public directory listing or its presets. The saved receiver's access is unknown until its operator's current permission is verified. Sync its address and presets separately.
+1. Close QUILL, QUILL Cast and any other QUILL app. If one is open, Quill Radio
+   names it and stops.
+2. Press **Ctrl+Alt+F12** (**Station > Sync Public Radio Library...**).
+3. Choose what to share and press **Enter**:
+   - your public favorite stations, with their folders, names and pins
+   - the online playlists you follow
+   - receivers you saved
+   - your receiver presets
+   - stations you saved from a followed playlist
+4. Choose the shared folder.
+5. Read **Review the sync**. It lists what will be added, changed or removed.
+   If both computers changed the same thing, it says which change wins.
+6. Choose **Apply and Sync** (Alt+A), or press **Escape** to change nothing on
+   either computer. You should hear "Public Radio library synced."
+7. Do the same on your other computer, with the same folder and the same choice.
 
-Choose a separate folder both computers can access, for example one inside your own OneDrive or Dropbox. The shared records are readable by anyone with access to that folder, so read the review of station and receiver addresses and confirm that they are public. No station or receiver is contacted while preparing the review. Private, credential-bearing and ambiguous addresses stay on this computer.
+Good to know:
 
-Review the proposed additions, removals, updates and conflicts. If two computers changed the same item, the review explains which proposed edit wins; Cancel keeps both computers unchanged. Apply and Sync applies the displayed changes and publishes this computer's records. Repeat on each other computer, selecting the same folder and category. A changed or incomplete shared file is refused rather than silently replacing your library. If the local changes were applied but publishing failed, the status tells you; review again after the shared folder is available. Nothing syncs in the background. To stop sharing, simply stop using this command; the records already written remain in the shared folder until you remove them from the folder on all devices.
+- **Anyone who can open that folder can read the list.** Check the review before
+  you apply it.
+- Nothing syncs by itself. Each sync is one you start.
+- Addresses with a password, and addresses on your own network, stay on this
+  computer.
+- It does not carry settings, listening history, recordings or private podcast
+  feeds. For those, use a backup, described next.
+- If you hear that the shared file was not confirmed, your own changes were
+  kept. Sync again when the folder is available.
+- To stop sharing, stop using the command and delete the files from the folder.
 
-In QUILL Cast, use its existing Tools > Carry My Place Between Machines command and opt in to sharing public podcast subscriptions separately. Radio's receiver presets and station lists do not belong in Cast's podcast subscription list.
+Podcast subscriptions are shared from QUILL Cast, with **Tools > Carry My Place
+Between Machines** there.
 
 ### Backing up and restoring
 
@@ -4443,14 +4471,11 @@ If you would like your data kept somewhere else, such as a folder that
 OneDrive or Dropbox keeps in step across your computers, use **Data Folder...**
 in Preferences. See "Preferences" in Chapter 14.
 
-### What you learned, and where to go next
+### Where to go next
 
-Your favorites are now just the way you like them: in folders, in your own
-order, and a single key away with Alt+1 to Alt+0. You can export them, back
-them up, restore them, and take your whole setup to another computer. Next,
-Chapter 8, Recording, shows you how to keep a copy of a show, now or later.
-The tutorial **Back it up, move it, and keep it working**, in the Living with
-it track, goes with the second half of this chapter.
+Chapter 8, Recording, shows you how to keep a copy of a show, now or later. The
+tutorial **Back it up, move it, and keep it working**, in the Living with it
+track, goes with the second half of this chapter.
 
 ## Chapter 8: Recording
 
@@ -5090,15 +5115,10 @@ To change your mind later:
    **Never resume them**.
 4. Choose **OK**.
 
-### What you learned, and where to go next
+### Where to go next
 
-You can now record what is on, record another station in the background,
-record several at once, and book a show for later, once, daily or weekly. You
-know where your recordings live, how to play them with ordinary or Winamp
-keys, and what Quill Radio does when the internet or the computer lets you
-down. Next, Chapter 9, Podcasts, books, video and more, goes beyond radio. If
-you would like a hand booking your first show, the tutorial **Book a show that
-has not started yet** walks you through it.
+Chapter 9, Podcasts, books, video and more, goes beyond radio. The tutorial
+**Book a show that has not started yet** walks you through a first booking.
 
 ## Chapter 9: Podcasts, books, video and more
 
@@ -5113,8 +5133,6 @@ chapter: **Follow a podcast**, **Audiobooks, archives and free music**,
 Radio**, **Save a copy, and find it on disk** and **Spotify, honestly**.
 
 ### Podcasts in Browse Stations
-
-When browsing podcast episodes, use Shift+F10 and **Show Artwork...** if the publisher supplies eligible artwork. Radio displays episode artwork first, or show artwork if the episode has none. Publisher text is available in the preview without asking AI. The preview fetches only when you choose it, keeps a small session cache, and closing it leaves playback unchanged. Private or parameterized artwork addresses are not fetched.
 
 1. Press **Ctrl+B**, arrow to **Podcasts (Apple)** and press **Right Arrow**.
    The first folder is **Subscriptions**, then the storefronts.
@@ -5134,6 +5152,11 @@ Worth knowing:
 
 - An episode whose feed publishes a transcript says "transcript available".
   **View Transcript...** on its menu opens it without playing anything.
+- **Show Artwork...**, on an episode's **Shift+F10** menu, opens the publisher's
+  picture with the publisher's own words about it, when there are any. Quill
+  Radio fetches it only when you ask, and never writes a description of its own.
+  The choice is there only when the episode or its show has a picture at a
+  public address.
 - How many episodes each show lists is set in Preferences, under **Episodes
   listed per subscribed podcast**. It starts at the 25 newest.
 - A show you follow has some tidying-up on its menu: **Move to Folder...**,
@@ -5149,7 +5172,7 @@ Worth knowing:
 - When you finish an episode here, the show's unheard count goes down at once.
 - While Subscriptions is empty, it offers **Add a Podcast by URL...**,
   **Import Podcasts from OPML...** and **Search for a Podcast...**.
-- **Export Podcasts to OPML...** (since 3.0.4) is on the menu of the
+- **Export Podcasts to OPML...** is on the menu of the
   **Subscriptions** folder and of the **Podcasts (Apple)** branch, next to
   Import. It writes every show you follow, folders included, to an OPML (Outline Processor Markup Language) file,
   the kind of file every podcast app can read, and tells you how many it
@@ -5552,14 +5575,10 @@ Spotify plays through a hidden Spotify player alongside Quill Radio's own.
 Play and Stop, volume, the status bar, the tray and any global hotkeys all
 work with it.
 
-### What you learned, and where to go next
+### Where to go next
 
-You can now follow podcasts and check them for new episodes, hand episodes to
-QUILL Cast, save books and episodes to keep, watch television, find your local weather radio, and know just what
-Spotify can and cannot do here. Next,
 Chapter 10, Local Media, brings in the music and audiobooks on your own
-computer. The tutorial
-**Follow a podcast** is a good place to practise.
+computer. The tutorial **Follow a podcast** is a good place to practise.
 
 ## Chapter 10: Local Media, your own music and audiobooks
 
@@ -6238,16 +6257,7 @@ From any Quill Radio window: **Ctrl+O** opens Local Media, **Ctrl+Shift+.**
 and **Ctrl+Shift+,** move to the next and previous item, and **Ctrl+Shift+W**
 says where you are.
 
-### What you learned, and where to go next
-
-You can now bring your own music, audiobooks and videos into Quill Radio, from
-single files, whole folders or other players' playlists. You can build
-playlists, slip songs in between others, put everything in exactly the order
-you want, and take back any change you regret. You can play, shuffle and
-repeat, line up what plays next, stop after one more item, pick up where you
-left off, and move through a playlist from any window. When a file goes
-missing, you know how to find it again. And you can play a song straight from
-File Explorer, or make Quill Radio the app your music opens in.
+### Where to go next
 
 The tutorial **Play your own files in playlists**, in the **More than radio**
 track, walks through it all with you. Next, Chapter 11, YouTube, brings in
@@ -6378,7 +6388,7 @@ now, or the most-watched first.
    - **Uploaded** (Alt+U): any time, the last hour, today, this week, this
      month or this year.
    - **Length** (Alt+L): under 4 minutes, 4 to 20 minutes, or over 20 minutes.
-   - **Sort by** (Alt+P): relevance, upload date, view count or rating.
+   - **Sort by** (Alt+R): relevance, upload date, view count or rating.
 4. Press **Enter**. Browse Stations opens, and you hear something like
    "Searching YouTube for walking tours, videos, this week...".
 5. The answers arrive in **Search Results**, just like Search YouTube's. Every
@@ -6902,16 +6912,9 @@ only used while it is newer than the one built in, so a later Quill Radio
 update never ends up using an older copy. You should not need this unless
 YouTube links stop playing.
 
-### What you learned, and where to go next
+### Where to go next
 
-You can now play and keep YouTube links, search YouTube for videos, playlists
-and channels, open a channel's uploads and live broadcasts, follow channels
-here or subscribe on YouTube, be told about new videos, bring in playlists and
-your subscriptions, move around a video, read along with its captions and
-transcript, read its comments, follow a live chat, skip sponsor segments,
-search with YouTube's own filters or YouTube Music, and, if you like, use your
-own YouTube sign-in.
-Next, Chapter 12, The ACB Media schedule and reminders, helps you catch the
+Chapter 12, The ACB Media schedule and reminders, helps you catch the
 programmes you care about.
 
 ## Chapter 12: The ACB Media schedule and reminders
@@ -7155,15 +7158,11 @@ What it read out counts as read, so pressing it again says "Nothing new". The
 entries stay in Notifications for the detail. It only reads out what Quill
 Radio found, not other apps' notifications.
 
-### What you learned, and where to go next
+### Where to go next
 
-You can now browse the ACB Media schedule, tune in, record a programme with a
-couple of key presses, and set reminders so you never miss the ones you love.
-Upcoming shows you everything you have planned, and Notifications keeps
-everything you have been told. Next, Chapter 13, The Community menu, has the
-rest of what is on that menu, including Ask. The tutorial
-**Sleeping, waking, and being left alone** touches on reminders and quiet
-hours too.
+Chapter 13, The Community menu, has the rest of what is on that menu, including
+Ask. The tutorial **Sleeping, waking, and being left alone** touches on
+reminders and quiet hours too.
 
 ## Chapter 13: The Community menu
 
@@ -7438,13 +7437,13 @@ than by a directory's ranking.
    tells you what it did.
 6. Press **Escape**, or choose **Close**, to leave without adding anything.
 
-Good to know: the list is fetched fresh each time, and checked to make sure it
-really came from Community Access. If it cannot be fetched, or the check
-fails, Quill Radio uses the copy that came with it instead, and notes why in
-Recent Problems. A missing signature cannot authorize online picks. If even
-the bundled copy is unavailable, Quill Radio explains that and suggests
-updating or repairing the installation. Anything already in your library tells you so, rather than
-being added twice.
+Good to know:
+
+- Quill Radio comes with a list, and uses a newer one from the web when it can
+  get it and can check that it really came from Community Access. Otherwise it
+  uses its own, says so at the top of the window, and notes why in Recent
+  Problems (Ctrl+Alt+Shift+P).
+- A pick you already have says so, and is not added twice.
 
 ### Add an Audiobook Collection, step by step
 
@@ -7524,7 +7523,7 @@ You do not need an account of any kind, and nothing is posted on a website.
    already written, and you hear "Your mail program has opened with your
    suggestion written. Press Send there." The Suggest window closes.
 4. In your email program, the email is addressed to
-   support@community-access.org, with a subject such as "[Quill Radio 3.0.3]
+   support@community-access.org, with a subject such as "[Quill Radio 4.1.0]
    Suggestion: Radio Nowhere". Read it over if you like, add anything you want
    to say, and **press Send there**. Nothing leaves your computer until you do.
 
@@ -7547,7 +7546,7 @@ happens; select the email's text and paste the full version over it with
 #### What is included, and what is not
 
 - Included: exactly what you typed, whether it is a station or a podcast, and
-  the app's name and version ("Quill Radio 3.0.3").
+  the app's name and version ("Quill Radio 4.1.0").
 - Not included: your name, your Windows version, your screen reader, your
   favorites or listening history, or any file from your computer.
 - Because the email comes from your own email account, Community Access sees
@@ -7559,8 +7558,7 @@ happens; select the email's text and paste the full version over it with
 #### What happens next
 
 A person at Community Access reads every suggestion. If it fits the list, they
-add it, and it appears in **Community Picks** for everybody the next time the
-list is fetched, with no update needed. They may write back to ask a question
+add it to **Community Picks**. They may write back to ask a question
 or to let you know it was added.
 
 #### Closing without sending
@@ -7570,13 +7568,10 @@ Press **Escape**, or choose **Close** (Alt+O). Nothing is written or sent.
 Suggest a Station or Podcast is off in Safe Mode, and tells you "Safe Mode is
 on, so nothing is sent anywhere."
 
-### What you learned, and where to go next
+### Where to go next
 
-You can now ask Quill Radio's assistant about whatever is playing, sign in with
-your ChatGPT plan and choose a model, add ACB Media's podcasts, pick up
-stations other listeners recommend, and suggest your own favorites for
-everyone. Next, Chapter 14, Making Quill Radio yours, shows you how to change
-settings and keys so the app fits you like a glove.
+Chapter 14, Making Quill Radio yours, shows you how to change settings and
+keys.
 
 ## Chapter 14: Making Quill Radio yours
 
@@ -7672,6 +7667,9 @@ Each one is listed with how it starts:
   when you sign in to this Windows account. This is also available from
   Station > Start Quill Radio with Windows; both controls stay in sync.
   Preferences reports when Windows does not allow the setting to change.
+- **Start Quill Radio minimized when Windows starts**: off. When it is on, a
+  start at sign-in goes straight to the tray without showing the window. Opening
+  Quill Radio yourself is not changed.
 - **Check for updates automatically on launch**: on. A quiet check once a day,
   which says nothing unless it finds something. When it does, the offer
   waits until no station is playing and nothing is recording, and never
@@ -7804,7 +7802,7 @@ Enter on a row still does what it always did.
 4. Press **Alt+Up** or **Alt+Down** to move it, or Tab to **Move Up** (Alt+U),
    **Move Down** (Alt+D) or **Move to Top** (Alt+T). Quill Radio tells you its
    new number.
-5. **Reset This List** (Alt+P) puts the chosen list back the way it came. The
+5. **Reset This List** (Alt+R) puts the chosen list back the way it came. The
    other list is left alone.
 6. Choose **OK** (Enter). You should hear "Quick Actions saved." Escape
    cancels.
@@ -7830,7 +7828,7 @@ Recordings list.
    **Show** (Alt+W) to put it back in its proper place.
 6. **A row will read** (Alt+A) spells out the sentence one row will say with
    your choices, so you can hear the difference before you save.
-7. **Reset This List** (Alt+P) puts the chosen list back the way it came.
+7. **Reset This List** (Alt+R) puts the chosen list back the way it came.
 8. Choose **OK**. You should hear "Columns saved."
 
 One column in each list always stays, the station's name or the recording's
@@ -7881,7 +7879,7 @@ of every command and its key that you can search.
 1. Press **Ctrl+Alt+K**. The Keymap Editor opens with your cursor in
    **Search** (Alt+S).
 2. Type part of a command's name, such as `record`. Or type a key, such as
-   `Ctrl+B`, to see what it does. **Record Keys...** (Alt+P) lets you press the
+   `Ctrl+B`, to see what it does. **Record Keys...** (Alt+R) lets you press the
    key instead of typing its name.
 3. Tab to the **Keyboard shortcuts** list and arrow to the command.
 4. Choose **Edit Keybinding...** (Alt+E). A box opens with the current key.
@@ -7967,7 +7965,7 @@ perfect for a radio by the bed.
 2. Check **Quiet hours on** (Alt+Q) with Space.
 3. Choose **From** (Alt+F) and **To** (Alt+T), in half hours. The time can go
    past midnight.
-4. Check **Let reminders through anyway** (Alt+P) if you want every reminder
+4. Check **Let reminders through anyway** (Alt+R) if you want every reminder
    to speak during quiet hours.
 5. A line below tells you what your setting will do. Choose **OK**.
 
@@ -8004,15 +8002,10 @@ switched on, a **Quillin Sources** branch appears in Browse Stations, with one
 folder for each source. Its stations play, become favorites and can be
 searched like any others. When there is none, the branch is not there.
 
-### What you learned, and where to go next
+### Where to go next
 
-You have been through every setting in Preferences, switched off what you do
-not need, put the actions and columns you use most first, and learned how to
-change any key, see them all on one sheet, and reach any command by name. You
-also know how quiet hours give you peace when you want it. Next, Chapter 15,
-Safety nets, shows you the ways Quill Radio catches you when something goes
-wrong. The tutorial **Make the keys yours** is a friendly way to practise
-changing a key.
+Chapter 15, Safety nets, shows you what to do when something goes wrong. The
+tutorial **Make the keys yours** practises changing a key.
 
 ## Chapter 15: Safety nets
 
@@ -8091,7 +8084,7 @@ something Quill Radio said about a failure, this is where it waits for you.
 1. Press **Ctrl+Alt+Shift+P**. Your cursor is in **What has failed recently**
    (Alt+W), newest first. If there is nothing, you hear "No recent problems".
 2. Arrow through the list.
-3. **Retry** (Alt+P) tries the highlighted problem again, such as playing a
+3. **Retry** (Alt+R) tries the highlighted problem again, such as playing a
    station or downloading something again.
 4. **Copy All** (Alt+C) copies the list as text, for a message to support. It
    includes addresses and error messages, never passwords.
@@ -8124,7 +8117,7 @@ together with what you can do about them.
    first. If there is nothing yet, the summary says so.
 2. Arrow through the list. **Details** (Alt+D) below has the full sentence,
    the reason, the time and what you can do.
-3. **Retry** (Alt+P) does the selected thing again, the same way. For the
+3. **Retry** (Alt+R) does the selected thing again, the same way. For the
    settings file, that means trying the save again.
 4. **Open Folder** (Alt+F) opens the folder in File Explorer with the file
    selected, so you can see for yourself if a disk is full or a folder is
@@ -8177,6 +8170,20 @@ plainly.
   For **Search Stations**, use **Search Sources**. Typing a web address can
   still send a request to that site and check its streams, even with the
   corresponding directory turned off.
+- **Radio Receivers** asks four public lists (FM-DX, KiwiSDR, UberSDR and
+  PhantomSDR) when you choose Refresh. Listening connects to the receiver
+  itself, after asking you, and its owner can see your internet address.
+- **Follow Online Playlist** reads the list when you follow it and each time you
+  open it, never in the background.
+- **Community Picks** asks quillforall.org for its list when you open it.
+- **Lyrics** sends the artist and title to LRCLIB when you ask. **Show Artwork**
+  fetches one picture from the podcast's publisher when you ask.
+- **Post What's Playing to Mastodon** sends your post to your own Mastodon
+  server when you press Post.
+- **Sync Public Radio Library** only writes to the folder you choose. If
+  OneDrive or Dropbox looks after that folder, they carry it.
+- **Ask, Describe the Video and Find and Record** send what you asked, and what
+  the window says goes with it, to the AI you chose. See Chapter 13.
 - **Identify This Song** sends your AcoustID key and a fingerprint of the
   last minute of sound to AcoustID, only when you press Ctrl+K. No audio is
   sent, and with no key entered (where it starts) nothing is sent at all. If
@@ -8215,8 +8222,9 @@ plainly.
   copies, saves or logs it.
 - **What Quill Radio has none of:** no account of its own, no advertising, no
   tracking, no usage reports, and nothing that identifies your copy or your
-  computer. Nothing you type, write or record is sent anywhere. Every way the
-  app can reach the internet is written down and checked before each release.
+  computer. What you
+  type goes only where the features above say. A recording leaves this computer
+  only when you send it yourself, for example with Process with Auphonic.
   Everything that uses the internet is off in Safe Mode.
 - **NOAA Weather Radio** uses the WeatherIndex directory (api.wxindex.org),
   which needs no key, when you are online, and the whole directory comes with
@@ -8224,13 +8232,9 @@ plainly.
   from RadioBrowser, with its own list as a backup. The **ACB Media** directory
   comes with Quill Radio.
 
-### What you learned, and where to go next
+### Where to go next
 
-You now know that Ctrl+Z and Undo History can take back what you removed, that
-a dimmed item always tells you why, and that Recent Problems, Activity and F9
-keep anything you might have missed. You also know exactly what Quill Radio
-does on the internet, and what it never does. The last chapter, Chapter 16,
-When you need a hand, shows you every way to get help.
+Chapter 16, When you need a hand, has every way to get help.
 
 ## Chapter 16: When you need a hand
 
@@ -8244,7 +8248,7 @@ walks you through the help you have here.
 
 ### Tutorials
 
-**Help > Tutorials...** (Ctrl+Alt+F1) opens 50 guided lessons, 330 steps in
+**Help > Tutorials...** (Ctrl+Alt+F1) opens 50 guided lessons, 331 steps in
 all, in six tracks: Your first hour, Finding something to listen to, Making it
 yours, Recording, More than radio, and Living with it. They are not a copy of
 this guide:
@@ -8282,7 +8286,7 @@ The Tutorials window is a window of its own. Leave it open, press **Ctrl+Tab**
 to go to the part of the app the step is about, do the step there, and hear
 the lesson move on behind you. The playing keys work inside it too.
 
-On the contents page, **Read it all** (Alt+P) shows a whole lesson as one page
+On the contents page, **Read it all** (Alt+R) shows a whole lesson as one page
 of text. **The whole book as a document** (Alt+D) opens every lesson as one
 document. **Forget my progress** (Alt+P) clears which lessons you finished and
 where you were, after asking you.
@@ -8303,7 +8307,7 @@ names a station you marked for move, and reads your note.
 
 ### Check for Updates, step by step
 
-Help > About shows your version with a build number, such as 4.0.0 (build 2). The
+Help > About shows your version with a build number, such as 4.1.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 
@@ -8338,6 +8342,9 @@ to answer.
   leave Quill Radio broken.
 - **Close**, or Escape, closes only that window. The update keeps going.
 
+This window came with 4.1.0. An update from 4.0.1 or earlier is run by that
+older version, so you may not see it that first time.
+
 When it is done, Quill Radio opens again by itself and says, for example,
 "Updated to 4.1.0." If the new version cannot be installed or does not start,
 Quill Radio goes back to the version you had and tells you what happened; nothing
@@ -8360,22 +8367,18 @@ Quill Radio also checks quietly once a day when it opens. It only speaks when
 it finds something. Turn it off with **Check for updates automatically on
 launch** in Preferences.
 
-#### Updating from an older version by hand
+#### Updating from 3.0.4 or earlier by hand
 
-If you have **3.0.4 on Stable**, stay on it until a newer Stable release is
-available. Check **Help > About** after a restart. If the version has not
-changed, or you see the same offer again, keep your current copy. Some older
-updaters closed Radio without completing the update.
-
-When a newer version is published for your channel, use its release notes
-and checksums to confirm the version and edition before updating by hand.
+On 3.0.4, **Install and restart** can close Quill Radio without installing the
+update. Update by hand this once. Both downloads are on the
+[Quill Radio download page](https://www.quillforall.org/radio.html).
 
 1. Exit Radio completely, including its tray icon. Back up favorites,
    settings and recordings. Keep a separate copy of the whole portable folder
    if you use the ZIP edition.
 2. For an installed copy, use that release's Radio installer. For a portable
-   copy, extract the full portable ZIP to a separate folder and follow the
-   release's data migration instructions. If you are offered a different
+   copy, extract the full portable ZIP to a new folder, then move the `data`
+   folder from your old copy into it. If you are offered a different
    edition, cancel and keep your backup.
 3. Start Radio, check the version again and confirm that your stations,
    favorites and settings are present. If anything is missing, keep both
@@ -8395,7 +8398,7 @@ follows. They are called release channels.
   break. Only choose it if a developer asked you to, or you enjoy testing.
 
 1. Open the **Help** menu, then choose **Release Channel...** (press **Alt+H**,
-   then **N**). You can also open it from Preferences, with the **Change
+   then **A**). You can also open it from Preferences, with the **Change
    Release Channel** button.
 2. Arrow through Stable, Beta and Dev. The box below tells you what each one
    means and what choosing it would do. Nothing changes yet.
@@ -8487,7 +8490,7 @@ to open even during a recording.
    recordings folder right now.
 3. **Check Again** (Alt+C) looks at everything again, for example after you
    plug in a headset, and tells you the headline.
-4. **Repair FFmpeg...** (Alt+P) and **Repair mpv...** (Alt+M) are only
+4. **Repair FFmpeg...** (Alt+R) and **Repair mpv...** (Alt+M) are only
    available when that tool is missing.
 5. Press **Escape** to close.
 
@@ -8518,8 +8521,10 @@ Quill Radio says nothing about any of this.
 
 - **User Guide** (Ctrl+F1) opens this guide in your web browser. Use your
   browser's heading keys to move between chapters, and Ctrl+F to find a word.
-- **Release Notes** (Shift+F1) opens the Quill Radio 4.0 release notes: what
-  is new, one task at a time.
+- **Release Notes** (Shift+F1) opens the Quill Radio release notes: what is new
+  in 4.1.0, then 4.0.1 and 4.0, one task at a time.
+- **Key Card** (Alt+Shift+/) opens one short page with the keys you will use
+  most.
 - **What's New** (Ctrl+Shift+F1) opens what is new in your version, and
   **Changelog** (Alt+Shift+F12) every change in every version, newest first.
   **Help > About** (Alt+F1) tells you which version you have.
@@ -8539,6 +8544,19 @@ Quill Radio says nothing about any of this.
 - **Redeem Unlock Code...** (Command Palette) takes a code for a feature that
   is not released yet. The code is checked entirely on your computer; nothing
   is sent. One code works for QUILL, Quill Radio and QUILL Cast together.
+
+### Family News
+
+**Help > Family News...** (Ctrl+Alt+PageDown) lists messages from the people who
+make Quill Radio, such as a notice about a problem or a new app. It shows only
+messages meant for Quill Radio, newest first.
+
+1. Press **Ctrl+Alt+PageDown**. If there is nothing, you hear "There is no
+   family news for this app right now."
+2. Arrow through **Messages**. Each row says the title, then the date.
+3. Tab to **Message text** to read the whole message.
+4. **Open Details** opens the message's web page, when it has one. **Escape**
+   closes the window.
 
 ### Getting help from support
 
@@ -8567,7 +8585,7 @@ None of them is posted on GitHub or any other public website.
    starts a new line, so press **Tab** to move on.
 5. **What you expected** (Alt+X): what you thought would happen instead.
    Optional.
-6. **Steps to reproduce** (Alt+P): how someone else could make it happen, such
+6. **Steps to reproduce** (Alt+R): how someone else could make it happen, such
    as "Play BBC Radio 4, press Ctrl+R, wait an hour". Optional, but worth more
    than anything else when you can give it.
 7. **Your email address** (Alt+E): where support should reply. Optional. The
@@ -8576,7 +8594,7 @@ None of them is posted on GitHub or any other public website.
 8. **Screen reader** (Alt+A): which one you use, if any. It is filled in from
    the screen reader that is running, so you can usually leave it.
 9. Under the fields, a line tells you what else is included, such as "Also
-   included: Quill Radio 3.0.3, and your Windows version."
+   included: Quill Radio 4.1.0, and your Windows version."
 
 #### Sending it
 
@@ -8586,7 +8604,7 @@ None of them is posted on GitHub or any other public website.
    **Enter** to close it, fix the field, and send again.
 3. Otherwise your own email program opens with the whole message written,
    addressed to support@community-access.org, with a subject such as "[Quill
-   Radio 3.0.3] Recording stops after an hour". You hear "Your mail program is
+   Radio 4.1.0] Recording stops after an hour". You hear "Your mail program is
    opening with the message ready. Nothing is sent until you send it there."
    The Get Help window closes.
 4. **Press Send in your email program.** Nothing leaves your computer until you
@@ -8680,7 +8698,7 @@ apart.
 
 #### If Quill Radio does not start
 
-Since 3.0.4, `QuillRadio.exe` always tells you when something goes wrong. If
+`QuillRadio.exe` tells you when something goes wrong. If
 the app cannot start, or stops with an error, a plain message opens that your
 screen reader reads by itself. It says "Quill Radio did not start" (or
 "stopped unexpectedly", if it had been running a while), gives the reason in
@@ -8743,17 +8761,17 @@ site.
   Support...** (Ctrl+Alt+Y), then try again.
 - **A favorite takes a long time to start, then says it is trying the
   station's current address.** Its saved address stopped working, and Quill
-  Radio found the new one. Since 3.0.3 the new address is saved into the
+  Radio found the new one. The new address is saved into the
   favorite, so this happens once, not every time. If a station is still slow
   to start every time, find it again in Browse Stations (Ctrl+B) or search
   (Ctrl+F), play it, and press Ctrl+Shift+F to save it fresh.
-- **Help > User Guide, Release Notes or Product Requirements does nothing.**
-  That happened in 3.0.0 to 3.0.2 and was fixed in 3.0.3. The same documents
-  are always on quillforall.org.
+- **Help > User Guide or Release Notes does nothing.** The installer lets you
+  leave the documentation out. Run it again and keep **Documentation**, or read
+  the same documents at quillforall.org.
 - **A Quill Radio pinned to the taskbar says "QuillVilleRuntime.exe is the
   shared engine ... it is not an app of its own".** That pin was made from the
-  running window before 3.0.2, so Windows pinned the shared engine rather
-  than Quill Radio. Since 3.0.2 the pin starts Quill Radio anyway (or, with
+  running window of an old version, so Windows pinned the shared engine rather
+  than Quill Radio. The pin should still start Quill Radio (or, with
   several QuillVille apps installed, asks which one to open). To make the pin
   a proper one, right-click it, choose Unpin from taskbar, and pin Quill Radio
   again from the Start menu or its running window.
@@ -8769,10 +8787,9 @@ site.
   and **What happened** and remove private links before choosing **Send**.
   If the message says **(withheld for privacy)**, leave the address out.
   Describe what happened when you tried to play the station.
-- **A station plays for twenty or thirty seconds, then stops.** This was a
-  real problem, fixed in 3.0. Some stations, iHeart's especially, arrive in
-  short pieces, and one missed piece used to leave the radio silent. Now Quill
-  Radio reconnects: you hear "Reconnecting to" the station, "Attempt 1 of 3",
+- **A station plays for twenty or thirty seconds, then stops.** Some
+  stations, iHeart's especially, arrive in short pieces, and one can go missing.
+  Quill Radio should reconnect: you hear "Reconnecting to" the station, "Attempt 1 of 3",
   up to three times. If a station still stops dead without trying to
   reconnect, please tell us with **Report Bad Station...**.
 - **A recording, book chapter or downloaded show is not reconnected at its
@@ -8843,16 +8860,11 @@ named `QUILL_DPI_UNAWARE` with the value `1`, and start Quill Radio again.
 Windows then stretches it the old way, so text is blurrier. Delete the
 variable to put scaling back, and tell support what you saw.
 
-### What you learned, and where to go next
+### Where to go next
 
-You know where to turn when you need help: the tutorials for learning by
-doing, F1 for whatever you are on, Audio Health for the sound, and a real
-person at support@community-access.org for anything else. You can keep Quill
-Radio up to date and sort out the most common problems yourself. One chapter
-is left: Chapter 17, QUILL Lineups, gathers everything you have met so far into
-lists that keep themselves up to date. The Keyboard reference after it is worth
-keeping handy for your first few weeks. Thank you for listening with Quill
-Radio. Enjoy it.
+Chapter 17, QUILL Lineups, gathers everything into lists that keep themselves
+up to date. Keep the Keyboard reference at the end of this guide handy for your
+first few weeks.
 
 ## Chapter 17: QUILL Lineups
 
@@ -9302,9 +9314,22 @@ Some promises the rules keep, whatever happens:
 
 ### Arrange the Lineup view
 
-Use **Arrange > Pin or Unpin in View**, **Hide or Restore Item**, and **Item Display Name** to personalize the selected item without changing the lineup itself. A hidden item is not the same as a removed item: it remains in the lineup and can still play. **Show or Hide Hidden Items** reveals it even when all rows are hidden.
+You can change how a Lineup reads in its window without changing what is in it.
+On the **Arrange** menu:
 
-**Save View** names the current presentation, **Switch View** restores one, and **Reset View** returns to the default presentation while retaining named views. The same arrangement is visible in Radio and Cast. Pinning, hiding and display names do not change the underlying order or the rules. Reset the view before changing playback order, or unpin and restore all hidden items. Playlist playback retains the existing Show type filter, not the presentation filter.
+- **Pin or Unpin in View** (Ctrl+Alt+Home) keeps the selected item at the top.
+- **Hide or Restore Item** (Ctrl+H) takes it out of sight. A hidden item stays in
+  the Lineup and can still play.
+- **Show or Hide Hidden Items** (Ctrl+Shift+H) brings hidden items into view, so
+  you can restore them.
+- **Item Display Name...** (Ctrl+Shift+F2) changes what the row says here.
+- **Save View...** (Ctrl+Alt+Shift+S) saves the arrangement under a name.
+  **Switch View...** (Ctrl+Alt+Shift+V) brings one back.
+- **Reset View** (Ctrl+Alt+Shift+N) clears the arrangement now in use. Saved
+  views stay.
+
+Quill Radio and QUILL Cast show the same arrangement. To change the playing
+order, reset the view first, or unpin and restore everything.
 
 ### Play a Lineup
 
@@ -9459,6 +9484,10 @@ then find the same kinds of thing in your own favorites and podcasts.
 | Alt+Shift+Up, Alt+Shift+Down | Move up or down one place |
 | Alt+Shift+Home, Alt+Shift+End | Move to the top or the bottom |
 | Ctrl+J | Move to Position |
+| Ctrl+Alt+Home | Pin or Unpin in View |
+| Ctrl+H, Ctrl+Shift+H | Hide or Restore Item, Show or Hide Hidden Items |
+| Ctrl+Shift+F2 | Item Display Name |
+| Ctrl+Alt+Shift+S, Ctrl+Alt+Shift+V, Ctrl+Alt+Shift+N | Save View, Switch View, Reset View |
 | Ctrl+X | Cut |
 | Ctrl+V, Ctrl+Alt+V | Paste Before, Paste After |
 | Ctrl+A | Select All |
@@ -9468,14 +9497,7 @@ then find the same kinds of thing in your own favorites and podcasts.
 From any Quill Radio window, **Ctrl+U** opens Lineups, and in Local Media
 **Ctrl+Shift+U** adds the selected items to a Lineup.
 
-### What you learned, and where to go next
-
-You can now make Lineups from examples or from nothing, fill them by hand from
-almost any list, and write rules that bring things in and let them go when
-you choose. You know that your own hands outrank the rules, how to ask why
-something is there, and how to bring back anything that left. You can play a
-Lineup straight through, open Quill Radio in one, and share them with QUILL
-Cast.
+### Where to go next
 
 The tutorial **Build a lineup that fills itself**, in the **More than radio**
 track, walks through it with you. The Keyboard reference below has the keys
@@ -9915,6 +9937,7 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Chapters | Ctrl+Shift+C |
 | Next or previous chapter | Ctrl+Shift+. / Ctrl+Shift+, |
 | Play faster, slower, normal speed | Ctrl+Shift+Up / Ctrl+Shift+Down / Ctrl+Shift+0 |
+| Set Speed | Ctrl+Alt+Shift+Up |
 | Skip Silence | Ctrl+Shift+9 |
 | Where Am I? | Ctrl+Shift+W |
 | Go to Position | Ctrl+Alt+J |
@@ -9939,6 +9962,8 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Use One Volume for All Stations | Ctrl+Alt+V |
 | Forget Every Station's Own Volume | Ctrl+Alt+Shift+V |
 | Announce Track Titles | Ctrl+Alt+T |
+| App Sounds, on or off | Alt+Shift+M |
+| Where Is the Sound? | Alt+Shift+A |
 | Sound Enhancements | Ctrl+E |
 | Background Station on Another Device | Alt+Shift+B |
 | Mirror to Another Device | Alt+Shift+D |
@@ -9971,7 +9996,7 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Add Custom Station | Ctrl+N |
 | Find Streams from a Website | Ctrl+Alt+S |
 | Play Random Station | Alt+Shift+O |
-| Play Random Favorite | Alt+Shift+R |
+| Play Random Favorites | Alt+Shift+R |
 | Search Sources | Ctrl+Alt+Shift+U |
 | Choose Browse Sources | Ctrl+Shift+Alt+O |
 | Audiobookshelf Servers | Alt+Shift+K |
@@ -9980,6 +10005,29 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Update Radio Reading Services | Ctrl+Alt+F10 |
 | Station Catalog Status | Ctrl+Alt+Shift+S |
 | Station Details | Alt+Shift+I |
+| Follow Online Playlist | Alt+Shift+Y |
+| Sync Public Radio Library | Ctrl+Alt+F12 |
+| Clear Recent Searches | Ctrl+Alt+Shift+Backspace |
+
+### Radio receivers
+
+These work while a receiver is playing, except the first and the last.
+
+| Action | Key |
+| --- | --- |
+| Radio Receivers | Ctrl+Alt+Shift+F7 |
+| Tune down or up | Ctrl+Alt+Shift+Left / Ctrl+Alt+Shift+Right |
+| Big step down or up | Alt+Shift+PageDown / Alt+Shift+PageUp |
+| Lowest or highest frequency | Ctrl+Alt+Shift+Home / Ctrl+Alt+Shift+End |
+| Tune to a frequency | Ctrl+Alt+Shift+1 |
+| Previous or next preset | Ctrl+Alt+Shift+2 / Ctrl+Alt+Shift+3 |
+| Previous or next mode | Ctrl+Alt+Shift+PageDown / Ctrl+Alt+Shift+PageUp |
+| Previous or next band | Ctrl+Alt+Shift+Delete / Ctrl+Alt+Shift+Insert |
+| AM step, 9 or 10 kHz | Ctrl+Alt+Shift+Down |
+| Scan presets | Ctrl+Alt+Shift+4 |
+| Scan the band | Alt+Shift+4 |
+| Stop scanning | Ctrl+Alt+Shift+5 |
+| Find this station elsewhere | Ctrl+Alt+Shift+6 |
 
 ### YouTube
 
@@ -10012,12 +10060,17 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Add every marked station to Favorites (Browse Stations) | Alt+O |
 | Move the selected favorite up or down | Alt+Shift+Up / Alt+Shift+Down |
 | Sort: A to Z, Z to A, manual | Ctrl+Alt+Shift+F4 / F5 / F6 |
+| Show or hide hidden stations | Alt+Shift+S |
+| Station display name | Alt+Shift+L |
+| Save, switch or reset a favorites view | Alt+Shift+V / Alt+Shift+C / Alt+Shift+Z |
 | Expand or collapse all folders | Ctrl+Alt+E / Ctrl+Alt+Shift+E |
 | Quick Actions | Ctrl+Alt+Q |
 | Import Stations from Playlist | Ctrl+I |
 | Export Favorites to Playlist | Ctrl+Shift+X |
+| Export for Victor Reader Stream | Ctrl+Alt+Shift+F10 |
 | Back Up Stations and Settings | Ctrl+Shift+U |
 | Restore from Backup | Ctrl+Alt+Shift+W |
+| Back Up or Restore Family Settings | Ctrl+Shift+F10 / Ctrl+Shift+F11 |
 
 ### Recording
 
@@ -10051,6 +10104,7 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | ACB Media Podcasts | Ctrl+Alt+I |
 | Community Picks | Ctrl+Alt+0 |
 | Suggest a Station or Podcast | Ctrl+Alt+9 |
+| Add an Audiobook Collection | Ctrl+Alt+F9 |
 
 ### Windows and views
 
@@ -10087,6 +10141,7 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Say or Type a Command | Alt+F11 |
 | What Can I Say Here? | Ctrl+Alt+Shift+F1 |
 | User Guide | Ctrl+F1 |
+| Key Card | Alt+Shift+/ |
 | Release Notes | Shift+F1 |
 | What's New (this version) | Ctrl+Shift+F1 |
 | Changelog (every version) | Alt+Shift+F12 |
@@ -10102,6 +10157,11 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Dictate Here (Edit menu, with QUILL Transcribe) | Ctrl+F11 |
 | Recent Problems | Ctrl+Alt+Shift+P |
 | Notifications | Ctrl+Alt+Shift+F3 |
+| Family News | Ctrl+Alt+PageDown |
+| Activity | Shift+F9 |
+| Repeat Last Result | F9 |
+| Progress | Ctrl+Shift+PageUp |
+| Say Progress | Ctrl+Shift+PageDown |
 | Quiet Hours | Ctrl+Alt+Shift+Z |
 | Bookmarks | Ctrl+Alt+Shift+J |
 | Export My Setup / Import My Setup | Ctrl+Alt+Shift+X / Ctrl+Alt+Shift+N |
@@ -10111,10 +10171,8 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Check for Updates | Ctrl+Alt+U |
 
 **Nothing here uses Ctrl+Alt with an arrow key.** JAWS and NVDA use those keys
-to move around tables, so Quill Radio leaves them alone. In 3.0, speed moved to
-Ctrl+Shift+Up and Ctrl+Shift+Down, and chapters to Ctrl+Shift+comma and
-Ctrl+Shift+period. If you have notes from an earlier version, those are the
-keys that changed.
+to move around tables, so Quill Radio leaves them alone. Tuning a
+receiver does use the arrows, with Ctrl, Alt and Shift together.
 
 ### Where to go next
 

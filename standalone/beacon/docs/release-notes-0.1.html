@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Beacon 0.1 Release Notes</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,8 +250,7 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-beacon-01-release-notes">Quill Beacon 0.1 Release
 Notes</h1>
-<p>Version 0.1.0 (build 2). This first release is being prepared and is
-not published yet.</p>
+<p>Version 0.1.0 (build 2), the first public release.</p>
 <p>You were halfway down a long article last Tuesday, at the heading
 about winter tyres, when the kettle boiled. You saved the page. Today
 the bookmark takes you to the top of the article, and the heading you
@@ -260,10 +265,8 @@ own words, and gets you back there in seconds.</p>
 built for screen readers and the keyboard from the start. Nothing needs
 a mouse, and nothing needs drag and drop.</p>
 <h2 id="start-here">Start here</h2>
-<p>This is the first public release, and the number says so honestly:
-Quill Beacon 0.1 is early. The parts that are here work, and the parts
-that are not are listed plainly under “Known limitations” near the
-end.</p>
+<p>Quill Beacon 0.1 is early. What is missing is listed under “Known
+limitations” near the end.</p>
 <p>If you read nothing else, these five steps will get you going.</p>
 <ol type="1">
 <li>Open Quill Beacon. The window has three panes: Destinations, the
@@ -282,9 +285,6 @@ whenever you want to know where you are.</li>
 <li>Press <strong>F1</strong> on anything you are unsure of. It tells
 you what the window is for and what that control does.</li>
 </ol>
-<p>The rest of these notes follow the life of a bookmark: saving it,
-finding it, organizing it, listening to it, keeping it healthy, and
-taking it with you.</p>
 <h2 id="getting-quill-beacon">Getting Quill Beacon</h2>
 <p>There are two downloads, and you only need one. Both run on Windows
 10 and Windows 11.</p>
@@ -351,8 +351,9 @@ it.</p>
 Podcasts, Radio, Needs Attention, Archive and Trash. On top of those,
 you can build your own structure in two ways.</p>
 <p><strong>Collections</strong> are groups of bookmarks, such as
-“Recipes” or “Tax year”. Edit one with <strong>Tools &gt; Collection
-Editor…</strong> (Ctrl+Shift+C). <strong>Tools &gt; Delete
+“Recipes” or “Tax year”. <strong>Routing rules</strong>, in Preferences,
+file new bookmarks into them for you. Edit one with <strong>Tools &gt;
+Collection Editor…</strong> (Ctrl+Shift+C). <strong>Tools &gt; Delete
 Collection…</strong> (Alt+Delete) removes only the grouping: every
 bookmark in it stays in your library, and Ctrl+Z brings the collection
 back.</p>
@@ -437,8 +438,17 @@ your own words, such as “tag everything about knitting and put it in a
 Crafts collection”, and shows each change it proposes. Nothing changes
 until you press Apply, and each change can be undone with Ctrl+Z.</li>
 </ul>
-<p>None of these runs on its own, and Safe Mode turns all of them
-off.</p>
+<p>None of these runs on its own, and Safe Mode turns all of them off.
+If you would like a Windows notification when an AI task needs you or
+has finished, choose a level in Choose Your AI. It is off at first.</p>
+<h3 id="places-in-scribe-for-documents-files">Places in Scribe for
+Documents files</h3>
+<p>If you use Scribe for Documents, a paid service from Pneuma
+Solutions, Quill Beacon can keep places in the documents it makes for
+you. <strong>Tools &gt; Scribe for Documents &gt; Add Documents in My
+Scribe Account as Places</strong> (Alt+Shift+F6) adds your whole Scribe
+library. If a file is gone, Quill Beacon can offer to download it
+again.</p>
 <h2 id="sync-between-your-own-computers">Sync between your own
 computers</h2>
 <p>Sync is off until you turn it on. Open <strong>Sync &gt; Sync
@@ -452,7 +462,8 @@ fetches changes, and <strong>Sync &gt; Auto Sync…</strong>
 and lets you roll back, and if the same note changed on two computers,
 you choose which version to keep. To add a second computer, use
 <strong>Pair Device</strong> in Sync Settings, then unlock it there with
-the same passphrase. Something you trash on one computer goes to the
+the same passphrase. You unlock sync with your passphrase each time you
+start Quill Beacon. Something you trash on one computer goes to the
 Trash on the others, where you can still restore it.</p>
 <h2 id="make-it-yours">Make it yours</h2>
 <p><strong>View &gt; Preferences…</strong> (Ctrl+Comma) brings
@@ -471,10 +482,10 @@ Status Center, and exit. <strong>Tools &gt; Status Center…</strong>
 glance.</p>
 <p><strong>Help &gt; User Guide</strong> (Shift+F1) opens Quill Beacon’s
 own guide, from your first bookmark to every menu command and its key.
-<strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens the
-changelog in your browser, on the same key as the other QuillVille apps.
-<strong>Help &gt; Check for Updates…</strong> (Ctrl+Alt+U) looks for a
-newer version.</p>
+<strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens the short
+version of these notes, and <strong>Help &gt; Changelog</strong>
+(Alt+Shift+F12) lists every change. <strong>Help &gt; Check for
+Updates…</strong> (Ctrl+Alt+U) looks for a newer version.</p>
 <h2 id="essential-keys">Essential keys</h2>
 <p>Every command is on a menu, and every menu command shows its key.
 These keys work in the main window.</p>
