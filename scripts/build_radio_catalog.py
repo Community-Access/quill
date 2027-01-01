@@ -11,7 +11,9 @@ station source. An outage leaves the previously staged files untouched.
 **The size gate is a hard failure**: a seed over budget fails the build, so
 the installers cannot balloon silently. Measured baseline 2026-08-15: the
 full 62,377-station Radio Browser dump plus SomaFM compresses to 6.4 MB
-against the 10 MB budget.
+against the 10 MB budget. By 2027-01-01 Radio Browser listed 99,298 usable
+stations: 11.2 MB at lzma preset 6, 9.7 MB at the strongest preset, which the
+build now uses. Unpacking on the listener's machine takes under a second.
 
 Also builds, when Wikidata answers, the RadioDNS identity enrichment -
 resolved here, once, on the build machine, so no listener's computer ever
@@ -180,7 +182,9 @@ def main() -> int:
         raw = db_path.read_bytes()
 
     print(f"  database: {len(raw) / 1e6:.1f} MB; compressing...")
-    packed = lzma.compress(raw, preset=6)
+    # The strongest preset costs the build machine under a minute and keeps the
+    # whole directory inside the budget; unpacking is no slower to notice.
+    packed = lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME)
     size_mb = len(packed) / 1e6
     print(f"  seed: {size_mb:.1f} MB compressed (budget {args.budget_mb} MB)")
     if size_mb > args.budget_mb:
