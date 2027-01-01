@@ -260,6 +260,14 @@ this repository carries only the wrapper, installer, icon, and docs.</p>
 <h2 id="410">[4.1.0]</h2>
 <p>There was no public 4.0.2; its fixes are part of this version.</p>
 <ul>
+<li><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> Quill
+Radio moves up from wxPython 4.3.2, the toolkit that draws its windows,
+menus and lists. Nothing you use has moved and your settings carry
+over.</li>
+<li><strong>Closing Quill Radio while one of its windows is waiting for
+an answer now closes all of it.</strong> Before, closing it from the
+taskbar, or when an update or Windows asked it to close, could leave it
+running with no window.</li>
 <li><strong>Post What’s Playing to Mastodon.</strong> Playback &gt; Post
 What’s Playing to Mastodon… (Alt+Shift+X) writes a post about the song
 and station and opens it for you to change. Nothing is sent until you

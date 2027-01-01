@@ -33,6 +33,12 @@ Playback > Post What's Playing to Mastodon... (Alt+Shift+X) writes a post about
 the song and station and opens it for you to change. Nothing is sent until you press Post. The
 command and its key are the same in QUILL Player, QUILL Cast and Quill Radio.
 
+## A newer toolkit, and two fixes
+
+- Quill Radio is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+- If you close Quill Radio from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
+
 ## A window that follows the update
 
 After Help > Check for Updates (Ctrl+Alt+U) and **Install and restart now**, a window titled "Updating Quill Radio" says what is happening, with a progress bar. You hear each new step, at most every thirty seconds.

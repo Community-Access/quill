@@ -14,4 +14,10 @@ Prefer the setup pages? Options, Show Each Installer's Full Setup Window (Ctrl+S
 
 When QuillVille or another QUILL app updates itself with Install and restart now, a small window titled "Updating" says what the update is doing, offers Cancel while nothing has been changed yet, and closes with Close or Escape without stopping the update. The app opens again by itself and says "Updated to" its new version.
 
+QuillVille is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+
+If you close QuillVille from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+
+With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
+
 To learn the app, open Help, QuillVille User Guide (Ctrl+F1), or read the QuillVille user guide at https://www.quillforall.org/docs/quillville-userguide.html. If you get stuck, Help, Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.

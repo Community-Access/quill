@@ -10,6 +10,12 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 There was no public 4.0.2; its fixes are part of this version.
 
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** Quill Radio moves up from wxPython
+  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
+  has moved and your settings carry over.
+- **Closing Quill Radio while one of its windows is waiting for an answer now
+  closes all of it.** Before, closing it from the taskbar, or when an update or
+  Windows asked it to close, could leave it running with no window.
 - **Post What's Playing to Mastodon.** Playback > Post What's Playing to
   Mastodon... (Alt+Shift+X) writes a post about the song and station and
   opens it for you to change. Nothing is sent until you press Post. The same

@@ -422,6 +422,18 @@ a = Analysis(
         "urllib3_future",
         "jh2",
         "qh3",
+        # The optional AI and SSH packages (2026-12-31). quill.ai_packs and
+        # quill.core.ssh import these lazily and say how to add them when they
+        # are missing. pyproject declares each in its own extra (ai-claude,
+        # ai-openai, ssh), none of which is in [runtime], so they froze in only
+        # because this build machine gained them that day. jsonschema arrives
+        # with claude_agent_sdk, and invoke with paramiko. To ship one, add its
+        # extra to [runtime] and drop it from here.
+        "claude_agent_sdk",
+        "agents",
+        "paramiko",
+        "invoke",
+        "jsonschema",
         # tomli is deliberately NOT excluded, though the 2026-08-18 probe found
         # it broken too (a mypyc-compiled dist whose hashed runtime module never
         # shipped). PyInstaller's setuptools hook aliases the vendored

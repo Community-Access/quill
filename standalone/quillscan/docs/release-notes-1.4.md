@@ -43,10 +43,15 @@ you choose, without card images or contact details.
 
 ## Updates
 
-The planned quiet installer and accessible update-progress improvements
-carry into this 1.4.0 development candidate. No stable release is announced
-by this review document.
+The installer runs quietly, and after Install and restart now a small window
+tells you what the update is doing, step by step.
 
+
+## A newer toolkit, and two fixes
+
+- QUILL Scan is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+- If you close QUILL Scan from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
 
 ## Compatibility and verification
 

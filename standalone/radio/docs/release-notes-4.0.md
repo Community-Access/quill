@@ -27,6 +27,12 @@ failures; Community menu AI commands remain available after Radio rebuilds
 its menus. Fresh online picks still require the authorized publisher to restore
 the website signature.
 
+### A newer toolkit, and two fixes
+
+- Quill Radio is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+- If you close Quill Radio from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
+
 ## Start here
 
 If you only read one part, read this one. Each idea below has its own chapter

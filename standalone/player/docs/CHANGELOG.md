@@ -6,8 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
-## 1.1.0 (development source; not released)
+## 1.1.0
 
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** QUILL Player moves up from wxPython
+  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
+  has moved and your settings carry over.
+- **Closing QUILL Player while one of its windows is waiting for an answer now
+  closes all of it.** Before, closing it from the taskbar, or when an update or
+  Windows asked it to close, could leave it running with no window.
 - **Post What's Playing to Mastodon.** Play > Post What's Playing to
   Mastodon... (Alt+Shift+X) writes a post about the song, book or stream and
   opens it for you to change. Nothing is sent until you press Post. The same
@@ -20,7 +26,7 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
   in or out of explicitly remembered sound setups. Chapter and Bookmark
   navigation controls are deferred while their models stay ready. Native acceptance pending.
 
-- **Explorer playback commands (review candidate).** Windows installed Player adds customizable
+- **Explorer playback commands.** Windows installed Player adds customizable
   classic Play, Play Next, Add to Queue, optional Add to Playlist and recursive
   folder actions. Add to Playlist creates a new M3U8 or copies a safe local
   template to a new destination; originals and the active queue stay intact.

@@ -1,5 +1,18 @@
 # Quill Weather 3.2.0 Release Notes
 
+## 3.2.5
+
+Quill Weather 3.2.5 tells you what an update is doing. After **Install and
+restart now**, a small window titled "Updating Quill Weather" follows the
+update in words and with a progress bar, offers Cancel while stopping is safe,
+and Weather opens again by itself and says "Updated to 3.2.5."
+
+### A newer toolkit, and two fixes
+
+- Quill Weather is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+- If you close Quill Weather from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
+
 ## 3.2.4
 
 Quill Weather 3.2.4 is about trusting what the measurements say. Current

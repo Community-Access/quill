@@ -1,7 +1,5 @@
 # What's new in QUILL Cast 2.1.0
 
-Source review candidate, not a published update.
-
 ## Choose your experience
 
 View > Interface Profiles (Ctrl+Alt+Shift+G) offers Simple, Standard, Advanced
@@ -54,6 +52,12 @@ changed.
 Episode > Post What's Playing to Mastodon... (Alt+Shift+X) writes a post about
 the episode and your place in it and opens it for you to change. Nothing is sent until you press Post. The
 command and its key are the same in QUILL Player, QUILL Cast and Quill Radio.
+
+## A newer toolkit, and two fixes
+
+- QUILL Cast is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+- If you close QUILL Cast from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
 
 ## Easier updates
 

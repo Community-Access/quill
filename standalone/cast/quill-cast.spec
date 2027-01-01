@@ -138,6 +138,12 @@ a = Analysis(
         "magika",
         "azure",
         "openai",
+        # The optional AI and SSH packages: not in [runtime], so they must not
+        # ship just because a build machine has them (see quillville-runtime.spec).
+        "claude_agent_sdk",
+        "agents",
+        "paramiko",
+        "invoke",
         "msal",
         "curl_cffi",
     ],

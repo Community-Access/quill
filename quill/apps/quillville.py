@@ -60,8 +60,8 @@ from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
 
 _TITLE = "QuillVille"
-_VERSION = "1.1.1"
-_BUILD = 3  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_VERSION = "1.2.0"
+_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 _IPC_SLOT = "quillville"
 _DOC_REPO = "quill-quillville"

@@ -253,9 +253,19 @@
 record. <strong>Help &gt; Release Notes</strong> (Ctrl+Alt+R) introduces
 QUILL Cast 2.0. Check <strong>Help &gt; About QUILL Cast</strong> for
 the build you are running.</p>
-<h2 id="210-development-candidate-not-released">2.1.0 development
-candidate (not released)</h2>
+<h2 id="210">2.1.0</h2>
 <ul>
+<li><p><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> QUILL
+Cast moves up from wxPython 4.3.2, the toolkit that draws its windows,
+menus and lists. Nothing you use has moved and your settings carry
+over.</p></li>
+<li><p><strong>Closing QUILL Cast while one of its windows is waiting
+for an answer now closes all of it.</strong> Before, closing it from the
+taskbar, or when an update or Windows asked it to close, could leave it
+running with no window.</p></li>
+<li><p><strong>Messages no longer hold a JAWS braille display.</strong>
+A message shows for the flash time set in JAWS, then the line you were
+reading comes back by itself.</p></li>
 <li><p><strong>Post What’s Playing to Mastodon.</strong> Episode &gt;
 Post What’s Playing to Mastodon… (Alt+Shift+X) writes a post about the
 episode and your place and opens it for you to change. Nothing is sent

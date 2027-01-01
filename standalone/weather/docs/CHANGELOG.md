@@ -6,11 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
-- **Messages no longer hold a JAWS braille display.** A message shows for the
-  flash time set in JAWS, then the line you were reading comes back by itself.
-
 ## [3.2.5]
 
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** Quill Weather moves up from wxPython
+  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
+  has moved and your settings carry over.
+- **Closing Quill Weather while one of its windows is waiting for an answer now
+  closes all of it.** Before, closing it from the taskbar, or when an update or
+  Windows asked it to close, could leave it running with no window.
+- **Messages no longer hold a JAWS braille display.** A message shows for the
+  flash time set in JAWS, then the line you were reading comes back by itself.
 - **Install and restart now says what it is doing.** Quill Weather closes and a small
   window titled "Updating Quill Weather" follows the update in words and with a
   progress bar: waiting for Quill Weather to close, preparing, closing programs,

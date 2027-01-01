@@ -1,7 +1,5 @@
 # What's new in QUILL Player 1.1.0
 
-Development review candidate, not a published update.
-
 ## Return to your listening session
 
 Preferences has a Startup page: restore the last local session paused (default),
@@ -53,6 +51,12 @@ Play yourself after recovery. Real-device verification remains pending.
 Play > Post What's Playing to Mastodon... (Alt+Shift+X) writes a post about
 the song, book or stream and opens it for you to change. Nothing is sent until you press Post. The
 command and its key are the same in QUILL Player, QUILL Cast and Quill Radio.
+
+## A newer toolkit, and two fixes
+
+- QUILL Player is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+- If you close QUILL Player from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
 
 ## Easier updates
 

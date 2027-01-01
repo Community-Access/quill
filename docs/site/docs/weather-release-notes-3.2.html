@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Weather 3.2.0 Release Notes</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,6 +250,24 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-weather-320-release-notes">Quill Weather 3.2.0 Release
 Notes</h1>
+<h2 id="325">3.2.5</h2>
+<p>Quill Weather 3.2.5 tells you what an update is doing. After
+<strong>Install and restart now</strong>, a small window titled
+“Updating Quill Weather” follows the update in words and with a progress
+bar, offers Cancel while stopping is safe, and Weather opens again by
+itself and says “Updated to 3.2.5.”</p>
+<h3 id="a-newer-toolkit-and-two-fixes">A newer toolkit, and two
+fixes</h3>
+<ul>
+<li>Quill Weather is now built on wxPython 4.4.0, the toolkit that draws
+its windows, menus and lists. Nothing you use has moved, and your
+settings carry over.</li>
+<li>If you close Quill Weather from the taskbar while one of its windows
+is waiting for an answer, or an update or Windows closes it, all of it
+closes now. Before, it could keep running with no window.</li>
+<li>With JAWS and a braille display, a message shows for the flash time
+you set in JAWS, then the line you were reading comes back.</li>
+</ul>
 <h2 id="324">3.2.4</h2>
 <p>Quill Weather 3.2.4 is about trusting what the measurements say.
 Current conditions used to come from the first station on the National

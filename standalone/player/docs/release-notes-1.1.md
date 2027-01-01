@@ -1,8 +1,4 @@
-# QUILL Player 1.1.0 release notes (development candidate)
-
-The next Player update is prepared as 1.1.0 build 1, subject to native Windows,
-installer and accessibility verification. The published stable release remains
-1.0.0. These are source-review notes, not a download announcement.
+# QUILL Player 1.1.0 release notes
 
 - Classic Keyboard Mode keeps the main Deck keyboard-only, with independently
   opened Playlist/Equalizer/Library, temporary menu, focus cycling, and searchable F1
@@ -63,7 +59,7 @@ unsafe or unavailable template is not silently shortened. Its original
 playlist, audio files and your current queue are unchanged.
 No original file or playlist is edited by these commands.
 
-This source-review candidate uses the classic, single-item Explorer menu.
+This version uses the classic, single-item Explorer menu.
 Windows multi-selection requires a separate, verified COM batch handler; it is
 not claimed here. Portable, machine-wide installation, modern Windows 11
 menu placement and actual screen-reader/installer acceptance remain review gates.
@@ -72,3 +68,9 @@ Testing: local checkpoint and registration-contract tests cover restoration,
 missing and changed media, explicit autoplay, forgotten state, and associations.
 Actual Windows install/upgrade/uninstall, speech, keyboard, playback and
 default-choice verification remain release gates.
+
+## A newer toolkit, and two fixes
+
+- QUILL Player is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+- If you close QUILL Player from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.

@@ -1,12 +1,26 @@
 # QuillVille 1.1 Release Notes
 
-*Version 1.1.1. Help > About QuillVille shows the exact build you have.*
+*Version 1.2.0. Help > About QuillVille shows the exact build you have.*
 
 You arrow up the list of apps and your screen reader says "not selected"
 instead of the app's name. QuillVille 1.1 fixes that in every list it has. It
 also tells you when the QUILL family adds an app, lets you clear the
 notifications you have read, and shows each download in a window of its own.
 Your apps, settings and choices carry over when you update.
+
+## 1.2.0
+
+QuillVille 1.2.0 runs every app's installer quietly and tells you what it is
+doing: preparing, installing with its percentage, finishing, then the result.
+There are no setup pages to answer. If something fails, it says why and where
+the log is. To see the installers' own pages instead, turn on Options > Show
+Each Installer's Full Setup Window (**Ctrl+Shift+J**).
+
+### A newer toolkit, and two fixes
+
+- QuillVille is now built on wxPython 4.4.0, the toolkit that draws its windows, menus and lists. Nothing you use has moved, and your settings carry over.
+- If you close QuillVille from the taskbar while one of its windows is waiting for an answer, or an update or Windows closes it, all of it closes now. Before, it could keep running with no window.
+- With JAWS and a braille display, a message shows for the flash time you set in JAWS, then the line you were reading comes back.
 
 ## 1.1.1
 
@@ -80,13 +94,13 @@ at each quarter, or every thirty seconds on a slow connection.
 
 ## Getting QuillVille 1.1
 
-Help > Check for Updates offers 1.1.1 to QuillVille 1.0.0 and 1.1.0. QuillVille also
+Help > Check for Updates offers 1.2.0 to QuillVille 1.0.0, 1.1.0 and 1.1.1. QuillVille also
 comes two ways:
 
-- `Quill-QuillVille-Setup-1.1.1.exe` installs QuillVille for you alone, with
+- `Quill-QuillVille-Setup-1.2.0.exe` installs QuillVille for you alone, with
   no administrator rights needed, and adds the shared QuillVille Runtime if it
   is not already on your computer.
-- `Quill-QuillVille-Portable-1.1.1.zip` runs from any folder or USB stick.
+- `Quill-QuillVille-Portable-1.2.0.zip` runs from any folder or USB stick.
 
 To learn the app, open Help > QuillVille User Guide (**Ctrl+F1**), or press F1
 anywhere in QuillVille to hear what the window is for and what the focused

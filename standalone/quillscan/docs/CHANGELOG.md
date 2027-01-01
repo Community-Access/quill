@@ -1,7 +1,15 @@
 # QUILL Scan changelog
 
-## 1.4.0 (development source; not released)
+## 1.4.0
 
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** QUILL Scan moves up from wxPython
+  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
+  has moved and your settings carry over.
+- **Closing QUILL Scan while one of its windows is waiting for an answer now
+  closes all of it.** Before, closing it from the taskbar, or when an update or
+  Windows asked it to close, could leave it running with no window.
+- **Messages no longer hold a JAWS braille display.** A message shows for the
+  flash time set in JAWS, then the line you were reading comes back by itself.
 - **Choose precisely which pages and phone photos to work with.** On Windows
   with wxPython 4.4 or newer, the native checked list lets you select
   non-contiguous rows with Space, Check All, Clear Checks and Invert Checks.

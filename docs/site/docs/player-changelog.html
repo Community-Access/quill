@@ -259,9 +259,16 @@ href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <code>quill</code> package, so a fix lands in both at once;
 <code>standalone/player</code> carries only the wrapper, launcher and
 docs.</p>
-<h2 id="110-development-source-not-released">1.1.0 (development source;
-not released)</h2>
+<h2 id="110">1.1.0</h2>
 <ul>
+<li><p><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> QUILL
+Player moves up from wxPython 4.3.2, the toolkit that draws its windows,
+menus and lists. Nothing you use has moved and your settings carry
+over.</p></li>
+<li><p><strong>Closing QUILL Player while one of its windows is waiting
+for an answer now closes all of it.</strong> Before, closing it from the
+taskbar, or when an update or Windows asked it to close, could leave it
+running with no window.</p></li>
 <li><p><strong>Post What’s Playing to Mastodon.</strong> Play &gt; Post
 What’s Playing to Mastodon… (Alt+Shift+X) writes a post about the song,
 book or stream and opens it for you to change. Nothing is sent until you
@@ -274,15 +281,14 @@ deferred presentation. In Classic EQ, A opts in or out of explicitly
 remembered sound setups. Chapter and Bookmark navigation controls are
 deferred while their models stay ready. Native acceptance
 pending.</p></li>
-<li><p><strong>Explorer playback commands (review candidate).</strong>
-Windows installed Player adds customizable classic Play, Play Next, Add
-to Queue, optional Add to Playlist and recursive folder actions. Add to
-Playlist creates a new M3U8 or copies a safe local template to a new
-destination; originals and the active queue stay intact. A queue without
-a loaded track persists and always restores stopped. Mixed folders and
-local playlists are handled separately. Native Windows acceptance and
-real Explorer multi-selection remain pending; Default apps stays
-independent.</p></li>
+<li><p><strong>Explorer playback commands.</strong> Windows installed
+Player adds customizable classic Play, Play Next, Add to Queue, optional
+Add to Playlist and recursive folder actions. Add to Playlist creates a
+new M3U8 or copies a safe local template to a new destination; originals
+and the active queue stay intact. A queue without a loaded track
+persists and always restores stopped. Mixed folders and local playlists
+are handled separately. Native Windows acceptance and real Explorer
+multi-selection remain pending; Default apps stays independent.</p></li>
 <li><p>Missing playlist tracks remain listed and can be relocated by
 explicit file selection or reviewed exact relative-path mapping. Changes
 preserve order and duplicates and are undoable; the original playlist

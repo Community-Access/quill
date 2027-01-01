@@ -6,6 +6,14 @@ a narrative; this file is the itemized list.
 
 ## 1.2.0
 
+- **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** QuillVille moves up from wxPython
+  4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
+  has moved and your settings carry over.
+- **Closing QuillVille while one of its windows is waiting for an answer now
+  closes all of it.** Before, closing it from the taskbar, or when an update or
+  Windows asked it to close, could leave it running with no window.
+- **Messages no longer hold a JAWS braille display.** A message shows for the
+  flash time set in JAWS, then the line you were reading comes back by itself.
 - **Installers run quietly, and QuillVille says what each one is doing.**
   Install, Update and Repair run the app's installer with no setup pages to
   answer. The download window's line carries on after the download:
