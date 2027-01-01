@@ -1,11 +1,7 @@
 # Chapter 10: The transcript, and what QUILL keeps
 
-## What this chapter covers
-
-A project task is not a stream of chat you have to remember. This chapter
-covers the conversation in the task window, the transcript, which is the whole
-task as a document with a heading for each turn, how to keep a copy, and
-everything QUILL keeps about a project and where.
+Every task is kept as a document you can read by heading. Here is how to open
+it, how to keep a copy, and what else QUILL keeps.
 
 ## The conversation
 

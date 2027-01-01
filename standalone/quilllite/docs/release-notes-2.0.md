@@ -30,13 +30,11 @@ all free. See "Writing by voice".
 lecture becomes a transcript while you get on with something else, and QUILL
 Lite can even work out who was speaking. See "Turning a recording into text".
 
-**You can save a document as speech audio.** File > Export to Speech Audio
-(Alt+F, then H) reads a document or selection into WAV or other audio formats.
-Choose one of the offline or explicitly approved online voices, preview it,
-and save. Markdown and HTML are read as human-readable text. Preview a short
-document passage or a prerecorded voice sample before downloading, use shared
-pronunciation dictionaries and text cleanup, and remember export preferences.
-This is file export, not live Read Aloud.
+**You can save a document as speech audio.** **File > Export to Speech Audio**
+(**Alt+F**, then **H**) turns a document, or the part you selected, into an
+audio file. Use the voices already in Windows, the more natural offline voice
+Phonon, or Google Gemini or ElevenLabs with your own key. See "Saving a
+document as speech audio".
 
 **You can say what you want.** Press **F11**, type "make this bold" or "go to
 line 120", and QUILL Lite does it. See "Say or Type a Command".
@@ -59,6 +57,9 @@ happened".
 **The right word is one key away.** A thesaurus on **Shift+F7**, a dictionary
 on **Alt+F10** that works without the internet, and an AI dictionary that
 reads your word in its own sentence. See "Finding the right word".
+
+**You choose how much is on the menus.** Five profiles, from Notepad to
+Everything, set it in one step. See "Choosing how much QUILL Lite has".
 
 **Tables work everywhere.** **Insert > Table** (**Ctrl+Alt+T**) works in every
 kind of document, and the arrow keys read a table cell by cell. See "Tables in
@@ -138,7 +139,7 @@ A few keys have moved, each for a good reason:
 ## Writing by voice
 
 Dictation is the biggest change in QUILL Lite 2.0, and everything in this
-chapter is in QUILL too, on the same keys. Seven new lessons in **Help >
+chapter is in QUILL too, on the same keys. New lessons in **Help >
 Tutorials** (**Ctrl+Alt+F1**) walk you through it, starting with "Write by
 talking".
 
@@ -366,7 +367,7 @@ name goes to their next turn.
 
 Models on your computer stay the default, and nothing leaves it unless you
 say so. If you would like a cloud service for a particular recording, **Set Up
-Cloud Transcription...** (in **Tools > AI > Accounts and Usage**) connects
+Cloud Transcription...** (in **Tools > Dictation**, or in **Tools > AI > Accounts and Usage** while AI help is on) connects
 Google Gemini, OpenAI or Microsoft Azure with your own key. Before anything is
 sent, you see the estimated cost, the company and its privacy details, and
 you answer Yes or No for each file, with No selected. **Try the First Minute**
@@ -386,6 +387,37 @@ When a job finishes, you hear the result once while you are in QUILL Lite, or
 get a Windows notification while you are in another program. Failures always
 reach you. **Help > Notifications...** keeps earlier results, so you can open a
 finished transcript or go straight to a job that failed.
+
+---
+
+## Saving a document as speech audio
+
+**File > Export to Speech Audio...** (**Alt+F**, then **H**) saves your
+document as an audio file you can play on a phone, a player or another
+computer. Select some text first to save only that part. Markdown and HTML are
+turned into ordinary text, so you do not hear the tags.
+
+- **It works straight away.** The voices that come with Windows need no
+  download and no account, and save as WAV.
+- **Phonon is a more natural voice that works offline.** It is one download of
+  about 75 MB, and you are asked first. Kokoro, Piper, eSpeak NG and your own
+  licensed DECtalk are there too.
+- **WAV needs nothing extra. Other formats need FFmpeg.** Choose **Install
+  FFmpeg...** in the same window once, and MP3, M4A, M4B, OGG, Opus and FLAC
+  join the list.
+- **Listen before you save.** **Preview document audio** reads the start of
+  your document with the voice and speed you chose, and saves nothing.
+- **Online voices are your choice.** Google Gemini and ElevenLabs use your own
+  API key, send your text to that company and may cost money. QUILL Lite asks
+  each time. With an offline voice, your document stays on your computer.
+
+- **You can follow it and stop it.** A progress window shows how it is going,
+  and **Cancel** stops it. If you cancel, or the export fails, your document
+  and any earlier audio file are kept.
+
+This makes a file. It does not read your document aloud while you work. The
+lesson *Save a document as speech audio*, in **Help > Tutorials**
+(**Ctrl+Alt+F1**), takes you through it.
 
 ---
 
@@ -477,44 +509,25 @@ command tools for a project, each use still asks first, but those edits go
 straight to disk rather than through Review AI Changes, so read what you are
 approving.
 
-### Read and navigate an agent conversation your way
+### Read a long AI conversation your way
 
-You can choose how to read an AI conversation instead of making the AI
-choose for you. Ctrl+6 opens **Ask AI a Question**; Ctrl+3 opens **Do a
-Document Task**, or the current project task in the Developer profile.
-In the agent window itself, Ctrl+Shift+L opens **Agent Look** when the
-key is available. Otherwise press F10 and use that window's View menu.
-Keep Classic or choose Answer List, Terminal, Workbench, Outline,
-Document, Changes, Braille-first or Guided where supported. Your
-conversation and unsent instruction stay the same as you change looks.
+In the agent window, **Agent Look** lets you choose how a conversation is laid
+out. Press **Ctrl+Shift+L**, or press **F10** and look in that window's own
+View menu. Keep **Classic**, or try **Answer List**, **Terminal**,
+**Workbench**, **Outline**, **Document**, **Changes**, **Braille-first** or
+**Guided**. Your conversation and anything you have typed stay as they are.
 
-Arrow through messages, read the selected message with Alt+F2, and press
-Alt+F1 for help with the current reading area. F1 describes the focused
-control. In a supported task, **Plan First** lets you read and edit a plan
-before explicitly approving work. A waiting permission always requires
-the task's actual keyboard-accessible decision; selecting a look or
-speaking an approval never authorizes work. Use Sessions to return to an
-open task. Optional local reviewed dictation and optional reply narration
-start off; choose them in the agent window's **Agent voice controls...**.
-Use Ctrl+F9 from the composer where available, review the words, then
-send with the ordinary keyboard control. Brief Me and a reviewed local
-recap are available in supported windows.
+- **Alt+F2** opens the message you are on in a box you can read line by line.
+- **Alt+F1** explains the part of the window you are reading, and **F1** the
+  control you are on.
+- **Plan First** has the AI write a plan before it does any work. You can read
+  the plan, change it, and then say yes or no.
+- **Sessions** takes you back to a task you left open.
+- **Talking to an agent** is optional and starts off. What you say is written
+  down for you to check, and nothing is sent until you send it.
 
-The supported release does not enable automatic voice sending, continuous
-hands-free Ask, global Presenting, a docked instruction composer or true
-detachment, external fork/relay/comparison, atomic restore, winner apply
-or automatic PR repair. It keeps the familiar keyboard reviews and
-explicit decisions. Actual device and screen-reader testing remains
-separate from the software checks.
-
-For exact keyboard navigation see Chapter 10 of the User Guide,
-including local reader keys, the plan review decisions, the distinction
-between Full QUILL's leader chords and QUILL Lite's menu access, and how
-to return to an originating document or task. In a live task, Minimize
-Task (Keep Running) keeps the same native window and task available; it
-does not detach a task or create another composer. In a supported
-project task, Ctrl+3 returns to the existing task for the current project.
-An existing document task remains tied to its original document.
+Nothing the AI wants to change goes ahead until you say so from the keyboard.
+Chapter 10 of the user guide has every key.
 
 ### Your own key
 
@@ -610,7 +623,7 @@ allowance quickly.
 
 **Dictionary Status** (**Alt+Shift+;**) tells you how many words your personal
 dictionary and this document's own list hold, and where they are kept. If you
-would rather not have any of this, turn off **Dictionary and thesaurus** in
+would rather not have any of this, turn off **Dictionary, thesaurus and word prediction** in
 **Customize Features** (**Ctrl+Alt+F10**).
 
 ---
@@ -632,7 +645,7 @@ and below and say what is there, so you no longer hear the whole row at once.
 Arrowing onto a table tells you its shape, such as "Table, 3 rows, 2 columns",
 and each move says only what changed, such as "Column 3, Role: Lead". **Tab**
 and **Shift+Tab** move cell to cell, as in Word, and Tab in the last cell adds
-a row. It works the same with JAWS, NVDA and Narrator, with nothing to install.
+a row. There is nothing to install.
 
 **Navigate > Table** has the eight table keys from QUILL, for the next and
 previous cell (**Ctrl+Alt+Right** and **Ctrl+Alt+Left**), the cell below and
@@ -757,6 +770,10 @@ up blank lines.
 `${choice:Reminder|first|second}` in an abbreviation, and a small form asks
 before the text goes in.
 
+**Post what you wrote.** **Tools > Share** (**Alt+T**, then **V**) sends your
+selection or document to Mastodon, or publishes it to Micro.blog, WriteFreely
+or Ghost. You see it first, and nothing is sent until you choose to send it.
+
 **Document Statistics, pressed twice.** **Document Statistics**
 (**Ctrl+Shift+G**) still says words, lines and characters straight away.
 Press it twice quickly to hear paragraphs, sentences, long sentences, the
@@ -855,6 +872,8 @@ longer says "saved" when it was not.
   replacing each other faster than you can read. The editor also uses the same
   two settings QUILL does to put text in the first braille cell and show the
   selection with dots 7 and 8.
+- **JAWS braille comes back to your line.** A message now shows for the flash
+  time you set in JAWS, and then the line you were reading returns by itself.
 
 ---
 
@@ -940,6 +959,56 @@ lesson, "Your first project task", is waiting in Help > Tutorials.
 
 ---
 
+## Choosing how much QUILL Lite has
+
+**Tools > Customize Features** (**Ctrl+Alt+F10**) has five profiles and 27
+separate switches. Choose a profile and press **Save**. It changes the menus
+too: what it switches off leaves its menu, and its keys stop working. Nothing is
+lost. Choose another profile, or check one switch, and it comes back.
+
+### The five profiles
+
+- **Recommended** is for most people, and is what you start with. It keeps rich
+  text, headings, bookmarks, spell check, the clipboard history, tables and
+  dictation. It leaves off AI help, Scribe for Documents, autocorrect, dated
+  backups, Go To Anything and coding. The menus are nearly full.
+- **Everything** is for people who want every writing tool. It adds all of
+  those except coding. It has the longest menus, including the full AI menu and
+  Scribe for Documents, which can send text or documents online when you ask.
+- **Developer** is for people who write code. It is Recommended plus Coding,
+  with project items on the File, Edit, View and Tools menus. It is new in 2.0.
+- **WordPad** is for letters and other formatted documents. It keeps rich text,
+  headings, tables, spell check and printing. Bookmarks, line tools, the
+  clipboard history, dictation, Markdown and HTML, AI help and the other writing
+  tools go. The menus are about half as long as Recommended's.
+- **Notepad** is for quick notes, logs and settings files. It keeps printing,
+  text size and the Command Palette, and nearly all of the Format menu goes.
+  The menus are about a third as long as Recommended's.
+
+### Four new switches
+
+**Tables**, **Inline notes and highlighted passages**, **Code tools and
+folding** and **Sharing to Mastodon, blogs and Ghost** used to be in every
+profile, with no way to turn them off. Now each has its own switch. All four are
+on in Recommended, Everything and Developer. WordPad keeps only Tables, and
+Notepad turns all four off. Snippets now goes with the clip library, Word
+Prediction with the dictionary, and Replace Jobs with Matches.
+
+**Already using Notepad or WordPad?** The four new switches start on for you.
+Choose the profile again and press **Save** to get the shorter menus. Snippets,
+Word Prediction and Replace Jobs leave at once, because their areas are off in
+those profiles.
+
+### The AI agreement is easier to reach
+
+While AI help is off, the agreement is one item on the Tools menu: **Tools > AI
+Privacy Agreement...** (**Ctrl+Alt+Shift+K**). It used to be two submenus down.
+
+Chapter 11 of the user guide, "Making QUILL Lite yours", lists what each profile
+keeps and removes.
+
+---
+
 ## Menus, help and the Command Palette
 
 **The Command Palette** (**Ctrl+Shift+P**) is now in every profile, WordPad
@@ -955,9 +1024,10 @@ on one to go straight to it. Quill Radio and QUILL Cast have the same box.
 **A full menu bar, even with nothing open.** Close the last document and the
 window still has File, Tools and Help, and QUILL Lite says once how to begin.
 
-**What's New and the guide.** **Help > What's New** opens the full list of
-changes in your browser, and **Open User Guide** (**Ctrl+Shift+F1**) opens the
-guide, both even with no document open. The Compact installation now includes
+**What's New and the guide.** **Help > What's New** opens the short tour of
+this version, **Help > Changelog** opens the full list of changes, and **Open
+User Guide** (**Ctrl+Shift+F1**) opens the guide, all even with no document
+open. The Compact installation now includes
 the documentation.
 
 **Pinned to the taskbar, QUILL Lite opens as itself.** A QUILL Lite pinned from
@@ -972,9 +1042,9 @@ unpin it and pin it again after you update.
 ### Choose Stable, Beta or Dev
 
 New on the Help menu: **Release Channel...**. Every copy stays on **Stable**,
-the version we check with JAWS and NVDA, unless you choose otherwise.
+the finished version, unless you choose otherwise.
 **Beta** gets new features a few weeks early, and **Dev** is the work in
-progress, for testers.
+progress, for people who like to try things first.
 
 Arrowing through the three only explains them. If you choose Beta or Dev, a
 short warning says plainly what could go wrong and how to come back, and
@@ -1043,6 +1113,8 @@ Uninstalling QUILL Lite puts Notepad back.
   arrives, and closing the window cancels it.
 - **QUILL Lite starts sooner**, because everything that is not needed for the
   first document now starts after it.
+- **A newer toolkit underneath.** QUILL Lite is now built on wxPython 4.4.0,
+  which draws its windows and controls. There is nothing for you to do.
 - **Two copies at once** no longer undo each other's preferences.
 - **Closing is tidier.** Documents sent to QUILL Lite while it closes open next
   time, and an error some people saw while exiting is gone.
@@ -1138,21 +1210,22 @@ a time:
 
 - Chapter 7, "Checking your writing", for the thesaurus, Look Up and the AI
   dictionary.
-- Chapter 8, "What you hear", for Activity and Repeat Last Result.
+- Chapter 8, "What you hear", for saving speech audio, braille, Activity and
+  Repeat Last Result.
 - Chapter 9, "Writing by voice", for dictation, speech models and turning a
   recording into text.
 - Chapter 10, "AI help", for Choose Your AI, your own key, your ChatGPT plan,
   GitHub Copilot, Codex and document tasks. QUILL Lite's AI guide covers the
   same ground step by step.
-- Chapter 11, "Making QUILL Lite yours", for Find a setting and for making
-  QUILL Lite your text editor.
+- Chapter 11, "Making QUILL Lite yours", for the five profiles, Find a setting
+  and making QUILL Lite your text editor.
 - Chapter 12, "Your files, updates and QUILL for All", for release channels
   and keeping QUILL Lite up to date.
 - Chapter 17, "Scribe for Documents".
 
-**Help > Tutorials** (**Ctrl+Alt+F1**) has short lessons for the editor, seven
-for dictation, and, in the Developer profile, one for project tasks, if you
-would like a guided start.
+**Help > Tutorials** (**Ctrl+Alt+F1**) has short lessons for the editor, for
+dictation and for saving speech audio, if you would like a guided start. The
+Developer profile adds one for project tasks.
 
 If you get stuck, choose **Help > Get Help from Support** (**Ctrl+Alt+F2**),
 or write to support@community-access.org. A person at Community Access reads

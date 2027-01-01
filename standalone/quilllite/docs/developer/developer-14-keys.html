@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 14: Every developer key</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,13 +250,11 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-14-every-developer-key">Chapter 14: Every developer
 key</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>Every key this manual teaches, in one place: the editor-wide keys,
-then each developer window’s keys, then the code editing keys. Grave is
-the key below Escape, and the QUILL key is
-<code>Ctrl+Shift+Grave</code>. All of these can be changed in the Keymap
-Editor, and the Command Palette (<code>Ctrl+Shift+P</code>) finds every
-command by name, key or none.</p>
+<p>Grave is the key below Escape, and the QUILL key is
+<code>Ctrl+Shift+Grave</code>. You can change any of these in the Keymap
+Editor (Keyboard Manager in QUILL Lite). The Command Palette
+(<code>Ctrl+Shift+P</code>) finds every command by name, key or
+none.</p>
 <h2 id="editor-wide-keys">Editor-wide keys</h2>
 <table>
 <thead>
@@ -394,8 +398,63 @@ All</td>
 <td>Stop</td>
 </tr>
 <tr>
+<td><code>Alt+M</code></td>
+<td>Resume, when a task is paused</td>
+</tr>
+<tr>
+<td><code>Alt+F</code></td>
+<td>Ask First: every step asks again</td>
+</tr>
+<tr>
+<td><code>Alt+V</code></td>
+<td>Activity: the task as an outline</td>
+</tr>
+<tr>
+<td><code>Alt+D</code></td>
+<td>Loaded: what the last turn was sent</td>
+</tr>
+<tr>
+<td><code>Alt+G</code></td>
+<td>Spoken progress: Outcomes, Steps or Quiet</td>
+</tr>
+<tr>
 <td><code>Alt+N</code></td>
 <td>Answer Question, when you left one for later</td>
+</tr>
+</tbody>
+</table>
+<h2 id="review-plan">Review Plan</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Alt+P</code></td>
+<td>Plan text, which you can edit; focus starts here</td>
+</tr>
+<tr>
+<td><code>Alt+N</code></td>
+<td>Planning note, used only by Keep Planning</td>
+</tr>
+<tr>
+<td><code>Alt+S</code></td>
+<td>Approve and Start</td>
+</tr>
+<tr>
+<td><code>Alt+D</code></td>
+<td>Approve, Don’t Start</td>
+</tr>
+<tr>
+<td><code>Alt+K</code></td>
+<td>Keep Planning</td>
+</tr>
+<tr>
+<td>Escape, or <code>Alt+L</code></td>
+<td>Answer later: nothing starts</td>
 </tr>
 </tbody>
 </table>
@@ -789,12 +848,27 @@ Cancel.</p>
 <tr>
 <td>Word Prediction</td>
 <td><code>Ctrl+.</code></td>
-<td>none</td>
+<td><code>Ctrl+.</code></td>
+</tr>
+<tr>
+<td>Check This File</td>
+<td><code>Ctrl+Alt+/</code></td>
+<td><code>Ctrl+Alt+/</code></td>
+</tr>
+<tr>
+<td>Next Problem</td>
+<td><code>Ctrl+Alt+.</code></td>
+<td><code>Ctrl+Alt+.</code></td>
+</tr>
+<tr>
+<td>Previous Problem</td>
+<td><code>Ctrl+Alt+,</code></td>
+<td><code>Ctrl+Alt+,</code></td>
 </tr>
 </tbody>
 </table>
-<p>The Local Git, GitHub, SSH and Developer Console commands have no
-default keys; Chapter 11 says where each one is.</p>
+<p>The Local Git, SSH and Developer Console commands have no default
+keys; Chapter 11 says where each one is.</p>
 <h2 id="where-to-next">Where to next</h2>
 <ul>
 <li>Previous: <a href="developer-13-troubleshooting.html">Chapter 13:

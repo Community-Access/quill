@@ -1,18 +1,13 @@
 # Chapter 12: QUILL Lite differences
 
-## What this chapter covers
-
-Project tasks in QUILL Lite are the same feature as in QUILL, built from the
-same code: the same windows, the same words, the same rules. This chapter
-lists the few places the two editors differ, so you can move between them
-without surprises.
+Project tasks in QUILL Lite are the same feature as in QUILL, with the same
+windows, words and rules. These are the few differences.
 
 ## The same in both
 
 - Every window in Chapter 15, with the same controls and the same access
   keys.
-- Every sentence you hear: QUILL and QUILL Lite cannot word the same moment
-  two ways, because both read their sentences from one place.
+- Every sentence you hear in them.
 - The engines, the project boundary, the permissions, the never list, the
   allow list and the bypass, the checkpoints and Undo Last Turn, the agent
   notes question, coach mode, the transcript and the command output.
@@ -54,9 +49,8 @@ AI**.
 
 - **In QUILL,** Stop Agent and Undo Last Agent Turn are on the QUILL key:
   `Ctrl+Shift+Grave, K` and `Ctrl+Shift+Grave, U`.
-- **In QUILL Lite,** none of the project commands has a key of its own. No
-  chord was free in both editors. You rarely need one: `Ctrl+3` opens the
-  task whenever a project is open, and the task window has a key for
+- **In QUILL Lite,** none of the project commands has a key of its own. You
+  rarely need one: `Ctrl+3` opens the task whenever a project is open, and the task window has a key for
   everything in it. Each menu row has an access letter, and the Command
   Palette (`Ctrl+Shift+P`) finds them all by name.
 
@@ -79,15 +73,12 @@ files in place; QUILL Lite reloads any plain text window.
 
 ## What QUILL Lite does not have
 
-QUILL Lite is the editor-only sibling, so the developer tools that are not
-about editing are QUILL's alone: Local Git and worktrees, GitHub and
-Codespaces, editing over SSH, the Developer Console, Word Prediction, shell
-integration and Validate Agents. QUILL Lite has the folder search, encodings
-and line endings, document language, folding, line comments and the
-indentation tools (Chapter 11).
+These are in QUILL only: Local Git and worktrees, editing over SSH, the
+Developer Console, shell integration and Validate Agents.
 
-QUILL Lite is never ahead of QUILL: anything it gains for coding, QUILL gains
-in the same change.
+QUILL Lite does have the folder search, encodings and line endings, document
+language, folding, line comments, the indentation tools, Word Prediction on
+`Ctrl+.` and language servers (Chapter 11).
 
 ## Where to next
 

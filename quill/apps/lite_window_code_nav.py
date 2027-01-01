@@ -225,8 +225,15 @@ class DocumentCodeNavMixin(ProblemsCommandsMixin):
         self.apply_problems_pane_visibility()  # idempotent; here before the check
 
     def apply_problems_pane_visibility(self) -> None:
-        """Match the pane to the setting; built only the first time it shows."""
-        shown = bool(getattr(self.app.settings, "problems_pane_visible", False))
+        """Match the pane to the setting; built only the first time it shows.
+
+        Hidden while Code tools is off, whose menu holds the only way to close
+        it; the setting is kept, so the pane returns with the feature.
+        """
+        enabled = getattr(self.app, "feature_enabled", None)
+        shown = bool(getattr(self.app.settings, "problems_pane_visible", False)) and (
+            not callable(enabled) or bool(enabled("code_tools"))
+        )
         pane = self._problems_pane(create=shown)
         if pane is None or pane.is_shown() == shown:
             return

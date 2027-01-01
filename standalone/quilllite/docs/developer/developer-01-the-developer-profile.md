@@ -1,11 +1,7 @@
 # Chapter 1: Turning on the Developer profile
 
-## What this chapter covers
-
-Nothing in this manual appears until you ask for it. This chapter shows you
-how to turn the coding tools on in QUILL and in QUILL Lite, what the
-Developer profile changes area by area, how to get the tools without the rest
-of the profile, and what happens when you turn them off again.
+Nothing in this manual appears until you ask for it. Here is how to turn the
+coding tools on, and off again, in QUILL and in QUILL Lite.
 
 ## Why there is a profile at all
 
@@ -31,9 +27,6 @@ Any of these does it:
 - **Tools > Customize and Support > Profiles and Features...**, then choose
   **Developer**.
 
-The profile used to be called Developer and Power Text. Your saved settings
-still know it by its old id, so nothing you set before is lost.
-
 **Full Quill** turns the coding tools on too, because its promise is
 everything.
 
@@ -49,7 +42,7 @@ accident.
 
 Open **Tools > Customize Features...** (`Ctrl+Alt+F10`) and choose the
 **Developer** profile. It is Recommended plus one area, **Coding: project
-tasks with an AI**: twenty of the 24 areas.
+tasks with an AI**: 22 of the 27 areas.
 
 To keep your current profile and add coding alone, check **Coding: project
 tasks with an AI** in the same window.
@@ -66,10 +59,9 @@ leaves that area off, as Recommended does. So in QUILL Lite, check **AI help**
 in Customize Features as well. Until you do, a project task says "AI help is
 switched off. Turn it on in Tools, Customize Features."
 
-The area's name talks about QUILL's servers because that is where the free AI
-sends your text. A project task never runs on the free AI. With GitHub
-Copilot, Codex or your own key, your text goes to that service and not to
-QUILL's.
+A project task never runs on the free AI, so its text does not go to QUILL's
+servers. It goes to the AI you chose: your ChatGPT plan, GitHub Copilot, Codex
+or your own key.
 
 ## In QUILL, Use Artificial Intelligence must be on
 
@@ -88,23 +80,17 @@ These are on only in Developer and Full Quill:
   coach mode, the transcript and command output, Commands Allowed in This
   Project, and Engine Tools for This Project. Chapters 2 to 10 are about
   these.
-- **Local Git.** Everything under **Tools > Git and GitHub > Local Git**:
-  Uncommitted Changes, Switch Branch, stashes, bisect, Resolve Conflicts,
-  Interactive Rebase, and Worktrees. Who Changed This Line? needs the profile
-  too; it is on **GitHub > From This Line**.
-- **GitHub.** Opening and saving files on GitHub, the GitHub Items viewer,
-  the repository administration commands under **Tools > Git and GitHub >
-  GitHub**, and Codespaces. These need **GitHub Remote Access**, which
-  depends on Developer Tools.
+- **Local Git.** Everything under **Tools > Local Git**: Uncommitted Changes,
+  Switch Branch, stashes, Who Changed This Line?, bisect, Resolve Conflicts,
+  Interactive Rebase, and Worktrees.
 - **The Developer Console,** the Python and TypeScript consoles under
   **Tools > Advanced > Developer Console**.
-- **Word Prediction** (`Ctrl+.`), which is on but quiet in the Developer
-  profile.
+- **Word Prediction As You Type**, which is on but quiet in the Developer
+  profile. Word Prediction itself (`Ctrl+.`) is in every profile.
 - **Validate Agents,** the agent standards check, reached from an agent in
   the AI Library.
 
-The Developer profile also keeps what Developer and Power Text always had:
-regular expressions, formatting, macros, links, document analysis, OCR,
+The Developer profile also has regular expressions, formatting, macros, links, document analysis, OCR,
 shell integration and the Keymap Editor on; Read Aloud, watch folders, the
 character inspector and cleanup on but quiet. "Quiet" means the feature works
 and stays out of the way.
@@ -121,7 +107,7 @@ leave again when you choose another profile:
 - **Tools > AI:** Do a Project Task..., Explain Last Turn and Engine Tools for
   This Project...
 
-QUILL Lite has no Git, GitHub, SSH or Developer Console. Chapter 12 has the
+QUILL Lite has no Git, SSH or Developer Console. Chapter 12 has the
 rest of the differences.
 
 ### The tutorial

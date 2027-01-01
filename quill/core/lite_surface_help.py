@@ -118,7 +118,7 @@ PURPOSES: dict[str, str] = {
         "The agreement, in full, before anything is sent. Read it with the "
         "arrow keys. I Agree turns AI help on; No Thanks leaves it off and "
         "changes nothing else. You can read this again, or withdraw it, from "
-        "Tools, AI, Privacy Agreement at any time."
+        "the Tools menu at any time, or with Control Alt Shift K."
     ),
     "Summary": (
         "What the AI sent back. It is read-only on purpose: nothing goes into "

@@ -158,17 +158,25 @@ def test_no_sessions_is_no_streak_and_says_nothing() -> None:
 
 # -- C8: the year ------------------------------------------------------------
 
+#: A year that is over, so these do not depend on today's date: counted back
+#: from today, every one of them failed in the first days of January.
+_YEAR = datetime.now().astimezone().year - 1
+
+
+def _in_june(day: int) -> datetime:
+    return datetime(_YEAR, 6, day, 12, 0).astimezone()
+
 
 def test_a_year_with_nothing_in_it_reports_nothing() -> None:
     assert year_in_review([], 2026) == ""
 
 
 def test_the_report_is_sentences_with_the_numbers_the_log_holds() -> None:
-    year = datetime.now().astimezone().year
+    year = _YEAR
     sessions = [
-        _Session(_at(1), seconds=3600, completed=True),
-        _Session(_at(2), seconds=1800, speed=1.5),
-        _Session(_at(3), seconds=900, key="show-2"),
+        _Session(_in_june(1), seconds=3600, completed=True),
+        _Session(_in_june(2), seconds=1800, speed=1.5),
+        _Session(_in_june(3), seconds=900, key="show-2"),
     ]
     text = year_in_review(sessions, year, {"show-1": "Blind Abilities", "show-2": "Jazz"})
     assert f"Your {year} in listening." in text
@@ -180,14 +188,14 @@ def test_the_report_is_sentences_with_the_numbers_the_log_holds() -> None:
 
 
 def test_a_trim_nobody_measured_is_omitted_rather_than_shown_as_zero() -> None:
-    year = datetime.now().astimezone().year
-    text = year_in_review([_Session(_at(1), seconds=3600)], year, {"show-1": "A Show"})
+    year = _YEAR
+    text = year_in_review([_Session(_in_june(1), seconds=3600)], year, {"show-1": "A Show"})
     assert "Trimming silence" not in text
 
 
 def test_a_measured_trim_is_reported() -> None:
-    year = datetime.now().astimezone().year
-    sessions = [_Session(_at(1), seconds=3600, trimmed_seconds=600.0)]
+    year = _YEAR
+    sessions = [_Session(_in_june(1), seconds=3600, trimmed_seconds=600.0)]
     assert "Trimming silence saved you" in year_in_review(sessions, year, {})
 
 
@@ -200,8 +208,8 @@ def test_only_the_chosen_year_counts() -> None:
 
 
 def test_a_show_no_longer_in_the_library_is_named_honestly() -> None:
-    year = datetime.now().astimezone().year
-    text = year_in_review([_Session(_at(1), seconds=600)], year, {})
+    year = _YEAR
+    text = year_in_review([_Session(_in_june(1), seconds=600)], year, {})
     assert "no longer in your library" in text
 
 

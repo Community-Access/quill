@@ -333,12 +333,12 @@ def test_a_description_says_how_many_areas_it_leaves_on() -> None:
         17: "seventeen",
         18: "eighteen",
         20: "Twenty",
-        22: "twenty-two",
     }
     for profile in PROFILES:
         on = len(AREAS) - len(profile.disabled)
-        spelled = words.get(on, str(on))
-        assert spelled.lower() in profile.description.lower(), (
+        text = profile.description.lower()
+        spelled = words.get(on, str(on)).lower()
+        assert spelled in text or f"{on} of the {len(AREAS)}" in text, (
             f"{profile.id} keeps {on} areas and does not say so: {profile.description!r}"
         )
 

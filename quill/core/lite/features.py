@@ -104,9 +104,10 @@ AREAS: tuple[AppArea, ...] = (
     ),
     AppArea(
         "clipboard",
-        "Copy Tray and the clip library",
+        "Copy Tray, clip library and snippets",
         "Edit > Clipboard: numbered clipboard slots, a collector that gathers "
-        "several copies into one, and a library of clips you have kept. "
+        "several copies into one, and a library of clips you have kept. Tools > "
+        "Snippets, text you save once and insert again, goes with it. "
         "Preferences can also have it keep every copy automatically, which is "
         "off until you ask. Cut, Copy, Paste and Paste Text Only stay available "
         "either way.",
@@ -143,14 +144,15 @@ AREAS: tuple[AppArea, ...] = (
     ),
     AppArea(
         "dictionary",
-        "Dictionary and thesaurus",
+        "Dictionary, thesaurus and word prediction",
         "Tools > Look Up Word (Alt+F10) and Tools > Thesaurus (Shift+F7), and "
         "the two submenus on the word you are on: every sense of the word, "
         "replacements already in the form the sentence needs, opposites, and a "
         "spoken summary. Works offline from the word list that ships with QUILL "
         "Lite. Look Up can also ask three free online services for definitions "
         "and an encyclopedia summary, but only after you switch that on in its "
-        "window, and then it sends the word alone.",
+        "window, and then it sends the word alone. Edit > Word Prediction goes "
+        "with them.",
     ),
     AppArea(
         "autoformat",
@@ -184,7 +186,7 @@ AREAS: tuple[AppArea, ...] = (
         "Matches and wider searches",
         "Edit > Matches: list every occurrence of what you searched for in one "
         "window, and count them. With them go Find in Open Documents, Search in "
-        "Files and Replace Across Files, which are rows of the Edit menu itself. "
+        "Files, Replace Across Files and Replace Jobs, which are in the Edit menu. "
         "Find, Find Next and Replace stay available either way -- this is the "
         "part that answers 'how many' and 'where else' rather than 'take me to "
         "the next one'.",
@@ -219,6 +221,37 @@ AREAS: tuple[AppArea, ...] = (
         "size only; it changes nothing about the file and nothing about what a "
         "screen reader says.",
     ),
+    AppArea(
+        "tables",
+        "Tables",
+        "Insert > Table, and Navigate > Table: read a table cell by cell with the "
+        "arrow keys, add and delete rows and columns, and tidy the text of one. "
+        "Turning it off changes no table you already have.",
+    ),
+    AppArea(
+        "notes",
+        "Inline notes and highlighted passages",
+        "Tools > Inline Notes: leave yourself a note at a place in the document, "
+        "and move between notes. Navigate > Highlighted Passages moves between "
+        "highlights. Notes you have already made stay where they are, and come "
+        "back when you turn this on again.",
+    ),
+    AppArea(
+        "code_tools",
+        "Code tools and folding",
+        "Navigate > Code and View > Problems: move by block and indent, check a "
+        "file for mistakes, and hear parameter hints. Folding sections goes with "
+        "them. No AI is used. Project tasks with an AI are a separate feature, "
+        "called Coding.",
+    ),
+    AppArea(
+        "share",
+        "Sharing to Mastodon, blogs and Ghost",
+        "Tools > Share: post what you wrote to Mastodon, or publish it to "
+        "WriteFreely, Micro.blog or Ghost. Nothing is sent until you choose to. "
+        "Turning this off does not sign you out: to do that, use Sign Out in the "
+        "same menu first.",
+    ),
     # The description is the consent notice. Somebody arriving on this row in
     # the features list hears the whole trade before anything is switched on,
     # rather than meeting it later in a dialog they have to get past to reach
@@ -250,10 +283,10 @@ AREAS: tuple[AppArea, ...] = (
     AppArea(
         "dictation",
         "Dictation",
-        "Tools > Dictation: speak into the document through Windows' own speech "
-        "recognition, and choose the microphone it listens on. Nothing is "
-        "recorded and nothing leaves this computer; the microphone is open only "
-        "while Dictation On is checked.",
+        "Tools > Dictation: speak into the document, choose the microphone, and "
+        "turn a recording into text. Your speech stays on this computer unless you "
+        "set up an online service and choose it. The microphone is open only while "
+        "Dictation On is checked.",
     ),
     AppArea(
         "coding",
@@ -318,7 +351,7 @@ PROFILES: tuple[AppProfile, ...] = (
     AppProfile(
         "recommended",
         "Recommended",
-        "What a new install is: seventeen of the 23 areas on. Five of the six "
+        "What a new install is: 21 of the 27 areas on. Five of the six "
         "left off are the ones that would be wrong on by default rather than "
         "merely unused -- autocorrect rewriting a configuration file's quotes, "
         "backups quietly filling a folder, a second 'go to' front door "
@@ -334,7 +367,7 @@ PROFILES: tuple[AppProfile, ...] = (
     AppProfile(
         "everything",
         "Everything",
-        "Twenty-two of the 23 areas on: every writing area, including the five a new "
+        "26 of the 27 areas on: every writing area, including the five a new "
         "install leaves off. Coding stays off; that is the Developer profile. "
         # Not "and capitalise your sentences": the area description three
         # hundred lines up was corrected for saying so and this one was
@@ -360,8 +393,8 @@ PROFILES: tuple[AppProfile, ...] = (
         "AI makes. Open a folder as a project and Ctrl+3 works on the whole "
         "project instead of one document. Nothing the agent proposes is written "
         "until you accept it, no command runs until you allow it, and Undo Last "
-        "Turn puts every file back. Eighteen of the 23 areas: Recommended's "
-        "seventeen and Coding, which no other profile has.",
+        "Turn puts every file back. 22 of the 27 areas: Recommended's "
+        "21 and Coding, which no other profile has.",
         frozenset(DEFAULT_OFF - {"coding"}),
     ),
     AppProfile(
@@ -372,7 +405,7 @@ PROFILES: tuple[AppProfile, ...] = (
         "spacing -- and none of the writing tools behind them. No line "
         "operations, no clipboard history, no bookmarks, no abbreviations. "
         "Ctrl+N makes a rich text document, which is the half of this name a "
-        "list of menus cannot say. Six of the 23 areas, plus a spell checker "
+        "list of menus cannot say. Tables stay too. 7 of the 27 areas, with a spell checker "
         "WordPad never had, and the command palette, which every profile "
         "keeps because it is how a command is found.",
         frozenset({
@@ -382,6 +415,7 @@ PROFILES: tuple[AppProfile, ...] = (
             "bookmarks",
             "character_info",
             "clipboard",
+            "code_tools",
             "coding",
             "dictation",
             # WordPad has never had a dictionary or thesaurus, and the
@@ -401,7 +435,9 @@ PROFILES: tuple[AppProfile, ...] = (
             # Neither program ever made a form, or took a payment through one.
             "markup",
             "matches",
+            "notes",
             "selection",
+            "share",
             "tools",
         }),
         # Rich text is what WordPad is, so Ctrl+N makes one.
@@ -411,12 +447,12 @@ PROFILES: tuple[AppProfile, ...] = (
         "notepad",
         "Notepad",
         "The smallest QUILL Lite gets, and the one most people are replacing "
-        "something with. Three of the 23 areas: printing, text size and the "
+        "something with. 3 of the 27 areas: printing, text size and the "
         "command palette, which every profile keeps because it is how a "
-        "command is found. No "
-        "Format menu, no headings, no bookmarks, no line tools, no clipboard "
-        "history, no spell check -- nothing Notepad does not have, which is the "
-        "point of choosing it. Ctrl+N makes a plain text document. What stays "
+        "command is found. Almost "
+        "no Format menu, no headings, no bookmarks, no line tools, no clipboard "
+        "history, no spell check, no tables, notes, code tools or sharing. "
+        "Ctrl+N makes a plain text document. What stays "
         "that Notepad users will not expect: File Encoding and Line Endings, "
         "because getting a file to save back exactly as it arrived is most of "
         "what a Notepad replacement is for, and Find, Replace and Go To Line, "
@@ -428,6 +464,7 @@ PROFILES: tuple[AppProfile, ...] = (
             "bookmarks",
             "character_info",
             "clipboard",
+            "code_tools",
             "coding",
             "dictation",
             "dictionary",
@@ -441,14 +478,17 @@ PROFILES: tuple[AppProfile, ...] = (
             # Neither program ever made a form, or took a payment through one.
             # Markdown bold in a .md would be a genuine improvement on Notepad,
             # which is exactly why it is off here: this profile's promise is
-            # "nothing Notepad does not have", and a profile that quietly keeps
+            # to leave the extras out, and a profile that quietly keeps
             # the good extra is a profile whose name has stopped being true.
             # Recommended has it on, and is one click away.
             "markup",
             "matches",
+            "notes",
             "rich_text",
             "selection",
+            "share",
             "spelling",
+            "tables",
             "tools",
         }),
         # Turning the Format menu off is only half of "Notepad": the other half

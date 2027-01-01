@@ -1,12 +1,7 @@
 # Chapter 9: Coach mode and explanations
 
-## What this chapter covers
-
-QUILL's project tasks are meant for people learning to code as much as for
-people who already do. This chapter covers coach mode, where the agent teaches
-and you type; Explain Last Turn, which asks the agent what it did and why;
-Why This Change? for one change; and the plain-language errors every task
-gives you.
+In coach mode, the agent teaches and you type. You can also ask it to explain
+what it did, in any turn.
 
 ## Coach mode
 

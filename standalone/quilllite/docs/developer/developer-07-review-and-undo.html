@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 7: Reviewing changes, and undoing a turn</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,12 +250,8 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-7-reviewing-changes-and-undoing-a-turn">Chapter 7:
 Reviewing changes, and undoing a turn</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
 <p>Nothing the agent proposes reaches your disk until you accept it, and
-one command puts a whole turn back. This chapter covers Review Changes
-for one file or many, how each change is read to you, what happens to
-files you have open, the checkpoints QUILL keeps under every turn, Undo
-Last Agent Turn, and what to do when undo refuses.</p>
+one command puts a whole turn back.</p>
 <h2 id="when-review-changes-opens">When Review Changes opens</h2>
 <p>The agent’s edits, new files, deletions and renames collect as
 proposals. <strong>Review Changes</strong> opens by itself:</p>
@@ -259,8 +261,8 @@ you accepted;</li>
 <li>when a turn ends with changes still waiting.</li>
 </ul>
 <p>There is no separate command to open it. If you are in another window
-when it is ready, you hear “The project task is waiting for you. Press
-Ctrl+3 to answer.” once, and it opens when you come back to the task
+when it is ready, you hear “The project task is waiting for your answer,
+in its own window.” once, and it opens when you come back to the task
 window.</p>
 <h2 id="the-file-list">The file list</h2>
 <p>Focus starts in <strong>Files</strong> (<code>Alt+F</code>): one row
@@ -275,8 +277,6 @@ chosen:</p>
 </ul>
 <p>Every proposed change starts out taken, so if the agent got it right,
 Apply Accepted Changes (<code>Alt+Y</code>) is all you need.</p>
-<p>The row says its state in words rather than with a check box, because
-a check-list box’s state is not read as you arrow through it.</p>
 <ul>
 <li><strong>Space</strong> on a row takes the whole file, or leaves it
 if it was all taken.</li>
@@ -346,9 +346,11 @@ nothing, so nothing is ever written by accident.</p>
 <p>Apply Accepted Changes writes everything you accepted together, and
 only after QUILL has kept its copy of the project for Undo Last Turn. If
 one file cannot be written partway through, the whole set is rolled
-back, so you never end up with half a turn. The agent is then told
-exactly what you accepted, for example “Accepted 2 of 3 changes in
-cli.py”.</p>
+back, so you never end up with half a turn. If a file was changed after
+the agent proposed its edit, by you or by another program, nothing is
+applied and QUILL names the file, for example “cli.py has changed since
+this edit was proposed”. The agent is then told exactly what you
+accepted, for example “Accepted 2 of 3 changes in cli.py”.</p>
 <h2 id="files-you-have-open">Files you have open</h2>
 <p>When a turn changes a file you have open, QUILL reloads the open copy
 in place, with your cursor where it was, and you hear one line, such as
@@ -381,7 +383,8 @@ stashes.</li>
 them.</li>
 <li>QUILL keeps the last 10 turns of each project, and sweeps older
 copies.</li>
-<li>A file bigger than 5 MB is not copied, so it cannot be undone. A
+<li>A file bigger than 5 MB is not copied, so it cannot be undone. Undo
+Last Turn leaves it exactly as it is now and tells you its name. A
 snapshot covers up to 5,000 files.</li>
 <li>Nothing is ever sent anywhere.</li>
 </ul>
