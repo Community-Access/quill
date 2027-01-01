@@ -1,12 +1,8 @@
 # Chapter 14: Every developer key
 
-## What this chapter covers
-
-Every key this manual teaches, in one place: the editor-wide keys, then each
-developer window's keys, then the code editing keys. Grave is the key below
-Escape, and the QUILL key is `Ctrl+Shift+Grave`. All of these can be changed
-in the Keymap Editor, and the Command Palette (`Ctrl+Shift+P`) finds every
-command by name, key or none.
+Grave is the key below Escape, and the QUILL key is `Ctrl+Shift+Grave`. You can
+change any of these in the Keymap Editor (Keyboard Manager in QUILL Lite). The
+Command Palette (`Ctrl+Shift+P`) finds every command by name, key or none.
 
 ## Editor-wide keys
 
@@ -49,7 +45,23 @@ menu row has an access letter.
 | `Alt+L` | Engine Tools... |
 | `Alt+K` | Allowed for This Task...: what you allowed, with Remove and Remove All |
 | `Alt+T` | Stop |
+| `Alt+M` | Resume, when a task is paused |
+| `Alt+F` | Ask First: every step asks again |
+| `Alt+V` | Activity: the task as an outline |
+| `Alt+D` | Loaded: what the last turn was sent |
+| `Alt+G` | Spoken progress: Outcomes, Steps or Quiet |
 | `Alt+N` | Answer Question, when you left one for later |
+
+## Review Plan
+
+| Key | What it does |
+|---|---|
+| `Alt+P` | Plan text, which you can edit; focus starts here |
+| `Alt+N` | Planning note, used only by Keep Planning |
+| `Alt+S` | Approve and Start |
+| `Alt+D` | Approve, Don't Start |
+| `Alt+K` | Keep Planning |
+| Escape, or `Alt+L` | Answer later: nothing starts |
 
 ## Review Changes
 
@@ -166,9 +178,12 @@ Used for an engine's own tools, when you have checked any.
 | File Format / File Encoding and Line Endings | `Ctrl+Alt+E` | `Ctrl+Alt+E` |
 | Search in Files | `Ctrl+Alt+Shift+F` | `Ctrl+Alt+Shift+F` |
 | Replace Across Files | `Ctrl+Shift+R` | `Ctrl+Shift+R` |
-| Word Prediction | `Ctrl+.` | none |
+| Word Prediction | `Ctrl+.` | `Ctrl+.` |
+| Check This File | `Ctrl+Alt+/` | `Ctrl+Alt+/` |
+| Next Problem | `Ctrl+Alt+.` | `Ctrl+Alt+.` |
+| Previous Problem | `Ctrl+Alt+,` | `Ctrl+Alt+,` |
 
-The Local Git, GitHub, SSH and Developer Console commands have no default
+The Local Git, SSH and Developer Console commands have no default
 keys; Chapter 11 says where each one is.
 
 ## Where to next

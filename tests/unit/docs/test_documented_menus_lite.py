@@ -51,14 +51,10 @@ ALLOW: dict[str, str] = {
         "QUILL's menu, named beside QUILL Lite's own Tools > Dictation for comparison"
     ),
     "path:tools > speech > live": "the same QUILL path, wrapped across two lines",
-    "path:tools > git and github > local git": (
-        "QUILL's menu, named in the Developer profile to say QUILL Lite has no Local Git"
-    ),
     "path:edit > insert": "history: where Insert's rows lived before the Insert menu",
     "path:tools > customize and support > bring my quill lite settings": (
         "QUILL's menu: the guide is telling the reader how to move settings across"
     ),
-    "path:file > file": "QUILL's File > File Encoding window, named as the same window",
     "path:tools > writing": "history: QUILL's Tools menu as it was named in that release",
     "path:tools > open quill studio": (
         "release-gated: shown only once Studio is released, which the paragraph says"

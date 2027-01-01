@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 10: The transcript, and what QUILL keeps</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,12 +250,8 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-10-the-transcript-and-what-quill-keeps">Chapter 10: The
 transcript, and what QUILL keeps</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>A project task is not a stream of chat you have to remember. This
-chapter covers the conversation in the task window, the transcript,
-which is the whole task as a document with a heading for each turn, how
-to keep a copy, and everything QUILL keeps about a project and
-where.</p>
+<p>Every task is kept as a document you can read by heading. Here is how
+to open it, how to keep a copy, and what else QUILL keeps.</p>
 <h2 id="the-conversation">The conversation</h2>
 <p><strong>Conversation</strong> (<code>Alt+C</code>) in the task window
 is the live, read-only record of the task: what you asked, the plan,

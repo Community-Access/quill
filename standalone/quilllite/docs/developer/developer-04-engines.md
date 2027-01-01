@@ -1,12 +1,7 @@
 # Chapter 4: Engines, and choosing one
 
-## What this chapter covers
-
 The engine is the AI that does the work: it plans, reads, proposes changes and
-asks to run commands. This chapter covers the ones that can run a project
-task, how to choose one, what each costs and where your text goes, why every
-engine behaves the same in front of you, and how to let an engine use its own
-tools as well as QUILL's, if you want that.
+asks to run commands.
 
 ## Which AI can run a project task
 
@@ -23,20 +18,18 @@ tasks: no." These say yes:
   Copilot runtime QUILL ships with. "Billed to your Copilot plan."
 - **Codex, for tasks.** Runs on your ChatGPT plan, through OpenAI's Codex
   app server. "Runs tasks on your ChatGPT plan."
-- **My own key, with Anthropic Claude.** QUILL drives Claude through the
-  Claude Agent SDK on your own Anthropic key, which goes only to the SDK's own
-  process. Claude's own tools are all turned off; only QUILL's project tools
-  are open to it. Billed per request to your own key.
+- **My own key, with Anthropic Claude.** QUILL runs Claude through the Claude
+  Agent SDK on your own Anthropic key. Claude's own tools are all turned off;
+  only QUILL's project tools are open to it. Billed per request to your own
+  key.
+- **My own key, with OpenAI, Google Gemini, OpenRouter, Ollama Cloud or a
+  custom OpenAI-compatible service.** The model you choose must be able to use
+  tools. Billed to your own key, and no GitHub Copilot sign-in is needed.
 - **My own key, with Ollama on this computer.** Practice mode. QUILL labels it
   "Practice, on this computer. Nothing is sent. Slower and less capable." QUILL
   runs the task loop itself and talks only to Ollama on your own computer.
 
-These say no, and do not run tasks:
-
-- **QUILL's free AI.** It answers questions about a selection, but never runs
-  an agent.
-- **My own key** with any other provider: OpenAI, Google Gemini, OpenRouter,
-  Ollama Cloud or a service of your own. These answer in text only.
+**QUILL's free AI** says no. It helps with your writing, but never runs a task.
 
 If you chose a specific AI that cannot run tasks, nothing is sent: QUILL tells
 you and offers to switch. You can instead choose **Auto** in Choose Your AI.
@@ -55,13 +48,12 @@ failure because the provider may already have performed an approved action.
 
 Some plain advice:
 
-- **Already pay for Copilot?** Start there. It is the main path, and the one
-  most tested.
+- **Already pay for Copilot?** Start there.
 - **Have a ChatGPT plan?** Sign in to it and it runs tasks too, with no key
   to look after. Codex runs tasks on the same plan, through OpenAI's own
   program, and is being verified on real plans.
-- **Have an Anthropic key?** Claude works well for code, and you pay per
-  request.
+- **Have your own key?** It runs tasks on a model that can use tools, and you
+  pay per request.
 - **Learning, teaching a class, or want to try without an account?** Ollama
   on this computer. It needs Ollama installed with a model that can use tools,
   and it makes more mistakes. Nothing leaves your computer.
@@ -71,7 +63,7 @@ Some plain advice:
 By default, QUILL gives every engine the same project tools and keeps the
 engine's own file and shell tools off. You can enable selected vendor tools for
 one project in **Engine Tools for This Project...**; each use still needs
-approval. This changes how some safety guarantees work:
+approval. Whichever engine you choose:
 
 - every change made with QUILL's tools waits in Review Changes before it
   reaches your disk; a vendor edit tool writes directly to disk;
@@ -92,8 +84,8 @@ from what the model says it did.
 - **Codex** runs with a read-only sandbox, asks for approval of anything
   untrusted, and has its built-in tools off. Its file changes arrive as a
   unified diff, which goes to Review Changes like any other.
-- **Claude** gets QUILL's tools as a set named `quill`. Every one of Claude's
-  own tools is denied by name.
+- **Claude** gets QUILL's tools only. Every one of Claude's own tools is
+  refused.
 - **My ChatGPT plan** runs in QUILL's own loop, the same one Ollama uses, and
   is offered only QUILL's tools. If your plan's usage limit is reached, the
   task pauses with the limit sound; QUILL cannot tell when the limit resets.
@@ -136,8 +128,7 @@ So:
   only;
 - each use still asks you, in **Allow This Step?**, which says "The engine's
   own shell tool:" and what it wants;
-- a tool you did not check is refused without asking you, and the refusal is
-  logged as something that should not have happened;
+- a tool you did not check is refused without asking you;
 - a turn with any of them on says so in the conversation and under the
   transcript's Plan heading: "Also on for this project: GitHub Copilot's own
   tools: ..."
@@ -147,8 +138,8 @@ copy of the project before the turn first changes anything.
 
 For an engine with no tools of its own to offer, the window does not open and
 you hear "This engine offers no tools of its own here." That is what you hear
-with Ollama, and, in this version, with Claude on your own key too: its tools
-are listed in this chapter but the window does not yet offer them.
+with anything on your own key, Ollama included. That goes for Claude too: its
+tools are listed above, but this version's window does not yet offer them.
 
 ## What is never available, whatever you choose
 

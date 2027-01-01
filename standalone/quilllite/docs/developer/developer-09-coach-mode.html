@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 9: Coach mode and explanations</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,12 +250,8 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-9-coach-mode-and-explanations">Chapter 9: Coach mode and
 explanations</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>QUILL’s project tasks are meant for people learning to code as much
-as for people who already do. This chapter covers coach mode, where the
-agent teaches and you type; Explain Last Turn, which asks the agent what
-it did and why; Why This Change? for one change; and the plain-language
-errors every task gives you.</p>
+<p>In coach mode, the agent teaches and you type. You can also ask it to
+explain what it did, in any turn.</p>
 <h2 id="coach-mode">Coach mode</h2>
 <p><strong>Coach mode</strong> (<code>Alt+A</code>) is a check box in
 the task window. When it is checked:</p>

@@ -1,11 +1,7 @@
 # Chapter 5: Permissions, the allow list and the bypass
 
-## What this chapter covers
-
-This chapter is the whole permission model in one place: what the agent may
-do without asking, what it must ask for, what it can never do, the per-project
-allow list, the deliberate bypass, and what QUILL honestly cannot stop on
-Windows. It also explains why each rule is the way it is.
+Here is what the agent may do without asking, what it must ask for, what it can
+never do, and what QUILL cannot stop.
 
 ## The short version
 

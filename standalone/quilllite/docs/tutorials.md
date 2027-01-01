@@ -1,8 +1,8 @@
 # QUILL Lite Tutorials
 
-Welcome. There are 17 short lessons here, about 86 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
+Welcome. There are 18 short lessons here, about 91 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
 
-This page is the lessons written out, so you can read them anywhere. If you would rather be walked through, open **Help > Tutorials... (Ctrl+Alt+F1)** in QUILL Lite. It does a step for you when you ask, and moves on by itself once it hears you have done one.
+This page is the lessons written out, so you can read them anywhere. If you would rather be walked through, open **Help > Tutorials... (Ctrl+Alt+F1)** in QUILL Lite. It does a step for you when you ask, and you press Next when you are ready.
 
 The keys here are the ones QUILL Lite comes with. If you have changed a key, the lessons inside the app use your key; this page cannot know about the change.
 
@@ -13,12 +13,13 @@ The keys here are the ones QUILL Lite comes with. If you have changed a key, the
   - Four kinds of document, and how to say which (4 minutes)
   - Your documents are numbered (3 minutes)
   - What to press when you are lost (3 minutes)
-- **Working in a document**: Once you are comfortable: select more than a few words, find your way back to where you were, skim something long, fix spelling without a red squiggle, ask a question about the document in front of you, and write by talking or transcribe a recording.
+- **Working in a document**: Once you are comfortable: select more than a few words, find your way back to where you were, skim something long, fix spelling without a red squiggle, ask a question about the document in front of you, save it as speech audio, and write by talking or transcribe a recording.
   - Selecting more than a few words (6 minutes)
   - Finding your way back (5 minutes)
   - Skimming something long (5 minutes)
   - Spelling, without a red squiggle (5 minutes)
   - Asking a question about a document (6 minutes)
+  - Save a document as speech audio (5 minutes)
   - Write by talking (6 minutes)
   - Punctuation and symbols by voice (5 minutes)
   - Fix a word by voice (5 minutes)
@@ -134,7 +135,7 @@ Whenever you are unsure, one of these three keys will explain where you are.
 
 ## Working in a document
 
-Once you are comfortable: select more than a few words, find your way back to where you were, skim something long, fix spelling without a red squiggle, ask a question about the document in front of you, and write by talking or transcribe a recording.
+Once you are comfortable: select more than a few words, find your way back to where you were, skim something long, fix spelling without a red squiggle, ask a question about the document in front of you, save it as speech audio, and write by talking or transcribe a recording.
 
 ### Selecting more than a few words
 
@@ -220,7 +221,7 @@ Get a feel for a long document the way a sighted reader does by scrolling, using
    - Keys: Ctrl+Shift+F9
    - You should hear: How many lines went with it.
 
-5. **Rearrange it, if the shape is wrong.** The Heading Organizer shows every heading as one list. Tab makes a heading one level lower, Shift+Tab one level higher, and Move Up and Move Down carry the heading along with everything under it.
+5. **Rearrange it, if the shape is wrong.** The Heading Organizer shows every heading as one list. Demote makes a heading one level lower, Promote makes it one level higher, and Move Up and Move Down carry the heading along with everything under it.
    - Keys: Alt+Shift+O
    - You should hear: Each heading as you arrow, with a preview of its section.
    - Worth knowing: Nothing changes until you press Apply, and one Ctrl+Z puts it all back.
@@ -244,7 +245,7 @@ How QUILL Lite lets you know a word looks wrong without breaking into your sente
 3. **Teach it a word.** You can add a word to your own dictionary, and it is known for good. Or add it to the document's dictionary, which travels with that file, so anyone who opens it gets the word too. That suits a product name better than your surname.
    - You should hear: Which of the two it was added to, by name.
 
-4. **Check the whole thing.** F7 goes through the document one word at a time. It starts where your cursor is, and when it reaches the end it offers to carry on from the beginning.
+4. **Check the whole thing.** F7 goes through the document one word at a time. It starts where your cursor is, and when it reaches the end it carries on from the beginning.
    - Keys: F7
    - You should hear: Each word, its suggestions, and a summary of what changed at the end.
 
@@ -252,7 +253,7 @@ One more thing: spelling stays quiet in program code and settings files, whateve
 
 ### Asking a question about a document
 
-AI help is the one feature that sends anything off your computer. Here is how to turn it on, what is sent when you use it, and what it will not do.
+AI help sends text off your computer, so it is worth a careful start. Here is how to turn it on, what is sent when you use it, and what it will not do.
 
 *5 steps, about 6 minutes.*
 
@@ -281,6 +282,32 @@ AI help is the one feature that sends anything off your computer. Here is how to
    - Worth knowing: The limits can change from time to time. Usage always shows the numbers that apply to you right now.
 
 What is kept is how many requests you made and how big they were. What you wrote, and what came back, is not kept.
+
+### Save a document as speech audio
+
+Turn a document into an audio file you can play anywhere, with a voice that is already on your computer and nothing to download.
+
+*5 steps, about 5 minutes.*
+
+1. **Open the export window.** Open a document with some text in it, or type a few sentences. To save only part of it, select that part first. Then open Export to Speech Audio on the File menu.
+   - You should hear: Export to Speech Audio, with focus on Engine.
+   - Worth knowing: If you hear that there is no readable text to export, the document is empty. Type something and try again.
+
+2. **Choose a voice you already have.** In Engine, choose Windows SAPI 5. Then Tab to Voice and arrow to one you like. These are the voices that came with Windows, so this needs no download and no account.
+   - You should hear: The name of each voice as you arrow.
+
+3. **Try it before you save.** Choose Preview document audio. It reads a short piece of your document with the voice and speed you chose, and saves nothing.
+   - You should hear: The start of your document, in the voice you chose.
+   - Worth knowing: If you hear nothing, check that other sounds play on this computer, then choose another voice and preview again.
+
+4. **Save it as WAV.** Leave Output format on WAV, which needs nothing extra, and choose Save Audio. Pick a folder and a name, then press Enter. A window shows the progress, and you can cancel from it.
+   - You should hear: "Speech audio saved to", then the name of the file.
+   - Worth knowing: Your document is not changed. If the export fails, an audio file you made earlier with the same name is kept.
+
+5. **Want a more natural voice, or MP3?.** Both are optional, and both are downloads you make once. For a more natural voice, choose Phonon in Engine, then Download voice or engine. It is about 75 MB, and after that it works offline. For MP3 and other formats, choose Install FFmpeg, and they join WAV in Output format.
+   - You should hear: A question first, each time. Nothing downloads until you answer Yes.
+
+You can now listen to your own writing on a phone, a player or a computer with no screen reader. The export window remembers your choices for next time.
 
 ### Write by talking
 

@@ -1,10 +1,9 @@
 # Chapter 11: Making QUILL Lite yours
 
 QUILL Lite comes ready to use, and you never have to change a thing. But it is
-yours, and this chapter shows you how to shape it. You will find every
-everyday setting in one window, make QUILL Lite as small as Notepad or as full
-as you like with a profile, and change the key for any command. Nothing here
-is one-way, and you can always put things back.
+yours. Every everyday setting is in one window, a profile makes QUILL Lite as
+small or as full as you like, and you can change the key for any command. You
+can always put things back.
 
 ## Settings
 
@@ -47,7 +46,7 @@ disk is full. If that happens:
 
 - Your new settings still work until you close QUILL Lite.
 - QUILL Lite tells you, and the warning stays in the status bar's Message cell.
-  Press **F6** to read it again.
+  Press **F6**, then **End**, to read it again.
 - Free up some space, or fix access to the settings folder, then open
   Preferences again. QUILL Lite tries again by itself. You do not need to change
   anything or press OK.
@@ -62,8 +61,8 @@ Here is each control in the order you meet it.
 
 #### Profile
 
-**Profile** is the same four-choice box that Customize Features has, with the
-same description underneath. See [Making QUILL Lite smaller (or
+**Feature profile** is the same choice that Customize Features has: the five
+profiles and Custom, with the same description underneath. See [Making QUILL Lite smaller (or
 larger)](#making-quill-lite-smaller-or-larger), later in this chapter.
 
 #### New documents are
@@ -89,8 +88,6 @@ nobody you send a document to will get grey text.
 You can also switch dark mode straight from the View menu with **Alt+Shift+D**.
 It says "Dark mode on" or "Dark mode off".
 
-If you chose dark in an earlier version, you keep dark.
-
 #### Startup and recovery
 
 **Reopen the documents I had open last time** is on. Turn it off and QUILL Lite
@@ -101,11 +98,22 @@ unsaved work after a crash, which happens either way.
 has never been saved to a file, so this copy is the only one there is. Turn it
 off if you use QUILL Lite as a scratchpad and would rather it forgot.
 
+**Write new inline notes into the file** is off, so a note stays private to
+you. Turn it on and **Add Inline Note**, in a Markdown or HTML document, starts
+with its "write this note into the file" box checked. Anyone who opens the file
+can then read the note.
+
+**When the caret reaches a line with an inline note:** **Play a sound**, **Say
+"note"** or **Nothing**. A sound is the default.
+
+**Problems pane lists all open files at first** is off, so the Problems pane
+starts with the document you are in. Turn it on to start with every open
+document.
+
 **Start with a blank document** is on, just like Notepad and WordPad. If you
 always open an existing file, turn it off, so you are not handed an empty
 Untitled to close every time. Files you open by double-clicking, last session's
-documents and recovered work all still appear. QUILL has the same setting under
-**General**.
+documents and recovered work all still appear.
 
 #### Sharing with QUILL
 
@@ -124,21 +132,26 @@ computer you plug it into.
 
 **Keep everything I copy in the clip library** is off. Turn it on and every
 Ctrl+C is saved in the clip library by itself, not just the ones you keep with
-**Ctrl+Alt+M**. It is handy, but the library will fill up on its own.
+**Ctrl+Alt+M**. The library keeps the last two hundred. It is a file on this
+computer, so remember that a password you copy in QUILL Lite would be in it.
+
+**Save after every clip the clipboard collector adds** (**Alt+Y**) is on. While
+the clipboard collector is running, a document that already has a file name is
+saved after each piece it collects, and you should hear "Collected and saved".
+Turn it off and the collected text waits for you to save.
 
 **Look for updates when QUILL Lite starts** is on. It looks once a day and only
 speaks up if there is something new. **Ctrl+Alt+U** checks whenever you like.
 
-Press **Ctrl+,** for Preferences. Tab past **When a search misses** to reach
-the two check boxes. QUILL uses the same names. Lite keeps a separate profile
-and download history.
+**Release channel** shows which channel you are on. **Change release
+channel...** opens the same window as **Help > Release Channel...**. See
+[Release channels](lite-guide-12-your-files-updates-and-quill-for-all.html#release-channels),
+in Chapter 12.
 
-**Notify when a transcription or model download finishes** is on by default.
-Turn it off to hear successful results instead of seeing a pop-up. **Show
-Windows notifications for transcriptions and downloads** controls all pop-ups
-for this work, including failures. Turn it off for speech instead. Both
-choices keep the entry in Notifications. During Quiet Hours, look there for a
-success that arrived while you were away.
+**Data folder...** shows where your settings are kept, and lets you move them.
+A portable copy does not have this button. See [Where your files are
+kept](lite-guide-12-your-files-updates-and-quill-for-all.html#where-your-files-are-kept),
+in Chapter 12.
 
 #### Spelling and autocorrect
 
@@ -155,18 +168,12 @@ Word can now proof it in French. A screen reader that changes voices by
 language can use a French voice. A Word file that came with its own language
 keeps it. The setting does not translate the text.
 
-If a language says “download”, QUILL Lite asks before it gets the spelling
+If a language says "download", QUILL Lite asks before it gets the spelling
 dictionary. **No** is the default. **Yes** starts a download. You can follow
 the progress or cancel. QUILL Lite checks the file before using it. Safe Mode
 blocks downloads. Until the dictionary is available, spelling may fall back
 to English. New Word files still use your choice. To ask again, choose an
 installed language and press **OK**. Open Preferences and choose French again.
-
-If you also use the full QUILL editor, open its Tools menu, then **Writing
-and Language**, and choose **Spell Check Language...**. In Lite, **Alt+A**
-goes to **Watch the open file for external
-changes**. Press **Tab** once for **Reload automatically when you have no
-unsaved edits**.
 
 **Curl quotes as I type** is off. It turns a straight quote into a matching
 curly one.
@@ -190,8 +197,8 @@ details, under *Pressing Enter in a list*.
 
 #### What you hear
 
-**When a command does something, give me:** **a sound**, **the action spoken**,
-**both**, or **nothing**. This is how QUILL Lite tells you that a cut, copy,
+**When a command does something, give me:** **Play a sound**, **Speak the
+action**, **Both a sound and speech**, or **Neither**. This is how QUILL Lite tells you that a cut, copy,
 paste, undo or new selection worked. A sound is the default. Spoken words are
 easier while you are still learning the sounds.
 
@@ -201,8 +208,33 @@ do what you asked, QUILL Lite **always says so in words**.
 
 **When a search misses:** has the same four choices, set separately. You often
 press F3 several times in a row, and hearing "Not found" spoken each time gets
-tiring fast, so many people pick the sound here. The words are always in the
+tiring fast, so the sound works well here. The words are always in the
 status bar too.
+
+**Notify when a transcription or model download finishes** is on. It shows a
+Windows notification when QUILL Lite is in the background. Turn it off to hear
+successful results instead.
+
+**Show Windows notifications for transcriptions and downloads** is on. Turn it
+off to stop every notification for this work, failures included, and hear them
+instead. Either way, each result is kept in **Help > Notifications...**.
+
+**Notify me about AI tasks** starts at **Off**. Choose **Only when a task needs
+me** to hear about questions and stopped tasks, or **Every finished turn** to
+hear about each answer too.
+
+**Spoken progress of AI tasks** is how much an AI task says while it works.
+**Outcomes**, the default, says what each turn came to. **Steps** also says each
+finished step. **Quiet** says only failures, results with a count, and
+questions for you.
+
+**Key that sends an AI prompt** starts at **Enter sends; Shift+Enter makes a new
+line**. Choose **Control+Enter sends; Enter makes a new line** if you write long
+prompts. Ctrl+Enter sends either way.
+
+**Step budget for a project task** and **Request budget for a project task** are
+for the Developer profile. Each is how much one turn of a project task may use
+before it stops and asks you. 0 means no limit.
 
 **Say a heading's level:** **before the text** or **after the text**. Before
 means QUILL Lite says it all in one go, like "Heading 2, Installing". You will
@@ -226,7 +258,7 @@ right edge of the window. **Alt+Z** on the View menu is the same switch.
 which says everything as it happens. A bigger number skips anything QUILL Lite
 would say too soon after the last thing. That helps if holding a key down makes
 your screen reader talk too much. You do not lose anything: every message still
-goes to the status bar, and **F6** reads it back.
+goes to the status bar, and **F6**, then **End**, reads it back.
 
 **Copy unsaved work aside every (seconds):** from 15 to 600, and 30 by default.
 This is how often a changed document is copied to the recovery folder. The copy
@@ -249,6 +281,12 @@ your answer. Unchecking it takes your agreement back right then. If you decline
 the agreement, the check mark goes away again and QUILL Lite tells you so. See
 [Chapter 10, AI help](lite-guide-10-ai-help.html#chapter-10-ai-help).
 
+#### Windows and your files
+
+**Make QUILL Lite My Text Editor...** and **Open QUILL Lite instead of Notepad**
+are explained in [Making QUILL Lite your text
+editor](#making-quill-lite-your-text-editor), later in this chapter.
+
 #### When another program changes the file
 
 **Watch the open file for external changes** is on. **Reload automatically
@@ -260,18 +298,16 @@ changes your file](lite-guide-03-opening-saving-and-printing.html#when-another-p
 
 ### What is not in here, and where it is instead
 
-Some switches are on a key instead, because you change them while you are
-working:
+Some switches are on a menu instead, because you change them while you are
+working. Dark mode and word wrap are in both places.
 
 | Not in Preferences | Where it is |
 |---|---|
-| Dark mode | **View > Dark Mode** (**Alt+Shift+D**) |
-| Word wrap | **View > Word Wrap** (**Alt+Z**) |
 | Announce Headings, Announce Lists | **View** (**Ctrl+Alt+F3**, **Ctrl+Alt+F5**) |
 | Overwrite mode, Tab key behaviour, the status bar | **View** |
 | App sounds on or off | **Tools > App Sounds** (**Alt+Shift+M**) |
 | Which sound each event makes | **Tools > Sound Scheme** (**Ctrl+Alt+Shift+O**) |
-| Which of the 23 areas exist at all | **Tools > Customize Features** (**Ctrl+Alt+F10**) |
+| Each of the 27 areas by itself | **Tools > Customize Features** (**Ctrl+Alt+F10**) |
 | What any key does | **Tools > Keyboard Manager** (**Ctrl+Alt+Shift+Space**) |
 | The twelve spelling announcement settings | **Tools > Spelling > Announcements** (**Ctrl+Alt+Shift+F7**) |
 | Whether you are asked about last session | The **Reopen Last Session** window itself (**Alt+Shift+F12**) |
@@ -295,10 +331,7 @@ When you restore, QUILL Lite tells you what happened: how many settings came
 across, how many are new since the backup was made (those keep their usual
 values), and how many it did not recognise. If the file has nothing QUILL Lite
 recognises at all, nothing is changed, so picking the wrong file cannot reset
-your editor.
-
-QUILL has the same thing, as buttons in its Preferences window. The two use
-the same kind of file, but each one only reads its own backups.
+your editor. QUILL Lite reads only its own backups, not QUILL's.
 
 ## Making QUILL Lite smaller (or larger)
 
@@ -307,8 +340,8 @@ keep it. **Tools > Customize Features** (**Ctrl+Alt+F10**) lets you switch whole
 parts of the app off.
 
 When you switch something off, it leaves the menus and its keys stop working.
-It is really gone, not just hidden. So a smaller QUILL Lite is one with fewer
-things to arrow past and fewer keys to press by accident.
+You have fewer things to arrow past and fewer keys to press by accident. It is
+not deleted: check it again and it comes back.
 
 ### Profiles: five ways to say it in one word
 
@@ -323,13 +356,13 @@ what it would do, and change your mind.
 
 Under the Profile box is a **read-only description you can read line by line**.
 It tells you two things. First, what the profile is. Then what it would do to
-your copy of QUILL Lite: how many of the 23 areas it keeps and which ones, which
+your copy of QUILL Lite: how many of the 27 areas it keeps and which ones, which
 ones it removes, and anything else it changes. Notepad, for example, also makes
 **Ctrl+N** create a plain text document. Press **F1** on the Profile box to hear
 the same thing.
 
 When you choose a profile, QUILL Lite says a short version, like this: "Notepad
-profile: 3 of 23 features on. New documents will be plain text. Nothing is saved
+profile: 3 of 27 features on. New documents will be plain text. Nothing is saved
 until you press Save." Your screen reader already reads the profile's name, and
 the longer description is there for you to read at your own pace.
 
@@ -339,9 +372,8 @@ the longer description is there for you to read at your own pace.
 choose **Custom**. Every checkbox goes back to how it was when you opened the
 window.
 
-You will also hear the box say Custom as soon as you check or uncheck anything
-yourself. That is not a warning. Picking your own is exactly what the list is
-for.
+The box also says Custom as soon as you check or uncheck anything yourself.
+That is not a warning.
 
 After you choose a profile, the checkboxes are still ordinary checkboxes. You
 can change any of them. If you have changed a few and want to start the profile
@@ -351,168 +383,243 @@ over, press **Use Profile**.
 
 **The same five profiles are in Preferences** too, at the top, with the same
 description underneath. So if you think of "make this like Notepad" as a
-setting, you will find it where your other settings are. The 23 separate
+setting, you will find it where your other settings are. The 27 separate
 checkboxes are only in Customize Features.
 
 #### The five profiles at a glance
 
-Here is each one at a glance, and then in more detail.
+| Profile | Who it is for | Areas on | Ctrl+N makes |
+|---|---|---|---|
+| **Recommended** | Most people | 21 of 27 | plain text (unchanged) |
+| **Everything** | People who want every writing tool | 26 of 27 | plain text (unchanged) |
+| **Developer** | People who write code with an AI | 22 of 27 | plain text (unchanged) |
+| **WordPad** | Letters and other formatted documents | 7 of 27 | **rich text** |
+| **Notepad** | Quick notes, logs and settings files | 3 of 27 | **plain text** |
 
-| Profile | Areas on | Ctrl+N makes |
-|---|---|---|
-| **Recommended** | 17 of 23 | plain text (unchanged) |
-| **Everything** | 22 of 23 | plain text (unchanged) |
-| **Developer** | 18 of 23 | plain text (unchanged) |
-| **WordPad** | 6 of 23 | **rich text** |
-| **Notepad** | 3 of 23 | **plain text** |
+#### What a profile does to the menus
+
+A profile changes the menus, not just the checkboxes. When an area is off:
+
+- its items are gone from the menus, not greyed out;
+- a submenu with nothing left in it is gone too;
+- its keys do nothing;
+- its commands are not in the Command Palette.
+
+The same nine menus are there in every profile: File, Edit, View, Insert,
+Format, Navigate, Tools, Window and Help. What changes is how long they are.
+Everything has the longest menus. Recommended and Developer are close to each
+other and a little shorter. WordPad's are about half as long as Recommended's,
+and Notepad's are about a third as long.
+
+Some items belong to no area, so **every profile keeps them**, Notepad too:
+
+- **File:** opening, saving and recent documents, Import / Convert Document,
+  Export as HTML and Export to Speech Audio.
+- **Edit:** Undo, Cut, Copy and Paste, Find and Replace, and Go To Line.
+- **Insert:** the date, special characters, emoji, links and breaks.
+- **Navigate:** the status bar.
+- **Tools:** Say or Type a Command, Say Time and Date, Indenting, the Read-Only
+  Guard, File Encoding and Line Endings, Expand Abbreviations, Preferences,
+  Customize Features, the Keyboard Manager and the sounds.
+- **The AI Privacy Agreement** (**Ctrl+Alt+Shift+K**), so you can read it before
+  you turn AI help on, and take your agreement back later. While AI help is off
+  it is **Tools > AI Privacy Agreement...**. While AI help is on it is with the
+  other account windows, in **Tools > AI > Accounts and Usage**.
+- **View**, **Window** and **Help**, almost entirely.
+
+The menu you open with the **Applications key** or **Shift+F10** follows the
+same rule. With spell check off it has no corrections, and with the dictionary
+off it has no Thesaurus or Dictionary submenu.
+
+**If you chose Notepad or WordPad before 2.0,** the new switches start on for
+you, so tables, notes, the code tools and Share are still in your menus.
+Snippets, Word Prediction and Replace Jobs go, because the areas they now belong
+to are off in those profiles. To get the shorter menus, choose the profile again
+and press **Save**.
+
+To get one thing back without changing profile, open **Tools > Customize
+Features** (**Ctrl+Alt+F10**), check that area and press **Save**. Its menu
+items and keys come back at once. The Profile box then says Custom.
 
 #### Recommended
 
-**This is what you get when you first install QUILL Lite.** It keeps seventeen
-of the 23 areas: rich text, headings, Markdown and HTML, bookmarks, the line
-tools, the clipboard history, printing, abbreviations, the Selection submenu,
-spell check, the dictionary and thesaurus, Matches, Go Back and Go Forward, the
-Command Palette, Describe Character, text size and dictation.
+**Who it is for:** most people. This is what a new copy of QUILL Lite starts
+with. Choose it to get back to that after experimenting.
 
-**Off:** autocorrect, timestamped backups, Go To Anything, AI (artificial intelligence) help,
-Scribe for Documents and coding.
-The first five are not switched off because they are poor. They are off
-because you should choose them yourself:
+**What you keep:** 21 of the 27 areas. Rich text, headings, Markdown and
+HTML, bookmarks, the line tools, the clipboard history, printing,
+abbreviations, the Selection submenu, spell check, the dictionary and
+thesaurus, Matches, Go Back and Go Forward, the Command Palette, Describe
+Character, text size, tables, Inline Notes, the code tools, Share and dictation.
 
-- Autocorrect can change the quotes in a settings file and break it.
-- Backups slowly fill a folder on your computer.
-- Go To Anything is one more way to jump around, and the command palette, the
-  headings list and the bookmark list already do that.
-- AI help sends the text you ask about over the internet, and only you should
-  decide to do that.
-- Scribe for Documents sends a document you choose to Pneuma Solutions, to
-  be rebuilt in an accessible format. That is your choice too.
+**What goes,** and why:
 
-Coding, the sixth, belongs to the Developer profile below.
+- **Autocorrect.** It can change the quotes in a settings file and break it.
+- **Timestamped backups.** They slowly fill a folder on your computer.
+- **Go To Anything.** The Command Palette, the headings list and the bookmark
+  list already cover it.
+- **AI help** (artificial intelligence). It sends the text you ask about over
+  the internet, so you decide.
+- **Scribe for Documents.** It sends a document you choose to Pneuma
+  Solutions, so you decide that too.
+- **Coding.** It belongs to the Developer profile.
 
-**Choose this** when you have been experimenting and want to get back to where
-you started.
-
-#### Everything
-
-**22 of the 23 areas on**: every writing area, including the six above.
-Coding stays off, because coding is what the Developer profile is for. That
-includes **AI help** and **Scribe for Documents**, the two areas that send
-anything off your computer, so only choose this profile if you are happy
-with that.
-
-With Everything on:
-
-- Autocorrect can straighten your quotes and turn two hyphens into a long dash.
-  It does nothing else. It never capitalises sentences.
-- Every save keeps a dated copy in your data folder.
-- Go To Anything joins the command palette and the two lists.
-- File > Scribe for Documents appears, so you can send a document you choose
-  to be rebuilt.
-
-**Choose this** if you would rather have it all and switch things off as they
-get in your way.
-
-#### Developer
-
-**Everything in Recommended, plus Coding.** Eighteen of the 23 areas: the
-seventeen Recommended keeps and the Coding area, which no other profile has.
-Coding gives you project tasks with an AI, reviewed changes across files,
-commands and tests that ask first, Undo Last Agent Turn and coach mode. See
-[Coding: project tasks, in the Developer profile](lite-guide-10-ai-help.html#coding-project-tasks-in-the-developer-profile)
-in Chapter 10.
-
-**Off:** autocorrect, timestamped backups, Go To Anything, AI help, Scribe
-for Documents, as in Recommended. Project tasks need an AI connection, so turn on AI help too when
-you want to use them.
+**What the menus look like:** nearly full. The Tools menu has no **AI** submenu,
+only **AI Privacy Agreement...**, and no **Dictionary** submenu, because those
+words come from the AI. **Look Up Word** and **Thesaurus** are there. There is
+no Scribe for Documents or Earlier Versions on the File menu.
 
 **Ctrl+N** is unchanged.
 
-**Choose this** if you write code and want an AI to help with it, and you want
-every change it makes shown to you first.
+#### Everything
+
+**Who it is for:** people who would rather have every writing tool and switch
+off what gets in the way.
+
+**What you keep:** 26 of the 27 areas. That is everything in Recommended, plus
+autocorrect, timestamped backups, Go To Anything, AI help and Scribe for
+Documents.
+
+**What goes:** only coding, which belongs to the Developer profile.
+
+**What the menus look like:** the longest of the five. Compared with
+Recommended you gain:
+
+- **File > Scribe for Documents** and **File > Earlier Versions...**;
+- **Navigate > Go To Anything...**;
+- the full **Tools > AI** submenu, and **Tools > Dictionary**, which explains
+  words with the AI;
+- **Tools > AutoCorrect Entries...**;
+- **Window > Conversions on This Computer**.
+
+**Before you choose it,** know these things:
+
+- AI help and Scribe for Documents can send your text or documents off your
+  computer. Nothing goes until you accept the AI agreement, or press **Send and
+  Convert**.
+- Every save keeps a dated copy in your data folder.
+- The autocorrect rules still start off. Check the ones you want in
+  Preferences. Nothing ever capitalises your sentences.
+
+**Ctrl+N** is unchanged.
+
+#### Developer
+
+**Who it is for:** people who write code and want an AI to help, with every
+change shown to them first.
+
+**What you keep:** 22 of the 27 areas. That is everything in
+Recommended, plus Coding, which no other profile has.
+
+**What goes:** the same as Recommended, apart from coding: autocorrect,
+timestamped backups, Go To Anything, AI help and Scribe for Documents. Project
+tasks need an AI connection, so turn on AI help as well when you want to use
+them.
+
+**What the menus look like:** Recommended's menus with a few more items:
+
+- **File > Open Project Folder...** and **Close Project**;
+- **Edit > Agent Work**, which reviews and undoes what the AI did;
+- two items on the View menu, for reading an AI task and the output of its
+  commands;
+- **Tools > Commands Allowed in This Project...**.
+
+[Coding: project tasks, in the Developer profile](lite-guide-10-ai-help.html#coding-project-tasks-in-the-developer-profile),
+in Chapter 10, shows you how to use them.
+
+**Ctrl+N** is unchanged.
 
 **One difference from QUILL.** QUILL's Developer profile also turns on its
-Local Git commands, on QUILL's **Tools > Git and GitHub > Local Git** menu.
-QUILL Lite does not have Local Git. If you need it, use QUILL or the Git tool
-you already use.
+Local Git commands. QUILL Lite does not have them. If you need them, use QUILL
+or the Git tool you already use.
 
 #### WordPad
 
-**Everything WordPad could do.** Rich text you can format, print and spell
-check: bold, italic, underline, headings, alignment, bullets, indenting and line
-spacing, plus Find and Replace, printing and text size, and the Command
-Palette. Six of the 23 areas.
+**Who it is for:** anyone who writes letters, notes and other documents that
+should look nice, and does not want the extra tools.
 
-**Off**, all seventeen of the others. These are the writing tools around the
-formatting, and coding:
+**What you keep:** seven of the 27 areas. Rich text, heading navigation, spell
+check, printing, tables, text size and the Command Palette. So you can use bold,
+italic, underline, headings, alignment, bullets and line spacing, and print the
+result. WordPad never had a spell checker. This profile keeps one.
 
-- No line tools (Edit > Lines) and no Change Case.
-- No clipboard history or Copy Tray.
-- No bookmarks, no abbreviations, and no Selection submenu.
-- No Matches list, no Find in Open Documents or Search in Files, no Back and
-  Forward, and no Go To Anything.
-- No Describe Character and no dictation.
-- No dictionary or thesaurus (WordPad never had one).
-- No autocorrect and no backups.
-- **No Markdown or HTML.** Ctrl+B in a `.md` file goes back to meaning rich text
-  bold, and QUILL Lite tells you so.
-- **No AI help** and no coding.
-- **No Scribe for Documents.** WordPad never sent a document anywhere.
+**What goes:** the other twenty areas.
+
+- The line tools (Edit > Lines) and Change Case.
+- The clipboard history and the Copy Tray.
+- Bookmarks, abbreviations and the Selection submenu.
+- Matches, and with it Find in Open Documents, Search in Files and Replace
+  Across Files.
+- Back and Forward, and Go To Anything.
+- Describe Character, dictation, and the dictionary and thesaurus.
+- Autocorrect and backups.
+- **Markdown and HTML.** **Ctrl+B** in a `.md` file goes back to meaning rich
+  text bold, and QUILL Lite tells you so.
+- Inline Notes and Highlighted Passages, code tools and folding, and Share.
+- Snippets and Word Prediction.
+- AI help, Scribe for Documents and coding.
+
+**What the menus look like:** about half as long as Recommended's. The
+**Format** menu is almost full. **Edit** is much shorter: it has no Lines, Selection, Clipboard or Matches submenu.
+**Navigate** has headings and the Table submenu, but no Bookmarks or Code.
+**Tools** has Spelling but no Dictation, Change Case, Thesaurus, Share or
+Inline Notes. The items every profile keeps are still there.
 
 **Ctrl+N makes a rich text document.** So choosing WordPad changes a setting as
-well as the checkboxes: new documents start as rich text.
-
-**One thing real WordPad did not have:** the spell checker. It stays, because a
-word processor without one would just be a nuisance.
-
-**Choose this** for letters, notes and anything you want to look nice.
+well as the checkboxes.
 
 #### Notepad
 
-**The smallest QUILL Lite can be.** Many people come to QUILL Lite to replace
-Notepad, and this is the profile for them. It keeps three of the 23 areas:
-**printing**, **text size** and the **Command Palette**.
+**Who it is for:** anyone replacing Notepad. Choose it for settings files, logs,
+quick notes, and anything that must stay plain text.
 
-**Off**, all twenty of the others: the Format menu and everything under it,
-headings, Markdown and HTML, bookmarks, the line tools, Change Case, the
-clipboard history, abbreviations, the Selection submenu, spell check, the
-dictionary and thesaurus, Matches (and with it Find in Open Documents and
-Search in Files), Back and Forward, Go To Anything,
-Describe Character, dictation, autocorrect, backups, AI help, Scribe for
-Documents and coding.
-Nothing that Notepad does not have, apart from the palette.
+**What you keep:** three of the 27 areas. Printing, text size and the Command
+Palette. You also keep the things Notepad users rely on: Find, Replace, Go To
+Line, Select All, the date and time, Word Wrap, the font and the status bar.
+**File Encoding and Line Endings** stays too, so a file saves back exactly the
+way it arrived.
 
-**Why every profile keeps the Command Palette:** it is how you find a
-command when you do not know its key or its menu. Press **Ctrl+Shift+P** and
-type part of a name. Every command and every menu item is in it, including
-your open windows and your recent files, each with its key beside it.
+**What goes:** the other 24 areas.
+
+- Rich text, so nearly all of the Format menu, and headings.
+- Markdown and HTML.
+- Bookmarks, the line tools, Change Case and the clipboard history.
+- Abbreviations and the Selection submenu.
+- Spell check, and the dictionary and thesaurus.
+- Matches, and with it Find in Open Documents, Search in Files and Replace
+  Across Files.
+- Back and Forward, and Go To Anything.
+- Describe Character, dictation, autocorrect and backups.
+- Insert > Table and the Table submenu. Any tables already in a file are not
+  touched.
+- Inline Notes and Highlighted Passages. Notes you made are kept, and come back
+  with the area.
+- The code tools, the Problems pane and folding.
+- Share, Snippets, Word Prediction and Replace Jobs.
+- AI help, Scribe for Documents and coding.
+
+**What the menus look like:** the shortest of the five, about a third as long as
+Recommended's, but still longer than Notepad's own. **Format** has
+only the editor font and **Toggle Task Done**. **Edit** is short. **Navigate** has only the status bar. **Tools** has no
+Spelling, Dictation, Share or Inline Notes. The items every profile keeps,
+listed above, are still there.
 
 **Ctrl+N makes a plain text document**, and the Save As dialog stops offering
 you formats you have switched off.
 
-**Some things stay, because Notepad has always had them:** Find, Find Next,
-Replace, Go To Line, Select All, Insert Date and Time, Word Wrap, the font
-picker, the status bar and Undo. **Tools > File Encoding and Line Endings**
-stays too. That is a big part of why people replace Notepad: so a file saves
-back exactly the way it arrived.
-
-**Choose this** for settings files, logs, quick notes, and anything that must
-stay plain text with no hidden formatting.
-
 #### Moving between them
 
-You can always go back. Choose **Notepad** and then **Everything**, and it all
-comes back, including the Format menu and its keys. The only thing a profile
-does not undo is a setting you changed by hand afterwards. A profile only
-changes the things it says it changes.
+You can always go back. Choose **Notepad** and later **Everything**, and the
+menus and keys come back. The one thing a profile does not undo is a setting
+you changed by hand afterwards.
 
-Two things stay whichever profile you choose: **Tools > Preferences** and
-**Customize Features** itself. Otherwise you could switch off the very window
-you need to switch things back on.
+If you cannot find a command after changing profile, its area is probably off.
+Open **Customize Features**, type what you are looking for in the search box,
+and check the area it finds.
 
 ### Searching the list
 
-There are 23 checkboxes, which is a lot to Tab through. Type in the search box
+There are 27 checkboxes, which is a lot to Tab through. Type in the search box
 below the Profile box and the list narrows as you type.
 
 It searches what an area does as well as its name. Type "curly quotes" and you
@@ -520,7 +627,7 @@ find Autocorrect. Type "dictionary" and you find Spell check. The line under the
 box tells you how many are left. Press **Down** from the box to go straight into
 the list.
 
-### The 23 areas
+### The 27 areas
 
 | Area | What goes | Starts |
 |---|---|---|
@@ -529,17 +636,21 @@ the list.
 | **Markdown and HTML** | The two tag pickers, Document Language, and markup Bold | on |
 | **Bookmarks** | All nine, and the list | on |
 | **Line tools and change case** | Edit > Lines, Tools > Change Case | on |
-| **Copy Tray and the clip library** | Edit > Clipboard (Cut, Copy, Paste and Copy All stay) | on |
+| **Copy Tray, clip library and snippets** | Edit > Clipboard, and Tools > Snippets (Cut, Copy, Paste and Copy All stay) | on |
 | **Printing** | Print and Page Setup | on |
 | **Abbreviations** | Short forms, and the list that manages them | on |
 | **Spell check** | Tools > Spelling, and checking as you type | on |
-| **Dictionary and thesaurus** | Look Up, Thesaurus, Say Word Summary, and the two submenus on any word | on |
+| **Dictionary, thesaurus and word prediction** | Look Up, Thesaurus, Say Word Summary, Word Prediction, and the two submenus on any word | on |
 | **The Selection submenu** | F8 selecting, whole-structure selecting, marks | on |
-| **Matches** | The Matches submenu (All Matches, Count Occurrences), and Find in Open Documents, Search in Files and Replace Across Files on Edit (Find itself stays) | on |
+| **Matches** | The Matches submenu (All Matches, Count Occurrences), and Find in Open Documents, Search in Files, Replace Across Files and Replace Jobs on Edit (Find itself stays) | on |
 | **Go Back and Go Forward** | The trail of places you jumped from | on |
-| **The Command Palette** | Ctrl+Shift+P, the search box for commands | on |
+| **The Command Palette** | Ctrl+Shift+P, the search box for commands. Every profile keeps it | on |
 | **Describe Character** | What the character under the cursor actually is | on |
 | **Text size** | Bigger, smaller, and reset | on |
+| **Tables** | Insert > Table and Navigate > Table. Tables you already have are not changed | on |
+| **Inline notes and highlighted passages** | Tools > Inline Notes and Navigate > Highlighted Passages. Notes you made are kept | on |
+| **Code tools and folding** | Navigate > Code, View > Problems and the four folding items | on |
+| **Sharing to Mastodon, blogs and Ghost** | Tools > Share. You stay signed in, so sign out first if you want to | on |
 | **Dictation** | Tools > Dictation: speaking into the document, and choosing the microphone | on |
 | **Autocorrect while typing** | Curly quotes and long dashes (it does not capitalise sentences) | **off** |
 | **Timestamped backups** | A dated copy kept every time you save | **off** |
@@ -562,8 +673,9 @@ the headings list and the bookmark list already share between them.
 **AI help is off for a different reason.** Using it sends the passage you ask
 about over the internet, and that is your choice to make, nobody else's. Its row
 in Customize Features tells you exactly what you are agreeing to before you
-switch it on. While the area is off, it has no menu, no keys, no sign-in saved
-on your computer, and makes no connection of any kind.
+switch it on. While the area is off, the whole **Tools > AI** submenu and its keys
+are gone. Only the agreement stays, as **Tools > AI Privacy Agreement...**. No
+AI request is sent.
 
 **Switching it on is only the first step.** Before anything is sent, QUILL Lite
 shows you the whole agreement: what is sent, what QUILL keeps, what it does not
@@ -577,7 +689,7 @@ back off for you.
 You can reach the same agreement in **three places**. Use whichever you find
 first:
 
-- **Tools > AI > Accounts and Usage > Privacy Agreement...** (**Ctrl+Alt+Shift+K**). Read it, accept
+- **Ctrl+Alt+Shift+K**, which is **Privacy Agreement...** in **Tools > AI > Accounts and Usage**, or **Tools > AI Privacy Agreement...** while AI help is off. Read it, accept
   it, or take it back. Taking it back also signs this computer out.
 - **Preferences**, where a check box says *Use QUILL's free AI help*. Checking it
   shows the agreement. Unchecking it takes your agreement back.
@@ -619,8 +731,7 @@ document, whatever the boxes say. A curly quote in a `.json` file would break
 it. Misspelling correction runs in plain text, Markdown and rich text, and never
 in source code or settings files.
 
-There is no fourth rule. QUILL Lite does **not** capitalise the start of a
-sentence, and never has.
+QUILL Lite does **not** capitalise the start of a sentence.
 
 #### Correcting misspellings as you type
 
@@ -631,9 +742,7 @@ starts. You hear the word-corrected sound and "Corrected to the", because your
 screen reader only echoes the space and would never tell you the word changed.
 
 The built-in list has about 350 common English misspellings, such as `teh`,
-`seperate`, `definately`, `occured`, `untill` and `wierd`. Every one was checked
-against American and British dictionaries before it went in, so a word you
-spelled correctly is never on it. Your capitals are kept: `Teh` becomes `The`,
+`seperate`, `definately`, `occured`, `untill` and `wierd`. Your capitals are kept: `Teh` becomes `The`,
 and `febuary` becomes `February`. Brackets, quotes and punctuation round the
 word stay where they were, so `(recieve,` becomes `(receive,`.
 
@@ -656,8 +765,7 @@ and the status bar says "Kept teh as you typed it".
 #### AutoCorrect Entries (Alt+Shift+9)
 
 **Tools > AutoCorrect Entries...** (**Alt+Shift+9**) shows every correction, the
-built-in ones and yours, one per row: "teh becomes the, built in". It is QUILL's
-window, on QUILL's key, so it works the same in both.
+built-in ones and yours, one per row: "teh becomes the, built in".
 
 - **Find** narrows the list as you type.
 - **Corrections** is the list. **Enter** or **Space** on a row edits it.
@@ -690,10 +798,10 @@ every misspelling; **F7** and the spell check as you type still find the rest.
 
 #### What can never be switched off
 
-Three things always stay. **Tools > Preferences** and **Customize Features**
-stay, so you can always get back to your settings. And **File Encoding and Line
-Endings** stays, because saving a file back exactly as it arrived is at the
-heart of QUILL Lite.
+**Tools > Preferences** and **Customize Features** always stay, so you can
+always get back to your settings. So do **File Encoding and Line Endings** and
+the other items listed in [What a profile does to the
+menus](#what-a-profile-does-to-the-menus).
 
 ## Changing what a key does
 
@@ -710,8 +818,7 @@ Manager...** (**Ctrl+Alt+Shift+Space**).
 
 Want to know whether a key is free? Press **Record a Key**, then press the key.
 QUILL Lite tells you what it does now, for example "Ctrl+S is File > Save", or
-tells you it is free. That is much quicker than reading through two hundred
-rows.
+tells you it is free.
 
 While Record a Key is on, every key you press in the search box is looked up
 instead of typed. To stop, press **Escape** or **Tab**, or press **Record a
@@ -723,8 +830,7 @@ Neither one changes any key.
 
 If you choose a key another command already uses, QUILL Lite tells you which
 command has it and asks if you want to take it. If you say yes, that other
-command is left with no key until you give it one. That way two commands never
-share a key, which would leave one of them never working.
+command is left with no key until you give it one.
 
 ### When another program has the key
 
@@ -837,24 +943,10 @@ for you. If you use a portable copy, turn it off before you delete the folder.
 
 ## What you learned, and where to go next
 
-Preferences (**Ctrl+,**) holds your everyday settings in one column, and
-nothing is saved until you press OK. Press F1 on any control when you are
-unsure what it does. A few quick switches live on the View and Tools menus
-instead, and **Ctrl+Alt+F11** and **Ctrl+Alt+F12** back up and restore your
-settings.
-
-Customize Features (**Ctrl+Alt+F10**) makes QUILL Lite as small as Notepad or
-as full as you like, in one step with a profile or one checkbox at a time.
-Nothing is saved until you press Save, and nothing is one-way. The Keyboard
-Manager (**Ctrl+Alt+Shift+Space**) changes any key, Record a Key tells you what a
-key does now, you are warned when a key is taken, and you can always put
-things back. The Keyboard reference at the end of this guide lists every key
-QUILL Lite ships with.
-
-In Preferences, under Windows and your files, Make QUILL Lite My Text Editor
-takes you to the Windows page where you choose QUILL Lite for .txt and other
-types, and Open QUILL Lite instead of Notepad catches everything that still asks
-for Notepad by name.
+Preferences (**Ctrl+,**) holds your everyday settings. Customize Features
+(**Ctrl+Alt+F10**) changes what is on the menus, one area at a time or all at
+once with a profile. The Keyboard Manager (**Ctrl+Alt+Shift+Space**) changes any
+key. All three can be put back the way they were.
 
 If you are curious about AI help, the tutorial *Asking a question about a
 document* walks you through switching it on.

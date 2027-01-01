@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 11: Code editing in the editor itself</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,19 +250,13 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-11-code-editing-in-the-editor-itself">Chapter 11: Code
 editing in the editor itself</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>Project tasks are one half of QUILL for developers. The other half is
-the editor you write code in yourself. This chapter is a tour of the
-code editing features in QUILL and QUILL Lite: languages and tokens,
-folding, comments and indentation, encodings and line endings, searching
-a whole folder, Git and GitHub, editing over SSH, the Developer Console
-and word prediction. Each editor’s user guide covers these in full; this
-chapter tells you what exists, where it lives, and its key.</p>
+<p>These are the code editing features in QUILL and QUILL Lite: what
+exists, where it is, and its key. Each editor’s user guide covers them
+in full.</p>
 <h2 id="one-plain-editor-on-purpose">One plain editor, on purpose</h2>
 <p>QUILL edits code in the same text control it uses for everything
-else, which is what screen readers handle best. There is no special code
-surface to learn, no inline completion and no ghost text. The features
-below add to that control rather than replace it.</p>
+else. There is no special code surface to learn, no inline completion
+and no ghost text.</p>
 <h2 id="languages-and-moving-by-token">Languages, and moving by
 token</h2>
 <p>When you open a source file, QUILL picks a language profile from the
@@ -398,12 +398,11 @@ replaces across a folder.</li>
 </ul>
 <p>In QUILL Lite both are on the Edit menu.</p>
 <h2 id="git-in-quill">Git, in QUILL</h2>
-<p>Everything under <strong>Tools &gt; Git and GitHub &gt; Local
-Git</strong> works on any git repository on your computer, with no
-account and no network. It needs the Developer profile, or Developer
-Tools checked, and <code>git</code>; if you do not have git,
-<strong>Help &gt; Download Optional Components</strong> has a portable
-copy.</p>
+<p>Everything under <strong>Tools &gt; Local Git</strong> works on any
+git repository on your computer, with no account and no network. It
+needs the Developer profile, or Developer Tools checked, and
+<code>git</code>; if you do not have git, <strong>Help &gt; Download
+Optional Components</strong> has a portable copy.</p>
 <ul>
 <li><strong>Uncommitted Changes…:</strong> every changed file, staged
 and unstaged, with each file’s changes read the way Compare Documents
@@ -413,9 +412,7 @@ changes and never quietly throws them away.</li>
 <li><strong>Stash Changes…</strong> and <strong>Manage
 Stashes…,</strong> by name rather than <code>stash@{2}</code>.</li>
 <li><strong>Who Changed This Line?,</strong> git blame for the line you
-are on; twice, its pull request. Since November 2026 it is on
-<strong>GitHub &gt; From This Line</strong>, with the other commands
-about the line you are on (QUILL’s GitHub Guide, Chapter 7).</li>
+are on.</li>
 <li><strong>Start Bisect…</strong> and <strong>End Bisect,</strong> as
 plain questions: “Is this version good or bad?”</li>
 <li><strong>Resolve Conflicts…,</strong> one conflict at a time:
@@ -426,32 +423,17 @@ plain questions: “Is this version good or bad?”</li>
 second folder on another branch, so the file under your cursor is never
 rewritten by a branch switch.</li>
 </ul>
-<p>None of these has a default key; every letter after the QUILL key is
-taken. Give any of them one in the Keymap Editor, or find them in the
-Command Palette (<code>Ctrl+Shift+P</code>), where they start “Local
-Git:”.</p>
+<p>None of these has a default key. Give any of them one in the Keymap
+Editor, or find them in the Command Palette (<code>Ctrl+Shift+P</code>),
+where they start “Local Git:”.</p>
 <p>Project tasks never commit, branch, stash or push for you. The agent
 can read the branch and the changed files, and a commit happens only if
 you ask for one in words and allow the command; pushing is never run
 (Chapter 5).</p>
-<h2 id="github-in-quill">GitHub, in QUILL</h2>
-<p>With <strong>GitHub Remote Access</strong> on (it needs Developer
-Tools):</p>
-<ul>
-<li><strong>File &gt; Open from Remote</strong> has Open Remote GitHub
-Repository…, Open Remote GitHub File URL…, Commit to GitHub…, Manage
-GitHub Accounts… and GitHub Workbench…, which opens the GitHub
-Workbench: issues, pull requests, branches and workflows. Pull request
-diffs read as a file list with QUILL’s spoken compare.</li>
-<li><strong>Tools &gt; Git and GitHub &gt; GitHub</strong> has the
-repository commands: create, fork, rename and change visibility; the
-default branch and branch protection; delete a branch; Commit Multiple
-Files…; Browse Organization Repositories…; Create Release…; Dispatch
-Workflow…; Notifications…; Security Alerts…; and
-<strong>Codespaces…</strong> and <strong>Create Codespace…</strong>,
-which use the GitHub CLI, <code>gh</code>. Creating a Codespace may cost
-money, and QUILL says so and asks first.</li>
-</ul>
+<h2 id="github">GitHub</h2>
+<p>GitHub is not part of QUILL or QUILL Lite. Issues, pull requests and
+repositories are in Quill GitHub, a separate app in the QuillVille
+family.</p>
 <h2 id="editing-over-ssh-in-quill">Editing over SSH, in QUILL</h2>
 <p><strong>File &gt; Open over SSH &gt; Quick Connect…</strong> and
 <strong>Site Manager…</strong> open and save files on a server as if
@@ -467,10 +449,43 @@ TypeScript Worker. The TypeScript console needs Node.js. The console
 also needs <strong>Enable Developer Console</strong> on the
 Administration page of Settings. Appendix A of the QUILL user guide
 covers it fully.</p>
-<h2 id="word-prediction-in-quill">Word prediction, in QUILL</h2>
+<h2 id="word-prediction">Word prediction</h2>
 <p><strong>Word Prediction…</strong> (<code>Ctrl+.</code>) offers words
-and snippets as a list you choose from, never as ghost text. It is on
-but quiet in the Developer profile.</p>
+as a list you choose from, never as ghost text, and only when you press
+the key. It is in every profile of both editors. In QUILL Lite it is on
+the Edit menu.</p>
+<p>In a code file, the list holds names instead of dictionary words: the
+names and keywords in this file that start with what you typed, nearest
+to the cursor first, then names from the rest of your project. Each one
+is said with its kind, for example “count_words, function”.</p>
+<p>The first time you press <code>Ctrl+.</code> in a project, the list
+has only this file’s names, because QUILL is still reading the project
+in the background. Press it again to get the rest. Nothing leaves your
+computer.</p>
+<h2 id="language-servers">Language servers</h2>
+<p>A language server understands your code: what can follow a dot, what
+a function takes, and what is wrong with a line. QUILL and QUILL Lite
+come with servers for HTML, CSS, JSON, Markdown, JavaScript, TypeScript
+and Python. They also use clangd (C and C++) and PowerShell Editor
+Services if you have them installed. They run on your computer and do
+not use the internet.</p>
+<ul>
+<li><strong>Better suggestions.</strong> <code>Ctrl+.</code> offers what
+can go where you are, such as “log, method” after
+<code>console.</code></li>
+<li><strong>Problems.</strong> <strong>Navigate &gt; Code &gt; Check
+This File…</strong> includes what the server finds. In the Problems
+pane, press Shift+F10 on a row and choose <strong>Quick Fix…</strong> to
+hear the fixes it offers.</li>
+<li><strong>Parameter Hints.</strong> Inside a call’s brackets,
+<strong>Navigate &gt; Code &gt; Parameter Hints</strong> says which
+parameter you are on, then the whole signature.</li>
+</ul>
+<p>A server starts the first time you need it, so the first
+<code>Ctrl+.</code> may answer from the file alone. <strong>Navigate
+&gt; Code &gt; Language Servers…</strong> turns all of them on or off,
+or any one of them. It also says whether each is bundled with QUILL,
+installed on your computer, or not found.</p>
 <h2 id="shell-integration-in-quill">Shell integration, in QUILL</h2>
 <p><strong>Tools &gt; Advanced &gt; Install Shell Integration…</strong>
 adds QUILL to the Windows Explorer right-click menu, and <strong>Remove

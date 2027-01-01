@@ -669,14 +669,11 @@ def test_the_privacy_agreement_is_reachable_with_the_feature_switched_off():
     # Coding is off too, as it is by default: its project rows also sit in
     # Tools > AI, and appear only in the Developer profile.
     off = visible_commands(lambda area: area not in ("hosted_ai", "coding"))
-    from quill.core.ai.ai_menu_layout import ACCOUNTS_TITLE
-
-    rows = [row for row in off if row[0] == f"&Tools|&AI|{ACCOUNTS_TITLE}"]
-    assert [row[3] for row in rows] == ["cmd_cloud_transcription_setup", "cmd_ai_privacy"]
-    # And the submenus that hold it survive with it: Tools > AI keeps only
-    # Accounts and Usage, and Tools keeps AI.
-    assert [row[1] for row in off if row[0] == "&Tools|&AI"] == [ACCOUNTS_TITLE]
-    assert any(row[4] == "sub" and row[1] == "&AI" for row in off)
+    # One row of Tools itself, on the same key, and no AI submenu left behind to
+    # hold it (owner decision, 2026-12-31: it was two submenus down).
+    rows = [row for row in off if row[3] == "cmd_ai_privacy"]
+    assert [(row[0], row[2]) for row in rows] == [("&Tools", "Ctrl+Alt+Shift+K")]
+    assert not any(row[0].startswith("&Tools|&AI") for row in off)
 
 
 def test_the_privacy_command_runs_with_the_feature_switched_off(

@@ -1,43 +1,30 @@
 # Chapter 7: Checking your writing
 
-WordPad never had a spell checker. QUILL Lite has the same one QUILL uses, and
-it is made to be heard rather than seen: a short sound when you finish a word
-it does not know, the letters spelled out when you want them, and the
-Applications key to fix the word you are on. This chapter covers all of that,
-then the thesaurus and the dictionary for finding a better word, and finally
-how to find out exactly which character your cursor is on.
+Press **F7** to check your spelling. Press **Shift+F7** to find a better word.
+Those two keys are most of this chapter. The rest is for when you want to fix
+words as you type, look a word up, or leave yourself a note.
 
 ## Spell check
 
-QUILL Lite has a spell checker, the same one QUILL uses. WordPad never had
-one. You can check as you type, check the whole document, or fix one word at
-a time.
-
 ### Checking the whole document
 
-Press **F7** to check the whole document. Here is what happens:
-
-1. QUILL Lite finds the next misspelled word and shows you suggestions.
+1. Press **F7**. QUILL Lite goes to the next misspelled word and shows you
+   suggestions.
 2. Arrow through the suggestions.
 3. Choose what to do: change this word, change every one like it, skip it, or
    add it to your dictionary so it is never questioned again.
 
-The check starts where your cursor is, just as in Word. When it reaches the
-end of the document, it tells you, then carries on from the beginning. If
-you would rather it simply stopped at the end, you can turn that off in
-Preferences.
+The check starts where your cursor is. When it reaches the end of the
+document, it tells you, then carries on from the beginning.
 
 ### What spell check reads
 
-Spell check reads what you wrote as language, and passes over the rest. This
-applies everywhere: checking as you type, the **F7** review, next and previous
-misspelling, the list of every misspelling and the context menu, exactly
-as in QUILL, which shares this code.
+Spell check reads your words and passes over things that are not words, such
+as web addresses. You do not have to set anything up. This part is here if you
+want to know exactly what is skipped.
 
-The file's extension picks one of four rules: writing, Markdown, markup or
-code. The rule follows the document's name at the moment you check, so a new
-document is read as writing, and once you save it as `notes.md` or
-`script.py` the next check uses the Markdown or code rule.
+The ending of the file's name decides: writing, Markdown, markup or code. A
+document you have not saved yet is read as writing.
 
 **Every rule** skips these, wherever they appear:
 
@@ -50,13 +37,9 @@ document is read as writing, and once you save it as `notes.md` or
 - file names with an extension people recognise, such as `notes.txt`,
   `report.docx`, `song.mp3` or `setup.exe`.
 
-Before this, checking `www.example.com` stopped on `www`, `example` and `com`
-one by one.
-
 **Writing.** Plain text, a document you have never saved, and any extension
 not named below. The only things skipped are the ones above. Logs, tables and
-patches (`.log`, `.csv`, `.tsv`, `.diff`, `.patch`) are read this way too,
-because there is no code in them to find.
+patches (`.log`, `.csv`, `.tsv`, `.diff`, `.patch`) are read this way too.
 
 **Markdown.** `.md`, `.markdown`, `.mdown`, `.mkd` and `.mdx`. The writing
 rule, and it also skips:
@@ -67,8 +50,7 @@ rule, and it also skips:
   `[1]: https://...`;
 - HTML tags, and an HTML comment on one line.
 
-It still checks link text and image alt text, because someone wrote those to
-be read.
+It still checks link text and image alt text.
 
 **Markup.** `.html`, `.htm`, `.xhtml`, `.xml`, `.xsl`, `.xslt`, `.svg`,
 `.opml`, `.rss` and `.atom`. Spell check reads the text between the tags and
@@ -107,30 +89,8 @@ Inside a string or a comment it still skips:
 - the quote marks, and a string's prefix such as the `f` in `f"..."`, so a
   misspelled word in single quotes is reported without a quote stuck to it.
 
-**How code and markup are read.** QUILL Lite uses Pygments, which knows over five
-hundred languages, to find the strings, comments and text. With Pygments it
-also passes over regular expressions, single characters, the interpolated
-parts of a string, preprocessor lines such as `#include`, and the `#!` line at
-the top of a script. Pygments loads the first time you check a code or markup
-file, so it costs nothing when QUILL Lite starts.
-
-A simpler built-in reader takes over when Pygments cannot load, when it has no
-reader for an extension, or when the file is over 100,000 characters, where
-Pygments would be slow. It knows the comments and strings of these families:
-
-- `#` comments: Python, Ruby, Perl, the shells, PowerShell, R, Julia, Tcl,
-  YAML, TOML, CMake, makefiles, `.conf`, `.properties`, `.env`, GraphQL and
-  `.spec`;
-- CSS and its relatives; SQL, with `--` comments; Lua; JSON, including `//`
-  and `/* */` comments;
-- Visual Basic and VBScript; batch files (`rem` and `::`); `.ini`, `.cfg`,
-  `.reg` and `.iss` (`;` and `#` comments);
-- everything else in the code list is read the C way: `//` and `/* */`
-  comments and strings in double quotes, single quotes or backticks.
-
-For markup, the built-in reader reads the text, comments and the attributes
-above, reads `<script>` and `<style>` as code, and skips character entities
-such as `&amp;`. It is less precise than Pygments, but it is never silent.
+In a code or markup file over 100,000 characters, QUILL Lite uses a simpler
+and quicker reader, so it may stop on a few more names.
 
 ### The spelling keys
 
@@ -150,39 +110,30 @@ from its first letter.
 #### Hearing the letters
 
 **Ctrl+F7** takes you to the next mistake and selects it, so your screen
-reader reads the word. Then, after a short pause, QUILL Lite spells it out.
-That matters because "receive" and "recieve" sound exactly the same. The
-letters tell you what is wrong. If you do not need the spelling, just press
-your next key and it stops.
+reader should read the word. After a short pause, QUILL Lite spells it out,
+because "receive" and "recieve" sound the same. Press your next key and the
+spelling stops.
 
 #### Every misspelling in one list
 
 **Alt+Shift+L** lists every misspelling at once, with the line each one is
-on. Press **Enter** on a row to go there. This is handy when you want to know
-how many mistakes there are, or pick which one to fix first. Words you have
-chosen to ignore are left out.
+on. Press **Enter** on a row to go there. Words you have chosen to ignore are
+left out.
 
 ### While you type
 
-When you finish a word that is not in the dictionary, you hear a short
-falling blip, and the status bar shows which word it was. "Finish" means you
-typed a space, a comma or a new line after it, so you are never interrupted
-in the middle of a word. It is a sound rather than speech, so it does not
-talk over the sentence you are writing.
+When you finish a word that is not in the dictionary, you should hear a short
+falling blip, and the status bar shows which word it was. You are never
+interrupted in the middle of a word.
 
 You can silence the sound, have the word spoken as well, or change how long
 it waits before mentioning the same word again. All of that is in
 **Tools > Spelling > Announcements...** (**Ctrl+Alt+Shift+F7**).
 
-If you would like to try spelling with the app guiding you, the tutorial
-*Spelling, without a red squiggle* walks through typing a mistake, fixing it,
-teaching a word and checking the whole document.
-
 ### Spelling Announcements
 
-The Spelling Announcements window has twelve settings in three groups. QUILL
-has the same twelve settings under **Spelling** in its Settings window, so
-setting them up once sets up both.
+The Spelling Announcements window (**Ctrl+Alt+Shift+F7**) has three groups of
+settings.
 
 #### While you are typing
 
@@ -224,9 +175,7 @@ This is the quickest way to fix a word as you go:
 3. Press **Down Arrow** once. You land on the first suggestion.
 4. Press **Enter** to use it.
 
-No window opens and your cursor stays where it was. A sighted person spots a
-red squiggle and right-clicks it. For you, the Applications key is the
-squiggle, and the first thing it offers is the answer.
+No window opens and your cursor stays where it was.
 
 The menu is always laid out the same way:
 
@@ -292,25 +241,16 @@ the cursor. There is no Thesaurus row on a number or on empty space.
 On a word that is spelled correctly, there is no Spelling Actions row at all,
 just the thesaurus, the dictionary and the everyday rows.
 
-QUILL has the same menu in the same order, with one extra dictionary for its
-projects.
-
 ### When it stays quiet
 
-Some files are not writing at all. They hold settings and instructions for
-programs, full of made-up words and abbreviations that no dictionary knows.
-Checking those as you type would give you a stream of warnings that are all
-wrong.
-
-So QUILL Lite does not check those files as you type. It recognises them by
-the kind of file they are, and tells you once when you open one, so you know
-nothing is broken.
+QUILL Lite does not check code and settings files as you type, because they
+are full of names no dictionary knows. It tells you once when you open one.
 
 If you do want checking in one of them, press **Ctrl+Alt+F7**. It changes
 only the document you are in. **Tools > Spelling** shows a check mark beside
 **Check While Typing** so you can always see which way it is set.
 
-**F7** always works, in every file. If you ask for a check, you get one.
+**F7** always works, in every file.
 
 ### Your dictionary
 
@@ -329,8 +269,8 @@ The thesaurus helps you find a different word for the one you have. Press
 **Tools > Thesaurus...**. It opens on the word you are on, or the word you
 selected. If your cursor is not on a word, it asks you for one.
 
-It is the same thesaurus QUILL uses, and it comes inside QUILL Lite. Nothing
-is downloaded and nothing is sent anywhere.
+It comes inside QUILL Lite. Nothing is downloaded and nothing is sent
+anywhere.
 
 ### It finds the word you mean
 
@@ -372,8 +312,7 @@ Other choices:
 knows about a word, without opening a window. You hear something like:
 "running, looked up as run: 27 meanings as a verb, 6 as an adjective, 3 as a
 noun. First: sprinting, dashing, ... Opposites: standing, ...". It is also in
-the Thesaurus submenu of the Applications key menu. It is a good way to
-decide whether the full window is worth opening.
+the Thesaurus submenu of the Applications key menu.
 
 ### Checking your word lists
 
@@ -384,7 +323,7 @@ list, where each file is kept, and whether the thesaurus is there.
 ### Turning it off
 
 The thesaurus and dictionary are one switch in Customize Features, called
-**Dictionary and thesaurus**. It is on to begin with, and off in the WordPad
+**Dictionary, thesaurus and word prediction**. It is on to begin with, and off in the WordPad
 and Notepad profiles.
 
 ## Dictionary
@@ -396,8 +335,7 @@ sentence.
 ### Look Up: the dictionary without AI
 
 To open it, press **Alt+F10** (**Tools > Look Up Word...**), or choose
-**Look Up "word"...** at the top of the Dictionary submenu on any word. It is
-the same Look Up window QUILL has.
+**Look Up "word"...** at the top of the Dictionary submenu on any word.
 
 1. You start in the **Result**, a read-only box you can arrow through. It
    gives the word, then a labelled section for each kind of answer.
@@ -479,22 +417,15 @@ not available and tells you why. Copy still works.
 #### What you need for it
 
 The AI dictionary works on any AI except the free one: your ChatGPT plan,
-GitHub Copilot, Codex or your own key. It does not use QUILL's free AI service,
-because a dictionary gets asked many times a day and would use up the free
-allowance quickly. On the free AI, every row tells you so and opens Choose Your
-AI. All
-of these rows switch off together when you turn off **AI help** in Customize
+GitHub Copilot, Codex or your own key. On the free AI, every row tells you so
+and opens Choose Your AI. All of these rows switch off together when you turn off **AI help** in Customize
 Features. Chapter 10, AI help, explains how to connect a key or sign in.
 
 ## Inline notes
 
-If a private note cannot be saved, the previous notes stay unchanged.
-When adding or editing, your draft reopens. Copy it elsewhere if needed,
-then try saving again. Cancel discards the draft.
-
 An inline note is a comment you attach to a line or a selection: a question, a
 reminder, or what you think of a plan somebody sent you. They are on **Tools >
-Inline Notes**, on the same keys as in QUILL.
+Inline Notes**.
 
 - **Alt+Shift+I** (**Add Inline Note...**) adds a note to the selected text, or
   to the line you are on if nothing is selected. The **Note on** line at the
@@ -518,6 +449,10 @@ A note follows its text as you edit. If the text is deleted, the note is not
 lost: the list shows it at the end, marked "the text it was on is gone", so you
 can read it and remove it.
 
+If a private note cannot be saved, your earlier notes stay as they were and
+your draft opens again. Copy it somewhere safe if you need to, then try saving
+again. **Cancel** throws the draft away.
+
 ### Hearing which lines have notes
 
 As you arrow through a document, QUILL Lite plays a soft two-tap sound when the
@@ -533,8 +468,7 @@ down: on the line before, nothing; on that line, the tap; then press `Alt+Shift+
 to hear the note itself.
 
 To change it, open **Preferences** and find **When the
-caret reaches a line with an inline note** (the `inline_note_line_cue`
-setting). The choices are **Play a sound** (the default), **Say "note"**, and
+caret reaches a line with an inline note**. The choices are **Play a sound** (the default), **Say "note"**, and
 **Nothing**. A few things to know:
 
 - With the sound chosen, a braille display also shows the word "note", because
@@ -589,9 +523,8 @@ written, and 2 when the command is mistyped. Private notes never appear here.
 Press **Ctrl+Shift+C** to hear exactly which character your cursor is on: its
 name, and how it behaves when you search.
 
-This helps more than you might think. Your screen reader says "space" for
-several different characters that sound the same but act differently. One of
-them is often the reason a search will not find text that is plainly there.
+Your screen reader says "space" for several different characters. One of them
+is often the reason a search will not find text that is plainly there.
 
 For the full details, press **Ctrl+Alt+C**. It opens a window you can read
 line by line.
@@ -602,22 +535,14 @@ there and the next begins. See [Page breaks, and what you hear](lite-guide-03-op
 
 ## What you learned, and where to go next
 
-**F7** checks the whole document, **Ctrl+F7** hops between mistakes and spells
-each one out, and the Applications key fixes the word you are on, or opens
-or copies a web address your cursor is on. You can
-quiet or tune the spelling sounds, and teach QUILL Lite your own words.
-**Shift+F7** opens the thesaurus and puts a better word in place, already in
-the right form, and **Say Word Summary** tells you what it knows without
-opening anything. **Alt+F10** looks a word up, offline or online as you
-choose, and the AI dictionary answers questions about a word as it is used in
-your sentence. **Ctrl+Shift+C** names the character under your cursor, which
-helps when a search will not find something you know is there.
+**F7** checks the whole document, **Ctrl+F7** goes to the next mistake, and
+the **Applications key** fixes the word you are on. **Shift+F7** finds a
+better word, **Alt+F10** looks a word up, and **Alt+Shift+I** leaves a note.
 
-To practise spelling with the app guiding you, try the tutorial *Spelling,
-without a red squiggle*.
+To practise, try the tutorial *Spelling, without a red squiggle*
+(**Ctrl+Alt+F1**).
 
-Next, Chapter 8, What you hear, explains what QUILL Lite says out loud, the
-sounds it plays, and how to catch a message you missed.
+Next, Chapter 8, What you hear.
 
 ---
 

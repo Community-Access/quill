@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Lite User Guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,9 +249,9 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-lite-user-guide">QUILL Lite User Guide</h1>
-<p><em>For QUILL Lite 2.0.0, the beta, November 2026. The last published
-version is 1.1.2. Help &gt; About (Alt+F1) shows the exact build you
-have.</em></p>
+<p><em>For QUILL Lite 2.0.0, which is being prepared. The version you
+can download today is 1.1.2. Help &gt; About QUILL Lite (Shift+F1) shows
+the exact build you have.</em></p>
 <p>This is the guide to QUILL Lite, the text editor for people who use a
 screen reader. You can open any text file, change it, and save it back
 exactly the way it came in, and every chapter here is about doing one
@@ -253,12 +259,18 @@ part of that well.</p>
 <p>Each chapter is a page of its own. This page is the contents: every
 chapter, two sentences on what it covers, and links to its main topics,
 so you can go straight to the part you need.</p>
+<p>New in 2.0, you can save a document as an audio file: see <a
+href="guide/lite-guide-08-what-you-hear.html#save-a-document-as-speech-audio">Save
+a document as speech audio</a>. To choose how much is on the menus, see
+the five profiles in <a
+href="guide/lite-guide-11-making-quill-lite-yours.html#making-quill-lite-smaller-or-larger">Making
+QUILL Lite smaller (or larger)</a>.</p>
 <h2 id="how-to-use-this-guide">How to use this guide</h2>
-<p>You do not have to read any of this before you start. Open QUILL
-Lite, type, and press <strong>Ctrl+S</strong>. When you want more, <a
+<p>You do not have to read any of this before you start. <a
 href="guide/lite-guide-01-your-first-minutes.html">Chapter 1: Your first
-minutes</a> is the place to begin, and after that you can read in order
-or jump to the chapter you need.</p>
+minutes</a> takes you from the download to your first saved document,
+and after that you can read in order or jump to the chapter you
+need.</p>
 <ul>
 <li>On this page, each chapter is a level 3 heading. Press 3 in JAWS or
 NVDA to move from chapter to chapter, and Tab or the down arrow to hear
@@ -279,10 +291,13 @@ every chapter in it, in order.</li>
 <h3 id="chapter-1-your-first-minutes"><a
 href="guide/lite-guide-01-your-first-minutes.html">Chapter 1: Your first
 minutes</a></h3>
-<p>Start, type and save, the four keys that help when you are lost, and
-thirty short recipes to try with the app open in front of you. If you
-read only one chapter today, make it this one.</p>
+<p>Download and install, type and save, the four keys that help when you
+are lost, and thirty short recipes to try with the app open in front of
+you. If you read only one chapter today, make it this one.</p>
 <ul>
+<li><a
+href="guide/lite-guide-01-your-first-minutes.html#get-quill-lite">Get
+QUILL Lite</a></li>
 <li><a
 href="guide/lite-guide-01-your-first-minutes.html#the-first-minute">The
 first minute</a></li>
@@ -295,13 +310,9 @@ you learned, and where to go next</a></li>
 </ul>
 <h3 id="introduction"><a
 href="guide/lite-guide-00-introduction.html">Introduction</a></h3>
-<p>What QUILL Lite is, who it is for, and what you will be able to do by
-the end of this guide. It also explains how the guide is laid out and
-how to read it quickly with a screen reader.</p>
+<p>What QUILL Lite is and who it is for. It also explains how the guide
+is laid out and how to read it quickly with a screen reader.</p>
 <ul>
-<li><a
-href="guide/lite-guide-00-introduction.html#what-you-will-be-able-to-do">What
-you will be able to do</a></li>
 <li><a
 href="guide/lite-guide-00-introduction.html#how-this-guide-is-laid-out">How
 this guide is laid out</a></li>
@@ -355,6 +366,12 @@ a PDF</a></li>
 href="guide/lite-guide-03-opening-saving-and-printing.html#office-files-at-a-glance">Office
 files at a glance</a></li>
 <li><a
+href="guide/lite-guide-03-opening-saving-and-printing.html#opening-kindle-books">Opening
+Kindle books</a></li>
+<li><a
+href="guide/lite-guide-03-opening-saving-and-printing.html#opening-knobe-files">Opening
+KNOBE files</a></li>
+<li><a
 href="guide/lite-guide-03-opening-saving-and-printing.html#opening-word-excel-and-powerpoint-files">Opening
 Word, Excel and PowerPoint files</a></li>
 <li><a
@@ -403,6 +420,9 @@ through a table</a></li>
 href="guide/lite-guide-04-moving-around-a-document.html#editing-a-table">Editing
 a table</a></li>
 <li><a
+href="guide/lite-guide-04-moving-around-a-document.html#blocks-indentation-and-problems">Blocks,
+indentation and problems</a></li>
+<li><a
 href="guide/lite-guide-04-moving-around-a-document.html#reading-without-changing-anything-the-read-only-guard">Reading
 without changing anything: the Read-Only Guard</a></li>
 <li><a
@@ -423,6 +443,9 @@ href="guide/lite-guide-05-selecting-copying-and-changing-text.html#selecting">Se
 <li><a
 href="guide/lite-guide-05-selecting-copying-and-changing-text.html#reading-a-selection-without-risking-it">Reading
 a selection without risking it</a></li>
+<li><a
+href="guide/lite-guide-05-selecting-copying-and-changing-text.html#hearing-what-is-on-the-clipboard">Hearing
+what is on the clipboard</a></li>
 <li><a
 href="guide/lite-guide-05-selecting-copying-and-changing-text.html#copying-and-pasting-more-than-one-thing">Copying
 and pasting more than one thing</a></li>
@@ -480,8 +503,9 @@ you learned, and where to go next</a></li>
 <h3 id="chapter-8-what-you-hear"><a
 href="guide/lite-guide-08-what-you-hear.html">Chapter 8: What you
 hear</a></h3>
-<p>What QUILL Lite says and what it leaves to your screen reader, and
-its sounds. It also covers catching up on a message you missed.</p>
+<p>What QUILL Lite says and what it leaves to your screen reader,
+braille, and its sounds. It also covers saving a document as speech
+audio, and catching up on a message you missed.</p>
 <ul>
 <li><a
 href="guide/lite-guide-08-what-you-hear.html#speech">Speech</a></li>
@@ -562,9 +586,6 @@ Your AI</a></li>
 Document Task</a></li>
 <li><a href="guide/lite-guide-10-ai-help.html#propose-alt-text">Propose
 Alt Text</a></li>
-<li><a
-href="guide/lite-guide-10-ai-help.html#propose-alt-text-1">Propose Alt
-Text</a></li>
 <li><a href="guide/lite-guide-10-ai-help.html#quills-free-ai">QUILL’s
 free AI</a></li>
 <li><a
@@ -576,6 +597,25 @@ your ChatGPT subscription</a></li>
 <li><a
 href="guide/lite-guide-10-ai-help.html#extras-on-a-subscription-or-your-own-key">Extras
 on a subscription or your own key</a></li>
+<li><a href="guide/lite-guide-10-ai-help.html#what-shapes-the-ai">What
+Shapes the AI</a></li>
+<li><a
+href="guide/lite-guide-10-ai-help.html#agent-activity-and-answering-what-is-waiting">Agent
+Activity, and answering what is waiting</a></li>
+<li><a
+href="guide/lite-guide-10-ai-help.html#returning-to-the-agent-from-its-originating-editor">Returning
+to the agent from its originating editor</a></li>
+<li><a
+href="guide/lite-guide-10-ai-help.html#how-much-an-ai-task-says-aloud">How
+much an AI task says aloud</a></li>
+<li><a
+href="guide/lite-guide-10-ai-help.html#the-sounds-of-an-ai-task">The
+sounds of an AI task</a></li>
+<li><a
+href="guide/lite-guide-10-ai-help.html#what-an-ai-task-used-and-budgets">What
+an AI task used, and budgets</a></li>
+<li><a href="guide/lite-guide-10-ai-help.html#ai-task-notifications">AI
+task notifications</a></li>
 <li><a
 href="guide/lite-guide-10-ai-help.html#coding-project-tasks-in-the-developer-profile">Coding:
 project tasks, in the Developer profile</a></li>
@@ -621,8 +661,9 @@ you learned, and where to go next</a></li>
 <h3 id="chapter-11-making-quill-lite-yours"><a
 href="guide/lite-guide-11-making-quill-lite-yours.html">Chapter 11:
 Making QUILL Lite yours</a></h3>
-<p>Settings, profiles, switching off what you never use, and changing
-keys. It also shows you how to make QUILL Lite your text editor.</p>
+<p>Preferences, and the five profiles: who each one is for, what it
+keeps, what it removes and what its menus look like. It also covers
+changing keys, and making QUILL Lite your text editor.</p>
 <ul>
 <li><a
 href="guide/lite-guide-11-making-quill-lite-yours.html#settings">Settings</a></li>
@@ -661,6 +702,13 @@ channels</a></li>
 <li><a
 href="guide/lite-guide-12-your-files-updates-and-quill-for-all.html#mastodon">Mastodon</a></li>
 <li><a
+href="guide/lite-guide-12-your-files-updates-and-quill-for-all.html#writefreely">WriteFreely</a></li>
+<li><a
+href="guide/lite-guide-12-your-files-updates-and-quill-for-all.html#microblog-and-micropub">Micro.blog
+and Micropub</a></li>
+<li><a
+href="guide/lite-guide-12-your-files-updates-and-quill-for-all.html#ghost">Ghost</a></li>
+<li><a
 href="guide/lite-guide-12-your-files-updates-and-quill-for-all.html#what-quill-lite-is-not">What
 QUILL Lite is not</a></li>
 <li><a
@@ -670,12 +718,15 @@ you learned, and where to go next</a></li>
 <h3 id="chapter-13-when-you-need-a-hand"><a
 href="guide/lite-guide-13-when-you-need-a-hand.html">Chapter 13: When
 you need a hand</a></h3>
-<p>The fifteen lessons built into the app, and how to reach a real
-person at support. Nothing is sent until you send it yourself.</p>
+<p>The short lessons built into the app, and how to reach a real person
+at support. Nothing is sent until you send it yourself.</p>
 <ul>
 <li><a
-href="guide/lite-guide-13-when-you-need-a-hand.html#fifteen-lessons-inside-the-app">Fifteen
-lessons, inside the app</a></li>
+href="guide/lite-guide-13-when-you-need-a-hand.html#lessons-inside-the-app">Lessons
+inside the app</a></li>
+<li><a
+href="guide/lite-guide-13-when-you-need-a-hand.html#when-opening-or-saving-fails">When
+opening or saving fails</a></li>
 <li><a
 href="guide/lite-guide-13-when-you-need-a-hand.html#getting-help">Getting
 help</a></li>
@@ -699,6 +750,18 @@ Scribe for Documents on</a></li>
 href="guide/lite-guide-17-scribe-for-documents.html#where-everything-is">Where
 everything is</a></li>
 <li><a
+href="guide/lite-guide-17-scribe-for-documents.html#what-it-is-and-when-to-use-it">What
+it is, and when to use it</a></li>
+<li><a
+href="guide/lite-guide-17-scribe-for-documents.html#your-account-and-pages">Your
+account and pages</a></li>
+<li><a
+href="guide/lite-guide-17-scribe-for-documents.html#what-you-can-send-and-get-back">What
+you can send and get back</a></li>
+<li><a
+href="guide/lite-guide-17-scribe-for-documents.html#the-scribe-commands">The
+Scribe commands</a></li>
+<li><a
 href="guide/lite-guide-17-scribe-for-documents.html#the-convert-dialog">The
 Convert dialog</a></li>
 <li><a
@@ -708,6 +771,18 @@ on This Computer</a></li>
 href="guide/lite-guide-17-scribe-for-documents.html#documents-in-my-scribe-account">Documents
 in My Scribe Account</a></li>
 <li><a
+href="guide/lite-guide-17-scribe-for-documents.html#scribe-for-documents-options">Scribe
+for Documents Options</a></li>
+<li><a
+href="guide/lite-guide-17-scribe-for-documents.html#two-walkthroughs">Two
+walkthroughs</a></li>
+<li><a
+href="guide/lite-guide-17-scribe-for-documents.html#sending-files-from-file-explorer">Sending
+files from File Explorer</a></li>
+<li><a
+href="guide/lite-guide-17-scribe-for-documents.html#scribe-for-documents-in-the-other-quill-apps">Scribe
+for Documents in the other QUILL apps</a></li>
+<li><a
 href="guide/lite-guide-17-scribe-for-documents.html#keys-and-commands">Keys
 and commands</a></li>
 <li><a
@@ -716,6 +791,9 @@ copyright and Safe Mode</a></li>
 <li><a
 href="guide/lite-guide-17-scribe-for-documents.html#when-something-goes-wrong">When
 something goes wrong</a></li>
+<li><a
+href="guide/lite-guide-17-scribe-for-documents.html#what-you-learned-and-where-to-go-next">What
+you learned, and where to go next</a></li>
 </ul>
 <h2 id="reference">Reference</h2>
 <h3 id="licences-and-notices"><a
@@ -728,8 +806,7 @@ page tells you where to read them all.</p>
 href="guide/lite-guide-keyboard-reference.html">Keyboard
 reference</a></h3>
 <p>Every key QUILL Lite comes with, grouped by menu, the same way the
-menus are laid out. It is generated from the table that builds the
-menus, so it cannot drift from what is actually bound.</p>
+menus are laid out. It also lists the commands that have no key.</p>
 <ul>
 <li><a
 href="guide/lite-guide-keyboard-reference.html#file">File</a></li>
@@ -750,11 +827,14 @@ href="guide/lite-guide-keyboard-reference.html#window">Window</a></li>
 <li><a
 href="guide/lite-guide-keyboard-reference.html#help">Help</a></li>
 <li><a
-href="guide/lite-guide-keyboard-reference.html#built-per-window">Built
-per window</a></li>
+href="guide/lite-guide-keyboard-reference.html#numbered-documents-and-recent-files">Numbered
+documents and recent files</a></li>
 <li><a
 href="guide/lite-guide-keyboard-reference.html#second-keys">Second
 keys</a></li>
+<li><a
+href="guide/lite-guide-keyboard-reference.html#commands-with-no-key">Commands
+with no key</a></li>
 </ul>
 </main>
 </body>

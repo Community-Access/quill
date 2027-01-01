@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 13: When you need a hand</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,21 +250,19 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-13-when-you-need-a-hand">Chapter 13: When you need a
 hand</h1>
-<p>Everyone gets stuck sometimes, and this chapter is about what to do
-then. You will meet the ten guided lessons built into QUILL Lite, then
-learn what to do if QUILL Lite will not start, how to write to a real
-person at support, and the one thing worth attaching when you do. And
-remember that <strong>F1</strong> works everywhere, and tells you where
-you are and what the thing you are on does.</p>
-<h2 id="fifteen-lessons-inside-the-app">Fifteen lessons, inside the
-app</h2>
-<p>QUILL Lite has fifteen short guided lessons built in. They walk you
-through the things that are hard to work out just by pressing keys. Each
-one takes a few minutes, and you can stop whenever you like.</p>
+<p>Press <strong>F1</strong> anywhere to hear where you are and what the
+thing you are on does. Press <strong>Ctrl+Alt+F1</strong> for a guided
+lesson. Press <strong>Ctrl+Alt+F2</strong> to write to a person at
+support.</p>
+<h2 id="lessons-inside-the-app">Lessons inside the app</h2>
+<p>QUILL Lite has short guided lessons built in. They walk you through
+the things that are hard to work out just by pressing keys. Each one
+takes a few minutes, and you can stop whenever you like.</p>
 <p>To open them, press <strong>Ctrl+Alt+F1</strong>, or choose
 <strong>Help &gt; Tutorials…</strong>.</p>
 <h3 id="the-lessons">The lessons</h3>
-<p>The lessons come in two groups, called tracks.</p>
+<p>The lessons come in two groups, called tracks. The Developer profile
+adds one more lesson, <em>Your first project task</em>.</p>
 <h4 id="your-first-documents">Your first documents</h4>
 <table>
 <thead>
@@ -318,6 +322,10 @@ changes</td>
 <td>AI (artificial intelligence) help, from the very beginning</td>
 </tr>
 <tr>
+<td>Save a document as speech audio</td>
+<td>Turning a document into an audio file you can play anywhere</td>
+</tr>
+<tr>
 <td>Write by talking</td>
 <td>Dictation with Ctrl+F11: a first sentence, scratch that, holding the
 key, Recent Phrases and the settings</td>
@@ -343,11 +351,15 @@ address</td>
 <td>Make a live transcript</td>
 <td>Writing down a talk or a meeting as it happens</td>
 </tr>
+<tr>
+<td>Transcribe a recording</td>
+<td>Turning an audio file into text, in the background</td>
+</tr>
 </tbody>
 </table>
-<p>If you are new, start with the first lesson and go in order. All
-fifteen together take about sixty-nine minutes, but there is no need to
-do them in one sitting.</p>
+<p>If you are new, start with the first lesson and go in order. Each one
+takes between three and six minutes, and there is no need to do them in
+one sitting.</p>
 <h3 id="how-a-lesson-works">How a lesson works</h3>
 <p>Each lesson is a few steps. Every step tells you three things:</p>
 <ol type="1">
@@ -355,16 +367,17 @@ do them in one sitting.</p>
 <strong>your</strong> key. If you have changed a key in the Keyboard
 Manager, the lesson knows.</li>
 <li><strong>Why you would want to</strong>, in a sentence.</li>
-<li><strong>What you should hear when it worked.</strong> That way you
-can tell for yourself that you got it right.</li>
+<li><strong>What you should hear.</strong> That way you can tell for
+yourself whether it worked. If you hear something else, press
+<strong>Back</strong> and try the step again.</li>
 </ol>
 <p>Some steps also have a <strong>Worth knowing</strong> line, a small
 tip that will save you trouble later.</p>
 <h3 id="finding-your-way-around-the-window">Finding your way around the
 window</h3>
 <p>The window opens on <strong>Contents</strong>. This is a tree with
-the two tracks and the lessons under them. There is a filter box above
-it: type part of a lesson’s name to find it, or type the word
+the tracks and the lessons under them. There is a filter box above it:
+type part of a lesson’s name to find it, or type the word
 <code>here</code> to see the lessons about the window you just came
 from.</p>
 <p>Under the tree are four buttons: <strong>Start</strong>, <strong>Read
@@ -407,10 +420,9 @@ buttons:</p>
 yet. The lesson can do the step for you, then tell you about the place
 you have landed in.</p>
 <p>You will also find a <strong>Follow me</strong> check box. In QUILL
-Lite it is greyed out. In some other QuillVille apps it moves you on to
-the next step by itself. Here, every step already ends with QUILL Lite
-saying something out loud, so you will know when it worked, and you
-press <strong>Next</strong> when you are ready.</p>
+Lite it is unavailable. In some other QuillVille apps it moves you on to
+the next step by itself. Here, you press <strong>Next</strong> when you
+are ready.</p>
 <h3 id="coming-and-going">Coming and going</h3>
 <p>The lessons window stays open beside your document, so you can go
 back and forth between them. Press <strong>Escape</strong> or
@@ -478,7 +490,7 @@ over to it. Check the taskbar, and Task Manager.</li>
 href="mailto:support@community-access.org">support@community-access.org</a></strong>.
 A real person reads every message and replies by email.</p>
 <p>Every message from QUILL Lite goes to that one address. Nothing is
-posted on GitHub or on any other public site.</p>
+posted in public.</p>
 <h3 id="get-help-from-support-step-by-step">Get Help from Support, step
 by step</h3>
 <p>The quickest way to write to support is <strong>Help &gt; Get Help
@@ -639,22 +651,19 @@ QUILL Lite instead of handing the file to the one that is already
 open.</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
-<p><strong>Ctrl+Alt+F1</strong> opens nine guided lessons in two tracks.
-Each step tells you what to press and what you should hear, <strong>Try
-it</strong> can do a step for you, and your place is remembered. If
-QUILL Lite will not start, the message tells you why and what to try. To
-reach a person, press <strong>Ctrl+Alt+F2</strong>, fill in the form,
-and send it from your own mail program, or just write to <a
-href="mailto:support@community-access.org">support@community-access.org</a>.
-If QUILL Lite starts but seems wrong, <code>--check</code> gives support
-the facts they need.</p>
+<p><strong>Ctrl+Alt+F1</strong> opens the lessons.
+<strong>Ctrl+Alt+F2</strong> writes to support, or you can email <a
+href="mailto:support@community-access.org">support@community-access.org</a>
+yourself. If QUILL Lite starts but seems wrong, <code>--check</code>
+gives support the facts they need.</p>
 <p>A good first lesson is <em>Open a file, and give it back
 unchanged</em>. For help inside the app any time, <em>What to press when
 you are lost</em> teaches the three keys that explain where you are:
 <strong>F1</strong>, <strong>F6</strong> and
 <strong>Ctrl+F1</strong>.</p>
-<p>After this chapter comes the Keyboard reference: every key QUILL Lite
-has, menu by menu.</p>
+<p>Next, Chapter 17, Scribe for Documents, covers turning scanned
+documents into accessible ones. After it comes the Keyboard
+reference.</p>
 <hr />
 <ul>
 <li>Previous: <a

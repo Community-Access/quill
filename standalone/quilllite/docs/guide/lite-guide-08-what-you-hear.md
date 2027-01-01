@@ -3,8 +3,8 @@
 QUILL Lite talks to you through your screen reader, and plays small sounds
 when things happen. This chapter explains what it says and what it leaves to
 your screen reader, how to make it say less, a few keys that answer quick
-questions, how to silence or change its sounds, and how to catch up on
-something you missed while your attention was elsewhere.
+questions, how to save a document as speech audio, how to silence or change
+its sounds, and how to catch up on something you missed.
 
 ## Speech
 
@@ -21,9 +21,11 @@ things were replaced.
 
 ### Hearing a message again
 
-Everything QUILL Lite says also goes into the first part of the status bar. If
-you missed something, press **F6** to hear it again. The guided tutorial *What
-to press when you are lost* shows you this.
+Everything QUILL Lite says also goes into the last part of the status bar. If
+you missed something, press **F6**, then **End**, to hear it again. Press
+**Escape** to go back to your document. A message stays there for a minute, or
+until you change the document. For something older, press **F9** or
+**Shift+F9**, described under *Activity and Repeat Last Result* below.
 
 If no screen reader is running, QUILL Lite does not speak at all, but every
 message is still in the status bar.
@@ -35,7 +37,7 @@ calm it down, go to **Preferences > Shortest gap between spoken messages**. It
 is a number of milliseconds. Anything QUILL Lite would say sooner than that
 after its last message is skipped. Zero, the default, says everything as it
 happens. You do not lose anything by raising it: the status bar still gets
-every message, and **F6** reads it back.
+every message, and **F6**, then **End**, reads the latest one back.
 
 ### On a braille display
 
@@ -45,19 +47,23 @@ heard so far, goes to the display only.
 
 **A burst settles instead of flickering.** When several different messages
 arrive quickly, the first appears on the display at once, and the rest are
-replaced, a moment later, by the newest one. Before, each message replaced the
-last as fast as it arrived, so while you dictated, or while a quick run of
-status changes went by, the display changed faster than a finger could read
-the first cell. QUILL has worked this way for a long time; QUILL Lite now uses
-the very same code.
+replaced, a moment later, by the newest one.
+
+**With JAWS, a message does not hold the display.** It shows for the flash
+time you have set in JAWS, and then the line you were reading comes back by
+itself. To make messages stay longer or shorter, change the flash message time
+in JAWS's own braille settings.
+
+**The editor is set up for braille.** It has no border, so a line can start in
+the first cell, and it asks Windows for the kind of selection that braille
+displays show with dots 7 and 8. There is nothing to turn on.
 
 For example, dictate "please send the minutes by Friday". Your display shows
 the first words as they are heard, then, a fraction of a second after you
 pause, the whole phrase, instead of a blur of half-phrases in between.
 
 **Speech is not affected.** Every message is still spoken the moment it
-happens; only the display waits. The status bar still records every message,
-so **F6** reads back anything the display skipped over. If a message cannot be
+happens; only the display waits. If a message cannot be
 spoken (no screen reader is running), it is not brailled either.
 
 ### What formatting is here?
@@ -117,8 +123,8 @@ grade."*
 
 QUILL says exactly the same on the same key.
 
-**Ctrl+Alt+W** (**Line Statistics**) does the same for just the line you are on,
-or for what you have selected.
+**Ctrl+Alt+W** (**Line Statistics**) tells you about the lines instead: how many
+there are, how long the longest is and where, and the average length.
 
 ### What time is it?
 
@@ -147,44 +153,82 @@ the details.
 
 ## Save a document as speech audio
 
-Choose **File > Export to Speech Audio...** (Alt+F, then H), or press
-**Ctrl+Shift+P** and search for Export to Speech Audio. Open a Word document or
-type some text first. If you select text, only that selection is exported;
-otherwise the whole current document is used, including unsaved edits.
-Markdown and HTML are converted to readable text before speaking, not read as
-punctuation and tags. The original document is unchanged.
+QUILL Lite can read a document into an audio file, so you can listen to it on
+a phone, a player or another computer. The voices that come with Windows work
+straight away, with no download and no account.
 
-Choose the engine and voice. QUILL Lite offers native system voices (Windows SAPI 5 or macOS voices,
-depending on your computer), Kokoro, Phonon,
-Piper, eSpeak NG and DECtalk (with a separately licensed runtime).
-Choose Download voice or engine for a missing local voice. Kokoro and
-Phonon need an optional model download, but run offline afterwards.
-You can browse for your own Piper model or licensed DECtalk DLL.
-Use **Preview voice** to hear a neutral sample. If a prerecorded sample is
-available for a voice you haven't downloaded, you can hear it first. **Preview document audio** instead generates a short passage of the current document
-or selection using the chosen voice and settings. You can cancel it; no final
-audio is saved. It is not live Read Aloud.
+### Your first audio file
 
-The export remembers your voice, model, format, rate or speed, and supported
-volume, pitch and sentence pause adjustments. The shared QUILL speech defaults
-are used initially. Clean typography and Use pronunciation dictionaries apply
-the same shared text normalization and applicable dictionary respellings to
-both the preview and final audio. Unsupported voice settings are disabled.
-WAV requires no encoder for local engines. Install FFmpeg from the dialog
-when you want MP3, M4A, M4B, OGG, Opus or FLAC.
+1. Open a document, or type some text. To save only part of it, select that
+   part. Otherwise you get the whole document, including changes you have not
+   saved yet.
+2. Choose **File > Export to Speech Audio...** (**Alt+F**, then **H**). You
+   should hear **Export to Speech Audio**, with focus on **Engine**.
+3. Choose **Windows SAPI 5** in **Engine** (Alt+E).
+4. Choose a voice in **Voice** (Alt+V).
+5. Choose **Preview document audio** (Alt+N). You should hear the first few
+   sentences in that voice. Nothing is saved.
+6. Leave **Output format** (Alt+F) on **WAV**, and choose **Save Audio...**.
+7. Choose a folder and a name, and press **Enter**. If that file already
+   exists, you are asked before it is replaced.
 
-For online speech, choose Google Gemini or ElevenLabs. Use Set API key to
-connect your own account; you can save the key in the family's secure
-credential store or use it for this dialog only. ElevenLabs' Load account
-voices button retrieves your account's voices, including custom voices.
-Online previews and exports ask before sending text and using your account's
-quota. They may cost money. Gemini writes WAV and ElevenLabs writes MP3
-without FFmpeg. The document itself stays on your computer when you choose
-an offline voice.
+A progress window shows how it is going, and you can cancel there. When it is
+done you should hear "Speech audio saved to" and the file's name. Your
+document is never changed. If the export fails or you cancel it, an older audio
+file with the same name is kept.
 
-Choose a destination; if it exists, QUILL Lite asks before replacing it.
-A progress window keeps you informed and lets you request a safe stop.
-The existing audio file remains intact until a new export finishes.
+If you hear "There is no readable text to export", the document is empty.
+
+A Markdown or HTML document is turned into ordinary text first, so you do not
+hear its punctuation and tags. This command makes a file. It does not read your
+document aloud while you work.
+
+### Choosing a voice
+
+| Engine | Works offline | What it needs first |
+|---|---|---|
+| **Windows SAPI 5** | Yes | Nothing. These voices come with Windows |
+| **Phonon** | Yes, after the download | One download of about 75 MB |
+| **Kokoro** | Yes, after the download | One download |
+| **Piper** | Yes, after the download | A download for each voice, or a Piper voice file of your own |
+| **eSpeak NG** | Yes, after the download | One download |
+| **DECtalk** | Yes | Your own licensed copy, which you browse to |
+| **Google Gemini** | No | Your own API key |
+| **ElevenLabs** | No | Your own API key |
+
+If a voice is not on your computer yet, choose **Download voice or engine...**
+(Alt+D). You are asked first, and No is the default. For a Piper voice or a
+DECtalk copy you already have, choose **Browse for installed component...**
+(Alt+B).
+
+**Preview voice** (Alt+P) plays a short neutral sample. Some voices have a
+recorded sample you can hear before you download them.
+
+### WAV, MP3 and other formats
+
+WAV works with every offline voice and needs nothing extra. For MP3, M4A, M4B,
+OGG, Opus or FLAC, choose **Install FFmpeg...** (Alt+G) once. You are asked
+first, and afterwards the new formats are in **Output format**. Without FFmpeg,
+Gemini saves WAV and ElevenLabs saves MP3.
+
+### Changing how it sounds
+
+- **Rate** or **Speed** makes the voice faster or slower.
+- **Volume**, **Pitch** and **Sentence pause** are there for the voices that
+  support them. The ones that do not apply to your voice are unavailable.
+- **Clean typography for speech** and **Use pronunciation dictionaries** help
+  words and symbols come out right. They apply to the preview and to the file.
+
+QUILL Lite remembers your choices for next time.
+
+### Online voices
+
+Gemini and ElevenLabs send your text to that company and may cost money.
+Choose **Set API key...** (Alt+K) to connect your own account. You can keep the
+key in the Windows Credential Manager, or use it only until you close the
+window. **Load account voices** (Alt+L) fetches the voices in your ElevenLabs
+account. Every online preview and export asks first and tells you how much text
+will be sent. With an offline voice, your document stays on your computer.
 
 ## Sounds
 
@@ -205,7 +249,7 @@ After you choose, one sound plays on the new device, so you know straight away w
 
 If the device you chose is unplugged or asleep, you still hear every sound, on the system default, and QUILL Lite tells you once. When the device comes back, the sounds go back to it by themselves.
 
-This changes QUILL Lite only. Your other QUILL apps keep their own choice, unless you have checked "Share these choices with my other Quill apps", which copies a change here to the others that share. Your screen reader is never moved. Until October 2026, Alt+Shift+M silenced QUILL and QUILL Lite together. Now each app has its own; to silence every QUILL app at once, turn off **Sound notifications** in QUILL's Settings.
+This changes QUILL Lite only. Your other QUILL apps keep their own choice, unless you have checked "Share these choices with my other Quill apps", which copies a change here to the others that share. Your screen reader is never moved. To silence every QUILL app at once, turn off **Sound notifications** in QUILL's Settings.
 
 If you only want to change one sound, use the Sound Scheme instead.
 
@@ -309,18 +353,12 @@ over.
 
 ## What you learned, and where to go next
 
-QUILL Lite speaks through NVDA or JAWS and only tells you what your screen
-reader cannot. Every message is kept in the status bar, so **F6** brings back
-anything you missed. A few keys answer quick questions about formatting, a
-character, indent depth and the size of your document. **Alt+Shift+M**
-turns QUILL Lite's sounds off and on, and Sound Scheme on **Ctrl+Alt+Shift+O** lets you hear,
-change or switch off each one and save your own set. **Shift+F9** opens
-Activity, the list of everything QUILL Lite has told you this session, with
-buttons to retry or look into a problem, and **F9** repeats the last important
-message.
+**F9** repeats the last important message, and **Shift+F9** lists them all.
+**File > Export to Speech Audio** saves a document as audio. **Alt+Shift+M**
+turns QUILL Lite's sounds off and on.
 
-The tutorial *What to press when you are lost* shows you how to hear a
-message again.
+For practice, Help > Tutorials (**Ctrl+Alt+F1**) has *What to press when you
+are lost* and *Save a document as speech audio*.
 
 Next, Chapter 9, Writing by voice, shows you how to dictate instead of typing.
 

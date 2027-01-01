@@ -1,12 +1,7 @@
 # Chapter 7: Reviewing changes, and undoing a turn
 
-## What this chapter covers
-
 Nothing the agent proposes reaches your disk until you accept it, and one
-command puts a whole turn back. This chapter covers Review Changes for one
-file or many, how each change is read to you, what happens to files you have
-open, the checkpoints QUILL keeps under every turn, Undo Last Agent Turn, and
-what to do when undo refuses.
+command puts a whole turn back.
 
 ## When Review Changes opens
 
@@ -18,8 +13,8 @@ The agent's edits, new files, deletions and renames collect as proposals.
 - when a turn ends with changes still waiting.
 
 There is no separate command to open it. If you are in another window when it
-is ready, you hear "The project task is waiting for you. Press Ctrl+3 to
-answer." once, and it opens when you come back to the task window.
+is ready, you hear "The project task is waiting for your answer, in its own
+window." once, and it opens when you come back to the task window.
 
 ## The file list
 
@@ -34,9 +29,6 @@ The last words say what you have chosen:
 
 Every proposed change starts out taken, so if the agent got it right, Apply
 Accepted Changes (`Alt+Y`) is all you need.
-
-The row says its state in words rather than with a check box, because a
-check-list box's state is not read as you arrow through it.
 
 - **Space** on a row takes the whole file, or leaves it if it was all taken.
 - **Enter** on a row moves you to its changes.
@@ -95,7 +87,9 @@ nothing is ever written by accident.
 Apply Accepted Changes writes everything you accepted together, and only after
 QUILL has kept its copy of the project for Undo Last Turn. If one file cannot
 be written partway through, the whole set is rolled back, so you never end up
-with half a turn. The agent is then told exactly what you accepted, for
+with half a turn. If a file was changed after the agent proposed its edit, by
+you or by another program, nothing is applied and QUILL names the file, for
+example "cli.py has changed since this edit was proposed". The agent is then told exactly what you accepted, for
 example "Accepted 2 of 3 changes in cli.py".
 
 ## Files you have open
@@ -127,8 +121,9 @@ each. After the turn it notes them again. That is what Undo Last Turn uses.
 - It works the same with or without git.
 - Secret files are never copied, because the agent cannot see them.
 - QUILL keeps the last 10 turns of each project, and sweeps older copies.
-- A file bigger than 5 MB is not copied, so it cannot be undone. A snapshot
-  covers up to 5,000 files.
+- A file bigger than 5 MB is not copied, so it cannot be undone. Undo Last
+  Turn leaves it exactly as it is now and tells you its name. A snapshot covers
+  up to 5,000 files.
 - Nothing is ever sent anywhere.
 
 ## Undo Last Agent Turn

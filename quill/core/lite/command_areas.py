@@ -89,6 +89,15 @@ MENU_AREA: dict[str, str] = {
     # Scribe for Documents (PRD 8.2): the whole submenu, so its rows leave the
     # palette too; an off area sends nothing anywhere.
     "&File|Scri&be for Documents": "scribe",
+    # Four areas that were in every profile until 2026-12-31, when Notepad still
+    # kept half the menus it promises to leave out.
+    "&Tools|Share (&V)": "share",
+    "&Navigate|&Table": "tables",
+    "&Navigate|&Code": "code_tools",
+    "&View|&Problems": "code_tools",
+    "&Tools|Inline &Notes": "notes",
+    "&Navigate|&Highlighted Passages": "notes",
+    "&Edit|Replace &Jobs": "matches",
 }
 
 #: Individual handlers whose area is not their menu's.
@@ -173,8 +182,19 @@ COMMAND_AREA: dict[str, str] = {
     "cmd_insert_html_tag": "markup",
     "cmd_set_language": "markup",
     "cmd_insert_emoji": "",
-    # A table in every kind of document: pipe rows, or <table> in HTML.
-    "cmd_insert_table": "",
+    # A table in every kind of document: pipe rows, or <table> in HTML. With
+    # the keys that move around one, so neither outlives the other.
+    "cmd_insert_table": "tables",
+    # Folding a section or a block is for long structured files.
+    "cmd_toggle_fold": "code_tools",
+    "cmd_next_fold": "code_tools",
+    "cmd_previous_fold": "code_tools",
+    "cmd_unfold_all": "code_tools",
+    # Saved text to insert, like the clip library; and a word tool, like the
+    # thesaurus. Not "abbreviations": Alt+Shift+A flips that area while typing,
+    # and a quick key must not take Snippets off the menu with it.
+    "cmd_snippet_gallery": "clipboard",
+    "cmd_word_prediction": "dictionary",
     # Both caret cues are always present. They are the app's answer to something
     # the screen reader cannot do, and each already has its own toggle one
     # keystroke away -- putting them behind a second switch in Customize
@@ -213,6 +233,18 @@ COMMAND_AREA["cmd_ai_privacy"] = ""
 # Recording, so it goes with dictation, not with the AI area.
 COMMAND_AREA["cmd_cloud_transcription_setup"] = "dictation"
 
+#: Where the two rows above sit while AI help is off: (the row each follows,
+#: its menu, its label). In the AI submenu they were one or two rows behind two
+#: submenu titles. Dictionary's "y" is free because it goes with AI help.
+_WITHOUT_AI: dict[str, tuple[str, str, str]] = {
+    "cmd_ai_privacy": ("cmd_say_time", "&Tools", "AI Privac&y Agreement..."),
+    "cmd_cloud_transcription_setup": (
+        "cmd_dictation_review",
+        "&Tools|&Dictation",
+        "Set &Up Cloud Transcription...",
+    ),
+}
+
 # Project tasks, wherever their rows sit: the Developer profile's Coding area.
 COMMAND_AREA.update({
     handler: "coding"
@@ -249,6 +281,22 @@ def area_for(menu: str, handler: str) -> str:
     return MENU_AREA.get(menu, "")
 
 
+def _placed(is_enabled: Callable[[str], bool]) -> list[CommandRow]:
+    """The table, with the rows of :data:`_WITHOUT_AI` moved while AI help is off."""
+    if is_enabled("hosted_ai"):
+        return list(COMMANDS)
+    moved = {row[3]: row for row in COMMANDS if row[3] in _WITHOUT_AI}
+    placed: list[CommandRow] = []
+    for row in COMMANDS:
+        if row[3] in moved:
+            continue
+        placed.append(row)
+        for handler, (after, menu, label) in _WITHOUT_AI.items():
+            if row[3] == after and handler in moved:
+                placed.append((menu, label, *moved[handler][2:]))
+    return placed
+
+
 def visible_commands(is_enabled: Callable[[str], bool]) -> list[CommandRow]:
     """The table with every switched-off area removed, and tidied afterwards.
 
@@ -258,7 +306,7 @@ def visible_commands(is_enabled: Callable[[str], bool]) -> list[CommandRow]:
     it at all. Each of those is a thing a screen reader dutifully reads out.
     """
     kept: list[CommandRow] = []
-    for row in COMMANDS:
+    for row in _placed(is_enabled):
         menu, _label, _key, handler, kind = row
         if handler == "cmd_open_studio" and not is_app_released("studio"):
             continue

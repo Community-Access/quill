@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Keyboard reference</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -251,6 +257,9 @@ something.</p>
 can type part of a name to narrow it. If a key does not suit you,
 <em>Changing what a key does</em>, in Chapter 11, shows you how to pick
 another.</p>
+<p>To save a document as audio, press <strong>Alt+F</strong>, then
+<strong>H</strong>. That opens <strong>Export to Speech Audio</strong>,
+which has no shortcut key.</p>
 <p>Press <strong>Alt+H, N</strong> to open Notifications. Press
 <strong>Enter</strong> to review a result or open the original job in
 Progress. Use <strong>Ctrl+Shift+PageUp</strong> to open Progress
@@ -262,9 +271,8 @@ speakers</strong>. When it is checked, <strong>Alt+H</strong> moves to
 <strong>How many speakers</strong>.</p>
 <!-- keys:start -->
 
-<p>Generated from the same table that builds the menus, so it cannot
-drift from what is actually bound. <strong>Ctrl+F1</strong> shows this
-list inside the app.</p>
+<p>These are the keys QUILL Lite comes with. If you have changed one,
+<strong>Ctrl+F1</strong> shows the keys you really have.</p>
 <h2 id="file">File</h2>
 <table>
 <thead>
@@ -1406,8 +1414,8 @@ Navigate)</h3>
 </tr>
 </tbody>
 </table>
-<h3 id="aiaccounts-and-usage-in-tools">AI|Accounts and Usage (in
-Tools)</h3>
+<h3 id="accounts-and-usage-in-tools--ai">Accounts and Usage (in Tools
+&gt; AI)</h3>
 <table>
 <thead>
 <tr>
@@ -1747,7 +1755,8 @@ Tools)</h3>
 </tr>
 </tbody>
 </table>
-<h2 id="built-per-window">Built per window</h2>
+<h2 id="numbered-documents-and-recent-files">Numbered documents and
+recent files</h2>
 <table>
 <thead>
 <tr>
@@ -1767,10 +1776,9 @@ Tools)</h3>
 </tbody>
 </table>
 <h2 id="second-keys">Second keys</h2>
-<p>A few commands answer to two keys. The first is the one the menu
-shows; the second is here because it is the key a hand trained on Word
-or on a home-row editor already reaches for. Both work, always, and
-rebinding the first in the Keyboard Manager leaves the second alone.</p>
+<p>A few commands answer to two keys. The menu shows one of them, and
+the other works as well. Changing the first in the Keyboard Manager
+leaves the second alone.</p>
 <table>
 <thead>
 <tr>
@@ -1816,7 +1824,335 @@ rebinding the first in the Keyboard Manager leaves the second alone.</p>
 <strong>Ctrl+Shift+&gt;</strong> and <strong>Ctrl+Shift+&lt;</strong>
 are the keys your fingers know, and they are listed above as
 <code>Ctrl+Shift+.</code> and <code>Ctrl+Shift+,</code> because that is
-the same physical key and the spelling wx understands.</p>
+the same physical key.</p>
+<h2 id="commands-with-no-key">Commands with no key</h2>
+<p>These have no key of their own. Open the menu, or press
+<strong>Ctrl+Shift+P</strong> and type part of the name. You can give
+any of them a key in the <strong>Keyboard Manager</strong>
+(<strong>Ctrl+Alt+Shift+Space</strong>). Some are there only when their
+area is on in <strong>Customize Features</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Menu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open from URL…</td>
+<td>File</td>
+</tr>
+<tr>
+<td>Import / Convert Document (OCR)…</td>
+<td>File</td>
+</tr>
+<tr>
+<td>Convert a File…</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Convert This Document…</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Export with Scribe for Documents…</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Convert from a Link…</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Documents in My Scribe Account…</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Conversions on This Computer…</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Scribe Status</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Repeat Last Scribe Message</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Sign In…</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Sign Out</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Open My Scribe Account in Browser</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Options…</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>About Scribe for Documents</td>
+<td>File &gt; Scribe for Documents</td>
+</tr>
+<tr>
+<td>Open Project Folder…</td>
+<td>File</td>
+</tr>
+<tr>
+<td>Close Project</td>
+<td>File</td>
+</tr>
+<tr>
+<td>Document Provenance…</td>
+<td>File</td>
+</tr>
+<tr>
+<td>Back Up Family Settings…</td>
+<td>File</td>
+</tr>
+<tr>
+<td>Restore Family Settings…</td>
+<td>File</td>
+</tr>
+<tr>
+<td>Export to Speech Audio…</td>
+<td>File</td>
+</tr>
+<tr>
+<td>Undo Last Agent Turn</td>
+<td>Edit &gt; Agent Work</td>
+</tr>
+<tr>
+<td>Stop Agent</td>
+<td>Edit &gt; Agent Work</td>
+</tr>
+<tr>
+<td>Run Replace Job…</td>
+<td>Edit &gt; Replace Jobs</td>
+</tr>
+<tr>
+<td>Manage Replace Jobs…</td>
+<td>Edit &gt; Replace Jobs</td>
+</tr>
+<tr>
+<td>Save Clipboard to File…</td>
+<td>Edit &gt; Clipboard</td>
+</tr>
+<tr>
+<td>Clear Clipboard</td>
+<td>Edit &gt; Clipboard</td>
+</tr>
+<tr>
+<td>Paste Copied Files…</td>
+<td>Edit &gt; Clipboard</td>
+</tr>
+<tr>
+<td>Show Pane</td>
+<td>View &gt; Problems</td>
+</tr>
+<tr>
+<td>This File Only</td>
+<td>View &gt; Problems</td>
+</tr>
+<tr>
+<td>All Open Files</td>
+<td>View &gt; Problems</td>
+</tr>
+<tr>
+<td>Agent Task Transcript</td>
+<td>View</td>
+</tr>
+<tr>
+<td>Agent Command Output</td>
+<td>View</td>
+</tr>
+<tr>
+<td>Insert Row Below</td>
+<td>Navigate &gt; Table</td>
+</tr>
+<tr>
+<td>Insert Column Right</td>
+<td>Navigate &gt; Table</td>
+</tr>
+<tr>
+<td>Delete Row</td>
+<td>Navigate &gt; Table</td>
+</tr>
+<tr>
+<td>Delete Column</td>
+<td>Navigate &gt; Table</td>
+</tr>
+<tr>
+<td>Tidy Table</td>
+<td>Navigate &gt; Table</td>
+</tr>
+<tr>
+<td>Next Block</td>
+<td>Navigate &gt; Code</td>
+</tr>
+<tr>
+<td>Previous Block</td>
+<td>Navigate &gt; Code</td>
+</tr>
+<tr>
+<td>Parameter Hints</td>
+<td>Navigate &gt; Code</td>
+</tr>
+<tr>
+<td>Language Servers…</td>
+<td>Navigate &gt; Code</td>
+</tr>
+<tr>
+<td>Post to Mastodon…</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Mastodon Accounts…</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>View Mastodon Profile…</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Add a User to a Mastodon List…</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Publish to WriteFreely…</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Sign Out of WriteFreely</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Publish to Micro.blog or Micropub…</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Sign Out of Micro.blog or Micropub</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Publish to Ghost…</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Sign Out of Ghost</td>
+<td>Tools &gt; Share (V)</td>
+</tr>
+<tr>
+<td>Commands Allowed in This Project…</td>
+<td>Tools</td>
+</tr>
+<tr>
+<td>Describe the Screen</td>
+<td>Tools &gt; AI &gt; Describe</td>
+</tr>
+<tr>
+<td>Describe the Active Window</td>
+<td>Tools &gt; AI &gt; Describe</td>
+</tr>
+<tr>
+<td>Describe the Focused Item</td>
+<td>Tools &gt; AI &gt; Describe</td>
+</tr>
+<tr>
+<td>Describe the Clipboard Picture</td>
+<td>Tools &gt; AI &gt; Describe</td>
+</tr>
+<tr>
+<td>Find in Saved Conversations…</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Propose Alt Text…</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Do a Project Task…</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Explain Last Turn</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Engine Tools for This Project…</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>What Shapes the AI…</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Answer Waiting Request</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Agent Activity…</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Turn Status</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Return to Agent</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Find Messages in Open Agent Tasks…</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Originating Agent Status</td>
+<td>Tools &gt; AI</td>
+</tr>
+<tr>
+<td>Set Up Cloud Transcription…</td>
+<td>Tools &gt; AI &gt; Accounts and Usage</td>
+</tr>
+<tr>
+<td>Read Transcript…</td>
+<td>Tools &gt; Dictation</td>
+</tr>
+<tr>
+<td>Next Phrase Is a Dictation Command</td>
+<td>Tools &gt; Dictation</td>
+</tr>
+<tr>
+<td>Conversions on This Computer</td>
+<td>Window</td>
+</tr>
+<tr>
+<td>Notifications…</td>
+<td>Help</td>
+</tr>
+<tr>
+<td>Copy Log</td>
+<td>Help</td>
+</tr>
+<tr>
+<td>Release Channel…</td>
+<td>Help</td>
+</tr>
+<tr>
+<td>What’s New</td>
+<td>Help</td>
+</tr>
+<tr>
+<td>Changelog</td>
+<td>Help</td>
+</tr>
+</tbody>
+</table>
 <!-- keys:end -->
 
 <hr />

@@ -2,7 +2,7 @@
 
 Welcome. There are 5 short lessons here, about 24 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
 
-This page is the lessons written out, so you can read them anywhere. If you would rather be walked through, open **Help > Tutorials... (Ctrl+Alt+F1)** in QUILL Transcribe. It does a step for you when you ask, and moves on by itself once it hears you have done one.
+This page is the lessons written out, so you can read them anywhere. If you would rather be walked through, open **Help > Tutorials... (Ctrl+Alt+F1)** in QUILL Transcribe. It does a step for you when you ask, and you press Next when you are ready.
 
 The keys here are the ones QUILL Transcribe comes with. If you have changed a key, the lessons inside the app use your key; this page cannot know about the change.
 

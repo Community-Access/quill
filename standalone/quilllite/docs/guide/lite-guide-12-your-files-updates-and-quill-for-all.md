@@ -1,10 +1,9 @@
 # Chapter 12: Your files, updates and QUILL for All
 
-This chapter is about QUILL Lite's place on your computer. You will learn
-where it keeps your settings and recovered work, how a portable copy keeps
-everything on the stick, and how to get a new version when one comes out.
-Then we will look at how QUILL Lite sits beside its bigger sibling, QUILL for
-All, and how to share what you have built up between them.
+To update QUILL Lite, press **Ctrl+Alt+U**. To move to a new computer, choose
+**File > Back Up Family Settings...**. The rest of this chapter covers where
+your files are kept, posting your writing online, and sharing your words and
+abbreviations with QUILL.
 
 ## Where your files are kept
 
@@ -12,29 +11,23 @@ QUILL Lite keeps your settings, your recent files, your copy tray and any
 recovered work in a QUILL Lite folder inside your own Windows user folder. To
 find out exactly where, open **Help > About QUILL Lite**. It tells you.
 
-This folder is separate from QUILL for All's folder. QUILL Lite and QUILL are two
-different programs, so you can install or remove one without touching the other.
-
-When you uninstall QUILL Lite, this folder stays. That way, if there is a
-recovered document you have not finished with, it is still there for you.
+QUILL keeps its own folder, so you can install or remove one without touching
+the other. When you uninstall QUILL Lite, its folder stays, in case there is a
+recovered document you still need.
 
 ### The portable copy keeps everything on the stick
 
-The portable QUILL Lite is the `.zip` you unpack instead of installing. If that
-is the one you use, everything above works differently: all your settings and
-recovered work go into the `data\QuillLite` folder inside the bundle, right next
-to `QuillLite.exe`. Nothing at all is written to the computer you are plugged
-into. This happens from the very first time you start it. There is nothing to
-switch on.
+The portable QUILL Lite is the `.zip` you unpack instead of installing. Its
+settings and recovered work go into the `data\QuillLite` folder next to
+`QuillLite.exe`, not onto the computer you are plugged into. There is nothing
+to switch on.
 
 #### If you used a portable copy before version 1.0
 
-Older portable copies did not work this way. They kept their files in
-`%LOCALAPPDATA%\QuillLite` on whichever computer you were using, and they did
-not tell you. So if you have been carrying a portable QUILL Lite around, and
-something you were working on seems to be missing, look in that folder on the
-computer you used. Once you have what you need out of it, it is a good idea to
-delete that folder, especially if the computer is not yours.
+Those copies kept their files in `%LOCALAPPDATA%\QuillLite` on whichever
+computer you were using. If something seems to be missing, look in that folder
+on that computer. When you have what you need, delete the folder, especially
+if the computer is not yours.
 
 #### Turning a portable copy back into an ordinary one
 
@@ -74,26 +67,18 @@ finishes, its message names each account to sign in to again. If you only want Q
 Lite's own preferences, *Taking your settings with you*, in Chapter 11, covers
 Back Up Settings.
 
-**Data Folder...**, in Preferences, points the family's shared data folder at a
+**Data folder...**, in Preferences, points the family's shared data folder at a
 folder that OneDrive or Dropbox keeps in sync, so two computers share it. For
 QUILL Lite, its own settings come along too: while the family uses a folder
 you chose, they live in a QuillLite folder inside it. Your recovered documents,
-logs, updates and document backups stay on each computer. The whole story,
-with where each app keeps its data, is on the website: [Moving to a new
+logs, updates and document backups stay on each computer. Where each app keeps
+its data is on the website: [Moving to a new
 computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
 
 ## Keeping QUILL Lite up to date
 
-To find out whether there is a newer QUILL Lite, open
-**Help > Check for Updates...** (**Ctrl+Alt+U**). Every app in the QUILL family
-uses this same key and the same window, so once you know it here, you know it
-everywhere. Each product checks its own signed update feed, so a QUILL Lite
-check cannot offer a Radio, Weather or QUILL download. **Help > Release
-Channel...** is separate: opening it does not change your channel, and nothing
-moves until you choose **Switch** and confirm.
-
-If you already have the newest version, a small window tells you so. You always
-get an answer.
+Press **Ctrl+Alt+U** (**Help > Check for Updates...**). If you already have
+the newest version, a small window tells you so.
 
 Help > About shows your version with a build number, such as 2.0.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
@@ -109,14 +94,9 @@ default, opens it, and No closes the question.
 **Help > Changelog** (press **Alt+H**, then **E**) opens QUILL Lite's
 changelog: every change in every version, newest first.
 
-Neither has a shortcut key, as in QUILL, because you read them once after an
-update rather than every day. Every app in the QUILL family has the same two
-items in its Help menu; in the apps other than the two editors they are on
-**Ctrl+Shift+F1** and **Alt+Shift+F12**.
-
 ### The guide: Help > Open User Guide
 
-**Help > Open User Guide** (**Ctrl+Shift+F1**, the same key as in QUILL) opens
+**Help > Open User Guide** (**Ctrl+Shift+F1**) opens
 this guide in your web browser, starting at its contents page.
 
 The guide comes with every QUILL Lite download, the portable copy and both
@@ -124,25 +104,23 @@ kinds of installation, and the Start menu has a shortcut to it.
 
 ### With every document closed
 
-If you close the last document, QUILL Lite's window stays open with a full
-menu bar of what works without a document: **File** (New, New Rich Text
-Document, New Plain Text Document, Open, Recent Documents, Reopen Last Session
-and Exit), **Tools** (Preferences, the Keyboard Manager, the Sound Scheme and
-backing up or restoring your settings) and **Help** (Help for This Window,
-Tutorials, Keyboard Shortcuts, Open User Guide, Get Help
-from Support, Check for Updates, Release Channel, What's New, Changelog and About). The
+If you close the last document, QUILL Lite's window stays open with the
+commands that work without one: **File** (New, New Rich Text Document, New
+Plain Text Document, Open, Recent Documents, Reopen Last Session, Back Up
+Family Settings, Restore Family Settings and Exit), **Tools** (Preferences, the
+Keyboard Manager, the Sound Scheme, and backing up or restoring your settings)
+and **Help** (Help for This Window, Tutorials, Keyboard Shortcuts, Open User
+Guide, Family News, Get Help from Support, Check for Updates, Release Channel,
+What's New, Changelog and About). The
 keys are the same ones the document windows use, including any you have
 changed, and a feature you switched off in Customize Features is off here too.
 Activity and Repeat Last Result need a document window.
 
 ### Opening QUILL Studio
 
-When Studio is available in your build, **Tools > Open QUILL Studio**
-(**Alt+T**, then **Q**) opens it in its own window. This also works with every
-document closed. It does not send your document to Studio, start recording, or
-download anything. If Studio cannot be opened, QUILL Lite tells you; your
-document stays unchanged. You can assign a personal shortcut in Keyboard
-Manager. Studio is currently limited to developer builds, not public releases.
+QUILL Studio is only in developer builds for now. If yours has it, **Tools >
+Open QUILL Studio** (**Alt+T**, then **Q**) opens it in its own window. Your
+document is not sent to it.
 
 ### When there is a new version
 
@@ -172,45 +150,33 @@ quarters done, and then when it has finished.
 
 ### The daily check
 
-QUILL Lite also looks for a new version once a day, when it starts. It stays
-quiet while it looks, quiet if there is nothing new, and quiet if you are not
-online. You only hear from it when there really is a new version, and even then
-it just offers. Nothing changes until you say so.
+QUILL Lite also looks for a new version once a day, when it starts. You only
+hear from it when there is one, and nothing changes until you say so.
 
-It also waits for a good moment to offer. It never opens its window in the
-first minute after QUILL Lite starts, while you are dictating or typing, or
-while QUILL Lite is not the window you are using, and it waits a few more seconds after
-dictation stops. While it waits, the message cell on the status bar says once
-what is waiting, and Update History keeps the same line. Nothing is spoken
-over your work. When you want it straight away, press **Ctrl+Alt+U**: the
-waiting update opens at once.
+It waits for a good moment to offer. It does not open its window in the first
+minute after QUILL Lite starts, or while you are dictating or typing. If you
+want the update straight away, press **Ctrl+Alt+U**.
 
-If you would rather it did not look at all, turn off "Look for updates when
-QUILL Lite starts" in **Settings**. **Ctrl+Alt+U** still works whenever you
-want to check yourself.
+If you would rather it did not look at all, turn off **Look for updates when
+QUILL Lite starts** in **Preferences**. **Ctrl+Alt+U** still works whenever
+you want to check yourself.
 
 ## Release channels
 
-QUILL Lite comes in three flavours, and you choose which one your copy follows.
-They are called release channels.
+A release channel decides which versions QUILL Lite offers you. Most people
+should stay on Stable.
 
-The following table describes the three channels and how a build moves.
-
-| Channel | What you receive | How it reaches the channel |
-| --- | --- | --- |
-| **Stable** | The recommended version for everyday use. Every copy starts here. | Stable receives the exact files that passed their Beta soak and every promotion gate. The files are not rebuilt during promotion. |
-| **Beta** | A final-numbered release candidate before it is promoted to Stable. It should be nearly finished, but it can still have a problem. | The candidate is built once, signed, uploaded once, and listed in the signed Beta feed. After seven days and the required checks, those same files move to Stable. |
-| **Dev** | Unsigned work-in-progress builds for testing and diagnosis. Things can break. | At most one Dev build is made per day from changed code and published on the Dev builds page of QUILL's GitHub releases, where anyone can download it. A Dev build is not promoted directly to Stable; a signed candidate has to enter Beta first. |
-
-Checking a channel changes only which signed feed this app may offer. The menu
-does not silently create, approve or promote a release.
+| Channel | What you receive |
+| --- | --- |
+| **Stable** | The recommended version for everyday use. Every copy starts here. |
+| **Beta** | The next version, a little early. It should be nearly finished, but it can still have a problem. |
+| **Dev** | Work in progress, for people who like to test. Things can break. |
 
 ### Choosing a channel
 
 Open the **Help** menu, then choose **Release Channel...** (press **Alt+H**,
-then **C**). You can also get there
-from **Settings**, with the **Change release channel...** button under "Look
-for updates when QUILL Lite starts".
+then **C**). You can also get there from **Preferences**, with the **Change
+release channel...** button.
 
 Arrow through Stable, Beta and Dev. As you move, the box below tells you what
 each one means and what choosing it would do. Nothing changes yet. Press
@@ -221,10 +187,8 @@ how your settings are protected, and how to come back. Read it, check the **I
 understand** box, then choose **Move to Beta** (or **Move to Dev**). **Stay on
 Stable**, or Escape, changes nothing.
 
-A final-numbered Beta candidate is Authenticode-signed. Dev builds are not
-signed, and an explicitly prerelease version may also be unsigned. Windows
-SmartScreen can warn for those builds. If QUILL Lite did not offer the file
-through its signed feed, do not bypass that warning.
+Dev builds are not signed, so Windows SmartScreen can warn about them. If
+QUILL Lite did not offer you the file, do not go past that warning.
 
 Before it moves, QUILL Lite saves a copy of your settings, keys and recent
 files list. If it cannot, it stays where it is and tells you why. Your
@@ -234,46 +198,24 @@ there if there is one. Nothing is installed unless you say so.
 
 ### Different apps can use different channels on one computer
 
-Yes, Stable, Beta and Dev can coexist on one Windows computer. QUILL Lite,
-Radio, Cast, Transcribe, Converter, Studio, Inkwell, Weather, Social and
-Beacon can each follow a different channel. Their shared runtime has three
-separate slots:
+Each QUILL app follows its own channel. You can have QUILL Lite on Beta and
+Quill Radio on Stable, and they do not affect each other. Each extra channel
+you use takes about 335 MB of disk space, which comes back when the last app
+leaves that channel. One app is on one channel at a time.
 
-- Stable uses `3.14`.
-- Beta uses `3.14-beta`.
-- Dev uses `3.14-dev`.
-
-Moving one product therefore does not put Beta or Dev code under a sibling
-that remains on Stable. A runtime slot takes about 335 MB and is reclaimed when
-the last installed app leaves that slot. A portable copy carries its own
-engine, so it needs no shared slot.
-
-There are two different kinds of coexistence:
-
-- **Different products can be on different channels.** Stable QUILL Lite,
-  Beta Radio and Dev Weather can all be installed and running together.
-- **One product follows one active channel.** Moving QUILL Lite from Stable to
-  Beta changes QUILL Lite's active installation, launcher marker and shortcut
-  target. It does not create a second official `QUILL Lite Beta` installation.
-  A separately unpacked portable copy is possible by hand, but it is not part
-  of channel switching or automatic rollback.
-
-You can still move several installed products deliberately in one operation:
-check them under "Also move my other QuillVille apps on this computer" and
-choose **Switch**. Every box starts unchecked.
+To move several apps at once, check them under **Also move my other QuillVille
+apps on this computer** before you choose **Switch**. Every box starts
+unchecked.
 
 ### Updates on Beta and Dev
 
 On Beta and Dev, QUILL Lite downloads a new version quietly when its daily
 check finds one, so it is ready when you are. It never installs anything
 without asking: when the download is done, it says so and shows you what's new,
-and you choose when to install. Stable never sees a Beta or Dev entry, and
-Beta never sees a Dev entry. Dev can compare the newest eligible Dev, Beta and
-Stable entry.
+and you choose when to install.
 
 It waits instead of downloading on a metered connection, during Quiet Hours,
-and while Quill Radio is recording. Update History tells you why it waited. On Stable nothing
-changes.
+and while Quill Radio is recording. Update History tells you why it waited.
 
 ### If an update doesn't start
 
@@ -315,15 +257,13 @@ Open **Release Channel** again and choose **Stable**.
 - If there's no saved copy, waiting is the only choice, and the window says so.
 
 The **Update History** button in the same window shows what the updater has
-done for QUILL Lite. And switching sends nothing about you: the only thing QUILL
-Lite ever sends when it checks for updates is a request for the list of
-versions.
+done for QUILL Lite. Checking for updates asks for the list of versions and
+sends nothing about you.
 
 ## Mastodon
 
-QUILL Lite has QUILL's Mastodon commands, on **Tools > Share (V)** (press Alt+T, then V).
-They are the same windows QUILL shows, and an account you add in either editor
-is there in the other.
+You can post what you are writing to Mastodon from **Tools > Share (V)**
+(**Alt+T**, then **V**). An account you add here is there in QUILL too.
 
 ### Post to Mastodon...
 
@@ -364,8 +304,6 @@ text that reads well.
 Choose **Tools > Share > Add a User to a Mastodon List...**, type the
 handle, and choose one of your lists. QUILL Lite says "Added", the person and
 the list. Mastodon only lets you add someone you already follow.
-
-One thing stays in QUILL: checking the spelling of a post before it is sent.
 
 ## WriteFreely
 
@@ -538,11 +476,9 @@ never in Safe Mode.
 
 ## What QUILL Lite is not
 
-QUILL Lite is a companion to **QUILL for All**. It is not meant to replace it.
-
-If you want to convert documents, compare two documents, publish, or use braille
-tools, those are in QUILL. QUILL Lite stays a small, focused text editor on
-purpose.
+QUILL Lite is a small companion to **QUILL for All**. If you want to compare
+two documents or use braille tools, those are in QUILL. Both are free, and you
+can install them side by side.
 
 ### Dictation
 
@@ -557,26 +493,16 @@ it with a model you download, is only in QUILL.
 
 QUILL Lite has AI (artificial intelligence) help, described in
 [Chapter 10, AI help](lite-guide-10-ai-help.html#chapter-10-ai-help). It can summarize,
-rewrite, proofread and explain, answer a question about the document you have
-open, and a few more things that chapter walks you through. It is there so you
-can get through a long document, or check your writing, without having to read
-every line yourself.
-
-Some of QUILL's AI stays in QUILL: running a model on your own computer, the
-agents, and the picture description work. If you want those, QUILL has them.
-
-Both programs are free, both are made for people who use a screen reader, and
-you can install them side by side.
+rewrite, proofread and explain, answer a question about your document, and
+describe a picture. It is off until you turn it on.
 
 ### Sharing what you have built up between them
 
-QUILL Lite keeps its own settings, separate from QUILL's. That way it starts
-small and simple, and removing it never takes anything away from QUILL. But the
-things you collect over time, like abbreviations and words you have taught the
-spell checker, are nice to have in both. So you can choose to share them:
+QUILL Lite keeps its own settings, separate from QUILL's. You can share the
+things you collect over time:
 
-- In Preferences, **Share QUILL's abbreviations** and **Share QUILL's personal
-  dictionary** make QUILL Lite use QUILL's copies. A short form you add, or a
+- In Preferences, **Share QUILL's abbreviation library** and **Share QUILL's
+  dictionary of taught words** make QUILL Lite use QUILL's copies. A short form you add, or a
   word you teach, in either editor is then there in both.
 - In QUILL, **Tools > Customize and Support > Bring My QUILL Lite Settings...**
   does it all in one step. It adds your QUILL Lite abbreviations, dictionary,
@@ -594,19 +520,11 @@ one of QUILL's extra tools but would like everything to still feel familiar.
 
 ## What you learned, and where to go next
 
-Your settings and recovered work live in your own user folder, and **Help >
-About QUILL Lite** tells you where. A portable copy keeps everything on the
-stick instead. **Ctrl+Alt+U** checks for a new version, shows you what
-changed, and lets you install now or when you close. QUILL Lite also checks
-quietly once a day, and you can turn that off in Preferences.
+**Help > About QUILL Lite** tells you where your files are. **Ctrl+Alt+U**
+checks for a new version. **File > Back Up Family Settings...** takes
+everything to a new computer, and **Tools > Share** posts your writing online.
 
-QUILL Lite is the small editor, and QUILL for All is the big one. They work
-side by side, and you can share your abbreviations, dictionary and more
-between them. If you are setting up a new computer, *Taking your settings
-with you*, in Chapter 11, shows you how to bring your settings along.
-
-Next, Chapter 13, When you need a hand, tells you what to do when you are
-stuck.
+Next, Chapter 13, When you need a hand.
 
 ---
 

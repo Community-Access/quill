@@ -809,7 +809,7 @@ Control coverage: 418 audited sites (418 helped).
 
 ## QUILL Cast
 
-Control coverage: 470 audited sites (470 helped).
+Control coverage: 471 audited sites (471 helped).
 
 ### Every window, and what it is for
 
@@ -7716,7 +7716,7 @@ Control coverage: 546 audited sites (546 helped).
 
 **QUILL AI Sign-In.** Connect this computer to QUILL's free AI. There is no account, no password and no email address. The window opens on an eight-character code: choose Open the Connect Page to confirm it in your browser with the code already filled in, or type it into the web page on any other device. This window says when you are connected.
 
-**QUILL AI: what is sent, and what is kept.** The agreement, in full, before anything is sent. Read it with the arrow keys. I Agree turns AI help on; No Thanks leaves it off and changes nothing else. You can read this again, or withdraw it, from Tools, AI, Privacy Agreement at any time.
+**QUILL AI: what is sent, and what is kept.** The agreement, in full, before anything is sent. Read it with the arrow keys. I Agree turns AI help on; No Thanks leaves it off and changes nothing else. You can read this again, or withdraw it, from the Tools menu at any time, or with Control Alt Shift K.
 
 **QUILL Lite.** Your document. This is the whole editor: type, and Control S saves. The title bar leads with this document's number, then its name, whether it is plain text or rich text, and whether there is anything unsaved. Control N opens another document beside this one, numbered; Alt+1 to Alt+9 go straight to one, Control Tab and Control F6 move to the next, and the Window menu lists them all. Documents live inside one QUILL Lite window, so Alt+Tab will not step between them -- those four are how you move. Press F6 for the status bar, which carries the position, the word count, the encoding and the line endings.
 
