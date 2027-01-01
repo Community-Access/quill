@@ -24,6 +24,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.podcasts.inbox import in_inbox
+
 __all__ = ["QUEUE", "folder_path", "playing_from"]
 
 #: What the queue is called in this line. Lower case and with the article,
@@ -69,6 +71,6 @@ def playing_from(library: Any, show: Any, *, from_queue: bool = False) -> str:
         return QUEUE
     if show is None:
         return ""
-    if getattr(show, "route_to_inbox", False):
+    if in_inbox(library, show):
         return INBOX
     return folder_path(library, getattr(show, "folder_id", "") or "")

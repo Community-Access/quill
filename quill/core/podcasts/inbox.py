@@ -41,6 +41,16 @@ def in_inbox(library: PodcastLibrary, show: PodcastShow) -> bool:
     return bool(show.route_to_inbox)
 
 
+def set_in_inbox(library: PodcastLibrary, show: PodcastShow, wanted: bool) -> None:
+    """Put *show* in the Inbox, or keep it out, whichever way the mark reads.
+
+    The writing half of :func:`in_inbox`. Code that set ``route_to_inbox`` itself
+    did the opposite of what it said for anybody using the opt-out mode.
+    """
+    if in_inbox(library, show) != bool(wanted):
+        show.route_to_inbox = not show.route_to_inbox
+
+
 def inbox_key(show_id: str, episode_guid: str) -> str:
     """The assignment-map key for one episode."""
     return f"{show_id}\n{episode_guid}"

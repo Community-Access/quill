@@ -21,6 +21,7 @@ Mixed into ``PodcastManagerDialog``; touches only attributes that class owns.
 
 from __future__ import annotations
 
+from quill.core.podcasts.inbox import in_inbox
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.sorting import sort_episodes
 
@@ -72,7 +73,9 @@ class ManagerActionsMixin:
         # actually needed, and the one it did not have. Offered only when
         # something in the selection is routed there, since filing an episode
         # of a show that never reaches the Inbox files it nowhere.
-        if area_on(self, "inbox") and any(show.route_to_inbox for _index, show, _episode in rows):
+        if area_on(self, "inbox") and any(
+            in_inbox(self._library, show) for _index, show, _episode in rows
+        ):
             file_item = menu.Append(wx.ID_ANY, f"F&ile {count} Episodes to Inbox Folder...")
             menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_file_to_inbox(), file_item)
         if area_on(self, "playlists"):
@@ -171,7 +174,7 @@ class ManagerActionsMixin:
         rows = [
             (show, episode)
             for _index, show, episode in self._selected_rows()
-            if show.route_to_inbox
+            if in_inbox(self._library, show)
         ]
         if not rows:
             self._announce("None of those podcasts route to the Inbox.")

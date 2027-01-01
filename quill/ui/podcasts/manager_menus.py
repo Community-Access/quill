@@ -24,6 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from quill.core import dimmed_reason
+from quill.core.podcasts.inbox import in_inbox
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.quick_actions import DIRECT_KEY_COUNT
 from quill.ui.podcasts import (
@@ -66,6 +67,12 @@ def _inbox_menu_label(dialog: object, show: object) -> str:
             "Put Back in the &Inbox" if show.route_to_inbox else "Keep This Show Out of the &Inbox"
         )
     return "Stop Routing to &Inbox" if show.route_to_inbox else "Route New Episodes to &Inbox"
+
+
+def _in_inbox(dialog: object, show: PodcastShow) -> bool:
+    """Whether this podcast's episodes are in the Inbox, under either Inbox mode."""
+    library = getattr(dialog, "_library", None)
+    return bool(show.route_to_inbox) if library is None else in_inbox(library, show)
 
 
 def _show_has_filter(dialog: object, show: object) -> bool:
@@ -249,7 +256,7 @@ def episode_actions(
             "file_to_inbox",
             "F&ile to Inbox Folder...",
             lambda: dialog._on_file_to_inbox_folder(show, episode),
-            enabled=show.route_to_inbox,
+            enabled=_in_inbox(dialog, show),
             reason=dimmed_reason.not_routed_to_inbox(),
         ),
         action(

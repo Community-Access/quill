@@ -145,6 +145,7 @@ def export_folder_opml(dialog: Any, folder_id: str) -> None:
 
 def open_folder_settings(dialog: Any, folder_id: str) -> None:
     """Apply a few settings to every show in the folder, once."""
+    from quill.core.podcasts.inbox import set_in_inbox
     from quill.ui.podcasts.folder_settings_dialog import FolderSettingsDialog
 
     library = dialog._library
@@ -168,11 +169,12 @@ def open_folder_settings(dialog: Any, folder_id: str) -> None:
     # apply_show_override (which clones from whatever is currently effective,
     # so a folder setting never resets the other overrides a show carries);
     # Inbox routing is a field on the show itself.
+    # set_in_inbox writes it, because under opt-out the mark means "keep out".
     routing = chosen.pop("route_to_inbox", None)
     for show in shows:
         if chosen:
             library.apply_show_override(show, **chosen)
         if routing is not None:
-            show.route_to_inbox = bool(routing)
+            set_in_inbox(library, show, bool(routing))
     dialog._on_library_changed()
     dialog._announce(f"Applied to {len(shows)} podcast{'' if len(shows) == 1 else 's'}.")

@@ -248,12 +248,13 @@ class FolderWatchMixin:
         from quill.core import notification_targets
         from quill.core.podcasts import notices
         from quill.core.podcasts import queue as queue_ops
+        from quill.core.podcasts.inbox import set_in_inbox
 
         library = self._podcast_library
         history = getattr(self, "_podcast_history", None)
         if getattr(history, "inbox_personal_audio", False):
             for show, _episode in added:
-                show.route_to_inbox = True  # Preferences > The Inbox (qc.md 5d)
+                set_in_inbox(library, show, True)  # Preferences > The Inbox (qc.md 5d)
         if folder.arrivals in ("queue", "play"):
             for show, episode in added:
                 queue_ops.add_to_queue(library, show.id, episode.guid, reason="a watched folder")
