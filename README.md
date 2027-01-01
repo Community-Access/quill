@@ -366,7 +366,7 @@ deploy flattens by filename, so a second `README.html` anywhere under
 
 ## Support and issue reporting
 
-Use **Help > Get Help from Support...** (Ctrl+Alt+F2) inside any of the
+Use **Help > Support > Get Help from Support...** (Ctrl+Alt+F2) inside any of the
 apps: you fill in a few fields, and your own mail program opens with the
 message to support@community-access.org already written. Nothing is sent
 until you press Send there. If no mail program opens, the whole message is

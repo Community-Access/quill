@@ -145,7 +145,7 @@ def hide_place(host: Any, key: str) -> None:
     host._place_announced_empty = following
     host.show_place(following, focus=False)
     host._places.focus()
-    host._announce(f"{row.name} hidden. View > Places shows it again. Ctrl+Z puts it back.")
+    host._announce(f"{row.name} hidden. Go > Places shows it again. Ctrl+Z puts it back.")
 
 
 def rename_start(host: Any, area: str, key: str, name: str) -> tuple[arrange.Row, object] | None:

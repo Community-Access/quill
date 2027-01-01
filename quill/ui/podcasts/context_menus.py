@@ -18,13 +18,23 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.menu_text import unique_access_keys
-from quill.ui.podcasts.feature_rows import area_on, tidy_separators
+from quill.core.podcasts.menu_layout import clean
+from quill.ui.podcasts.feature_rows import (
+    EPISODE_ACTION_AREAS,
+    SHOW_ACTION_AREAS,
+    area_on,
+)
+from quill.ui.podcasts.row_menus import Collector, assemble, popup, standard_rows_on
 
 __all__ = [
+    "episode_menu",
     "episode_row_menu",
     "place_menu",
     "place_menu_rows",
     "playlist_row_menu",
+    "podcast_menu",
+    "show_tree_menu",
+    "tree_menu",
     "podcast_row_menu",
 ]
 
@@ -53,6 +63,10 @@ def _append(host: Any, menu: Any, rows: list[tuple[str, Any]]) -> None:
 def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
     """What the Applications key offers on a place, as (label, handler)."""
     rows: list[tuple[str, Any]] = []
+    if place_id == "inbox":
+        from quill.ui.podcasts.clear_inbox import clear_inbox
+
+        rows.append(("&Clear Inbox...", lambda: clear_inbox(host)))
     if place_id in ("inbox", "new_episodes"):
         rows.append(("Mark &All as Played...", host.podcast_mark_all_played))
     if place_id == "queue":
@@ -75,7 +89,7 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
             rows.append(("&Add Podcast...", host._podcast_open_add_dialog))
         if area_on(host, "folders"):
             rows.append(("New &Folder...", host._new_library_folder))
-    if place_id == "inbox":
+    if place_id == "inbox" and standard_rows_on(host):
         rows.append(("Inbox &Folder...", host.choose_inbox_folder_scope))
     if place_id == "recently_expired":
         rows.append(("Restore &All to the Queue", host._on_restore_all_expired))
@@ -128,20 +142,21 @@ def _open_columns(host: Any) -> None:
 
 
 def place_menu(host: Any, place_id: str) -> None:
-    wx = host._wx
-    menu = wx.Menu()
     from quill.ui.podcasts.arrange import append_menu
-    from quill.ui.podcasts.context_rows import unique_menu_keys
 
-    _append(host, menu, place_menu_rows(host, place_id))
-    append_menu(host, menu, "places")
-    tidy_separators(menu)
-    unique_menu_keys(menu)
-    places = host._places.box
-    try:
-        places.PopupMenu(menu)
-    finally:
+    rows = Collector()
+    if place_id == "inbox":
+        from quill.ui.podcasts.inbox_checked_queue import append_rows as append_checked
+
+        append_checked(host, rows)
+    _append(host, rows, place_menu_rows(host, place_id))
+    append_menu(host, rows, "places")
+    menu = assemble(host, "place", rows)
+    if not menu.GetMenuItemCount():  # Simple keeps some places down to their list
         menu.Destroy()
+        host._announce(f"Nothing to choose for {host._place_label(place_id)}. Enter opens it.")
+        return
+    popup(menu, host._places.box)
 
 
 # -- an episode row ------------------------------------------------------------- #
@@ -175,50 +190,57 @@ def _append_selection_items(host: Any, menu: Any, selected_count: int) -> None:
 
 
 def episode_row_menu(host: Any) -> None:
-    from quill.ui.podcasts.manager_menus import build_menu
+    menu = episode_menu(host)
+    if menu is not None:
+        popup(menu, host._content.control)
 
+
+def episode_menu(host: Any, *, in_tree: bool = False) -> Any:
+    """An episode's menu, the same one in a list and in the podcast tree.
+
+    *in_tree* leaves out what needs a list: several rows at once, Select, and the
+    Ctrl+number keys.
+    """
     pair = host._selected_episode()
     if pair is None:
-        return
+        return None
     show, episode = pair
     wx = host._wx
-    menu = wx.Menu()
-    from quill.core.podcasts.interface_profiles import selected
+    rows = Collector()
+    lead: tuple[str, ...] = ()
+    if not in_tree and getattr(host, "_current_place", "") == "inbox":
+        from quill.ui.podcasts import inbox_checked_queue, inbox_checks
 
-    compact = (
-        bool(selected(host._podcast_library).get("compact"))
-        if getattr(host, "_podcast_library", None)
-        else False
-    )
-    more = wx.Menu() if compact else menu
-    selected_count = host._episodes.GetSelectedItemCount()
+        inbox_checked_queue.append_rows(host, rows)
+        if inbox_checks.has_checks(host):
+            lead = tuple(entry.key for entry in rows.rows)
+    selected_count = 1 if in_tree else host._episodes.GetSelectedItemCount()
+    if not in_tree:
+        _append_selection_items(host, rows, selected_count)
+        from quill.ui.podcasts import mark_episodes
+
+        if mark_episodes.available(wx):
+            mark = rows.Append(wx.ID_ANY, "Mark Episodes...")
+            rows.Bind(wx.EVT_MENU, lambda _e: mark_episodes.show(host), mark)
     if selected_count > 1:
-        host._append_bulk_episode_items(more, selected_count)
-        _append_bulk_cast_items(host, more, selected_count)
-    if selected_count == 1:
-        from quill.ui.podcasts.arrange import append_menu
+        _collect_bulk(host, rows, selected_count)
+        return assemble(host, "episodes", rows, lead=lead)
+    _collect_episode(host, rows, show, episode, in_tree=in_tree)
+    return assemble(host, "episode", rows, lead=lead, actions="episode")
 
-        if compact:
-            from quill.ui.podcasts.my_command_menu import append_pins
 
-            append_pins(host, menu, "list")
-            append_menu(host, more, "list", include_pins=False)
-        else:
-            append_menu(host, menu, "list")
-    _append_selection_items(host, more, selected_count)
-    from quill.ui.podcasts import mark_episodes
+def _collect_episode(host: Any, rows: Any, show: Any, episode: Any, *, in_tree: bool) -> None:
+    from quill.ui.podcasts import context_rows
+    from quill.ui.podcasts.arrange import append_menu
+    from quill.ui.podcasts.failure_details_copy import append_copy_details_item
 
-    if mark_episodes.available(wx):
-        mark = more.Append(wx.ID_ANY, "Mark Episodes...")
-        menu_owner = more
-        menu_owner.Bind(wx.EVT_MENU, lambda _e: mark_episodes.show(host), mark)
-    # The transport pair and the download-state items act on the player and
-    # the transfer, not on the episode, so they stay pinned above the
-    # listener's order rather than inside it (as the Manager had them).
-    play_item = menu.Append(wx.ID_ANY, "Pla&y/Pause\tCtrl+P")  # the Episode menu's keys
-    stop_item = menu.Append(wx.ID_ANY, "&Stop\tCtrl+.")
-    menu.Bind(wx.EVT_MENU, lambda _e: host.podcast_toggle_play_pause(), play_item)
-    menu.Bind(wx.EVT_MENU, lambda _e: host.podcast_stop(), stop_item)
+    wx = host._wx
+    append_menu(host, rows, "tree" if in_tree else "list")
+    # These two act on the player, whichever episode the menu is for.
+    play_item = rows.Append(wx.ID_ANY, "Pla&y/Pause\tCtrl+P")  # the Playback menu's keys
+    stop_item = rows.Append(wx.ID_ANY, "&Stop\tCtrl+.")
+    rows.Bind(wx.EVT_MENU, lambda _e: host.podcast_toggle_play_pause(), play_item)
+    rows.Bind(wx.EVT_MENU, lambda _e: host.podcast_stop(), stop_item)
     queued_item = host._download_queue.get(host._download_item_id(episode))
     in_flight = queued_item is not None and queued_item.status in (
         "queued",
@@ -231,74 +253,86 @@ def episode_row_menu(host: Any) -> None:
         else "Pause Do&wnload"
     )
     if in_flight or area_on(host, "downloads"):  # a running download stays stoppable
-        pause_item = more.Append(wx.ID_ANY, pause_label)
+        pause_item = rows.Append(wx.ID_ANY, pause_label)
         pause_item.Enable(in_flight)
         if not in_flight:  # a dimmed item says why, like every row action below it
             from quill.core import dimmed_reason
 
             pause_item.SetHelp(dimmed_reason.explain(pause_label, dimmed_reason.not_downloading()))
-        more.Bind(wx.EVT_MENU, lambda _e: host._on_pause_resume_download(None), pause_item)
-    from quill.ui.podcasts import context_rows
-
+        rows.Bind(wx.EVT_MENU, lambda _e: host._on_pause_resume_download(None), pause_item)
     # Cancel Download, Copy File, Copy Files to Folder, and Go to Podcast in a
     # list that mixes podcasts (context_rows owns the rows every menu shares).
-    cross_show = getattr(host, "_current_show", None) is None
+    cross_show = in_tree or getattr(host, "_current_show", None) is None
     context_rows.append_rows(
-        host, more, context_rows.episode_rows(host, show, episode, cross_show=cross_show)
+        host, rows, context_rows.episode_rows(host, show, episode, cross_show=cross_show)
     )
-    from quill.ui.podcasts.failure_details_copy import append_copy_details_item
-
     append_copy_details_item(
-        more, show, episode, queued_item, lambda text: host._announce(text), wx_module=wx
+        rows, show, episode, queued_item, lambda text: host._announce(text), wx_module=wx
     )
-    if getattr(host, "_current_place", "") == "recently_expired":
-        restore = menu.Append(wx.ID_ANY, "&Restore to the Play Queue")
-        menu.Bind(wx.EVT_MENU, lambda _e: host._on_restore_expired((show, episode)), restore)
-        forget = menu.Append(wx.ID_ANY, "&Forget This One")
-        menu.Bind(wx.EVT_MENU, lambda _e: host._on_forget_expired((show, episode)), forget)
-    host._append_transcript_items(menu, show, episode)
+    if not in_tree and getattr(host, "_current_place", "") == "recently_expired":
+        restore = rows.Append(wx.ID_ANY, "&Restore to the Play Queue")
+        rows.Bind(wx.EVT_MENU, lambda _e: host._on_restore_expired((show, episode)), restore)
+        forget = rows.Append(wx.ID_ANY, "&Forget This One")
+        rows.Bind(wx.EVT_MENU, lambda _e: host._on_forget_expired((show, episode)), forget)
+    host._append_transcript_items(rows, show, episode)
+    _read_takes_the_lead(rows)
     if show.feed_url and not show.is_local and area_on(host, "keep_episode"):
         # Earshot parity R3: get the file again from wherever the feed says it is.
         from quill.ui.podcasts.refresh_audio_command import refresh_episode_audio
 
-        refresh = more.Append(wx.ID_ANY, "Refresh Episode Audio...")
-        more.Bind(wx.EVT_MENU, lambda _e: refresh_episode_audio(host), refresh)
-    menu.AppendSeparator()
-    actions = resolved_episode_actions(host)
-    chords = context_rows.command_chords(host)
-    if compact:
-        everyday = {
-            "play",
-            "play_next",
-            "add_to_queue",
-            "download",
-            "toggle_played",
-            "show_notes",
-            "chapters",
-        }
-        positions = {row.id: index for index, row in enumerate(actions)}
-        build_menu(
-            host,
-            menu,
-            [row for row in actions if row.id in everyday],
-            chords=chords,
-            positions=positions,
-        )
-        build_menu(
-            host,
-            more,
-            [row for row in actions if row.id not in everyday],
-            chords=chords,
-            positions=positions,
-        )
-        tidy_separators(more)
-        context_rows.unique_menu_keys(more)
-        menu.AppendSubMenu(more, "&More Actions")
-    else:
-        build_menu(host, menu, actions, chords=chords)
-    tidy_separators(menu)
-    context_rows.unique_menu_keys(menu)  # the listener's order can pair any two letters
-    _popup(host, menu)
+        refresh = rows.Append(wx.ID_ANY, "Refresh Episode Audio...")
+        rows.Bind(wx.EVT_MENU, lambda _e: refresh_episode_audio(host), refresh)
+    rows.add_actions(
+        resolved_episode_actions(host),
+        context_rows.command_chords(host),
+        EPISODE_ACTION_AREAS,
+        direct=not in_tree,
+    )
+    if in_tree:  # these two find their podcast from the list's row, which is not showing
+        for entry in rows.rows:
+            if entry.key == "download":
+                entry.run = lambda _e: host._on_library_download_episode()
+            elif entry.key == "remove_download":
+                entry.run = lambda _e: host._on_library_remove_episode_download()
+
+
+def _read_takes_the_lead(rows: Any) -> None:
+    """With a transcript already here, reading it is the everyday row."""
+    by_key = {entry.key: entry for entry in rows.rows}
+    read, make = by_key.get("Read Transcript..."), by_key.get("transcribe")
+    if read is not None:
+        read.key = "transcribe"
+        if make is not None:
+            make.key = "transcribe_again"
+
+
+#: The start of each bulk row's words -> its place in the layout.
+_BULK_KEYS = (
+    ("Download", "bulk_download"),
+    ("Remove", "bulk_remove"),
+    ("Copy", "bulk_copy"),
+    ("Hide", "bulk_hide"),
+    ("File", "bulk_inbox"),
+)
+
+
+def _collect_bulk(host: Any, rows: Any, count: int) -> None:
+    """The rows that act on the whole selection. The number is in each label."""
+    start = len(rows.rows)
+    host._append_bulk_episode_items(rows, count)
+    _append_bulk_cast_items(host, rows, count)
+    for entry in rows.rows[start:]:
+        words = clean(entry.label)
+        if words.endswith("to Queue"):
+            entry.key = "bulk_queue"
+        elif words.endswith("to Playlist..."):
+            entry.key = "bulk_playlist"
+        elif words.endswith("as Played"):
+            entry.key = "bulk_played"
+        elif words.endswith("as Unplayed"):
+            entry.key = "bulk_unplayed"
+        else:
+            entry.key = next((key for start_, key in _BULK_KEYS if words.startswith(start_)), "")
 
 
 def _append_bulk_cast_items(host: Any, menu: Any, count: int) -> None:
@@ -320,6 +354,46 @@ def _append_bulk_cast_items(host: Any, menu: Any, count: int) -> None:
     ):
         rows.pop(0)
     context_rows.append_rows(host, menu, rows)
+
+
+# -- the podcast tree ------------------------------------------------------------- #
+
+
+def show_tree_menu(host: Any) -> bool:
+    """Open the tree row's menu. False for a row with only its own few actions."""
+    ask = getattr(host, "_selected_tree_data", None)
+    selected = ask() if callable(ask) else None
+    if selected is None or selected[0] not in ("show", "episode", "folder"):
+        return False
+    menu = tree_menu(host, selected)
+    if menu is None:
+        return False
+    popup(menu, host._shows_tree)
+    return True
+
+
+def tree_menu(host: Any, selected: tuple[str, str]) -> Any:
+    """The tree's menu for a podcast, an episode or a folder Cast itself keeps.
+
+    None for a row it does not know, such as a publisher collection's, whose own
+    rows the tree shows as they are.
+    """
+    from quill.ui.podcasts import collection_tree, context_rows
+    from quill.ui.podcasts.arrange import append_menu
+
+    if collection_tree.context_entries(host, selected) is not None:
+        return None
+    if selected[0] == "episode":
+        return episode_menu(host, in_tree=True)
+    if selected[0] == "show":
+        return podcast_menu(host, in_tree=True)
+    entries = host._library_context_entries()
+    if not entries:
+        return None
+    rows = Collector()
+    context_rows.append_rows(host, rows, entries)
+    append_menu(host, rows, "tree")
+    return assemble(host, "folder", rows)
 
 
 # -- a podcast row (Favorites) ---------------------------------------------------- #
@@ -356,46 +430,94 @@ def collection_row_menu(host: Any, selected: tuple[str, str]) -> None:
 
 
 def podcast_row_menu(host: Any) -> None:
-    from quill.ui.podcasts.manager_menus import build_menu, ordered_actions, show_actions
+    menu = podcast_menu(host)
+    if menu is not None:
+        popup(menu, host._content.control)
+
+
+def podcast_menu(host: Any, *, in_tree: bool = False) -> Any:
+    """A podcast's menu, the same one in a list and in the podcast tree."""
+    from quill.ui.podcasts import context_rows
+    from quill.ui.podcasts.arrange import append_menu
+    from quill.ui.podcasts.manager_menus import ordered_actions, show_actions
 
     show = host._selected_show()
     if show is None:
-        return
+        return None
     wx = host._wx
-    menu = wx.Menu()
-    open_item = menu.Append(wx.ID_ANY, "&Open Its Episodes\tEnter")
-    menu.Bind(wx.EVT_MENU, lambda _e: host._open_show_in_place(show), open_item)
+    rows = Collector()
+    # Enter opens the podcast's branch in the tree, so the key is the list's alone.
+    open_item = rows.Append(wx.ID_ANY, "&Open Its Episodes" + ("" if in_tree else "\tEnter"))
+    rows.Bind(wx.EVT_MENU, lambda _e: host._open_show_in_place(show), open_item)
+    if in_tree:
+        # The tree's own handlers keep its place after a move or an unfollow.
+        context_rows.append_rows(host, rows, host._library_context_entries())
+    else:
+        _collect_podcast_rows(host, rows, show)
+    append_menu(host, rows, "tree" if in_tree else "list")
+    have = {entry.key for entry in rows.rows}
+    actions = ordered_actions(host, "show", show_actions(host, show))
+    rows.add_actions(actions, _KEYS, SHOW_ACTION_AREAS, direct=not in_tree)
+    if in_tree:
+        rows.rows = _tree_rows_win(rows.rows, have)
+    return assemble(host, "show", rows, actions="show")
+
+
+def _words(entry: Any) -> str:
+    return clean(entry.label).removesuffix("...")
+
+
+def _tree_rows_win(rows: list[Any], from_tree: set[str]) -> list[Any]:
+    """One row per command: the tree's own where it has one, else the table's."""
+    ids = {_words(entry): entry.key for entry in rows if entry.key not in from_tree}
+    for entry in rows:
+        entry.key = ids.get(_words(entry), entry.key)
+    words: set[str] = set()
+    keys: set[str] = set()
+    kept = []
+    for entry in rows:  # the tree's rows come first
+        text = _words(entry)
+        if text in words or entry.key in keys:
+            continue
+        words.add(text)
+        keys.add(entry.key)
+        kept.append(entry)
+    return kept
+
+
+def _collect_podcast_rows(host: Any, rows: Any, show: Any) -> None:
+    """What a podcast's menu has beyond the Quick Actions table."""
+    from quill.ui.podcasts import context_rows
+
+    wx = host._wx
     pause_label = (
         "&Resume Updates for This Podcast" if show.paused else "&Pause Updates for This Podcast"
     )
-    pause_item = menu.Append(wx.ID_ANY, pause_label)
-    menu.Bind(wx.EVT_MENU, lambda _e: host._on_toggle_show_paused(show), pause_item)
+    pause_item = rows.Append(wx.ID_ANY, pause_label)
+    rows.Bind(wx.EVT_MENU, lambda _e: host._on_toggle_show_paused(show), pause_item)
     # No "Check Now" here: it ran the same handler as Refresh Feed, which the
     # Quick Actions rows below already carry (and can put on a key), so one
     # menu offered the same verb twice under two names.
     if area_on(host, "feed_timer"):
-        schedule_item = menu.Append(wx.ID_ANY, "Change Sc&hedule...")
-        menu.Bind(wx.EVT_MENU, lambda _e: host.change_show_schedule(show), schedule_item)
+        schedule_item = rows.Append(wx.ID_ANY, "Change Sc&hedule...")
+        rows.Bind(wx.EVT_MENU, lambda _e: host.change_show_schedule(show), schedule_item)
     if show.feed_url and not getattr(host, "_safe_mode", False) and area_on(host, "feed_check"):
         # Feed Repair's search for this one show (repair.md); the same command
         # as the tree's and Feed Check's. W, because N is Announce New Episodes.
         from quill.ui.podcasts.feed_repair_hooks import find_new_address
 
-        find_item = menu.Append(wx.ID_ANY, "Find Ne&w Address...")
-        menu.Bind(wx.EVT_MENU, lambda _e: find_new_address(host, show), find_item)
-    from quill.ui.podcasts import context_rows
-
+        find_item = rows.Append(wx.ID_ANY, "Find Ne&w Address...")
+        rows.Bind(wx.EVT_MENU, lambda _e: find_new_address(host, show), find_item)
+    if area_on(host, "folders"):
+        for label, run in (
+            ("Cop&y to Folder...\tCtrl+Shift+Y", host._on_library_copy_to_folder),
+            ("New F&older...\tCtrl+Shift+E", host._on_library_new_folder),
+        ):
+            item = rows.Append(wx.ID_ANY, label)
+            rows.Bind(wx.EVT_MENU, lambda _e, go=run: go(), item)
     # Refresh All, Copy Downloaded Files, Copy Files to Folder, the download
     # folder and Remove All Downloads: the same rows as the tree's podcast menu.
-    context_rows.append_rows(host, menu, context_rows.show_rows(host, show))
-    menu.AppendSeparator()
-    from quill.ui.podcasts.arrange import append_menu
-
-    append_menu(host, menu, "list")
-    build_menu(host, menu, ordered_actions(host, "show", show_actions(host, show)), chords=_KEYS)
-    tidy_separators(menu)
-    context_rows.unique_menu_keys(menu)
-    _popup(host, menu)
+    context_rows.append_rows(host, rows, context_rows.show_rows(host, show))
 
 
 #: Cast's own keys for table rows that answer them from a selected podcast row.

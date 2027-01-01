@@ -68,9 +68,7 @@ class CastTranscriptMenuMixin:
             # Only the menu goes: the commands stay registered above, so the
             # Command Palette and Go To still find them by name.
             return None
-        from quill.core.podcasts.interface_profiles import area_visible
-
-        detail = area_visible(getattr(app, "_podcast_library", None), "transcripts_detail")
+        detail = app._cast_area_visible("transcripts_detail")
         menu = wx.Menu()
         for command_id, label, handler_name in TRANSCRIPT_ROWS:
             if not detail and command_id in (

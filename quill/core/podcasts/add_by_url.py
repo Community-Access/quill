@@ -104,6 +104,7 @@ def add_podcast_by_url(data_dir: Path, url: str, *, safe_mode: bool = False) -> 
             "that address instead."
         )
 
+    from quill.core.podcasts.inbox_everything import start_at_newest
     from quill.core.podcasts.subscriptions import load_library, merge_episodes, save_library
     from quill.core.radio.podcast_follow import follow_feed
 
@@ -123,6 +124,7 @@ def add_podcast_by_url(data_dir: Path, url: str, *, safe_mode: bool = False) -> 
     library = load_library(data_dir)
     show = library.find_show_by_feed_url(address)
     if show is not None and merge_episodes(show, playable) > 0:
+        start_at_newest(library, show)
         save_library(data_dir, library)
     count = len(playable)
     return AddByUrlOutcome(

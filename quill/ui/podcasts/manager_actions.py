@@ -88,14 +88,17 @@ class ManagerActionsMixin:
 
     def _on_bulk_queue(self) -> None:
         from quill.core.podcasts import queue as queue_ops
+        from quill.ui.podcasts.queue_from_inbox import listener_adds, show_result
 
         rows = self._selected_rows()
-        added = sum(
-            1
-            for _index, show, episode in rows
-            if queue_ops.add_to_queue(self._library, show.id, episode.guid)
-        )
+        with listener_adds(self, self._library) as from_inbox:
+            added = sum(
+                1
+                for _index, show, episode in rows
+                if queue_ops.add_to_queue(self._library, show.id, episode.guid)
+            )
         self._on_library_changed()
+        show_result(self, from_inbox)
         skipped = len(rows) - added
         message = f"Added {added} episode(s) to the Play Queue"
         if skipped:

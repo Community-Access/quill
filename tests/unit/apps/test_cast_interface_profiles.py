@@ -117,7 +117,7 @@ def test_switch_when_origin_place_is_hidden_keeps_audio_and_announces_destinatio
     from quill.core.podcasts import places
 
     host = _host(upgraded=True)
-    host._current_place = "inbox"
+    host._current_place = "playlists"
     host._content = SimpleNamespace(focus=Mock())
     host._place_label = lambda ident: places.label(host._podcast_library, ident)
     host._podcast_controller = SimpleNamespace(
@@ -176,3 +176,37 @@ def test_profile_shortcuts_follow_copy_and_switch_not_family_keymap(monkeypatch)
     ui._apply(host, profiles.read(host._podcast_library, "simple"), profiles.LEGACY)
     assert host.keymap == original
     assert not ui.save_shortcuts(host)
+
+
+def _choose_profile(host: SimpleNamespace, key: str, monkeypatch) -> str:
+    monkeypatch.setattr(ui, "_refresh", lambda *_a: None)
+    host._announce.reset_mock()
+    ui._apply(host, profiles.read(host._podcast_library, "simple"), key)
+    return host._announce.call_args.args[0]
+
+
+def test_escaping_the_first_offer_sends_every_podcast_to_the_inbox_and_says_so(monkeypatch):
+    host = _host(upgraded=False)
+    monkeypatch.setattr(ui, "_select", lambda *_a, **_kw: None)
+    monkeypatch.setattr(ui, "_refresh", lambda *_a: None)
+    ui.offer_once(host)
+    assert host._podcast_library.settings.inbox_mode == "exclude"
+    said = host._announce.call_args.args[0]
+    assert "every podcast now go to the Inbox" in said
+    assert "Preferences, The Inbox" in said
+
+
+def test_standard_and_advanced_chosen_first_keep_marking(monkeypatch) -> None:
+    for key in ("standard", "advanced"):
+        host = _host(upgraded=False)
+        assert "Inbox" not in _choose_profile(host, key, monkeypatch)
+        assert host._podcast_library.settings.inbox_mode == "include"
+
+
+def test_leaving_simple_does_not_empty_the_inbox(monkeypatch) -> None:
+    host = _host(upgraded=False)
+    assert "Inbox" in _choose_profile(host, "simple", monkeypatch)
+    assert "Inbox" not in _choose_profile(host, "standard", monkeypatch)
+    assert host._podcast_library.settings.inbox_mode == "exclude"
+    # Coming back changes nothing, so it says nothing about the Inbox.
+    assert "Inbox" not in _choose_profile(host, "simple", monkeypatch)

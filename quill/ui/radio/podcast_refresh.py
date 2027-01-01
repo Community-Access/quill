@@ -444,6 +444,7 @@ def refresh_subscribed_feeds(
 
     from quill.core.paths import app_data_dir
     from quill.core.podcasts import feed_auth, feed_reader
+    from quill.core.podcasts.inbox_everything import start_at_newest
     from quill.core.podcasts.subscriptions import load_library, merge_episodes, save_library
 
     data_dir = app_data_dir()
@@ -515,6 +516,7 @@ def refresh_subscribed_feeds(
         first_read = not show.episodes
         count = merge_episodes(show, info.episodes)
         if first_read:
+            start_at_newest(library, show)
             seeded = seeded or bool(show.episodes)
             count = 0
         if not info.tags.is_empty:

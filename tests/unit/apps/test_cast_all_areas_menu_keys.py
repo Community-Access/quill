@@ -247,5 +247,5 @@ def test_no_menu_label_carries_an_appended_access_letter(cast_all_areas_bar) -> 
     assert stray == [], "appended access letters: " + "; ".join(stray)
     labels = {where: label for where, label in _all_rows(cast_all_areas_bar)}
     assert labels["Episode > Now Playing..."].startswith("Now &Playing...\t")
-    assert labels["Podcasts > Browse Podcasts..."].startswith("Browse Podcasts...\t")
-    assert labels["Podcasts > Open Episode Link..."].startswith("Open Episode Link...\t")
+    assert labels["Podcasts > Browse Podcasts..."].startswith("&Browse Podcasts...\t")
+    assert labels["Podcasts > Open Episode Link..."].startswith("Open Episode &Link...\t")

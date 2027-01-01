@@ -63,7 +63,11 @@ class ManagerExpiredMixin:
         if pair is None:
             return
         show, episode = pair
-        if restore_expired(self._library, show.id, episode.guid):
+        from quill.ui.podcasts.queue_from_inbox import listener_adds
+
+        with listener_adds(self, self._library):
+            restored = restore_expired(self._library, show.id, episode.guid)
+        if restored:
             self._on_library_changed()
             self.refresh_tree()
             getattr(self, "_maybe_fill_virtual_selection", lambda: None)()
@@ -71,8 +75,10 @@ class ManagerExpiredMixin:
 
     def _on_restore_all_expired(self) -> None:
         from quill.core.podcasts.expiration import restore_all_expired
+        from quill.ui.podcasts.queue_from_inbox import listener_adds
 
-        restored = restore_all_expired(self._library)
+        with listener_adds(self, self._library):
+            restored = restore_all_expired(self._library)
         if not restored:
             return
         self._on_library_changed()

@@ -4,7 +4,7 @@
 
 # QUILL Cast Key Card
 
-QUILL Cast finds, downloads and plays podcasts.
+QUILL Cast finds, downloads and plays podcasts. In the Inbox (Ctrl+Shift+I), Space checks an episode. In any other list, Space adds it to the Play Queue.
 
 These are the 30 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.

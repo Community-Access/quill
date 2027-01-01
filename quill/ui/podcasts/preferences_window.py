@@ -75,6 +75,8 @@ _SECTION_BY_ID: dict[str, str] = {
     "check_interval_minutes": "",  # Radio's heartbeat; not Cast's row
     "inbox_mode": "inbox",
     "copy_folders_to_inbox": "inbox",
+    "inbox_leave_when_queued": "inbox",
+    "inbox_clear_opens_queue": "inbox",
     "inbox_max_episodes": "inbox",
     "inbox_age_limit_hours": "inbox",
     "inbox_layout": "inbox",

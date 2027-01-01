@@ -54,6 +54,9 @@ APP_MENU_FILES = (
     "podcasts_menu_playback.py",
     "podcasts_menu_transcript.py",
     "podcasts_menu_tools.py",
+    # Groups Cast's finished bar into Go, Folder and short submenus (2027-01-01).
+    # It moves rows the modules above made; it adds none of its own.
+    "podcasts_menu_layout.py",
     # The Media Player's bar moved to its own mixin under GATE-11 when the
     # output-device row arrived (2026-09-29); player.py no longer builds one.
     "player_menus.py",

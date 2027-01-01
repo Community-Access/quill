@@ -145,6 +145,6 @@ def switch_announcement(mode: object) -> str:
         )
     return (
         "Simple menus on. The everyday rows only -- everything else is still "
-        "there by name in the Command Palette, and in the View menu when you want "
-        "it back."
+        "there by name in the Command Palette. Interface Profiles, in the View menu, "
+        "brings the rows back."
     )

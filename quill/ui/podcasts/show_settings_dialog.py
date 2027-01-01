@@ -181,7 +181,7 @@ class ShowSettingsWindow:
 
         self._route_inbox = wx.CheckBox(body, label="&Route new episodes to the Inbox")
         self._route_inbox.SetValue(in_inbox(library, show))
-        self._route_inbox.SetHelpText(settings_help.HELP["inbox_mode"])
+        self._route_inbox.SetHelpText(settings_help.SHOW_HELP["inbox"])
         root.Add(self._route_inbox, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         self._auto_queue = wx.CheckBox(body, label="New episodes go straight to the Play &Queue")

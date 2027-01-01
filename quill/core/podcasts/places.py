@@ -112,15 +112,16 @@ PLACES: tuple[Place, ...] = (
         "Personal Audio",
         KIND_EPISODES,
         "personal_audio",
-        "Add Personal Audio, in the Podcasts menu, imports your own recordings and "
-        "audiobooks. The original file stays where it is.",
+        "Add Personal Audio, under Add From in the Podcasts menu, imports your own "
+        "recordings and audiobooks. The original file stays where it is.",
     ),
     Place(
         "queue",
         "Play Queue",
         KIND_EPISODES,
         "queue",
-        "The queue is empty. Space on any episode adds it.",
+        "The queue is empty. Space on an episode adds it. In the Inbox, check episodes with "
+        "Space, then choose Add Checked to Play Queue.",
     ),
     Place(
         "recently_expired",

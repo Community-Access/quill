@@ -63,7 +63,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="Now following, the podcast's name, and how many episodes it has.",
                 check="subscriptions-grew",
                 note=(
-                    "Follow ACB Media Podcasts on the Podcasts menu follows ACB "
+                    "Follow ACB Media Podcasts, under Podcasts, Add From, follows ACB "
                     "Media's whole directory in one step, and Import OPML in the Add "
                     "Podcast window brings your list across from another app. File "
                     "reading and planning happen in the background; imported "
@@ -177,7 +177,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="Each place with its count, then the first row inside it.",
                 note=(
                     "Walk into an empty place and Cast tells you, once, what fills "
-                    "it -- in an empty Play Queue, that Space on any episode adds it."
+                    "it. An empty Play Queue, for example, says how to add an episode."
                 ),
             ),
             Step(
@@ -186,7 +186,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Every place has its own key that works from anywhere in the "
                     "window. Try the Inbox, the Play Queue, Continue Listening, "
                     "Podcasts and Downloads. You do not have to memorise them: they "
-                    "are all on the View menu, each with its key."
+                    "are all on the Go menu, each with its key."
                 ),
                 command="podcasts.inbox",
                 keys=("Ctrl+Shift+I", "Ctrl+Shift+Q", "Ctrl+Shift+L", "Ctrl+Shift+S", "Ctrl+D"),
@@ -229,7 +229,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Reset just one change",
                 body=(
-                    "Open View, Arrange, What Have I Changed. Select a pin, a hidden "
+                    "Open View, Layout, What Have I Changed. Select a pin, a hidden "
                     "row or a name, then confirm. Only that change is undone; the "
                     "others stay put. A named saved layout is removed separately."
                 ),
@@ -515,7 +515,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="See what went wrong",
                 body=(
-                    "Choose Help > Recent Problems to review what went wrong today or "
+                    "Choose Help > Support > Recent Problems to review what went wrong today or "
                     "before: a podcast that would not load, a download that failed, a "
                     "stream that dropped. Each one says why and when. Retry tries one "
                     "again, and Copy All gives you the list with any passwords left out."
@@ -580,7 +580,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Write to a person",
                 body=(
-                    "Still stuck? Get Help from Support, on the Help menu, opens your "
+                    "Still stuck? Get Help from Support, under Help, Support, opens your "
                     "own mail program with a message ready to go, so you can read it "
                     "over before you send it. A real person reads every message. Paste "
                     "in anything from Recent Problems or Activity that might help."

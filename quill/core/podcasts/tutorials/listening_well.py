@@ -305,13 +305,14 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "In Now Playing, move out of text boxes. Press the left bracket "
                     "at the start of a passage and the right bracket at the end. "
-                    "Return to the main window and choose Episode > Make Clip. "
+                    "Return to the main window and choose Episode > Clips > Make Clip. "
                     "Review Start and End in the Clip Editor. Press Enter to save."
                 ),
                 keys=("[", "]", "Ctrl+1", "Enter"),
                 hear="Clip start and the time, then Clip end and the time and length.",
                 note=(
-                    "Choose Episode > Clips (Alt+Shift+C) to find the result by title, then time. "
+                    "Choose Episode > Clips > Clips (Alt+Shift+C) to find the result by title, "
+                    "then time. "
                     "If the clip commands are missing, check Transcripts and chapters "
                     "under View > Customize Features."
                 ),

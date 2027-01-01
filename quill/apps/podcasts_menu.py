@@ -68,6 +68,10 @@ class CastMenuBarMixin(
 
     @rebuilt_menu_bar
     def _build_menu_bar(self) -> None:
+        from quill.core.podcasts.interface_profiles import upgrade_saved
+
+        upgrade_saved(getattr(self, "_podcast_library", None))
+        self._cast_building_bar = True  # every row is made; the layout pass hides some
         menu_bar = wx.MenuBar()
 
         subs_menu = wx.Menu()
@@ -488,6 +492,11 @@ class CastMenuBarMixin(
             media_tools_id,
             go_to_id,
         )
+        from quill.apps.podcasts_menu_layout import apply_layout, build_new_rows
+
+        build_new_rows(self, menu_bar)
+        self._cast_building_bar = False
+        apply_layout(self, menu_bar)  # which menu each row is on (menu_layout.py)
         feature_rows.tidy_bar(menu_bar)  # a group switched off leaves no separator
         self.frame.SetMenuBar(menu_bar)
         self._refresh_sort_mode_menu()
@@ -501,7 +510,8 @@ class CastMenuBarMixin(
             return
         item_id = ids.get(self._podcast_library.settings.show_sort_mode)
         if item_id is not None:
-            menu_bar.Check(int(item_id), True)
+            if menu_bar.FindItemById(int(item_id)) is not None:
+                menu_bar.Check(int(item_id), True)
 
     def _append_spotify_submenu(self, podcasts_menu: wx.Menu) -> None:
         """Podcasts > Spotify: Connect and Browse, moved from Help (R-MENUS).

@@ -93,6 +93,8 @@ class _Menu:
 
 
 def _host(status: str, menus: list[_Menu]) -> Any:
+    from quill.core.podcasts.quick_actions import QuickActionOrders
+
     episode = SimpleNamespace(guid="e1", title="Episode 7", audio_url=_URL)
     show = SimpleNamespace(id="s1", title="Premium Show", feed_url="", is_local=True)
     said: list[str] = []
@@ -109,6 +111,8 @@ def _host(status: str, menus: list[_Menu]) -> Any:
         _wx=SimpleNamespace(Menu=_new_menu, ID_ANY=-1, EVT_MENU=object()),
         _episodes=SimpleNamespace(GetSelectedItemCount=lambda: 1),
         _append_transcript_items=lambda *_a: None,
+        _quick_actions=QuickActionOrders(),
+        _content=SimpleNamespace(control=None),
         _announce=said.append,
         said=said,
     )
@@ -119,7 +123,7 @@ def _open_episode_menu(monkeypatch: pytest.MonkeyPatch, host: Any) -> None:
 
     monkeypatch.setattr(context_menus, "_append_selection_items", lambda *_a: None)
     monkeypatch.setattr(context_menus, "resolved_episode_actions", lambda _h: [])
-    monkeypatch.setattr(context_menus, "_popup", lambda *_a: None)
+    monkeypatch.setattr(context_menus, "popup", lambda *_a: None)
     monkeypatch.setattr(manager_menus, "build_menu", lambda *_a, **_k: None)
     context_menus.episode_row_menu(host)
 
@@ -130,7 +134,7 @@ def test_a_failed_downloads_row_menu_copies_its_details_and_says_so_once(
     menus: list[_Menu] = []
     host = _host("failed", menus)
     _open_episode_menu(monkeypatch, host)
-    rows = {item.label: item for item in menus[0].items}
+    rows = {item.label: item for menu in menus for item in menu.items}
     assert "Arran&ge" in rows
     assert failure_details_copy.LABEL in rows
     entry = rows[failure_details_copy.LABEL]
@@ -152,7 +156,7 @@ def test_a_row_whose_download_did_not_fail_has_no_copy_details(
 ) -> None:
     menus: list[_Menu] = []
     _open_episode_menu(monkeypatch, _host(status, menus))
-    assert failure_details_copy.LABEL not in [item.label for item in menus[0].items]
+    assert failure_details_copy.LABEL not in [item.label for menu in menus for item in menu.items]
 
 
 def test_a_busy_clipboard_is_said_and_nothing_claims_it_was_copied(

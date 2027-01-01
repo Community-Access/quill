@@ -168,10 +168,7 @@ class PodcastLibrary(OpenLibrary):
         return None
 
     def find_folder(self, folder_id: str) -> PodcastFolder | None:
-        for folder in self.folders:
-            if folder.id == folder_id:
-                return folder
-        return None
+        return next((folder for folder in self.folders if folder.id == folder_id), None)
 
     def add_show(self, show: PodcastShow) -> bool:
         """Add *show*; returns False without changes if its feed URL is
@@ -181,6 +178,9 @@ class PodcastLibrary(OpenLibrary):
         if show.feed_url and self.find_show_by_feed_url(show.feed_url) is not None:
             return False
         self.shows.append(show)
+        from quill.core.podcasts.inbox_everything import start_at_newest
+
+        start_at_newest(self, show)
         return True
 
     def remove_show(self, show_id: str) -> bool:

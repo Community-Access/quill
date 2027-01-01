@@ -114,9 +114,12 @@ def append_menu(host: Any, menu: Any, area: str = "", *, include_pins: bool = Tr
 
     # Row menus and their submenus must use the same menu factory.
     from quill.ui.podcasts.my_command_menu import append_pins
+    from quill.ui.podcasts.row_menus import standard_rows_on
 
     if include_pins:
         append_pins(host, menu, area)
+    if area and not standard_rows_on(host):
+        return  # arranging rows starts in Standard
     submenu = getattr(host, "_wx", wx).Menu()
     for command, title, key in COMMANDS:
         if area and command.endswith("_layout"):

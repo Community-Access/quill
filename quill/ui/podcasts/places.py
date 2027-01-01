@@ -177,22 +177,17 @@ class CastPlacesMixin:
     # -- where a launch lands ---------------------------------------------- #
 
     def _select_default_launch_view(self) -> None:
-        """Land on the place the listener chose (qc.md 4.8), or on what is new:
-        the Inbox if anything is waiting, else Continue Listening if anything is
-        half-heard, else Podcasts. Focus is on that place's content, first row."""
-        from quill.core.podcasts import places as places_model
+        """Land on the place the listener chose (qc.md 4.8), or where their rule
+        leads (:func:`launch_place.landing`). Focus is on that place's content, first row."""
+        from quill.core.podcasts.launch_place import landing
         from quill.core.podcasts.virtual_views import iter_virtual_view_pairs
 
-        view_id = self._podcast_library.settings.default_launch_view
-        if places_model.place(view_id, self._podcast_library) is None:
-            view_id = "podcasts"
-            for candidate in ("inbox", "continue_listening"):
-                if (
-                    next(iter_virtual_view_pairs(self._podcast_library, candidate), None)
-                    is not None
-                ):
-                    view_id = candidate
-                    break
+        library = self._podcast_library
+        view_id = landing(
+            library.settings.default_launch_view,
+            library,
+            lambda place: next(iter_virtual_view_pairs(library, place), None) is not None,
+        )
         shown = [entry.id for entry in self._visible_places()]
         if view_id not in shown and shown:
             view_id = shown[0]
@@ -368,11 +363,11 @@ class CastPlacesMixin:
         show = self._podcast_library.find_show(show_id) if show_id else None
         if show is None:
             button.Enable(False)
-            if button.GetLabel() != "Add to &Favorites":
-                button.SetLabel("Add to &Favorites")
+            if button.GetLabel() != "A&dd to Favorites":
+                button.SetLabel("A&dd to Favorites")
             return
         button.Enable(True)
-        label = "Remove from &Favorites" if show.is_favorite else "Add to &Favorites"
+        label = "Re&move from Favorites" if show.is_favorite else "A&dd to Favorites"
         if button.GetLabel() != label:
             button.SetLabel(label)
 

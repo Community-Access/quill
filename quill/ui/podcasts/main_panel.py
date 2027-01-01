@@ -48,7 +48,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
 
         # 4.1: the Now Playing line, a reviewable read-only field in a larger
         # weight, so a listener can arrow through the exact spelling of a title.
-        root.Add(wx.StaticText(panel, label="Now playin&g:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        root.Add(wx.StaticText(panel, label="Now playing:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._now_playing_text = wx.TextCtrl(
             panel, value="Podcasts: stopped", style=wx.TE_READONLY | wx.BORDER_NONE
         )
@@ -220,7 +220,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         )
         self._stop_btn.Bind(wx.EVT_BUTTON, lambda _e: self.podcast_stop())
         buttons.Add(self._stop_btn, 1, wx.EXPAND | wx.RIGHT, 6)
-        self._favorite_toggle_btn = wx.Button(panel, label="Add to &Favorites")
+        self._favorite_toggle_btn = wx.Button(panel, label="A&dd to Favorites")
         self._favorite_toggle_btn.SetHelpText(
             "Adds the playing podcast to Favorites, or removes it if already there. "
             "Disabled when there is no playing podcast."

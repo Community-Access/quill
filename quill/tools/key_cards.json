@@ -97,7 +97,7 @@
     "modules": [
       "quill/apps/podcasts*.py"
     ],
-    "intro": "QUILL Cast finds, downloads and plays podcasts.",
+    "intro": "QUILL Cast finds, downloads and plays podcasts. In the Inbox (Ctrl+Shift+I), Space checks an episode. In any other list, Space adds it to the Play Queue.",
     "groups": [
       {
         "title": "Find podcasts",

@@ -82,7 +82,10 @@ def apply_queue_lineup(app: Any, library: Any, parent: Any, *, announce: Any) ->
     if index is None:
         return False
     chosen = lineups[index]
-    counted = cast_queue.apply_to_queue(library, chosen)
+    from quill.ui.podcasts.queue_from_inbox import listener_adds
+
+    with listener_adds(app, library):
+        counted = cast_queue.apply_to_queue(library, chosen)
     announce(counted.sentence("Applied", chosen.name, noun="episode"))
     return True
 

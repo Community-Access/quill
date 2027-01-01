@@ -97,7 +97,7 @@ def test_named_layout_retains_profile_visibility_without_activating() -> None:
     layout = arrange_layouts.snapshot(library, "simple")
     layout["interface_visibility"] = {
         "hidden_areas": ["collections"],
-        "compact": True,
+        "full_context": True,
         "shortcuts": {},
     }
     arrange_layouts.save(library, "Quiet", layout)

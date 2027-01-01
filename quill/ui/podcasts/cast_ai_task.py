@@ -409,9 +409,13 @@ def cast_task_tools(
         def add() -> str:
             show, episode = episode_for(args)
             title = episode.title
-            if not queue_ops.add_to_queue(
-                host._podcast_library, show.id, episode.guid, reason="an AI task you asked for"
-            ):
+            from quill.ui.podcasts.queue_from_inbox import listener_adds
+
+            with listener_adds(host, host._podcast_library):
+                queued = queue_ops.add_to_queue(
+                    host._podcast_library, show.id, episode.guid, reason="an AI task you asked for"
+                )
+            if not queued:
                 raise ToolError(f"{title} is already in the Play Queue.")
             _save(host)
             return f"Added {title} to the Play Queue."

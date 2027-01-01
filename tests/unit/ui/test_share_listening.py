@@ -218,7 +218,11 @@ def test_the_menu_row_runs_it_on_one_key_in_every_app(
     with real_app_shell(monkeypatch, request, module, frame) as app:
         bar = app.frame.GetMenuBar()
         menu = bar.GetMenu(bar.FindMenu(menu_title))
-        rows = [i for i in menu.GetMenuItems() if "to Mastodon" in i.GetItemLabelText()]
+        items = list(menu.GetMenuItems())
+        for item in items:  # Cast keeps it in Share and Send
+            if item.GetSubMenu() is not None:
+                items.extend(item.GetSubMenu().GetMenuItems())
+        rows = [i for i in items if "to Mastodon" in i.GetItemLabelText()]
         assert [row.GetItemLabel().split("\t")[1] for row in rows] == ["Alt+Shift+X"]
         event = wx.CommandEvent(wx.wxEVT_MENU, rows[0].GetId())
         app.frame.GetEventHandler().ProcessEvent(event)

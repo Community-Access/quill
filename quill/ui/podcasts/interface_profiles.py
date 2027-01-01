@@ -7,6 +7,7 @@ from typing import Any
 
 from quill.core.podcasts import cast_features
 from quill.core.podcasts import interface_profiles as profiles
+from quill.core.podcasts.inbox_everything import SWITCHED_ON, turn_on_for_simple
 from quill.ui.podcasts.arrange_layout_dialog import _refresh
 from quill.ui.podcasts.folder_prompt import name_prompt
 from quill.ui.podcasts.place_shortcuts import _choose
@@ -41,6 +42,7 @@ def _apply(host: Any, state: dict[str, Any], key: str) -> None:
     previous = getattr(host, "_current_place", "")
     if not profile_shortcuts_active(host) and hasattr(host, "keymap"):
         host._profile_base_keymap = dict(host.keymap)
+    inbox_opened = key == "simple" and turn_on_for_simple(host._podcast_library)
     mode = profiles.switch(host._podcast_library, state, key)
     install_shortcuts(host)
     _refresh(host, mode)
@@ -57,6 +59,7 @@ def _apply(host: Any, state: dict[str, Any], key: str) -> None:
     host._announce(
         f"{state['profiles'][key]['name']} interface profile. "
         "Change it anytime under View, Interface Profiles."
+        + (f" {SWITCHED_ON}" if inbox_opened else "")
     )
 
 
@@ -253,17 +256,28 @@ def _edit_visible(host: Any, entry: dict[str, Any]) -> bool:
             "Transcript processing details",
             "Show speaker and timestamp choices; transcribing remains available.",
         ),
+        AppArea(
+            profiles.STANDARD_ROWS,
+            "Standard menu items",
+            "Show the items that start in Standard, such as Arrange and Clips. "
+            "A feature checked above shows all of its own items either way.",
+        ),
+        AppArea(
+            profiles.ADVANCED_ROWS,
+            "Advanced menu items",
+            "Show the items that start in Advanced, such as Feed Tools and Timestamps.",
+        ),
     ))
     areas.append(
         AppArea(
-            "compact_context",
+            "full_context",
             "Full context menus",
-            "Show specialist actions directly rather than under More Actions.",
+            "Show every action directly rather than under More Actions.",
         )
     )
     settings = AppFeatureSettings("cast-profile", set(entry["hidden_areas"]))
-    if entry["compact"]:
-        settings.disabled.add("compact_context")
+    if not entry["full_context"]:
+        settings.disabled.add("full_context")
     dialog = AppFeaturesDialog(
         host.frame,
         app_title="Cast interface profile visibility",
@@ -273,7 +287,7 @@ def _edit_visible(host: Any, entry: dict[str, Any]) -> bool:
     )
     if not dialog.show():
         return False
-    entry["compact"] = "compact_context" in settings.disabled
+    entry["full_context"] = "full_context" not in settings.disabled
     entry["hidden_areas"] = sorted(
         (set(entry["hidden_areas"]) - profiles.ALL_VISIBLE)
         | (settings.disabled & profiles.ALL_VISIBLE)

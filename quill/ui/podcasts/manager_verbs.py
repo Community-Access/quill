@@ -278,8 +278,12 @@ class ManagerVerbsMixin:
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_open_transcript(show, episode), open_tr_item)
 
     def _queue_and_announce(self, action: object, message: str) -> None:
-        action()
+        from quill.ui.podcasts.queue_from_inbox import listener_adds, show_result
+
+        with listener_adds(self, self._library) as added:
+            action()
         self._on_library_changed()
+        show_result(self, added)
         self._announce(message)
 
     def _on_toggle_favorite(self, show: PodcastShow) -> None:

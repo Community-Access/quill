@@ -31,6 +31,16 @@ class CastStartupLoadMixin:
         else:
             self._wx.CallAfter(action)  # type: ignore[attr-defined]
 
+    def _show_saved_profile(self) -> None:
+        """The first menus and buttons were built before the library had loaded, so
+        they know nothing of the interface profile saved in it."""
+        from quill.core.podcasts.interface_profiles import selected
+        from quill.ui.podcasts.interface_profiles import refresh_buttons
+
+        if selected(self._podcast_library):
+            self._build_menu_bar()  # type: ignore[attr-defined]
+            refresh_buttons(self)
+
     def _begin_cast_library_load(self) -> None:
         from quill.core.notifications import notifications_path
         from quill.core.paths import app_data_dir
@@ -47,6 +57,9 @@ class CastStartupLoadMixin:
             from quill.ui.podcasts.launch_catchup import catch_up_with_radio
 
             library = load_library(data_dir, strict=True)
+            from quill.core.podcasts.interface_profiles import upgrade_saved
+
+            upgrade_saved(library)
             handoff_error = ""
             try:
                 catch_up_with_radio(library, data_dir=data_dir)
@@ -56,15 +69,14 @@ class CastStartupLoadMixin:
                     "Your podcast library is still available."
                 )
             place_id = library.settings.default_launch_view
-            from quill.core.podcasts import places
+            from quill.core.podcasts.launch_place import landing
             from quill.core.podcasts.virtual_views import iter_virtual_view_pairs
 
-            if places.place(place_id, library) is None:
-                place_id = "podcasts"
-                for candidate in ("inbox", "continue_listening"):
-                    if next(iter_virtual_view_pairs(library, candidate), None) is not None:
-                        place_id = candidate
-                        break
+            place_id = landing(
+                place_id,
+                library,
+                lambda place: next(iter_virtual_view_pairs(library, place), None) is not None,
+            )
             prepared = prepare_view(
                 library,
                 place_id,
@@ -113,6 +125,7 @@ class CastStartupLoadMixin:
                     max_attempts=settings.reconnect_max_attempts,
                     wait_seconds=settings.reconnect_wait_seconds,
                 )
+            self._show_saved_profile()
             self._rebuild_places()  # type: ignore[attr-defined]
             shown = [entry.id for entry in self._visible_places()]  # type: ignore[attr-defined]
             if place_id in shown and place_id.startswith("personal-"):

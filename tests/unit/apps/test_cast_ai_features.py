@@ -75,12 +75,17 @@ def cast(quill_data_dir: Path, wx_app, quiet_cast_startup, close_cast, monkeypat
 
 def test_the_ai_verbs_are_rows_on_the_ai_menu(cast) -> None:
     from quill.ui.podcasts.cast_ai_features import AI_FEATURE_ROWS
+    from tests.unit.apps.cast_menu_rows import every_menu
 
     bar = cast.frame.GetMenuBar()
     ai_menu = bar.GetMenu(bar.FindMenu("AI"))  # a top-level menu since R-MENUS
-    labels = [item.GetItemLabel() for item in ai_menu.GetMenuItems()]
+    labels = [
+        item.GetItemLabelText()
+        for menu in every_menu(ai_menu)  # This Episode and My Podcasts hold most of them
+        for item in menu.GetMenuItems()
+    ]
     for _command, label, _handler in AI_FEATURE_ROWS:
-        assert label in labels
+        assert label.split("\t")[0].replace("&", "") in labels
 
 
 def test_organise_creates_folders_and_moves_only_what_resolves(cast) -> None:

@@ -25,11 +25,10 @@ def install_filter(host: Any, parent: Any, column: Any, wx: Any) -> None:
 
 
 def add_filter(host: Any, parent: Any, column: Any, wx: Any) -> None:
-    # No access key, by GATE-14's last resort. Alt+F is Add to Favorites (family
-    # rule 3: that button is in every place and far down the Tab order, while this
-    # box exists only in the Inbox, one Shift+Tab above the list it filters), and
+    # No access key, by GATE-14's last resort. Alt+F opens the Folder menu, and
     # every other letter of "Filter episodes" is taken by the menu bar or a
-    # control in the same window.
+    # control in the same window. The box is one Shift+Tab above the list it
+    # filters.
     label = wx.StaticText(parent, label="Filter episodes:")
     field = wx.TextCtrl(parent)
     field.SetName("Filter episodes")

@@ -305,14 +305,16 @@ class CastDomainAiMixin(CastAskMixin):
             if not chosen:
                 return
             from quill.core.podcasts import queue as queue_ops
+            from quill.ui.podcasts.queue_from_inbox import listener_adds
 
             added = 0
-            for index in chosen:
-                pick = picks[index]
-                if queue_ops.add_to_queue(
-                    library, pick.show.id, pick.episode.guid, reason="your listening run"
-                ):
-                    added += 1
+            with listener_adds(self, library):
+                for index in chosen:
+                    pick = picks[index]
+                    if queue_ops.add_to_queue(
+                        library, pick.show.id, pick.episode.guid, reason="your listening run"
+                    ):
+                        added += 1
             self._save_podcast_library()  # type: ignore[attr-defined]
             self._after_library_change()
             self._announce(f"Added {added} episode{'s' if added != 1 else ''} to the Play Queue.")  # type: ignore[attr-defined]

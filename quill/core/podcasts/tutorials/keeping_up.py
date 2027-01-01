@@ -49,17 +49,19 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Choose what goes to the Inbox",
                 body=(
-                    "Nothing goes to the Inbox until you say so, one podcast at a "
-                    "time. On a podcast, open its menu and choose Route New Episodes "
-                    "to Inbox. The same row then reads Stop Routing to Inbox, to turn "
-                    "it off again."
+                    "In the Simple profile, every podcast goes to the Inbox. To leave "
+                    "one out, open its menu and choose Keep This Podcast Out of the "
+                    "Inbox. In the other profiles, nothing goes there until you say "
+                    "so: on a podcast, open its menu and choose Route New Episodes to "
+                    "Inbox. Both are under More Actions, New Episodes, and the same "
+                    "row turns it off again."
                 ),
                 keys=("Shift+F10",),
                 hear="The podcast's menu, then Cast confirming the change.",
                 note=(
-                    "Would you rather have nearly everything in the Inbox? In "
-                    "Preferences, under The Inbox, choose Every podcast except the ones "
-                    "I mark."
+                    "You can choose either way in any profile. In Preferences, under "
+                    "The Inbox, choose Only the ones I mark, or Every podcast except "
+                    "the ones I leave out."
                 ),
             ),
             Step(
@@ -76,14 +78,34 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Decide about each episode",
                 body=(
-                    "The Inbox is for deciding. Enter plays an episode now, Space "
-                    "adds it to the Play Queue, and Delete takes it out of the Inbox. "
-                    "Do not worry: nothing you do here removes an episode from your "
-                    "library. One you delete is still there, unplayed, in its podcast."
+                    "Read down the list first. Press Space to check an episode you "
+                    "want, and Space again to uncheck it. Nothing moves and nothing "
+                    "plays while you check. Tab takes you to the show notes of the "
+                    "episode you are on, and Shift+Tab brings you back."
                 ),
-                keys=("Enter", "Space", "Delete"),
-                hear="Added to the Play Queue, or what Delete did.",
+                keys=("Space", "Tab", "Shift+Tab"),
+                hear="Checked, or not checked, as you press Space.",
+                note=(
+                    "Enter plays an episode now, Ctrl+3 adds just that one to the Play "
+                    "Queue, and Delete takes it out of the Inbox. An episode that leaves "
+                    "the Inbox is still in its podcast, unplayed."
+                ),
+            ),
+            Step(
+                title="Move the checked ones to the Play Queue",
+                body=(
+                    "Open the menu on any episode. The first rows are for what you "
+                    "checked. Add Checked to Play Queue and Clear the Rest adds them in "
+                    "Inbox order and empties the Inbox, after asking once. Add Checked to "
+                    "Play Queue adds them and leaves the Inbox as it is."
+                ),
+                keys=("Shift+F10",),
+                hear="How many went to the Play Queue, and how many were cleared.",
                 check="queue-grew",
+                note=(
+                    "Ctrl+Z undoes it in one step. If a filter hides an episode you "
+                    "checked, the question says so."
+                ),
             ),
             Step(
                 title="Put one aside for later",
@@ -92,7 +114,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Inbox Folder, then select a folder in the tree and press Enter. To "
                     "create one, choose New Folder, name it and confirm, then choose Move "
                     "Here. Cast remembers, and files that podcast's later episodes there "
-                    "too. View, Inbox Folder looks in one folder."
+                    "too. Folder, Inbox Folder looks in one folder. Inbox folders "
+                    "start in the Standard profile."
                 ),
                 keys=("Shift+F10", "Ctrl+Shift+O"),
                 hear="The folder the episode went to.",
@@ -100,12 +123,17 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Clear the lot when you start fresh",
                 body=(
-                    "Back on the Places list, the Applications key on the Inbox "
-                    "offers Mark All as Played. Cast asks first, and the question "
-                    "starts on No. The episodes stay in your library."
+                    "Nothing you want today? On the Places list, open the menu on the "
+                    "Inbox and choose Clear Inbox. Cast asks first. The episodes stay in "
+                    "their podcasts, unplayed."
                 ),
-                keys=("Applications",),
-                hear="Cast asking first, then how many it marked.",
+                keys=("Shift+F10",),
+                hear="Cast asking first, then how many it cleared.",
+                note=(
+                    "Two choices in Preferences, under The Inbox, change the routine: take "
+                    "an episode out of the Inbox when it joins the Play Queue, and go to "
+                    "the Play Queue after clearing the Inbox. Both start off."
+                ),
             ),
             Step(
                 title="Keep the Inbox from piling up",
@@ -157,7 +185,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Add to the end of the queue",
                 body=(
-                    "Space on any episode, in any list, adds it to the end of the "
+                    "Space on an episode, in any list but the Inbox, adds it to the end of the "
                     "Play Queue. For several at once, select them with Shift and the "
                     "arrows, or Ctrl+Space one at a time, then press Space."
                 ),
@@ -267,7 +295,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Add some files",
                 body=(
-                    "Add Personal Audio, on the Podcasts menu, takes one or more "
+                    "Add Personal Audio, under Podcasts, Add From, takes one or more "
                     "audio files -- MP3, M4B, M4A, WAV, FLAC or OGG -- and a name for "
                     "the collection. Each file becomes an episode, and Cast keeps its "
                     "own copy, so moving the originals does no harm."

@@ -262,6 +262,14 @@ def set_value(
             if getattr(library.settings, definition.settings_field, None) == coerced:
                 return False
             setattr(library.settings, definition.settings_field, coerced)
+            if definition.id == "inbox_mode":
+                from quill.core.podcasts.inbox_everything import remember_choice
+
+                remember_choice(library)
+            elif definition.id == "default_launch_view":
+                from quill.core.podcasts import launch_place
+
+                launch_place.remember_choice(library)
             return True
         if library.extra_settings.get(definition.id) == coerced:
             return False

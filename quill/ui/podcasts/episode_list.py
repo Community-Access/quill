@@ -182,15 +182,28 @@ class CastEpisodeListMixin(CastEpisodeListSpeechMixin):
         # The heading the content pane shows above the list, created first so it
         # is the list's accessible name on wxMSW ("Inbox (6)").
         self._list_heading = wx.StaticText(parent, label="Places")
-        self._episodes = virtual_report_list(wx, parent, self._list_cell_text)
+        from quill.ui.podcasts import inbox_checks
         from quill.ui.podcasts.spoken_episode_rows import attach
 
-        self._cast_speech_supported = attach(wx, self._episodes, self._spoken_episode)
+        self._episodes = virtual_report_list(
+            wx,
+            parent,
+            self._list_cell_text,
+            row_checked=lambda row: inbox_checks.row_checked(self, row),
+        )
+        self._cast_speech_supported = attach(
+            wx,
+            self._episodes,
+            self._spoken_episode,
+            plain_row=lambda row: inbox_checks.is_plain_row(self, row),
+        )
+        inbox_checks.attach(self, self._episodes)
 
         self._episodes.SetHelpText(
             "The episodes (or podcasts) of the place you chose, one per row, read "
             "column by column. Enter plays an episode or opens a podcast; Space "
-            "adds an episode to the queue; Delete removes it from this place; "
+            "adds an episode to the queue, or in the Inbox checks it; "
+            "Delete removes it from this place; "
             "Shift+F10 offers everything else. Tab and Shift+Tab move between "
             "Places and this content. On one episode in a podcast, Personal Audio item, "
             "Continue Listening item or playlist, use Arrange. Alt+Shift+End pins or "
@@ -222,6 +235,9 @@ class CastEpisodeListMixin(CastEpisodeListSpeechMixin):
         return str(values.get(self._list_columns[column].id, ""))
 
     def _set_arrange_scope(self, scope: str) -> None:
+        from quill.ui.podcasts import inbox_checks
+
+        inbox_checks.sync(self)
         self._arrange_scope = scope
         self._list_pins = set(arrangements.state(self._library, scope).pinned) if scope else set()
 

@@ -46,7 +46,7 @@ def build_controls(self: Any, host: Any) -> None:
         root.Add(line, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
     # -- the "Now playing" field (plan Phase 2) ---------------------------
-    info_caption = wx.StaticText(panel, label="Now playin&g:")  # names the field
+    info_caption = wx.StaticText(panel, label="Now playing:")  # Alt+G is the Go menu
     self._info = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
     self._info.SetMinSize(dip_size(self._info, -1, 110))
     self._info.SetHelpText(

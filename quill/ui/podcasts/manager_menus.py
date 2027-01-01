@@ -64,7 +64,9 @@ def _inbox_menu_label(dialog: object, show: object) -> str:
     mode = str(getattr(getattr(library, "settings", None), "inbox_mode", "include") or "include")
     if mode.lower() == "exclude":
         return (
-            "Put Back in the &Inbox" if show.route_to_inbox else "Keep This Show Out of the &Inbox"
+            "Put Back in the &Inbox"
+            if show.route_to_inbox
+            else "Keep This Podcast Out of the &Inbox"
         )
     return "Stop Routing to &Inbox" if show.route_to_inbox else "Route New Episodes to &Inbox"
 

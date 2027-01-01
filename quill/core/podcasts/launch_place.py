@@ -20,11 +20,36 @@ wx-free, strict-typed, pure.
 
 from __future__ import annotations
 
-__all__ = ["AUTOMATIC", "CHOICES", "index_for", "view_at"]
+from collections.abc import Callable
+from typing import Any
+
+__all__ = [
+    "AUTOMATIC",
+    "CHOICES",
+    "CHOSEN_KEY",
+    "INBOX_THEN_QUEUE",
+    "index_for",
+    "landing",
+    "remember_choice",
+    "view_at",
+    "was_chosen",
+]
 
 #: The stored value for the automatic rule. Empty, because that is what the field
 #: has always held for "no preference", so an upgrade changes nobody's launch.
 AUTOMATIC = ""
+
+#: Sort what is new, then listen to what was queued: the Simple profile's rule.
+INBOX_THEN_QUEUE = "inbox_then_queue"
+
+#: Set once the listener has chosen an opening place themselves.
+CHOSEN_KEY = "launch_place_chosen"
+
+#: The rules, as the places each tries in turn. Podcasts is where all of them end.
+_RULES: dict[str, tuple[str, ...]] = {
+    AUTOMATIC: ("inbox", "continue_listening"),
+    INBOX_THEN_QUEUE: ("inbox", "queue", "continue_listening"),
+}
 
 #: ``(stored value, label)`` in the order the Preferences row offers them. The
 #: places after the automatic rule are in the order the Places list shows them.
@@ -43,6 +68,10 @@ CHOICES: tuple[tuple[str, str], ...] = (
     ("downloads", "Downloads"),
     ("notifications", "Notifications"),
     ("podcasts", "Podcasts"),
+    (
+        INBOX_THEN_QUEUE,
+        "Inbox, then Play Queue (else Continue Listening, else Podcasts)",
+    ),
 )
 
 
@@ -58,6 +87,38 @@ def index_for(stored: str) -> int:
         if value == wanted:
             return index
     return 0
+
+
+def landing(stored: str, library: Any, has_anything: Callable[[str], bool]) -> str:
+    """The place to open. *has_anything* says whether a place has an episode in it."""
+    from quill.core.podcasts import places
+
+    if places.place(stored, library) is not None:
+        return stored
+    for candidate in _RULES.get(stored, _RULES[AUTOMATIC]):
+        if candidate == "queue":
+            if library.queue:
+                return candidate
+        elif has_anything(candidate):
+            return candidate
+    return "podcasts"
+
+
+def remember_choice(library: Any) -> None:
+    """Record that the listener chose the opening place themselves."""
+    library.extra_settings[CHOSEN_KEY] = True
+
+
+def was_chosen(library: Any, *, in_simple: bool = False) -> bool:
+    """Whether the opening place is the listener's own, which a profile keeps.
+
+    A place saved before Cast recorded the choice counts as chosen. *in_simple*
+    excepts Podcasts, which is what Simple itself used to open on.
+    """
+    if library.extra_settings.get(CHOSEN_KEY):
+        return True
+    ours = {AUTOMATIC, INBOX_THEN_QUEUE} | ({"podcasts"} if in_simple else set())
+    return library.settings.default_launch_view not in ours
 
 
 def view_at(index: int) -> str:

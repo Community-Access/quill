@@ -22,6 +22,7 @@ from typing import Any
 import pytest
 
 from quill.ui import key_card
+from tests.unit.apps.cast_menu_rows import every_menu
 from tests.unit.apps.test_scan_menus import window  # noqa: F401 - the Scan fixture
 from tests.unit.docs._app_menu_bar import real_app_shell
 
@@ -50,7 +51,13 @@ def browser(monkeypatch: pytest.MonkeyPatch) -> _Browser:
 def _key_card_item(frame: Any) -> Any:
     bar = frame.GetMenuBar()
     help_menu = bar.GetMenu(bar.FindMenu("Help"))
-    rows = [item for item in help_menu.GetMenuItems() if not item.IsSeparator()]
+    # Cast keeps its card in Help > Keyboard Help.
+    rows = [
+        item
+        for menu in every_menu(help_menu)
+        for item in menu.GetMenuItems()
+        if not item.IsSeparator()
+    ]
     found = [
         item
         for item in rows

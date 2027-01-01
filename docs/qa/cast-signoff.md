@@ -272,7 +272,7 @@ and need no key, no second machine and no long download:
 - Do: **Podcast Settings... > Which shows go to the Inbox**, switch between
   *Only the shows I choose* and *Every show except the ones I exclude*.
 - Pass: nothing moves until you change the setting; the per-show menu item
-  flips to **Keep This Show Out of the Inbox** and says so when used.
+  flips to **Keep This Podcast Out of the Inbox** and says so when used.
 - [ ] pass  [ ] fail: ______
 
 **C-36. Filing is remembered per show**

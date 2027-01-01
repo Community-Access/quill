@@ -11,16 +11,17 @@ Two windows' menus count, because the guide teaches both: the main window's,
 and the Lineups window's (``quill.ui.lineups.menus.MENUS``, its whole menu bar
 apart from the Window menu every peer window shares).
 
-**Simple and Advanced.** A new install opens with Simple menus
-(``quill.core.podcasts.menu_mode``), which leave out the rows a listener goes
-looking for once they know they exist; View > Interface Profiles
-(Ctrl+Alt+Shift+G), then Advanced, builds them. The guide may teach an
-Advanced row -- but only on a line that says it is one, because the
-row and its key are both absent until the switch is on. A claim that fails on
-the Simple bar, holds on the Advanced bar, and does not say "Advanced" where it
-is made is a finding. And since the guide promises that every Advanced command
-still answers from the Command Palette in Simple mode, the last test holds the
-app to that.
+**Simple, Standard and Advanced.** A new install opens with Simple menus, which
+leave out the rows a listener goes looking for once they know they exist; View >
+Interface Profiles (Ctrl+Alt+Shift+G) shows more. The guide may teach such a row,
+but an Advanced one only on a line that says so, because the row and its key are
+both absent until then. Standard rows are most of the guide, which says so once
+for each chapter or feature (and lists them all under Interface Profiles), so they
+only have to exist. And since the guide promises that every hidden command still
+answers from the Command Palette in Simple, one test holds the app to that.
+
+**The 2.0 documents** describe the menus 2.0 shipped with, before 2.1 grouped
+them, so they are read against the bar recorded then.
 
 Not ``machine_global``: everything that would reach outside the process is
 patched out before the frame is built -- the screen-reader bridge (the
@@ -31,6 +32,7 @@ every network check. The frame is never shown.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -53,15 +55,20 @@ DOCS = [
     ROOT / "standalone" / "cast" / "docs" / "userguide.md",
     # The key card (#2217) names each command beside its key: the claim this gate reads.
     ROOT / "standalone" / "cast" / "docs" / "key-card.md",
-    # Its What's new page, a copy of docs/release/whats-new (sync_whats_new_copies.py).
-    ROOT / "standalone" / "cast" / "docs" / "whats-new-2.0.0.md",
-    # The release notes and announcement for the coming release name menus too.
-    ROOT / "standalone" / "cast" / "docs" / "release-notes-2.0.md",
-    ROOT / "standalone" / "cast" / "docs" / "announcement-2.0.md",
+    # Its What's new page, a copy of docs/release/whats-new (sync_whats_new_copies.py),
+    # and the release notes and announcement for the coming release name menus too.
     ROOT / "standalone" / "cast" / "docs" / "whats-new-2.1.0.md",
     ROOT / "standalone" / "cast" / "docs" / "release-notes-2.1.0.md",
     ROOT / "standalone" / "cast" / "docs" / "announcement-2.1.md",
 ]
+
+#: What 2.0 published, about the menus 2.0 has.
+DOCS_2_0 = [
+    ROOT / "standalone" / "cast" / "docs" / "whats-new-2.0.0.md",
+    ROOT / "standalone" / "cast" / "docs" / "release-notes-2.0.md",
+    ROOT / "standalone" / "cast" / "docs" / "announcement-2.0.md",
+]
+BAR_2_0 = ROOT / "tests" / "unit" / "apps" / "fixtures" / "cast_menus_before_regrouping.json"
 
 #: Finding key -> why it is allowed. Keep it short and honest; fix the document
 #: first.
@@ -74,19 +81,18 @@ EXTRA_KEYS: dict[str, str] = {
     "Ctrl+S": "Save",
 }
 
-#: Advanced rows the Command Palette reaches under another name, or not at all,
+#: Rows a profile hides that the Command Palette reaches under another name, or not at all,
 #: with the reason. Everything else Simple mode hides must be a palette command.
 PALETTE_EXCEPTIONS: dict[str, str] = {
     "clear all podcast data from this computer": (
         "the palette's name is Delete All Podcast Data... (podcasts.delete_all_data, "
         "shared with QUILL's Podcasts manager); same handler"
     ),
+    "cancel pick up (escape)": "Escape does it; the palette's row leaves the key out",
     "redeem unlock code": (
         "a tester-only command, registered in developer builds only "
         "(quill/ui/main_frame_unlock_codes.py)"
     ),
-    "quillins": "a whole menu, not a command",
-    "manage quillins": "inside the Quillins menu, which is itself the Advanced row",
 }
 
 
@@ -161,6 +167,7 @@ def cast_menus(quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch):
 
     app = wx.GetApp() or shared_wx_app()  # held: an unreferenced App is collected
     from quill.apps.podcasts import PodcastsAppFrame
+    from quill.core.podcasts import interface_profiles as profiles
 
     for name in (
         "_check_at_launch",
@@ -200,20 +207,25 @@ def cast_menus(quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch):
     frame = PodcastsAppFrame()
     try:
         lineups = _lineups_window_items()
-        simple = items_from_wx_menu_bar(frame.frame.GetMenuBar()) + lineups
-        palette = {
-            normalise(command.title.removeprefix("Podcasts: "))
-            for command in frame.commands.list(frame.features)
-        }
-        simple_titles = _titles(frame.frame.GetMenuBar())
-        frame._podcast_history.menu_mode = "advanced"
-        frame._build_menu_bar()
-        advanced = items_from_wx_menu_bar(frame.frame.GetMenuBar()) + lineups
+        library = frame._podcast_library
+        bars, titles = {}, {}
+        for profile in profiles.BUILTINS:
+            state = profiles.read(library, frame._cast_menu_mode())
+            frame._podcast_history.menu_mode = profiles.switch(library, state, profile)
+            frame._build_menu_bar()
+            bars[profile] = items_from_wx_menu_bar(frame.frame.GetMenuBar()) + lineups
+            titles[profile] = _titles(frame.frame.GetMenuBar())
+            if profile == "simple":
+                palette = {
+                    normalise(command.title.removeprefix("Podcasts: "))
+                    for command in frame.commands.list(frame.features)
+                }
         yield SimpleNamespace(
-            simple=simple,
-            advanced=advanced,
+            simple=bars["simple"],
+            standard=bars["standard"],
+            advanced=bars["advanced"],
             palette=palette,
-            titles=(simple_titles, _titles(frame.frame.GetMenuBar())),
+            titles=(titles["simple"], titles["advanced"]),
             control_clashes=_control_clashes(frame.frame),
         )
     finally:
@@ -231,40 +243,68 @@ _WHERE = re.compile(r"^(?P<doc>[^:]+):(?P<line>\d+): ")
 
 
 def _says_advanced(finding: str) -> bool:
-    """Whether the sentence a finding comes from says the row is an Advanced one."""
+    """Whether the section a finding comes from says the row is an Advanced one.
+
+    An older version's changelog entry is a record of what changed then, so its path
+    has to be right and nothing more.
+    """
     where = _WHERE.match(finding)
     assert where is not None, finding
     path = ROOT / "standalone" / "cast" / "docs" / where["doc"]
     lines = path.read_text(encoding="utf-8").splitlines()
     number = int(where["line"])
-    # The line and its neighbours: a wrapped sentence names its mode on
-    # whichever line the wrap put it.
-    window = lines[max(0, number - 2) : number + 1]
-    return any("Advanced" in line for line in window)
+    heading = re.compile(r"^#{1,3} ")
+    start = next((at for at in range(number - 1, -1, -1) if heading.match(lines[at])), 0)
+    end = next((at for at in range(number, len(lines)) if heading.match(lines[at])), len(lines))
+    if where["doc"] == "CHANGELOG.md":
+        versions = [at for at, line in enumerate(lines) if line.startswith("## ")]
+        if number > versions[1]:
+            return True
+    return any("Advanced" in line for line in lines[start:end])
 
 
 def test_a_new_install_opens_on_the_simple_menus(cast_menus) -> None:
     names = {" > ".join(item.path) for item in cast_menus.simple}
     assert "&View > Interface Profile&s..." in names
     assert "&View > Customi&ze Interface Profiles..." in names
-    assert "&Podcasts > &Back Up My Podcasts..." not in names
-    assert len(cast_menus.advanced) > len(cast_menus.simple)
+    assert not any("Back Up My Podcasts" in name.replace("&", "") for name in names)
+    assert len(cast_menus.advanced) > len(cast_menus.standard) > len(cast_menus.simple)
 
 
 def test_cast_documents_promise_only_what_a_new_install_menu_shows(cast_menus) -> None:
     on_simple, used = check_documents(DOCS, cast_menus.simple, ALLOW, extra_keys=EXTRA_KEYS)
+    on_standard, _ = check_documents(DOCS, cast_menus.standard, ALLOW, extra_keys=EXTRA_KEYS)
     on_advanced, _ = check_documents(DOCS, cast_menus.advanced, ALLOW, extra_keys=EXTRA_KEYS)
-    advanced_only = set(on_simple) - set(on_advanced)
-    findings = [f for f in on_simple if f not in advanced_only or not _says_advanced(f)]
+    advanced_only = set(on_standard) - set(on_advanced)
+    findings = [f for f in on_standard if f not in advanced_only or not _says_advanced(f)]
     assert findings == [], "\n".join(findings)
     assert used == set(ALLOW), f"stale allowlist entries: {sorted(set(ALLOW) - used)}"
+
+
+def test_the_2_0_documents_still_match_the_menus_2_0_had() -> None:
+    # Two rows that bar was recorded without: one needs QUILL Transcribe, and the other
+    # a build that can change its release channel.
+    bar = [MenuItem(("Edit", "Dictate Here"), "Ctrl+F11"), MenuItem(("Help", "Release Channel"))]
+    for row in json.loads(BAR_2_0.read_text(encoding="utf-8"))["bar"]:
+        path, _, key = row.partition("\t")
+        bar.append(MenuItem(tuple(path.split(" > ")), key))
+    found, _ = check_documents(DOCS_2_0, bar + _lineups_window_items(), {}, extra_keys=EXTRA_KEYS)
+    assert found == [], "\n".join(found)
 
 
 def test_every_row_simple_mode_hides_is_a_palette_command(cast_menus) -> None:
     """The guide: "every Advanced command still works from the Command Palette"."""
     shown = {item.path for item in cast_menus.simple}
-    hidden = {normalise(item.path[-1]) for item in cast_menus.advanced if item.path not in shown}
-    unreachable = sorted(hidden - cast_menus.palette - set(PALETTE_EXCEPTIONS))
+    names = {normalise(path[-1]) for path in shown}
+    menus = {item.path[:size] for item in cast_menus.advanced for size in range(1, len(item.path))}
+    hidden = {
+        normalise(item.path[-1])
+        for item in cast_menus.advanced
+        if item.path not in menus and normalise(item.path[-1]) not in names
+    }
+    # "Arrange: Move Up" is how the palette names a row of a submenu.
+    reached = cast_menus.palette | {name.rpartition(": ")[2] for name in cast_menus.palette}
+    unreachable = sorted(hidden - reached - set(PALETTE_EXCEPTIONS))
     assert unreachable == [], f"Advanced rows no command reaches in Simple mode: {unreachable}"
     stale = sorted(set(PALETTE_EXCEPTIONS) - hidden)
     assert stale == [], f"stale palette exceptions: {stale}"
@@ -294,26 +334,27 @@ def test_cast_native_menu_rows_have_unique_access_letters(cast_menus) -> None:
 
 
 def test_the_bar_is_the_one_jeff_approved(cast_menus) -> None:
-    """R-MENUS (2026-12-15): the order and the Alt letter of every menu.
+    """menus.md (2027-01-01): the order and the Alt letter of every menu.
 
-    Quillins is an Advanced row, so it is on the second bar only.
+    Folder starts in Standard and AI in Advanced, so they are on the second bar only.
     """
     simple, advanced = cast_menus.titles
     approved = [
         "&Podcasts",
         "Ed&it",
         "&View",
+        "&Go",
+        "&Folder",
         "&Episode",
         "Play&back",
         "&Transcript",
-        "&Downloads",
         "T&ools",
         "&AI",
         "&Window",
         "&Help",
     ]
-    assert simple == approved
-    assert advanced == [*approved[:9], "&Quillins", *approved[9:]]
+    assert advanced == approved
+    assert simple == [title for title in approved if title not in ("&Folder", "&AI")]
 
 
 def test_no_main_window_control_takes_a_menu_letter(cast_menus) -> None:

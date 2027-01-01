@@ -1,6 +1,6 @@
 """Every place that reads or sets "is this podcast in the Inbox?" follows the mode.
 
-With The Inbox set to "Every podcast except the ones I mark", the mark on a
+With The Inbox set to "Every podcast except the ones I leave out", the mark on a
 podcast means "keep out". These places treated it as "in" whatever the mode, so
 the podcast settings box was upside down and a folder's "send to the Inbox" kept
 every podcast out.

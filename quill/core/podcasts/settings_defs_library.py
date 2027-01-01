@@ -230,7 +230,8 @@ SETTINGS: tuple[SettingDef, ...] = (
         levels=(LEVEL_GLOBAL,),
         default="include",
         choices=choices(
-            ("include", "Only the ones I mark"), ("exclude", "Every podcast except the ones I mark")
+            ("include", "Only the ones I mark"),
+            ("exclude", "Every podcast except the ones I leave out"),
         ),
         settings_field="inbox_mode",
         aliases=("inbox", "opt in", "opt out"),
@@ -245,6 +246,26 @@ SETTINGS: tuple[SettingDef, ...] = (
         levels=(LEVEL_GLOBAL,),
         default=False,
         aliases=("inbox", "folder", "copy"),
+    ),
+    define(
+        "inbox_leave_when_queued",
+        "&Take an episode out of the Inbox when I add it to the Play Queue",
+        settings_help.HELP["inbox_leave_when_queued"],
+        kind=KIND_BOOL,
+        category=CATEGORY_ARRIVAL,
+        levels=(LEVEL_GLOBAL,),
+        default=False,
+        aliases=("inbox", "queue", "remove", "triage"),
+    ),
+    define(
+        "inbox_clear_opens_queue",
+        "&Go to the Play Queue after clearing the Inbox",
+        settings_help.HELP["inbox_clear_opens_queue"],
+        kind=KIND_BOOL,
+        category=CATEGORY_ARRIVAL,
+        levels=(LEVEL_GLOBAL,),
+        default=False,
+        aliases=("inbox", "clear", "queue", "triage"),
     ),
     define(
         "inbox_max_episodes",
