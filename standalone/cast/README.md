@@ -8,7 +8,7 @@ It is part of the QUILL family, from Community Access. If you also use QUILL
 or Quill Radio, they share one library with Cast: follow a podcast in one and
 it is there in the others.
 
-## New in version 2.1.0
+## Version 2.1.0
 
 - **Interface Profiles** show as much or as little of Cast as you like:
   Simple, Standard, Advanced, or your own.
