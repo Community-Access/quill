@@ -14,7 +14,25 @@ you, and tells you what it means for you.
 
 If you write letters, notes, stories, web pages or settings files, and you
 find your way around Windows with NVDA or JAWS, QUILL Lite is for you. It is
-free, and it is small on purpose.
+free.
+
+It can do more than edit, when you want it to:
+
+- **Write by voice.** Press **Ctrl+F11** and talk. See
+  [Chapter 9](lite-guide-09-writing-by-voice.html).
+- **Turn a document into audio.** **File > Export to Speech Audio**
+  (**Alt+F**, then **H**) saves it as a sound file you can play anywhere. The
+  voices in Windows work straight away. See [Save a document as speech
+  audio](lite-guide-08-what-you-hear.html#save-a-document-as-speech-audio), in
+  Chapter 8.
+- **Turn a recording into text.** Press **Shift+F5**. See
+  [Transcribing an audio file](lite-guide-09-writing-by-voice.html#transcribing-an-audio-file),
+  in Chapter 9.
+
+If that is more than you want, choose a smaller **profile**. Five profiles,
+Recommended, Everything, Developer, WordPad and Notepad, set how much is on
+the menus in one step. See [Profiles](lite-guide-11-making-quill-lite-yours.html#making-quill-lite-smaller-or-larger),
+in Chapter 11.
 
 You do not have to read this guide before you start. If QUILL Lite is not on
 your computer yet, [Chapter 1](lite-guide-01-your-first-minutes.html) takes you
@@ -45,14 +63,15 @@ The chapters follow the order you are likely to want things.
 7. [Chapter 7: Checking your writing](lite-guide-07-checking-your-writing.html). Spell check, the thesaurus, the
    dictionary, and finding out exactly which character you are on.
 8. [Chapter 8: What you hear](lite-guide-08-what-you-hear.html). What QUILL Lite says and what it leaves to
-   your screen reader, saving a document as speech audio, its sounds, and
-   catching up on a message you missed.
+   your screen reader, saving a document as speech audio (Export to Speech
+   Audio), its sounds, and catching up on a message you missed.
 9. [Chapter 9: Writing by voice](lite-guide-09-writing-by-voice.html). Dictation, from your first sentence to
    starting and stopping with your voice.
 10. [Chapter 10: AI help](lite-guide-10-ai-help.html). The AI pad, conversations, QUILL's free AI, and
     using your own key or your ChatGPT subscription.
-11. [Chapter 11: Making QUILL Lite yours](lite-guide-11-making-quill-lite-yours.html). Preferences, profiles,
-    switching off what you never use, and changing keys.
+11. [Chapter 11: Making QUILL Lite yours](lite-guide-11-making-quill-lite-yours.html). Preferences, what each
+    of the five profiles keeps and removes, switching off what you never use,
+    and changing keys.
 12. [Chapter 12: Your files, updates and QUILL for All](lite-guide-12-your-files-updates-and-quill-for-all.html). Where your files
     are kept, staying up to date, and how QUILL Lite sits beside QUILL.
 13. [Chapter 13: When you need a hand](lite-guide-13-when-you-need-a-hand.html). The lessons built into the app, and

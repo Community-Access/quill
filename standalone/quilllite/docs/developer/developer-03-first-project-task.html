@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 3: Your first project task</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -210,7 +216,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -309,15 +315,11 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-3-your-first-project-task">Chapter 3: Your first project
 task</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>This chapter walks through one whole project task, from an empty
-practice folder to an undone turn, and says what you hear at each step.
-It works the same in QUILL and QUILL Lite. Allow about fifteen minutes.
-If you would rather be guided inside the editor, the lesson <strong>Your
-first project task</strong> in **Help</p>
-<blockquote>
-<p>Tutorials…** (<code>Ctrl+Alt+F1</code>) covers the same ground.</p>
-</blockquote>
+<p>This is one whole project task, from an empty practice folder to an
+undone turn. It works the same in QUILL and QUILL Lite. Allow about
+fifteen minutes. To be guided inside the editor instead, open
+<strong>Help &gt; Tutorials…</strong> (<code>Ctrl+Alt+F1</code>) and
+choose <strong>Your first project task</strong>.</p>
 <h2 id="before-you-start">Before you start</h2>
 <p>You need three things:</p>
 <ul>
@@ -326,9 +328,8 @@ or Coding (QUILL Lite) checked on its own. In QUILL Lite, check
 <strong>AI help</strong> as well. Chapter 1 has the details.</li>
 <li><strong>An AI that can run tasks,</strong> chosen in <strong>Choose
 Your AI</strong> (<code>Ctrl+4</code>): My ChatGPT plan, My GitHub
-Copilot, Codex, or My own key with Anthropic Claude or Ollama on this
-computer. QUILL’s free AI does not run tasks. Chapter 4 helps you
-choose.</li>
+Copilot, Codex, or My own key with a model that can use tools. QUILL’s
+free AI does not run tasks. Chapter 4 helps you choose.</li>
 <li><strong>A practice folder.</strong> Use a copy, not your real work,
 the first time. Undo Last Turn puts files back, but practising on a copy
 costs nothing.</li>
@@ -358,8 +359,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a hr
 a project</h2>
 <p>Choose <strong>File &gt; Open Project Folder…</strong>, then
 <strong>Browse for a Folder…</strong>, and pick the folder.</p>
-<p>You hear: “Project cli-tool is open.” The status bar’s Project part
-now names it.</p>
+<p>You should hear “Project cli-tool is open.” The status bar’s Project
+part now names it.</p>
 <h2 id="step-3-open-the-task-window-and-ask">Step 3: open the task
 window and ask</h2>
 <p>Press <code>Ctrl+3</code>. With a project open, it opens <strong>Do a
@@ -373,24 +374,36 @@ one plain request:</p>
 <code>AGENTS.md</code>, QUILL asks once first, in <strong>Use This
 Project’s Agent Notes?</strong> Chapter 8 explains the choices. A
 practice folder has none, so this does not appear.</p>
-<p>You hear nothing at first. The conversation fills in quietly, and the
-status line says “Working”. QUILL does not read streaming text at
-you.</p>
+<p>You should hear nothing at first. The conversation fills in quietly,
+and the status line says “Working”. If the task cannot start, you hear
+why; Chapter 13 says what to do.</p>
 <h2 id="step-4-read-the-plan">Step 4: read the plan</h2>
-<p>Before it changes anything, the agent records its plan as numbered
-steps. You hear “The plan is ready. 3 steps.” Focus does not move.</p>
-<p>Press <code>Alt+P</code>. The cursor lands on the plan in the
-conversation, under a line that says “Plan:”. Read it with the arrow
-keys. Nothing has changed yet. If you want something different, type it
-in Instruction, for example “don’t touch the tests”, and send it with
-Enter, or Control+Enter if you chose that.</p>
+<p>The first task in a window only reads and plans. Nothing can change
+yet. When it is done, you should hear “The plan is ready”, with the
+number of steps. Focus does not move.</p>
+<ol type="1">
+<li>Tab to <strong>Review Plan…</strong> and press Enter. You can also
+press F10 and choose it from the window’s <strong>Task</strong>
+menu.</li>
+<li>The plan is in an edit field, with focus on it. Read it with the
+arrow keys, and change it if you like.</li>
+<li>Press <code>Alt+S</code>, <strong>Approve and Start</strong>.</li>
+</ol>
+<p>To ask for a different plan, type why in <strong>Planning
+note</strong> (<code>Alt+N</code>) and choose <strong>Keep
+Planning</strong> (<code>Alt+K</code>). Escape answers later: nothing
+starts.</p>
+<p>Later tasks in the same window start work straight away. Check
+<strong>Plan First</strong> before you send one to review its plan first
+too.</p>
 <h2 id="step-5-review-the-change">Step 5: review the change</h2>
 <p>The agent reads <code>calc.py</code> (reading needs no permission)
 and proposes an edit. Proposed changes are not written. Before a command
 runs, and when a turn ends with changes, <strong>Review Changes</strong>
 opens.</p>
-<p>You hear the window’s title and the first file’s row: “calc.py,
-changed, 1 change, taken”. Every proposed change starts out taken.</p>
+<p>You should hear the window’s title and the first file’s row:
+“calc.py, changed, 1 change, taken”. Every proposed change starts out
+taken.</p>
 <p>Press Enter on the row. Focus moves to <strong>Change
 details</strong>, which reads:</p>
 <blockquote>
@@ -414,21 +427,21 @@ fix.</p>
 text. Nothing here reaches the internet or deletes anything, so there is
 no Warning line. Press <code>Alt+O</code> for <strong>Allow
 once</strong>, or Tab to it and press Enter.</p>
-<p>When the command finishes, you hear the result in one sentence:
-“Tests: 1 passed.” The full output is one key away:
-<code>Alt+O</code>.</p>
+<p>When the command finishes, you should hear the result in one
+sentence, “Tests: 1 passed.” In the task window, <code>Alt+O</code>
+opens the full output.</p>
 <h2 id="step-7-hear-the-closing-summary">Step 7: hear the closing
 summary</h2>
-<p>When the turn ends, the closing summary is built from what really
-happened, not from what the AI says it did. You hear something like:</p>
+<p>When the turn ends, you should hear a closing summary of what really
+happened, something like:</p>
 <blockquote>
-<p>Turn 1. Done. Changed calc.py. Ran 1 command; the last result: Tests:
+<p>Turn 2. Done. Changed calc.py. Ran 1 command; the last result: Tests:
 1 passed. Undo Last Turn puts every file back.</p>
 </blockquote>
 <h2 id="step-8-undo-the-whole-turn">Step 8: undo the whole turn</h2>
-<p>Press <code>Alt+U</code>, Undo Last Turn. You hear “Undid turn 1.
-calc.py is back as it was.” The mistake is back, so you can try
-again.</p>
+<p>Press <code>Alt+U</code>, Undo Last Turn. You should hear “Undid
+turn”, its number, and that calc.py is back as it was. The mistake is
+back, so you can try again.</p>
 <p>The same works with the task window closed: <strong>Edit &gt; Agent
 Work &gt; Undo Last Agent Turn</strong>, which in QUILL is also
 <code>Ctrl+Shift+Grave, U</code>.</p>

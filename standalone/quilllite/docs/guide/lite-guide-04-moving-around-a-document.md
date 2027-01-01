@@ -1,11 +1,8 @@
 # Chapter 4: Moving around a document
 
-A long document is easy to get lost in when you cannot glance down a page.
-This chapter gives you the keys that take you straight to what you want. You
-will search for words and hear how many there are, look for characters you
-cannot type, jump to a line, a bookmark or a heading, and leave bookmarks that
-are still there tomorrow. And whenever you jump somewhere, there is a key that
-takes you back.
+Press **Ctrl+F** to find a word, **Ctrl+G** to go to a line, a bookmark or a
+heading, and **Alt+Left** to come back from any jump. The rest of this chapter
+is there for when you want more than that.
 
 ## Finding things
 
@@ -21,16 +18,13 @@ These are the keys you will use most when you are looking for something:
 | **Ctrl+Alt+Shift+F** | Search in Files: a whole folder |
 | **Ctrl+Shift+R** | Replace Across Files |
 
-All seven are rows of the **Edit** menu itself, so if you forget a key, press
-**Alt+E** and arrow down: after Replace you hear **Find in Open Documents...**,
-**Search in Files...** and **Replace Across Files...**, each with its key. The
-two that answer "how many" and "where in this document", **All Matches...** and
-**Count Occurrences**, are one step further in, on **Edit > Matches**, and
-your saved replace jobs are on **Edit > Replace Jobs**, below.
+All of them are on the **Edit** menu, so if you forget a key, press **Alt+E**
+and arrow down. **All Matches...** and **Count Occurrences** are one step
+further in, on **Edit > Matches**.
 
 When a search reaches the end of the document, it goes back to the top and
-keeps looking, and it tells you it has done so. That little message is worth
-listening for. It is how you know a document has only one match, and not none.
+keeps looking, and you should hear "Wrapped to the start". If you hear that
+every time you press **F3**, there is only one match.
 
 ### What is in the Find and Replace windows
 
@@ -44,9 +38,9 @@ if not, your last search is. Tab past the box and you meet two checkboxes:
   and not the start of *catalogue*.
 
 After those come the **Search mode** (more about that below) and the buttons.
-**Find next** is the one **Enter** presses, and **Shift+Enter** in the box
-finds the previous match, just like the **Find previous** button. **Close**,
-or **Escape**, puts the window away, and **F3** still remembers what you were
+**Enter** is **Find next**, and **Shift+Enter** in the box is **Find
+previous**. Both select the match and put you back in the document. **Escape**
+or **Close** puts the window away, and **F3** still remembers what you were
 looking for.
 
 The **Replace** window (**Ctrl+H**) has the same box and checkboxes, plus a
@@ -57,39 +51,38 @@ delete the matches. Its buttons are:
 - **Replace**, which changes the match you are on and moves on to the next
   one, so you can decide one at a time.
 - **Replace all**, which changes every match in the document at once and
-  tells you how many it changed, for example "Replaced 12 occurrences".
+  tells you how many it changed, for example "Replaced 12 occurrences". In a
+  rich text document you are asked first, because the replaced words lose
+  their formatting.
 - **Close**. Anything you have already replaced stays replaced, and
   **Ctrl+Z** takes it back if you change your mind.
 
-Both windows stay open while you work, so you can go back to your document
-and return to them.
+Both windows stay open while you work in your document.
 
 **What you type in Replace with is what goes in.** A backslash is just a
-backslash. Replace a folder name with `C:\new\reports` and that is exactly
-what lands in every match, and `\1` goes in as the two characters you typed.
-Only one thing reads the box differently: the **Regular expression** search
-mode. There, **Replace** and **Replace all** both read `\1` as the first part
-of the match you wrapped in brackets and `\2` as the second, so searching for
-`(\w+), (\w+)` and replacing with `\2 \1` turns "Bishop, Jeff" into "Jeff
-Bishop". **Replace** uses the parts of the match you are on. If the box names
-a part the search does not have, such as `\3` when there are only two, nothing
-is changed and you hear "Nothing replaced", with the reason.
+backslash, so `C:\new\reports` goes in exactly like that.
+
+The one exception is the **Regular expression** search mode. There, `\1` means
+the first part of the match you wrapped in brackets, and `\2` the second.
+Searching for `(\w+), (\w+)` and replacing with `\2 \1` turns "Smith, Anna"
+into "Anna Smith". If you ask for a part the search does not have, nothing is
+changed and you hear "Nothing replaced", with the reason.
 
 ### Saved replace jobs
 
-Some clean-ups are the same every time: the same six replacements on every
-transcript you export, the same curly quotes straightened in every email you
-paste in. A replace job is a list like that, saved under a name, so you set it
-up once and run it in a couple of keystrokes from then on.
+A replace job is a list of replacements saved under a name, for a clean-up you
+do often, such as straightening the quotes in text you paste in.
 
-**Edit > Replace Jobs > Run Replace Job...** (**Alt+E**, **J**, **R**) lists
-your jobs. Arrow to one and press **Enter**. Its steps run in order, each one
-on the result of the one before, and you hear what happened: "Tidy spaces: 14
-replacements", or "Tidy spaces: 3 replacements in the selection. Step 1 found
-nothing". Select some text first and the job runs on just that; otherwise it
-runs on the whole document. Either way, one **Ctrl+Z** takes the whole job
-back. If one of the steps has a pattern that cannot work, nothing changes and
-you hear which step and why.
+1. To change only part of the document, select it. Otherwise the job runs on
+   all of it.
+2. Choose **Edit > Replace Jobs > Run Replace Job...** (**Alt+E**, **J**,
+   **R**).
+3. Arrow to a job and press **Enter**.
+
+You should hear the job's name and how many replacements it made, such as
+"Tidy spaces: 14 replacements". One **Ctrl+Z** takes the whole job back. If a
+step has a pattern that cannot work, nothing changes and you hear which step
+and why.
 
 **Edit > Replace Jobs > Manage Replace Jobs...** (**Alt+E**, **J**, **M**) is
 where you make them. It lists your jobs, with **New**, **Edit**, **Rename**
@@ -101,38 +94,31 @@ With Regular expression checked, `\1` in Replace with puts back the first part
 in brackets; without it, what you type is what goes in.
 
 Three jobs are there to start with, and you can keep, change or delete them:
-**Tidy spaces**, **Straighten quote marks** and **Close up blank lines**. QUILL
-has the same two commands, beside its Multi Replace, and keeps its own
-list. Neither has a key: none was free in both editors, and both ask you
-something straight away. The Keyboard Manager (**Ctrl+Alt+Shift+Space**) can
-give them one.
+**Tidy spaces**, **Straighten quote marks** and **Close up blank lines**. The
+Keyboard Manager (**Ctrl+Alt+Shift+Space**) can give either command a key.
 
 ### How many are there?
 
-The Find window counts as you type. Type three letters and it tells you how
-many matches there are. Type a fourth and the number changes. Your screen
-reader picks up the new count on its own, so you do not have to ask.
+The Find window counts as you type, and your screen reader should read the new
+count after each letter.
 
 **Ctrl+Down** and **Ctrl+Up** step through the matches while you stay in the
-search box. You can hear each one and still change what you typed. When you
-have the one you want, press **Enter** and you are back in your document,
-right on it.
+search box, so you can still change what you typed. When you have the one you
+want, press **Escape**. You are back in your document, with that match
+selected. Do not press **Enter**: that goes on to the next one.
 
 You do not have to open the window to count. **Count Occurrences**
 (**Ctrl+Alt+Shift+F3**) counts your current search from anywhere in the
 document.
 
 **All Matches** (**Ctrl+Shift+F3**) shows every match in one list, in order,
-each with its line, its column and the words around it. Open it before you
-press Replace All. It lets you see everything you are about to change before
-you change it.
+each with its line, its column and the words around it. Open it before a
+Replace All to check what you are about to change.
 
 ### Find and replace in all your open documents
 
-Sometimes the thing you are looking for is in one of a dozen documents you have
-open, or you need to change a name in all of them. **Find in Open Documents...**
-(**Ctrl+Alt+Shift+F8**, on the **Edit** menu under Replace) searches every
-document QUILL Lite has open, not just the one in front of you.
+**Find in Open Documents...** (**Ctrl+Alt+Shift+F8**) searches every document
+QUILL Lite has open, not just the one in front of you.
 
 It searches the text exactly as it is in each window, so it finds:
 
@@ -183,36 +169,31 @@ documents, so you can work through them one match at a time without opening the
 window again. As soon as you start an ordinary Find (**Ctrl+F**) or Replace
 (**Ctrl+H**), F3 goes back to searching just the document you are in.
 
-QUILL and QUILL Lite share this window and work the same way, and it is in the
-same place in both: the **Edit** menu, under Replace. The key differs by one
-chord: QUILL uses **Ctrl+Shift+F10**.
+If you also use QUILL, it has the same window, on **Ctrl+Shift+F10**.
 
 ### Searching a whole folder of files
 
-Find in Open Documents works on what you have open. When the files you want are
-saved in a folder and you would rather not open them all, use the folder search,
-the same one QUILL has:
+When the files you want are saved in a folder, you do not have to open them:
 
-- **Search in Files...** (**Ctrl+Alt+Shift+F**, on the **Edit** menu, just
-  below Find in Open Documents; **Alt+E**, then **S**) looks through every file
-  in a folder, and every folder inside it.
-- **Replace Across Files...** (**Ctrl+Shift+R**, the row below it) changes
-  every match in those files, on disk.
+- **Search in Files...** (**Ctrl+Alt+Shift+F**) looks through every file in a
+  folder, and every folder inside it.
+- **Replace Across Files...** (**Ctrl+Shift+R**) changes every match in those
+  files, on disk.
 
-Both are on the same keys and in the same place in QUILL. In a new install they
-are there from the start. If you chose the Notepad or WordPad profile in
-**Tools > Customize Features...** (**Ctrl+Alt+F10**), they are switched off with
-the rest of the **Matches and wider searches** area, because neither program
-had them; check that box there to bring all five back.
+If the Edit menu does not have them, check **Matches and wider searches** in
+**Tools > Customize Features...** (**Ctrl+Alt+F10**). The Notepad and WordPad
+profiles switch that area off.
 
-An example. You remember writing to somebody called Priya about a deadline,
-but not which of the forty letters in your Letters folder it was in. Open any
-document from that folder, press **Ctrl+Alt+Shift+F**, leave **Starting
-folder** as it is, type `*.txt` in **File pattern** and `Priya` in **Search
-text**, and press **Enter**. When the search finishes QUILL Lite tells you, for
-example, "3 matches in 2 of 40 files", and a new window lists each file with
-the matching lines. Press **Ctrl+O** and type the file name it gave you to open
-the one you want.
+For example, to find which of forty letters mentions Priya:
+
+1. Open any letter from that folder.
+2. Press **Ctrl+Alt+Shift+F**. **Starting folder** is already that folder.
+3. Type `*.txt` in **File pattern**.
+4. Type `Priya` in **Search text** and press **Enter**.
+
+When the search finishes you should hear a result such as "3 matches in 2 of
+40 files", and a new window lists each file with the matching lines. Press
+**Ctrl+O** and type the file name to open the one you want.
 
 Both open the same window, which asks for:
 
@@ -224,19 +205,15 @@ Both open the same window, which asks for:
   `*.md | *.txt` searches Markdown and text files together, and `* !*.bak`
   searches everything except backups. Double quotes around a name mean that one
   exact file, and a pattern with a slash, such as `!drafts/*`, is matched
-  against the path inside the starting folder. A pattern without these
-  characters works exactly as before, and the search text still follows the
-  Match mode.
+  against the path inside the starting folder.
 - **Search text**, and for Replace Across Files, **Replacement**.
 - **Match mode**: Plain text, Wildcard (`*` and `?`) or Regular expression.
 - **Output format**: how the results are written out, from just the file names
   to every matching line.
 - **Case sensitive** and **Whole word**.
 
-The search runs in the background, so QUILL Lite stays usable while it works,
-even on a big folder. When it finishes you hear how many matches it found in
-how many files, and the results open in a new untitled window. Read it with
-your usual keys, and save it if you want to keep it.
+You can carry on working while it searches. The results open in a new untitled
+window. Save it if you want to keep it.
 
 Replace Across Files changes the files on disk, so it is careful:
 
@@ -253,7 +230,8 @@ The first time you use Replace Across Files, try it on a copy of the folder.
 
 ### Searching for things you cannot type
 
-The Find and Replace windows have a **Search mode** with three choices.
+The Find and Replace windows have a **Search mode** with three choices:
+**Normal text**, **Special characters** and **Regular expression**.
 
 #### Normal text
 
@@ -263,12 +241,11 @@ all.
 #### Special characters
 
 This lets you search for characters that have no key. `\t` is a tab, `\n` is a
-line break, `\u2014` is an em dash, and `\N{NO-BREAK SPACE}` is exactly what it
-says.
+line break, `\u2014` is an em dash, and `\N{NO-BREAK SPACE}` is a no-break
+space.
 
-It pairs well with **Describe Character**. Say Describe Character tells you
-that you are standing on a no-break space. Special characters mode then lets
-you find every other one, or replace them all with an ordinary space.
+If you are not sure which character you are on, **Ctrl+Shift+C** (**Describe
+Character**) names it.
 
 #### Regular expression
 
@@ -277,40 +254,33 @@ This treats what you type as a search pattern. A `.` matches any character,
 `^` and `$` are the start and end of a line.
 
 If your pattern has a mistake in it, QUILL Lite tells you which character is
-wrong. That way you know the difference between "my pattern is broken" and
-"there really is nothing to find".
+wrong.
 
 #### Whole word, in every mode
 
-**Whole word** works with all three modes. In regular expression mode it
+**Whole word only** works with all three modes. In regular expression mode it
 applies to the whole pattern, so `cat|dog` finds the word cat or the word dog,
 and does not find "dog" in the middle of "hotdogs".
 
 ## Going somewhere
 
-Press **Ctrl+G** to open **Go To**. It works like Word's Go To: one window, and
-you choose what to go to.
-
 1. Press **Ctrl+G**.
 2. At the top, arrow to **Line**, **Bookmark** or **Heading**. A PDF adds
    **Page**, and **Outline** too if the PDF has one.
-3. Press **Tab** when you have chosen a kind. The details follow your choice. For a line you get a number box.
-   For everything else you get a list. Bookmarks start with their number,
-   headings with their level, and outline entries with their title, so you
-   can pick one out by its first word.
+3. Press **Tab**. For a line you get a number box. For everything else you get
+   a list: bookmarks start with their number and headings with their level, so
+   you can pick one out by its first word.
 4. Press **Enter** to go there.
 
 If you already know which kind you want, there are quicker keys.
 **Alt+Shift+G** goes straight to the bookmark list, and **Ctrl+Alt+L** goes
-straight to the heading list. **Ctrl+G** is the one to press when you are not
-sure.
+straight to the heading list.
 
 ## Making a table
 
-**Insert > Table...** (**Ctrl+Alt+T**, the same key as in QUILL) asks three
-questions: how many columns (1 to 12), how many rows (1 to 50), and whether
-the first row is a header row. Then it puts the table on lines of its own and
-leaves the cursor in the first cell, ready to type.
+Press **Ctrl+Alt+T** (**Insert > Table...**). It asks how many columns (1 to
+12), how many rows (1 to 50), and whether the first row is a header row. Then
+you are in the first cell, ready to type. **Tab** moves to the next one.
 
 What you get depends on the kind of document:
 
@@ -329,11 +299,9 @@ Either way the table keys work on it at once.
 
 ## Moving through a table
 
-**Navigate > Table** works on every table QUILL Lite shows: a real table in
-rich text (every table you make there, and every table in a Word or RTF
-document you open as rich text), and rows of cells divided by `|` in Markdown
-and plain text. It reads one cell at a time and tells you where you are, on
-the same keys as QUILL:
+Inside a table, the arrow keys read it cell by cell. That is all most people
+need. These keys, on **Navigate > Table**, go further. They work in a real
+table in rich text, and in rows divided by `|` in Markdown and plain text.
 
 | Key | Command | What it does |
 |---|---|---|
@@ -347,11 +315,11 @@ the same keys as QUILL:
 | **Ctrl+Alt+End** | Last Cell | The last cell of the table |
 
 Each move puts the cursor at the start of the cell's text and says the cell's
-place, then its text -- but only the part that changed. Moving along a row
-says the column, "Column 3: Lead"; moving down a column says the row, "Row
-4: Lead"; a jump to another row and column says both. The table's size is
-said once, when you arrive in it. An empty cell is "blank". The row of dashes under the header row is skipped; it is not a row
-you read.
+place, then its text, but only the part that changed. Moving along a row
+says the column, "Column 3: Lead". Moving down a column says the row, "Row
+4: Lead". A jump to another row and column says both. The table's size is
+said once, when you arrive in it. An empty cell is "blank". The row of dashes
+under the header row is skipped.
 
 At an edge the cursor stays where it is and you hear why: "No more cells" at
 the end of a row, "No more rows" at the bottom of a column, and "No more
@@ -368,11 +336,12 @@ For example, in this table:
 | Bo | Tester |
 ```
 
-put the cursor on "Name" and press **Ctrl+Alt+Down**: you hear "Row 2:
-Ann". Press **Alt+End**: "Column 2, Role: Lead" -- a new column says its
-header, because this table has a header row. Press **Ctrl+Alt+End**: "Row 3:
-Tester" (the same column, so neither the column nor its header is repeated). Press **Ctrl+Alt+Right**: "No more cells, end
-of table".
+1. Put the cursor on "Name" and press **Ctrl+Alt+Down**. You should hear "Row
+   2: Ann".
+2. Press **Alt+End**: "Column 2, Role: Lead". A new column says its header.
+3. Press **Ctrl+Alt+End**: "Row 3: Tester". It is the same column, so its
+   header is not repeated.
+4. Press **Ctrl+Alt+Right**: "No more cells, end of table".
 
 **The arrow keys read a table cell by cell.** Inside a table, **Up** and
 **Down** go to the cell above and below in the same column and say it, "Row
@@ -383,17 +352,14 @@ cell's text they move letter by letter as always. **Down** from the line above
 a table lands in its first cell and says its shape once, "Table, 3 rows, 2
 columns. Name"; **Up** past the first row or **Down** past the last leaves
 the table, and you hear "Out of table". Shift with the arrows still selects.
-This works the same with JAWS, NVDA and Narrator, in rich text and in `|`
-tables, with nothing to install. JAWS keeps **Ctrl+Alt** with the arrows for
+JAWS keeps **Ctrl+Alt** with the arrows for
 its own table commands, so with JAWS use the arrows, **Tab** and the
 **Navigate > Table** menu.
 
 The shape and "Out of table" go with **Announce Headings** in the View menu.
 
 A cell whose own text contains a `|` is written `\|` and read as the `|` it
-stands for, so it never makes an extra column. If your screen reader uses
-**Ctrl+Alt** with the arrow keys for its own table commands, it may answer
-these keys first in some modes; the menu rows always work.
+stands for, so it never makes an extra column.
 
 ## Editing a table
 
@@ -401,7 +367,7 @@ these keys first in some modes; the menu rows always work.
   row at the end of one, as in Word. **Tab** in the very last cell adds a row
   and puts you in its first cell. Outside a table, Tab works as it always has.
 - **Navigate > Table** also has **Insert Row Below**, **Insert Column Right**,
-  **Delete Row**, **Delete Column** and **Tidy Table**, the same as in QUILL.
+  **Delete Row**, **Delete Column** and **Tidy Table**.
   Each is one Undo and says what it did, such as "Added row 3" or "Deleted
   column 2, Role. 1 columns left". Tidy Table pads every cell to its column's
   widest, so the columns of a `|` table line up on screen; a real table
@@ -415,11 +381,10 @@ first row marked as the header row, and in a Word document the same way. A
 `|` table in a Markdown document you switch to rich text becomes a real table,
 and switching back to Markdown or plain text turns a real table into `|` rows.
 
-## Blocks, indentation and problems: Navigate > Code
+## Blocks, indentation and problems
 
 The **Code** submenu of the Navigate menu (**Alt+N**, then **C**) holds a few
-commands that help most in HTML, Markdown and anything indented. They are the
-same commands, on the same keys, as in QUILL.
+commands that help most in HTML, Markdown and anything indented.
 
 ### Moving by block
 
@@ -427,9 +392,8 @@ same commands, on the same keys, as in QUILL.
 and plain text. In an HTML document they move between headings and landmarks:
 `header`, `nav`, `main`, `aside`, `section`, `article`, `footer` and `form`
 elements, and anything with a landmark `role`. Your screen reader reads the
-line you land on. They have no key, as in QUILL; press **Alt+N**, **C**, then
-**N** or **P**, or give them a key in the Keyboard Manager. At either end you
-hear "No next block" or "No previous block".
+line you land on. Press **Alt+N**, **C**, then **N** or **P**, or give them a
+key in the Keyboard Manager. At either end you hear "No next block" or "No previous block".
 
 ### Moving by indentation
 
@@ -506,23 +470,17 @@ which argument you're on inside a call, and
   and it stays on the same line of the screen. If your problem was fixed, you
   are on the one that took its place. Focus stays wherever it was.
 
-The pane has no shortcut key; Ctrl+Shift+M, the usual one, is Set Mark here
-and in QUILL. You can give it one in the Keyboard Manager.
+The pane has no shortcut key. You can give it one in the Keyboard Manager.
 
-QUILL Lite checks the two kinds of document it knows. In a plain text document
-you hear "Nothing to check: QUILL Lite checks Markdown and HTML documents."
-QUILL checks those too, and also code and data files such as JSON, XML, Python
-and CSV (comma-separated values), using tools you already have installed for languages like JavaScript.
+In a plain text document there is nothing to check, and you hear so.
 
 ## Reading without changing anything: the Read-Only Guard
 
-When you open a long reference document only to read it, such as a manual, a
-book or minutes you must not alter, one stray key can change it, and a Ctrl+S
-an hour later saves the change. The **Read-Only Guard** locks the document
-against edits while you read.
+The **Read-Only Guard** locks a document so a stray key cannot change it while
+you read.
 
-**Ctrl+Alt+Backspace**, or **Tools > Read-Only Guard**, turns it on and off.
-The menu row shows a check mark while it is on. You hear:
+Press **Ctrl+Alt+Backspace** (**Tools > Read-Only Guard**) to turn it on or
+off. You should hear:
 
 - "Document is read-only" when you turn it on;
 - "Document is editable" when you turn it off.
@@ -565,9 +523,6 @@ A file that Windows itself marks read-only, or one on a share you cannot write
 to, opens locked as well, and QUILL Lite says so as it opens. Turn the guard
 off if you want to type anyway; you can then save under a new name.
 
-The guard is the same command QUILL has, on the same key, so you only learn it
-once.
-
 ## Bookmarks
 
 A bookmark is a place you want to come back to.
@@ -583,18 +538,10 @@ A bookmark is a place you want to come back to.
 Bookmarks move with your text as you edit around them, so they stay on the
 right words.
 
-If you would like to try bookmarks with the app guiding you, the tutorial
-*Finding your way back* walks you through them, along with the temporary
-bookmark and Go Back.
-
 ### They are still there tomorrow
 
 Close a document, open it again, and your bookmarks are right where you left
 them. So is the cursor. You do not have to do anything to keep them.
-
-This is a real help in a long file. You cannot glance at a scrollbar to see
-where you are, so marking a few places and finding them again next time saves
-a lot of hunting.
 
 A few things worth knowing:
 
@@ -628,18 +575,15 @@ saved at all.
 | **Ctrl+Alt+J** | Set Temporary Bookmark: drop a pin where the cursor is |
 | **Ctrl+Shift+J** | Go to Temporary Bookmark: go back to it |
 
-There is one more bookmark, and it works differently. Use it when you are
-about to look something up and want to come straight back:
+Use this one when you are about to look something up and want to come straight
+back:
 
 1. Press **Ctrl+Alt+J** where you are.
 2. Go and look at whatever you need.
 3. Press **Ctrl+Shift+J** to come back.
 
-It has no number, no name and no place in the list. Setting it again just moves
-it, without asking. It is forgotten when you close the document. It is meant
-for a quick trip, so it stays out of your way.
-
-These are the same two keys QUILL uses.
+It is not in the bookmark list. Setting it again just moves it, and it is
+forgotten when you close the document.
 
 ### Going back where you came from
 
@@ -654,31 +598,21 @@ They are the same keys a web browser uses.
 QUILL Lite remembers every jump you make: going to a line, following a heading,
 choosing something from the heading list or the bookmark list, and landing on a
 search result. **Alt+Left** takes you back to where you were before the jump.
-Think of it as undo for moving around. Press **F3** to check a word somewhere
-else, then **Alt+Left** to come home.
-
-They are always there, even if you switch headings and bookmarks off.
+Press **F3** to check a word somewhere else, then **Alt+Left** to come home.
 
 Unlike bookmarks, this history is only kept while the window is open.
 
 ## What you learned, and where to go next
 
-You can find text with **Ctrl+F**, narrow it with Match case and Whole word
-only, replace one match at a time or all at once with **Ctrl+H**, hear how
-many matches there are, see them all in one list, and search for characters
-you cannot type. **Ctrl+G** takes
-you to a line, a bookmark or a heading from one window. **Navigate > Code**
-moves by block and by indentation, and **Ctrl+Alt+/** checks a Markdown or
-HTML document for problems. Numbered bookmarks
-are still there after you close the document, the temporary bookmark is there
-for a quick trip, and **Alt+Left** takes you back after any jump.
+**Ctrl+F** finds, **Ctrl+H** replaces and **Ctrl+G** goes to a line, a
+bookmark or a heading. **Ctrl+Shift+B** drops a bookmark, **F2** goes to the
+next one, and **Alt+Left** takes you back after any jump. In a table, use the
+arrow keys.
 
-The tutorial *Finding your way back* lets you practise bookmarks, the
-temporary bookmark and Go Back with the app guiding you.
+The tutorial *Finding your way back* (**Ctrl+Alt+F1**) lets you practise
+bookmarks and Go Back.
 
-Next, Chapter 5, Selecting, copying and changing text, shows you how to take
-more than a few words at once, and what you can do with them. It also covers
-marks, a lighter kind of bookmark.
+Next, Chapter 5, Selecting, copying and changing text.
 
 ---
 

@@ -288,12 +288,23 @@ Press **Alt+Shift+L**. Each row tells you its line. Press Enter to go there.
 
 **29. Make QUILL Lite smaller.**
 
-1. Press **Ctrl+Alt+F10** (**Customize Features**).
-2. Choose **Notepad** in the Profile box. Every checkbox below changes to
-   match straight away.
-3. Read the description under the box, then press **Save**.
+A profile sets how much QUILL Lite has in it. It shortens the menus as well.
 
-Choosing **Recommended** puts things back the way they came.
+1. Press **Ctrl+Alt+F10** (**Customize Features**).
+2. Choose a profile in the Profile box. Every checkbox below changes to match
+   straight away.
+3. Press **Tab** to read what it keeps and what it removes. Then press
+   **Save**.
+
+- **Recommended** is what you start with, and suits most people.
+- **Everything** has every writing tool, and the longest menus.
+- **Developer** is Recommended plus project tasks with an AI, for people who
+  write code.
+- **WordPad** is for letters and formatted documents, with much shorter menus.
+- **Notepad** is the smallest, for plain text.
+
+Choosing **Recommended** puts things back the way they came. Chapter 11
+explains each one in detail.
 
 **30. Silence every sound, right now.**
 
@@ -304,11 +315,8 @@ on, press **Ctrl+Alt+Shift+O** (**Sound Scheme**).
 ## What you learned, and where to go next
 
 You can install QUILL Lite, type and save, and you know the four keys that help
-when you are lost: **F1**, **F6**, **Ctrl+F1** and **Ctrl+Alt+F1**. You have
-also tried thirty everyday jobs: opening and saving, moving around, selecting,
-finding, spelling, clipboards and making the app your own. Every recipe is
-explained more slowly later in this guide, so when one catches your interest,
-look for it by name.
+when you are lost: **F1**, **F6**, **Ctrl+F1** and **Ctrl+Alt+F1**. Every
+recipe is explained more slowly later in this guide.
 
 If you would like to go over this with the app keeping you company, Help >
 Tutorials has two lessons for it: *Open a file, and give it back unchanged*

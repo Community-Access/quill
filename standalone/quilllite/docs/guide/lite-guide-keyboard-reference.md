@@ -8,6 +8,9 @@ and come back when you wonder whether there is a key for something.
 name to narrow it. If a key does not suit you, *Changing what a key does*, in
 Chapter 11, shows you how to pick another.
 
+To save a document as audio, press **Alt+F**, then **H**. That opens **Export to
+Speech Audio**, which has no shortcut key.
+
 Press **Alt+H, N** to open Notifications. Press **Enter** to review a result
 or open the original job in Progress. Use **Ctrl+Shift+PageUp** to open
 Progress directly. **Shift+F9** opens Activity, including recent downloads.
@@ -17,8 +20,8 @@ When it is checked, **Alt+H** moves to **How many speakers**.
 
 <!-- keys:start -->
 
-Generated from the same table that builds the menus, so it cannot drift from
-what is actually bound. **Ctrl+F1** shows this list inside the app.
+These are the keys QUILL Lite comes with. If you have changed one, **Ctrl+F1**
+shows the keys you really have.
 
 ## File
 
@@ -350,7 +353,7 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Ctrl+4** | Choose Your AI... |
 | **Ctrl+Alt+Shift+?** | AI Hub... |
 
-### AI|Accounts and Usage (in Tools)
+### Accounts and Usage (in Tools > AI)
 
 | Key | Command |
 |---|---|
@@ -453,7 +456,7 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Ctrl+Alt+U** | Check for Updates... |
 | **Shift+F1** | About QUILL Lite |
 
-## Built per window
+## Numbered documents and recent files
 
 | Key | Command |
 |---|---|
@@ -462,10 +465,9 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 
 ## Second keys
 
-A few commands answer to two keys. The first is the one the menu shows; the
-second is here because it is the key a hand trained on Word or on a home-row
-editor already reaches for. Both work, always, and rebinding the first in the
-Keyboard Manager leaves the second alone.
+A few commands answer to two keys. The menu shows one of them, and the other
+works as well. Changing the first in the Keyboard Manager leaves the second
+alone.
 
 | Second key | Command | The key the menu shows |
 |---|---|---|
@@ -478,8 +480,95 @@ Keyboard Manager leaves the second alone.
 
 Two of these read differently on a keyboard than in a table: **Ctrl+Shift+>**
 and **Ctrl+Shift+<** are the keys your fingers know, and they are listed above
-as `Ctrl+Shift+.` and `Ctrl+Shift+,` because that is the same physical key and
-the spelling wx understands.
+as `Ctrl+Shift+.` and `Ctrl+Shift+,` because that is the same physical key.
+
+## Commands with no key
+
+These have no key of their own. Open the menu, or press **Ctrl+Shift+P** and
+type part of the name. You can give any of them a key in the **Keyboard
+Manager** (**Ctrl+Alt+Shift+Space**). Some are there only when their area is on
+in **Customize Features**.
+
+| Command | Menu |
+|---|---|
+| Open from URL... | File |
+| Import / Convert Document (OCR)... | File |
+| Convert a File... | File > Scribe for Documents |
+| Convert This Document... | File > Scribe for Documents |
+| Export with Scribe for Documents... | File > Scribe for Documents |
+| Convert from a Link... | File > Scribe for Documents |
+| Documents in My Scribe Account... | File > Scribe for Documents |
+| Conversions on This Computer... | File > Scribe for Documents |
+| Scribe Status | File > Scribe for Documents |
+| Repeat Last Scribe Message | File > Scribe for Documents |
+| Sign In... | File > Scribe for Documents |
+| Sign Out | File > Scribe for Documents |
+| Open My Scribe Account in Browser | File > Scribe for Documents |
+| Options... | File > Scribe for Documents |
+| About Scribe for Documents | File > Scribe for Documents |
+| Open Project Folder... | File |
+| Close Project | File |
+| Document Provenance... | File |
+| Back Up Family Settings... | File |
+| Restore Family Settings... | File |
+| Export to Speech Audio... | File |
+| Undo Last Agent Turn | Edit > Agent Work |
+| Stop Agent | Edit > Agent Work |
+| Run Replace Job... | Edit > Replace Jobs |
+| Manage Replace Jobs... | Edit > Replace Jobs |
+| Save Clipboard to File... | Edit > Clipboard |
+| Clear Clipboard | Edit > Clipboard |
+| Paste Copied Files... | Edit > Clipboard |
+| Show Pane | View > Problems |
+| This File Only | View > Problems |
+| All Open Files | View > Problems |
+| Agent Task Transcript | View |
+| Agent Command Output | View |
+| Insert Row Below | Navigate > Table |
+| Insert Column Right | Navigate > Table |
+| Delete Row | Navigate > Table |
+| Delete Column | Navigate > Table |
+| Tidy Table | Navigate > Table |
+| Next Block | Navigate > Code |
+| Previous Block | Navigate > Code |
+| Parameter Hints | Navigate > Code |
+| Language Servers... | Navigate > Code |
+| Post to Mastodon... | Tools > Share (V) |
+| Mastodon Accounts... | Tools > Share (V) |
+| View Mastodon Profile... | Tools > Share (V) |
+| Add a User to a Mastodon List... | Tools > Share (V) |
+| Publish to WriteFreely... | Tools > Share (V) |
+| Sign Out of WriteFreely | Tools > Share (V) |
+| Publish to Micro.blog or Micropub... | Tools > Share (V) |
+| Sign Out of Micro.blog or Micropub | Tools > Share (V) |
+| Publish to Ghost... | Tools > Share (V) |
+| Sign Out of Ghost | Tools > Share (V) |
+| Commands Allowed in This Project... | Tools |
+| Describe the Screen | Tools > AI > Describe |
+| Describe the Active Window | Tools > AI > Describe |
+| Describe the Focused Item | Tools > AI > Describe |
+| Describe the Clipboard Picture | Tools > AI > Describe |
+| Find in Saved Conversations... | Tools > AI |
+| Propose Alt Text... | Tools > AI |
+| Do a Project Task... | Tools > AI |
+| Explain Last Turn | Tools > AI |
+| Engine Tools for This Project... | Tools > AI |
+| What Shapes the AI... | Tools > AI |
+| Answer Waiting Request | Tools > AI |
+| Agent Activity... | Tools > AI |
+| Turn Status | Tools > AI |
+| Return to Agent | Tools > AI |
+| Find Messages in Open Agent Tasks... | Tools > AI |
+| Originating Agent Status | Tools > AI |
+| Set Up Cloud Transcription... | Tools > AI > Accounts and Usage |
+| Read Transcript... | Tools > Dictation |
+| Next Phrase Is a Dictation Command | Tools > Dictation |
+| Conversions on This Computer | Window |
+| Notifications... | Help |
+| Copy Log | Help |
+| Release Channel... | Help |
+| What's New | Help |
+| Changelog | Help |
 
 <!-- keys:end -->
 

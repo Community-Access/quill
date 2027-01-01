@@ -90,6 +90,7 @@ BOOKS: tuple[Book, ...] = (
         REPO_ROOT / "docs" / "user guide" / "tutorials.md",
         "",
         "Help > Tutorials...",
+        moves_on=False,
     ),
     Book(
         "quilllite",
@@ -112,6 +113,7 @@ BOOKS: tuple[Book, ...] = (
         # editors' dictation chords it shares (core/transcribe/parity.py).
         "",
         "Help > Tutorials... (Ctrl+Alt+F1)",
+        moves_on=False,
     ),
 )
 

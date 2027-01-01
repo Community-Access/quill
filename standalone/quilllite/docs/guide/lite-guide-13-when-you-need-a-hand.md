@@ -1,10 +1,8 @@
 # Chapter 13: When you need a hand
 
-Everyone gets stuck sometimes, and this chapter is about what to do then. You
-will meet the guided lessons built into QUILL Lite, then learn what to do
-if QUILL Lite will not start, how to write to a real person at support, and
-the one thing worth attaching when you do. And remember that **F1** works
-everywhere, and tells you where you are and what the thing you are on does.
+Press **F1** anywhere to hear where you are and what the thing you are on does.
+Press **Ctrl+Alt+F1** for a guided lesson. Press **Ctrl+Alt+F2** to write to a
+person at support.
 
 ## Lessons inside the app
 
@@ -157,8 +155,8 @@ Support is run by **Community Access**. The address is
 **support@community-access.org**. A real person reads every message and replies
 by email.
 
-Every message from QUILL Lite goes to that one address. Nothing is posted on
-GitHub or on any other public site.
+Every message from QUILL Lite goes to that one address. Nothing is posted in
+public.
 
 ### Get Help from Support, step by step
 
@@ -309,20 +307,16 @@ handing the file to the one that is already open.
 
 ## What you learned, and where to go next
 
-**Ctrl+Alt+F1** opens short guided lessons. Each step tells you
-what to press and what you should hear, **Try it** can do a step for you, and
-your place is remembered. If QUILL Lite will not start, the message tells you
-why and what to try. To reach a person, press **Ctrl+Alt+F2**, fill in the
-form, and send it from your own mail program, or just write to
-support@community-access.org. If QUILL Lite starts but seems wrong, `--check`
-gives support the facts they need.
+**Ctrl+Alt+F1** opens the lessons. **Ctrl+Alt+F2** writes to support, or you can
+email support@community-access.org yourself. If QUILL Lite starts but seems
+wrong, `--check` gives support the facts they need.
 
 A good first lesson is *Open a file, and give it back unchanged*. For help
 inside the app any time, *What to press when you are lost* teaches the three
 keys that explain where you are: **F1**, **F6** and **Ctrl+F1**.
 
-After this chapter comes the Keyboard reference: every key QUILL Lite has,
-menu by menu.
+Next, Chapter 17, Scribe for Documents, covers turning scanned documents into
+accessible ones. After it comes the Keyboard reference.
 
 ---
 

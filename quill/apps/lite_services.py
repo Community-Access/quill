@@ -318,6 +318,9 @@ class LiteServicesMixin:
         for frame in self.frames:
             try:
                 frame.rebuild_menus()
+                pane = getattr(frame, "apply_problems_pane_visibility", None)
+                if callable(pane):
+                    pane()  # it goes, and comes back, with Code tools
             except RuntimeError:
                 pass
 

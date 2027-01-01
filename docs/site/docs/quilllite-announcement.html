@@ -263,9 +263,22 @@ no password and no card.</strong></p>
 who use a screen reader. Starting today it also has AI help that works
 the way you already work: from the keyboard, out loud, and without
 leaving you wondering what just happened.</p>
-<p>It is free, it is open source, and it installs in about a minute.</p>
+<p>It is free and open source.</p>
+<p><strong>New in 2.0: write by talking, and turn your documents into
+audio.</strong> <strong>File &gt; Export to Speech Audio</strong> saves
+a letter, a chapter or a recipe as a sound file for your phone or
+player. The voices in Windows work straight away, free and offline.
+Press <strong>Ctrl+F11</strong> to dictate. More on both is in “What’s
+new in QUILL Lite 2.0.0”, below.</p>
 <h2 id="the-short-version">The short version</h2>
 <ul>
+<li><strong>Your documents as audio, new in 2.0.</strong> <strong>File
+&gt; Export to Speech Audio</strong> (<strong>Alt+F</strong>, then
+<strong>H</strong>) saves a document, or the part you selected, as an
+audio file. Use the voices in Windows, a more natural offline voice
+called Phonon, or Google Gemini or ElevenLabs with your own key.</li>
+<li><strong>Dictation, new in 2.0.</strong> <strong>Ctrl+F11</strong>
+writes what you say, on your own computer.</li>
 <li><strong>Two keys to an answer.</strong> <strong>Ctrl+Alt+G</strong>
 opens the AI pad right where you are. <strong>Ctrl+Alt+Z</strong> opens
 it ready for a question about your document.</li>
@@ -307,17 +320,15 @@ slowly as you like. It would never change a word you did not ask it to
 change. And it would cost nothing and ask for nothing: no name, no
 email, no password.</p>
 <p>That is QUILL Lite’s AI. It runs on QUILL’s own free service, paid
-for by Community Access. It is the same AI you find at the top of the AI
-menu in <strong>QUILL for All</strong>, so once you know it in one, you
-know it in both.</p>
+for by Community Access.</p>
 <hr />
 <h2 id="your-first-answer-in-about-a-minute">Your first answer, in about
 a minute</h2>
 <ol type="1">
 <li><strong>Open the agreement.</strong> Press
-<strong>Ctrl+Alt+Shift+K</strong>, or choose <strong>Tools &gt; AI &gt;
-Accounts and Usage &gt; Privacy Agreement</strong>. It is there from the
-moment you install, even though AI help itself starts switched off.</li>
+<strong>Ctrl+Alt+Shift+K</strong>, or choose <strong>Tools &gt; AI
+Privacy Agreement…</strong>. It is there from the moment you install,
+even though AI help itself starts switched off.</li>
 <li><strong>Read it, and choose I Agree.</strong> It says in plain words
 what is sent, what is kept, what is not kept, and how to change your
 mind. Saying yes also turns AI help on, so there is no second switch to
@@ -502,8 +513,7 @@ code.</p>
 <p>There is a searchable picker for each: 111 HTML elements, and all of
 Markdown. You can search by what a thing does, not only by its name.
 “Glossary” finds a definition list, and “subtitles” finds a caption
-track. Anything your document cannot use is still listed but greyed out,
-so you know it is there.</p>
+track.</p>
 <p>The HTML picker also inserts whole form fields, not just tags. Choose
 a dropdown and you get the label, the field and the options, all joined
 up the way a screen reader needs. Choose a radio group and you get a
@@ -542,21 +552,29 @@ change these things.</p>
 what your file uses and lets you change it on purpose.</p>
 <h3 id="make-it-as-big-or-as-small-as-you-want">Make it as big or as
 small as you want</h3>
-<p>QUILL Lite has parts you can switch on or off, and five profiles that
-set them all in one go:</p>
+<p>QUILL Lite has 27 parts you can switch on or off, and five profiles
+that set them all in one go:</p>
 <ul>
-<li><strong>Notepad</strong>: three areas. No formatting, no bookmarks,
-no line tools. Ctrl+N makes a plain text file. If you are replacing
-Notepad, choose this one.</li>
-<li><strong>WordPad</strong>: bold, italic, headings, alignment,
-bullets, printing, and a spell checker WordPad never had.</li>
-<li><strong>Recommended</strong>: what you get on a fresh install.</li>
-<li><strong>Everything</strong>: every writing area.</li>
-<li><strong>Developer</strong>: Recommended, plus project tasks with an
-AI for people who write code.</li>
+<li><strong>Notepad</strong>: for quick notes, logs and settings files.
+No rich text, bookmarks, spell check, line tools, tables, notes, code
+tools or sharing. Its menus are about a third as long as Recommended’s.
+Ctrl+N makes a plain text file.</li>
+<li><strong>WordPad</strong>: for letters and other documents that
+should look nice. Bold, italic, headings, alignment, bullets, tables,
+printing, and a spell checker WordPad never had. Its menus are about
+half as long as Recommended’s.</li>
+<li><strong>Recommended</strong>: for most people, and what you start
+with. Nearly full menus, without the things that send text online or
+change it as you type.</li>
+<li><strong>Everything</strong>: for people who want every writing tool,
+AI help included. The longest menus.</li>
+<li><strong>Developer</strong>: for people who write code. Recommended,
+plus project tasks with an AI.</li>
 </ul>
-<p>Every profile keeps the Command Palette, because it is how you find a
-command you cannot remember.</p>
+<p>A profile shortens the menus, not just the list of switches. What you
+switch off leaves its menu, and its keys stop working. <strong>Tools
+&gt; Customize Features</strong> brings it back. Every profile keeps the
+Command Palette, which finds a command by name.</p>
 <p>Choose a profile and every switch below it moves to match. Choose
 <strong>Custom</strong> and they go back to how they were. A box you can
 read line by line tells you what each profile keeps, what it removes,
@@ -585,7 +603,7 @@ downloads it and offers to install it and restart for you. Everything
 you have set is kept, and nothing downloads until you say so.</p>
 <p>It also checks once a day when it starts. It stays quiet unless there
 is something new, and it says nothing if the network is down. One
-checkbox in Settings turns this off.</p>
+checkbox in Preferences turns this off.</p>
 <h3 id="lessons-that-teach-you-the-editor">Lessons that teach you the
 editor</h3>
 <p>Press <strong>Ctrl+Alt+F1</strong> to open
@@ -802,7 +820,10 @@ the part you selected, as an audio file. The voices that come with
 Windows work straight away and save WAV files. <strong>Phonon</strong>
 is a more natural voice that also works offline, after one download of
 about 75 MB. MP3 and other formats need FFmpeg, which the same window
-can install for you.</p>
+can install for you. If you have your own key, Google Gemini and
+ElevenLabs are there too. They work online and may cost money, and QUILL
+Lite asks before each use. You can preview a voice before you save, hear
+how the export is going, and cancel it.</p>
 <h3 id="say-what-you-want-in-your-own-words">Say what you want, in your
 own words</h3>
 <p>Press <strong>F11</strong> and type what you want: “turn it down a

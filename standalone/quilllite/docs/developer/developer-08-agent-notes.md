@@ -1,12 +1,7 @@
 # Chapter 8: Agent notes in the repository
 
-## What this chapter covers
-
 Many projects carry notes written for AI agents: how the project is built,
-how to run its tests, what to leave alone. This chapter covers every kind of
-notes file QUILL recognises, the one question it asks about them per project,
-how scoped rules are passed on, and why nothing in those files can ever
-approve a command or a change.
+how to run its tests, what to leave alone. QUILL can use them, if you say so.
 
 ## The files QUILL finds
 

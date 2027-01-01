@@ -1,12 +1,9 @@
 # Chapter 3: Your first project task
 
-## What this chapter covers
-
-This chapter walks through one whole project task, from an empty practice
-folder to an undone turn, and says what you hear at each step. It works the
-same in QUILL and QUILL Lite. Allow about fifteen minutes. If you would rather
-be guided inside the editor, the lesson **Your first project task** in **Help
-> Tutorials...** (`Ctrl+Alt+F1`) covers the same ground.
+This is one whole project task, from an empty practice folder to an undone
+turn. It works the same in QUILL and QUILL Lite. Allow about fifteen minutes.
+To be guided inside the editor instead, open **Help > Tutorials...**
+(`Ctrl+Alt+F1`) and choose **Your first project task**.
 
 ## Before you start
 
@@ -16,8 +13,8 @@ You need three things:
   checked on its own. In QUILL Lite, check **AI help** as well. Chapter 1 has
   the details.
 - **An AI that can run tasks,** chosen in **Choose Your AI** (`Ctrl+4`): My
-  ChatGPT plan, My GitHub Copilot, Codex, or My own key with Anthropic Claude
-  or Ollama on this computer. QUILL's free AI does not run tasks. Chapter 4
+  ChatGPT plan, My GitHub Copilot, Codex, or My own key with a model that can
+  use tools. QUILL's free AI does not run tasks. Chapter 4
   helps you choose.
 - **A practice folder.** Use a copy, not your real work, the first time.
   Undo Last Turn puts files back, but practising on a copy costs nothing.
@@ -54,7 +51,7 @@ if __name__ == "__main__":
 Choose **File > Open Project Folder...**, then **Browse for a Folder...**, and
 pick the folder.
 
-You hear: "Project cli-tool is open." The status bar's Project part now names
+You should hear "Project cli-tool is open." The status bar's Project part now names
 it.
 
 ## Step 3: open the task window and ask
@@ -70,18 +67,27 @@ If your folder has notes for AI agents, such as an `AGENTS.md`, QUILL asks
 once first, in **Use This Project's Agent Notes?** Chapter 8 explains the
 choices. A practice folder has none, so this does not appear.
 
-You hear nothing at first. The conversation fills in quietly, and the status
-line says "Working". QUILL does not read streaming text at you.
+You should hear nothing at first. The conversation fills in quietly, and the
+status line says "Working". If the task cannot start, you hear why; Chapter 13
+says what to do.
 
 ## Step 4: read the plan
 
-Before it changes anything, the agent records its plan as numbered steps.
-You hear "The plan is ready. 3 steps." Focus does not move.
+The first task in a window only reads and plans. Nothing can change yet. When
+it is done, you should hear "The plan is ready", with the number of steps.
+Focus does not move.
 
-Press `Alt+P`. The cursor lands on the plan in the conversation, under a line
-that says "Plan:". Read it with the arrow keys. Nothing has changed yet. If
-you want something different, type it in Instruction, for example "don't
-touch the tests", and send it with Enter, or Control+Enter if you chose that.
+1. Tab to **Review Plan...** and press Enter. You can also press F10 and
+   choose it from the window's **Task** menu.
+2. The plan is in an edit field, with focus on it. Read it with the arrow
+   keys, and change it if you like.
+3. Press `Alt+S`, **Approve and Start**.
+
+To ask for a different plan, type why in **Planning note** (`Alt+N`) and
+choose **Keep Planning** (`Alt+K`). Escape answers later: nothing starts.
+
+Later tasks in the same window start work straight away. Check **Plan First**
+before you send one to review its plan first too.
 
 ## Step 5: review the change
 
@@ -89,7 +95,7 @@ The agent reads `calc.py` (reading needs no permission) and proposes an edit.
 Proposed changes are not written. Before a command runs, and when a turn
 ends with changes, **Review Changes** opens.
 
-You hear the window's title and the first file's row: "calc.py, changed, 1
+You should hear the window's title and the first file's row: "calc.py, changed, 1
 change, taken". Every proposed change starts out taken.
 
 Press Enter on the row. Focus moves to **Change details**, which reads:
@@ -114,21 +120,21 @@ Tab once to **Command** and arrow through the exact text. Nothing here reaches
 the internet or deletes anything, so there is no Warning line. Press `Alt+O` for
 **Allow once**, or Tab to it and press Enter.
 
-When the command finishes, you hear the result in one sentence: "Tests: 1
-passed." The full output is one key away: `Alt+O`.
+When the command finishes, you should hear the result in one sentence, "Tests: 1
+passed." In the task window, `Alt+O` opens the full output.
 
 ## Step 7: hear the closing summary
 
-When the turn ends, the closing summary is built from what really happened,
-not from what the AI says it did. You hear something like:
+When the turn ends, you should hear a closing summary of what really happened,
+something like:
 
-> Turn 1. Done. Changed calc.py. Ran 1 command; the last result: Tests: 1
+> Turn 2. Done. Changed calc.py. Ran 1 command; the last result: Tests: 1
 > passed. Undo Last Turn puts every file back.
 
 ## Step 8: undo the whole turn
 
-Press `Alt+U`, Undo Last Turn. You hear "Undid turn 1. calc.py is back as it
-was." The mistake is back, so you can try again.
+Press `Alt+U`, Undo Last Turn. You should hear "Undid turn", its number, and
+that calc.py is back as it was. The mistake is back, so you can try again.
 
 The same works with the task window closed: **Edit > Agent Work > Undo Last
 Agent Turn**, which in QUILL is also `Ctrl+Shift+Grave, U`.

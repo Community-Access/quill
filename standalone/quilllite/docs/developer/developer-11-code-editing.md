@@ -1,21 +1,12 @@
 # Chapter 11: Code editing in the editor itself
 
-## What this chapter covers
-
-Project tasks are one half of QUILL for developers. The other half is the
-editor you write code in yourself. This chapter is a tour of the code editing
-features in QUILL and QUILL Lite: languages and tokens, folding, comments and
-indentation, encodings and line endings, searching a whole folder, Git and
-GitHub, editing over SSH, the Developer Console and word prediction. Each
-editor's user guide covers these in full; this chapter tells you what exists,
-where it lives, and its key.
+These are the code editing features in QUILL and QUILL Lite: what exists, where
+it is, and its key. Each editor's user guide covers them in full.
 
 ## One plain editor, on purpose
 
-QUILL edits code in the same text control it uses for everything else, which
-is what screen readers handle best. There is no special code surface to learn,
-no inline completion and no ghost text. The features below add to that control
-rather than replace it.
+QUILL edits code in the same text control it uses for everything else. There is
+no special code surface to learn, no inline completion and no ghost text.
 
 ## Languages, and moving by token
 
@@ -106,7 +97,7 @@ In QUILL Lite both are on the Edit menu.
 
 ## Git, in QUILL
 
-Everything under **Tools > Git and GitHub > Local Git** works on any git
+Everything under **Tools > Local Git** works on any git
 repository on your computer, with no account and no network. It needs the
 Developer profile, or Developer Tools checked, and `git`; if you do not have
 git, **Help > Download Optional Components** has a portable copy.
@@ -118,9 +109,7 @@ git, **Help > Download Optional Components** has a portable copy.
   quietly throws them away.
 - **Stash Changes...** and **Manage Stashes...,** by name rather than
   `stash@{2}`.
-- **Who Changed This Line?,** git blame for the line you are on; twice, its
-  pull request. Since November 2026 it is on **GitHub > From This Line**, with
-  the other commands about the line you are on (QUILL's GitHub Guide, Chapter 7).
+- **Who Changed This Line?,** git blame for the line you are on.
 - **Start Bisect...** and **End Bisect,** as plain questions: "Is this
   version good or bad?"
 - **Resolve Conflicts...,** one conflict at a time: "Conflict 1 of 3: your
@@ -130,30 +119,17 @@ git, **Help > Download Optional Components** has a portable copy.
   branch, so the file under your cursor is never rewritten by a branch
   switch.
 
-None of these has a default key; every letter after the QUILL key is taken.
-Give any of them one in the Keymap Editor, or find them in the Command
+None of these has a default key. Give any of them one in the Keymap Editor, or find them in the Command
 Palette (`Ctrl+Shift+P`), where they start "Local Git:".
 
 Project tasks never commit, branch, stash or push for you. The agent can read
 the branch and the changed files, and a commit happens only if you ask for one
 in words and allow the command; pushing is never run (Chapter 5).
 
-## GitHub, in QUILL
+## GitHub
 
-With **GitHub Remote Access** on (it needs Developer Tools):
-
-- **File > Open from Remote** has Open Remote GitHub Repository..., Open
-  Remote GitHub File URL..., Commit to GitHub..., Manage GitHub Accounts... and
-  GitHub Workbench..., which opens the GitHub Workbench: issues, pull requests,
-  branches and workflows. Pull request diffs read as a file list with QUILL's
-  spoken compare.
-- **Tools > Git and GitHub > GitHub** has the repository commands: create,
-  fork, rename and change visibility; the default branch and branch
-  protection; delete a branch; Commit Multiple Files...; Browse Organization
-  Repositories...; Create Release...; Dispatch Workflow...; Notifications...;
-  Security Alerts...; and **Codespaces...** and **Create Codespace...**, which
-  use the GitHub CLI, `gh`. Creating a Codespace may cost money, and QUILL
-  says so and asks first.
+GitHub is not part of QUILL or QUILL Lite. Issues, pull requests and
+repositories are in Quill GitHub, a separate app in the QuillVille family.
 
 ## Editing over SSH, in QUILL
 
@@ -170,11 +146,41 @@ TypeScript Worker. The TypeScript console needs Node.js. The console also
 needs **Enable Developer Console** on the Administration page of Settings.
 Appendix A of the QUILL user guide covers it fully.
 
-## Word prediction, in QUILL
+## Word prediction
 
-**Word Prediction...** (`Ctrl+.`) offers words and snippets as a list you
-choose from, never as ghost text. It is on but quiet in the Developer
-profile.
+**Word Prediction...** (`Ctrl+.`) offers words as a list you choose from, never
+as ghost text, and only when you press the key. It is in every profile of both
+editors. In QUILL Lite it is on the Edit menu.
+
+In a code file, the list holds names instead of dictionary words: the names and
+keywords in this file that start with what you typed, nearest to the cursor
+first, then names from the rest of your project. Each one is said with its
+kind, for example "count_words, function".
+
+The first time you press `Ctrl+.` in a project, the list has only this file's
+names, because QUILL is still reading the project in the background. Press it
+again to get the rest. Nothing leaves your computer.
+
+## Language servers
+
+A language server understands your code: what can follow a dot, what a function
+takes, and what is wrong with a line. QUILL and QUILL Lite come with servers for
+HTML, CSS, JSON, Markdown, JavaScript, TypeScript and Python. They also use
+clangd (C and C++) and PowerShell Editor Services if you have them installed.
+They run on your computer and do not use the internet.
+
+- **Better suggestions.** `Ctrl+.` offers what can go where you are, such as
+  "log, method" after `console.`
+- **Problems.** **Navigate > Code > Check This File...** includes what the
+  server finds. In the Problems pane, press Shift+F10 on a row and choose
+  **Quick Fix...** to hear the fixes it offers.
+- **Parameter Hints.** Inside a call's brackets, **Navigate > Code > Parameter
+  Hints** says which parameter you are on, then the whole signature.
+
+A server starts the first time you need it, so the first `Ctrl+.` may answer
+from the file alone. **Navigate > Code > Language Servers...** turns all of them
+on or off, or any one of them. It also says whether each is bundled with QUILL,
+installed on your computer, or not found.
 
 ## Shell integration, in QUILL
 

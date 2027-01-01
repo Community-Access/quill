@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 13: Troubleshooting</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,11 +249,9 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-13-troubleshooting">Chapter 13: Troubleshooting</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>The sentences QUILL says when a project task cannot do what you
-asked, what each one means, and what to do. It also covers a few things
-that surprise people the first time. Every sentence here is the one both
-editors say.</p>
+<p>Find the sentence you heard, or what went wrong, in the headings
+below. The sentences are the same in both editors unless the entry says
+otherwise.</p>
 <h2 id="the-commands-are-not-in-the-menus">The commands are not in the
 menus</h2>
 <p>The project commands appear only with coding on. In QUILL, choose the
@@ -272,8 +276,8 @@ Artificial Intelligence</strong>.</li>
 <li><strong>In QUILL Lite:</strong> “AI help is switched off. Turn it on
 in Tools, Customize Features.” The Developer profile leaves the AI help
 area off. Check <strong>AI help</strong> in Customize Features. With
-Copilot, Codex or your own key, your text does not go to QUILL’s
-servers, whatever the area’s name says.</li>
+your ChatGPT plan, Copilot, Codex or your own key, your text does not go
+to QUILL’s servers, whatever the area’s name says.</li>
 </ul>
 <h2 id="in-quill-lite-ctrl3-does-nothing">In QUILL Lite, Ctrl+3 does
 nothing</h2>
@@ -299,24 +303,22 @@ task will not start, or says your AI cannot run tasks</h2>
 supported provider selected in My own key: OpenAI, Gemini, Claude,
 OpenRouter, Ollama Cloud, a custom OpenAI-compatible service, or Ollama
 on this computer. If the menu says “(needs an AI that runs tasks)”,
-press <code>Ctrl+4</code> and choose one. QUILL Lite’s free AI does not
-run tasks.</p>
+press <code>Ctrl+4</code> and choose one. QUILL’s free AI does not run
+tasks.</p>
 <p>When a task cannot start for another reason, such as a sign-in that
 has expired, the conversation says why, and so does what you hear.</p>
-<h2
-id="with-claude-or-ollama-the-window-says-no-engine-or-github-copilot">With
-Claude or Ollama, the window says “No engine” or “GitHub Copilot”</h2>
-<p>In this version, the task window’s status line names only GitHub
-Copilot and Codex, so with My own key it starts “No engine”, and the
-agent’s replies in the conversation are labelled “GitHub Copilot”. The
-task is still running on your own key, with the engine you chose in
-Choose Your AI.</p>
+<h2 id="the-agent-planned-and-then-nothing-happened">The agent planned,
+and then nothing happened</h2>
+<p>It is waiting for you. The first task in a window only plans, and so
+does any task you send with <strong>Plan First</strong> checked. Choose
+<strong>Review Plan…</strong>, then <strong>Approve and Start</strong>
+(Chapter 3).</p>
 <h2
 id="engine-tools-says-this-engine-offers-no-tools-of-its-own-here">Engine
 Tools says “This engine offers no tools of its own here.”</h2>
 <p>The engine you are using has no tools of its own that QUILL can
-offer. That is so for Ollama, and in this version for Claude on your own
-key as well. QUILL’s own project tools still do everything a task
+offer. In this version that is so for everything on My own key, Claude
+included. QUILL’s own project tools still do everything a task
 needs.</p>
 <h2
 id="a-project-task-is-running-stop-it-or-let-it-finish-before-closing-the-project">“A

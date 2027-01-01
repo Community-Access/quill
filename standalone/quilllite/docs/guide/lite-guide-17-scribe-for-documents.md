@@ -15,27 +15,23 @@ Nothing leaves your computer until you say so, every time. Before each
 upload QUILL Lite shows you what will be sent, and where, and waits for you
 to press **Send and Convert**.
 
-QUILL has the same Scribe commands, and a few more. They share one sign-in,
-one list of conversions and one Options window, so you can use both. This
-chapter covers QUILL Lite. QUILL's guide has the same material, plus
-QUILL's braille view, watch folder and streaming tab.
+For a first try, go to "A scanned PDF to Word", near the end of this chapter.
 
 ## Turning Scribe for Documents on
 
 Scribe for Documents is **off** when you install QUILL Lite, because it
-sends documents to another company. Nobody should choose that for you. While
-it is off, it has no menu, no commands and no connection of any kind.
+sends documents to another company. While it is off, it has no menu and sends
+nothing.
 
 There are two ways to turn it on:
 
-- **Tools > Customize Features** (**Ctrl+Alt+F10**). Check **Scribe for
-  Documents (sends the documents you choose to Pneuma Solutions)**, and press
-  **Save**. The row's description says what it does before you check it.
+- **From the menu.** Choose **Tools > Customize Features** (**Ctrl+Alt+F10**).
+  Check **Scribe for Documents (sends the documents you choose to Pneuma
+  Solutions)**, and press **Save**.
 - **When a document needs it.** If you import a scanned PDF with **File >
   Import / Convert Document (OCR)...**, the question offers **Turn on Scribe
-  for Documents and convert**. Choose it, and QUILL Lite turns the area on
-  and opens the Convert dialog. When you press **Send and Convert**, you
-  then hear "Scribe for Documents is on. It is in the File menu."
+  for Documents and convert**. Choose it, and the Convert dialog opens. When
+  you press **Send and Convert**, you should hear "Scribe for Documents is on. It is in the File menu."
 
 Of the profiles, only **Everything** turns it on. If you reach a Scribe
 command while the area is off, you hear "Scribe for Documents is off. Turn
@@ -100,10 +96,10 @@ from Northside College."
 
 1. Choose **File > Scribe for Documents > Sign In...**. Any command that
    needs you signed in starts this for you.
-2. Your browser opens, and you hear "Your browser is open at Scribe for
+2. Your browser should open, and you should hear "Your browser is open at Scribe for
    Documents. Sign in there, then come back to QUILL Lite."
 3. Sign in, or make an account, in the browser.
-4. Come back. The window says, for example, "Signed in to Scribe for
+4. Come back to QUILL Lite. The window should say, for example, "Signed in to Scribe for
    Documents as Sam Lee. 100 pages left." Press **Continue**.
 
 If the browser did not open, press **Copy Sign-in Link** and paste the link
@@ -140,9 +136,7 @@ document. QUILL Lite never writes over a file: it adds "(2)" instead.
 
 **A result opens after its sentence.** A new QUILL Lite window, or Quill
 Media Player, comes to the front only once QUILL Lite has said what it made,
-between 1.5 and 6 seconds later depending on how long the sentence is. That
-way your screen reader's announcement of the new window does not cut the
-sentence off. If you move to another program while it waits, the result does
+a few seconds later. If you move to another program while it waits, the result does
 not open; use **Open Result** in Conversions on This Computer when you are ready. The
 same goes for a result that opens in your browser.
 
@@ -150,17 +144,13 @@ The accessible HTML opens once. Ask for it again while its "Notes (Scribe)"
 window is open and QUILL Lite brings that window forward instead, saying
 "The accessible HTML is already open."
 
-**The Web page for offline reading never opens as text.** Every picture is
-inside it, so in an editor each one would be a single very long line. Next
+**The Web page for offline reading never opens as text.** Next
 Steps opens it in your browser; so does **Open Result**, and **Open** in Documents in
-My Scribe Account, when it is the only thing there is to open. "Opening the Web
-page for offline reading in your browser." **Open** in Documents in My Scribe Account
-opens what Open Result would, Word before the Kindle book, not just the file
-downloaded last.
+My Scribe Account, when it is the only thing there is to open.
 
 ### What to know about each format
 
-Scribe's output is what it is today, and the apps plan around it rather than wait for it to change. These are the things worth knowing before you ask for a format. The same words are the F1 help on that format's check box in the Convert dialog.
+These are worth knowing before you ask for a format. Press **F1** on a format's check box in the Convert dialog to hear the same words.
 
 - **Accessible HTML.** The pictures are not in the file, only their names; the Web page for offline reading has them.
 - **Tagged PDF.** QUILL opens it as text only when you choose Open in QUILL; Word or the accessible HTML read better.
@@ -171,7 +161,7 @@ Scribe's output is what it is today, and the apps plan around it rather than wai
 - **Braille (BRF).** American English grade 2 braille (EBAE), not UEB, unless you choose another table. Characters that are not braille cells are kept, and Validate BRF Layout lists them.
 - **Web page for offline reading.** One HTML file with its pictures inside. Open it in your browser, not an editor, where each picture would be one very long line.
 
-**Scribe's own limits.** Scribe does not publish how many documents it takes at once or how fast. Only one document is sent at a time, and if Scribe asks for a pause, the app waits a minute, says so once, and tries again. The Mathematics setting is in beta and makes no MathML in any format; an equation comes as a picture whose description reads it in words.
+**Scribe's own limits.** Only one document is sent at a time, and if Scribe asks for a pause, the app waits a minute, says so once, and tries again. The Mathematics setting is in beta and makes no MathML in any format; an equation comes as a picture whose description reads it in words.
 
 ## The Scribe commands
 
@@ -188,9 +178,7 @@ Scribe's output is what it is today, and the apps plan around it rather than wai
 - **Documents in My Scribe Account...** lists your documents on Scribe's
   servers, and the Trash.
 - **Conversions on This Computer...**, and **Window > Conversions on This
-  Computer**, open the list of jobs this computer is running. The two windows
-  have different names on purpose: one is your account, the other is this
-  computer's queue.
+  Computer**, open the list of jobs this computer is running.
 - **Scribe Status** opens the Scribe Status dialog, described below.
 - **Repeat Last Scribe Message** says the last Scribe message again.
 - **Sign In...**, **Sign Out** and **Open My Scribe Account in Browser**.
@@ -253,10 +241,11 @@ Tab order:
    upload it adds the privacy notes. It ends: "Convert only documents you
    own, have permission for, or that are out of copyright." Enter here is
    the same as **Send and Convert**.
-2. **What you want back**, nine check boxes. They start as you chose last
+2. **Set name, used as its folder name**, only when you chose several files.
+3. **What you want back**, nine check boxes. They start as you chose last
    time.
-3. **Settings shown**, a line naming the groups of settings below.
-4. **Language and voice**: Language (or Detect automatically), Dialect,
+4. **Settings shown**, a line naming the groups of settings below.
+5. **Language and voice**: Language (or Detect automatically), Dialect,
    Voice, **Play Sample** (Escape stops it), Gender of the voice when the
    language is detected, and Speed, from 0.5 to 4 times. Language and
    Dialect come before Voice. When you have not chosen a dialect before,
@@ -269,19 +258,19 @@ Tab order:
    always answers: it plays the sample, or says "Choose a voice to hear a
    sample.", or "Guy has no sample.", or that the voices are still loading
    or could not be loaded (then use **Retry Loading**).
-5. **Braille**, when Braille (BRF) is checked: Braille table, Cells per line
+6. **Braille**, when Braille (BRF) is checked: Braille table, Cells per line
    (20 to 42), Split into pages, and Lines per page (20 to 30).
-6. **Print**, when Word or Tagged PDF is checked: Large print.
-7. **Pictures and maths**: Describe the pictures, Mathematics (beta), and
+7. **Print**, when Word or Tagged PDF is checked: Large print.
+8. **Pictures and maths**: Describe the pictures, Mathematics (beta), and
    Email me when it is finished (Scribe's own email). Mathematics does not
    make MathML today: equations come as pictures whose alt text reads the
-   equation in words. It is in beta at Scribe, so results may differ with it on and off, and Scribe welcomes feedback. The email, one for each format, starts unchecked unless you checked it last time, and it applies to that conversion only: it never changes your Scribe account's own email setting.
-8. **Also save as my Scribe account defaults**, off every time.
-9. **Password for** the file, only when a PDF needs one, with **Show
-   password**.
-10. **Pages**, for example "This uses about 34 of your 100 pages.", and
+   equation in words. It is in beta, so results may differ with it on and off. The email, one for each format, starts unchecked unless you checked it last time, and it applies to that conversion only: it never changes your Scribe account's own email setting.
+9. **Also save as my Scribe account defaults**, off every time.
+10. **Password for** the file, only when a PDF needs one, with **Show
+    password**.
+11. **Pages**, for example "This uses about 34 of your 100 pages.", and
     **Buy Pages**.
-11. **Send and Convert**, or **Convert** for a document already in your
+12. **Send and Convert**, or **Convert** for a document already in your
     account, and **Cancel**.
 
 **Describe the pictures and AI help.** While the AI help area is off, the
@@ -297,8 +286,7 @@ large print were fixed at upload. They are listed in a read-only line,
 
 Two windows, two names: **Conversions on This Computer** is the jobs this
 computer is running, and **Documents in My Scribe Account** is what is kept on
-Scribe's servers. Until November 2026 they were called Scribe Conversions and
-My Scribe Documents; the Command Palette still finds them by those names.
+Scribe's servers.
 
 **Window > Conversions on This Computer** lists every Scribe job on this computer,
 from QUILL Lite and QUILL. It stays open beside your document, and jobs
@@ -315,21 +303,15 @@ carry on when you close it or close QUILL Lite.
 In the list, Enter opens the result, Delete removes the row, and the
 Applications key lists every command. Escape closes the window.
 
-The time left is Scribe's latest estimate, not a guess made from the file
-size. QUILL Lite shows it only while Scribe is converting. If the live
-connection has been quiet for 15 seconds, it reads the output again for the
-latest stage, percent and estimate, without uploading the document again.
-The latest line uses plain words, such as "MP3 audio: converting, 26
-percent." Downloads and finished jobs do not show an old conversion
-estimate.
+The time left is Scribe's own estimate. QUILL Lite shows it only while Scribe is
+converting.
 
 ### What you hear
 
-To start with, QUILL Lite says nothing about a conversion while you write.
-Its progress is in Conversions and Scribe Status, for when you want to
-look. A finished conversion plays a short success sound; one that failed
-or needs you (sign-in run out, out of pages, a file Scribe refused) plays a
-different failure sound. The sentence is in the status bar and on
+To start with, QUILL Lite says nothing about a conversion while you write. To
+check on one, open Conversions on This Computer or Scribe Status. When it
+finishes you should hear a short success sound. If it fails or needs you, you
+should hear a different sound. The sentence is in the status bar and on
 its row in Conversions, and **Repeat Last Scribe Message** says it again,
 so a missed sound loses nothing.
 
@@ -390,14 +372,13 @@ policy and manual. Press **OK** to save.
 
 **Progress and results** has a choice for **When a conversion starts**
 (Neither to start with), **At each stage, milestone or delay** (Neither),
-**When a conversion finishes** (Play a sound) and **When a conversion fails
-or needs you** (Play a sound). **Stage feedback applies** is **Only while a
+**When a conversion finishes** (Play a sound), **When a conversion fails
+or needs you** (Play a sound) and **When every document of a set has
+finished** (Play a sound). **Stage feedback applies** is **Only while a
 Scribe for Documents window is in front** (the default) or **Everywhere,
 even when another program is in front**. **Play Success Sound** and **Play Failure Sound**
 let you hear the two sounds, at the volume App Sounds uses; you can change
-either one in Sound Scheme, in the group **Scribe for Documents**. If you
-had **Speak each stage** set to **Always**, you keep words for everything,
-everywhere, with the sounds as well.
+either one in Sound Scheme, in the group **Scribe for Documents**.
 
 ## Two walkthroughs
 
@@ -409,10 +390,11 @@ everywhere, with the sounds as well.
    off, and press OK.
 3. Sign in if you are asked, and press **Continue**.
 4. Read **What will be sent**. Check that **Word** is checked.
-5. Press **Send and Convert**. You hear "Scribe for Documents: sending
-   Letter.pdf, for Word.", then each stage.
-6. You hear "Scribe for Documents made Letter.docx in Documents\Scribe for
-   Documents\Letter. Word is open in QUILL Lite." It is in a new window.
+5. Press **Send and Convert**. Carry on with something else. To check on it,
+   choose **Window > Conversions on This Computer**.
+6. When it is done you should hear a short success sound, and the Word document
+   should open in a new window. If you hear a different sound, choose **File >
+   Scribe for Documents > Repeat Last Scribe Message** to hear what went wrong.
 
 ### Another format, no pages used
 
@@ -420,11 +402,10 @@ everywhere, with the sounds as well.
 2. Arrow to the document and press Enter.
 3. The dialog says "No file is sent." The formats you do not have yet say
    ", no pages used". Check **MP3 audio**, and press **Convert**.
-4. You hear "Scribe for Documents is making MP3 audio from Notes.", and then
-   the result. The MP3 opens in Quill Media Player.
+4. When it is done you should hear a short success sound, and the MP3 should open
+   in Quill Media Player.
 
-QUILL's guide has four more walkthroughs, including a password-protected
-PDF: press **Send and Convert**, type the password in **Password for** the
+For a password-protected PDF, press **Send and Convert**, type the password in **Password for** the
 file, and press it again. If it was wrong, the job waits in Conversions on This
 Computer; use **Enter Password...** there.
 
@@ -474,9 +455,9 @@ Scribe for Documents section.
 | Export with Scribe for Documents... | File > Scribe for Documents | None; assign one in the Keyboard Manager | The same, Tagged PDF first |
 | Convert from a Link... | File > Scribe for Documents | None; assign one in the Keyboard Manager | Scribe fetches a file |
 | Documents in My Scribe Account | File > Scribe for Documents | None; assign one in the Keyboard Manager | Your documents and the Trash |
-| Conversions | File > Scribe for Documents | None; assign one in the Keyboard Manager | Opens Conversions on This Computer |
+| Conversions on This Computer... | File > Scribe for Documents | None; assign one in the Keyboard Manager | Opens Conversions on This Computer |
 | Conversions on This Computer | Window | None; assign one in the Keyboard Manager | Opens Conversions on This Computer |
-| Scribe Status | File > Scribe for Documents | None; assign one in the Keyboard Manager | Says what the job is doing |
+| Scribe Status | File > Scribe for Documents | None; assign one in the Keyboard Manager | Your account, your pages and your conversions, in one window |
 | Repeat Last Scribe Message | File > Scribe for Documents | None; assign one in the Keyboard Manager | Says the last message again |
 | Sign In... | File > Scribe for Documents | None; assign one in the Keyboard Manager | Signs in in your browser |
 | Sign Out | File > Scribe for Documents | None; assign one in the Keyboard Manager | Signs out QUILL Lite and QUILL |
@@ -530,7 +511,15 @@ such as QUILL-SCRIBE-PAGES, is in **Copy Details**, never spoken.
 | QUILL-SCRIBE-OFF | Scribe is disabled in Safe Mode | Restart QUILL Lite normally |
 | QUILL-SCRIBE-FAILED | Scribe's reason, or "Something went wrong. Please try again." | **Retry**; then **Copy Details** for support |
 
-QUILL's guide explains each one in full.
+## What you learned, and where to go next
+
+**File > Scribe for Documents** turns a document you cannot read into one you
+can. It is off until you turn it on, and it asks before every upload. **Scribe
+Status** tells you how many pages you have left, and **Conversions on This
+Computer** shows how each job is going.
+
+That is the last chapter. The [Keyboard reference](lite-guide-keyboard-reference.html)
+lists every key.
 
 ---
 

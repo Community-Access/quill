@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 5: Selecting, copying and changing text</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -245,23 +251,13 @@
 <h1 id="chapter-5-selecting-copying-and-changing-text">Chapter 5:
 Selecting, copying and changing text</h1>
 <p>Holding Shift and pressing an arrow is fine for two letters, and slow
-for four paragraphs. This chapter gives you better ways. You will select
-from here to there without holding anything down, take a whole word,
-line or paragraph in one key, and read a selection without risking it.
-Then you will keep more than one thing on the clipboard, move, sort and
-tidy whole lines, and get back text you deleted. Everything here tells
-you how much it took or changed, so you always know what you have.</p>
+for four paragraphs. Here are quicker ways to select, copy, move and
+tidy text, and to get back what you deleted.</p>
 <h2 id="selecting">Selecting</h2>
-<p>Holding Shift and pressing an arrow selects one character at a time.
-That is fine for two letters. For four paragraphs it is slow, and it is
-easy to lose track of how far you have got.</p>
-<p><strong>Edit &gt; Selection</strong> gives you better ways. Each one
-tells you how much it took, for example “Selected paragraph, 41 words”.
-That way you know what you have before you press anything that might
-replace it.</p>
-<p>If you would like to try this with the app guiding you, the tutorial
-<em>Selecting more than a few words</em> walks through each of these
-ways.</p>
+<p>The commands are on <strong>Edit &gt; Selection</strong>. Each one
+tells you how much it took, for example “Selected paragraph, 41 words”,
+so you know what you have before you press anything that might replace
+it.</p>
 <h3 id="start-a-selection-and-walk-to-the-end-of-it">Start a selection
 and walk to the end of it</h3>
 <p>This is the one to learn first.</p>
@@ -273,9 +269,6 @@ arrow.</li>
 <li>When you reach the end, press <strong>Shift+F8</strong>. QUILL Lite
 tells you how much you selected.</li>
 </ol>
-<p>You do not have to hold anything down, and you do not have to count.
-Use it whenever what you want does not start and end neatly on a word or
-a paragraph.</p>
 <table>
 <thead>
 <tr>
@@ -322,24 +315,19 @@ quiet while you work.</li>
 <strong>Escape</strong>, to stop.</li>
 </ol>
 <p>If you type something that is not a movement key, it replaces the
-selection, just as it would if you had been holding Shift.</p>
-<p>How is this different from <strong>F8</strong>? With F8, nothing is
-selected until you press <strong>Shift+F8</strong>, so in between you
-can use anything to get there: Find, Go To, a bookmark. Extend Selection
-Mode selects as you go, so what you hear is always what you have.</p>
-<p><strong>Ctrl+Shift+F8</strong> is worth remembering. If an arrow key
-has just thrown away a selection that took you a while to build, press
-it to get the selection back, however you made it.</p>
+selection.</p>
+<p>With <strong>F8</strong>, nothing is selected until you press
+<strong>Shift+F8</strong>, so in between you can use Find, Go To or a
+bookmark to get there. Extend Selection Mode selects as you go.</p>
+<p>If an arrow key has just thrown away your selection,
+<strong>Ctrl+Shift+F8</strong> brings it back, however you made it.</p>
 <h4 id="what-you-hear-when-something-is-selected">What you hear when
 something is selected</h4>
 <p>Every selection tells you two things, in the same order: what it
 took, and how many words. For example, “Selected paragraph, 41
 words”.</p>
 <p>When you finish an <strong>F8</strong> selection, you also hear where
-it reaches, for example “Selected 120 words, lines 14 to 31”. It could
-start and end anywhere, so this tells you how far it went.</p>
-<p>QUILL says exactly the same things, so you hear the same sentences in
-both editors.</p>
+it reaches, for example “Selected 120 words, lines 14 to 31”.</p>
 <h3 id="take-a-whole-word-line-or-paragraph-at-once">Take a whole word,
 line or paragraph at once</h3>
 <table>
@@ -388,17 +376,15 @@ line or paragraph at once</h3>
 </tr>
 </tbody>
 </table>
-<p>You do not need to find where any of these start. Just put the cursor
-somewhere inside.</p>
+<p>Just put the cursor somewhere inside first.</p>
 <p>Growing goes word, line, sentence, paragraph, block, then the whole
 document, and tells you which one it took each time. Shrinking goes back
 the other way. So if you press <strong>Ctrl+Shift+X</strong> once too
 often, <strong>Ctrl+Alt+Shift+X</strong> puts it right.</p>
 <h3 id="marks-where-you-were-a-moment-ago">Marks: where you were a
 moment ago</h3>
-<p>A mark is lighter than a bookmark. A bookmark is a place you mean to
-keep. A mark is where you were standing before you went off to check
-something.</p>
+<p>A bookmark is a place you mean to keep. A mark is where you were
+before you went off to check something.</p>
 <table>
 <thead>
 <tr>
@@ -427,16 +413,11 @@ something.</p>
 </table>
 <p>QUILL Lite keeps your last twenty marks. Marking the same place twice
 only uses one.</p>
-<p>A mark moves with your text. Drop one on a paragraph, add three
-paragraphs above it, and <strong>Ctrl+M</strong> still takes you to that
-paragraph.</p>
-<p>Every way of reaching a mark counts as a jump, so
-<strong>Alt+Left</strong> can take you back again, the same as after a
-bookmark or a Go To.</p>
+<p>A mark moves with your text, so it stays on the same words.
+<strong>Alt+Left</strong> takes you back after you jump to one.</p>
 <h3 id="two-more">Two more</h3>
-<p><strong>Ctrl+Shift+Y</strong> reads back what is selected. Use it to
-check you took what you meant to before your next key replaces it. A
-long selection is summarised instead of read out in full.</p>
+<p><strong>Ctrl+Shift+Y</strong> reads back what is selected. A long
+selection is summarised instead of read out in full.</p>
 <p><strong>Ctrl+Alt+Q</strong> puts a second copy of the selection right
 after it. If nothing is selected, it copies the line you are on.</p>
 <h3 id="the-ones-windows-gives-you-anyway">The ones Windows gives you
@@ -472,30 +453,20 @@ they have no place on the menu:</p>
 </table>
 <h2 id="reading-a-selection-without-risking-it">Reading a selection
 without risking it</h2>
-<p>When you have a long selection and want to read it through, there is
-a small danger. If you arrow around your document while text is
-selected, the next key you type replaces all of it.</p>
-<p><strong>Alt+Shift+U</strong> opens the <strong>Review
-Buffer</strong>. It is a copy of what you selected, in its own window,
-and you cannot change it. Read it as slowly as you like. When you are
-done, press <strong>Escape</strong>. You are back where you were, and
-your selection is still there.</p>
-<p>You will also find it at <strong>Edit &gt; Selection &gt; Review
-Buffer…</strong>.</p>
+<p><strong>Alt+Shift+U</strong> (<strong>Edit &gt; Selection &gt; Review
+Buffer…</strong>) opens a copy of what you selected in its own window,
+where you cannot change it. Read it as slowly as you like, then press
+<strong>Escape</strong>. You are back where you were, and your selection
+is still there.</p>
 <h2 id="hearing-what-is-on-the-clipboard">Hearing what is on the
 clipboard</h2>
-<p>You copy something in a web page, come back to QUILL Lite, and
-wonder: did that copy actually work, and what exactly did I get? You no
-longer have to paste it somewhere to find out. The first four rows of
-<strong>Edit &gt; Clipboard</strong> (<strong>Alt+E</strong>, then
-<strong>B</strong>) let you hear the Windows clipboard, add to it, keep
-it and empty it, without pasting a thing. QUILL has the same four, on
-the same keys.</p>
+<p>You can check what you copied without pasting it. These commands are
+at the top of <strong>Edit &gt; Clipboard</strong>
+(<strong>Alt+E</strong>, then <strong>B</strong>).</p>
 <h3 id="say-clipboard-altshifthome">Say Clipboard (Alt+Shift+Home)</h3>
 <p>Press <strong>Alt+Shift+Home</strong> and QUILL Lite reads you what
 is on the clipboard. Press it again quickly, within half a second, and
-it does more. Every press is answered straight away, so you never wait
-to find out whether a second press is coming.</p>
+it does more.</p>
 <ul>
 <li><strong>Once:</strong> you hear it. Short text is read in full. A
 long piece is read up to its first 2,000 characters, and then you hear
@@ -516,7 +487,9 @@ were.</li>
 <li>Nothing copied: “The clipboard is empty”.</li>
 <li>A picture: “The clipboard holds a picture, not text. To hear what it
 shows, choose Describe the Clipboard Picture in the AI menu”. That
-command is in <strong>Tools &gt; AI &gt; Describe</strong>.</li>
+command is <strong>Tools &gt; AI &gt; Describe &gt; Describe the
+Clipboard Picture</strong>. It is there once you turn on AI help in
+<strong>Tools &gt; Customize Features</strong>.</li>
 <li>Files you copied in File Explorer: how many, and their names, such
 as “2 files on the clipboard: report.docx, notes.txt”. After ten names
 you hear how many more there are. Press twice to hear each file’s full
@@ -537,13 +510,8 @@ characters to the clipboard, which now holds 11 characters.”</p>
 the clipboard”, and the clipboard is left alone.</li>
 <li>If the clipboard held files, your selection replaces them.</li>
 </ul>
-<p>Gather a name from here, an address from further down and a phone
-number from the end, then paste the lot with <strong>Ctrl+V</strong>,
-here or in any other program.</p>
-<p>The collector, further down this chapter, does something similar
-inside QUILL Lite. The difference is that Append Selection to Clipboard
-builds up the real Windows clipboard, so you can paste the result
-anywhere.</p>
+<p>When you have gathered everything, paste it with
+<strong>Ctrl+V</strong>, here or in any other program.</p>
 <h3 id="save-clipboard-to-file-and-clear-clipboard">Save Clipboard to
 File and Clear Clipboard</h3>
 <p>These two have no key. You reach them from the menu.</p>
@@ -561,17 +529,15 @@ nothing to save”.</li>
 <li><strong>Edit &gt; Clipboard &gt; Clear Clipboard</strong>
 (<strong>Alt+E</strong>, <strong>B</strong>, <strong>B</strong>) empties
 the Windows clipboard, for every program. You hear “Cleared the
-clipboard”, or “The clipboard was already empty”. Do it after you copy a
-password, so the next paste, wherever it is, cannot put it somewhere it
-should not go.</li>
+clipboard”, or “The clipboard was already empty”. It is a good habit
+after you copy a password.</li>
 </ul>
 <h3 id="paste-copied-files">Paste Copied Files</h3>
-<p>Copy a file in File Explorer, come back to QUILL Lite and press
-<strong>Ctrl+V</strong>, and nothing useful happens. <strong>Edit &gt;
-Clipboard &gt; Paste Copied Files…</strong> asks what you meant
-(<strong>Alt+E</strong>, <strong>B</strong>, <strong>D</strong>). A
-small window says how many files you copied and names them, then offers
-two choices:</p>
+<p>When you have copied files in File Explorer, use <strong>Edit &gt;
+Clipboard &gt; Paste Copied Files…</strong> (<strong>Alt+E</strong>,
+<strong>B</strong>, <strong>D</strong>) instead of
+<strong>Ctrl+V</strong>. A small window says how many files you copied
+and names them, then offers two choices:</p>
 <ul>
 <li><strong>Each file’s text</strong> puts in what each file says, read
 the way QUILL Lite opens it, so a Word document or a PDF comes in as its
@@ -585,12 +551,8 @@ anything selected, and one <strong>Ctrl+Z</strong> takes it back. A file
 over 5 MB, a folder, or anything that is not text, such as a picture, is
 left out, and you hear which and why: “Pasted the text of 2 files. Not
 pasted: photo.png is not a text file”.</p>
-<p>Why no keys for these three? When they were added there was no key
-left that was free in both QUILL Lite and QUILL, and they are things you
-do now and then. Clear Clipboard has a second reason: a key you could
-press by accident would throw away what you had just copied. If you want
-one anyway, the Keyboard Manager (<strong>Ctrl+Alt+Shift+Space</strong>)
-can give it a key.</p>
+<p>If you use one of these often, the Keyboard Manager
+(<strong>Ctrl+Alt+Shift+Space</strong>) can give it a key.</p>
 <h2 id="copying-and-pasting-more-than-one-thing">Copying and pasting
 more than one thing</h2>
 <p>The Windows clipboard holds one thing at a time. QUILL Lite gives you
@@ -613,10 +575,8 @@ later.</li>
 </ul>
 <h3 id="the-collector-gather-now-paste-once">The collector: gather now,
 paste once</h3>
-<p>The copy tray has twelve numbered slots for things you want to keep.
-The <strong>collector</strong> is for something different: you are
-reading along and want to pick up several pieces as you go, without
-deciding where each one goes.</p>
+<p>The <strong>collector</strong> is for picking up several pieces as
+you read, without deciding where each one goes.</p>
 <ol type="1">
 <li>Select a piece of text and press <strong>Alt+Shift+C</strong>
 (<strong>Edit &gt; Clipboard &gt; Collect Selection</strong>). It is
@@ -629,19 +589,11 @@ order you collected it.</li>
 <li>When you are done, press <strong>Ctrl+Alt+Shift+C</strong>
 (<strong>Clear the Collector</strong>) to empty it.</li>
 </ol>
-<p>If you used an older version, Collect Selection used to be on
-Alt+Shift+S, and before that on Ctrl+Alt+G. Alt+Shift+S is now the
-clipboard collector, below, the same key as in QUILL. Ctrl+Alt+G moved
-because Google Drive for desktop takes that key for itself. If you find
-a key that does nothing, the Keyboard Manager can tell you when another
-program has taken it.</p>
 <h3 id="the-clipboard-collector-copy-anywhere-it-lands-here">The
 clipboard collector: copy anywhere, it lands here</h3>
-<p>Sometimes the pieces you want are not in QUILL Lite at all. They are
-in a web page, an email, a PDF or a terminal. The <strong>clipboard
-collector</strong> turns a QUILL Lite window into a place where
-everything you copy ends up, whichever program you copy it in. It is the
-same collector QUILL has, and it works the same way.</p>
+<p>The <strong>clipboard collector</strong> turns a QUILL Lite window
+into a place where everything you copy ends up, whichever program you
+copy it in.</p>
 <ol type="1">
 <li>Open the window you want to collect into. A new, empty one is a good
 choice.</li>
@@ -670,8 +622,8 @@ the file, or the file’s encoding cannot hold a character you copied, you
 hear “Collected, but not saved” and the reason, and collecting carries
 on; save it yourself to decide. To have collected text wait for you to
 save, clear <strong>Save after every clip the clipboard collector
-adds</strong> (<strong>Alt+Y</strong>) in <strong>Preferences</strong>.
-QUILL has the same setting.</li>
+adds</strong> (<strong>Alt+Y</strong>) in
+<strong>Preferences</strong>.</li>
 <li><strong>One window at a time.</strong> Turn the collector on in a
 second window and it moves there, and tells you so. <strong>Edit &gt;
 Clipboard &gt; Clipboard Collector</strong> has a check mark in the
@@ -697,18 +649,16 @@ everything I copy in the clip library</strong>. From then on, every copy
 and every cut you make in a QUILL Lite document is saved there, up to
 the last two hundred. It only sees what you copy in QUILL Lite, never in
 other programs.</p>
-<p>It starts switched off, and here is why you might leave it that way:
-the library is a file on your computer. If you ever copy a password, it
-will be in there too.</p>
+<p>It starts switched off. Think before you turn it on: the library is a
+file on your computer, so if you ever copy a password, it will be in
+there too.</p>
 <h3 id="two-more-handy-keys">Two more handy keys</h3>
 <ul>
 <li><strong>Ctrl+Shift+V</strong> pastes text without its formatting.
 Use it when something copied from a web page arrives with its own fonts
 and colours.</li>
-<li><strong>Ctrl+F8</strong> copies the whole document. You could press
-Select All and then Copy, but that leaves everything selected, and the
-next key you type would replace it all. Ctrl+F8 copies without selecting
-anything.</li>
+<li><strong>Ctrl+F8</strong> copies the whole document without selecting
+anything, so your next key cannot replace it all.</li>
 </ul>
 <h2 id="working-on-lines">Working on lines</h2>
 <p><strong>Edit &gt; Lines</strong> holds everything you can do to whole
@@ -719,8 +669,8 @@ lines</h3>
 <ul>
 <li><strong>Move Line Up</strong> (<strong>Ctrl+Shift+Up</strong>) and
 <strong>Move Line Down</strong> (<strong>Ctrl+Shift+Down</strong>) move
-the current line past the one next to it. It is much quicker than
-cutting and pasting, and your cursor goes with the line.</li>
+the current line past the one next to it. Your cursor goes with the
+line.</li>
 <li><strong>Duplicate Line</strong> (<strong>Ctrl+D</strong>) makes a
 copy of the line just below it.</li>
 <li><strong>Join Lines</strong> (<strong>Ctrl+Alt+Shift+J</strong>)
@@ -741,8 +691,7 @@ cursor on this line.</li>
 paragraph.</li>
 </ul>
 <p>Each one tells you what it did. If there was nothing to do, it says
-that too, for example “Already the first line”, so you are never left
-wondering.</p>
+that too, for example “Already the first line”.</p>
 <h3 id="putting-lines-in-order-and-tidying-them-up">Putting lines in
 order, and tidying them up</h3>
 <p>These work on what you have selected. If nothing is selected, they
@@ -759,23 +708,20 @@ number in front of each line.</li>
 </ul>
 <p>To clean up:</p>
 <ul>
-<li><strong>Remove Every Blank Line</strong>
+<li><p><strong>Remove Every Blank Line</strong>
 (<strong>Ctrl+Alt+K</strong>) removes every empty line, including the
 ones between your paragraphs. A line with only spaces on it counts as
 empty. This is great for text from a web page that arrives
-double-spaced, but you probably do not want it on a letter.</li>
-<li><strong>Remove Duplicate Lines</strong>
-(<strong>Ctrl+Alt+D</strong>) keeps one copy of each line.</li>
-<li><strong>Trim Trailing Spaces</strong> (<strong>Ctrl+Alt+R</strong>)
-removes spaces at the ends of lines. It was Ctrl+Alt+T until version
-2.0.0; that key is now Insert Table, as it is in QUILL.</li>
-<li><strong>Tidy Whitespace</strong> (<strong>Ctrl+Alt+Shift+T</strong>)
-shrinks runs of spaces and tabs, the kind that often come along with
-pasted text.</li>
+double-spaced, but you probably do not want it on a letter.</p></li>
+<li><p><strong>Remove Duplicate Lines</strong>
+(<strong>Ctrl+Alt+D</strong>) keeps one copy of each line.</p></li>
+<li><p><strong>Trim Trailing Spaces</strong>
+(<strong>Ctrl+Alt+R</strong>) removes spaces at the ends of
+lines.</p></li>
+<li><p><strong>Tidy Whitespace</strong>
+(<strong>Ctrl+Alt+Shift+T</strong>) shrinks runs of spaces and tabs, the
+kind that often come along with pasted text.</p></li>
 </ul>
-<p>If you also use QUILL, it has these same commands, plus one more
-called <strong>Trim Blank Lines at the Ends</strong>. QUILL Lite has
-just the one blank line command.</p>
 <p>Each of these is a single undo. One press of <strong>Ctrl+Z</strong>
 puts the whole sort back, not one line at a time.</p>
 <h3 id="quoting-wrapping-and-throwing-lines-away">Quoting, wrapping, and
@@ -811,16 +757,14 @@ says how many lines it changed.</p>
 <li><code>&lt;!-- --&gt;</code> in HTML and Markdown</li>
 <li><code>// </code> in anything else</li>
 </ul>
-<p>QUILL uses the same marks, so a file commented in one can be
-uncommented in the other. A document you have not saved yet gets
-<code>// </code>. Once you save it with its proper name, the right mark
-is used from then on.</p>
+<p>A document you have not saved yet gets <code>// </code>. Save it with
+its proper name and the right mark is used from then on.</p>
 <h3 id="tabs-or-spaces">Tabs or spaces</h3>
 <p><strong>Tools &gt; Indenting</strong> has <strong>Convert to
 Spaces</strong> (<strong>Alt+F11</strong>) and <strong>Convert to
 Tabs</strong> (<strong>Alt+F12</strong>). They change only the
-indentation at the start of each line, and count four spaces to a tab.
-This is a common change to make to a file somebody else wrote.</p>
+indentation at the start of each line, and count four spaces to a
+tab.</p>
 <h3 id="changing-case">Changing case</h3>
 <p><strong>Tools &gt; Change Case</strong> has five choices:</p>
 <ul>
@@ -836,9 +780,7 @@ mistake.</li>
 </ul>
 <p>They work on what you have selected. <strong>If nothing is selected,
 they change the word your cursor is in</strong>, the same as Shift+F3 in
-Word. That keeps a slip of the finger small: a whole document in the
-wrong case sounds just the same when it is read aloud, so you might not
-notice.</p>
+Word.</p>
 <h3 id="getting-deleted-text-back-somewhere-else">Getting deleted text
 back somewhere else</h3>
 <p><strong>Restore Deleted Text</strong>
@@ -848,9 +790,8 @@ last three deletions. If the one you want is not the most recent, you
 get a short list with a preview of each.</p>
 <p>This is different from undo. <strong>Ctrl+Z</strong> puts text back
 where it came from. This puts it where you are. So you can delete a
-paragraph, move down, and restore it there. That is a way to move text
-without using the clipboard, so whatever you had copied is still waiting
-for you.</p>
+paragraph, move down, and restore it there, without using the
+clipboard.</p>
 <p>It only remembers deletions made with the delete commands above, not
 every letter you backspaced over.</p>
 <h3 id="indenting">Indenting</h3>
@@ -858,20 +799,15 @@ every letter you backspaced over.</p>
 (<strong>Ctrl+]</strong>) and <strong>Outdent</strong>
 (<strong>Ctrl+[</strong>). They move every line your selection touches,
 or just the line you are on if nothing is selected. You hear how many
-lines moved. If you edit code or settings files, you will use these a
-lot.</p>
+lines moved.</p>
 <h4 id="asking-how-deep-a-line-is">Asking how deep a line is</h4>
 <p><strong>Describe Indent Depth</strong>
 (<strong>Ctrl+Alt+Shift+V</strong>) tells you how far the current line
 is indented: “4 spaces”, “1 tab”, “1 tab, 3 spaces”, or “No
 indentation”.</p>
-<p>Your screen reader reads the words on a line, but not the spaces and
-tabs in front of them. In a Python file, a YAML file or a nested list,
-that indentation matters a lot. This command lets you hear it.</p>
 <p>It also tells you when a line uses a different kind of space from the
-lines around it, for example a tab where the others use spaces. You
-cannot hear that difference any other way, and in a Python file it stops
-the program running.</p>
+lines around it, for example a tab where the others use spaces. In a
+Python file that difference stops the program running.</p>
 <h4 id="making-tab-indent-instead">Making Tab indent instead</h4>
 <p>When you start, the <strong>Tab</strong> key types a tab character,
 the way it does in Notepad. You can see this in <strong>View &gt; Tab
@@ -884,28 +820,22 @@ takes back a tab you typed by accident. The <strong>Tab Mode</strong>
 part of the status bar tells you which mode is on.</p>
 <h3 id="snippets-ctrlaltshifthome">Snippets (Ctrl+Alt+Shift+Home)</h3>
 <p><strong>Ctrl+Alt+Shift+Home</strong> opens
-<strong>Snippets…</strong>. (It was <strong>Alt+Shift+I</strong> before
-version 2.0, which is now Add Inline Note, the same as in QUILL.) It
-lists every abbreviation you have, the ones you use most at the top,
-with a preview of what each one writes. Pick one and press
-<strong>Enter</strong>, and it goes in at your cursor.</p>
+<strong>Snippets…</strong>. It lists every abbreviation you have, the
+ones you use most at the top, with a preview of what each one writes.
+Pick one and press <strong>Enter</strong>, and it goes in at your
+cursor.</p>
 <p>Some abbreviations have blanks to fill in. Write
-<code>${field:Name}</code> (or <code>${input:Name}</code>, the way
-QUILL’s snippets spell it) where a name should go,
+<code>${field:Name}</code> where a name should go,
 <code>${field:Name=Sam}</code> to offer a starting value, or
 <code>${choice:Reminder|first|second}</code> for a list to pick from.
 Before the text goes in, a small form asks for each one in turn: Tab
 between them, <strong>Enter</strong> on the last one to put it in,
 <strong>Escape</strong> to put nothing in. The same blank used twice is
-asked once. This works when you type the short form too, and it is the
-same form QUILL and Quill Inkwell show, so one list of abbreviations
-behaves the same in all three. <a
+asked once. This works when you type the short form too. <a
 href="https://www.quillforall.org/docs/quill-guide-04-writing-and-editing.html">QUILL’s
 guide has more on fields</a>.</p>
-<p>This is the easy way in when you cannot remember a short form. The
-six you use every day you will type from memory. The one you set up
-months ago, you can find here. Anything you add in <strong>Manage
-Abbreviations…</strong> shows up in this list too.</p>
+<p>Anything you add in <strong>Manage Abbreviations…</strong> shows up
+in this list too.</p>
 <h3 id="abbreviations">Abbreviations</h3>
 <p>An abbreviation is a short form that grows into a longer one. Type
 the short form, press <strong>Space</strong>, and the long text appears.
@@ -918,10 +848,6 @@ Abbreviations…</strong>, where you add and change them.</li>
 <strong>Tools &gt; Expand Abbreviations</strong> shows a check mark when
 it is on.</li>
 </ul>
-<p>That on and off key is there for the moment an abbreviation has just
-grown into something you did not want. You can turn it off right away,
-without looking for a setting. It is the same switch as the
-Abbreviations box in Customize Features.</p>
 <p>If you also use QUILL or Quill Inkwell, there is a switch in
 Preferences that lets all three share one list of abbreviations.</p>
 <p>Your own AutoCorrect corrections (Chapter 11, Correcting misspellings
@@ -947,8 +873,7 @@ as it was.</li>
 </ul>
 <p>The suggestions come from the spelling dictionary and the words
 already in your document, plus Markdown and HTML tags where they fit.
-It’s QUILL’s list on QUILL’s key. QUILL can also open it on its own as
-you type; QUILL Lite only opens it when you ask.</p>
+The list only opens when you ask for it.</p>
 <p>In a code file, such as a <code>.py</code>, <code>.js</code> or
 <code>.html</code> file, the list offers the file’s own names instead of
 dictionary words, nearest first, and says what kind each one is: “8
@@ -982,36 +907,23 @@ first time you ask.</p>
 </tr>
 </tbody>
 </table>
-<p>You already know the first two. The third one is worth learning.
-<strong>Ctrl+Z puts deleted text back where it came from, and Restore
-Deleted Text puts it where you are standing.</strong> So a deletion is
-never final, even after you have typed more.</p>
+<p><strong>Ctrl+Z</strong> puts deleted text back where it came from,
+and <strong>Restore Deleted Text</strong> puts it where you are now.</p>
 <h3 id="big-changes-are-one-undo">Big changes are one undo</h3>
 <p>When a command changes a lot at once, one <strong>Ctrl+Z</strong>
 takes the whole change back. That includes sorting nine hundred lines,
 applying a heading, moving a whole section, going back to an earlier
-version of the file, or tidying all the spaces. One key did it, so one
-key undoes it.</p>
+version of the file, or tidying all the spaces.</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
-<p>You can start a selection with <strong>F8</strong> and walk to the
-end of it, use Extend Selection Mode, take a whole word, line or
-paragraph in one key, and grow or shrink what you have. Marks take you
-back to where you were a moment ago, and the Review Buffer on
-<strong>Alt+Shift+U</strong> lets you read a selection safely.</p>
-<p>The copy tray holds twelve numbered things, the collector gathers
-several pieces to paste together, and the clip library keeps what you
-want to keep. <strong>Ctrl+Shift+V</strong> pastes plain text, and
-<strong>Ctrl+F8</strong> copies the whole document without selecting it.
-Edit &gt; Lines moves, sorts, tidies, quotes, wraps and deletes lines,
-Tools &gt; Indenting and Tools &gt; Change Case look after spacing and
-capitals, and snippets and abbreviations save you typing. Every big
-change is one <strong>Ctrl+Z</strong>, and Restore Deleted Text puts a
-deletion back wherever you are now.</p>
-<p>The tutorial <em>Selecting more than a few words</em> walks you
-through the selecting keys, and finishes with the Review Buffer.</p>
-<p>Next, Chapter 6, Formatting, headings and the Insert menu, shows you
-what to do with text once it is in.</p>
+<p><strong>F8</strong> starts a selection and <strong>Shift+F8</strong>
+finishes it. <strong>Ctrl+Shift+H</strong> takes the paragraph you are
+in. <strong>Alt+Shift+Home</strong> reads the clipboard to you, and
+<strong>Edit &gt; Lines</strong> moves, sorts and tidies whole lines.
+Whatever you change, one <strong>Ctrl+Z</strong> takes it back.</p>
+<p>The tutorial <em>Selecting more than a few words</em>
+(<strong>Ctrl+Alt+F1</strong>) walks you through the selecting keys.</p>
+<p>Next, Chapter 6, Formatting, headings and the Insert menu.</p>
 <hr />
 <ul>
 <li>Previous: <a

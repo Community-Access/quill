@@ -2,7 +2,23 @@
 
 ## 2.0.0
 
-- **Export to Speech Audio.** File > Export to Speech Audio (Alt+F, H) turns the document or selection into audio with Windows voices, optional offline engines, Gemini or ElevenLabs. Markdown and HTML are converted to readable text; local voices do not send the document online. Windows voices need no download; Phonon is an offline voice that needs one download of about 75 MB. WAV needs no encoder; MP3, M4A, M4B, OGG, Opus and FLAC need FFmpeg, which the same window can install. Online operations require approval and an account key. Preview a bounded document passage or an available prerecorded sample before downloading; shared pronunciation and cleanup, supported speech adjustments, and remembered export preferences.
+- **Four more parts to switch off, and a much smaller Notepad.** Tools >
+  Customize Features (Ctrl+Alt+F10) has four new switches: Tables, Inline notes
+  and highlighted passages, Code tools and folding, and Sharing to Mastodon,
+  blogs and Ghost. That makes 27. All four are on in Recommended, Everything and
+  Developer. WordPad keeps only Tables, and Notepad turns all four off. Snippets
+  now goes with the clip library, Word Prediction with the dictionary, and
+  Replace Jobs with Matches. What is off leaves the menus and its keys stop
+  working; notes and tables you already have are not touched. If you chose
+  Notepad or WordPad earlier, the four new switches start on for you; choose the
+  profile again and press Save for the shorter menus. Snippets, Word Prediction
+  and Replace Jobs leave at once, because their areas are off there.
+
+- **The AI agreement is on the Tools menu while AI help is off.** Tools > AI
+  Privacy Agreement... (Ctrl+Alt+Shift+K) replaces an AI submenu that held
+  little else. Set Up Cloud Transcription is in Tools > Dictation then.
+
+- **Export to Speech Audio.** File > Export to Speech Audio (Alt+F, H) turns the document or selection into audio with Windows voices, optional offline engines, Gemini or ElevenLabs. A progress window shows how it is going, and Cancel stops it and keeps any earlier file. Markdown and HTML are converted to readable text; local voices do not send the document online. Windows voices need no download; Phonon is an offline voice that needs one download of about 75 MB. WAV needs no encoder; MP3, M4A, M4B, OGG, Opus and FLAC need FFmpeg, which the same window can install. Online operations require approval and an account key. You can preview the start of the document, or a recorded sample of some voices before you download them. Your choices are remembered.
 
 - **Built on wxPython 4.4.0.** QUILL Lite moves from wxPython 4.3.2 to 4.4.0 (wxWidgets 3.4.0), like QUILL. The change is underneath.
 

@@ -59,7 +59,9 @@ class DocumentWordPredictionMixin(LanguageServerMixin, SuggestionListMixin):
         if self._handle_intellisense_key_down(event):
             return True
         unicode_key = getattr(event, "GetUnicodeKey", lambda: 0)()
-        if unicode_key in (ord("("), ord(",")):
+        enabled = getattr(self.app, "feature_enabled", None)
+        hints = not callable(enabled) or enabled("code_tools")
+        if hints and unicode_key in (ord("("), ord(",")):
             # Parameter hints as you type (off by default), once the key is in.
             wx.CallAfter(self._ls_after_char)
         popup = self._suggest_popup(create=False)

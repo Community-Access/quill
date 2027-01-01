@@ -168,7 +168,7 @@ straight away, with no download and no account.
 4. Choose a voice in **Voice** (Alt+V).
 5. Choose **Preview document audio** (Alt+N). You should hear the first few
    sentences in that voice. Nothing is saved.
-6. Leave **Output format** (Alt+F) on **wav**, and choose **Save Audio...**.
+6. Leave **Output format** (Alt+F) on **WAV**, and choose **Save Audio...**.
 7. Choose a folder and a name, and press **Enter**. If that file already
    exists, you are asked before it is replaced.
 
@@ -353,16 +353,9 @@ over.
 
 ## What you learned, and where to go next
 
-QUILL Lite speaks through NVDA or JAWS and only tells you what your screen
-reader cannot. Every message is also in the status bar for a minute, so **F6**,
-then **End**, brings back what you just missed. **File > Export to Speech
-Audio** saves a document as audio. A few keys answer quick questions about formatting, a
-character, indent depth and the size of your document. **Alt+Shift+M**
-turns QUILL Lite's sounds off and on, and Sound Scheme on **Ctrl+Alt+Shift+O** lets you hear,
-change or switch off each one and save your own set. **Shift+F9** opens
-Activity, the list of everything QUILL Lite has told you this session, with
-buttons to retry or look into a problem, and **F9** repeats the last important
-message.
+**F9** repeats the last important message, and **Shift+F9** lists them all.
+**File > Export to Speech Audio** saves a document as audio. **Alt+Shift+M**
+turns QUILL Lite's sounds off and on.
 
 For practice, Help > Tutorials (**Ctrl+Alt+F1**) has *What to press when you
 are lost* and *Save a document as speech audio*.

@@ -1,10 +1,8 @@
 # QUILL for Developers
 
 This is the developer's manual for QUILL and QUILL Lite. It covers coding
-with an AI in your own project folder, which both editors share from the same
-code, and the code editing features of the editor itself. It is a book of its
-own, beside each editor's user guide, because nobody who does not write code
-needs any of it.
+with an AI in your own project folder, which works the same
+in both editors, and the code editing features of the editor itself.
 
 Everything here lives behind one choice, the **Developer** profile. Until you
 choose it, none of it appears: not in the menus, not in the Command Palette,
@@ -25,7 +23,7 @@ not in the tutorials.
 - **Something went wrong?** Chapter 13 has the sentences QUILL says, and what
   to do about each.
 
-Every chapter starts with a short "what this chapter covers" and ends with
+Every chapter ends with
 links to the chapters either side and back to these contents. Headings are
 real headings, so your screen reader's heading keys move through each chapter.
 Throughout, "cli-tool" stands for your own project folder's name, which QUILL
@@ -103,7 +101,7 @@ what you hear at each step.
 
 ### [Chapter 4: Engines, and choosing one](developer-04-engines.html)
 
-The four AIs that can run a project task, how to choose one, why they all
+The AIs that can run a project task, how to choose one, why they all
 behave the same in front of you, and the engine's own tools, only if you turn
 them on.
 
@@ -194,8 +192,8 @@ keeping a copy, and everything QUILL keeps about a project.
 ### [Chapter 11: Code editing in the editor itself](developer-11-code-editing.html)
 
 The code features of the editor itself: languages and tokens, folding,
-comments and indentation, encodings, folder search, Git, GitHub, SSH, the
-Developer Console and more.
+comments and indentation, encodings, folder search, Local Git, SSH, the
+Developer Console, word prediction, language servers and more.
 
 - [One plain editor, on purpose](developer-11-code-editing.html#one-plain-editor-on-purpose)
 - [Languages, and moving by token](developer-11-code-editing.html#languages-and-moving-by-token)
@@ -206,10 +204,11 @@ Developer Console and more.
 - [Encodings and line endings](developer-11-code-editing.html#encodings-and-line-endings)
 - [Searching and replacing across a folder](developer-11-code-editing.html#searching-and-replacing-across-a-folder)
 - [Git, in QUILL](developer-11-code-editing.html#git-in-quill)
-- [GitHub, in QUILL](developer-11-code-editing.html#github-in-quill)
+- [GitHub](developer-11-code-editing.html#github)
 - [Editing over SSH, in QUILL](developer-11-code-editing.html#editing-over-ssh-in-quill)
 - [The Developer Console, in QUILL](developer-11-code-editing.html#the-developer-console-in-quill)
-- [Word prediction, in QUILL](developer-11-code-editing.html#word-prediction-in-quill)
+- [Word prediction](developer-11-code-editing.html#word-prediction)
+- [Language servers](developer-11-code-editing.html#language-servers)
 - [Shell integration, in QUILL](developer-11-code-editing.html#shell-integration-in-quill)
 - [Validate Agents, in QUILL](developer-11-code-editing.html#validate-agents-in-quill)
 
@@ -239,7 +238,7 @@ to do.
 - ["No project is open. Choose Open Project Folder first."](developer-13-troubleshooting.html#no-project-is-open-choose-open-project-folder-first)
 - [Ctrl+3 opened Do a Document Task](developer-13-troubleshooting.html#ctrl3-opened-do-a-document-task)
 - [The task will not start, or says your AI cannot run tasks](developer-13-troubleshooting.html#the-task-will-not-start-or-says-your-ai-cannot-run-tasks)
-- [With Claude or Ollama, the window says "No engine" or "GitHub Copilot"](developer-13-troubleshooting.html#with-claude-or-ollama-the-window-says-no-engine-or-github-copilot)
+- [The agent planned, and then nothing happened](developer-13-troubleshooting.html#the-agent-planned-and-then-nothing-happened)
 - [Engine Tools says "This engine offers no tools of its own here."](developer-13-troubleshooting.html#engine-tools-says-this-engine-offers-no-tools-of-its-own-here)
 - ["A project task is running. Stop it, or let it finish, before closing the project."](developer-13-troubleshooting.html#a-project-task-is-running-stop-it-or-let-it-finish-before-closing-the-project)
 - [The task is waiting, and nothing has opened](developer-13-troubleshooting.html#the-task-is-waiting-and-nothing-has-opened)
@@ -264,6 +263,7 @@ editing code, in both editors.
 
 - [Editor-wide keys](developer-14-keys.html#editor-wide-keys)
 - [Do a Project Task](developer-14-keys.html#do-a-project-task)
+- [Review Plan](developer-14-keys.html#review-plan)
 - [Review Changes](developer-14-keys.html#review-changes)
 - [Run This Command?](developer-14-keys.html#run-this-command)
 - [Commands Allowed in This Project](developer-14-keys.html#commands-allowed-in-this-project)
@@ -282,6 +282,7 @@ says, in Tab order.
 - [Open Project Folder](developer-15-window-reference.html#open-project-folder)
 - [Use This Project's Agent Notes?](developer-15-window-reference.html#use-this-projects-agent-notes)
 - [Do a Project Task](developer-15-window-reference.html#do-a-project-task)
+- [Review Plan](developer-15-window-reference.html#review-plan)
 - [Review Changes](developer-15-window-reference.html#review-changes)
 - [Run This Command?](developer-15-window-reference.html#run-this-command)
 - [Keep Waiting?](developer-15-window-reference.html#keep-waiting)

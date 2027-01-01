@@ -281,8 +281,9 @@ something else, and QUILL Lite can even work out who was speaking. See
 <p><strong>You can save a document as speech audio.</strong>
 <strong>File &gt; Export to Speech Audio</strong>
 (<strong>Alt+F</strong>, then <strong>H</strong>) turns a document, or
-the part you selected, into an audio file, with the voices already in
-Windows or a more natural one. See “Saving a document as speech
+the part you selected, into an audio file. Use the voices already in
+Windows, the more natural offline voice Phonon, or Google Gemini or
+ElevenLabs with your own key. See “Saving a document as speech
 audio”.</p>
 <p><strong>You can say what you want.</strong> Press
 <strong>F11</strong>, type “make this bold” or “go to line 120”, and
@@ -305,6 +306,9 @@ happened”.</p>
 <strong>Shift+F7</strong>, a dictionary on <strong>Alt+F10</strong> that
 works without the internet, and an AI dictionary that reads your word in
 its own sentence. See “Finding the right word”.</p>
+<p><strong>You choose how much is on the menus.</strong> Five profiles,
+from Notepad to Everything, set it in one step. See “Choosing how much
+QUILL Lite has”.</p>
 <p><strong>Tables work everywhere.</strong> <strong>Insert &gt;
 Table</strong> (<strong>Ctrl+Alt+T</strong>) works in every kind of
 document, and the arrow keys read a table cell by cell. See “Tables in
@@ -626,13 +630,13 @@ if you want one</h3>
 <p>Models on your computer stay the default, and nothing leaves it
 unless you say so. If you would like a cloud service for a particular
 recording, <strong>Set Up Cloud Transcription…</strong> (in
-<strong>Tools &gt; AI &gt; Accounts and Usage</strong>) connects Google
-Gemini, OpenAI or Microsoft Azure with your own key. Before anything is
-sent, you see the estimated cost, the company and its privacy details,
-and you answer Yes or No for each file, with No selected. <strong>Try
-the First Minute</strong> (<strong>Alt+I</strong>) previews a recording
-with a model on this computer, so you can compare without sending a
-thing.</p>
+<strong>Tools &gt; Dictation</strong>, or in <strong>Tools &gt; AI &gt;
+Accounts and Usage</strong> while AI help is on) connects Google Gemini,
+OpenAI or Microsoft Azure with your own key. Before anything is sent,
+you see the estimated cost, the company and its privacy details, and you
+answer Yes or No for each file, with No selected. <strong>Try the First
+Minute</strong> (<strong>Alt+I</strong>) previews a recording with a
+model on this computer, so you can compare without sending a thing.</p>
 <h3 id="keeping-an-eye-on-long-work">Keeping an eye on long work</h3>
 <p><strong>Progress</strong> (<strong>Ctrl+Shift+PageUp</strong>) is one
 window for every long job running in the background: transcriptions and
@@ -656,21 +660,27 @@ an audio file you can play on a phone, a player or another computer.
 Select some text first to save only that part. Markdown and HTML are
 turned into ordinary text, so you do not hear the tags.</p>
 <ul>
-<li><strong>It works straight away.</strong> The voices that come with
-Windows need no download and no account, and save as WAV.</li>
-<li><strong>Phonon is a more natural voice that works offline.</strong>
-It is one download of about 75 MB, and you are asked first. Kokoro,
-Piper, eSpeak NG and your own licensed DECtalk are there too.</li>
-<li><strong>WAV needs nothing extra. Other formats need FFmpeg.</strong>
-Choose <strong>Install FFmpeg…</strong> in the same window once, and
-MP3, M4A, M4B, OGG, Opus and FLAC join the list.</li>
-<li><strong>Listen before you save.</strong> <strong>Preview document
+<li><p><strong>It works straight away.</strong> The voices that come
+with Windows need no download and no account, and save as WAV.</p></li>
+<li><p><strong>Phonon is a more natural voice that works
+offline.</strong> It is one download of about 75 MB, and you are asked
+first. Kokoro, Piper, eSpeak NG and your own licensed DECtalk are there
+too.</p></li>
+<li><p><strong>WAV needs nothing extra. Other formats need
+FFmpeg.</strong> Choose <strong>Install FFmpeg…</strong> in the same
+window once, and MP3, M4A, M4B, OGG, Opus and FLAC join the
+list.</p></li>
+<li><p><strong>Listen before you save.</strong> <strong>Preview document
 audio</strong> reads the start of your document with the voice and speed
-you chose, and saves nothing.</li>
-<li><strong>Online voices are your choice.</strong> Google Gemini and
+you chose, and saves nothing.</p></li>
+<li><p><strong>Online voices are your choice.</strong> Google Gemini and
 ElevenLabs use your own API key, send your text to that company and may
 cost money. QUILL Lite asks each time. With an offline voice, your
-document stays on your computer.</li>
+document stays on your computer.</p></li>
+<li><p><strong>You can follow it and stop it.</strong> A progress window
+shows how it is going, and <strong>Cancel</strong> stops it. If you
+cancel, or the export fails, your document and any earlier audio file
+are kept.</p></li>
 </ul>
 <p>This makes a file. It does not read your document aloud while you
 work. The lesson <em>Save a document as speech audio</em>, in
@@ -889,8 +899,9 @@ allowance quickly.</p>
 <p><strong>Dictionary Status</strong> (<strong>Alt+Shift+;</strong>)
 tells you how many words your personal dictionary and this document’s
 own list hold, and where they are kept. If you would rather not have any
-of this, turn off <strong>Dictionary and thesaurus</strong> in
-<strong>Customize Features</strong> (<strong>Ctrl+Alt+F10</strong>).</p>
+of this, turn off <strong>Dictionary, thesaurus and word
+prediction</strong> in <strong>Customize Features</strong>
+(<strong>Ctrl+Alt+F10</strong>).</p>
 <hr />
 <h2 id="tables-in-every-document">Tables in every document</h2>
 <p>QUILL Lite now makes tables and reads them to you one cell at a time,
@@ -909,8 +920,7 @@ whole row at once. Arrowing onto a table tells you its shape, such as
 “Table, 3 rows, 2 columns”, and each move says only what changed, such
 as “Column 3, Role: Lead”. <strong>Tab</strong> and
 <strong>Shift+Tab</strong> move cell to cell, as in Word, and Tab in the
-last cell adds a row. It works the same with JAWS, NVDA and Narrator,
-with nothing to install.</p>
+last cell adds a row. There is nothing to install.</p>
 <p><strong>Navigate &gt; Table</strong> has the eight table keys from
 QUILL, for the next and previous cell (<strong>Ctrl+Alt+Right</strong>
 and <strong>Ctrl+Alt+Left</strong>), the cell below and above
@@ -1263,6 +1273,61 @@ Agent Work</strong> has <strong>Undo Last Agent Turn</strong>, which
 puts every file back, and <strong>Stop Agent</strong>. <strong>Explain
 Last Turn</strong> says what the agent changed and why. A lesson, “Your
 first project task”, is waiting in Help &gt; Tutorials.</p>
+<hr />
+<h2 id="choosing-how-much-quill-lite-has">Choosing how much QUILL Lite
+has</h2>
+<p><strong>Tools &gt; Customize Features</strong>
+(<strong>Ctrl+Alt+F10</strong>) has five profiles and 27 separate
+switches. Choose a profile and press <strong>Save</strong>. It changes
+the menus too: what it switches off leaves its menu, and its keys stop
+working. Nothing is lost. Choose another profile, or check one switch,
+and it comes back.</p>
+<h3 id="the-five-profiles">The five profiles</h3>
+<ul>
+<li><strong>Recommended</strong> is for most people, and is what you
+start with. It keeps rich text, headings, bookmarks, spell check, the
+clipboard history, tables and dictation. It leaves off AI help, Scribe
+for Documents, autocorrect, dated backups, Go To Anything and coding.
+The menus are nearly full.</li>
+<li><strong>Everything</strong> is for people who want every writing
+tool. It adds all of those except coding. It has the longest menus,
+including the full AI menu and Scribe for Documents, which can send text
+or documents online when you ask.</li>
+<li><strong>Developer</strong> is for people who write code. It is
+Recommended plus Coding, with project items on the File, Edit, View and
+Tools menus. It is new in 2.0.</li>
+<li><strong>WordPad</strong> is for letters and other formatted
+documents. It keeps rich text, headings, tables, spell check and
+printing. Bookmarks, line tools, the clipboard history, dictation,
+Markdown and HTML, AI help and the other writing tools go. The menus are
+about half as long as Recommended’s.</li>
+<li><strong>Notepad</strong> is for quick notes, logs and settings
+files. It keeps printing, text size and the Command Palette, and nearly
+all of the Format menu goes. The menus are about a third as long as
+Recommended’s.</li>
+</ul>
+<h3 id="four-new-switches">Four new switches</h3>
+<p><strong>Tables</strong>, <strong>Inline notes and highlighted
+passages</strong>, <strong>Code tools and folding</strong> and
+<strong>Sharing to Mastodon, blogs and Ghost</strong> used to be in
+every profile, with no way to turn them off. Now each has its own
+switch. All four are on in Recommended, Everything and Developer.
+WordPad keeps only Tables, and Notepad turns all four off. Snippets now
+goes with the clip library, Word Prediction with the dictionary, and
+Replace Jobs with Matches.</p>
+<p><strong>Already using Notepad or WordPad?</strong> The four new
+switches start on for you. Choose the profile again and press
+<strong>Save</strong> to get the shorter menus. Snippets, Word
+Prediction and Replace Jobs leave at once, because their areas are off
+in those profiles.</p>
+<h3 id="the-ai-agreement-is-easier-to-reach">The AI agreement is easier
+to reach</h3>
+<p>While AI help is off, the agreement is one item on the Tools menu:
+<strong>Tools &gt; AI Privacy Agreement…</strong>
+(<strong>Ctrl+Alt+Shift+K</strong>). It used to be two submenus
+down.</p>
+<p>Chapter 11 of the user guide, “Making QUILL Lite yours”, lists what
+each profile keeps and removes.</p>
 <hr />
 <h2 id="menus-help-and-the-command-palette">Menus, help and the Command
 Palette</h2>
@@ -1650,8 +1715,8 @@ turning a recording into text.</li>
 <li>Chapter 10, “AI help”, for Choose Your AI, your own key, your
 ChatGPT plan, GitHub Copilot, Codex and document tasks. QUILL Lite’s AI
 guide covers the same ground step by step.</li>
-<li>Chapter 11, “Making QUILL Lite yours”, for Find a setting and for
-making QUILL Lite your text editor.</li>
+<li>Chapter 11, “Making QUILL Lite yours”, for the five profiles, Find a
+setting and making QUILL Lite your text editor.</li>
 <li>Chapter 12, “Your files, updates and QUILL for All”, for release
 channels and keeping QUILL Lite up to date.</li>
 <li>Chapter 17, “Scribe for Documents”.</li>

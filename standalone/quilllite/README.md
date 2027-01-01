@@ -19,7 +19,7 @@ through six testing builds and renumbered 2.0.0 on 2026-10-31.
 ## What it is
 
 - **Notepad's and WordPad's keys**, unchanged, so there is nothing to learn.
-- **A status bar you can read** — thirteen focusable cells, F6 to get in,
+- **A status bar you can read** — nineteen cells, sixteen of them always there, F6 to get in,
   including the encoding and the line endings no other editor shows you.
 - **Files come back unchanged.** Encoding, byte order mark, line endings and the
   final newline all survive a round trip.
@@ -34,6 +34,13 @@ through six testing builds and renumbered 2.0.0 on 2026-10-31.
 - **Earcons for the moments speech cannot cover** — cut, copy, paste, delete,
   undo, save, close — every one of them replaceable with a sound of your own,
   and **Alt+Shift+M** silences the lot.
+- **Documents as speech audio (new in 2.0).** **File > Export to Speech Audio**
+  saves a document or a selection as an audio file: Windows voices, offline
+  Phonon and other local engines, or Google Gemini and ElevenLabs with your own
+  key. WAV needs nothing extra; MP3 and other formats use FFmpeg. Preview first,
+  and cancel at any time.
+- **Writing by voice (new in 2.0).** **Ctrl+F11** dictates on this computer, and
+  **Shift+F5** turns a recording into text.
 - **Word documents and PDFs.** A `.docx` opens as rich text and saves as a
   real Word document; a PDF opens as its text, page by page (new in 2.0).
 - **Guided lessons**, inside the app on **Ctrl+Alt+F1**, each step saying
@@ -41,9 +48,9 @@ through six testing builds and renumbered 2.0.0 on 2026-10-31.
 - **Free AI help**, off until you switch it on *and* accept the agreement:
   summarize, rewrite, proofread, explain, and a question about the open
   document, on QUILL's own hosted service. No account, no key, no card.
-- **Switchable.** Turn rich text off and it is Notepad; turn everything on and it
-  is WordPad with tools. Nineteen areas, and four one-word profiles that set
-  every switch at once.
+- **Switchable.** 27 areas you can turn on or off, and five profiles that set
+  every switch at once: Recommended, Everything, Developer, WordPad and
+  Notepad. What you switch off leaves the menus.
 
 New here? Start with [the announcement](docs/announcement.md) — it is the
 one-page version, written for somebody who has never opened it.

@@ -1,12 +1,8 @@
 # Chapter 2: Finding your way around
 
-You have typed something, and now you want to know where everything lives.
-QUILL Lite keeps all your documents inside one window and gives each one a
-number, so you can always get back to it. In this chapter we will look at
-that window, close several documents at once, walk along the status bar where
-the facts about your document live, flip the switches on the View menu, and
-find any command just by typing part of its name. Have QUILL Lite open while
-you read, and try each thing as you meet it.
+Three keys do most of the work in this chapter. **Alt+1** to **Alt+9** go to a
+document, **F6** reads the facts about it, and **Ctrl+Shift+P** finds any
+command by name.
 
 ## Your documents are numbered
 
@@ -81,27 +77,16 @@ QUILL Lite opens **maximized**, filling the screen, the first time you start
 it. After that, it opens the way you left it. Make it smaller, and it opens at
 that size next time. Make it full screen again, and that is remembered too.
 
-Full screen is the starting point because a small window can cut text off, or
-show only a few rows of a list. You can change it with one key, and QUILL Lite
-will not ask again.
-
-All the QuillVille apps work this way: QUILL, Quill Radio, Cast, Weather, Audio
-Studio, Inkwell, the Converter, QUILL Transcribe, the Media Player and Beacon.
-QUILL Transcribe, new in November 2026, is the one that types what you
-say into other programs; in QUILL Lite itself you dictate with Ctrl+F11.
-
 ## Closing a lot of windows at once
 
 **Window > Close Other Documents** (**Ctrl+Shift+F4**) keeps the document you
-are in and closes all the others. QUILL uses the same key, so you only need to
-learn it once.
+are in and closes all the others.
 
 ### When some have unsaved changes
 
 If any of those documents has changes you have not saved, QUILL Lite asks you
-about it. The question also tells you how many more documents are waiting, so
-you know right away whether this is one question or sixty-seven. You can
-answer:
+about it. The question also tells you how many more documents are waiting. You
+can answer:
 
 - **Save**: save this document, then ask about the next one.
 - **Don't Save**: close this document without saving, then ask about the next
@@ -198,16 +183,13 @@ important ones.
 
 #### Typing Mode
 
-Every Windows editor has an overwrite mode, where what you type replaces the
-letters already there instead of pushing them along. Most editors never tell
-you which mode you are in, so you find out by typing over a sentence you wanted
-to keep. This part tells you.
+In overwrite mode, what you type replaces the letters already there instead of
+pushing them along. This part tells you which mode you are in.
 
 To switch, press **Ctrl+Alt+Shift+W**, or press **Enter** on this part.
 
 The **Insert** key switches it too. QUILL Lite does not take the Insert key for
-itself, because your screen reader uses it. It just notices when you press it,
-so this part always tells you the truth.
+itself, because your screen reader uses it. It just notices when you press it.
 
 #### Tab Mode
 
@@ -254,8 +236,9 @@ in Chapter 3.
 
 ## The View menu
 
-The View menu has seven switches and three text sizes. Each switch tells you
-its new setting out loud when you press it, so you never have to go and check.
+The View menu has seven switches, the Problems pane, three text size commands
+and two sets of numbers about your document. Each switch tells you its new
+setting when you press it.
 
 | Key | Switch | Starts |
 |---|---|---|
@@ -274,10 +257,8 @@ on, without changing it.
 app. So you can have headings announced in a letter, and switched off in a
 settings file full of lines that start with `#`.
 
-**Overwrite Mode** can also be changed from the status bar: press **F6**, arrow
-to **Typing Mode**, and press **Enter**. The **Insert** key switches it too, and
-QUILL Lite tells you what happened. It does not take that key for itself,
-because your screen reader uses it.
+**View > Problems** shows a list of the mistakes found in a code or markup
+file. Chapter 4 explains it, under *Blocks, indentation and problems*.
 
 ### Making the text bigger or smaller
 
@@ -307,13 +288,15 @@ saved in the file.
 ## Finding a command
 
 Cannot remember where something is? Press **Ctrl+Shift+P** to open the
-**Command Palette...**. It is also the first item in the **Tools** menu, the
-same place as in QUILL. Type part of what you want, such as "sort",
+**Command Palette...**. It is also the first item in the **Tools** menu. Type part of what you want, such as "sort",
 "bookmark" or "print", then choose it from the list and press **Enter**. You do
 not need to know which menu it is in.
 
-Each command in the list shows its key beside it. That is a gentle way to learn
-keys as you go. If you have changed a key, the palette shows your key.
+Each command in the list shows its key beside it. If you have changed a key,
+the palette shows your key. A command whose area is switched off is not in the
+list: see [Making QUILL Lite smaller (or
+larger)](lite-guide-11-making-quill-lite-yours.html#making-quill-lite-smaller-or-larger),
+in Chapter 11.
 
 ### Say or Type a Command (F11)
 
@@ -345,9 +328,8 @@ A few more things to know:
   Say Here?** (**Ctrl+Alt+Shift+F1**). You get a list of everything this window
   can do right now, by menu, with one way of saying each and its key. Press
   Enter on one to do it. "What can I say about bookmarks" shows only those.
-- **F11 never starts, stops or pauses dictation.** Dictation keeps
-  **Ctrl+F11**. The dictation command that used to be on F11 is now **Next
-  Phrase Is a Dictation Command**, on the Dictation menu, with no key.
+- **F11 never starts, stops or pauses dictation.** Dictation is on
+  **Ctrl+F11**.
 
 The matcher that understands you is free, works without an internet
 connection, and keeps everything you type on your computer. The page "What you
@@ -416,10 +398,9 @@ to it. You can type the **whole** name, spaces included:
    matches.
 3. Press **Enter** to put that snippet in.
 
-While you are typing a name, **Space is part of the name**. It used to open
-whatever row the first word had reached, so typing "meeting notes" could
-insert "Meeting agenda". If you pause for about a second, the next key starts
-a new name, and **Space** on its own opens the selected row as before. **Enter**
+While you are typing a name, **Space is part of the name**. If you pause for
+about a second, the next key starts a new name, and **Space** on its own opens
+the selected row. **Enter**
 always opens the selected row and **Escape** always closes the list.
 
 Typing the same letter again and again steps through the rows that start with
@@ -458,9 +439,7 @@ understand a few characters that let one search say more:
 - **Double quotes** match exact text, spaces and all: `#"to do"`.
 
 `!` is read first, then `&`, then `|`, so `draft | notes !old` means "draft, or
-notes that are not old". A search with none of these characters works exactly
-as before, and a half-finished one such as `notes |` is just read as `notes`
-until you type the next word.
+notes that are not old".
 
 The same rules work in **Insert > Markdown Tag...** (**Ctrl+Alt+I**),
 **Insert > HTML Tag...** (**Ctrl+Alt+O**), where `h? !h1` lists every heading
@@ -471,18 +450,9 @@ hear a short reminder.
 
 ## What you learned, and where to go next
 
-Your documents share one window, and each has a number, so **Alt+1** to
-**Alt+9**, **Ctrl+Tab** and the Window menu always find them, even though
-Alt+Tab does not. Big files and files on a network drive open without
-freezing. The window starts maximized and then remembers the size you choose.
-**Ctrl+Shift+F4** closes every document except the one you are in, and Enter
-on its question always means Save.
-
-The status bar is a row of facts you reach with **F6**, walk with the arrow
-keys and leave with **Escape**, and Enter on a part acts on it. The View menu
-turns things on and off and tells you the new setting, **Ctrl+Shift+G** and
-**Ctrl+Alt+W** give you the numbers, and **Ctrl+Shift+P** finds any command by
-name.
+Your documents share one window: **Alt+1** to **Alt+9** and **Ctrl+Tab** move
+between them. **F6** reaches the status bar and **Escape** leaves it.
+**Ctrl+Shift+P** finds any command by name.
 
 If you would like some practice, Help > Tutorials has *Your documents are
 numbered*, which walks you between two documents, and *What to press when you
