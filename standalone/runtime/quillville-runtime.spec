@@ -285,6 +285,10 @@ a = Analysis(
         # frozen av now satisfies that pack's own `av` requirement, which
         # FrozenImporter would resolve ahead of the pack's copy in any case.
         "speech_recognition",
+        # audioop-lts is only used by speech_recognition and by pydub, an optional
+        # import. Whether it was frozen depended on what else the build machine had,
+        # so GitHub shipped it and a local build did not. No QuillVille app uses it.
+        "audioop",
         "onnxruntime",
         "imageio",
         "imageio_ffmpeg",
