@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 1: Your first minutes</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,16 +249,50 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-1-your-first-minutes">Chapter 1: Your first minutes</h1>
-<p>This chapter is your first session with QUILL Lite. You will start
-it, type something and save it, and meet the four keys that rescue you
-whenever you are unsure. Then come thirty short recipes, each one a
-small job from start to finish, with what to press and what you should
-hear when it worked. Have QUILL Lite open as you read, and try each one
-as you meet it. A few minutes is plenty to begin.</p>
+<p>From nothing to a saved document, in a few minutes. After that come
+the four keys that rescue you whenever you are unsure, and thirty short
+recipes to try when you feel like it.</p>
+<h2 id="get-quill-lite">Get QUILL Lite</h2>
+<p>Already have it? Skip to “The first minute”.</p>
+<ol type="1">
+<li>Open the <a href="https://www.quillforall.org/quilllite.html">QUILL
+Lite page</a> in your web browser. QUILL Lite needs Windows 10 or later,
+64-bit.</li>
+<li>Choose the link that says <strong>Windows Installer</strong>. That
+is the right one for nearly everybody. The other link, <strong>Windows
+Portable</strong>, is for running QUILL Lite from a USB stick without
+installing it.</li>
+<li>When the download finishes, open the file. Its name starts with
+<strong>QuillLite-Setup-Shared</strong>. In most browsers,
+<strong>Ctrl+J</strong> lists your downloads.</li>
+<li>Follow the installer with <strong>Next</strong>. It is for your
+Windows account only, so it does not ask for an administrator.
+<strong>Create a desktop icon</strong> is there if you want one.</li>
+<li>On the last page, leave <strong>Launch QUILL Lite now</strong>
+checked and choose <strong>Finish</strong>.</li>
+</ol>
+<p>QUILL Lite should open, and your screen reader should say <strong>1:
+Untitled</strong>. If it does not, press the <strong>Windows
+key</strong>, type <code>QUILL Lite</code> and press
+<strong>Enter</strong>. If a message says that QUILL Lite did not start,
+Chapter 13, When you need a hand, tells you what to do.</p>
 <h2 id="the-first-minute">The first minute</h2>
-<p>Start QUILL Lite. You get one window with one empty document in it,
-called <strong>1: Untitled</strong>. Type something. When you want to
-keep it, press <strong>Ctrl+S</strong>.</p>
+<ol type="1">
+<li>Open QUILL Lite. You are in an empty document called <strong>1:
+Untitled</strong>.</li>
+<li>Type a sentence.</li>
+<li>Press <strong>Ctrl+S</strong>. The Save As window opens, with focus
+on the file name.</li>
+<li>Type a name, such as <code>first note</code>, and press
+<strong>Enter</strong>.</li>
+</ol>
+<p>You should hear a short sound and then <strong>“Saved”</strong>, the
+name of your file and the folder it is in. That is your first document,
+saved. If you hear nothing, press <strong>Ctrl+S</strong> again: if Save
+As opens, the document was not saved yet, so type the name and press
+<strong>Enter</strong> again.</p>
+<p>To open it another day, press <strong>Alt+Shift+1</strong>. That
+reopens the last document you had open.</p>
 <p>That really is all you need. Everything else in this guide is
 extra.</p>
 <p>If you close every document, the window stays open with nothing in
@@ -272,14 +312,15 @@ facts about your document live. Arrow along it to hear them. Press
 <strong>Escape</strong> to come back.</li>
 <li><strong>Ctrl+F1</strong> lists every key QUILL Lite has.</li>
 <li><strong>Ctrl+Alt+F1</strong> opens <strong>Tutorials…</strong>:
-fifteen short lessons that walk you through the things that are hard to
-discover just by pressing keys.</li>
+short lessons that walk you through the things that are hard to discover
+just by pressing keys.</li>
 </ul>
 <h2 id="step-by-step-thirty-things-start-to-finish">Step by step: thirty
 things, start to finish</h2>
-<p>This section is all doing. Each recipe tells you what to press, in
-order, and what you should hear when it worked. The chapters after it
-explain each idea more slowly.</p>
+<p>Each recipe is one small job: what to press, in order, and what you
+should hear. If you hear something else, press <strong>F1</strong> to
+find out where you are, then <strong>Escape</strong> and start the
+recipe again.</p>
 <p>Every key here is the one QUILL Lite comes with. If you have changed
 a key, <strong>Ctrl+F1</strong> shows the keys you really have.</p>
 <p>Each recipe assumes only that QUILL Lite is open.</p>
@@ -290,25 +331,25 @@ a key, <strong>Ctrl+F1</strong> shows the keys you really have.</p>
 <li>Change nothing.</li>
 <li>Press <strong>Ctrl+S</strong>.</li>
 </ol>
-<p>You hear the file’s name when it opens, and a save sound when it
-saves. The file is exactly what it was before: the same way of storing
-letters, the same line endings, and the same ending, with or without a
-blank last line.</p>
+<p>You should hear the file’s name when it opens, and a save sound when
+it saves. The file is exactly what it was before: the same way of
+storing letters, the same line endings, and the same ending, with or
+without a blank last line.</p>
 <p>Next time you want it, you do not need Ctrl+O at all:
 <strong>Alt+Shift+1</strong> reopens the last document you opened, and
 <strong>Alt+Shift+0</strong> lists all your recent ones.</p>
 <p><strong>2. Find out where you are.</strong></p>
 <ol type="1">
 <li>Press <strong>F6</strong>. You land in the status bar.</li>
-<li>Arrow left and right. Each cell says its name and its value: Line,
-Column, Words, Encoding, Line Endings, Format, Typing Mode, and the
-rest.</li>
+<li>Arrow left and right. Each cell says its name and its value:
+Position, Word Count, Typing Mode, Format, Encoding, Saved State, and
+the rest.</li>
 <li>Press <strong>Escape</strong>. You are back in your document, in the
 same spot.</li>
 </ol>
 <p><strong>3. Find out what a window or a control is for.</strong></p>
-<p>Press <strong>F1</strong>, anywhere. You hear what window you are in,
-in one sentence, and then what the thing you are on does.</p>
+<p>Press <strong>F1</strong>, anywhere. You should hear what window you
+are in, in one sentence, and then what the thing you are on does.</p>
 <p><strong>4. Take a lesson.</strong></p>
 <ol type="1">
 <li>Press <strong>Ctrl+Alt+F1</strong>.</li>
@@ -329,11 +370,11 @@ list.</p>
 </ol>
 <p>In a Markdown file this writes <code>## </code>. In HTML it writes
 <code>&lt;h2&gt;...&lt;/h2&gt;</code>. In a rich text document you get a
-real heading style. Arrow off the line and back onto it, and you hear
-<strong>“Heading 2”</strong> followed by the heading’s words.</p>
+real heading style. Arrow off the line and back onto it, and you should
+hear <strong>“Heading 2”</strong> followed by the heading’s words.</p>
 <p><strong>7. Select a whole paragraph without counting.</strong></p>
-<p>Press <strong>Ctrl+Shift+H</strong>. You hear “Selected paragraph”
-and how many words.</p>
+<p>Press <strong>Ctrl+Shift+H</strong>. You should hear “Selected
+paragraph” and how many words.</p>
 <p><strong>8. Select something that does not line up
 neatly.</strong></p>
 <ol type="1">
@@ -343,7 +384,8 @@ start.</li>
 <strong>Ctrl+G</strong>, a bookmark. You do not hold anything down.</li>
 <li>Press <strong>Shift+F8</strong> when you get there.</li>
 </ol>
-<p>You hear how many words you selected and which lines it covers.</p>
+<p>You should hear how many words you selected and which lines they are
+on.</p>
 <p><strong>9. Get back a selection you just lost.</strong></p>
 <p>Press <strong>Ctrl+Shift+F8</strong>. Whatever you last had selected
 comes back, however you selected it.</p>
@@ -361,8 +403,10 @@ under it.</strong></p>
 (<strong>Move Section To…</strong>) and choose where it goes from a
 list.</li>
 <li>Several at once: press <strong>Alt+Shift+O</strong> (<strong>Heading
-Organizer</strong>). Use Tab and Shift+Tab to make headings smaller or
-bigger, then close it.</li>
+Organizer</strong>). Arrow to a heading and press <strong>Alt+D</strong>
+to make it one level lower or <strong>Alt+P</strong> for one level
+higher, then choose <strong>Apply</strong>. Until you do, nothing
+changes.</li>
 </ul>
 <p>Each of these is undone with a single <strong>Ctrl+Z</strong>.</p>
 <p><strong>12. Change the case of something.</strong></p>
@@ -493,16 +537,29 @@ command already uses it.</li>
 <strong>Save</strong>.</li>
 </ol>
 <p><strong>29. Make QUILL Lite smaller.</strong></p>
+<p>A profile sets how much QUILL Lite has in it. It shortens the menus
+as well.</p>
 <ol type="1">
 <li>Press <strong>Ctrl+Alt+F10</strong> (<strong>Customize
 Features</strong>).</li>
-<li>Choose <strong>Notepad</strong> in the Profile box. Every checkbox
-below changes to match straight away.</li>
-<li>Read the description under the box, then press
-<strong>Save</strong>.</li>
+<li>Choose a profile in the Profile box. Every checkbox below changes to
+match straight away.</li>
+<li>Press <strong>Tab</strong> to read what it keeps and what it
+removes. Then press <strong>Save</strong>.</li>
 </ol>
+<ul>
+<li><strong>Recommended</strong> is what you start with, and suits most
+people.</li>
+<li><strong>Everything</strong> has every writing tool, and the longest
+menus.</li>
+<li><strong>Developer</strong> is Recommended plus project tasks with an
+AI, for people who write code.</li>
+<li><strong>WordPad</strong> is for letters and formatted documents,
+with much shorter menus.</li>
+<li><strong>Notepad</strong> is the smallest, for plain text.</li>
+</ul>
 <p>Choosing <strong>Recommended</strong> puts things back the way they
-came.</p>
+came. Chapter 11 explains each one in detail.</p>
 <p><strong>30. Silence every sound, right now.</strong></p>
 <p>Press <strong>Alt+Shift+M</strong> to turn QUILL Lite’s sounds off.
 Press it again to bring them back. To change one sound at a time, or
@@ -510,13 +567,10 @@ choose which sound card they play on, press
 <strong>Ctrl+Alt+Shift+O</strong> (<strong>Sound Scheme</strong>).</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
-<p>You can start QUILL Lite, type and save, and you know the four keys
+<p>You can install QUILL Lite, type and save, and you know the four keys
 that help when you are lost: <strong>F1</strong>, <strong>F6</strong>,
-<strong>Ctrl+F1</strong> and <strong>Ctrl+Alt+F1</strong>. You have also
-tried thirty everyday jobs: opening and saving, moving around,
-selecting, finding, spelling, clipboards and making the app your own.
-Every recipe is explained more slowly later in this guide, so when one
-catches your interest, look for it by name.</p>
+<strong>Ctrl+F1</strong> and <strong>Ctrl+Alt+F1</strong>. Every recipe
+is explained more slowly later in this guide.</p>
 <p>If you would like to go over this with the app keeping you company,
 Help &gt; Tutorials has two lessons for it: <em>Open a file, and give it
 back unchanged</em> and <em>What to press when you are lost</em>.</p>

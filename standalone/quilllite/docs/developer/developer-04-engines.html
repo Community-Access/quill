@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 4: Engines, and choosing one</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,13 +250,8 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-4-engines-and-choosing-one">Chapter 4: Engines, and
 choosing one</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
 <p>The engine is the AI that does the work: it plans, reads, proposes
-changes and asks to run commands. This chapter covers the ones that can
-run a project task, how to choose one, what each costs and where your
-text goes, why every engine behaves the same in front of you, and how to
-let an engine use its own tools as well as QUILL’s, if you want
-that.</p>
+changes and asks to run commands.</p>
 <h2 id="which-ai-can-run-a-project-task">Which AI can run a project
 task</h2>
 <p>A project task needs an AI that can use tools. In <strong>Choose Your
@@ -268,24 +269,21 @@ Copilot plan.”</li>
 <li><strong>Codex, for tasks.</strong> Runs on your ChatGPT plan,
 through OpenAI’s Codex app server. “Runs tasks on your ChatGPT
 plan.”</li>
-<li><strong>My own key, with Anthropic Claude.</strong> QUILL drives
-Claude through the Claude Agent SDK on your own Anthropic key, which
-goes only to the SDK’s own process. Claude’s own tools are all turned
-off; only QUILL’s project tools are open to it. Billed per request to
-your own key.</li>
+<li><strong>My own key, with Anthropic Claude.</strong> QUILL runs
+Claude through the Claude Agent SDK on your own Anthropic key. Claude’s
+own tools are all turned off; only QUILL’s project tools are open to it.
+Billed per request to your own key.</li>
+<li><strong>My own key, with OpenAI, Google Gemini, OpenRouter, Ollama
+Cloud or a custom OpenAI-compatible service.</strong> The model you
+choose must be able to use tools. Billed to your own key, and no GitHub
+Copilot sign-in is needed.</li>
 <li><strong>My own key, with Ollama on this computer.</strong> Practice
 mode. QUILL labels it “Practice, on this computer. Nothing is sent.
 Slower and less capable.” QUILL runs the task loop itself and talks only
 to Ollama on your own computer.</li>
 </ul>
-<p>These say no, and do not run tasks:</p>
-<ul>
-<li><strong>QUILL’s free AI.</strong> It answers questions about a
-selection, but never runs an agent.</li>
-<li><strong>My own key</strong> with any other provider: OpenAI, Google
-Gemini, OpenRouter, Ollama Cloud or a service of your own. These answer
-in text only.</li>
-</ul>
+<p><strong>QUILL’s free AI</strong> says no. It helps with your writing,
+but never runs a task.</p>
 <p>If you chose a specific AI that cannot run tasks, nothing is sent:
 QUILL tells you and offers to switch. You can instead choose
 <strong>Auto</strong> in Choose Your AI. Auto is an opt-in provider
@@ -303,13 +301,12 @@ automatically retried after a failure because the provider may already
 have performed an approved action.</p>
 <p>Some plain advice:</p>
 <ul>
-<li><strong>Already pay for Copilot?</strong> Start there. It is the
-main path, and the one most tested.</li>
+<li><strong>Already pay for Copilot?</strong> Start there.</li>
 <li><strong>Have a ChatGPT plan?</strong> Sign in to it and it runs
 tasks too, with no key to look after. Codex runs tasks on the same plan,
 through OpenAI’s own program, and is being verified on real plans.</li>
-<li><strong>Have an Anthropic key?</strong> Claude works well for code,
-and you pay per request.</li>
+<li><strong>Have your own key?</strong> It runs tasks on a model that
+can use tools, and you pay per request.</li>
 <li><strong>Learning, teaching a class, or want to try without an
 account?</strong> Ollama on this computer. It needs Ollama installed
 with a model that can use tools, and it makes more mistakes. Nothing
@@ -320,8 +317,8 @@ behaves the same in front of you</h2>
 <p>By default, QUILL gives every engine the same project tools and keeps
 the engine’s own file and shell tools off. You can enable selected
 vendor tools for one project in <strong>Engine Tools for This
-Project…</strong>; each use still needs approval. This changes how some
-safety guarantees work:</p>
+Project…</strong>; each use still needs approval. Whichever engine you
+choose:</p>
 <ul>
 <li>every change made with QUILL’s tools waits in Review Changes before
 it reaches your disk; a vendor edit tool writes directly to disk;</li>
@@ -344,9 +341,8 @@ refused and logged.</li>
 approval of anything untrusted, and has its built-in tools off. Its file
 changes arrive as a unified diff, which goes to Review Changes like any
 other.</li>
-<li><strong>Claude</strong> gets QUILL’s tools as a set named
-<code>quill</code>. Every one of Claude’s own tools is denied by
-name.</li>
+<li><strong>Claude</strong> gets QUILL’s tools only. Every one of
+Claude’s own tools is refused.</li>
 <li><strong>My ChatGPT plan</strong> runs in QUILL’s own loop, the same
 one Ollama uses, and is offered only QUILL’s tools. If your plan’s usage
 limit is reached, the task pauses with the limit sound; QUILL cannot
@@ -397,8 +393,7 @@ only.</p>
 project only;</li>
 <li>each use still asks you, in <strong>Allow This Step?</strong>, which
 says “The engine’s own shell tool:” and what it wants;</li>
-<li>a tool you did not check is refused without asking you, and the
-refusal is logged as something that should not have happened;</li>
+<li>a tool you did not check is refused without asking you;</li>
 <li>a turn with any of them on says so in the conversation and under the
 transcript’s Plan heading: “Also on for this project: GitHub Copilot’s
 own tools: …”</li>
@@ -408,9 +403,9 @@ keeps its copy of the project before the turn first changes
 anything.</p>
 <p>For an engine with no tools of its own to offer, the window does not
 open and you hear “This engine offers no tools of its own here.” That is
-what you hear with Ollama, and, in this version, with Claude on your own
-key too: its tools are listed in this chapter but the window does not
-yet offer them.</p>
+what you hear with anything on your own key, Ollama included. That goes
+for Claude too: its tools are listed above, but this version’s window
+does not yet offer them.</p>
 <h2 id="what-is-never-available-whatever-you-choose">What is never
 available, whatever you choose</h2>
 <p>No engine can push to a remote, publish a package, force anything

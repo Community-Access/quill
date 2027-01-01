@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 6: Formatting, headings and the Insert menu</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,17 +250,12 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-6-formatting-headings-and-the-insert-menu">Chapter 6:
 Formatting, headings and the Insert menu</h1>
-<p>The formatting keys are the ones you know from WordPad, and QUILL
-Lite makes each one write the right thing for the kind of document you
-are in. This chapter covers bold, lists and headings, how to hear that
-you are on a heading or in a list, how to skim a long document by
-folding it, and how to reshape it by moving whole sections. Then come
-links, and the Insert menu: the date, emoji, special characters, line
-breaks, and the Markdown and HTML tag pickers.</p>
+<p>The formatting keys are the ones you know from WordPad.
+<strong>Ctrl+B</strong> is bold, <strong>Ctrl+I</strong> is italic, and
+<strong>Ctrl+Alt+1</strong> to <strong>Ctrl+Alt+6</strong> are headings.
+To hear how the text under your cursor looks, press
+<strong>Ctrl+Shift+D</strong>.</p>
 <h2 id="formatting">Formatting</h2>
-<p>The formatting keys are the ones you know from WordPad. Ctrl+B is
-still bold, Ctrl+I is still italic. What changes is that QUILL Lite
-gives you the right kind of bold for the document you are in.</p>
 <h3 id="one-key-the-right-answer-for-your-document">One key, the right
 answer for your document</h3>
 <p>In a Markdown document, bold is two asterisks. In HTML it is a tag.
@@ -292,17 +293,10 @@ Headings work the same way.</p>
 </tr>
 </tbody>
 </table>
-<p>Here is how it feels in practice:</p>
-<ol type="1">
-<li>Select a word and press <strong>Ctrl+B</strong>. The word is wrapped
-in bold.</li>
-<li>Or press <strong>Ctrl+B</strong> with nothing selected. The markup
-goes in empty, and your cursor lands in the middle of it, so you can
-type the bold words straight away.</li>
-</ol>
-<p>In Markdown and HTML you hear what was written, for example “Bold in
-Markdown”. That tells you two asterisks appeared, which is what actually
-happened.</p>
+<p>Select a word and press <strong>Ctrl+B</strong> to make it bold. Or
+press <strong>Ctrl+B</strong> with nothing selected and type the bold
+words: your cursor is already in the right place. In Markdown and HTML
+you should hear what was written, for example “Bold in Markdown”.</p>
 <p>In HTML, bold is written as <code>&lt;strong&gt;</code> and italic as
 <code>&lt;em&gt;</code>. Screen readers can treat those as important
 text, which plain <code>&lt;b&gt;</code> and <code>&lt;i&gt;</code> do
@@ -312,9 +306,6 @@ not give them.</p>
 and you get <code>## Notes</code>. If an HTML heading has an
 <code>id=</code>, it is kept, so links pointing at that heading still
 work.</p>
-<p>Alignment, line spacing and font are for rich text only. If you try
-one in another kind of document, QUILL Lite tells you it cannot run
-there.</p>
 <h3 id="lists">Lists</h3>
 <p><strong>Ctrl+Shift+L</strong> works in rich text and in Markdown. It
 goes round in a circle, like WordPad’s list button: bulleted list,
@@ -326,8 +317,7 @@ themselves. In Markdown, QUILL Lite writes <code>- </code> or
 lines.</p>
 <h4 id="pressing-enter-in-a-list">Pressing Enter in a list</h4>
 <p>In a Markdown document, <strong>Enter</strong> keeps a list going,
-the way it does in QUILL and in other Markdown editors. QUILL Lite says
-what it did, because your screen reader only hears a new line:</p>
+and QUILL Lite says what it did:</p>
 <ul>
 <li><strong>Enter</strong> at the end of an item starts the next one
 with the next marker: a hyphen after a hyphen, <code>3. </code> after
@@ -354,30 +344,17 @@ you.</p>
 <p><strong>In plain text, only if you ask.</strong> Check
 <strong>Continue lists in plain text</strong> in <strong>Tools &gt;
 Preferences</strong> and the same happens in a <code>.txt</code> file or
-a new untitled document. It starts off, because in plain text a line
-that happens to begin with <code>1.</code> is as often a date or a
-version number as a list. It never happens in a source code or settings
-file, whatever the box says, and never in rich text, where
-<strong>Ctrl+Shift+L</strong> makes real lists and
-<strong>Enter</strong> is WordPad’s own.</p>
+a new untitled document. It starts off. It never happens in a source
+code or settings file. In rich text, <strong>Ctrl+Shift+L</strong> makes
+real lists and <strong>Enter</strong> continues them.</p>
 <h3 id="keys-that-only-work-in-rich-text">Keys that only work in rich
 text</h3>
-<p>Underneath, every QUILL Lite document uses the same Windows editing
-box that WordPad uses. That box has some keys of its own:
-<strong>Ctrl+U</strong> underlines, <strong>Ctrl+E</strong>,
-<strong>Ctrl+L</strong>, <strong>Ctrl+R</strong> and
-<strong>Ctrl+J</strong> change alignment, <strong>Ctrl+=</strong> and
-<strong>Ctrl+Shift+=</strong> raise and lower text, and there are a few
-more. In a rich text document they all work as you would expect.</p>
-<p>In a Markdown, HTML or plain document, those keys have nothing to do.
-So QUILL Lite catches them and tells you, once per key in each
-document:</p>
+<p>Underline, alignment and line spacing need a rich text document. In a
+Markdown, HTML or plain document, QUILL Lite changes nothing and tells
+you once per key:</p>
 <blockquote>
 <p>Underline has no meaning in a plain text document.</p>
 </blockquote>
-<p>After that, pressing the same key again stays quiet, so you are not
-told the same thing over and over. Your document is never changed behind
-your back.</p>
 <h3 id="the-formatting-keys-at-a-glance">The formatting keys at a
 glance</h3>
 <table>
@@ -433,15 +410,11 @@ glance</h3>
 The number in the menu is the number you press.</p>
 <h4 id="how-big-each-heading-is">How big each heading is</h4>
 <p>In rich text, a heading is bold text at its own size: 20, 16, 14, 12,
-11.5 and 10.5 point for levels 1 to 6. Ordinary text is 11 point. These
-are the same sizes QUILL uses, so when somebody opens your document in
-Word, the headings still look like headings. Every level has its own
-size, so QUILL Lite can always find every heading again.</p>
+11.5 and 10.5 point for levels 1 to 6. Ordinary text is 11 point.</p>
 <h4 id="taking-it-all-off-normal-text">Taking it all off: Normal
 Text</h4>
-<p><strong>Ctrl+Shift+N</strong> is Normal Text. It is the quick way
-back to plain, ordinary text when you are not sure what is applied. One
-press:</p>
+<p><strong>Ctrl+Shift+N</strong> is Normal Text, the quick way back to
+ordinary text. One press:</p>
 <ul>
 <li>takes off bold, italic, underline and strikethrough,</li>
 <li>puts the size back to ordinary body text,</li>
@@ -451,15 +424,12 @@ press:</p>
 </ul>
 <p>One <strong>Ctrl+Z</strong> puts it all back if you change your mind.
 The typeface stays as it is. To change that, use <strong>Format &gt;
-Editor Font</strong>. This is the same key Word uses for the same
-job.</p>
+Font for Selection…</strong> (<strong>Ctrl+Shift+F</strong>).</p>
 <p>In a Markdown or HTML document, <strong>Ctrl+Shift+N</strong> takes
 the heading marks off the line instead.</p>
 <h4 id="asking-what-is-here">Asking what is here</h4>
-<p><strong>Ctrl+Shift+D</strong> is the key worth remembering. It tells
-you what you are standing in, for example “Arial, 16 point, heading 2,
-bold”. When you cannot see the page, this is how you find out how your
-text looks.</p>
+<p><strong>Ctrl+Shift+D</strong> tells you how the text at your cursor
+looks, for example “Arial, 16 point, heading 2, bold”.</p>
 <h3 id="moving-between-headings">Moving between headings</h3>
 <table>
 <thead>
@@ -486,8 +456,8 @@ heading sizes listed above. In Markdown they find lines that start with
 not treated as a heading.</p>
 <h3 id="skimming-a-long-document-with-folding">Skimming a long document
 with folding</h3>
-<p>When a sighted person gets a long document, they scroll and glance to
-see what is in it. Folding gives you the same quick overview by ear.</p>
+<p>These keys move you through a long Markdown document a section at a
+time.</p>
 <table>
 <thead>
 <tr>
@@ -524,39 +494,19 @@ lines are under it, for example “Installing, expanded, 34 lines”.</li>
 </ol>
 <p>Folding never hides your text. A folded section reads exactly the
 same when you arrow through it, and Find still finds things inside it.
-Think of a fold as a note to yourself that says “I have dealt with this
-part”. You hear it as you pass by.</p>
-<p>Folding works in Markdown documents, where a heading line starting
-with <code>#</code> marks where each section begins.</p>
-<p>If you would like to practise this with the app guiding you, the
-tutorial <em>Skimming something long</em> walks through it step by
-step.</p>
+Use it to mark the parts you have dealt with.</p>
 <h3 id="hearing-that-you-are-on-a-heading">Hearing that you are on a
 heading</h3>
 <p>When you arrow onto a heading, QUILL Lite says the level, for example
 <strong>“Heading 2”</strong>.</p>
-<p>Your screen reader cannot tell you this in an editor, because Windows
-editing boxes have no way to mark a paragraph as a heading. So QUILL
-Lite says it for you, and keeps it short:</p>
-<ul>
-<li><strong>Just the level.</strong> Your screen reader is already
-reading the line, so you do not hear the words twice.</li>
-<li><strong>Once, when you arrive.</strong> Moving around inside the
-heading says nothing more. Leave and come back, and you hear it
-again.</li>
-<li><strong>In rich text and in Markdown alike.</strong></li>
-</ul>
-<p>When you apply a heading yourself, you hear that once, not twice. And
-opening a document whose first line is its title does not greet you with
-“Heading 1”.</p>
+<p>You hear just the level, once, when you arrive. Your screen reader
+reads the words. It works in rich text, Markdown and HTML.</p>
 <h4 id="turning-heading-announcements-off">Turning heading announcements
 off</h4>
-<p>Sometimes you just want to read a document as text. Press
-<strong>Ctrl+Alt+F3</strong> (<strong>View &gt; Announce
-Headings</strong>) to turn the heading cue off, and press it again to
-turn it back on. You hear which way it went: “Headings will not be
-announced”, or “Headings announced on arrival”. QUILL Lite remembers
-your choice, but it is meant to be flipped whenever you need it.</p>
+<p>Press <strong>Ctrl+Alt+F3</strong> (<strong>View &gt; Announce
+Headings</strong>) to turn the heading cue off, and again to turn it
+back on. You should hear “Headings will not be announced”, or “Headings
+announced on arrival”.</p>
 <h4 id="when-a--is-not-a-heading">When a # is not a heading</h4>
 <p>In a <code>.md</code> or <code>.txt</code> file, or a new document
 you have not named yet, a line starting with <code>#</code> is a
@@ -572,10 +522,6 @@ list</h3>
 <strong>“Bulleted list, 5 items”</strong>. Go a level deeper and you
 hear <strong>“Level 2, 3 items”</strong>. Arrow out and you hear
 <strong>“Out of list”</strong>.</p>
-<p>On a web page, your screen reader tells you about lists. In an
-editor, a list is just lines of text, so without this a nested outline
-would sound like a run of lines starting with a dash. You would be left
-counting spaces by ear to know the level.</p>
 <p>It works in Markdown and in HTML, for all three kinds of list:</p>
 <table>
 <thead>
@@ -618,47 +564,42 @@ is already reading each item.</li>
 <code>***</code>.</strong> Those are dividing lines, not lists.</li>
 <li><strong>Nothing inside a fenced code block.</strong> A
 <code>- </code> in a code sample is part of the sample.</li>
-<li><strong>Nothing in a plain text document.</strong> Ordinary writing
-is full of hyphens, and you do not want to hear about every one.</li>
+<li><strong>Nothing in a plain text document.</strong></li>
 </ul>
 <h4 id="turning-list-announcements-off">Turning list announcements
 off</h4>
 <p>Press <strong>Ctrl+Alt+F5</strong> (<strong>View &gt; Announce
-Lists</strong>). It has its own switch, separate from headings. When you
-are reorganising an outline, the levels help. When you are
-proof-reading, you may prefer quiet. You hear which way it went: “Lists
-will not be announced”, or “Lists announced as you enter them”.</p>
+Lists</strong>). You should hear “Lists will not be announced”, or
+“Lists announced as you enter them”.</p>
 <h4 id="which-item-you-are-on">Which item you are on</h4>
-<p>The spoken cue does not tell you which item you are on, because
-hearing that on every arrow press would be too much. The status bar’s
-List cell does. It says something like “Bulleted list, 4 of 9, level 2”,
-and you can check it whenever you like. Press <strong>Enter</strong> on
-that cell to turn the spoken list cue off and on.</p>
+<p>The List cell on the status bar (<strong>F6</strong>) tells you, for
+example “Bulleted list, 4 of 9, level 2”. Press <strong>Enter</strong>
+on that cell to turn the spoken list cue off and on.</p>
 <h3 id="all-of-them-at-once-the-heading-organizer">All of them at once:
 the Heading Organizer</h3>
 <p><strong>Alt+Shift+O</strong> opens <strong>Heading
 Organizer…</strong>: every heading in your document in one list. It is
-the easiest way to see and change the shape of a document, because the
-list reads the shape back to you as you work.</p>
+the easiest way to hear and change the shape of a document.</p>
 <ol type="1">
 <li>Arrow through the list. Each row says its level and its text, for
 example “Heading 2: Installing”.</li>
-<li>Press <strong>Tab</strong> to demote the heading you are on, or
-<strong>Shift+Tab</strong> to promote it.</li>
-<li>Use <strong>Move Up</strong> and <strong>Move Down</strong> to move
-a heading, together with everything under it, past its neighbour.</li>
-<li>Use <strong>Rename</strong> to change a heading’s words without
-moving it.</li>
-<li>Use <strong>Validate</strong> to check the result. It makes sure the
-document starts at Heading 1 and never skips a level on the way down,
-which is what screen readers rely on.</li>
-<li>Press <strong>Apply</strong> when you are happy.</li>
+<li>Press <strong>Alt+D</strong> (<strong>Demote</strong>) to make the
+heading one level deeper, or <strong>Alt+P</strong>
+(<strong>Promote</strong>) to make it one level shallower.</li>
+<li>Press <strong>Alt+U</strong> (<strong>Move Up</strong>) or
+<strong>Alt+W</strong> (<strong>Move Down</strong>) to move a heading,
+together with everything under it, past its neighbour.</li>
+<li>Press <strong>Alt+R</strong> (<strong>Rename…</strong>) to change a
+heading’s words.</li>
+<li>Press <strong>Alt+V</strong> (<strong>Validate</strong>) to check
+that no heading level is skipped.</li>
+<li>Choose <strong>Apply</strong> when you are happy.</li>
 </ol>
 <p>Beside the list there is a preview of the section under the heading
 you are on, which helps when two headings have similar names.</p>
 <p>Nothing changes in your document until you press
 <strong>Apply</strong>. Everything you did counts as one change, so one
-<strong>Ctrl+Z</strong> puts it all back. QUILL has the same window.</p>
+<strong>Ctrl+Z</strong> puts it all back.</p>
 <p>The Heading Organizer works in Markdown, HTML and rich text
 documents. In rich text it moves each heading with its formatting, so
 bold and sizes come along.</p>
@@ -699,31 +640,24 @@ headings one at a time (Format &gt; Structure)</h3>
 </tr>
 </tbody>
 </table>
-<p>These keys save you from cutting and pasting to reorganise a
-document. Selecting a section by hand means finding exactly where it
-ends by ear, which is easy to get wrong. <strong>Alt+Shift+Up</strong>
-moves the whole section in one press and tells you what happened.</p>
 <p>A “section” is the heading you are in plus everything under it, down
 to the next heading at the same level or higher. So moving a Heading 2
 brings its Heading 3s along with it.</p>
 <h4 id="where-a-moved-section-lands">Where a moved section lands</h4>
-<p>The move keys always move. If there is no heading at the same level
-next to yours, the section simply trades places with whatever is next to
-it, the same way Word’s outline view does on these keys. The first
-section inside a parent moves up above the parent’s own heading.</p>
+<p>If there is no heading at the same level next to yours, the section
+trades places with whatever is next to it. The first section inside a
+parent moves up above the parent’s own heading.</p>
 <p>A moved section keeps its level. Press the other key and you are back
 exactly where you started. To change a level, use
 <strong>Alt+Shift+Left</strong> and <strong>Alt+Shift+Right</strong>.
 You can move a section and then promote it.</p>
 <p>You hear where the section ended up, for example <em>“Section moved
-below Soup. Now 2 of 3 at this level.”</em> That tells you where it sits
-in the outline, which your screen reader cannot tell you.</p>
+below Soup. Now 2 of 3 at this level.”</em></p>
 <p>Sometimes a section has nowhere to go. In a document where every
 heading sits inside the one before it, everything below you is inside
 your own section. QUILL Lite tells you so and suggests what to do:
 <em>“Bottom of Heading 1. Everything below is inside this section.
-Alt+Shift+Left promotes Heading 3 to make it a sibling.”</em> The key it
-names is your own, so it is still right if you have changed it.</p>
+Alt+Shift+Left promotes Heading 3 to make it a sibling.”</em></p>
 <h4 id="select-section-altshiftf5">Select Section (Alt+Shift+F5)</h4>
 <p><strong>Alt+Shift+F5</strong> selects the section you are in, with
 every subsection, stopping just before the blank line that separates it
@@ -732,14 +666,12 @@ from the next one. Then press <strong>Ctrl+X</strong> and
 document, in another document, or in another program.</p>
 <p>You hear how much you selected, for example <em>“Selected Bread and 1
 section under it, 7 lines”</em>, or <em>“Selected Bread, 4 lines”</em>
-when nothing is nested inside. That answers the question “did it take
-the sub-headings too?”</p>
+when nothing is nested inside.</p>
 <h4 id="move-section-to-ctrlaltshiftf5">Move Section To…
 (Ctrl+Alt+Shift+F5)</h4>
-<p>Pressing <strong>Alt+Shift+Up</strong> forty times is no way to move
-a section across a long document. <strong>Ctrl+Alt+Shift+F5</strong>
-asks where you want it to go instead. It asks two questions, each
-answered from a list you can type into.</p>
+<p>To move a section a long way, press
+<strong>Ctrl+Alt+Shift+F5</strong> and say where it should go. It asks
+two questions, each answered from a list.</p>
 <ol type="1">
 <li><strong>Which heading?</strong> Every heading in the document, in
 order, one per row, for example <code>3 of 7, level 2 - Bread</code>.
@@ -764,14 +696,13 @@ level.”</em></p>
 <li><strong>A section cannot move inside itself.</strong> If you pick a
 heading that sits under the one you are moving, you hear <em>“Sourdough
 is inside Bread, so Bread cannot move into it. Promote Sourdough first
-if you want them side by side.”</em> Those headings stay in the list, so
-you are never left wondering where one went.</li>
+if you want them side by side.”</em></li>
 <li><strong>Nothing goes deeper than Heading 6</strong>, because
 Markdown has no deeper level. It tells you so and offers <strong>After
 it</strong> instead.</li>
 </ul>
-<p>Press <strong>Escape</strong> at either question to change nothing.
-Nothing is announced, because nothing happened.</p>
+<p>Press <strong>Escape</strong> at either question to change
+nothing.</p>
 <h4 id="good-to-know-about-all-six-keys">Good to know about all six
 keys</h4>
 <ul>
@@ -781,16 +712,11 @@ never turns into ordinary text.</li>
 document</strong>, where the heading is written in the text. In rich
 text a heading is a font size, so there is nothing to move, and QUILL
 Lite tells you so. Promoting and demoting work in both.</li>
-<li><strong>These keys are the same in QUILL.</strong> Learn them once
-and they work in both editors, and you hear the same words in each.</li>
 </ul>
-<p>The tutorial <em>Skimming something long</em> ends with rearranging a
-document, if you would like to try these keys with some guidance.</p>
 <h3 id="checking-off-tasks">Checking off tasks</h3>
 <p>A task list is a list whose items start with a box:
 <code>- [ ]</code> for something to do and <code>- [x]</code> for
-something done. Plans written by AI (artificial intelligence) are full
-of them, and <strong>Ctrl+Alt+I</strong> (<strong>Markdown
+something done. <strong>Ctrl+Alt+I</strong> (<strong>Markdown
 Tag…</strong>) can insert one.</p>
 <p>Put the cursor on a task and press <strong>Ctrl+Alt+Enter</strong>
 (<strong>Format &gt; Toggle Task Done</strong>) to check it. Press it
@@ -798,8 +724,7 @@ again to uncheck it. You hear what changed and how many tasks in that
 list are done, for example “Checked: Write the tests. 3 of 7 tasks
 complete.” Select several tasks first to check them all at once.
 <strong>Ctrl+Z</strong> takes it back. On a line that is not a task,
-QUILL Lite says so and changes nothing. This is the same key as in
-QUILL.</p>
+QUILL Lite says so and changes nothing.</p>
 <h2 id="links">Links</h2>
 <p>To add a link, press <strong>Ctrl+K</strong>. A box opens asking for
 the address and the words to show.</p>
@@ -864,20 +789,15 @@ do</td>
 </tr>
 </tbody>
 </table>
-<p>Insert sits just before Format on the menu bar, the same as in Word.
-You put something in, then you format it.</p>
 <h3 id="emoji-alt">Emoji (Alt+.)</h3>
 <p>Press <strong>Alt+.</strong> to open the emoji picker. You can search
 by name, by keyword, by what it looks like, or by a typed smiley:
 <code>:)</code> finds the smiling face and <code>&lt;3</code> finds the
 heart. Or you can browse by category, starting with
 <strong>Favourites</strong> and <strong>Recent</strong>.</p>
-<p>Every emoji has a written description of what it shows. You arrow
-through a list, and the description sits in a pane beside it, so you
-know exactly what you are about to send.</p>
-<p>When you insert one, QUILL Lite says its name. Screen readers do not
-all read emoji the same way, and some say nothing at all, so this is how
-you know it went in.</p>
+<p>Each emoji has a written description, in a pane beside the list, so
+you know exactly what you are about to send. When you insert one, you
+should hear its name.</p>
 <p>Emoji work in every kind of document, rich text included.</p>
 <h3 id="the-two-tag-pickers">The two tag pickers</h3>
 <p>There are two tag pickers, one for Markdown and one for HTML.</p>
@@ -921,11 +841,6 @@ finished form controls. Choose <strong>Form field: dropdown</strong> and
 you get the label, a <code>for</code> that matches the field’s
 <code>id</code>, the <code>&lt;select&gt;</code>, and three
 <code>&lt;option&gt;</code>s, all at once.</p>
-<p>This saves you the fiddly part. The connections between a label and
-its field are invisible on the page. A missing <code>for</code>, a radio
-group without a shared <code>name</code>, or two fields with the same
-<code>id</code> all look fine until somebody tries to use the form.
-These fields arrive with all of that already done.</p>
 <table>
 <thead>
 <tr>
@@ -1008,8 +923,6 @@ checks your document first. If you insert a second email field, its
 <code>id</code> is <code>email-2</code>, so the two fields never get
 mixed up.</li>
 </ul>
-<p>The bare tags are all still in the list, just below the form fields,
-for when a single tag is what you want.</p>
 <h3 id="typing-things-there-is-no-key-for">Typing things there is no key
 for</h3>
 <p><strong>Insert &gt; Special Character…</strong>
@@ -1043,11 +956,8 @@ shows the same detail <strong>Character Details…</strong> gives for a
 character already in your document. The code point is handy when two
 names sound alike: “Thin space” is U+2009 and “Hair space” is
 U+200A.</p>
-<p>Press <strong>Enter</strong> to insert the character you are on.
-QUILL Lite then tells you what it put in, for example “Inserted, U+2014
-Em dash”. Many of these characters are invisible on the page, so hearing
-it is how you know it worked.</p>
-<p>QUILL has the same picker, on the same key.</p>
+<p>Press <strong>Enter</strong> to insert the character you are on. You
+should hear what went in, for example “Inserted, U+2014 Em dash”.</p>
 <h3 id="starting-a-new-page">Starting a new page</h3>
 <p><strong>Insert &gt; Page Break</strong> (<strong>Ctrl+Enter</strong>,
 the same key as in Word) starts a new page at the cursor. In a Word or
@@ -1056,41 +966,28 @@ it is still there when you save the file and open it again. In a
 Markdown document QUILL Lite puts the line <code>::: pagebreak</code> on
 its own line, and the break takes effect when you export to a format
 that has pages, such as Word or PDF. A plain text document has no pages,
-so QUILL Lite tells you that instead of doing nothing.</p>
+and QUILL Lite tells you so.</p>
 <h3 id="ending-a-line-without-starting-a-paragraph">Ending a line
 without starting a paragraph</h3>
 <p><strong>Insert &gt; Line Break</strong>
 (<strong>Shift+Enter</strong>, the same key as in Word) ends the line
 you are on and starts a new one, without starting a new paragraph.</p>
-<p>This matters mostly in Markdown. A blank line between two lines makes
-two paragraphs, usually with a gap between them. A line break keeps them
-in the same paragraph, one under the other. That is what you want for an
-address, a poem, or a few short lines that belong together.</p>
-<p>QUILL Lite writes the break the way the <strong>Markdown line break
-style</strong> setting says, and tells you which one it used. The
-standard choice is a backslash at the end of the line. The other choice
-is two spaces at the end of the line, which you cannot see or hear, and
-which some programs remove when they save. If you have ever added two
-spaces to the end of a line and nothing happened, that is probably
-why.</p>
-<p>QUILL has the same command on the same key.</p>
+<p>Use it for an address, a poem, or a few short lines that belong
+together.</p>
+<p>In Markdown, QUILL Lite puts a backslash at the end of the line,
+which is how Markdown marks a line break, and tells you so.</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
 <p>The formatting keys write the right thing for each kind of document.
-<strong>Ctrl+Shift+N</strong> takes all formatting off, and
-<strong>Ctrl+Shift+D</strong> tells you what formatting you are standing
-in. You can move between headings, hear when you arrive on a heading or
-walk into a list, skim with folding, and reshape a document with the
-Heading Organizer and the Structure keys. <strong>Ctrl+K</strong> adds a
-link written the right way for your document. The Insert menu puts in
-the date, emoji, special characters, line breaks and Markdown or HTML
-tags, and tells you what went in each time.</p>
-<p>For a guided walk through headings, folding and rearranging, try the
-tutorial <em>Skimming something long</em>. To see how the kind of
-document changes what these keys write, try <em>Four kinds of document,
-and how to say which</em>.</p>
-<p>Next, Chapter 7, Checking your writing, covers spelling, the
-thesaurus and the dictionary.</p>
+<strong>Ctrl+Shift+D</strong> tells you what formatting you are in,
+<strong>Ctrl+Shift+N</strong> takes it all off, and
+<strong>Alt+Shift+O</strong> shows every heading in one list.
+<strong>Ctrl+K</strong> adds a link, and <strong>Alt+I</strong> opens
+the Insert menu for everything else.</p>
+<p>For practice, Help &gt; Tutorials (<strong>Ctrl+Alt+F1</strong>) has
+<em>Skimming something long</em> and <em>Four kinds of document, and how
+to say which</em>.</p>
+<p>Next, Chapter 7, Checking your writing.</p>
 <hr />
 <ul>
 <li>Previous: <a

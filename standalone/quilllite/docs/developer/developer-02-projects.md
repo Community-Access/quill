@@ -1,11 +1,7 @@
 # Chapter 2: Opening a project, and the project boundary
 
-## What this chapter covers
-
-A project is a folder. This chapter covers opening one and closing it, the
-Project part of the status bar, what changes about `Ctrl+3` while a project
-is open, and the boundary: exactly what the agent may see inside your folder,
-what it never sees, and how much it reads at a time.
+A project is a folder. Here is how to open and close one, and exactly what the
+agent may see inside it.
 
 ## A project is just a folder
 
@@ -88,12 +84,17 @@ undo, or sent. That includes:
   `token.json` and `tokens.json`;
 - `.npmrc`, `.pypirc`, `.netrc`, `_netrc`, `.git-credentials` and
   `.htpasswd`;
+- Docker's registry logins, `.docker/config.json`;
+- Terraform state and variable files: `*.tfstate`, `*.tfstate.backup`,
+  `*.tfvars` and `*.tfvars.json`;
+- ASP.NET's per-environment settings, `appsettings.*.json`; the shared
+  `appsettings.json` stays readable;
 - everything inside `.ssh`, `.aws`, `.gnupg`, `.azure` and git's own `.git`
   folder.
 
-When a listing skips some, the agent is told how many: "3 files hidden by
-QUILL because they look like secrets; ask the person if you need what is in
-them." So it knows something is there, and asks you rather than guessing.
+When a listing skips some, the agent is told how many: "3 files hidden because
+they look like secrets; ask the person if you need what is in them." So it
+knows something is there, and can ask you.
 
 On top of that, every excerpt of a file that is sent is scrubbed for keys and
 tokens that live in ordinary files.

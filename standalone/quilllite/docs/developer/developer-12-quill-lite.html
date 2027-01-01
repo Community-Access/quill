@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 12: QUILL Lite differences</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,17 +250,13 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-12-quill-lite-differences">Chapter 12: QUILL Lite
 differences</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>Project tasks in QUILL Lite are the same feature as in QUILL, built
-from the same code: the same windows, the same words, the same rules.
-This chapter lists the few places the two editors differ, so you can
-move between them without surprises.</p>
+<p>Project tasks in QUILL Lite are the same feature as in QUILL, with
+the same windows, words and rules. These are the few differences.</p>
 <h2 id="the-same-in-both">The same in both</h2>
 <ul>
 <li>Every window in Chapter 15, with the same controls and the same
 access keys.</li>
-<li>Every sentence you hear: QUILL and QUILL Lite cannot word the same
-moment two ways, because both read their sentences from one place.</li>
+<li>Every sentence you hear in them.</li>
 <li>The engines, the project boundary, the permissions, the never list,
 the allow list and the bypass, the checkpoints and Undo Last Turn, the
 agent notes question, coach mode, the transcript and the command
@@ -348,11 +350,10 @@ Project…</td>
 on the QUILL key: <code>Ctrl+Shift+Grave, K</code> and
 <code>Ctrl+Shift+Grave, U</code>.</li>
 <li><strong>In QUILL Lite,</strong> none of the project commands has a
-key of its own. No chord was free in both editors. You rarely need one:
-<code>Ctrl+3</code> opens the task whenever a project is open, and the
-task window has a key for everything in it. Each menu row has an access
-letter, and the Command Palette (<code>Ctrl+Shift+P</code>) finds them
-all by name.</li>
+key of its own. You rarely need one: <code>Ctrl+3</code> opens the task
+whenever a project is open, and the task window has a key for everything
+in it. Each menu row has an access letter, and the Command Palette
+(<code>Ctrl+Shift+P</code>) finds them all by name.</li>
 </ul>
 <p>In either editor, you can give any of the commands a key of your
 own.</p>
@@ -373,14 +374,11 @@ TOML and YAML files in place; QUILL Lite reloads any plain text
 window.</p>
 <h2 id="what-quill-lite-does-not-have">What QUILL Lite does not
 have</h2>
-<p>QUILL Lite is the editor-only sibling, so the developer tools that
-are not about editing are QUILL’s alone: Local Git and worktrees, GitHub
-and Codespaces, editing over SSH, the Developer Console, Word
-Prediction, shell integration and Validate Agents. QUILL Lite has the
-folder search, encodings and line endings, document language, folding,
-line comments and the indentation tools (Chapter 11).</p>
-<p>QUILL Lite is never ahead of QUILL: anything it gains for coding,
-QUILL gains in the same change.</p>
+<p>These are in QUILL only: Local Git and worktrees, editing over SSH,
+the Developer Console, shell integration and Validate Agents.</p>
+<p>QUILL Lite does have the folder search, encodings and line endings,
+document language, folding, line comments, the indentation tools, Word
+Prediction on <code>Ctrl+.</code> and language servers (Chapter 11).</p>
 <h2 id="where-to-next">Where to next</h2>
 <ul>
 <li>Previous: <a href="developer-11-code-editing.html">Chapter 11: Code

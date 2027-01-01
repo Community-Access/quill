@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 1: Turning on the Developer profile</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,12 +250,8 @@
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-1-turning-on-the-developer-profile">Chapter 1: Turning
 on the Developer profile</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>Nothing in this manual appears until you ask for it. This chapter
-shows you how to turn the coding tools on in QUILL and in QUILL Lite,
-what the Developer profile changes area by area, how to get the tools
-without the rest of the profile, and what happens when you turn them off
-again.</p>
+<p>Nothing in this manual appears until you ask for it. Here is how to
+turn the coding tools on, and off again, in QUILL and in QUILL Lite.</p>
 <h2 id="why-there-is-a-profile-at-all">Why there is a profile at
 all</h2>
 <p>Most people who use QUILL write letters, posts and books. They never
@@ -272,9 +274,6 @@ the list.</li>
 <li><strong>Tools &gt; Customize and Support &gt; Profiles and
 Features…</strong>, then choose <strong>Developer</strong>.</li>
 </ul>
-<p>The profile used to be called Developer and Power Text. Your saved
-settings still know it by its old id, so nothing you set before is
-lost.</p>
 <p><strong>Full Quill</strong> turns the coding tools on too, because
 its promise is everything.</p>
 <h3 id="only-the-coding-tools-without-the-rest-of-the-profile">Only the
@@ -289,7 +288,7 @@ can never half turn them on by accident.</p>
 <p>Open <strong>Tools &gt; Customize Features…</strong>
 (<code>Ctrl+Alt+F10</code>) and choose the <strong>Developer</strong>
 profile. It is Recommended plus one area, <strong>Coding: project tasks
-with an AI</strong>: twenty of the 24 areas.</p>
+with an AI</strong>: 22 of the 27 areas.</p>
 <p>To keep your current profile and add coding alone, check
 <strong>Coding: project tasks with an AI</strong> in the same
 window.</p>
@@ -306,10 +305,9 @@ profile leaves that area off, as Recommended does. So in QUILL Lite,
 check <strong>AI help</strong> in Customize Features as well. Until you
 do, a project task says “AI help is switched off. Turn it on in Tools,
 Customize Features.”</p>
-<p>The area’s name talks about QUILL’s servers because that is where the
-free AI sends your text. A project task never runs on the free AI. With
-GitHub Copilot, Codex or your own key, your text goes to that service
-and not to QUILL’s.</p>
+<p>A project task never runs on the free AI, so its text does not go to
+QUILL’s servers. It goes to the AI you chose: your ChatGPT plan, GitHub
+Copilot, Codex or your own key.</p>
 <h2 id="in-quill-use-artificial-intelligence-must-be-on">In QUILL, Use
 Artificial Intelligence must be on</h2>
 <p>QUILL has one switch for all of its AI: <strong>AI &gt; Use
@@ -326,29 +324,24 @@ Task, Review Changes, Run This Command?, Undo Last Agent Turn, Stop
 Agent, Explain Last Turn, coach mode, the transcript and command output,
 Commands Allowed in This Project, and Engine Tools for This Project.
 Chapters 2 to 10 are about these.</li>
-<li><strong>Local Git.</strong> Everything under <strong>Tools &gt; Git
-and GitHub &gt; Local Git</strong>: Uncommitted Changes, Switch Branch,
-stashes, bisect, Resolve Conflicts, Interactive Rebase, and Worktrees.
-Who Changed This Line? needs the profile too; it is on <strong>GitHub
-&gt; From This Line</strong>.</li>
-<li><strong>GitHub.</strong> Opening and saving files on GitHub, the
-GitHub Items viewer, the repository administration commands under
-<strong>Tools &gt; Git and GitHub &gt; GitHub</strong>, and Codespaces.
-These need <strong>GitHub Remote Access</strong>, which depends on
-Developer Tools.</li>
+<li><strong>Local Git.</strong> Everything under <strong>Tools &gt;
+Local Git</strong>: Uncommitted Changes, Switch Branch, stashes, Who
+Changed This Line?, bisect, Resolve Conflicts, Interactive Rebase, and
+Worktrees.</li>
 <li><strong>The Developer Console,</strong> the Python and TypeScript
 consoles under <strong>Tools &gt; Advanced &gt; Developer
 Console</strong>.</li>
-<li><strong>Word Prediction</strong> (<code>Ctrl+.</code>), which is on
-but quiet in the Developer profile.</li>
+<li><strong>Word Prediction As You Type</strong>, which is on but quiet
+in the Developer profile. Word Prediction itself (<code>Ctrl+.</code>)
+is in every profile.</li>
 <li><strong>Validate Agents,</strong> the agent standards check, reached
 from an agent in the AI Library.</li>
 </ul>
-<p>The Developer profile also keeps what Developer and Power Text always
-had: regular expressions, formatting, macros, links, document analysis,
-OCR, shell integration and the Keymap Editor on; Read Aloud, watch
-folders, the character inspector and cleanup on but quiet. “Quiet” means
-the feature works and stays out of the way.</p>
+<p>The Developer profile also has regular expressions, formatting,
+macros, links, document analysis, OCR, shell integration and the Keymap
+Editor on; Read Aloud, watch folders, the character inspector and
+cleanup on but quiet. “Quiet” means the feature works and stays out of
+the way.</p>
 <h3 id="in-quill-lite">In QUILL Lite</h3>
 <p>The Developer profile adds the <strong>Coding</strong> area. These
 commands appear, and leave again when you choose another profile:</p>
@@ -362,8 +355,8 @@ Output.</li>
 <li><strong>Tools &gt; AI:</strong> Do a Project Task…, Explain Last
 Turn and Engine Tools for This Project…</li>
 </ul>
-<p>QUILL Lite has no Git, GitHub, SSH or Developer Console. Chapter 12
-has the rest of the differences.</p>
+<p>QUILL Lite has no Git, SSH or Developer Console. Chapter 12 has the
+rest of the differences.</p>
 <h3 id="the-tutorial">The tutorial</h3>
 <p>Both editors’ Tutorials windows gain a Coding track, “Coding, in the
 Developer profile”, with one lesson: <strong>Your first project

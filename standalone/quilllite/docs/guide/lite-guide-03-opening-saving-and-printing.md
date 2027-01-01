@@ -1,12 +1,9 @@
 # Chapter 3: Opening, saving and printing
 
-QUILL Lite makes you one promise: open a file, change nothing, save it, and
-you get exactly the file you started with. This chapter is about that promise
-and everything around it. You will meet the four kinds of document and learn
-how to tell QUILL Lite which one you mean. Then you will see what happens when
-you save, how your work is kept safe if the computer stops, and how to get an
-earlier version back. Last come the documents QUILL Lite offers you when it
-starts, and printing.
+**Ctrl+O** opens a file and **Ctrl+S** saves it. If you open a file, change
+nothing and save it, you get exactly the file you started with.
+
+Every document is one of four kinds, and that is the best place to start.
 
 ## Four kinds of document
 
@@ -132,8 +129,7 @@ heading keeps its own line, a list item keeps its own line, and each row of a
 table stays one line with its numbers in order. Pictures do not come through at
 all. A page set in two clear columns is read down the first column and then the
 second; a page with three columns, or columns wrapped around pictures, can still
-come out mixed. Those are the limits of reading a PDF's text, and QUILL has the
-same ones.
+come out mixed.
 
 QUILL Lite reads the first 200 pages of a very long PDF, and tells you when it
 stopped early.
@@ -184,7 +180,7 @@ What QUILL Lite itself says never includes it. When a message quotes text
 across a page break, such as the first words of a selection that starts at the
 bottom of one page, the page break is read as a pause, the same as a new line, and
 the status bar shows it the same way. **Ctrl+Shift+C** on it says "Page
-break", where it used to say "Unnamed character".
+break".
 
 What your screen reader says as you arrow onto it is up to the screen reader:
 some say nothing, some say "page break", and some may say "form feed". If
@@ -365,16 +361,7 @@ Word `.docx` is different: it opens to edit, as rich text, and saves as Word
 (see *Word documents* below). Press **Ctrl+O**, and in the file type list
 choose "Older Word, Excel and PowerPoint, opened as text", or just pick the
 file from "All supported files". You can also drag one onto the window, or
-open it from Recent Documents. Nothing is downloaded first, and nothing is
-uploaded: QUILL Lite uses the same readers as QUILL.
-
-These are QUILL's own readers, and they are always used first, in the same
-order QUILL uses. They open a Word file in about a second, and a slide show in
-less, even the first time after you start QUILL Lite. Only if QUILL's own reader cannot read
-a file, or finds no text in it, does QUILL Lite try a second reader
-(MarkItDown) where one is installed; QUILL Lite's own installer does not
-include it, so for most people that second try never happens and the sentence
-you hear explains what was wrong with the file.
+open it from Recent Documents. Nothing is downloaded, and nothing is uploaded.
 
 It opens these kinds of file:
 
@@ -391,7 +378,7 @@ It opens these kinds of file:
 A Word file opened as text (a `.docm`, or a `.docx` you chose to open for
 reading) comes through without its formatting, but its highlights are not lost: QUILL Lite reads them from the file itself (`.docx`
 and `.docm`) and takes you to them. They are on **Navigate > Highlighted
-Passages**, on the same keys as in QUILL:
+Passages**:
 
 - **Next Highlighted Passage** (**Alt+PageDown**) puts the cursor at the start
   of the next highlighted passage and says its colour, where it is in the count
@@ -423,8 +410,7 @@ listed, because that text is not in the editor; nor is paragraph shading.
   hear the right number on each line. An equation comes through as text, the
   way an equation is written in Markdown: "Pythagorean theorem:
   \(a^{2}+b^{2}=c^{2}\)", where `^{2}` means "squared" and `\(` and `\)` mark
-  where the equation starts and ends. (Before October 2026 equations were
-  left out without a word.)
+  where the equation starts and ends.
 - **Excel:** each sheet starts with a heading, "Sheet: Budget", and its cells
   follow as a text table whose first row is the header row. Dates read as
   dates and numbers as you would say them. A very large sheet is read up to
@@ -470,17 +456,10 @@ checker's language. Press **Ctrl+,** for **Preferences**, then **Alt+L** for
 **Spelling and document language**. See [Chapter 11](lite-guide-11-making-quill-lite-yours.html#spelling-and-autocorrect).
 Saving over an existing Word file keeps that file's language.
 
-Since October 2026 QUILL Lite **edits** Word documents. Open a `.docx` and it
+QUILL Lite **edits** Word documents. Open a `.docx` and it
 arrives as rich text, with its headings, lists, bold and links shown formatted;
-change it; press **Ctrl+S**; and what is written is a real Word document that
-Word, and anyone you send it to, opens as one. QUILL Lite does this with
-QUILL's own Word code, the same code QUILL's File > Open and Save use, so the
-two programs open, ask, back up and save a Word document in exactly the same
-way.
-
-This section covers what opens, what is kept, the question you are sometimes
-asked, the backup, tables, saving, and the limits. A worked example is at the
-end.
+change it; press **Ctrl+S**; and what is written is a real Word document. A
+worked example is at the end of this section.
 
 ### What opens as a Word document
 
@@ -489,21 +468,13 @@ end.
   and press **Enter**. Dragging the file onto the window, Recent Documents and
   opening it from File Explorer all do the same.
 - A `.docm` (a Word file with macros), a `.doc` from Word 97-2003 and an
-  OpenDocument `.odt` still open as **text**, read only, as described in
+  OpenDocument `.odt` open as **text**, as described in
   *Opening Word, Excel and PowerPoint files* above. A `.docm` is not edited
   because saving it would drop its macros, and Word refuses a `.docm` without
   them.
 - The file is read in the background, so the window keeps answering. You hear
   "Opening report.docx", and when it is ready, "Opened as Rich Text. Headings
   and bold are shown formatted."
-
-Word editing works in every copy of QUILL Lite, installed or portable, since
-the builds of 17 October 2026. Earlier test builds of the *installed* copy
-were missing a part Word editing needs, so they opened every `.docx` as text;
-the portable copy was not affected. If a copy were ever to lose that part
-again, a `.docx` would open as text, as described above, and **Ctrl+S** would
-offer Save As, so nothing would be lost. QUILL Lite's build checks for exactly
-this and refuses to finish, so it should never happen to you.
 
 ### What is kept
 
@@ -522,9 +493,11 @@ you save:
 
 Some things in a Word document cannot be shown in QUILL Lite's editor, so a
 save cannot carry them: pictures, comments, tracked changes, headers and
-footers, footnotes and endnotes, more than one section, and a table's own
-formatting, such as merged cells, borders and shading. QUILL Lite looks for
-these before it opens the file, and if it finds any it asks you first.
+footers, footnotes and endnotes, more than one section, form fields (Word's
+content controls, whose words are kept), and a table's own formatting, such as
+merged cells, borders and shading. QUILL Lite looks for these before it opens
+the file, and if it finds any it asks you first. It also asks whenever the
+document has a table, even a plain one.
 
 ### The question, when a document has things a save would drop
 
@@ -653,15 +626,13 @@ would still be in that copy.
 ## Importing and converting a document
 
 **File > Import / Convert Document (OCR)...** turns a document, or a picture
-of a page, into new text you can edit. It is QUILL's command, with QUILL's
-readers and QUILL's words, on QUILL Lite's File menu. It has no shortcut key,
-as in QUILL: press **Alt+F**, then **I**. It is also in the command palette.
+of a page, into new text you can edit. It has no shortcut key: press
+**Alt+F**, then **I**. It is also in the Command Palette.
 
 It reads:
 
 - **Word, Excel, PowerPoint and OpenDocument files** (`.docx`, `.doc`, `.xlsx`,
-  `.xls`, `.pptx`, `.ppt`, `.odt`, `.ods`, `.odp`), with QUILL's own readers,
-  the same ones Ctrl+O uses;
+  `.xls`, `.pptx`, `.ppt`, `.odt`, `.ods`, `.odp`);
 - **web pages, e-books and CSV files** (`.html`, `.htm`, `.epub`, `.csv`), which
   Ctrl+O would open as their raw markup or as a table of commas;
 - **PDFs**, from their own text, the same way Ctrl+O reads them;
@@ -715,11 +686,10 @@ already has, which reads the languages installed in Windows Settings; if
 QUILL's own OCR engine, Tesseract, is installed, QUILL Lite uses that instead,
 because it can say how sure it is ("Confidence 84 out of 100"). OCR makes
 mistakes: check the text, and spell check helps. If this computer has no OCR at
-all, QUILL Lite says so and opens nothing. Unlike QUILL, QUILL Lite never
-offers to download an OCR engine and has no cloud OCR.
+all, QUILL Lite says so and opens nothing.
 
 In the result, each page starts with a marker line such as
-`<!-- Page 2 -->`, as in QUILL, so **Ctrl+F** for "Page 2" finds it. When you
+`<!-- Page 2 -->`, so **Ctrl+F** for "Page 2" finds it. When you
 want a scanned PDF with real pages instead, so the Page part and Go To's Page
 list work, open it with **Ctrl+O**: it asks the same OCR question.
 
@@ -734,8 +704,7 @@ list work, open it with **Ctrl+O**: it asks the same OCR question.
 - If you **close the window** while a conversion is still running, the
   conversion stops, and nothing opens.
 
-Any failure is a box you must dismiss, with the reason in it, because it cost
-you the thing you asked for.
+If anything fails, a box opens with the reason in it.
 
 ## Saving
 
@@ -819,9 +788,6 @@ the file**:
   so a program that writes a file in several steps is dealt with once. The
   default is 750.
 
-These are QUILL's settings too, with the same names, and QUILL asks the same
-question.
-
 ### Save checks once more
 
 Right before **Ctrl+S** writes your file, QUILL Lite checks the file on disk
@@ -836,13 +802,10 @@ asks instead of writing over that change:
 - **Overwrite** saves your version over theirs.
 - **Cancel**, or Escape, saves nothing.
 
-QUILL asks the same question.
-
 ### How this file is written: encoding and line endings
 
 **Tools > File Encoding and Line Endings...** (**Ctrl+Alt+E**) is one window
-for both of those things. It is the same window QUILL opens from **File > File
-Format...**. Nothing in it is applied until you save, and the window tells you
+for both of those things. Nothing in it is applied until you save, and the window tells you
 so.
 
 #### Encoding
@@ -882,7 +845,7 @@ encoding you picked, QUILL Lite says so and leaves your document alone.
 
 After a reopen the file saves back in that same encoding. To turn it into UTF-8
 instead, open this window again, choose UTF-8, and save. The button is there for
-a plain text file you opened from disk; QUILL has the same one.
+a plain text file you opened from disk.
 
 ### When a character will not fit
 
@@ -954,10 +917,9 @@ saved as `notes.md`.
 
 **Word documents.** A rich text window saves a real Word document: type
 `minutes.docx`, or choose **Word document (*.docx)** in Save as type (see
-*Word documents*, above). Until October 2026 a name ending in `.docx` got
-plain text written under it, which made a file Word refuses to open, so a
-plain text window is still refused, and so is every other Word ending
-(`.docm`, `.dotx`, `.dotm`). QUILL Lite shows a short message instead and
+*Word documents*, above). A plain text window cannot be saved under a name
+ending in `.docx`, because Word would refuse to open it, and no window can be
+saved with the other Word endings (`.docm`, `.dotx`, `.dotm`). QUILL Lite shows a short message instead and
 writes nothing:
 
 > QUILL Lite saves Word documents from rich text, so minutes.docx was not
@@ -1018,10 +980,7 @@ QUILL Lite does not close, and nothing in your documents changes. Restart your
 screen reader when you are ready; within half a minute QUILL Lite says, for
 example, "NVDA is running again."
 
-QUILL has had this protection for some time; QUILL Lite now uses the same
-code, so the two behave the same. There is nothing to turn on: it only ever
-writes spare copies, which a normal close throws away, and it says nothing
-unless a screen reader has really stopped.
+There is nothing to turn on.
 
 #### What you are offered, and what is tidied away
 
@@ -1070,7 +1029,7 @@ one document it names the document and when its copy was made, like "Recovered
 notes.txt, as it was today at 2:02 PM. It is not saved yet." For several, it
 names each one. If one of them could not be brought back, its own window says
 so, and the sentence counts only the ones that did: "Recovered 1 of 2:
-notes.txt." QUILL says the same sentence after its own crash recovery.
+notes.txt."
 
 ### Text looks blurry, or a window is the wrong size
 
@@ -1116,9 +1075,6 @@ You can bring one back in two ways:
   the document you are working on alone. Use this when you just want to see
   what it said yesterday.
 
-If you had backups switched on before version 1.0, those older copies are in
-the list too.
-
 ### A web page you can share
 
 **File > Export as HTML...** (**Ctrl+Alt+Shift+End**) saves a copy of your
@@ -1130,7 +1086,7 @@ document stays as it was; only the copy is a web page.
 
 If the document has notes written into the file, QUILL Lite asks whether to
 include them in the page, marked as notes. No is the default, so a note never
-ends up in a page by accident. QUILL has the same command on the same key.
+ends up in a page by accident.
 
 When the page is written, QUILL Lite says where it went, for example "Exported
 to minutes.html in Documents." If you missed it, **Repeat Last Result** (**F9**)
@@ -1149,8 +1105,7 @@ so nothing is lost.
 
 Documents reach you in all sorts of ways: a file in File Explorer, a path
 somebody pasted into a chat, a link in an email. QUILL Lite opens all three
-without a trip through the Open dialog. The idea comes from PlanCake, a small
-reading app by Andre of Oire Software.
+without a trip through the Open dialog.
 
 **Open from Clipboard** (**Ctrl+Alt+Shift+Enter**, on the File menu). Copy
 first, then press it:
@@ -1178,10 +1133,7 @@ wherever you like. The temporary copy is deleted as soon as it is read.
 and they open. Text you drag into a document is still inserted where you drop
 it.
 
-QUILL has the same three, on the same key.
-
 ## Opening something you worked on recently
-
 
 QUILL Lite remembers the documents you open, newest first, so getting back to
 one never means hunting through folders.
@@ -1221,8 +1173,8 @@ window so you know what happened, and Remove from List tidies it away. The Open
 Recent menu leaves it out, so the quick keys only ever open something that is
 there.
 
-QUILL has the same window on the same key. The two apps keep separate lists,
-so what you open in one does not show up in the other.
+QUILL keeps its own separate list, so what you open there does not show up
+here.
 
 ## Reopening what you had open
 
@@ -1287,8 +1239,7 @@ themselves are untouched."
 
 **File > Reopen Last Session...** (**Alt+Shift+F12**) opens the same window any
 time, not just at startup. So Not Now is always safe to press: you can come back
-to the list later, and tidy it without restarting. QUILL has the same window on
-the same key.
+to the list later, and tidy it without restarting.
 
 ## Printing
 
@@ -1311,9 +1262,6 @@ prints with its `#` in front, the same as you hear it.
 
 ### Print Preview (Ctrl+Alt+Shift+P)
 
-Most print previews are a picture of the page, which is no help if you cannot
-see it. QUILL Lite's Print Preview tells you what you actually want to know.
-
 It tells you **how many pages** there will be, on what paper, and with what
 margins. Then it goes page by page and tells you what is at the top of each one.
 "Page 3 of 7: Installing" tells you where that section starts, without printing
@@ -1328,17 +1276,10 @@ Every document is plain text, Markdown, HTML or rich text. QUILL Lite guesses
 from the file's name, and **Alt+Shift+F** or **Ctrl+Alt+F6** let you change
 it. Only rich text really converts your document, and it asks first.
 
-**Ctrl+S** saves your file back exactly the way it came in, with its encoding,
-line endings and ending kept, and **Ctrl+Alt+E** changes those on purpose. You
-know what happens when a character will not fit, how a spare copy keeps your
-work safe after a crash, and how **File > Earlier Versions...** brings back an
-older copy once backups are on. **Alt+Shift+1** to **Alt+Shift+8** reopen your
-recent documents, and **Alt+Shift+0** shows the whole list, where you can pin
-the ones you keep coming back to. QUILL Lite offers your last documents back,
-only asks when there are several or something has moved, and
-**Alt+Shift+F12** brings that window back whenever you want it. **Ctrl+P**
-prints, **Ctrl+Alt+P** sets up the page, and **Ctrl+Alt+Shift+P** tells you
-how many pages you will get and what starts each one.
+**Ctrl+S** saves your file back the way it came in, and **Ctrl+Alt+E** changes
+its encoding or line endings on purpose. After a crash, your unsaved work is
+offered back. **Alt+Shift+0** lists your recent documents, and **Ctrl+P**
+prints.
 
 The tutorials *Open a file, and give it back unchanged* and *Four kinds of
 document, and how to say which* let you try all of this with the app guiding

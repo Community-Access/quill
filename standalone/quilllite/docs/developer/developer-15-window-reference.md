@@ -1,11 +1,8 @@
 # Chapter 15: Window reference
 
-## What this chapter covers
-
-Every developer window, with every control by the name your screen reader
-says, in Tab order, and what each one does. The windows are the same in QUILL
-and QUILL Lite. Press `F1` on any control for its own help sentence; each
-window's F1 help starts with what the window is for.
+Every developer window, with each control by the name your screen reader says,
+in Tab order. The windows are the same in QUILL and QUILL Lite. Press `F1` on
+any control for its own help.
 
 ## Open Project Folder
 
@@ -51,6 +48,12 @@ the project's name is in the status line. Chapters 3, 7 and 9.
   asking. For example, "Using GitHub Copilot. Project cli-tool. Working."
 - **Instruction** (edit field): where you type. Focus starts here. Enter
   sends, or Control+Enter if you chose that.
+- **Queued messages** (list): only while a message is waiting for the running
+  turn to end.
+- **Plan First** (check box): the next task only plans, for you to review. The
+  first task in a window always does.
+- **Review Plan...** (button): opens Review Plan. Unavailable until a plan is
+  waiting.
 - **Coach mode** (check box): the agent teaches and points; you type.
 - **Plan** (button): the cursor to the latest plan in the conversation.
 - **Changes** (button): the cursor to the latest list of changes.
@@ -63,14 +66,36 @@ the project's name is in the status line. Chapters 3, 7 and 9.
 - **Allowed for This Task...** (button): what Allow for this task granted,
   each with when, with Remove and Remove All. A removal counts from the next
   step. It also lists this project's permission rules, for reading only.
-- **Send** (button): starts a turn with what you typed, or sends it to the
-  running one.
+- **Loaded...** (button): what the last turn was sent.
+- **Activity...** (button): what is waiting for you, and the task as an outline.
+- **Turn Status** (button): says whether the task is working, waiting, finished
+  or stopped.
+- **Spoken progress** (list): how much is said aloud: Outcomes, Steps or Quiet.
+- **Send** (button): starts a turn with what you typed, or queues it while one
+  is running.
+- **Steer** (button): adds what you typed to the running turn.
+- **Resume** (button): carries on a paused task.
+- **Ask First** (button): goes back to asking before every step.
 - **Stop** (button): stops the task now, with any command it is running.
   Unavailable while nothing runs.
 - **Answer Question** (button): asks again a question you left for later
   with Escape. Unavailable when no question is waiting.
 - **Close** (button): closes the window, stopping a task that is still
   running.
+
+## Review Plan
+
+Opened by **Review Plan...** in the task window when a plan is ready. Chapter 3.
+
+- **Editable plan** (edit field): the proposed plan. Focus starts here. Typing
+  or pressing Enter only edits it.
+- **Optional planning note** (edit field): used only by Keep Planning.
+- **Approve and Start** (button): starts work on the plan, with every change
+  and command still asking.
+- **Approve, Don't Start** (button): keeps the plan and starts nothing.
+- **Keep Planning** (button, the default): plans again with your note. Nothing
+  changes.
+- **Answer Later** (button): decides nothing. Escape does the same.
 
 ## Review Changes
 

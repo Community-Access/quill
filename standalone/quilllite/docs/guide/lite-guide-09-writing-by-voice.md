@@ -1,34 +1,20 @@
 # Chapter 9: Writing by voice
 
-Dictation lets you write by talking. Press **Ctrl+F11**, say a sentence, and
-pause. When you pause, your words appear in the document at the cursor. You
-hear a short, soft tone, and QUILL Lite reads the words back so you know they
-came out right. Then it keeps listening, so you can go straight on to the next
-sentence. To stop, press **Ctrl+F11** again or say "stop dictation". If you
-would rather hold **Ctrl+F11** down while you talk and let go to stop, you can
-turn that on; see Holding Ctrl+F11 to talk, below.
+Press **Ctrl+F11**, say a sentence, and pause. Your words should appear at the
+cursor. You should hear a short, soft tone, and then your words read back.
+Keep talking for as long as you like. To stop, press **Ctrl+F11** again or say
+"stop dictation".
 
-You do not have to say punctuation. The speech engines that come with QUILL
-Lite put in full stops, commas, question marks and capital letters for you.
-When you want a particular mark, just say it, like "comma" or "new paragraph".
-What you say always wins.
+You do not have to say punctuation. The built-in engines put in full stops,
+commas, question marks and capital letters for you. When you want a particular
+mark, say it, like "comma" or "new paragraph". What you say always wins.
 
-It all happens on your own computer. Nothing is downloaded, nothing you say is
-sent anywhere, and no recording is kept. Your words are recognised, written
-into your document, and then forgotten. (If you have your own OpenAI key, or
-your own account with one of twelve speech companies, you can choose to have
-that company recognise your speech instead. That is off unless you turn it on,
-and "OpenAI dictation, with your own key" and "Speech providers: dictation
-with your own account" explain exactly what is sent. Larger speech models you
-can download stay on your computer too; "Which engine should I choose?" helps
-you decide.)
+Dictation works on your own computer. There is nothing to download, nothing you
+say is sent anywhere, and no recording is kept. You can choose an online speech
+service with your own account instead, but that is off unless you turn it on.
 
-This chapter starts with your first dictation. Then it covers what you can
-say, starting and stopping with your voice, making dictation fit you, talking
-to the AI (artificial intelligence), writing down a whole meeting as it happens, dictating into other
-programs, turning a recording into text, and what to do when something goes
-wrong. Near the end, "Dictating well" gathers the habits that make the
-biggest difference, with two short paragraphs to practise on.
+If you have a recording to turn into text, go to "Transcribing an audio file".
+If something is not working, go to "When something goes wrong".
 
 ## Getting started
 
@@ -36,48 +22,39 @@ biggest difference, with two short paragraphs to practise on.
 
 1. Put the cursor where you want the words to go. If you select some text
    first, the first thing you say replaces it.
-2. Press **Ctrl+F11**. The first time after you open QUILL Lite, it takes a
-   second or two to get ready. Then you hear two rising tones and "Dictation
-   on".
-3. Say a sentence the way you would say it to a friend, and pause.
-4. A moment later the sentence is in your document. You hear the soft tone,
-   and the words are read back to you.
-5. Keep going. You do not need to press anything between sentences.
-6. When you are finished, press **Ctrl+F11** or say "stop dictation". You hear
-   two falling tones and "Dictation off".
+2. Press **Ctrl+F11**. You should hear two rising tones and "Dictation on". The
+   first time after you open QUILL Lite, this takes a second or two.
+3. Say a sentence the way you would say it to a friend.
+4. Pause. You should hear the soft tone, and then your words read back.
+5. Say the next sentence. You do not need to press anything in between.
+6. When you are finished, press **Ctrl+F11**, or say "stop dictation". You
+   should hear two falling tones and "Dictation off".
+
+If you hear a low double tone, something went wrong, and QUILL Lite says what to
+do. If you hear nothing at all after you speak, press **Alt+F9**, which says
+whether dictation is on, and then see "If it keeps mishearing you".
 
 Your words are written once you have been quiet for a little under a second.
-That means taking a breath in the middle of a sentence will not cut it in two.
-If a pause does split a sentence, and the next part starts with a word like
-*and*, *but*, *which* or *to*, QUILL Lite takes out the full stop the pause put
-in, and the sentence carries on. The same happens when the first part *ends*
-on a word no sentence ends on, like *the* or *very*. If you often stop to
-think, you can make the pause longer too; see "Longer pauses, and sentences
-you finish later" below.
+If a pause splits a sentence, QUILL Lite tries to join the two parts again. If
+you often stop to think, make the pause longer; see "Longer pauses, and
+sentences you finish later".
 
 ### Holding Ctrl+F11 to talk
 
-Press **Ctrl+F11** to start dictating and press it again to stop. That is
-all most people ever need, and it is how dictation starts out.
-
-If you prefer to hold the key while you talk, like the button on a
-walkie-talkie, turn on **Hold the dictation key to talk; a quick press still
-turns it on and off** in **More Dictation Settings**. Then:
+You can hold the key while you talk, like the button on a walkie-talkie. Turn on
+**Hold the dictation key to talk; a quick press still turns it on and off** in
+**More Dictation Settings**. Then:
 
 1. Put the cursor where you want the words.
-2. Press and hold **Ctrl+F11**. You hear the two rising tones and "Dictation
-   on" straight away.
-3. Keep holding the keys, and say what you want to say.
-4. Let go. Dictation writes your last phrase, then you hear the two falling
-   tones and "Dictation off".
+2. Press **Ctrl+F11** and keep it held down. You should hear "Dictation on".
+3. Say what you want to say.
+4. Let go. Your last phrase is written, and you should hear "Dictation off".
 
-With that turned on, a quick press still works just the same: dictation turns
-on and stays on until you press Ctrl+F11 again. QUILL Lite tells the two apart by
-how long you hold the keys. Half a second or more is a hold.
+A quick press still works as before: dictation stays on until you press
+**Ctrl+F11** again. Half a second or more counts as a hold.
 
-Stopping never cuts you off. If you press or let go of Ctrl+F11 while you are
-still finishing a sentence, dictation waits for that phrase, writes it, and
-then stops.
+Stopping never cuts you off. If you stop while you are finishing a sentence,
+dictation writes that phrase first.
 
 ### What you hear
 
@@ -93,24 +70,14 @@ You can change any of these in **Dictation Settings**, and you can change or
 silence any tone in **Tools > Sound Scheme**. Two things always speak, though:
 a problem, and the answer to a command you gave.
 
-**The tick while a phrase is worked on.** With a large model there can be a few
-seconds between your pause and the text. Check **Tick while a phrase is being
-worked on** (**Alt+R**) in **More Dictation Settings** and a soft tick plays
-once a second while you wait, from the first second until the text arrives or
-recognition fails. The first time in a session that a phrase takes four
-seconds, you also hear "Still working on that phrase." While a tick plays, the
-microphone is not listened to for a moment, as with every QUILL Lite sound, so
-the tick is never written as speech. If your sound scheme has no tick sound, you
-hear the sentence at four seconds instead, each time. "After each phrase is
-written, give me" decides it too: set to nothing, there is no tick and no
-sentence; set to words only, there is no tick, and the sentence is said each
-time a phrase takes four seconds. It starts unchecked in QUILL Lite and QUILL,
-and checked in QUILL Transcribe.
+**The tick while a phrase is worked on.** A large model can take a few seconds
+after you pause. To hear a soft tick while you wait, check **Tick while a phrase
+is being worked on** (**Alt+R**) in **More Dictation Settings**. It starts
+unchecked. If you set "After each phrase is written, give me" to nothing, there
+is no tick either.
 
-The soft tone plays only once your words are really in the document, so when
-you hear it, you know they arrived. If you have the words read back, they come
-a quarter of a second after they are written, so your screen reader does not
-talk over them.
+The soft tone plays only once your words are in the document. So when you hear
+it, you know they arrived.
 
 #### Hearing the punctuation that went in
 
@@ -120,7 +87,7 @@ you would use to dictate it. If you say "hello comma world period", you hear
 sentence that ends in a question mark ends with "question mark", a quotation
 starts with "open quote", and a new paragraph is read as "new paragraph". This
 happens whatever punctuation level your screen reader is set to, so a full
-stop the engine put in for you is never silently missing or silently there.
+stop the engine
 
 A few things stay quiet because they are part of a word or a number. The
 apostrophe in *don't*, the hyphen in *well-known*, and the full stop or comma
@@ -139,149 +106,67 @@ speakers, set "After each phrase is written, give me" to a sound only.
 
 ### Choosing a speech engine
 
-You choose the engine in **Dictation Settings** (**Alt+Shift+F6**), in the
-**Speech engine** list, which has the focus when the window opens. Arrow to
-one and press Enter. The first two come with QUILL Lite, inside the program
-itself, so dictation works the moment you install, with nothing to download.
+You do not have to choose one. Dictation starts with Moonshine, which is built
+in. To change it, open **Dictation Settings** (**Alt+Shift+F6**). Focus is on
+**Speech engine**. Arrow to one and press **Enter**.
 
 | Engine | What it is like |
 |---|---|
-| **Moonshine** (the one it starts with) | Built in. Quick even on a modest computer, and puts in punctuation for you. For most voices it is the most accurate of the built-in engines. English only: when the dictation language is Spanish, the built-in Whisper does the listening instead. |
-| **Whisper** | Built in. Also puts in punctuation for you, and is a little slower. Try it if Moonshine often mishears your voice or your microphone. English and Spanish. |
-| **Windows speech recognition** | Windows' own recogniser. It does not add punctuation, so you say every mark, and it often mishears a voice it has not been trained on. It can use any speech language you have installed in Windows. |
-| **Windows voice typing (Windows+H)** | Hands you over to Windows' own voice typing panel. Windows does the listening and the typing, so the commands, tones, read-back and wake phrase in this chapter do not apply. |
-| **A model you downloaded** | Listed with "(downloaded)" and its tier after the name, once you download it in **Better Accuracy: Speech Models...** (**Alt+B**). Stays on your computer. See "Better accuracy: optional speech models". |
-| **OpenAI** (only with your own key) | OpenAI recognises your speech, so it is sent over the internet. Listed only when an OpenAI key is saved, and off unless you choose it; see "OpenAI dictation, with your own key". |
-| **A speech provider** (only with your own account) | One of twelve speech companies you already have an account with, once you set it up in **Speech Providers...** (**Alt+V**). Your speech is sent to that company. See "Speech providers: dictation with your own account". |
-
-Every engine puts in punctuation for you except Windows speech recognition.
-Each model in the list also says its tier, for example "Moonshine (fast,
-punctuates for you), Lightweight". The tiers are explained in the next
-section.
+| **Moonshine** (the one it starts with) | Built in. The quickest, and puts in punctuation for you. English only: when the dictation language is Spanish, the built-in Whisper listens instead. |
+| **Whisper** | Built in. Puts in punctuation for you, and is a little slower. Try it if Moonshine often mishears your voice or your microphone. English and Spanish. |
+| **Windows speech recognition** | Windows' own recogniser. It does not add punctuation, so you say every mark. It can use any speech language you have installed in Windows. |
+| **Windows voice typing (Windows+H)** | Opens Windows' own voice typing panel. Windows does the listening and the typing, so the commands, tones, read-back and wake phrase in this chapter do not apply. |
+| **A model you downloaded** | Listed with "(downloaded)" after the name. Stays on your computer. See "Better accuracy: optional speech models". |
+| **OpenAI** (only with your own key) | Sends your speech to OpenAI. See "OpenAI dictation, with your own key". |
+| **A speech provider** (only with your own account) | Sends your speech to that company. See "Speech providers: dictation with your own account". |
 
 ### Which engine should I choose?
 
-The short answer: **start with Moonshine, and change only if you have a
-reason.** It needs nothing downloaded, it is the quickest, it is kind to your
-screen reader, and your voice never leaves the computer. Here is how to think
-about the rest.
+**Start with Moonshine, and change only if you have a reason.** It is the
+quickest, it needs no download, and your voice never leaves the computer.
 
-**What matters to you?**
+Reasons to change:
 
-- **Privacy and working offline.** Moonshine, Whisper, Windows speech
-  recognition and every downloaded model work with no internet connection,
-  and nothing you say leaves your computer. OpenAI and the speech providers
-  send your speech to a company over the internet, so they need a connection,
-  and they ask before the first word is sent.
-- **Speed.** Moonshine writes your words about a fifth of a second after you
-  pause, using very little of the processor. Whisper takes a little longer.
-  The large downloads can take a second or more after each pause.
-- **Accuracy.** In our tests with real recordings, the built-in Moonshine got
-  6.5 percent of words wrong on audiobooks no model had been trained on, and
-  NVIDIA Parakeet Unified 0.6B, a free download, got 3.2 percent: about half
-  the mistakes. A downloaded model also copes better with accents, fast speech,
-  a noisy room, names and long sentences. OpenAI and most speech providers are
-  very accurate too, but cost money and send your speech away.
-- **Memory and an older computer.** In the same tests, Moonshine used at most
-  584 MB of memory, Parakeet Unified 1.2 GB and Nemotron 1.5 GB. On a
-  computer with 8 GB, dictation may take up to 1.6 GB beside your screen
-  reader; on 4 GB, only the built-in engines and Moonshine base fit.
-- **Spanish.** Moonshine only knows English. In Spanish, the built-in Whisper
-  is used, and it got about one word in four wrong on real Spanish speech.
-  NVIDIA Parakeet TDT 0.6B v3 got 4.4 percent wrong on the same recordings.
-  Parakeet Ultra 0.6B, which replaces it, makes fewer mistakes than v3 on its
-  maker's tests, so if you dictate a lot of Spanish and have 8 GB of memory,
-  it is well worth the download.
+- **It mishears you.** Try the built-in Whisper first. Then try a download. In
+  our tests with real recordings, NVIDIA Parakeet Unified 0.6B made about half
+  the mistakes Moonshine did.
+- **You dictate in Spanish.** The built-in Whisper got more than one word in
+  four wrong in our tests. With 8 GB of memory, Parakeet Ultra 0.6B is well
+  worth the download.
+- **You want to follow your words while you talk.** NVIDIA Nemotron shows them
+  in the status bar and on a braille display as you speak.
 
-**What the tiers mean.** Every model is labelled with one of three tiers,
-wherever you choose one:
+Reasons to stay with a built-in engine: a computer with 4 GB of memory, a
+computer running on battery, or a screen reader that must never slow down.
 
-- **Lightweight**: keeps up comfortably even on a modest computer. The
-  built-in Moonshine and Whisper, Moonshine base, the Parakeet models and
-  Whisper base.en.
-- **Balanced**: more work than the built-in engines; keeps up on a computer
-  with four or more cores. Nemotron and Whisper base.
-- **High accuracy**: the fewest mistakes, for the most work; needs a capable
-  computer, or patience.
+**Let QUILL Lite recommend one:**
 
-**Let QUILL Lite recommend one.** Dictation Settings has a read-only line,
-**Recommended for this computer**, at the top of the right-hand column. Tab
-to it to hear which model suits this computer and your dictation language, and
-why. For more, press **Better Accuracy: Speech Models...** (**Alt+B**): the
-**Recommendation** box (**Alt+C**) explains the choice, **What matters most**
-(**Alt+W**) changes it to a balance of speed and accuracy, the quickest
-response, or the fewest mistakes, **Show Recommended Model** (**Alt+S**)
-moves to that model in the list so you can download it, and **Switch to
-Recommended Model** (**Alt+H**) chooses it once it is downloaded; press **OK**
-in Dictation Settings to keep it. The recommendation is
-only advice: QUILL Lite never changes your engine for you, and it never
-recommends OpenAI or a speech provider. Its
-figures come from our tests with real recordings, on one computer; yours may
-differ. "How we chose: tested on real speech", in
-"Better accuracy: optional speech models", has the numbers.
+1. Open **Dictation Settings** (**Alt+Shift+F6**).
+2. Tab to **Recommended for this computer**. It names the model that suits this
+   computer and your dictation language, and says why.
+3. If it names a model you do not have, follow the steps in "Better accuracy:
+   optional speech models".
 
-What it suggests depends on the computer, and on how much memory is free when
-you ask: it never suggests more than is free, less half a gigabyte kept back
-for your screen reader. If little memory is free, it names the built-in
-engine. Some examples, for a balance and for the quickest response:
+This is only advice. QUILL Lite never changes your engine for you, and it never
+recommends a service that sends your speech away.
 
-| This computer | A balance | The quickest |
-|---|---|---|
-| 4 GB of memory, 2 cores | Moonshine | Moonshine |
-| 8 GB, 2 cores | Parakeet Ultra 0.6B | Moonshine |
-| 8 GB or more, 4 cores | Parakeet Unified 0.6B | Moonshine |
-| 4 GB, dictating in Spanish | Whisper | Whisper |
-| 8 GB, dictating in Spanish | Parakeet Ultra 0.6B | Whisper |
-
-**A worked example.** Maria has a laptop with 16 GB of memory and 8 cores. She
-dictates long emails, and Moonshine keeps writing "Siobhan" and "Dún
-Laoghaire" wrong.
-
-1. She adds both names to **My Words and Phrases** (**Alt+Shift+F10**). That
-   alone fixes many names, with any engine.
-2. She opens **Dictation Settings** (**Alt+Shift+F6**) and Tabs to
-   **Recommended for this computer**. It says something like "NVIDIA Parakeet
-   Unified 0.6B, Lightweight: keeps up on this computer's 16 GB and 8 cores,
-   about 1.2 seconds after you pause; stays on this computer; a 663 MB
-   download."
-3. She presses **Better Accuracy: Speech Models...** (**Alt+B**), then **Show
-   Recommended Model** (**Alt+S**), then **Download...** (**Alt+D**), and
-   answers Yes to the question that names the size and the licence.
-4. When she hears that it is downloaded, she presses **Use for Dictation**
-   (**Alt+U**), then **OK** in Dictation Settings.
-5. She dictates for a day. Each phrase is written when she pauses, with about
-   half the mistakes Moonshine made. If her screen reader feels slow, she goes
-   back to Moonshine in the Speech engine list; the download stays, ready for
-   next time. If she would rather follow her words on braille while she talks,
-   she can try Nemotron instead (see "Nemotron or Parakeet: which should I try?").
-
-If Maria had a two-core laptop with 4 GB of memory, the advice would have been
-to stay with Moonshine, and perhaps try Moonshine base, a 141 MB download.
-
-**To switch engine at any time,** open Dictation Settings, choose another in
-**Speech engine**, and press **OK**. Dictation Status (**Alt+F9**) tells you
-which engine and language you are using.
+Press **Dictation Status** (**Alt+F9**) at any time to hear which engine and
+language you are using.
 
 ### Speech providers: dictation with your own account
 
-If you already have an account with a speech company, QUILL Lite's dictation
-can use it. There are twelve: Microsoft Azure AI Speech, Google Cloud
-Speech-to-Text (Chirp 3), Amazon Transcribe, Deepgram, AssemblyAI,
-Speechmatics, ElevenLabs Scribe, Gladia, Rev.ai, Groq, Mistral Voxtral and IBM
-Watson Speech to Text. The built-in engines stay the default and the
-recommendation, and never send anything anywhere. None of this is needed, and
-none of it is on until you choose it.
+If you already have an account with a speech company, QUILL Lite can use it.
+There are twelve: Microsoft Azure AI Speech, Google Cloud Speech-to-Text
+(Chirp 3), Amazon Transcribe, Deepgram, AssemblyAI, Speechmatics, ElevenLabs
+Scribe, Gladia, Rev.ai, Groq, Mistral Voxtral and IBM Watson Speech to Text. You
+do not need any of them, and they are off until you choose one.
 
-**What is sent.** With one of these chosen as the speech engine, each phrase
-dictation hears is sent over an encrypted connection to that company, with
-your account, and the words come back. Nothing is sent while nobody is
-speaking. Where the company can take a list of words to expect, the newest
-names and terms from **My Words and Phrases** go with it, up to that company's
-limit, so it spells them your way. Nothing goes through QUILL's servers, and
-QUILL Lite keeps no copy of your voice. The company's own policies apply to
-what it receives. The company bills you, not QUILL; QUILL Lite shows no prices
-and counts nothing, so look at your provider's own usage page. None of it works
-in Safe Mode.
+**What is sent.** Each phrase you say goes to that company over an encrypted
+connection. Names and terms from **My Words and Phrases** go too, where the
+company accepts them. Nothing is sent while nobody is speaking, and nothing goes
+through QUILL's servers. The company bills you and its own policies apply. QUILL
+Lite shows no prices, so look at the company's usage page. None of this works in
+Safe Mode.
 
 **Setting one up, step by step:**
 
@@ -407,12 +292,10 @@ sentence, it is just written as words.
 | "spell that" | Selects the last phrase, and the next thing you say is spelled out letter by letter to replace it. |
 | "copy that" | Copies the last phrase to the clipboard. |
 
-**Checking your work by ear.** Say "read last sentence", "read last
-paragraph" or "read selection" as a phrase on its own, and QUILL Lite reads that
-part of your document aloud with every mark named when **Say punctuation marks
-in the read-back** (More Dictation Settings) is on, whatever your screen
-reader's punctuation level. For example, after you dictate "First idea. Can
-you send it, please?" and pause:
+**Checking your work by ear.** Say "read last sentence", "read last paragraph"
+or "read selection" on its own. QUILL Lite reads that part aloud, and names each
+mark when **Say punctuation marks in the read-back** is checked. For example,
+after you dictate "First idea. Can you send it, please?" and pause:
 
 - "read last sentence" says "Can you send it comma please question mark".
 - "read last paragraph" says "First idea period Can you send it comma please
@@ -454,13 +337,13 @@ Sometimes the engine was not sure what you said, and had a second idea. Say
 **"correct that"** straight after the phrase, and you hear up to three other
 guesses, numbered, for example: "1: right to Ann. 2: write two Ann. Say choose
 and the number." Then say **"choose one"**, **"choose two"** or **"choose
-three"**, and that guess takes the place of what was written. You hear
+three"**, and that guess takes the place of what was written. You should hear
 "Changed to:" and the new words.
 
 **Windows speech recognition** keeps its own other guesses. Moonshine,
 Whisper and the optional models give one answer each, so with them "correct
 that" asks for a **second opinion** instead: the other built-in engine listens
-to your last phrase again. You hear "Listening again with Whisper." (or
+to your last phrase again. You should hear "Listening again with Whisper." (or
 Moonshine), and a moment later both answers: "1: the whether is nice. 2: the
 weather is nice. Say choose and the number." Say **"choose two"** to take the
 second. If both engines heard the same words, you are told so, and nothing
@@ -491,7 +374,7 @@ select anything first. Say each one at the start of a phrase.
 Wednesday" and the nearest "Tuesday" before the cursor becomes "Wednesday";
 if there is none before the cursor, QUILL Lite looks after it. The new words take
 the capital and the closing full stop of the old ones, and the cursor stays
-where it was, so you can carry on dictating. You hear "Replaced Tuesday with
+where it was, so you can carry on dictating. You should hear "Replaced Tuesday with
 Wednesday." If the words are not there, what you said is written as ordinary
 text, as with "select" (you hear "Not found, written as text."; say "scratch
 that" to take it away). After the command word, "QUILL replace Tuesday with
@@ -662,7 +545,7 @@ you hear "Not found, written as text." Say "scratch that" to take it away. That
 way a sentence that happens to start with "select" or "correct" is never lost.
 
 The exact commands still come first: "select that" selects your last phrase,
-and "go to top" goes to the top, as before.
+and "go to top" goes to the top.
 
 **A small example.** You dictate "The meeting is on Tuesday at ten." Then you
 remember it moved. Say "correct Tuesday", hear "Correcting Tuesday. Say the new
@@ -715,24 +598,11 @@ While you are dictating, say **"what can I say"**. You can also press
 phrase dictation understands, including your own phrases and your wake phrase.
 Read it with the arrow keys, and press Escape to close it.
 
-The same list is also its own document, the
-**Dictation commands** file (dictation-commands.md), next to this guide. It is made
-from the very table dictation reads, so it always matches what QUILL Lite
-understands. It has every way of saying each thing, the Spanish punctuation
-words, and the spelling alphabet in one place, and it is a good page to keep
-open beside you for the first week or two.
-
-Near its end are **Worked examples**: what you have, what you say, and what you
-get. They show going before and after words ("go to Friday", then "next"),
-picking the second of three matches ("select the cat", then "select
-previous"), Copy All, scratch that, all twelve clips, snippets with spaces in
-their names, every capitals command, an email address spelled with pauses, and
-a Markdown link ("open bracket the guide close bracket open paren page close
-paren" writes `[the guide](page)` with no space in the middle). After them come
-the **Limits**, including what cannot work when you dictate into another
-program. Every example is checked by automated tests in both QUILL Lite and
-QUILL. How accurately and how quickly each engine hears you has not been
-measured yet; that waits on the dictation benchmarks.
+The same list is a document you can keep open beside you: the **Dictation
+commands** file (dictation-commands.md), next to this guide. Near its end are
+**Worked examples**, which show what you have, what you say and what you get,
+and the **Limits**, including what cannot work when you dictate into another
+program.
 
 ### The command word: "QUILL scratch that"
 
@@ -743,7 +613,7 @@ Every command in the list works this way.
 
 - QUILL counts only as the first word after a pause, so "I told Quill about
   it" is written as words.
-- If what follows is not a command, nothing is written. You hear the error
+- If what follows is not a command, nothing is written. You should hear the error
   sound and "Not a command. Say it again, or say QUILL type that to write it."
   **"QUILL type that"** writes those words after all, once.
 - To write the word itself, say **"literal QUILL"**.
@@ -755,19 +625,20 @@ Every command in the list works this way.
   seconds, it ends by itself with a falling tone, and what you say next is
   written.
 - **Next Phrase Is a Dictation Command**, on the Dictation menu, does the same
-  without the word: choose it, then say the command. Choose it twice for
+  without the word. Choose it, then say the command. Choose it twice for
   command mode, and once more to leave. If dictation is off, it starts
-  dictation first. It used to be Speak a Command on F11; F11 is now Say
-  or Type a Command, which is for QUILL Lite's own commands.
+  dictation first. It has no key. **F11** is **Say or Type a Command**, which
+  is for QUILL Lite's own commands.
 
-More Dictation Settings has three choices for it: the **Command word**
-(**Alt+C**; leave it empty to give commands with F11 only), **Commands only
-after the command word (strict mode)** (**Alt+E**), and **Seconds command mode
-waits for a command** (**Alt+D**, 5 to 30). With strict mode on, "scratch that"
-on its own is written as words, and only the stop phrase works without the
-word. Strict mode is off in QUILL Lite, so the commands you know keep working.
-A common word, or one of your own words in My Words and Phrases, cannot be the
-command word; you are told why.
+More Dictation Settings has three choices for it:
+
+- **Command word** (**Alt+C**). Leave it empty for none. A common word, or one
+  of your own words in My Words and Phrases, cannot be the command word; you are
+  told why.
+- **Commands only after the command word (strict mode)** (**Alt+E**). "Scratch
+  that" on its own is then written as words, and only the stop phrase works
+  without the word. It starts unchecked.
+- **Seconds command mode waits for a command** (**Alt+D**), from 5 to 30.
 
 ### Dictation profiles: the kind of writing you are doing
 
@@ -776,7 +647,7 @@ instead of changing several settings each time. There are seven:
 
 | Profile | What it changes |
 |---|---|
-| Standard | Nothing: your Dictation Settings as they are. Headings are written as Markdown marks, as before. Everybody starts here. |
+| Standard | Nothing: your Dictation Settings as they are. Headings are written as Markdown marks. Everybody starts here. |
 | Email | Removes filler words and adds punctuation. Headings, bold and italic use QUILL Lite's own formatting. |
 | Document | Headings, bold and italic use QUILL Lite's own formatting. |
 | Markdown | Headings, bold and italic are written as Markdown marks. |
@@ -788,7 +659,7 @@ instead of changing several settings each time. There are seven:
 Settings...**, and choose in **Dictation profile, for the kind of writing**
 (**Alt+A**). Or, while dictating, say the profile's name after the command
 word: "QUILL email mode", "QUILL markdown mode", "QUILL standard mode" ("email
-profile" works too). You hear "Email profile." and the choice is kept for next
+profile" works too). You should hear "Email profile." and the choice is kept for next
 time. The status bar shows a profile other than Standard beside the dictation
 modes, so a braille display shows it too.
 
@@ -812,10 +683,11 @@ What happens depends on the profile:
 - **Markdown** and **Coding**, and **Standard** for headings: the marks are
   written. "bold that" puts two asterisks either side, "italic that" one; one
   Ctrl+Z takes it back.
-- **Document** and **Email**: In a rich text document, QUILL Lite's own Heading, Bold and Italic
-commands apply the style, as if you had pressed their keys. In a plain text document nothing is
-  typed for the heading, and you hear "Headings work in QUILL documents or the
-  Markdown profile." Bold and italic say the same about themselves.
+- **Document** and **Email**: in a rich text document, QUILL Lite's own Heading,
+  Bold and Italic commands apply the style, as if you had pressed their keys. In
+  a plain text document nothing is typed for the heading, and you hear "Headings
+  work in QUILL documents or the Markdown profile." Bold and italic say the same
+  about themselves.
 - **Chat** and **Verbatim**: "heading two" starts a new line with your words
   and nothing else, and bold and italic say "This profile writes plain text, so
   nothing was formatted."
@@ -824,10 +696,6 @@ commands apply the style, as if you had pressed their keys. In a plain text docu
 profile, then say "heading two dear Sam" and pause. "Dear Sam" goes on a line
 of its own with the Heading 2 style. Select a word, say "QUILL bold that", and
 it is bold.
-
-The settings are `windows_dictation_profile` and
-`windows_dictation_profile_locked`, under the same names in QUILL, QUILL Lite
-and QUILL Transcribe.
 
 ### Review before inserting
 
@@ -846,7 +714,7 @@ into the document until you insert them.
 - **Ask the AI to change them.** Type an instruction such as "make it shorter"
   in **Ask the AI to change it** (**Alt+K**) and press Enter, or say it after
   the command word: **"QUILL make it shorter"**, **"QUILL more formal"**,
-  **"QUILL fix the grammar only"**. You hear "Working", then what changed, in
+  **"QUILL fix the grammar only"**. You should hear "Working", then what changed, in
   two sentences at most, such as "Changed next Thursday to Friday. Removed um,
   so." QUILL Lite works that out by comparing the words itself, never from the
   AI's own account, and says "Large change" when more than half the words
@@ -898,7 +766,7 @@ on, and it never runs by itself.
    is already open, the words in it are polished.
 3. In the Review Dictation window you can also press **Polish** (**Ctrl+P**).
    The button is there only while polishing is allowed.
-4. You hear "Polishing", then what changed. Read the words, then press
+4. You should hear "Polishing", then what changed. Read the words, then press
    **Insert** (**Ctrl+Enter**), or take the change back with **Undo Change**
    (**Ctrl+Z**).
 
@@ -1032,7 +900,7 @@ text file called `dictation.md`.
 **Export...** in My Words and Phrases saves your whole list to a file you name.
 Choose **Word list in Markdown** for the same kind of file as `dictation.md`, or
 **Spreadsheet, say and write columns** for a CSV (comma-separated values) file with three columns: `say`,
-`write` and `kind` (word, phrase or correction). You hear how many were saved,
+`write` and `kind` (word, phrase or correction). You should hear how many were saved,
 such as "Exported 15 entries to my-dictation-words.md."
 
 **Import...** reads a Markdown word list or a CSV file and adds what is new. A
@@ -1046,24 +914,17 @@ is saved first, as `dictation-before-import.md` beside `dictation.md`. To undo
 an import, copy that file over `dictation.md`.
 
 **Use the shared word list** is the check box at the top of the window. QUILL and
-QUILL Transcribe share one list on this computer. QUILL Lite
-keeps its own until you check this box. When you check it, a window first shows
-which of your words will be added to the shared list; press **Use the Shared
-List** to go ahead. From then on, a word you add here is used by all of them
-from their next phrase. Uncheck the box to go back to QUILL Lite's own list,
-which is just as you left it. The box is not shown in a portable copy, which
-always keeps its own list. Your dictation instructions and dictation contexts
-are kept beside the list, so they come with whichever list you use.
+QUILL Transcribe share one list on this computer. QUILL Lite keeps its own until
+you check this box.
 
-**Where the shared list lives.** Since this version the shared list is in the
-family's own dictation folder: `%LOCALAPPDATA%\QuillVille\Dictation` (press
-Windows+R, type that and press Enter to open it). The first time a QuillVille
-program needs it after the update, it is copied there from QUILL's data folder,
-with the instructions and contexts beside it. It is copied, never moved: the old
-files stay as they were, as a backup, and a list already in the new folder is
-never replaced. If the copy cannot be made, the old file is read instead, and the
-copy is tried again next time. QUILL Lite's own list, the one you use while the
-box is unchecked, stays in QUILL Lite's own data folder and is not touched.
+1. Check the box. A window shows which of your words will be added to the shared
+   list.
+2. Press **Use the Shared List**.
+
+From then on, a word you add in one program is used by all of them. Your
+dictation instructions and dictation contexts come with the list. Uncheck the box
+to go back to QUILL Lite's own list, which is just as you left it. A portable
+copy always keeps its own list, so it does not show the box.
 
 Your own phrases show up in the "what can I say" list along with everything
 else.
@@ -1115,10 +976,10 @@ phrase at a time. Turn it off again when you want the commands back.
   "Thursday, no, Friday" writes Friday. Off at first.
 - **Stop dictation after silence.** Never, or after 1, 5 or 10 minutes of
   hearing nothing, so dictation is not left writing in an empty room. With the
-  wake phrase on, it goes back to waiting for the wake phrase instead. You hear
+  wake phrase on, it goes back to waiting for the wake phrase instead. You should hear
   why it stopped, for example "Dictation off after 5 minutes of silence."
 - **Test Microphone.** This button is beside the microphone list. Press it,
-  wait for "Speak now", and talk for four seconds. You hear how loud the
+  wait for "Speak now", and talk for four seconds. You should hear how loud the
   microphone was (almost nothing, quiet, working, or very loud). With Moonshine
   or Whisper, you also hear exactly what the engine understood. Nothing is
   kept. The result stays in the box beside the button, so you can read it
@@ -1240,7 +1101,7 @@ you change here is saved when you press OK in Dictation Settings.
 | Say punctuation marks in the read-back (Alt+S) | The read-back says "comma", "period" and the rest by name, so you hear what went in | Checked |
 | Tick while a phrase is being worked on (Alt+R) | A soft tick once a second while a phrase takes more than a second to turn into text | Unchecked (checked in QUILL Transcribe) |
 | Time stamps in live transcripts (Alt+T) | Each new paragraph of a live transcript starts with the time, like [10:42] | Unchecked |
-| Send a dictated message to the AI | Legacy preference; native AI Conversation in this release requires an explicit reviewed Send regardless | Manual Send in native AI Conversation |
+| Send a dictated message to the AI | Not used by AI Conversation, where nothing is sent until you choose Send | When I pause |
 | Pause before the message is written | Short, Normal or Long, when talking to the AI | Long |
 | Remove filler words when talking to the AI | Leave um and uh out of what you say to the AI | On |
 | Automatic punctuation when talking to the AI | Let the engine punctuate what you say to the AI | On |
@@ -1262,41 +1123,30 @@ you change here is saved when you press OK in Dictation Settings.
 
 ### Sharing dictation settings with the family
 
-**Share dictation settings with every QuillVille program** (Alt+Q) is a check box in More
-Dictation Settings. When it is on, the dictation settings you save are the same
-in QUILL, QUILL Lite and QUILL Transcribe on this computer.
+Check **Share dictation settings with every QuillVille program** (**Alt+Q**) in
+More Dictation Settings, and the dictation settings you save are the same in
+QUILL, QUILL Lite and QUILL Transcribe on this computer. For example, choose
+Spanish in QUILL Transcribe, switch to QUILL Lite, and **Ctrl+F11** dictates in
+Spanish.
 
 - **What is shared:** the engine and model, the language, the microphone,
   automatic punctuation, the pause that ends a phrase, filler words, the wake
   phrase, the command word, review first, the never-type list and the other
   dictation choices.
 - **What QUILL Lite keeps to itself:** its keys, the working tick, strict mode,
-  what you hear after each phrase, and every permission to send your speech to
-  a company.
-- **When it arrives:** what you save with OK in Dictation Settings is there for
-  the others at once. When you come back to QUILL Lite after saving something
-  in another program, the status bar says "Dictation settings updated from the
-  family."
-- **To begin with** it is checked for a new install. If you had changed your
-  dictation settings before this update, it starts unchecked, so nothing you
-  chose is replaced; check it when you want to join in.
-- **Nothing is lost:** the first time QUILL Lite takes settings from the
-  family, its own are saved first as `before-sharing-lite.json` in
-  `%LOCALAPPDATA%\QuillVille\Dictation`.
-- If two programs save at once, the last one saved wins; the file is never
-  half written. If the shared copy cannot be saved, you hear why, for example
-  "Saved here, but the other QuillVille programs will not see this change: the
-  shared dictation settings could not be written (Access is denied)." QUILL
-  Lite's own copy is saved either way.
-- A portable copy shares only with the programs in its own folder.
+  what you hear after each phrase, dictation history, Find speakers, and every
+  permission to send your speech to a company.
+- **To begin with** it is checked for a new install. If you had already changed
+  your dictation settings, it starts unchecked, so nothing you chose is replaced.
+- **A portable copy** shares only with the programs in its own folder.
 
-For example: choose Spanish in QUILL Transcribe with Ctrl+Shift+F11, switch to
-QUILL Lite, and Ctrl+F11 dictates in Spanish.
+When settings arrive from another program, the status bar says "Dictation
+settings updated from the family." If the shared copy cannot be saved, you hear
+why, and QUILL Lite's own copy is still saved.
 
 ### Dictating in Spanish
 
-You can dictate in Spanish. It's new, so think of it as something to try, and
-let us know how it goes.
+You can dictate in Spanish. It is new, so please tell us how it goes.
 
 **To switch it on**, open Dictation Settings (**Alt+Shift+F6**), move to
 **Dictation language**, choose **Spanish**, and press Enter. To go back,
@@ -1332,15 +1182,9 @@ which language you are in.
   Whisper's multilingual speech model for this. It comes with QUILL Lite, so
   there is nothing to download. Moonshine only knows English, so in Spanish
   you get Whisper whichever of the two you chose.
-- **A better Spanish model, said once.** The built-in Whisper gets about one
-  word in four wrong in Spanish. If your computer can run Parakeet Ultra
-  0.6B (in practice, 8 GB of memory and four cores), the first time you
-  dictate in Spanish you hear one sentence saying so, for example: "For
-  Spanish, Parakeet Ultra 0.6B improves on a model that got about 6 percent
-  of words wrong, against 29 for the built-in model. It is a 671 MB download
-  in the model list." Nothing is downloaded or changed; the choice is yours. You hear it
-  once, in whichever QuillVille program you dictate in first. A computer with
-  4 GB hears nothing, because the built-in model is the right one there.
+- **A better Spanish model.** If your computer can run Parakeet Ultra 0.6B, you
+  should hear one sentence about it the first time you dictate in Spanish.
+  Nothing is downloaded or changed unless you choose it.
 - **Windows speech recognition** needs Spanish installed in Windows: add
   Spanish (Spain or Mexico) in Windows Settings, Time and language, Speech. If
   it isn't there, dictation tells you when you start.
@@ -1377,20 +1221,9 @@ Support** and tell us what you said and what was written.
 
 ### Better accuracy: optional speech models
 
-Dictation works the moment you install. If you want more accuracy, you can
-download a larger model. In our tests with real recordings, the best English
-download, NVIDIA Parakeet Unified 0.6B, made about half the mistakes of the
-built-in Moonshine (3.2 percent of words wrong against 6.5), and the best
-Spanish one, NVIDIA Parakeet TDT 0.6B v3, got 4.4 percent wrong on Google's
-FLEURS Spanish where the built-in Whisper got 30.5. Parakeet Ultra 0.6B, which
-replaces v3 for new downloads, makes fewer mistakes than v3 on its maker's tests.
-
-These are the same local models VS Code offers for its own dictation, plus
-the rest of the Whisper family. They are free, they are optional, and they run
-on your computer's processor; no graphics card needed. Your voice never leaves
-the computer: the only thing that comes over the internet is the model itself,
-once, when you ask for it. Nothing downloads on its own, and the built-in
-Moonshine stays your engine until you choose another.
+Dictation works without any of these. If you want fewer mistakes, you can
+download a larger model. They are free, they run on your computer's processor,
+and your voice never leaves the computer. Nothing downloads on its own.
 
 **To download one:**
 
@@ -1404,340 +1237,129 @@ Moonshine stays your engine until you choose another.
 3. Press **Download...** (**Alt+D**). A question tells you where the model
    comes from, how big it is, its licence and where it will be saved. Answer
    Yes to start. On a metered connection you are asked about that first.
-4. You hear "Downloading", then every quarter of the way. **Cancel Download**
-   (**Alt+L**) stops it. What has arrived is kept, so pressing Download again
-   carries on from there, even after you close QUILL Lite.
+4. You should hear "Downloading", then how far it has got at each quarter.
+   **Cancel Download** (**Alt+L**) stops it. What has arrived is kept, so
+   pressing Download again carries on from there.
 5. When it says the model is downloaded, press **Use for Dictation**
-   (**Alt+U**), then **OK** in Dictation Settings. Or choose the model in the
-   **Speech engine** list yourself: downloaded models are listed there with
-   "(downloaded)" and the model's tier after the name.
+   (**Alt+U**).
+6. Press **OK** in Dictation Settings.
 
-Every file is checked against a fingerprint (a checksum) we recorded when we
-added the model. If a file does not match, it is deleted and you are told, so
-a damaged or changed download can never be used.
+If a file arrives damaged, it is deleted and you are told. Download it again.
 
-**Which model should I use?** Speech Models recommends one. Near the top of
-the window, the read-only **Recommendation** box (**Alt+C**) names the model
-that suits this computer and your dictation language, and says why: whether
-it keeps up here, about how soon your words appear after you pause, whether
-your speech stays on this computer (it always does), and how big the download
-is, or that it is already installed. The lines after it say more, for
-example a model that makes fewer mistakes but would slow your screen reader
-here. **What matters most** (**Alt+W**) changes the advice: a balance of speed
-and accuracy (the usual choice), the quickest response, or the fewest
-mistakes this computer can keep up with. **Show Recommended Model**
-(**Alt+S**) moves to that model in the list, so you can read its details and
-download it. Dictation Settings shows the same advice in one line, in the
-**Recommended for this computer** box at the top of its right-hand column.
+**Which model should I use?** The **Recommendation** box (**Alt+C**), near the
+top of Speech Models, names the one that suits this computer and your dictation
+language.
 
-**Switch to Recommended Model** (**Alt+H**), beside it, chooses the
-recommended model as your speech engine and changes nothing else: your words,
-instructions, pauses and punctuation stay as they are. Speech Models closes,
-and Dictation Settings says "Speech engine:" and the model's name, then "Press
-OK to keep it." Press **OK** there to keep it, or Cancel to keep the engine
-you had. It never downloads anything. If the model is not on this computer
-yet, you hear that it is not here yet ("Download it, then switch."), and you
-are taken to its row in the list, so you can press **Download...**
-(**Alt+D**). While a model is downloading, it asks you to wait for the
-download or press **Cancel Download** first.
+- **What matters most** (**Alt+W**) changes the advice: a balance, the quickest
+  response, or the fewest mistakes.
+- **Show Recommended Model** (**Alt+S**) moves to that model in the list, so you
+  can download it.
+- **Switch to Recommended Model** (**Alt+H**) chooses it once it is downloaded.
+  Speech Models closes. Press **OK** in Dictation Settings to keep it. It never
+  downloads anything.
 
-What it names, in short:
+What it usually names:
 
-- **English, 8 GB of memory and four cores or more:** NVIDIA Parakeet Unified
-  0.6B.
-- **English, 8 GB and two cores:** Parakeet Ultra 0.6B.
-- **Spanish, 8 GB:** Parakeet Ultra 0.6B.
-- **4 GB, or little memory free:** the built-in Moonshine for English and the
-  built-in Whisper for Spanish. A computer with 4 GB has room for only about
-  600 MB of dictation beside a screen reader, and the larger models need
-  twice that or more.
-- **The quickest response:** the built-in Moonshine.
+| This computer | A balance | The quickest |
+|---|---|---|
+| 4 GB of memory, 2 cores | Moonshine | Moonshine |
+| 8 GB, 2 cores | Parakeet Ultra 0.6B | Moonshine |
+| 8 GB or more, 4 cores | Parakeet Unified 0.6B | Moonshine |
+| 4 GB, dictating in Spanish | Whisper | Whisper |
+| 8 GB, dictating in Spanish | Parakeet Ultra 0.6B | Whisper |
 
-On a computer with 8 GB, dictation may take up to 1.6 GB of memory beside your
-screen reader, and never more than is free when you ask, less half a
-gigabyte.
+It also looks at how much memory is free when you ask. If little is free, it
+names the built-in engine. A graphics card makes no difference.
 
-The recommendation is only advice. QUILL Lite never changes your engine by
-itself; you choose. Its figures come from our tests with real recordings, on
-one computer; yours may differ. A graphics card makes no
-difference: every dictation model runs on the processor.
+**What the tiers mean.** Each model has one of three labels:
 
-**Tiers.** Every model is labelled with one of three tiers, wherever you
-choose one: the Speech engine list, Speech Models and Transcribe a Recording.
-What each tier means is in "Which engine should I choose?" above. The tiers
-follow the speeds we measured on real speech. Which models are in which:
+- **Lightweight** keeps up even on a modest computer.
+- **Balanced** needs a computer with four or more cores.
+- **High accuracy** does the most work, and needs a capable computer or
+  patience.
 
-- **Lightweight**: the built-in Moonshine and Whisper, Moonshine base, NVIDIA
-  Parakeet Ultra 0.6B, NVIDIA Parakeet Unified 0.6B and Whisper base.en.
-- **Balanced**: NVIDIA Nemotron and Whisper base.
-- **High accuracy**: Whisper small and large-v3-turbo.
+**Will my computer keep up?** Speech Models spends about two seconds testing this
+computer when it opens. **Details** (**Alt+T**) then says whether each model
+should keep up comfortably, should keep up but may slow your screen reader a
+little, or "may lag behind your speech on this computer".
 
-**Five models were removed in this release.** Distil-Whisper small.en,
-Whisper small.en, Distil-Whisper medium.en, Whisper medium.en and
-Distil-Whisper large-v3 are no longer in the list. They were all English
-only. On the held-out audiobooks, NVIDIA Parakeet Unified 0.6B got 3.2
-percent of words wrong, against 3.6 to 6.3 for these five. It was also faster
-on one thread, in the same or a smaller memory tier. Whisper base.en and every
-many-language Whisper size stay.
+**To remove a model:**
 
-If you were using one, dictation switches to Parakeet Unified when you update,
-if you have already downloaded it. Otherwise dictation uses the built-in
-model. Nothing is downloaded for you. The next time dictation starts, you hear
-one sentence saying so, once across every QuillVille program, not once in
-each. For example: "Whisper small.en was removed in this release. Dictation
-now uses Parakeet Unified, which you already have." Or: "Whisper small.en was
-removed in this release, so dictation uses the built-in model. Parakeet
-Unified, in the model list, is more accurate." To use Parakeet Unified, choose
-it in Speech Models, press **Download...** (**Alt+D**), then **Use for
-Dictation** (**Alt+U**).
+1. Choose it in Speech Models. If dictation is using it, choose another engine
+   first.
+2. Press **Remove** (**Alt+R**). The **Progress** box says how much space was
+   freed.
 
-Your downloaded files are not deleted. They stay in the models folder (see
-"Where the models go" below), in folders named whisper-small.en-int8,
-whisper-distil-small.en-int8, whisper-medium.en-int8,
-whisper-distil-medium.en-int8 and whisper-distil-large-v3-int8. Delete a
-folder to free its space.
+QUILL, QUILL Lite and QUILL Transcribe share one models folder,
+`%LOCALAPPDATA%\QuillVille\Dictation\models`. A model downloaded in one is there
+for the others, and removing it removes it for all of them. A portable copy keeps
+its models in its own folder.
 
-**Where the models go.** One folder for QUILL, QUILL Lite and QUILL Transcribe
-on the same computer, so a model downloaded in one is there
-for the others and is never downloaded twice:
-`%LOCALAPPDATA%\QuillVille\Dictation\models`. In a portable copy, models are
-saved inside the portable folder, so everything travels together
-(`data\dictation\models` in the portable folder). Before a download starts,
-QUILL Lite checks there is room on that drive and tells you if there is not.
-The built-in Moonshine and Whisper are not in that folder: they come inside
-QUILL Lite itself.
+**When you switch away from a downloaded model**, a question titled **Delete Old
+Speech Model** may offer to delete it and free the space. **No** is the default
+and keeps the files.
 
-**To remove one**, choose it in Speech Models and press **Remove**
-(**Alt+R**). It frees the space for every program that shares the folder. If
-dictation is using it, choose another engine first. The **Progress** box then
-says how much space was freed, and focus goes back to the list of models.
+**If a downloaded model goes missing**, dictation carries on with the built-in
+engine and says so.
 
-**When you switch away from a downloaded model**, QUILL Lite offers to delete
-it. After you choose another engine and press a plain **OK** in Dictation
-Settings, a question titled **Delete Old Speech Model** says, for example:
-"Now using NVIDIA Parakeet Unified 0.6B. Delete Whisper medium to free 946
-MB?" It adds that QUILL, QUILL Lite and QUILL Transcribe share the model's
-files, so any of them still set to it will need it downloaded again. No is
-the default, so pressing Enter keeps the files. Yes deletes them, and you
-hear the model's name, "deleted", and the space freed. If it cannot be
-deleted, you are told that something may still be using it, and to remove it
-in Speech Models later.
-
-The question is not asked while dictation is running or waiting for the wake
-phrase (remove the old model later in Speech Models), when the old engine was
-a built-in one with nothing to delete, or when you left Dictation Settings
-with **My Words and Phrases...** or another button that opens a window.
-
-**Will my computer keep up?** When Speech Models opens, it spends about two
-seconds timing the built-in Moonshine on this computer, then works out how
-each model should do here. The details then say one of three things: it
-should keep up comfortably; it should keep up but uses more of the processor,
-so your screen reader may answer a little more slowly while you dictate; or it
-"may lag behind your speech on this computer". You can still download any of
-them. Large models on a dual-core computer with 8 GB of memory are only for
-when you can wait.
-
-**If a downloaded model goes missing** (you removed it, or the drive with a
-portable copy is not there), dictation does not stop and does not change
-engine silently. It says, in one sentence, that it is using the built-in
-engine instead, and carries on.
-
-**Nemotron shows your words as you speak.** It recognises while you talk, so
-the words heard so far appear in the status bar and on a braille display, and
-each phrase goes into the document when you pause. See "Seeing the words while
-you speak". The other models write each phrase when you pause.
-
-#### The list, in our suggested order
-
-The order is our suggestion, not a measurement: VS Code's own models first,
-then the rest of Whisper, smallest first. For what we measured, see "How we
-chose: tested on real speech" below; the Recommendation box follows those
-measurements, not this order.
+#### The models you can download
 
 | Model | Good for | Download | Languages |
 |---|---|---|---|
-| NVIDIA Nemotron 3.5 ASR Streaming 0.6B | Suggested download. Excellent for live dictation; VS Code's default | 682 MB | English, Spanish |
-| NVIDIA Parakeet Unified 0.6B | May give slightly better final text in some conditions | 663 MB | English |
-| Parakeet Ultra 0.6B | Replaces Parakeet TDT v3: fewer mistakes, the same size; for Spanish, and on 8 GB with two cores | 671 MB | English, Spanish |
-| Whisper small | A VS Code alternative: good | 375 MB | English, Spanish |
-| Whisper base | A VS Code alternative: moderate | 161 MB | English, Spanish |
+| NVIDIA Nemotron 3.5 ASR Streaming 0.6B | Shows your words while you speak | 682 MB | English, Spanish |
+| NVIDIA Parakeet Unified 0.6B | The fewest mistakes in English in our tests, of the models that keep up | 663 MB | English |
+| Parakeet Ultra 0.6B | Spanish, and English on a computer with 8 GB and two cores | 671 MB | English, Spanish |
+| Whisper small | English and Spanish on a capable computer | 375 MB | English, Spanish |
+| Whisper base | A lighter model for English and Spanish | 161 MB | English, Spanish |
 | Whisper tiny | Built in already. Fastest and lightest, weakest accuracy | (built in) | English, Spanish |
 | Whisper base.en | Light and quick, a little better in English than base | 161 MB | English |
-| Whisper large-v3-turbo | Large-v3 quality, much faster than large-v3 | 1.0 GB | English, Spanish |
+| Whisper large-v3-turbo | Recordings, where you can wait | 1.0 GB | English, Spanish |
 | Moonshine base | A light step up from the built-in Moonshine | 141 MB | English |
-
-**English only, or many languages?** Whisper base.en only knows English, and
-is a little more accurate in English than the many-language base. The many-language ones also
-dictate Spanish. If you only dictate English, NVIDIA Parakeet Unified 0.6B
-made the fewest mistakes of any model we tested that keeps up; of the Whisper
-models, base.en is the English-only one that stays.
 
 #### Models no longer offered for download
 
-**What changed (December 2026).** Three models are no longer offered as new
-downloads: Whisper medium, Whisper large-v3 and NVIDIA Parakeet TDT 0.6B v3.
-Parakeet Ultra 0.6B takes v3's place in the list.
+**Whisper medium, Whisper large-v3 and NVIDIA Parakeet TDT 0.6B v3** are no
+longer offered as new downloads. If you already have one, it stays in your list
+and works as before. To free the space, choose it in Speech Models and press
+**Remove** (**Alt+R**). Once removed, it cannot be downloaded again.
 
-- **If you already have one, nothing breaks.** It stays in your model list,
-  stays your model if you chose it, and dictates and transcribes as before.
-- **Nothing is deleted.** If you want the space back, open Speech Models (in Dictation Settings, **Better Accuracy: Speech Models...**, **Alt+B**), move to the model, and press **Remove** (**Alt+R**). Whisper
-  medium frees 946 MB, Whisper large-v3 1.8 GB and Parakeet TDT v3 670 MB.
-  Once removed, it leaves the list and cannot be downloaded again.
+**Distil-Whisper small.en, medium.en and large-v3, and Whisper small.en and
+medium.en** have been removed. If you were using one, dictation uses Parakeet
+Unified if you have it, or the built-in model if not, and says so once. Your
+downloaded files are not deleted. To free the space, delete their folders from
+the models folder: whisper-small.en-int8, whisper-distil-small.en-int8,
+whisper-medium.en-int8, whisper-distil-medium.en-int8 and
+whisper-distil-large-v3-int8.
 
-##### Why, in plain numbers
+What to choose instead:
 
-| Model | Download | An hour of recording, on a capable computer | Languages the model knows |
-|---|---|---|---|
-| Parakeet Unified 0.6B | 663 MB | about 8 minutes | English |
-| Parakeet Ultra 0.6B | 671 MB | about 7 minutes | 25 European languages |
-| Whisper large-v3-turbo | 1.0 GB | about 2 and a half hours | 99 |
-| Whisper medium (no longer offered) | 946 MB | about 1 hour 45 minutes | 99 |
-| Whisper large-v3 (no longer offered) | 1.8 GB | about 4 hours 40 minutes | 99 |
-
-The times are QUILL's own estimates from the speed measured for each model on
-a computer with four or more cores (large-v3's from its size, because it is
-too slow to measure whole). A modest computer takes about two and a half
-times as long.
-
-- **Large-v3: turbo does the same job in half the time.** Whisper
-  large-v3-turbo is OpenAI's own faster version of large-v3: the same model
-  with a much smaller decoder, 4 layers instead of 32. OpenAI says it gives up
-  only a little quality.
-- **English: Parakeet Unified makes fewer mistakes than any Whisper.** It gets
-  5.91 percent of words wrong, averaged over the Hugging Face Open ASR
-  Leaderboard's English recordings (NVIDIA's model card), against about 7.4
-  percent for large-v3 in a published comparison. It is also about twenty
-  times quicker than turbo.
-- **Spanish and 23 other European languages: Parakeet Ultra.** It makes fewer
-  mistakes than Parakeet TDT v3 in every one of its 25 languages, 9.55
-  percent on average on FLEURS against 11.62 (Moondream's model card), with
-  the same design and size.
-- **Medium: a middle step that no longer earns its place.** It is a little
-  quicker than turbo, but in English Parakeet Unified gets 1.63 percent of
-  words wrong on LibriSpeech test-clean (NVIDIA's model card) where medium
-  gets 2.9 (OpenAI's Whisper paper), and Parakeet is about fifteen times
-  quicker.
-- **Every other language: Whisper large-v3-turbo stays.** It knows 99
-  languages. Today the dictation and transcription language list offers
-  English and Spanish.
-
-##### What to choose instead
-
-| If you used medium or large-v3 for | Choose |
+| For | Choose |
 |---|---|
 | English | Parakeet Unified 0.6B |
-| Spanish, or another European language | Parakeet Ultra 0.6B |
-| Any other language | Whisper large-v3-turbo |
-| A slow or older computer | With 8 GB of memory, Parakeet Unified (English) or Parakeet Ultra (Spanish): both are Lightweight. With 4 GB, Moonshine base or Whisper base.en (English), or the built-in Whisper (Spanish) |
-
-To switch, open Speech Models the same way, move to the model, press **Download...** (**Alt+D**), then **Use for Dictation** (**Alt+U**) and **OK**. Transcribe a Recording then suggests it too.
-
-##### What it means for privacy
-
-Nothing changes. Every one of these models runs on your computer. After the
-download it needs no account and no internet, and your voice and your
-recordings stay on your computer.
+| Spanish | Parakeet Ultra 0.6B |
+| A computer with 4 GB of memory | Moonshine base or Whisper base.en (English), or the built-in Whisper (Spanish) |
 
 #### How we chose: tested on real speech
 
-On 22 October 2026 we tested every dictation model on recordings of real
-people, never a computer voice: public-domain audiobooks catalogued after
-every model was trained, so no model can have learned them, plus Google's
-FLEURS read sentences and the LibriSpeech audiobook test sets. Each model
-heard one phrase at a time on one processor thread, the way dictation hears
-you. The advice in Speech Models and Dictation Settings comes from these
-results. QUILL, QUILL Lite and QUILL Transcribe share these models and this
-advice.
+In October 2026 we tested the models on recordings of real people. This is the
+share of words each one got wrong, so lower is better.
 
-**English.** Percent of words wrong (lower is better), speed per thread (0.25
-is dictation's budget, leaving the rest of the processor for your screen
-reader) and the most memory used.
+| Model | English audiobooks | Spanish sentences | Most memory used |
+|---|---|---|---|
+| NVIDIA Parakeet Unified 0.6B | 3.2% | English only | 1.2 GB |
+| NVIDIA Parakeet TDT 0.6B v3 | 3.8% | 4.4% | 1.1 GB |
+| Whisper small | 4.7% | 6.0% | 1.4 GB |
+| NVIDIA Nemotron 3.5 Streaming 0.6B | 5.3% | 6.4% | 1.5 GB |
+| Moonshine base | 5.9% | English only | 378 MB |
+| Whisper base.en | 5.9% | English only | 820 MB |
+| Moonshine (built in) | 6.5% | English only | 584 MB |
+| Whisper base | 7.4% | 12.6% | 821 MB |
+| Whisper (built in) | 8.3% | 30.5% | 521 MB |
 
-| Model | Held-out audiobooks | FLEURS | Speed per thread | Peak memory | Decision |
-|---|---|---|---|---|---|
-| NVIDIA Parakeet Unified 0.6B | 3.2% | 6.3% | 0.21 | 1.2 GB | Recommended on 8 GB with four cores |
-| Whisper medium.en | 3.6% | - | 1.55 | 3.0 GB | Removed |
-| NVIDIA Parakeet TDT 0.6B v3 | 3.8% | 9.0% | 0.11 | 1.1 GB | Replaced by Parakeet Ultra in December 2026 |
-| Whisper small.en | 4.3% | 6.3% | 0.43 | 1.4 GB | Removed |
-| Distil-Whisper large-v3 | 4.5% | - | 0.82 | 2.0 GB | Removed |
-| Whisper small | 4.7% | - | 0.55 | 1.4 GB | Kept; many languages, needs two threads |
-| NVIDIA Nemotron 3.5 Streaming 0.6B | 5.3% | 13.7% | 0.37 | 1.5 GB | Kept; streams words while you speak |
-| Moonshine base | 5.9% | 15.1% | 0.05 | 378 MB | Kept; fixed for long phrases |
-| Whisper base.en | 5.9% | 7.4% | 0.13 | 820 MB | Kept; light, good on varied voices |
-| Distil-Whisper small.en | 5.9% | 7.6% | 0.22 | 1.0 GB | Removed |
-| Distil-Whisper medium.en | 6.3% | - | 0.47 | 1.6 GB | Removed |
-| Moonshine tiny (built in) | 6.5% | 13.2% | 0.06 | 584 MB | Kept; the default, and the pick on 4 GB |
-| Whisper base | 7.4% | 10.8% | 0.22 | 821 MB | Kept; many languages |
-| Whisper tiny (built in) | 8.3% | 11.7% | 0.07 | 521 MB | Kept; built in |
-
-A dash means that model was not run on that set.
-
-**Spanish.**
-
-| Model | FLEURS Spanish | Held-out Spanish audiobooks | Speed per thread | Peak memory | Decision |
-|---|---|---|---|---|---|
-| NVIDIA Parakeet TDT 0.6B v3 | 4.4% | 7.3% | 0.12 | 1.1 GB | Replaced by Parakeet Ultra in December 2026 |
-| Whisper small | 6.0% | 7.8% | 0.57 | 1.4 GB | Kept; needs two threads |
-| NVIDIA Nemotron 3.5 Streaming 0.6B | 6.4% | 8.0% | 0.50 | 1.5 GB | Kept |
-| Whisper base | 12.6% | 16.1% | 0.18 | 821 MB | Kept; lighter |
-| Whisper tiny (built in) | 30.5% | 27.0% | 0.10 | 521 MB | Kept; built in, the pick on 4 GB |
-
-**What we found along the way.** Moonshine base wrote nothing at all for any
-phrase longer than about eight and a half seconds. That is fixed: it now
-hears a long phrase in pieces and joins them, and scored 5.9 percent on the
-audiobooks. The pieces overlap by half a second, so a word that falls where
-two pieces meet is not lost.
-
-**The limits.** This was one fast computer on one day, so speeds are judged
-against the built-in Moonshine's, which Speech Models times on your own
-computer in its two-second check. A real 4 GB computer with a screen reader
-running has not been measured yet. Whisper medium and large-v3-turbo were too
-slow to re-run and keep their earlier figures. Parakeet Ultra, added in
-December 2026, has not been through this test yet: until it has, the advice
-uses Parakeet TDT v3's figures for it and says so. The full record, with every
-set and every number, is the page "Dictation speech models tested on real
-speech, 2026-10-22" in QUILL's documentation.
-
-#### How accurate are they?
-
-These are the figures each model's makers publish, on their own test sets.
-Our own results on real speech are in the section above. A word error rate is
-the share of words a model gets wrong on a recorded test set; lower is better.
-Test sets differ, so compare numbers only within one line.
-
-- **Nemotron 3.5 ASR Streaming:** 7.91 percent on FLEURS English and 4.11
-  percent on FLEURS Spanish, at the chunk size this download uses (NVIDIA's
-  model card, huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b).
-- **Parakeet Unified:** 1.63 percent on LibriSpeech test-clean and 3.11 percent
-  on test-other (huggingface.co/nvidia/parakeet-unified-en-0.6b).
-- **Parakeet TDT v3:** 4.85 percent on FLEURS English, 3.45 percent on FLEURS
-  Spanish (huggingface.co/nvidia/parakeet-tdt-0.6b-v3).
-- **Whisper**, on LibriSpeech test-clean (OpenAI's Whisper paper, Appendix D,
-  arxiv.org/abs/2212.04356): tiny 7.6, base 5.0, small 3.4, medium 2.9
-  percent; English-only tiny.en 5.6, base.en 4.2, small.en 3.1, medium.en 3.1.
-  On Spanish (Common Voice 9): tiny 30.3, base 19.6, small 10.3, medium 6.9
-  percent. That Spanish column is the biggest reason to choose a larger Whisper
-  if you dictate Spanish.
-- **Distil-Whisper and large-v3**, average over short recordings the models
-  were not trained on (the Distil-Whisper model card,
-  huggingface.co/distil-whisper/distil-small.en): large-v3 8.4, distil-large-v3
-  9.7, distil-medium.en 11.1, distil-small.en 12.1 percent. OpenAI publishes no
-  figure for large-v3-turbo; it describes it as much faster than large-v3 with
-  a small drop in quality.
-- **Moonshine:** base 10.07 percent against tiny's 12.66, averaged over the
-  Open ASR Leaderboard's English test sets (Moonshine AI,
-  github.com/moonshine-ai/moonshine).
-
-**What each is better at**, in plain words: the bigger models cope better with
-accents, fast speech, a noisy room, names and long sentences; all of them put
-in punctuation and capitals for you. For Spanish, any of the many-language
-models beats the built-in tiny by a wide margin.
-
-**When the built-in model is still the better choice:** on a computer with
-4 GB of memory, when little memory is free, on battery, or when your screen
-reader must never slow down. In our tests Moonshine tiny used 0.06 seconds of
-computing per second of speech and at most 584 MB of memory; Parakeet Unified
-used about four times the computing and twice the memory.
+This was one fast computer, so your results may differ. We have not yet measured
+a real 4 GB computer with a screen reader running. Parakeet Ultra has not been
+through this test yet: until it has, the advice uses Parakeet TDT v3's figures
+for it and says so. Whisper large-v3-turbo was too slow to test again.
 
 #### Nemotron or Parakeet: which should I try?
 
@@ -1746,46 +1368,17 @@ mistakes than Nemotron, ran faster and used less memory, in English and in
 Spanish. Nemotron is still the one to choose if you want to follow your words
 while you speak.
 
-Both are NVIDIA models of about 0.6 billion parameters, both are free, and
-both run here on the processor alone, with your voice staying on your
-computer. The difference is when they listen.
-
-- **Parakeet** recognises each finished phrase after you pause. Nothing
-  appears until you stop, and then the whole phrase is written at once. It
-  writes punctuation and capitals itself, including question marks.
-  - **Parakeet Unified 0.6B** is English only, and the model QUILL Lite
-    recommends for English on a computer with 8 GB of memory and four cores.
-    About 663 MB to download.
-  - **Parakeet Ultra 0.6B** knows English, Spanish and 23 other European
-    languages. It is Parakeet TDT 0.6B v3 trained further by Moondream, and
-    replaces v3 for new downloads. It is the recommendation for Spanish on
-    8 GB, and for English on 8 GB with two cores. About 671 MB.
-- **Nemotron 3.5 ASR Streaming** recognises while you speak, in short slices.
-  Its words appear in the status bar and on braille while you talk, and each
-  phrase is written when you pause. It writes punctuation and capitals itself,
-  and knows English and Spanish. It decides whether a sentence was a question
-  once it hears the next one, so a full stop it wrote can turn into a question
-  mark a moment later. About 682 MB.
-
-What we measured on real speech (lower is better for every number):
-
-| Model | Words wrong, English audiobooks | Words wrong, FLEURS English | Words wrong, FLEURS Spanish | Speed per thread | Peak memory |
-|---|---|---|---|---|---|
-| NVIDIA Parakeet Unified 0.6B | 3.2% | 6.3% | - | 0.21 | 1.2 GB |
-| NVIDIA Parakeet TDT 0.6B v3 | 3.8% | 9.0% | 4.4% | 0.11 | 1.1 GB |
-| NVIDIA Nemotron 3.5 Streaming 0.6B | 5.3% | 13.7% | 6.4% | 0.37 | 1.5 GB |
-
-Parakeet Unified is English only, so it has no Spanish figure. Nemotron's
-0.37 is over dictation's budget of 0.25 on one thread, which is why it is
-Balanced and needs a computer with four or more cores.
-
-**Rule of thumb:** for the fewest mistakes, try Parakeet; to follow your words
-on braille or in the status bar while you talk, try Nemotron.
+- **Parakeet** writes each whole phrase after you pause. Nothing appears until
+  then. **Parakeet Unified 0.6B** is English only. **Parakeet Ultra 0.6B** also
+  knows Spanish.
+- **Nemotron** shows your words in the status bar and on braille while you talk,
+  and writes each phrase when you pause. It knows English and Spanish. It needs a
+  computer with four or more cores. A full stop it wrote can turn into a question
+  mark a moment later, once it hears what comes next.
 
 #### How to tell which is more accurate for you
 
-The published figures come from other people's voices. Yours is the one that
-matters.
+Your own voice is the one that matters.
 
 1. Download one model, choose it, and dictate the way you normally do for a
    day.
@@ -1794,13 +1387,6 @@ matters.
 3. Switch to another model in the Speech engine list and do the same.
 4. Keep the one that made fewer mistakes, and remove the other to free the
    space.
-
-If you like a more exact answer, QUILL's benchmark measures any model on your
-own recordings. Record ten sentences as 16 kHz mono WAV files, write what you
-said in a `transcripts.txt` beside them (one line per file: the name, a tab,
-the words), and run `python scripts/dictbench.py <folder> --model nemotron` in
-a copy of QUILL's source. It prints the share of words wrong, which marks were
-written, the speed, the memory and how long the model took to load.
 
 ### OpenAI dictation, with your own key
 
@@ -1844,13 +1430,11 @@ Own AI Key any time with Alt+F2.
    save Dictation Settings.
 6. Press **Ctrl+F11** and talk, just as before.
 
-**Which model?** The list comes from OpenAI, so it is always current, and
-models OpenAI is retiring are left out. On the day this was written it held
-two:
+**Which model?** The list comes from OpenAI, so it can change. Two you may find
+there:
 
-- **gpt-live-transcribe** writes as you speak. The words heard so far appear
-  in the status bar and on braille, and each phrase arrives very soon after
-  you pause.
+- **gpt-live-transcribe** shows your words in the status bar and on braille as
+  you speak.
 - **gpt-transcribe** sends each phrase when you pause, and the words arrive a
   moment later.
 
@@ -1928,20 +1512,11 @@ them to you:
   mind as it hears more. When you pause, the final words go into the
   document, and the preview goes away.
 
-You do not hear these words spoken, so nothing talks over you while you talk.
-If you would like to hear them, open **More Dictation Settings** and set
-**While you speak, the words heard so far** to **Show it, and say new words
-quietly**. You then hear new words every couple of seconds, each one once,
-and only once the engine has settled on it: a word it is still changing its
-mind about is not spoken until it stops changing, and a word you have already
-heard is not said again if the engine corrects it later (the words that go into
-your document are always the final ones). Choose **Do not show it** to turn the
+You do not hear these words spoken, so nothing talks over you. If you would like
+to hear them, open **More Dictation Settings** and set **While you speak, the
+words heard so far** to **Show it, and say new words quietly**. You should then
+hear new words every couple of seconds. Choose **Do not show it** to turn the
 preview off.
-
-Nemotron also gets its punctuation right at the end of a sentence now. It
-decides whether a sentence was a question once it hears the next one, so a
-full stop it wrote at your pause can turn into a question mark a moment later,
-when you carry on talking.
 
 ### Where the words go
 
@@ -1968,7 +1543,7 @@ you press **Ctrl+F11** in a second document, dictation moves there and tells
 you: "Dictation moved to Letter.txt".
 
 Dictation will not start in a document you cannot change, such as the
-read-only copy Compare opens. You hear "This document is read-only, so
+read-only copy Compare opens. You should hear "This document is read-only, so
 dictation cannot write here." and the microphone stays closed.
 
 ### Cancelling a phrase with Escape
@@ -2015,14 +1590,13 @@ After them come words kept from before, so nothing you said is lost:
 unless you choose Yes. Kept words and the history are sealed for your Windows
 account, never kept as sound, and never written to the log.
 
-For example: you are dictating into a document, step away, and dictation
-pauses with two phrases held because the window lost focus. Then the
-computer restarts for an update. The next time QUILL Lite starts it says "2
-dictated phrases were not written last time and are kept. Recent Phrases,
-Shift+F11, brings them back." Press **Shift+F11**, arrow past this session's
-phrases to the first "Not written" entry, and press **Enter**: it is written at
-the cursor and deleted from the computer. Do the same for the second, or press
-**Alt+D** to discard it.
+For example, if the computer restarts while two phrases are waiting, QUILL Lite
+should say "2 dictated phrases were not written last time and are kept. Recent
+Phrases, Shift+F11, brings them back." the next time it starts. To write one:
+
+1. Press **Shift+F11**.
+2. Arrow to the first "Not written" entry.
+3. Press **Enter** to write it at the cursor, or **Alt+D** to discard it.
 
 Limits: only text is kept, never sound; the history keeps at most 2000
 phrases; and a kept entry is deleted only when it is written, discarded or
@@ -2030,31 +1604,23 @@ cleared, never by copying it.
 
 ## Talking to the AI
 
-The native **AI Conversation** has a reviewed dictation path, separate from
-ordinary editor speech commands. Open Ask AI a Question (Ctrl+6) and leave
-the cursor in **Your message**.
+You can dictate a question to the AI instead of typing it. Nothing is sent until
+you choose Send.
 
-1. Press **Ctrl+F11** to dictate into that field where supported. This is
-   ordinary dictation into the message, not a request to the AI.
-2. Stop dictation and read or edit the message. Pausing does not send it.
-3. Use the window's ordinary Send control (Alt+S) when you want the AI to
-   receive the reviewed text. You may instead leave the draft unsent.
-4. Read the reply normally. To dictate another message, explicitly start
-   listening again. Reply speech never automatically rearms the microphone.
+1. Press **Ctrl+6** (**Ask AI a Question**). Leave the cursor in **Your
+   message**.
+2. Press **Ctrl+F11** and say your message.
+3. Press **Ctrl+F11** again to stop.
+4. Read what was written, and fix anything you like.
+5. Press **Alt+S** (**Send**).
 
-In supported native agent windows, a separate opt-in Agent voice controls
-panel also provides local reviewed recognition and optional local reply
-voice (see Chapter 10). Ctrl+F9 starts that local input from the composer
-when the key is available. Both routes keep an AI request and approval
-separate from recognition. Automatic sending on a pause or key release
-and continuous native AI voice conversation are held from this release.
-This does not remove ordinary editor dictation, offline voice commands,
-or the editor's existing speech settings.
+To dictate the next message, press **Ctrl+F11** again. The microphone never
+comes back on by itself after a reply.
 
-A message you explicitly send uses the selected AI's ordinary allowance
-or billing. No microphone audio is sent to the AI through the local agent
-voice controls; separately configured cloud dictation services still have
-their own explicit agreements.
+The AI gets your text, never your voice. If you chose OpenAI or a speech provider
+as your speech engine, that company still receives your speech, as it does
+everywhere else. Chapter 10 covers the AI, including the separate **Agent voice
+controls**, which can read replies aloud.
 
 ## Live transcripts
 
@@ -2071,7 +1637,7 @@ Lite writes down everything it hears until you stop it.
    It never writes into the document you were working on.
 3. Let it run. You can go back to your own document, or to another program
    altogether, and the transcript carries on.
-4. To stop, press **Ctrl+Alt+Shift+PageDown** again, or **Ctrl+F11**. You hear
+4. To stop, press **Ctrl+Alt+Shift+PageDown** again, or **Ctrl+F11**. You should hear
    how much was written, for example "Live transcript stopped, 1,840 words."
 
 The very first time, you hear one sentence: "Please record other people only
@@ -2188,7 +1754,7 @@ are never written twice. The microphone belongs to whichever started
 dictating first, until it stops.
 
 - If QUILL Transcribe is listening when you press **Ctrl+F11**, QUILL Lite does
-  not open a second microphone. You hear its key, for example "QUILL
+  not open a second microphone. You should hear its key, for example "QUILL
   Transcribe is listening. Press Alt+Shift+Backslash to stop it, then try
   again."
 - If QUILL is dictating, you hear "QUILL is dictating. Press Ctrl+F11 in QUILL
@@ -2233,13 +1799,17 @@ writing while it listens, and it tells you when it is done.
    on this computer. No preview audio is sent.
 5. Press **Alt+U** to choose **Output and Sections**. For a first try,
    keep **In a new document** and **Document**. Press **Enter** to return.
-6. Press **Enter**. You hear "Transcribing meeting.mp3 in the background."
-7. Carry on with whatever you were doing. The status bar shows how far it has
-   got, and every quarter of the way you hear it quietly: "meeting.mp3: 25
-   percent". When it is done you hear one sentence, such as "Transcribed
-   meeting.mp3: 12 minutes, 1,804 words, in 6 minutes, in a new document."
+6. Press **Enter**. You should hear "Transcribing meeting.mp3 in the
+   background."
+7. Carry on with your writing. You should hear how far it has got at each
+   quarter. When it is done you should hear a sentence such as "Transcribed
+   meeting.mp3: 12 minutes, 1,804 words, in 6 minutes." and where to find the
+   transcript.
+8. Press **Ctrl+Shift+PageUp** for **Progress**. Choose the recording, and press
+   **Open Result** (**Alt+O**). The text opens in a new document.
 
-That is all there is to it. The rest of this section explains the choices.
+If you hear that it could not be transcribed, the sentence says why. See
+"Messages you might hear" below.
 
 ### What the text looks like
 
@@ -2299,10 +1869,7 @@ and check **Find speakers** with **Alt+F**. Find speakers starts off. This edito
    while the local engine is busy. A stopped job saves no transcript.
 
 The first person to speak is Speaker 1. A new voice starts a new paragraph,
-even in the middle of a sentence: the speaker model works out who is talking
-before the words are written, so each piece is written already knowing who
-said it.
-A speaker who continues into a second paragraph keeps the same label without
+even in the middle of a sentence. A speaker who
 having it repeated. If you asked for timestamps, the time comes first.
 
     [00:00:00] Speaker 1: Welcome to the show.
@@ -2314,109 +1881,60 @@ notice explains what happened. For a failed model download, select it in
 Progress and choose **Retry**. On a metered connection, go back to **Speech
 Models** to confirm first.
 
-**Check the labels before sharing.** QUILL's December tests used short turns
-from ten readers. With the Nemotron model, about 94 percent of turns went to
-the right speaker with two voices, and about 93 percent with three or four.
-On an 80-minute podcast with two hosts it found two speakers. Overlapping or
-similar voices and background noise can make results worse. On the test
-computer it took about 3 minutes per hour of recording. Slower computers can
-take longer.
+**Check the labels before sharing.** They are not always right. In our tests
+with clear, short turns, about 93 or 94 percent went to the right speaker.
+Overlapping or similar voices and background noise make that worse. It took
+about 3 minutes for each hour of recording on our test computer, and slower
+computers can take longer.
 
-**A copy from a test build.** If a test build downloaded the earlier speaker
-finding models, **Speech Models** lists them as **Earlier speaker finding
-models**, marked not used. Find speakers never uses them. Select the row and
-choose **Remove** to free about 42 MB.
-
-**What stays on your computer.** Speaker finding runs locally. If you
-separately choose cloud transcription and approve it, the transcription
-service receives audio. No recording is sent to download the local model,
-about 121 MB from Hugging Face: NVIDIA's
+**Your recording stays on your computer.** Speaker finding runs locally. The
+download is about 121 MB and comes from Hugging Face:
 [Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization)
-in onnx-community's ONNX conversion, under the
-[OpenMDW-1.1 licence](https://openmdw.ai/license/1-1/), which QUILL saves
-beside the model. Where the program does not already have onnxruntime, the
-library that runs it, about 17 MB more comes from PyPI (pypi.org) with the
-same download, under the MIT licence; the confirmation says so before
-anything downloads.
-Remove it in **Dictation Settings**, **Speech Models**.
-The apps sharing this models folder will all lose access to it.
-Removing a model leaves saved transcripts intact.
+by NVIDIA, under the [OpenMDW-1.1 licence](https://openmdw.ai/license/1-1/). Some
+copies need about 17 MB more; the question says so before anything downloads. If
+you separately choose a cloud service to transcribe, that service receives the
+recording.
 
-The editor saves this choice as `windows_dictation_find_speakers`.
+To remove the model, open **Speech Models**, choose its row and press **Remove**.
+Transcripts you already have are not changed. If you see **Earlier speaker
+finding models** there, they are not used, and you can remove them too.
 
 ### Which model for which recording
 
-The list includes ready local models for the selected language and
-configured recording services. A cloud model is never selected for you.
-
-Press **Alt+D** for **Get More Models**, even if a local model is
-already available. Browse with the arrow keys. **Details** (**Alt+T**)
-shows size, source, licence and folder. The suggestion is a missing saved
-model or the smallest download for your language. No audio is sent.
-
-- **Download** (**Alt+D** in Speech Models) keeps your current selection.
-  Use **Alt+M** back in the recording window to choose the new model.
-  **Use for Recording** (**Alt+U** in Speech Models) selects an installed
-  model without starting.
-- For one file, set your options first. **Download and Transcribe**
-  (**Alt+B**) starts that job once the model is ready and verified.
-- **Alt+L** cancels the download. On failure, choose **Retry Download**
-  or **Use Another Model**. Your recording and options stay selected.
-  A missing voice detector or runtime needs a repair or a fresh portable
-  copy.
-
-For cloud transcription, **Alt+V** opens setup where available. Sign in
-with the provider to get an API key. Microsoft Azure also needs a Speech
-region or endpoint. Save or press **Escape** to return. Choose a service
-model with **Alt+M**. Setup alone sends no recording. Before each upload,
-check the provider and estimated cost in US dollars at list price.
-Actual charges may differ. An unknown duration or rate means there is no
-estimate and you may still be charged. Choose **No** to decline. Safe
-Mode blocks downloads and cloud use.
-
-Choose a local model to suit the recording.
-
 - **Voice notes and dictated letters.** One clear voice, close to the
-  microphone. **Moonshine tiny** is built in, is the fastest by far, and does
-  this well. Whisper tiny is the one to try if Moonshine mishears an accent.
-- **Interviews and meetings.** Several voices, people interrupting, someone
-  further from the microphone. A downloaded model is worth it here. In
-  English, **NVIDIA Parakeet Unified 0.6B** is our first choice: in our tests
-  on real recordings it made the fewest mistakes of any model that keeps up,
-  3.2 percent of words wrong where the built-in Moonshine got 6.5. **Parakeet
-  Ultra 0.6B** is close behind and quicker still. Whisper small is good too,
-  just slower.
-- **Lectures and talks.** One voice, a long time, and plenty of special words.
-  Parakeet again. Before you start, add the speaker's names and terms to My
-  Words and Phrases, and you will spend less time correcting.
-- **Noisy rooms and harder voices.** A café, a car, a hall with an echo. On
-  the harder LibriSpeech recordings, Parakeet Unified got 3.2 percent of words
-  wrong, Parakeet TDT 0.6B v3 5.2, and the two built-in tiny models over 13.
-  OpenAI is very good with noise too, if you use your own key (see below).
-- **Spanish.** Choose Spanish as the language first. **Parakeet Ultra 0.6B**
-  is our first choice. It replaces Parakeet TDT v3, which made the fewest
-  mistakes in Spanish in our tests, 4.4 percent of words on FLEURS Spanish
-  where the built-in Whisper tiny got 30.5. Whisper small and Nemotron were
-  next. The list shows only the models that know the language you chose.
-- **Models removed in this release.** Distil-Whisper small.en, Whisper
-  small.en, Distil-Whisper medium.en, Whisper medium.en and Distil-Whisper
-  large-v3 are no longer in the list. Parakeet Unified did better than each
-  of them.
-- **No longer offered for download (December 2026).** Whisper medium, Whisper
-  large-v3 and Parakeet TDT v3. If you have one, it stays in this list and
-  works as before; see "Models no longer offered for download" earlier in this
-  chapter for why, and what to choose instead.
+  microphone. The built-in **Moonshine** is the fastest by far and does this
+  well. Try Whisper if Moonshine mishears an accent.
+- **Interviews, meetings and lectures.** In English, choose **NVIDIA Parakeet
+  Unified 0.6B**. Add names and special words to My Words and Phrases first, and
+  you will spend less time correcting.
+- **Noisy rooms and harder voices.** Parakeet again. The built-in models make
+  many more mistakes here.
+- **Spanish.** Choose Spanish as the language first, then **Parakeet Ultra
+  0.6B**. The list shows only the models that know the language you chose.
 
-A model that is too slow for live dictation is fine for a recording: nobody is
-waiting at the end of each sentence. The estimate tells you the wait before you
-start.
+A model that is too slow for live dictation is fine for a recording. The estimate
+tells you the wait before you start.
+
+To add a model:
+
+1. In **Transcribe a Recording**, press **Get More Models** (**Alt+D**).
+2. Arrow to a model. **Details** (**Alt+T**) says its size, source and licence.
+3. Press **Download...** (**Alt+D**). If it fails, choose **Retry Download** or
+   **Use Another Model**. Your recording and options stay as they were.
+4. When it has downloaded, press **Use for Recording** (**Alt+U**).
+
+To do it in one go for a single file, press **Download and Transcribe**
+(**Alt+B**) in step 3 instead. The recording starts once the model is ready.
+
+The list also shows any online service you have set up, but never selects one for
+you. Those send your recording to a company; see "Cloud transcription with Google
+Gemini, OpenAI or Microsoft Azure".
 
 ### How long it takes
 
-How long depends on the model and on your computer. These are our estimates
-for a one-hour recording, worked out from the speeds we measured for each
-model on real recordings in October 2026, on a modest computer (two processor cores, 4 GB of memory) and on a
-more capable one (four or more cores, 8 GB or more):
+It depends on the model and your computer. These are our estimates for a one-hour
+recording. A modest computer here has two processor cores and 4 GB of memory. A
+capable one has four or more cores and 8 GB or more.
 
 | Model | Modest computer | Capable computer |
 |---|---|---|
@@ -2428,14 +1946,8 @@ more capable one (four or more cores, 8 GB or more):
 | Whisper small | 1 hour 49 minutes | 46 minutes |
 | Whisper large-v3-turbo | about 6 hours | about 2 and a half hours |
 
-For a real example: a three-minute recording took 10 seconds with Moonshine
-tiny, 20 seconds with Whisper tiny and 25 seconds with Parakeet on the computer
-QUILL Lite is developed on, plus a few seconds the first time while the model
-loads.
-
-Transcribing uses two of your processor's cores, the same as dictation, so
-your screen reader stays quick. The model is put away a few minutes after the
-last transcription finishes, which gives its memory back.
+Transcribing uses two of your processor's cores, so your screen reader should
+stay quick.
 
 ### Where the text goes
 
@@ -2498,15 +2010,14 @@ recordings in this job. **Escape** goes back without changing them.
   It stays on this computer across restarts. Its title is "Progress - QUILL
   Lite", and F1 in it says what it is for. If a dialog is waiting for an
   answer when work starts, it does not open; you hear one sentence instead.
-- **How far has it got?** Arrow through **Jobs** for state, percent, time taken
-  ("3 minutes taken"), time left ("about 6 minutes left") and engine;
-  **Selected job's progress** is a bar under it, and **Details** tells the
-  rest, including why a job failed and what to try. **Stop**, **Retry**,
-  **Move Up** and **Move Down** (Alt+W, which changes the order the queue runs
-  in; you hear where the job now waits), **Open Result**, **Open Folder**,
-  **Copy Details** and **Forget** work on the selected job, and focus stays on
-  its row afterwards. Stop on a waiting job takes it out of the queue.
-  Forgetting a row does not delete its saved transcript.
+- **How far has it got?** Arrow through **Jobs**. Each row says the state, the
+  percent, the time taken and the time left. **Details** says the rest,
+  including why a job failed and what to try.
+- **The buttons** work on the selected job: **Stop**, **Retry**, **Move Up**
+  (Alt+U), **Move Down** (Alt+W), **Open Result**, **Open Folder**, **Copy
+  Details** and **Forget**. Move Up and Move Down change the order the queue
+  runs in. Stop on a waiting job takes it out of the queue. Forgetting a row
+  does not delete its saved transcript.
 - **Pause** (Alt+P) waits for the next safe break in a running job. The
   row changes from **Pausing** to **Paused**. Press **Resume** (Alt+E) to
   keep your place. Stop and Retry start the recording over. **Settings**
@@ -2529,15 +2040,14 @@ recordings in this job. **Escape** goes back without changing them.
 
 ### When your transcript or download is ready
 
-While you work in the app, you hear the result once and can read it on a
-braille display. In another program, you get a Windows notification. If
-Windows cannot show it, the app speaks instead. Quiet Hours can hold a
-background success for later. Failures always get through.
+While you are in QUILL Lite, you should hear one sentence, such as "Transcribed
+meeting.mp3: 12 minutes, 1,804 words, 3 speakers, in 6 minutes.", and then where
+to read the transcript. Speakers are counted only when at least two were found.
 
-For example, you might hear “Transcript ready, Episode 212, 58 minutes, 3
-speakers.” A missing count is left out. The speaker count appears only when at
-least two speakers were found. The app that did the work reports the result.
-Other apps can read the same history without announcing it again.
+If you are in another program, you should get a Windows notification instead:
+"Transcript ready", then the name, the length and the number of speakers. If
+Windows cannot show it, QUILL Lite speaks. Quiet Hours can hold a success for
+later. Failures always get through.
 
 Open the finished result when you are ready. The default is a new
 document. Use **At the cursor** in **Output and Sections** before you
@@ -2554,17 +2064,11 @@ there after you restart. **Clear List** clears the session. To remove a saved
 download record, select it in **Progress** and choose **Forget**. This keeps
 the installed files.
 
-Press **Ctrl+,** for Preferences. Tab past **When a search misses** to reach
-the two check boxes. QUILL uses the same names. Lite keeps a separate profile
-and download history.
+Chapter 11 has the two settings for these Windows notifications.
 
-Lite gives the result in words even when there is no completion tone. See
-Chapter 11 for the two Windows notification settings.
-
-Only QUILL Lite's own queue runs in this app's separate data folder. A current
-job is requeued when QUILL Lite exits, then local work resumes after the next
-start. The queue file contains paths and options, not transcript text or an API
-key. Safe Mode leaves cloud work queued.
+If you close QUILL Lite while a recording is being transcribed, that recording
+goes back in the queue, and work on this computer carries on the next time you
+open QUILL Lite.
 
 ### Which files it can read
 
@@ -2613,7 +2117,7 @@ usual place.
 For an older job without a destination, **Open Result** gives you a new
 untitled copy. Your private file stays as it was.
 
-**If a saved transcript will not open.** You hear the problem once.
+**If a saved transcript will not open.** You should hear the problem once.
 Choose **Open Folder** in Progress and keep the original. If another
 program changed the file, open it in that program and save a separate
 copy as UTF-8 text. Choose **Read Transcript...** from the menu to open
@@ -2667,7 +2171,7 @@ people first speak. For example: "Mike, 41 minutes, 52 percent, 63 turns,
 first heard at 24 seconds." Press **Enter** to go to that person's next turn
 after where you are reading. After their last turn it goes back to their
 first, and says so. If **F** is showing only someone else, the list shows
-everyone again so you can see the turn. **W** now also says how long the turn
+everyone again so you can see the turn. **W** also says how long the turn
 you are on runs, such as "2 minutes 10 seconds long". A transcript without
 times lists turns only.
 
@@ -2714,7 +2218,8 @@ material. A cloud model sends audio to a company and may cost money.
 | Microsoft Azure Fast Transcription | 36 cents | Optional | Less than 2 hours and less than 250 MB |
 | Microsoft MAI-Transcribe-2 | 54 cents | Optional for shorter recordings | Less than 2 hours and less than 250 MB |
 
-Estimates use December 2026 list prices. Check your account for current
+Estimates use December 2026 list prices. Your real charge may differ, and if
+there is no estimate you may still be charged. Check your account for current
 prices, availability, taxes and limits. Google bills for both audio and
 returned text. The amount depends on how much people say. Its free tier
 lists 300 requests a day per project. A single recording can take many
@@ -2722,7 +2227,8 @@ requests.
 
 **Connect a service**
 
-1. Open **Tools > AI > Accounts and Usage > Set Up Cloud Transcription...**
+1. Open **Tools > Dictation > Set Up Cloud Transcription...** While AI help
+   is on, it is in **Tools > AI > Accounts and Usage** instead.
    You can also press **Alt+V** in Transcribe a Recording, or choose
    **Settings** in Progress and then **Set Up Cloud Transcription**.
 2. Press **Alt+S** for Service and use the arrow keys. Read **About this
@@ -2738,7 +2244,7 @@ requests.
    generated silence. This may use credit. Test uses neither your file
    nor the microphone. It does not save your key or approve a recording.
    If the control you are using becomes unavailable, focus moves to
-   **About this service** before the test starts. You hear the result
+   **About this service** before the test starts. You should hear the result
    and can read it again with **Alt+A**.
 6. Press **Alt+V** to save. Press **Escape** to close. If you came from
    Transcribe a Recording, focus returns to Speech model. Give the list
@@ -2818,7 +2324,7 @@ and offers to open Azure setup. You choose whether to open it.
   again to start over."** You pressed Stop Transcribing. Nothing was written,
   and the recording is unchanged.
 - **"Could not transcribe meeting.mp3"**, followed by the reason, for
-  anything else. You hear the error tone, and the reason stays in Activity.
+  anything else. You should hear the error tone, and the reason stays in Activity.
 
 ## When something goes wrong
 
@@ -2868,10 +2374,8 @@ ones:
   a speech language in Windows Settings, under Time and language, then Speech.
 - **"This document is read-only, so dictation cannot write here."** Dictate
   into a document you can type in.
-- **"Moonshine stopped working. Try Whisper in Dictation Settings."** The
-  engine failed twice in one session. The first time, QUILL Lite restarted it
-  for you without a word. Choose the other engine, and if it keeps happening,
-  write to support.
+- **"Moonshine stopped working. Try Whisper in Dictation Settings."** Choose the
+  other engine. If it keeps happening, write to support.
 - **"Written where you started."** You moved while a phrase was being
   recognised, and it went where you were speaking. Nothing is wrong.
 - **"This computer is busy, so dictation switched to the faster built-in
@@ -2894,8 +2398,7 @@ keys and the wake phrase.
 
 ## Dictating well
 
-Dictation gets much better with a few good habits. None of this is hard, and
-most of it you only set up once.
+A few good habits make the biggest difference.
 
 ### Your microphone and your room
 
@@ -2908,10 +2411,8 @@ most of it you only set up once.
 - **Use Test Microphone** in Dictation Settings once, when you first set up.
   If it says "quiet", move the microphone closer or turn up its level in
   Windows. If it says "very loud", the other way.
-- **Too quiet, and it may not hear you at all.** With the level set very low,
-  or speaking very softly or far away, dictation can miss a whole sentence,
-  especially just after something louder. In our tests with very quiet
-  recordings it missed some entirely.
+- **Do not be too quiet.** If you speak very softly or far from the microphone,
+  dictation can miss a whole sentence.
 - **Quieten the room if you can.** Close a window, turn off music, move away
   from a humming fridge. Bigger models cope better with noise, but nothing
   copes as well as quiet.
@@ -3001,49 +2502,13 @@ or your screen reader, and write it down a second time. If you must use
 speakers, set the read-back to a sound only, and keep the screen reader's
 voice down while you dictate.
 
-### Choosing a model
+### On an older computer
 
-- **Start with Moonshine**, the one QUILL Lite comes with. For most voices it
-  is quick and accurate.
-- **If it mishears your accent or your microphone**, try **Whisper**, which
-  also comes with QUILL Lite.
-- **For more accuracy**, download one of the optional models (see "Better
-  accuracy: optional speech models"). The **Recommended for this computer**
-  line in Dictation Settings names the one that suits your computer. On real
-  speech, Parakeet made the fewest mistakes; try Nemotron if you want to
-  follow your words on braille while you talk.
-- **If your model was removed in this release**, dictation now uses Parakeet
-  Unified if you had already downloaded it, or the built-in model if not. To
-  choose Parakeet Unified, see "Better accuracy: optional speech models".
-- **Judge with your own voice.** Use one model for a day, then another, and
-  keep the one that needed fewer fixes.
-
-### Dictating in Spanish
-
-- In Spanish, the built-in choice is Whisper, and a larger model makes a big
-  difference: on real Spanish speech the built-in Whisper got 30.5 percent of
-  words wrong and Parakeet TDT 0.6B v3 got 4.4. If you dictate a lot of
-  Spanish and have 8 GB of memory, Parakeet Ultra 0.6B, which replaces v3 and
-  improves on it, is well worth the download.
-- Let automatic punctuation do the marks. The Spanish punctuation words only
-  work when it is off, or with Windows speech recognition.
-- Switch with **Ctrl+Shift+F11**, or say "switch to Spanish" and "cambiar a
-  inglés". Dictation Status (**Alt+F9**) tells you which you are in.
-
-### On a modest computer
-
-- **Moonshine is the kindest** to an older computer, and it is what you start
-  with. It uses very little of the processor, so your screen reader stays
-  quick. On 4 GB of memory, the built-in Moonshine and Whisper are the ones
-  QUILL Lite recommends, because the larger downloads do not fit beside a
-  screen reader there.
-- **Close what you are not using** while you dictate, especially a web browser
-  with many pages open.
-- **Leave the big models for recordings.** A model too slow for live
-  dictation is fine for Transcribe a Recording (**Shift+F5**), where nobody is
-  waiting at the end of each sentence.
-- If an optional model falls behind, QUILL Lite moves to Moonshine for now
-  and tells you. Nothing is lost.
+- Stay with **Moonshine**. It is the kindest to your computer.
+- Close what you are not using while you dictate, especially a web browser with
+  many pages open.
+- Leave the big models for recordings, where nobody is waiting at the end of each
+  sentence.
 
 ### Two short paragraphs to practise on
 
@@ -3081,9 +2546,9 @@ again. This time the name should come out right first time.
 
 ### More practice: the tutorials
 
-Help > Tutorials (**Ctrl+Alt+F1**) has five short dictation lessons in the
-*Working in a document* track, beside *Write by talking*. Each takes a few
-minutes and tells you what you should hear when you got it right:
+Help > Tutorials (**Ctrl+Alt+F1**) has *Write by talking* and six more short
+lessons in the *Working in a document* track. Each takes a few minutes and tells
+you what you should hear:
 
 - *Punctuation and symbols by voice*: saying marks, starting a heading and a
   list, and spelling a web address.
@@ -3094,37 +2559,21 @@ minutes and tells you what you should hear when you got it right:
 - *Switch to Spanish and back*: the language key and the voice commands.
 - *Make a live transcript*: starting one, asking how it is going, and
   stopping and saving it.
+- *Transcribe a recording*: turning an audio file into text.
 
 ## What you learned, and where to go next
 
-You can now dictate with **Ctrl+F11**, pressing it to start and again to
-stop, or holding it while you talk once you turn that on. You can fix what you said with "scratch that" or "correct that",
-spell a hard name, and start and stop by voice with the wake and stop phrases.
-You know that your words go where you started speaking, how to see them while
-you talk with Nemotron or OpenAI, and how to talk to the AI out loud. You also
-know where to teach dictation your own words, what OpenAI dictation sends and
-how to turn it on or off, and what to do when the microphone or the engine has
-trouble. And with **Shift+F5** you can turn a recording into text in the
-background, with whichever model suits it.
+**Ctrl+F11** starts and stops dictation, "scratch that" takes back the last
+phrase, and **Alt+F9** tells you what dictation is doing. **My Words and
+Phrases** (**Alt+Shift+F10**) teaches it your own words. **Shift+F5** turns a
+recording into text. When you want more to say, say "what can I say" while you
+dictate.
 
-You can also hear the punctuation that went in, spell an address and type
-Markdown marks by voice, select, go to and correct any words you can see, and
-reach your clips and snippets without the keyboard. You can switch between
-English and Spanish with **Ctrl+Shift+F11**, give yourself a longer pause,
-tell dictation what a document is with **Ctrl+Alt+Shift+PageUp**, and ask
-what it is doing with **Alt+F9**. A live transcript
-(**Ctrl+Alt+Shift+PageDown**) writes down a whole meeting, and QUILL Transcribe
-lets you dictate into other programs.
+To practise, open **Help > Tutorials...** (**Ctrl+Alt+F1**) and choose *Write by
+talking*. To change the tones you hear, see *Sounds* in Chapter 8.
 
-To practise with QUILL Lite beside you, open **Help > Tutorials...**
-(**Ctrl+Alt+F1**) and choose "Write by talking", and then the five newer
-dictation lessons listed in "More practice: the tutorials". Keep the **Dictation commands** file (dictation-commands.md)
-document handy too, or say "what can I say" while you dictate. To change the
-tones you hear, see *Sounds* in Chapter 8.
-
-Next, Chapter 10, AI help, covers the AI pad, including Tidy Dictated Text,
-which cleans up a long dictated passage, and My Dictation Instructions, which
-tell it how you like your writing.
+Next, Chapter 10, AI help, includes Tidy Dictated Text, which cleans up a long
+dictated passage.
 
 ---
 

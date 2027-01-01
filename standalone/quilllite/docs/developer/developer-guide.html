@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL for Developers</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -244,10 +250,8 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-for-developers">QUILL for Developers</h1>
 <p>This is the developer’s manual for QUILL and QUILL Lite. It covers
-coding with an AI in your own project folder, which both editors share
-from the same code, and the code editing features of the editor itself.
-It is a book of its own, beside each editor’s user guide, because nobody
-who does not write code needs any of it.</p>
+coding with an AI in your own project folder, which works the same in
+both editors, and the code editing features of the editor itself.</p>
 <p>Everything here lives behind one choice, the
 <strong>Developer</strong> profile. Until you choose it, none of it
 appears: not in the menus, not in the Command Palette, not in the
@@ -270,11 +274,10 @@ Chapter 15 every window, control by control.</li>
 <li><strong>Something went wrong?</strong> Chapter 13 has the sentences
 QUILL says, and what to do about each.</li>
 </ul>
-<p>Every chapter starts with a short “what this chapter covers” and ends
-with links to the chapters either side and back to these contents.
-Headings are real headings, so your screen reader’s heading keys move
-through each chapter. Throughout, “cli-tool” stands for your own project
-folder’s name, which QUILL says in its place.</p>
+<p>Every chapter ends with links to the chapters either side and back to
+these contents. Headings are real headings, so your screen reader’s
+heading keys move through each chapter. Throughout, “cli-tool” stands
+for your own project folder’s name, which QUILL says in its place.</p>
 <h2 id="keys-at-a-glance">Keys at a glance</h2>
 <ul>
 <li><strong>Ctrl+3</strong> opens Do a Project Task while a project is
@@ -400,9 +403,9 @@ is the whole loop</a></li>
 <h3 id="chapter-4-engines-and-choosing-one"><a
 href="developer-04-engines.html">Chapter 4: Engines, and choosing
 one</a></h3>
-<p>The four AIs that can run a project task, how to choose one, why they
-all behave the same in front of you, and the engine’s own tools, only if
-you turn them on.</p>
+<p>The AIs that can run a project task, how to choose one, why they all
+behave the same in front of you, and the engine’s own tools, only if you
+turn them on.</p>
 <ul>
 <li><a
 href="developer-04-engines.html#which-ai-can-run-a-project-task">Which
@@ -566,8 +569,9 @@ QUILL keeps, and where</a></li>
 href="developer-11-code-editing.html">Chapter 11: Code editing in the
 editor itself</a></h3>
 <p>The code features of the editor itself: languages and tokens,
-folding, comments and indentation, encodings, folder search, Git,
-GitHub, SSH, the Developer Console and more.</p>
+folding, comments and indentation, encodings, folder search, Local Git,
+SSH, the Developer Console, word prediction, language servers and
+more.</p>
 <ul>
 <li><a
 href="developer-11-code-editing.html#one-plain-editor-on-purpose">One
@@ -595,17 +599,17 @@ href="developer-11-code-editing.html#searching-and-replacing-across-a-folder">Se
 and replacing across a folder</a></li>
 <li><a href="developer-11-code-editing.html#git-in-quill">Git, in
 QUILL</a></li>
-<li><a href="developer-11-code-editing.html#github-in-quill">GitHub, in
-QUILL</a></li>
+<li><a href="developer-11-code-editing.html#github">GitHub</a></li>
 <li><a
 href="developer-11-code-editing.html#editing-over-ssh-in-quill">Editing
 over SSH, in QUILL</a></li>
 <li><a
 href="developer-11-code-editing.html#the-developer-console-in-quill">The
 Developer Console, in QUILL</a></li>
-<li><a
-href="developer-11-code-editing.html#word-prediction-in-quill">Word
-prediction, in QUILL</a></li>
+<li><a href="developer-11-code-editing.html#word-prediction">Word
+prediction</a></li>
+<li><a href="developer-11-code-editing.html#language-servers">Language
+servers</a></li>
 <li><a
 href="developer-11-code-editing.html#shell-integration-in-quill">Shell
 integration, in QUILL</a></li>
@@ -666,9 +670,8 @@ opened Do a Document Task</a></li>
 href="developer-13-troubleshooting.html#the-task-will-not-start-or-says-your-ai-cannot-run-tasks">The
 task will not start, or says your AI cannot run tasks</a></li>
 <li><a
-href="developer-13-troubleshooting.html#with-claude-or-ollama-the-window-says-no-engine-or-github-copilot">With
-Claude or Ollama, the window says “No engine” or “GitHub
-Copilot”</a></li>
+href="developer-13-troubleshooting.html#the-agent-planned-and-then-nothing-happened">The
+agent planned, and then nothing happened</a></li>
 <li><a
 href="developer-13-troubleshooting.html#engine-tools-says-this-engine-offers-no-tools-of-its-own-here">Engine
 Tools says “This engine offers no tools of its own here.”</a></li>
@@ -729,6 +732,7 @@ for editing code, in both editors.</p>
 keys</a></li>
 <li><a href="developer-14-keys.html#do-a-project-task">Do a Project
 Task</a></li>
+<li><a href="developer-14-keys.html#review-plan">Review Plan</a></li>
 <li><a href="developer-14-keys.html#review-changes">Review
 Changes</a></li>
 <li><a href="developer-14-keys.html#run-this-command">Run This
@@ -765,6 +769,8 @@ href="developer-15-window-reference.html#use-this-projects-agent-notes">Use
 This Project’s Agent Notes?</a></li>
 <li><a href="developer-15-window-reference.html#do-a-project-task">Do a
 Project Task</a></li>
+<li><a href="developer-15-window-reference.html#review-plan">Review
+Plan</a></li>
 <li><a href="developer-15-window-reference.html#review-changes">Review
 Changes</a></li>
 <li><a href="developer-15-window-reference.html#run-this-command">Run

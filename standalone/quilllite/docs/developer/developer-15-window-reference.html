@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 15: Window reference</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,12 +249,9 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="chapter-15-window-reference">Chapter 15: Window reference</h1>
-<h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>Every developer window, with every control by the name your screen
-reader says, in Tab order, and what each one does. The windows are the
-same in QUILL and QUILL Lite. Press <code>F1</code> on any control for
-its own help sentence; each window’s F1 help starts with what the window
-is for.</p>
+<p>Every developer window, with each control by the name your screen
+reader says, in Tab order. The windows are the same in QUILL and QUILL
+Lite. Press <code>F1</code> on any control for its own help.</p>
 <h2 id="open-project-folder">Open Project Folder</h2>
 <p>Opened by <strong>File &gt; Open Project Folder…</strong>. “Choose a
 folder to work on as a project.”</p>
@@ -295,6 +298,12 @@ Commands run without asking. For example, “Using GitHub Copilot. Project
 cli-tool. Working.”</li>
 <li><strong>Instruction</strong> (edit field): where you type. Focus
 starts here. Enter sends, or Control+Enter if you chose that.</li>
+<li><strong>Queued messages</strong> (list): only while a message is
+waiting for the running turn to end.</li>
+<li><strong>Plan First</strong> (check box): the next task only plans,
+for you to review. The first task in a window always does.</li>
+<li><strong>Review Plan…</strong> (button): opens Review Plan.
+Unavailable until a plan is waiting.</li>
 <li><strong>Coach mode</strong> (check box): the agent teaches and
 points; you type.</li>
 <li><strong>Plan</strong> (button): the cursor to the latest plan in the
@@ -317,8 +326,20 @@ Project.</li>
 this task granted, each with when, with Remove and Remove All. A removal
 counts from the next step. It also lists this project’s permission
 rules, for reading only.</li>
+<li><strong>Loaded…</strong> (button): what the last turn was sent.</li>
+<li><strong>Activity…</strong> (button): what is waiting for you, and
+the task as an outline.</li>
+<li><strong>Turn Status</strong> (button): says whether the task is
+working, waiting, finished or stopped.</li>
+<li><strong>Spoken progress</strong> (list): how much is said aloud:
+Outcomes, Steps or Quiet.</li>
 <li><strong>Send</strong> (button): starts a turn with what you typed,
-or sends it to the running one.</li>
+or queues it while one is running.</li>
+<li><strong>Steer</strong> (button): adds what you typed to the running
+turn.</li>
+<li><strong>Resume</strong> (button): carries on a paused task.</li>
+<li><strong>Ask First</strong> (button): goes back to asking before
+every step.</li>
 <li><strong>Stop</strong> (button): stops the task now, with any command
 it is running. Unavailable while nothing runs.</li>
 <li><strong>Answer Question</strong> (button): asks again a question you
@@ -326,6 +347,23 @@ left for later with Escape. Unavailable when no question is
 waiting.</li>
 <li><strong>Close</strong> (button): closes the window, stopping a task
 that is still running.</li>
+</ul>
+<h2 id="review-plan">Review Plan</h2>
+<p>Opened by <strong>Review Plan…</strong> in the task window when a
+plan is ready. Chapter 3.</p>
+<ul>
+<li><strong>Editable plan</strong> (edit field): the proposed plan.
+Focus starts here. Typing or pressing Enter only edits it.</li>
+<li><strong>Optional planning note</strong> (edit field): used only by
+Keep Planning.</li>
+<li><strong>Approve and Start</strong> (button): starts work on the
+plan, with every change and command still asking.</li>
+<li><strong>Approve, Don’t Start</strong> (button): keeps the plan and
+starts nothing.</li>
+<li><strong>Keep Planning</strong> (button, the default): plans again
+with your note. Nothing changes.</li>
+<li><strong>Answer Later</strong> (button): decides nothing. Escape does
+the same.</li>
 </ul>
 <h2 id="review-changes">Review Changes</h2>
 <p>Opened by itself when a turn has changes, before a command runs and

@@ -30,6 +30,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from quill.core.app_launcher import is_app_released  # noqa: E402
 from quill.core.lite.commands import COMMANDS, plain_label, split_menu  # noqa: E402
 from quill.core.lite.keymap import DEFAULT_ALIASES  # noqa: E402
 
@@ -50,15 +51,14 @@ _PER_WINDOW = [
 ]
 
 _PREAMBLE = """
-Generated from the same table that builds the menus, so it cannot drift from
-what is actually bound. **Ctrl+F1** shows this list inside the app.
+These are the keys QUILL Lite comes with. If you have changed one, **Ctrl+F1**
+shows the keys you really have.
 """
 
 _POSTAMBLE = """
 Two of these read differently on a keyboard than in a table: **Ctrl+Shift+>**
 and **Ctrl+Shift+<** are the keys your fingers know, and they are listed above
-as `Ctrl+Shift+.` and `Ctrl+Shift+,` because that is the same physical key and
-the spelling wx understands.
+as `Ctrl+Shift+.` and `Ctrl+Shift+,` because that is the same physical key.
 """
 
 #: The heading over the second-chord table, and the sentence that explains it.
@@ -68,11 +68,25 @@ the spelling wx understands.
 _ALIAS_PREAMBLE = """
 ## Second keys
 
-A few commands answer to two keys. The first is the one the menu shows; the
-second is here because it is the key a hand trained on Word or on a home-row
-editor already reaches for. Both work, always, and rebinding the first in the
-Keyboard Manager leaves the second alone.
+A few commands answer to two keys. The menu shows one of them, and the other
+works as well. Changing the first in the Keyboard Manager leaves the second
+alone.
 """
+
+#: The heading over the commands a key table would otherwise never mention.
+_NO_KEY_PREAMBLE = """
+## Commands with no key
+
+These have no key of their own. Open the menu, or press **Ctrl+Shift+P** and
+type part of the name. You can give any of them a key in the **Keyboard
+Manager** (**Ctrl+Alt+Shift+Space**). Some are there only when their area is on
+in **Customize Features**.
+"""
+
+
+def _menu_path(menu: str) -> str:
+    """``&Tools|&AI|Accounts and &Usage`` as a reader says it: Tools > AI > ..."""
+    return " > ".join(plain_label(part) for part in menu.split("|"))
 
 
 def render() -> str:
@@ -87,14 +101,18 @@ def render() -> str:
     # the same name further down.
     order: list[str] = []
     grouped: dict[str, list[tuple[str, str]]] = {}
-    for menu, label, key, _handler, kind in COMMANDS:
+    keyless: list[tuple[str, str]] = []
+    for menu, label, key, handler, kind in COMMANDS:
         # "sub" rows are submenu titles: no key of their own, and the submenu
         # they name gets its own heading from the rows that do carry keys.
         if kind in {"sep", "sub"}:
             continue
         # A row with no key (Release Channel, rules 4 and 9) is reached from its
-        # menu; a key table has nothing to say about it.
+        # menu; it goes in the list after the keys.
         if not key:
+            if handler == "cmd_open_studio" and not is_app_released("studio"):
+                continue  # not on the menu yet, as in command_areas.visible_commands
+            keyless.append((plain_label(label), _menu_path(menu)))
             continue
         if menu not in grouped:
             order.append(menu)
@@ -122,10 +140,12 @@ def render() -> str:
             menu_parent, child = split_menu(menu)
             if menu_parent != parent or not child:
                 continue
-            lines += ["", f"### {plain_label(child)} (in {plain_label(parent)})", ""]
+            *above, name = menu.split("|")
+            where = _menu_path("|".join(above))
+            lines += ["", f"### {plain_label(name)} (in {where})", ""]
             lines += ["| Key | Command |", "|---|---|"]
             lines += [f"| **{key}** | {label} |" for key, label in grouped[menu]]
-    lines += ["", "## Built per window", "", "| Key | Command |", "|---|---|"]
+    lines += ["", "## Numbered documents and recent files", "", "| Key | Command |", "|---|---|"]
     lines += [f"| {key} | {what} |" for key, what in _PER_WINDOW]
     # The aliases are bound, and they appear in no menu label -- so a table
     # built only from the menu rows tells somebody their whole keyboard and
@@ -141,6 +161,9 @@ def render() -> str:
         name, primary = titles.get(handler, (handler, ""))
         lines.append(f"| **{alias}** | {name} | **{primary}** |")
     lines += ["", _POSTAMBLE.strip(), ""]
+    lines += [_NO_KEY_PREAMBLE.strip(), "", "| Command | Menu |", "|---|---|"]
+    lines += [f"| {name} | {path} |" for name, path in keyless]
+    lines.append("")
     return "\n".join(lines)
 
 

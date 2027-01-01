@@ -1,11 +1,7 @@
 # Chapter 6: Running commands and reading their output
 
-## What this chapter covers
-
-The agent runs your tests and builds by asking to run a command. This chapter
-covers the Run This Command? window line by line, the three warnings, how a
-command runs and how long it may take, the one-sentence result you hear, and
-the full output as a document you can read at your own pace.
+The agent runs your tests and builds by asking to run a command. Nothing runs
+until you allow it.
 
 ## Run This Command?
 

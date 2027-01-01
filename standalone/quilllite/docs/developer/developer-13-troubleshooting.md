@@ -1,10 +1,7 @@
 # Chapter 13: Troubleshooting
 
-## What this chapter covers
-
-The sentences QUILL says when a project task cannot do what you asked, what
-each one means, and what to do. It also covers a few things that surprise
-people the first time. Every sentence here is the one both editors say.
+Find the sentence you heard, or what went wrong, in the headings below. The
+sentences are the same in both editors unless the entry says otherwise.
 
 ## The commands are not in the menus
 
@@ -28,7 +25,7 @@ Features.
   Artificial Intelligence." Check **AI > Use Artificial Intelligence**.
 - **In QUILL Lite:** "AI help is switched off. Turn it on in Tools, Customize
   Features." The Developer profile leaves the AI help area off. Check **AI
-  help** in Customize Features. With Copilot, Codex or your own key, your text
+  help** in Customize Features. With your ChatGPT plan, Copilot, Codex or your own key, your text
   does not go to QUILL's servers, whatever the area's name says.
 
 ## In QUILL Lite, Ctrl+3 does nothing
@@ -57,23 +54,22 @@ off; see the start of this chapter.
 Project tasks need My ChatGPT plan, My GitHub Copilot, Codex, or a supported
 provider selected in My own key: OpenAI, Gemini, Claude, OpenRouter, Ollama Cloud, a custom
 OpenAI-compatible service, or Ollama on this computer. If the menu says
-"(needs an AI that runs tasks)", press `Ctrl+4` and choose one. QUILL Lite's
-free AI does not run tasks.
+"(needs an AI that runs tasks)", press `Ctrl+4` and choose one. QUILL's free AI
+does not run tasks.
 
 When a task cannot start for another reason, such as a sign-in that has
 expired, the conversation says why, and so does what you hear.
 
-## With Claude or Ollama, the window says "No engine" or "GitHub Copilot"
+## The agent planned, and then nothing happened
 
-In this version, the task window's status line names only GitHub Copilot and
-Codex, so with My own key it starts "No engine", and the agent's replies in
-the conversation are labelled "GitHub Copilot". The task is still running on
-your own key, with the engine you chose in Choose Your AI.
+It is waiting for you. The first task in a window only plans, and so does any
+task you send with **Plan First** checked. Choose **Review Plan...**, then
+**Approve and Start** (Chapter 3).
 
 ## Engine Tools says "This engine offers no tools of its own here."
 
-The engine you are using has no tools of its own that QUILL can offer. That is
-so for Ollama, and in this version for Claude on your own key as well.
+The engine you are using has no tools of its own that QUILL can offer. In this
+version that is so for everything on My own key, Claude included.
 QUILL's own project tools still do everything a task needs.
 
 ## "A project task is running. Stop it, or let it finish, before closing the project."
