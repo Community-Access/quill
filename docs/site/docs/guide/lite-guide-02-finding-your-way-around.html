@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 2: Finding your way around</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -392,8 +398,9 @@ are, how long it is, what kind of file it is, and whether you have
 saved. It is the first place to go when you want to know something.</p>
 <p>Here is how to use it:</p>
 <ol type="1">
-<li>Press <strong>F6</strong>. You land in the status bar. (In the menus
-this is <strong>Navigate &gt; Status Bar</strong>.)</li>
+<li>Press <strong>F6</strong>. You land in the status bar, on the part
+you were on last. The first time, that is Position. (In the menus this
+is <strong>Navigate &gt; Status Bar</strong>.)</li>
 <li>Press <strong>Left Arrow</strong> and <strong>Right Arrow</strong>
 to move along it, or <strong>Home</strong> and <strong>End</strong> to
 jump to either end. Each part says its name and its value.</li>
@@ -428,12 +435,6 @@ hidden.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><strong>Status Message</strong></td>
-<td>The last thing QUILL Lite told you, so speech you missed can be
-heard again</td>
-<td>repeats it</td>
-</tr>
 <tr>
 <td><strong>Position</strong></td>
 <td>Which line and column you are on, out of how many lines</td>
@@ -534,14 +535,24 @@ Developer profile</td>
 plan”</td>
 <td>opens Choose Your AI</td>
 </tr>
+<tr>
+<td><strong>Status Message</strong></td>
+<td>The last thing QUILL Lite told you, for up to a minute or until you
+type. <strong>End</strong> jumps straight to it</td>
+<td>repeats it</td>
+</tr>
 </tbody>
 </table>
-<p>That is seventeen parts, or sixteen when the document has no pages,
-and an eighteenth, Project, while a project is open. Most of them
-explain themselves. A few are worth a closer look.</p>
+<p>Sixteen of these are always there. Page, Progress and Project come
+and go. Most of them explain themselves. A few are worth a closer
+look.</p>
 <h4 id="status-message">Status Message</h4>
 <p>Speech is gone the moment it is spoken. If QUILL Lite said something
-and you missed it, this is where you go to hear it again.</p>
+and you missed it, press <strong>F6</strong>, then <strong>End</strong>,
+to hear it again. A message stays for a minute, or until you change the
+document. After that this part says “Ready”, and <strong>F9</strong>
+(<strong>Repeat Last Result</strong>) and <strong>Shift+F9</strong>
+(<strong>Activity</strong>) still have the important ones.</p>
 <h4 id="typing-mode">Typing Mode</h4>
 <p>Every Windows editor has an overwrite mode, where what you type
 replaces the letters already there instead of pushing them along. Most

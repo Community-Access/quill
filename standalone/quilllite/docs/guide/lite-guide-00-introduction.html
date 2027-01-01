@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Introduction</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -255,38 +261,18 @@ this guide tells you, and tells you what it means for you.</p>
 <p>If you write letters, notes, stories, web pages or settings files,
 and you find your way around Windows with NVDA or JAWS, QUILL Lite is
 for you. It is free, and it is small on purpose.</p>
-<p>The installer is <strong>for your Windows account only</strong> and
-does not need administrator approval. It puts QUILL Lite and its shared
-runtime in your user profile. One separate setting, <strong>Open QUILL
-Lite instead of Notepad</strong>, changes Notepad for everyone who uses
-the computer and therefore does require administrator approval; that
-setting is described later in this guide.</p>
-<p>Setup offers <strong>Create a desktop icon</strong>; it starts
-unchecked, and an update keeps whatever you chose last time. The last
-page has <strong>Launch QUILL Lite now</strong>, already checked, so
-QUILL Lite opens when you choose <strong>Finish</strong>.</p>
-<h2 id="what-you-will-be-able-to-do">What you will be able to do</h2>
-<p>By the time you have read this guide you will be able to open any
-text file and save it back without changing a thing you did not mean to
-change. You will move between several documents, find words and jump to
-headings, and select exactly what you want without holding Shift down.
-You will format in plain text, Markdown, HTML or rich text, check your
-spelling and find a better word, write by talking, and, if you choose
-to, ask AI (artificial intelligence) to help. You will have QUILL Lite
-set up as small or as full as you like. And when something puzzles you,
-you will know where to find help.</p>
-<p>None of this needs to happen on day one. You do not have to read this
-guide before you start. Open QUILL Lite, type, and press
-<strong>Ctrl+S</strong>. Chapter 1 gets you going in a few minutes, and
-everything after that is there for when you are curious. Read it in
-order, or jump to the chapter you need.</p>
+<p>You do not have to read this guide before you start. If QUILL Lite is
+not on your computer yet, <a
+href="lite-guide-01-your-first-minutes.html">Chapter 1</a> takes you
+from the download page to your first saved document in a few minutes.
+After that, read in order, or jump to the chapter you need.</p>
 <h2 id="how-this-guide-is-laid-out">How this guide is laid out</h2>
 <p>The chapters follow the order you are likely to want things.</p>
 <ol type="1">
 <li><a href="lite-guide-01-your-first-minutes.html">Chapter 1: Your
-first minutes</a>. Start, type and save, the four keys that help when
-you are lost, and thirty short recipes to try with the app open in front
-of you.</li>
+first minutes</a>. Download and install, type and save, the four keys
+that help when you are lost, and thirty short recipes to try with the
+app open in front of you.</li>
 <li><a href="lite-guide-02-finding-your-way-around.html">Chapter 2:
 Finding your way around</a>. Your numbered documents, the window, the
 status bar, the View menu, and finding any command by name.</li>
@@ -312,7 +298,8 @@ Checking your writing</a>. Spell check, the thesaurus, the dictionary,
 and finding out exactly which character you are on.</li>
 <li><a href="lite-guide-08-what-you-hear.html">Chapter 8: What you
 hear</a>. What QUILL Lite says and what it leaves to your screen reader,
-its sounds, and catching up on a message you missed.</li>
+saving a document as speech audio, its sounds, and catching up on a
+message you missed.</li>
 <li><a href="lite-guide-09-writing-by-voice.html">Chapter 9: Writing by
 voice</a>. Dictation, from your first sentence to starting and stopping
 with your voice.</li>
@@ -329,17 +316,19 @@ kept, staying up to date, and how QUILL Lite sits beside QUILL.</li>
 <li><a href="lite-guide-13-when-you-need-a-hand.html">Chapter 13: When
 you need a hand</a>. The lessons built into the app, and how to reach a
 real person at support.</li>
+<li><a href="lite-guide-17-scribe-for-documents.html">Chapter 17: Scribe
+for Documents</a>. Turning scanned and badly made documents into
+accessible ones, with an online service you choose to turn on.</li>
 </ol>
 <p>After the chapters comes the <a
 href="lite-guide-keyboard-reference.html">Keyboard reference</a>: every
 key QUILL Lite comes with, grouped by menu. Keep it handy for the first
 few weeks.</p>
-<p>QUILL Lite also has guided tutorials: fifteen short lessons you do
-with QUILL Lite open in front of you, on <strong>Help &gt;
-Tutorials…</strong> (<strong>Ctrl+Alt+F1</strong>). Whenever a lesson
-covers the same ground as part of this guide, the guide gives you its
-name, so you can choose between reading about something and being walked
-through it.</p>
+<p>QUILL Lite also has guided tutorials: short lessons you do with QUILL
+Lite open in front of you, on <strong>Help &gt; Tutorials…</strong>
+(<strong>Ctrl+Alt+F1</strong>). Whenever a lesson covers the same ground
+as part of this guide, the guide gives you its name, so you can choose
+between reading about something and being walked through it.</p>
 <h2 id="reading-this-guide-with-a-screen-reader">Reading this guide with
 a screen reader</h2>
 <p>The guide is built from headings so you can move through it quickly.

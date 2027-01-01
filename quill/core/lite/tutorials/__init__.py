@@ -1,9 +1,9 @@
 """QUILL Lite's guided tutorials: its tracks, and its lessons assembled.
 
-Sixteen lessons in two tracks for the editor itself, and the number is the point. QUILL has
-twenty-four in six, because QUILL is an environment somebody moves into;
-QUILL Lite is a Notepad replacement, and a Notepad replacement with a
-twenty-one-lesson course attached to it is advertising that it is not one.
+Two tracks for the editor itself, and one project lesson for the Developer
+profile. The number is kept small on purpose: QUILL is an environment somebody
+moves into, while QUILL Lite is a Notepad replacement, and a long course
+attached to a Notepad replacement is advertising that it is not one.
 
 The engine -- what a step is, how one renders, where progress is kept -- is the
 shared :mod:`quill.core.tutorials`, the same one Quill Radio, QUILL Cast, Quill
@@ -57,8 +57,8 @@ TRACKS: tuple[Track, ...] = (
         "Working in a document",
         "Once you are comfortable: select more than a few words, find your "
         "way back to where you were, skim something long, fix spelling without "
-        "a red squiggle, ask a question about the document in front of you, and "
-        "write by talking or transcribe a recording.",
+        "a red squiggle, ask a question about the document in front of you, save "
+        "it as speech audio, and write by talking or transcribe a recording.",
     ),
     # The Developer profile's lesson; shown only while Coding is on.
     CODING_TRACK,

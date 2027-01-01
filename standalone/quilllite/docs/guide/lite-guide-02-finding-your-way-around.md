@@ -137,7 +137,8 @@ first place to go when you want to know something.
 
 Here is how to use it:
 
-1. Press **F6**. You land in the status bar. (In the menus this is **Navigate >
+1. Press **F6**. You land in the status bar, on the part you were on last. The
+   first time, that is Position. (In the menus this is **Navigate >
    Status Bar**.)
 2. Press **Left Arrow** and **Right Arrow** to move along it, or **Home** and
    **End** to jump to either end. Each part says its name and its value.
@@ -164,7 +165,6 @@ If you press F6 while the bar is hidden, QUILL Lite tells you it is hidden.
 
 | Part | What it tells you | Enter does |
 |---|---|---|
-| **Status Message** | The last thing QUILL Lite told you, so speech you missed can be heard again | repeats it |
 | **Position** | Which line and column you are on, out of how many lines | Go to a line |
 | **Page** | Which page you are on, out of how many. Only a PDF has pages, so this part is only there when a PDF is open | Go to a page |
 | **Word Count** | How many words the document has | repeats it |
@@ -183,16 +183,18 @@ If you press F6 while the bar is hidden, QUILL Lite tells you it is hidden.
 | **Progress** | Long work running in the background in any QuillVille app, such as "Transcribing meeting, 42%, 6 minutes left" or a speech model downloading. Only there while something runs or waits | opens the Progress window |
 | **Project** | The open project and its git branch, and "waiting for you" when the project task needs an answer. Only there while a project is open, in the Developer profile | opens Do a Project Task |
 | **AI** | Which AI (artificial intelligence) is in use, such as "AI: ChatGPT plan" | opens Choose Your AI |
+| **Status Message** | The last thing QUILL Lite told you, for up to a minute or until you type. **End** jumps straight to it | repeats it |
 
-That is seventeen parts, or sixteen when the document has no pages, and an
-eighteenth, Project, while a project is open. Most of
-them explain themselves. A few are worth a
-closer look.
+Sixteen of these are always there. Page, Progress and Project come and go. Most
+of them explain themselves. A few are worth a closer look.
 
 #### Status Message
 
 Speech is gone the moment it is spoken. If QUILL Lite said something and you
-missed it, this is where you go to hear it again.
+missed it, press **F6**, then **End**, to hear it again. A message stays for a
+minute, or until you change the document. After that this part says "Ready", and
+**F9** (**Repeat Last Result**) and **Shift+F9** (**Activity**) still have the
+important ones.
 
 #### Typing Mode
 

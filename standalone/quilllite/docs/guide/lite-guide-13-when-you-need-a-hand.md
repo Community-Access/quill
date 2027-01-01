@@ -1,14 +1,14 @@
 # Chapter 13: When you need a hand
 
 Everyone gets stuck sometimes, and this chapter is about what to do then. You
-will meet the ten guided lessons built into QUILL Lite, then learn what to do
+will meet the guided lessons built into QUILL Lite, then learn what to do
 if QUILL Lite will not start, how to write to a real person at support, and
 the one thing worth attaching when you do. And remember that **F1** works
 everywhere, and tells you where you are and what the thing you are on does.
 
-## Fifteen lessons, inside the app
+## Lessons inside the app
 
-QUILL Lite has fifteen short guided lessons built in. They walk you through the
+QUILL Lite has short guided lessons built in. They walk you through the
 things that are hard to work out just by pressing keys. Each one takes a few
 minutes, and you can stop whenever you like.
 
@@ -16,7 +16,8 @@ To open them, press **Ctrl+Alt+F1**, or choose **Help > Tutorials...**.
 
 ### The lessons
 
-The lessons come in two groups, called tracks.
+The lessons come in two groups, called tracks. The Developer profile adds one
+more lesson, *Your first project task*.
 
 #### Your first documents
 
@@ -36,15 +37,17 @@ The lessons come in two groups, called tracks.
 | Skimming something long | Headings, folding, and the headings list |
 | Spelling, without a red squiggle | F7, the misspelling sound, and the Applications key |
 | Asking a question about a document | AI (artificial intelligence) help, from the very beginning |
+| Save a document as speech audio | Turning a document into an audio file you can play anywhere |
 | Write by talking | Dictation with Ctrl+F11: a first sentence, scratch that, holding the key, Recent Phrases and the settings |
 | Punctuation and symbols by voice | Saying marks, starting a heading and a list, spelling a web address |
 | Fix a word by voice | Select, correct and spell that |
 | Snippets and clips by voice | Copy all, paste clip, insert snippet |
 | Switch to Spanish and back | Switch Dictation Language, and by voice |
 | Make a live transcript | Writing down a talk or a meeting as it happens |
+| Transcribe a recording | Turning an audio file into text, in the background |
 
-If you are new, start with the first lesson and go in order. All fifteen together
-take about sixty-nine minutes, but there is no need to do them in one sitting.
+If you are new, start with the first lesson and go in order. Each one takes
+between three and six minutes, and there is no need to do them in one sitting.
 
 ### How a lesson works
 
@@ -53,15 +56,15 @@ Each lesson is a few steps. Every step tells you three things:
 1. **What to press.** It always shows **your** key. If you have changed a key in
    the Keyboard Manager, the lesson knows.
 2. **Why you would want to**, in a sentence.
-3. **What you should hear when it worked.** That way you can tell for yourself
-   that you got it right.
+3. **What you should hear.** That way you can tell for yourself whether it
+   worked. If you hear something else, press **Back** and try the step again.
 
 Some steps also have a **Worth knowing** line, a small tip that will save you
 trouble later.
 
 ### Finding your way around the window
 
-The window opens on **Contents**. This is a tree with the two tracks and the
+The window opens on **Contents**. This is a tree with the tracks and the
 lessons under them. There is a filter box above it: type part of a lesson's
 name to find it, or type the word `here` to see the lessons about the window you
 just came from.
@@ -83,10 +86,9 @@ copy from with **Ctrl+C**. Under it are five buttons:
 **Try it** is there for when you have not learned a key yet. The lesson can do
 the step for you, then tell you about the place you have landed in.
 
-You will also find a **Follow me** check box. In QUILL Lite it is greyed out. In
-some other QuillVille apps it moves you on to the next step by itself. Here,
-every step already ends with QUILL Lite saying something out loud, so you will
-know when it worked, and you press **Next** when you are ready.
+You will also find a **Follow me** check box. In QUILL Lite it is unavailable.
+In some other QuillVille apps it moves you on to the next step by itself. Here,
+you press **Next** when you are ready.
 
 ### Coming and going
 
@@ -307,7 +309,7 @@ handing the file to the one that is already open.
 
 ## What you learned, and where to go next
 
-**Ctrl+Alt+F1** opens nine guided lessons in two tracks. Each step tells you
+**Ctrl+Alt+F1** opens short guided lessons. Each step tells you
 what to press and what you should hear, **Try it** can do a step for you, and
 your place is remembered. If QUILL Lite will not start, the message tells you
 why and what to try. To reach a person, press **Ctrl+Alt+F2**, fill in the

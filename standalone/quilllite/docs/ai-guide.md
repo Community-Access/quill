@@ -47,7 +47,7 @@ about six minutes.
 You only do this once on each computer. Here is how.
 
 1. **Open the agreement.** Press **Ctrl+Alt+Shift+K**, or choose **Tools > AI >
-   Privacy Agreement**. You can open it even while AI help is switched off.
+   Accounts and Usage > Privacy Agreement**. You can open it even while AI help is switched off.
 2. **Read it, then choose I Agree.** It tells you what is sent, what is kept,
    what is not kept, and how to change your mind later. Agreeing also switches
    AI help on, so there is nothing else to turn on. If you choose **No

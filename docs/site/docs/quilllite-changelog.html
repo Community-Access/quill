@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Lite changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -249,10 +255,19 @@
 Speech Audio (Alt+F, H) turns the document or selection into audio with
 Windows voices, optional offline engines, Gemini or ElevenLabs. Markdown
 and HTML are converted to readable text; local voices do not send the
-document online. Online operations require approval and an account key.
-Preview a bounded document passage or an available prerecorded sample
-before downloading; shared pronunciation and cleanup, supported speech
+document online. Windows voices need no download; Phonon is an offline
+voice that needs one download of about 75 MB. WAV needs no encoder; MP3,
+M4A, M4B, OGG, Opus and FLAC need FFmpeg, which the same window can
+install. Online operations require approval and an account key. Preview
+a bounded document passage or an available prerecorded sample before
+downloading; shared pronunciation and cleanup, supported speech
 adjustments, and remembered export preferences.</p></li>
+<li><p><strong>Built on wxPython 4.4.0.</strong> QUILL Lite moves from
+wxPython 4.3.2 to 4.4.0 (wxWidgets 3.4.0), like QUILL. The change is
+underneath.</p></li>
+<li><p><strong>A lesson for speech audio.</strong> Help &gt; Tutorials
+(Ctrl+Alt+F1) has Save a document as speech audio: a Windows voice, a
+preview, and a WAV file, with nothing to download.</p></li>
 <li><p><strong>The context menu respects Read-Only Guard.</strong> Undo,
 Redo and Delete in the context menu could still change a guarded
 document. Now those rows, and Cut and Paste, say “Document is read-only”
@@ -262,7 +277,7 @@ document, as Ctrl+V does.</p></li>
 A message shows for the flash time set in JAWS, then the line you were
 reading comes back by itself.</p></li>
 <li><p><strong>Moving to a new computer brings everything
-along.</strong> File &gt; Back Up Family Settings… (Ctrl+Alt+;) now
+along.</strong> File &gt; Back Up Family Settings… (Alt+F, K) now
 carries QUILL Lite’s abbreviations, personal dictionary and dictation
 word list, saved clips, where you were in each document, the files you
 protected from changes, the parts you turned on or off and your tutorial
@@ -611,8 +626,8 @@ anywhere else. (#2537)</li>
 <h3 id="mastodon-is-in-quill-lite-2026-12-25">Mastodon is in QUILL Lite
 (2026-12-25)</h3>
 <ul>
-<li><strong>QUILL’s four Mastodon commands are on Tools &gt; Share via
-Mastodon.</strong> <code>Alt+T</code>, <code>V</code> opens the submenu:
+<li><strong>QUILL’s four Mastodon commands are on Tools &gt;
+Share.</strong> <code>Alt+T</code>, <code>V</code> opens the submenu:
 <strong>Post to Mastodon…</strong>, <strong>Mastodon Accounts…</strong>,
 <strong>View Mastodon Profile…</strong> and <strong>Add a User to a
 Mastodon List…</strong>. They are the same windows QUILL shows, and an

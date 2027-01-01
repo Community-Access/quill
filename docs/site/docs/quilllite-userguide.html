@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Lite User Guide</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -243,9 +249,9 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-lite-user-guide">QUILL Lite User Guide</h1>
-<p><em>For QUILL Lite 2.0.0, the beta, November 2026. The last published
-version is 1.1.2. Help &gt; About (Alt+F1) shows the exact build you
-have.</em></p>
+<p><em>For QUILL Lite 2.0.0, which is being prepared. The version you
+can download today is 1.1.2. Help &gt; About QUILL Lite (Shift+F1) shows
+the exact build you have.</em></p>
 <p>This is the guide to QUILL Lite, the text editor for people who use a
 screen reader. You can open any text file, change it, and save it back
 exactly the way it came in, and every chapter here is about doing one
@@ -254,11 +260,11 @@ part of that well.</p>
 chapter, two sentences on what it covers, and links to its main topics,
 so you can go straight to the part you need.</p>
 <h2 id="how-to-use-this-guide">How to use this guide</h2>
-<p>You do not have to read any of this before you start. Open QUILL
-Lite, type, and press <strong>Ctrl+S</strong>. When you want more, <a
+<p>You do not have to read any of this before you start. <a
 href="guide/lite-guide-01-your-first-minutes.html">Chapter 1: Your first
-minutes</a> is the place to begin, and after that you can read in order
-or jump to the chapter you need.</p>
+minutes</a> takes you from the download to your first saved document,
+and after that you can read in order or jump to the chapter you
+need.</p>
 <ul>
 <li>On this page, each chapter is a level 3 heading. Press 3 in JAWS or
 NVDA to move from chapter to chapter, and Tab or the down arrow to hear
@@ -279,10 +285,13 @@ every chapter in it, in order.</li>
 <h3 id="chapter-1-your-first-minutes"><a
 href="guide/lite-guide-01-your-first-minutes.html">Chapter 1: Your first
 minutes</a></h3>
-<p>Start, type and save, the four keys that help when you are lost, and
-thirty short recipes to try with the app open in front of you. If you
-read only one chapter today, make it this one.</p>
+<p>Download and install, type and save, the four keys that help when you
+are lost, and thirty short recipes to try with the app open in front of
+you. If you read only one chapter today, make it this one.</p>
 <ul>
+<li><a
+href="guide/lite-guide-01-your-first-minutes.html#get-quill-lite">Get
+QUILL Lite</a></li>
 <li><a
 href="guide/lite-guide-01-your-first-minutes.html#the-first-minute">The
 first minute</a></li>
@@ -295,13 +304,9 @@ you learned, and where to go next</a></li>
 </ul>
 <h3 id="introduction"><a
 href="guide/lite-guide-00-introduction.html">Introduction</a></h3>
-<p>What QUILL Lite is, who it is for, and what you will be able to do by
-the end of this guide. It also explains how the guide is laid out and
-how to read it quickly with a screen reader.</p>
+<p>What QUILL Lite is and who it is for. It also explains how the guide
+is laid out and how to read it quickly with a screen reader.</p>
 <ul>
-<li><a
-href="guide/lite-guide-00-introduction.html#what-you-will-be-able-to-do">What
-you will be able to do</a></li>
 <li><a
 href="guide/lite-guide-00-introduction.html#how-this-guide-is-laid-out">How
 this guide is laid out</a></li>
@@ -480,8 +485,9 @@ you learned, and where to go next</a></li>
 <h3 id="chapter-8-what-you-hear"><a
 href="guide/lite-guide-08-what-you-hear.html">Chapter 8: What you
 hear</a></h3>
-<p>What QUILL Lite says and what it leaves to your screen reader, and
-its sounds. It also covers catching up on a message you missed.</p>
+<p>What QUILL Lite says and what it leaves to your screen reader,
+braille, and its sounds. It also covers saving a document as speech
+audio, and catching up on a message you missed.</p>
 <ul>
 <li><a
 href="guide/lite-guide-08-what-you-hear.html#speech">Speech</a></li>
@@ -562,9 +568,6 @@ Your AI</a></li>
 Document Task</a></li>
 <li><a href="guide/lite-guide-10-ai-help.html#propose-alt-text">Propose
 Alt Text</a></li>
-<li><a
-href="guide/lite-guide-10-ai-help.html#propose-alt-text-1">Propose Alt
-Text</a></li>
 <li><a href="guide/lite-guide-10-ai-help.html#quills-free-ai">QUILL’s
 free AI</a></li>
 <li><a
@@ -670,12 +673,15 @@ you learned, and where to go next</a></li>
 <h3 id="chapter-13-when-you-need-a-hand"><a
 href="guide/lite-guide-13-when-you-need-a-hand.html">Chapter 13: When
 you need a hand</a></h3>
-<p>The fifteen lessons built into the app, and how to reach a real
-person at support. Nothing is sent until you send it yourself.</p>
+<p>The short lessons built into the app, and how to reach a real person
+at support. Nothing is sent until you send it yourself.</p>
 <ul>
 <li><a
-href="guide/lite-guide-13-when-you-need-a-hand.html#fifteen-lessons-inside-the-app">Fifteen
-lessons, inside the app</a></li>
+href="guide/lite-guide-13-when-you-need-a-hand.html#lessons-inside-the-app">Lessons
+inside the app</a></li>
+<li><a
+href="guide/lite-guide-13-when-you-need-a-hand.html#when-opening-or-saving-fails">When
+opening or saving fails</a></li>
 <li><a
 href="guide/lite-guide-13-when-you-need-a-hand.html#getting-help">Getting
 help</a></li>

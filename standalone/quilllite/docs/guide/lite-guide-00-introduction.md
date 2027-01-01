@@ -16,39 +16,18 @@ If you write letters, notes, stories, web pages or settings files, and you
 find your way around Windows with NVDA or JAWS, QUILL Lite is for you. It is
 free, and it is small on purpose.
 
-The installer is **for your Windows account only** and does not need
-administrator approval. It puts QUILL Lite and its shared runtime in your user
-profile. One separate setting, **Open QUILL Lite instead of Notepad**, changes
-Notepad for everyone who uses the computer and therefore does require
-administrator approval; that setting is described later in this guide.
-
-Setup offers **Create a desktop icon**; it starts unchecked, and an update
-keeps whatever you chose last time. The last page has **Launch QUILL Lite
-now**, already checked, so QUILL Lite opens when you choose **Finish**.
-
-## What you will be able to do
-
-By the time you have read this guide you will be able to open any text file
-and save it back without changing a thing you did not mean to change. You
-will move between several documents, find words and jump to headings, and
-select exactly what you want without holding Shift down. You will format in
-plain text, Markdown, HTML or rich text, check your spelling and find a
-better word, write by talking, and, if you choose to, ask AI (artificial intelligence) to help. You will
-have QUILL Lite set up as small or as full as you like. And when something
-puzzles you, you will know where to find help.
-
-None of this needs to happen on day one. You do not have to read this guide
-before you start. Open QUILL Lite, type, and press **Ctrl+S**. Chapter 1 gets
-you going in a few minutes, and everything after that is there for when you
-are curious. Read it in order, or jump to the chapter you need.
+You do not have to read this guide before you start. If QUILL Lite is not on
+your computer yet, [Chapter 1](lite-guide-01-your-first-minutes.html) takes you
+from the download page to your first saved document in a few minutes. After
+that, read in order, or jump to the chapter you need.
 
 ## How this guide is laid out
 
 The chapters follow the order you are likely to want things.
 
-1. [Chapter 1: Your first minutes](lite-guide-01-your-first-minutes.html). Start, type and save, the four keys
-   that help when you are lost, and thirty short recipes to try with the app
-   open in front of you.
+1. [Chapter 1: Your first minutes](lite-guide-01-your-first-minutes.html). Download and install, type and save,
+   the four keys that help when you are lost, and thirty short recipes to try
+   with the app open in front of you.
 2. [Chapter 2: Finding your way around](lite-guide-02-finding-your-way-around.html). Your numbered documents, the
    window, the status bar, the View menu, and finding any command by name.
 3. [Chapter 3: Opening, saving and printing](lite-guide-03-opening-saving-and-printing.html). The four kinds of document,
@@ -66,7 +45,8 @@ The chapters follow the order you are likely to want things.
 7. [Chapter 7: Checking your writing](lite-guide-07-checking-your-writing.html). Spell check, the thesaurus, the
    dictionary, and finding out exactly which character you are on.
 8. [Chapter 8: What you hear](lite-guide-08-what-you-hear.html). What QUILL Lite says and what it leaves to
-   your screen reader, its sounds, and catching up on a message you missed.
+   your screen reader, saving a document as speech audio, its sounds, and
+   catching up on a message you missed.
 9. [Chapter 9: Writing by voice](lite-guide-09-writing-by-voice.html). Dictation, from your first sentence to
    starting and stopping with your voice.
 10. [Chapter 10: AI help](lite-guide-10-ai-help.html). The AI pad, conversations, QUILL's free AI, and
@@ -77,12 +57,14 @@ The chapters follow the order you are likely to want things.
     are kept, staying up to date, and how QUILL Lite sits beside QUILL.
 13. [Chapter 13: When you need a hand](lite-guide-13-when-you-need-a-hand.html). The lessons built into the app, and
     how to reach a real person at support.
+14. [Chapter 17: Scribe for Documents](lite-guide-17-scribe-for-documents.html). Turning scanned and badly made
+    documents into accessible ones, with an online service you choose to turn on.
 
 After the chapters comes the [Keyboard reference](lite-guide-keyboard-reference.html): every key QUILL Lite
 comes with, grouped by menu. Keep it handy for the first few weeks.
 
-QUILL Lite also has guided tutorials: fifteen short lessons you do with QUILL
-Lite open in front of you, on **Help > Tutorials...** (**Ctrl+Alt+F1**).
+QUILL Lite also has guided tutorials: short lessons you do with QUILL Lite
+open in front of you, on **Help > Tutorials...** (**Ctrl+Alt+F1**).
 Whenever a lesson covers the same ground as part of this guide, the guide
 gives you its name, so you can choose between reading about something and
 being walked through it.

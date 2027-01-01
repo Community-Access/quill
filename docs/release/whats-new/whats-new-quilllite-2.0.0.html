@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>What's new in QUILL Lite 2.0</title>
   <style>
@@ -11,7 +11,10 @@
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -34,31 +37,11 @@
         font-size: 1.8em;
       }
     }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -87,8 +70,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -112,7 +98,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -129,11 +115,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -155,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -172,7 +185,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -237,20 +249,70 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-lite-20">What’s new in QUILL Lite 2.0</h1>
-<p>Press Ctrl+F11 to turn <strong>Dictation On</strong>, and just talk.
-Your words land in the document each time you pause, and if you stop
-mid-sentence, you keep the sentence. That is the heart of QUILL Lite
-2.0: it is still the small, quick editor you know, but now it listens,
-does what you ask in your own words, and lets you choose which AI helps
-you, or none at all. Your settings, recent files and recovered work come
-with you.</p>
+<p>Press <strong>Ctrl+F11</strong> and just talk. Your words land in the
+document each time you pause. That is the heart of QUILL Lite 2.0: the
+small, quick editor you know, and now it listens, reads your work out as
+audio, and does what you ask in your own words. Your settings, recent
+files and recovered work come with you.</p>
+<p>New here? Press <strong>Ctrl+Alt+F1</strong> for short lessons that
+go one step at a time.</p>
+<h2 id="write-by-talking">Write by talking</h2>
+<p>Press Ctrl+F11 to start and again to stop. Say “QUILL scratch that”
+to take back the last phrase, or “replace Tuesday with Wednesday” to fix
+one. English and Spanish both work, on your own computer, free.</p>
+<h2 id="turn-a-recording-into-text">Turn a recording into text</h2>
+<p><strong>Transcribe a Recording</strong> (Shift+F5) writes out an
+interview or a lecture while you do something else. Check <strong>Find
+speakers</strong> and each voice gets its own paragraphs.
+<strong>Progress</strong> (Ctrl+Shift+PageUp) shows how it is going and
+opens the finished transcript.</p>
+<h2 id="turn-a-document-into-audio">Turn a document into audio</h2>
+<p><strong>File &gt; Export to Speech Audio</strong> saves your
+document, or just the part you selected, as an audio file you can play
+anywhere. The voices that come with Windows work straight away and save
+WAV files, with nothing to download. For a more natural voice that also
+works offline, choose <strong>Phonon</strong>: it is one download of
+about 75 MB. For MP3 and other formats, the same window can install
+FFmpeg.</p>
+<h2 id="say-what-you-want">Say what you want</h2>
+<p>Press <strong>F11</strong> and type it the way you would say it: “go
+to line 120”, “make this bold”. You do not need to know which menu it is
+in.</p>
+<h2 id="choose-your-ai-or-none">Choose your AI, or none</h2>
+<p>AI help is off until you turn it on. When you do, <strong>Choose Your
+AI</strong> (Ctrl+4) lets you pick QUILL’s free AI, your ChatGPT plan,
+your own key and more, and tells you where your text goes. <strong>Do a
+Document Task</strong> (Ctrl+3) hands over a bigger job and shows you
+each change before it is made. You can also choose how you read a long
+AI conversation, from a plain list to a layout made for braille.</p>
+<h2 id="everyday-writing">Everyday writing</h2>
+<ul>
+<li><strong>Word documents</strong> open and save as Word, and
+<strong>PDFs</strong> open as text you can search.</li>
+<li><strong>Thesaurus</strong> (Shift+F7) finds a better word and puts
+it in the right form.</li>
+<li><strong>Table</strong> (Ctrl+Alt+T) works in every kind of document,
+and the arrow keys read it cell by cell.</li>
+<li><strong>Repeat Last Result</strong> (F9) says the last thing again,
+and <strong>Activity</strong> (Shift+F9) lists everything QUILL Lite
+told you.</li>
+<li><strong>Braille:</strong> with JAWS, a message now shows for the
+flash time you set in JAWS, and then your line comes back by
+itself.</li>
+<li><strong>Tools &gt; Share</strong> posts to Mastodon, Micro.blog,
+WriteFreely or Ghost.</li>
+</ul>
 <h2 id="before-you-update">Before you update</h2>
-<p>If you use the portable QUILL Lite 1.1.2, update by hand this one
-time, because its <strong>Install and restart now</strong> can delete
-your data folder. Close QUILL Lite, copy the data folder next to
-QuillLite.exe somewhere safe, unzip the new copy into a new folder, then
-copy your data folder into it. Installed copies are not affected.</p>
-<p>A few keys have moved, so your fingers know where to go:</p>
+<p>If you use the <strong>portable</strong> QUILL Lite 1.1.2, update by
+hand this one time, because its <strong>Install and restart now</strong>
+can delete your data folder. Installed copies are not affected.</p>
+<ol type="1">
+<li>Close QUILL Lite.</li>
+<li>Copy the data folder next to QuillLite.exe somewhere safe.</li>
+<li>Unzip the new copy into a new folder.</li>
+<li>Copy your data folder into it.</li>
+</ol>
+<p>A few keys have moved:</p>
 <ul>
 <li><strong>Keyboard Manager</strong> is now Ctrl+Alt+Shift+Space.</li>
 <li><strong>Snippets</strong> is now Ctrl+Alt+Shift+Home.</li>
@@ -260,59 +322,13 @@ period).</li>
 <li><strong>Trim Trailing Spaces</strong> is now Ctrl+Alt+R, which frees
 Ctrl+Alt+T for Insert Table.</li>
 </ul>
-<h2 id="turn-a-recording-into-text">Turn a recording into text</h2>
-<p>Got an interview or a lecture? <strong>Transcribe a
-Recording</strong> (Shift+F5) writes it out while you get on with
-something else. Check <strong>Find speakers</strong> (Alt+F) and QUILL
-Lite works out who is talking, so each new voice starts a new paragraph,
-even mid-sentence. <strong>Progress</strong> (Ctrl+Shift+PageUp) shows
-every job, and <strong>Read Transcript</strong> (Alt+A) opens a finished
-one without touching your document. In the transcript, press S to jump
-to the next change of speaker, or Ctrl+Shift+F to hear everyone and how
-long they talked.</p>
-<h2 id="say-what-you-want-with-the-ai-you-choose">Say what you want,
-with the AI you choose</h2>
-<p>You know what you want, even when you do not know where it lives.
-Press F11 for <strong>Say or Type a Command</strong> and type it the way
-you would say it, such as “go to line 120”. AI help starts off, and none
-of your text goes to an AI until you turn it on in <strong>Customize
-Features</strong> (Ctrl+Alt+F10). Then <strong>Choose Your AI</strong>
-(Ctrl+4) lines up the free AI QUILL hosts, your ChatGPT plan, your own
-key and more, each saying where your text goes. <strong>Which AI Am I
-Using</strong> (Ctrl+8) answers in one line, and <strong>Do a Document
-Task</strong> (Ctrl+3) hands an AI a whole job, on your ChatGPT plan
-too, and shows you each change before it is made.</p>
-<h2 id="write-and-check">Write and check</h2>
-<p>Word documents open and save as Word, and PDFs open as text you can
-search, with text recognition on your own computer when a page is only a
-picture. <strong>Page Break</strong> (Ctrl+Enter) works as it does in
-Word, <strong>Table</strong> (Ctrl+Alt+T) works in every kind of
-document, and <strong>Thesaurus</strong> (Shift+F7) finds the word you
-are on.</p>
-<h2 id="never-miss-a-thing">Never miss a thing</h2>
-<p>QUILL Lite now remembers what it has told you. <strong>Repeat Last
-Result</strong> (F9) says the last thing again, and
-<strong>Activity</strong> (Shift+F9) lists everything, newest first.
-<strong>Post to Mastodon</strong> and the rest of QUILL’s Mastodon
-commands are on <strong>Tools &gt; Share via Mastodon</strong>.</p>
-<h2 id="read-an-ai-conversation-your-way">Read an AI conversation your
-way</h2>
-<p>Ctrl+6 asks AI a question; Ctrl+3 starts a supported task. In the
-agent window, choose Agent Look (Ctrl+Shift+L where available) to keep
-Classic or try Answer List, Terminal, Workbench, Outline, Document,
-Changes, Braille-first or Guided. Your draft stays put. Alt+F2 reads the
-selection; Plan First and explicit keyboard approvals put you in
-control. Sessions returns to open tasks. Local reviewed dictation and
-reply narration are optional and off by default. Automatic voice
-sending, spoken approval, external AI forks and automated repair are not
-enabled.</p>
-<p>To read more, choose <strong>Help &gt; What’s New</strong>, read the
-<a
+<h2 id="read-more">Read more</h2>
+<p>The <a
 href="https://www.quillforall.org/docs/quilllite-release-notes.html">QUILL
-Lite 2.0 release notes</a>, or open <strong>Help &gt; Open User
-Guide</strong> (Ctrl+Shift+F1) and the <a
+Lite 2.0 release notes</a> have every detail. The <a
 href="https://www.quillforall.org/docs/quilllite-userguide.html">QUILL
-Lite user guide</a>.</p>
+Lite user guide</a> is also on <strong>Help &gt; Open User
+Guide</strong> (Ctrl+Shift+F1).</p>
 </main>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 11: Making QUILL Lite yours</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -293,7 +299,8 @@ example if the disk is full. If that happens:</p>
 <ul>
 <li>Your new settings still work until you close QUILL Lite.</li>
 <li>QUILL Lite tells you, and the warning stays in the status bar’s
-Message cell. Press <strong>F6</strong> to read it again.</li>
+Message cell. Press <strong>F6</strong>, then <strong>End</strong>, to
+read it again.</li>
 <li>Free up some space, or fix access to the settings folder, then open
 Preferences again. QUILL Lite tries again by itself. You do not need to
 change anything or press OK.</li>
@@ -459,7 +466,8 @@ on the View menu is the same switch.</p>
 number skips anything QUILL Lite would say too soon after the last
 thing. That helps if holding a key down makes your screen reader talk
 too much. You do not lose anything: every message still goes to the
-status bar, and <strong>F6</strong> reads it back.</p>
+status bar, and <strong>F6</strong>, then <strong>End</strong>, reads it
+back.</p>
 <p><strong>Copy unsaved work aside every (seconds):</strong> from 15 to
 600, and 30 by default. This is how often a changed document is copied
 to the recovery folder. The copy is kept beside your file, never on top

@@ -47,7 +47,7 @@ disk is full. If that happens:
 
 - Your new settings still work until you close QUILL Lite.
 - QUILL Lite tells you, and the warning stays in the status bar's Message cell.
-  Press **F6** to read it again.
+  Press **F6**, then **End**, to read it again.
 - Free up some space, or fix access to the settings folder, then open
   Preferences again. QUILL Lite tries again by itself. You do not need to change
   anything or press OK.
@@ -226,7 +226,7 @@ right edge of the window. **Alt+Z** on the View menu is the same switch.
 which says everything as it happens. A bigger number skips anything QUILL Lite
 would say too soon after the last thing. That helps if holding a key down makes
 your screen reader talk too much. You do not lose anything: every message still
-goes to the status bar, and **F6** reads it back.
+goes to the status bar, and **F6**, then **End**, reads it back.
 
 **Copy unsaved work aside every (seconds):** from 15 to 600, and 30 by default.
 This is how often a changed document is copied to the recovery folder. The copy

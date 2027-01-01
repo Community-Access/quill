@@ -1,7 +1,8 @@
 # QUILL Lite User Guide
 
-*For QUILL Lite 2.0.0, the beta, November 2026. The last published version is
-1.1.2. Help > About (Alt+F1) shows the exact build you have.*
+*For QUILL Lite 2.0.0, which is being prepared. The version you can download
+today is 1.1.2. Help > About QUILL Lite (Shift+F1) shows the exact build you
+have.*
 
 This is the guide to QUILL Lite, the text editor for people who use a screen
 reader. You can open any text file, change it, and save it back exactly the
@@ -13,10 +14,9 @@ straight to the part you need.
 
 ## How to use this guide
 
-You do not have to read any of this before you start. Open QUILL Lite, type,
-and press **Ctrl+S**. When you want more,
+You do not have to read any of this before you start.
 [Chapter 1: Your first minutes](guide/lite-guide-01-your-first-minutes.html)
-is the place to begin, and after that you can read in order or jump to the
+takes you from the download to your first saved document, and after that you can read in order or jump to the
 chapter you need.
 
 - On this page, each chapter is a level 3 heading. Press 3 in JAWS or NVDA to
@@ -34,21 +34,20 @@ chapter you need.
 
 ### [Chapter 1: Your first minutes](guide/lite-guide-01-your-first-minutes.html)
 
-Start, type and save, the four keys that help when you are lost, and thirty
-short recipes to try with the app open in front of you. If you read only one
+Download and install, type and save, the four keys that help when you are
+lost, and thirty short recipes to try with the app open in front of you. If you read only one
 chapter today, make it this one.
 
+- [Get QUILL Lite](guide/lite-guide-01-your-first-minutes.html#get-quill-lite)
 - [The first minute](guide/lite-guide-01-your-first-minutes.html#the-first-minute)
 - [Step by step: thirty things, start to finish](guide/lite-guide-01-your-first-minutes.html#step-by-step-thirty-things-start-to-finish)
 - [What you learned, and where to go next](guide/lite-guide-01-your-first-minutes.html#what-you-learned-and-where-to-go-next)
 
 ### [Introduction](guide/lite-guide-00-introduction.html)
 
-What QUILL Lite is, who it is for, and what you will be able to do by the end
-of this guide. It also explains how the guide is laid out and how to read it
-quickly with a screen reader.
+What QUILL Lite is and who it is for. It also explains how the guide is laid
+out and how to read it quickly with a screen reader.
 
-- [What you will be able to do](guide/lite-guide-00-introduction.html#what-you-will-be-able-to-do)
 - [How this guide is laid out](guide/lite-guide-00-introduction.html#how-this-guide-is-laid-out)
 - [Reading this guide with a screen reader](guide/lite-guide-00-introduction.html#reading-this-guide-with-a-screen-reader)
 
@@ -136,8 +135,8 @@ finding out exactly which character you are on.
 
 ### [Chapter 8: What you hear](guide/lite-guide-08-what-you-hear.html)
 
-What QUILL Lite says and what it leaves to your screen reader, and its sounds.
-It also covers catching up on a message you missed.
+What QUILL Lite says and what it leaves to your screen reader, braille, and
+its sounds. It also covers saving a document as speech audio, and catching up on a message you missed.
 
 - [Speech](guide/lite-guide-08-what-you-hear.html#speech)
 - [Save a document as speech audio](guide/lite-guide-08-what-you-hear.html#save-a-document-as-speech-audio)
@@ -176,7 +175,6 @@ sent until you ask.
 - [Choose Your AI](guide/lite-guide-10-ai-help.html#choose-your-ai)
 - [Do a Document Task](guide/lite-guide-10-ai-help.html#do-a-document-task)
 - [Propose Alt Text](guide/lite-guide-10-ai-help.html#propose-alt-text)
-- [Propose Alt Text](guide/lite-guide-10-ai-help.html#propose-alt-text-1)
 - [QUILL's free AI](guide/lite-guide-10-ai-help.html#quills-free-ai)
 - [Using your own AI key](guide/lite-guide-10-ai-help.html#using-your-own-ai-key)
 - [Using your ChatGPT subscription](guide/lite-guide-10-ai-help.html#using-your-chatgpt-subscription)
@@ -221,10 +219,11 @@ explains how QUILL Lite sits beside QUILL, and what it is not.
 
 ### [Chapter 13: When you need a hand](guide/lite-guide-13-when-you-need-a-hand.html)
 
-The fifteen lessons built into the app, and how to reach a real person at
+The short lessons built into the app, and how to reach a real person at
 support. Nothing is sent until you send it yourself.
 
-- [Fifteen lessons, inside the app](guide/lite-guide-13-when-you-need-a-hand.html#fifteen-lessons-inside-the-app)
+- [Lessons inside the app](guide/lite-guide-13-when-you-need-a-hand.html#lessons-inside-the-app)
+- [When opening or saving fails](guide/lite-guide-13-when-you-need-a-hand.html#when-opening-or-saving-fails)
 - [Getting help](guide/lite-guide-13-when-you-need-a-hand.html#getting-help)
 - [What you learned, and where to go next](guide/lite-guide-13-when-you-need-a-hand.html#what-you-learned-and-where-to-go-next)
 

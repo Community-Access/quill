@@ -423,8 +423,7 @@ listed, because that text is not in the editor; nor is paragraph shading.
   hear the right number on each line. An equation comes through as text, the
   way an equation is written in Markdown: "Pythagorean theorem:
   \(a^{2}+b^{2}=c^{2}\)", where `^{2}` means "squared" and `\(` and `\)` mark
-  where the equation starts and ends. (Before October 2026 equations were
-  left out without a word.)
+  where the equation starts and ends.
 - **Excel:** each sheet starts with a heading, "Sheet: Budget", and its cells
   follow as a text table whose first row is the header row. Dates read as
   dates and numbers as you would say them. A very large sheet is read up to
@@ -470,7 +469,7 @@ checker's language. Press **Ctrl+,** for **Preferences**, then **Alt+L** for
 **Spelling and document language**. See [Chapter 11](lite-guide-11-making-quill-lite-yours.html#spelling-and-autocorrect).
 Saving over an existing Word file keeps that file's language.
 
-Since October 2026 QUILL Lite **edits** Word documents. Open a `.docx` and it
+QUILL Lite **edits** Word documents. Open a `.docx` and it
 arrives as rich text, with its headings, lists, bold and links shown formatted;
 change it; press **Ctrl+S**; and what is written is a real Word document that
 Word, and anyone you send it to, opens as one. QUILL Lite does this with
@@ -496,14 +495,6 @@ end.
 - The file is read in the background, so the window keeps answering. You hear
   "Opening report.docx", and when it is ready, "Opened as Rich Text. Headings
   and bold are shown formatted."
-
-Word editing works in every copy of QUILL Lite, installed or portable, since
-the builds of 17 October 2026. Earlier test builds of the *installed* copy
-were missing a part Word editing needs, so they opened every `.docx` as text;
-the portable copy was not affected. If a copy were ever to lose that part
-again, a `.docx` would open as text, as described above, and **Ctrl+S** would
-offer Save As, so nothing would be lost. QUILL Lite's build checks for exactly
-this and refuses to finish, so it should never happen to you.
 
 ### What is kept
 
@@ -954,10 +945,9 @@ saved as `notes.md`.
 
 **Word documents.** A rich text window saves a real Word document: type
 `minutes.docx`, or choose **Word document (*.docx)** in Save as type (see
-*Word documents*, above). Until October 2026 a name ending in `.docx` got
-plain text written under it, which made a file Word refuses to open, so a
-plain text window is still refused, and so is every other Word ending
-(`.docm`, `.dotx`, `.dotm`). QUILL Lite shows a short message instead and
+*Word documents*, above). A plain text window cannot be saved under a name
+ending in `.docx`, because Word would refuse to open it, and no window can be
+saved with the other Word endings (`.docm`, `.dotx`, `.dotm`). QUILL Lite shows a short message instead and
 writes nothing:
 
 > QUILL Lite saves Word documents from rich text, so minutes.docx was not
@@ -1181,7 +1171,6 @@ it.
 QUILL has the same three, on the same key.
 
 ## Opening something you worked on recently
-
 
 QUILL Lite remembers the documents you open, newest first, so getting back to
 one never means hunting through folders.

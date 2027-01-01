@@ -55,6 +55,9 @@ class Book:
     keymap_id: str
     #: How to reach the lessons from inside the app.
     door: str
+    #: Whether the lessons can move on by themselves (some step has a check).
+    #: False where Follow me is greyed out, so the book does not promise it.
+    moves_on: bool = True
 
 
 BOOKS: tuple[Book, ...] = (
@@ -98,6 +101,7 @@ BOOKS: tuple[Book, ...] = (
         # answers from that table instead.
         "",
         "Help > Tutorials... (Ctrl+Alt+F1)",
+        moves_on=False,
     ),
     Book(
         "transcribe",
@@ -211,6 +215,16 @@ def _tutorial_markdown(tutorial: Tutorial, catalogue: TutorialSet, key_for: obje
     return lines
 
 
+#: What the app's own window does for you, by whether it can move on by itself.
+_WALKED = {
+    True: (
+        "It does a step for you when you ask, and moves on by itself once it "
+        "hears you have done one."
+    ),
+    False: "It does a step for you when you ask, and you press Next when you are ready.",
+}
+
+
 def render(book: Book) -> str:
     """One app's whole book as Markdown."""
     catalogue = catalogue_for(book.app_id)
@@ -230,8 +244,7 @@ def render(book: Book) -> str:
         "",
         f"This page is the lessons written out, so you can read them anywhere. If "
         f"you would rather be walked through, open **{book.door}** in "
-        f"{book.app_name}. It does a step for you when you ask, and moves on by "
-        "itself once it hears you have done one.",
+        f"{book.app_name}. {_WALKED[book.moves_on]}",
         "",
         f"The keys here are the ones {book.app_name} comes with. If you have "
         "changed a key, the lessons inside the app use your key; this page "

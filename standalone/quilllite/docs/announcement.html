@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Lite: free AI help, in an editor that talks to
 you</title>
@@ -36,27 +36,6 @@ you</title>
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -163,7 +142,34 @@ you</title>
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -283,7 +289,7 @@ wrote or what came back.</li>
 <p>Under the AI is an editor that talks back to you. It tells you which
 heading you just landed on, spells a misspelled word out letter by
 letter, gives you a status bar you can read one cell at a time, and
-teaches itself to you in nine short lessons.</p>
+teaches itself to you in short lessons.</p>
 <hr />
 <h2 id="why-we-put-ai-here">Why we put AI here</h2>
 <p>Most AI writing help is a chat window on a web page. You paste things
@@ -446,7 +452,7 @@ the line endings.</li>
 are in and what the control you are on does.</li>
 <li>Press <strong>Ctrl+F1</strong> and every key it has is in one list
 you can search.</li>
-<li>Press <strong>Ctrl+Alt+F1</strong> and nine short lessons walk you
+<li>Press <strong>Ctrl+Alt+F1</strong> and short lessons walk you
 through it, including one on asking a question about your document.</li>
 <li>Type a word wrong and you hear a short, quiet sound. Press one key
 and it spells the word out for you. “Receive” and “recieve” sound the
@@ -580,16 +586,17 @@ you have set is kept, and nothing downloads until you say so.</p>
 <p>It also checks once a day when it starts. It stays quiet unless there
 is something new, and it says nothing if the network is down. One
 checkbox in Settings turns this off.</p>
-<h3 id="nine-lessons-that-teach-you-the-editor">Nine lessons that teach
-you the editor</h3>
+<h3 id="lessons-that-teach-you-the-editor">Lessons that teach you the
+editor</h3>
 <p>Press <strong>Ctrl+Alt+F1</strong> to open
-<strong>Tutorials</strong>: nine short guided lessons in two tracks,
-about forty-two minutes in all.</p>
+<strong>Tutorials</strong>: short guided lessons in two tracks, a few
+minutes each.</p>
 <p>The first track covers opening a file and giving it back unchanged,
 the four kinds of document, your numbered documents, and what to press
 when you are lost. The second covers selecting more than a few words,
 finding your way back, skimming something long, spelling without a red
-squiggle, and asking a question about the document in front of you.</p>
+squiggle, asking a question about the document in front of you, saving a
+document as speech audio, and writing by voice.</p>
 <p>Each step tells you what to press, why, and what you should hear when
 it worked. That last part is the one you need most when you cannot see
 whether anything happened. Steps show your own keys, so a lesson stays
@@ -699,7 +706,8 @@ to.</li>
 href="https://www.quillforall.org/quilllite.html">https://www.quillforall.org/quilllite.html</a></strong>.
 The version you can download today is 1.1.2, and 2.0.0 is being
 prepared. There are two files. Take the first one, unless you want to
-run QUILL Lite from a USB stick.</p>
+run QUILL Lite from a USB stick. When it has downloaded, open it and
+follow the steps.</p>
 <table>
 <thead>
 <tr>
@@ -739,10 +747,10 @@ Then press <strong>Ctrl+Alt+G</strong> and choose
 <h2 id="it-is-free-and-it-is-yours">It is free, and it is yours</h2>
 <p>QUILL Lite is open source, under the MIT licence. There is no
 account, no subscription and no advertising, and it does not report on
-you. It only goes online when you ask it to: to check for an update, or
-to send a passage to the AI when you press Send. Your settings and
-recovered work stay in a folder on your computer, and uninstalling does
-not delete them.</p>
+you. It goes online to check for updates, which you can turn off, and
+when you use something that needs it, such as sending a passage to the
+AI. Your settings and recovered work stay in a folder on your computer,
+and uninstalling does not delete them.</p>
 <p>If it does something wrong, or does not do something you need, please
 tell us. <strong>Ctrl+Alt+F2</strong> writes the message for you, and a
 person reads it. Everything in this release is here because somebody
@@ -787,6 +795,14 @@ nothing is deleted behind your back.</p>
 turns a voice note, an interview or a lecture into a transcript in the
 background, and can work out who was speaking, all on your computer. You
 can then read the transcript one person at a time.</p>
+<h3 id="a-document-becomes-audio">A document becomes audio</h3>
+<p><strong>File &gt; Export to Speech Audio</strong>
+(<strong>Alt+F</strong>, then <strong>H</strong>) saves a document, or
+the part you selected, as an audio file. The voices that come with
+Windows work straight away and save WAV files. <strong>Phonon</strong>
+is a more natural voice that also works offline, after one download of
+about 75 MB. MP3 and other formats need FFmpeg, which the same window
+can install for you.</p>
 <h3 id="say-what-you-want-in-your-own-words">Say what you want, in your
 own words</h3>
 <p>Press <strong>F11</strong> and type what you want: “turn it down a

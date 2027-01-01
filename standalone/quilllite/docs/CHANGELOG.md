@@ -2,13 +2,17 @@
 
 ## 2.0.0
 
-- **Export to Speech Audio.** File > Export to Speech Audio (Alt+F, H) turns the document or selection into audio with Windows voices, optional offline engines, Gemini or ElevenLabs. Markdown and HTML are converted to readable text; local voices do not send the document online. Online operations require approval and an account key. Preview a bounded document passage or an available prerecorded sample before downloading; shared pronunciation and cleanup, supported speech adjustments, and remembered export preferences.
+- **Export to Speech Audio.** File > Export to Speech Audio (Alt+F, H) turns the document or selection into audio with Windows voices, optional offline engines, Gemini or ElevenLabs. Markdown and HTML are converted to readable text; local voices do not send the document online. Windows voices need no download; Phonon is an offline voice that needs one download of about 75 MB. WAV needs no encoder; MP3, M4A, M4B, OGG, Opus and FLAC need FFmpeg, which the same window can install. Online operations require approval and an account key. Preview a bounded document passage or an available prerecorded sample before downloading; shared pronunciation and cleanup, supported speech adjustments, and remembered export preferences.
+
+- **Built on wxPython 4.4.0.** QUILL Lite moves from wxPython 4.3.2 to 4.4.0 (wxWidgets 3.4.0), like QUILL. The change is underneath.
+
+- **A lesson for speech audio.** Help > Tutorials (Ctrl+Alt+F1) has Save a document as speech audio: a Windows voice, a preview, and a WAV file, with nothing to download.
 
 - **The context menu respects Read-Only Guard.** Undo, Redo and Delete in the context menu could still change a guarded document. Now those rows, and Cut and Paste, say "Document is read-only" and change nothing. Paste there now pastes plain text into a plain text document, as Ctrl+V does.
 
 - **Messages no longer hold a JAWS braille display.** A message shows for the flash time set in JAWS, then the line you were reading comes back by itself.
 
-- **Moving to a new computer brings everything along.** File > Back Up Family Settings... (Ctrl+Alt+;) now carries QUILL Lite's abbreviations, personal dictionary and dictation word list, saved clips, where you were in each document, the files you protected from changes, the parts you turned on or off and your tutorial progress, as well as its preferences and keys. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or Micro.blog. Passwords and keys still never travel. A backup made before this change still restores.
+- **Moving to a new computer brings everything along.** File > Back Up Family Settings... (Alt+F, K) now carries QUILL Lite's abbreviations, personal dictionary and dictation word list, saved clips, where you were in each document, the files you protected from changes, the parts you turned on or off and your tutorial progress, as well as its preferences and keys. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or Micro.blog. Passwords and keys still never travel. A backup made before this change still restores.
 
 - **QUILL Lite's own settings follow the Data Folder.** Preferences > Data folder... now moves QUILL Lite's own settings into a QuillLite folder inside the folder you chose, so two computers share them too. Recovered documents, logs, updates and document backups stay on each computer.
 
@@ -119,7 +123,7 @@
 
 ### Mastodon is in QUILL Lite (2026-12-25)
 
-- **QUILL's four Mastodon commands are on Tools > Share via Mastodon.** `Alt+T`, `V` opens the submenu: **Post to Mastodon...**, **Mastodon Accounts...**, **View Mastodon Profile...** and **Add a User to a Mastodon List...**. They are the same windows QUILL shows, and an account added in either editor is there in the other.
+- **QUILL's four Mastodon commands are on Tools > Share.** `Alt+T`, `V` opens the submenu: **Post to Mastodon...**, **Mastodon Accounts...**, **View Mastodon Profile...** and **Add a User to a Mastodon List...**. They are the same windows QUILL shows, and an account added in either editor is there in the other.
 - **Nothing is sent until you press Post.** Post to Mastodon takes your selection, or the whole document when nothing is selected, and opens the compose window first. Posting, following and signing in run in the background, so the keyboard and your screen reader keep working while the server answers.
 - **Your sign-in stays in the Windows Credential Manager.** QUILL Lite talks to your Mastodon server only when you use one of these commands.
 

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 8: What you hear</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -246,9 +252,9 @@
 <p>QUILL Lite talks to you through your screen reader, and plays small
 sounds when things happen. This chapter explains what it says and what
 it leaves to your screen reader, how to make it say less, a few keys
-that answer quick questions, how to silence or change its sounds, and
-how to catch up on something you missed while your attention was
-elsewhere.</p>
+that answer quick questions, how to save a document as speech audio, how
+to silence or change its sounds, and how to catch up on something you
+missed.</p>
 <h2 id="speech">Speech</h2>
 <p>QUILL Lite talks through your screen reader, <strong>NVDA or
 JAWS</strong>. It has no voice of its own, so you never get two voices
@@ -261,10 +267,13 @@ buttons and what you have selected. QUILL Lite only tells you the things
 only it knows: that a save happened, that a search went back to the top,
 that bold went on, that four things were replaced.</p>
 <h3 id="hearing-a-message-again">Hearing a message again</h3>
-<p>Everything QUILL Lite says also goes into the first part of the
-status bar. If you missed something, press <strong>F6</strong> to hear
-it again. The guided tutorial <em>What to press when you are lost</em>
-shows you this.</p>
+<p>Everything QUILL Lite says also goes into the last part of the status
+bar. If you missed something, press <strong>F6</strong>, then
+<strong>End</strong>, to hear it again. Press <strong>Escape</strong> to
+go back to your document. A message stays there for a minute, or until
+you change the document. For something older, press <strong>F9</strong>
+or <strong>Shift+F9</strong>, described under <em>Activity and Repeat
+Last Result</em> below.</p>
 <p>If no screen reader is running, QUILL Lite does not speak at all, but
 every message is still in the status bar.</p>
 <h3 id="if-it-says-too-much">If it says too much</h3>
@@ -274,28 +283,32 @@ between spoken messages</strong>. It is a number of milliseconds.
 Anything QUILL Lite would say sooner than that after its last message is
 skipped. Zero, the default, says everything as it happens. You do not
 lose anything by raising it: the status bar still gets every message,
-and <strong>F6</strong> reads it back.</p>
+and <strong>F6</strong>, then <strong>End</strong>, reads the latest one
+back.</p>
 <h3 id="on-a-braille-display">On a braille display</h3>
 <p>Everything QUILL Lite says also goes to a connected braille display,
 through NVDA or JAWS, right after it is spoken. Dictation’s live
 preview, the words heard so far, goes to the display only.</p>
 <p><strong>A burst settles instead of flickering.</strong> When several
 different messages arrive quickly, the first appears on the display at
-once, and the rest are replaced, a moment later, by the newest one.
-Before, each message replaced the last as fast as it arrived, so while
-you dictated, or while a quick run of status changes went by, the
-display changed faster than a finger could read the first cell. QUILL
-has worked this way for a long time; QUILL Lite now uses the very same
-code.</p>
+once, and the rest are replaced, a moment later, by the newest one.</p>
+<p><strong>With JAWS, a message does not hold the display.</strong> It
+shows for the flash time you have set in JAWS, and then the line you
+were reading comes back by itself. To make messages stay longer or
+shorter, change the flash message time in JAWS’s own braille
+settings.</p>
+<p><strong>The editor is set up for braille.</strong> It has no border,
+so a line can start in the first cell, and it asks Windows for the kind
+of selection that braille displays show with dots 7 and 8. There is
+nothing to turn on.</p>
 <p>For example, dictate “please send the minutes by Friday”. Your
 display shows the first words as they are heard, then, a fraction of a
 second after you pause, the whole phrase, instead of a blur of
 half-phrases in between.</p>
 <p><strong>Speech is not affected.</strong> Every message is still
-spoken the moment it happens; only the display waits. The status bar
-still records every message, so <strong>F6</strong> reads back anything
-the display skipped over. If a message cannot be spoken (no screen
-reader is running), it is not brailled either.</p>
+spoken the moment it happens; only the display waits. If a message
+cannot be spoken (no screen reader is running), it is not brailled
+either.</p>
 <h3 id="what-formatting-is-here">What formatting is here?</h3>
 <p>Press <strong>Ctrl+Shift+D</strong> (<strong>Format &gt; Describe
 Formatting at Cursor</strong>) to hear the formatting where your cursor
@@ -354,9 +367,9 @@ grade 13 up it says <em>“college level”</em>.</li>
 Press more slowly and you just hear the counts again.</li>
 </ul>
 <p>QUILL says exactly the same on the same key.</p>
-<p><strong>Ctrl+Alt+W</strong> (<strong>Line Statistics</strong>) does
-the same for just the line you are on, or for what you have
-selected.</p>
+<p><strong>Ctrl+Alt+W</strong> (<strong>Line Statistics</strong>) tells
+you about the lines instead: how many there are, how long the longest is
+and where, and the average length.</p>
 <h3 id="what-time-is-it">What time is it?</h3>
 <p>Press <strong>Alt+Shift+Space</strong> (<strong>Tools &gt; Say Time
 and Date</strong>) and QUILL Lite says the time, the way a clock reads
@@ -380,45 +393,122 @@ you close QUILL Lite, without walking the Window menu.</p>
 what you copied without pasting it. Chapter 5 has the details.</p>
 <h2 id="save-a-document-as-speech-audio">Save a document as speech
 audio</h2>
-<p>Choose <strong>File &gt; Export to Speech Audio…</strong> (Alt+F,
-then H), or press <strong>Ctrl+Shift+P</strong> and search for Export to
-Speech Audio. Open a Word document or type some text first. If you
-select text, only that selection is exported; otherwise the whole
-current document is used, including unsaved edits. Markdown and HTML are
-converted to readable text before speaking, not read as punctuation and
-tags. The original document is unchanged.</p>
-<p>Choose the engine and voice. QUILL Lite offers native system voices
-(Windows SAPI 5 or macOS voices, depending on your computer), Kokoro,
-Phonon, Piper, eSpeak NG and DECtalk (with a separately licensed
-runtime). Choose Download voice or engine for a missing local voice.
-Kokoro and Phonon need an optional model download, but run offline
-afterwards. You can browse for your own Piper model or licensed DECtalk
-DLL. Use <strong>Preview voice</strong> to hear a neutral sample. If a
-prerecorded sample is available for a voice you haven’t downloaded, you
-can hear it first. <strong>Preview document audio</strong> instead
-generates a short passage of the current document or selection using the
-chosen voice and settings. You can cancel it; no final audio is saved.
-It is not live Read Aloud.</p>
-<p>The export remembers your voice, model, format, rate or speed, and
-supported volume, pitch and sentence pause adjustments. The shared QUILL
-speech defaults are used initially. Clean typography and Use
-pronunciation dictionaries apply the same shared text normalization and
-applicable dictionary respellings to both the preview and final audio.
-Unsupported voice settings are disabled. WAV requires no encoder for
-local engines. Install FFmpeg from the dialog when you want MP3, M4A,
-M4B, OGG, Opus or FLAC.</p>
-<p>For online speech, choose Google Gemini or ElevenLabs. Use Set API
-key to connect your own account; you can save the key in the family’s
-secure credential store or use it for this dialog only. ElevenLabs’ Load
-account voices button retrieves your account’s voices, including custom
-voices. Online previews and exports ask before sending text and using
-your account’s quota. They may cost money. Gemini writes WAV and
-ElevenLabs writes MP3 without FFmpeg. The document itself stays on your
-computer when you choose an offline voice.</p>
-<p>Choose a destination; if it exists, QUILL Lite asks before replacing
-it. A progress window keeps you informed and lets you request a safe
-stop. The existing audio file remains intact until a new export
-finishes.</p>
+<p>QUILL Lite can read a document into an audio file, so you can listen
+to it on a phone, a player or another computer. The voices that come
+with Windows work straight away, with no download and no account.</p>
+<h3 id="your-first-audio-file">Your first audio file</h3>
+<ol type="1">
+<li>Open a document, or type some text. To save only part of it, select
+that part. Otherwise you get the whole document, including changes you
+have not saved yet.</li>
+<li>Choose <strong>File &gt; Export to Speech Audio…</strong>
+(<strong>Alt+F</strong>, then <strong>H</strong>). You should hear
+<strong>Export to Speech Audio</strong>, with focus on
+<strong>Engine</strong>.</li>
+<li>Choose <strong>Windows SAPI 5</strong> in <strong>Engine</strong>
+(Alt+E).</li>
+<li>Choose a voice in <strong>Voice</strong> (Alt+V).</li>
+<li>Choose <strong>Preview document audio</strong> (Alt+N). You should
+hear the first few sentences in that voice. Nothing is saved.</li>
+<li>Leave <strong>Output format</strong> (Alt+F) on
+<strong>wav</strong>, and choose <strong>Save Audio…</strong>.</li>
+<li>Choose a folder and a name, and press <strong>Enter</strong>. If
+that file already exists, you are asked before it is replaced.</li>
+</ol>
+<p>A progress window shows how it is going, and you can cancel there.
+When it is done you should hear “Speech audio saved to” and the file’s
+name. Your document is never changed. If the export fails or you cancel
+it, an older audio file with the same name is kept.</p>
+<p>If you hear “There is no readable text to export”, the document is
+empty.</p>
+<p>A Markdown or HTML document is turned into ordinary text first, so
+you do not hear its punctuation and tags. This command makes a file. It
+does not read your document aloud while you work.</p>
+<h3 id="choosing-a-voice">Choosing a voice</h3>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Works offline</th>
+<th>What it needs first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Windows SAPI 5</strong></td>
+<td>Yes</td>
+<td>Nothing. These voices come with Windows</td>
+</tr>
+<tr>
+<td><strong>Phonon</strong></td>
+<td>Yes, after the download</td>
+<td>One download of about 75 MB</td>
+</tr>
+<tr>
+<td><strong>Kokoro</strong></td>
+<td>Yes, after the download</td>
+<td>One download</td>
+</tr>
+<tr>
+<td><strong>Piper</strong></td>
+<td>Yes, after the download</td>
+<td>A download for each voice, or a Piper voice file of your own</td>
+</tr>
+<tr>
+<td><strong>eSpeak NG</strong></td>
+<td>Yes, after the download</td>
+<td>One download</td>
+</tr>
+<tr>
+<td><strong>DECtalk</strong></td>
+<td>Yes</td>
+<td>Your own licensed copy, which you browse to</td>
+</tr>
+<tr>
+<td><strong>Google Gemini</strong></td>
+<td>No</td>
+<td>Your own API key</td>
+</tr>
+<tr>
+<td><strong>ElevenLabs</strong></td>
+<td>No</td>
+<td>Your own API key</td>
+</tr>
+</tbody>
+</table>
+<p>If a voice is not on your computer yet, choose <strong>Download voice
+or engine…</strong> (Alt+D). You are asked first, and No is the default.
+For a Piper voice or a DECtalk copy you already have, choose
+<strong>Browse for installed component…</strong> (Alt+B).</p>
+<p><strong>Preview voice</strong> (Alt+P) plays a short neutral sample.
+Some voices have a recorded sample you can hear before you download
+them.</p>
+<h3 id="wav-mp3-and-other-formats">WAV, MP3 and other formats</h3>
+<p>WAV works with every offline voice and needs nothing extra. For MP3,
+M4A, M4B, OGG, Opus or FLAC, choose <strong>Install FFmpeg…</strong>
+(Alt+G) once. You are asked first, and afterwards the new formats are in
+<strong>Output format</strong>. Without FFmpeg, Gemini saves WAV and
+ElevenLabs saves MP3.</p>
+<h3 id="changing-how-it-sounds">Changing how it sounds</h3>
+<ul>
+<li><strong>Rate</strong> or <strong>Speed</strong> makes the voice
+faster or slower.</li>
+<li><strong>Volume</strong>, <strong>Pitch</strong> and <strong>Sentence
+pause</strong> are there for the voices that support them. The ones that
+do not apply to your voice are unavailable.</li>
+<li><strong>Clean typography for speech</strong> and <strong>Use
+pronunciation dictionaries</strong> help words and symbols come out
+right. They apply to the preview and to the file.</li>
+</ul>
+<p>QUILL Lite remembers your choices for next time.</p>
+<h3 id="online-voices">Online voices</h3>
+<p>Gemini and ElevenLabs send your text to that company and may cost
+money. Choose <strong>Set API key…</strong> (Alt+K) to connect your own
+account. You can keep the key in the Windows Credential Manager, or use
+it only until you close the window. <strong>Load account voices</strong>
+(Alt+L) fetches the voices in your ElevenLabs account. Every online
+preview and export asks first and tells you how much text will be sent.
+With an offline voice, your document stays on your computer.</p>
 <h2 id="sounds">Sounds</h2>
 <p>QUILL Lite plays small sounds to let you know things happened. You
 can silence them all at once, or change them one by one.</p>
@@ -453,10 +543,8 @@ device comes back, the sounds go back to it by themselves.</p>
 <p>This changes QUILL Lite only. Your other QUILL apps keep their own
 choice, unless you have checked “Share these choices with my other Quill
 apps”, which copies a change here to the others that share. Your screen
-reader is never moved. Until October 2026, Alt+Shift+M silenced QUILL
-and QUILL Lite together. Now each app has its own; to silence every
-QUILL app at once, turn off <strong>Sound notifications</strong> in
-QUILL’s Settings.</p>
+reader is never moved. To silence every QUILL app at once, turn off
+<strong>Sound notifications</strong> in QUILL’s Settings.</p>
 <p>If you only want to change one sound, use the Sound Scheme
 instead.</p>
 <h3 id="every-sound-in-a-list-you-can-hear">Every sound, in a list you
@@ -575,17 +663,20 @@ know the problem is over.</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
 <p>QUILL Lite speaks through NVDA or JAWS and only tells you what your
-screen reader cannot. Every message is kept in the status bar, so
-<strong>F6</strong> brings back anything you missed. A few keys answer
-quick questions about formatting, a character, indent depth and the size
-of your document. <strong>Alt+Shift+M</strong> turns QUILL Lite’s sounds
-off and on, and Sound Scheme on <strong>Ctrl+Alt+Shift+O</strong> lets
-you hear, change or switch off each one and save your own set.
-<strong>Shift+F9</strong> opens Activity, the list of everything QUILL
-Lite has told you this session, with buttons to retry or look into a
-problem, and <strong>F9</strong> repeats the last important message.</p>
-<p>The tutorial <em>What to press when you are lost</em> shows you how
-to hear a message again.</p>
+screen reader cannot. Every message is also in the status bar for a
+minute, so <strong>F6</strong>, then <strong>End</strong>, brings back
+what you just missed. <strong>File &gt; Export to Speech Audio</strong>
+saves a document as audio. A few keys answer quick questions about
+formatting, a character, indent depth and the size of your document.
+<strong>Alt+Shift+M</strong> turns QUILL Lite’s sounds off and on, and
+Sound Scheme on <strong>Ctrl+Alt+Shift+O</strong> lets you hear, change
+or switch off each one and save your own set. <strong>Shift+F9</strong>
+opens Activity, the list of everything QUILL Lite has told you this
+session, with buttons to retry or look into a problem, and
+<strong>F9</strong> repeats the last important message.</p>
+<p>For practice, Help &gt; Tutorials (<strong>Ctrl+Alt+F1</strong>) has
+<em>What to press when you are lost</em> and <em>Save a document as
+speech audio</em>.</p>
 <p>Next, Chapter 9, Writing by voice, shows you how to dictate instead
 of typing.</p>
 <hr />

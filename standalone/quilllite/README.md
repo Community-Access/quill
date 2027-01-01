@@ -36,7 +36,7 @@ through six testing builds and renumbered 2.0.0 on 2026-10-31.
   and **Alt+Shift+M** silences the lot.
 - **Word documents and PDFs.** A `.docx` opens as rich text and saves as a
   real Word document; a PDF opens as its text, page by page (new in 2.0).
-- **Sixteen guided lessons**, inside the app on **Ctrl+Alt+F1**, each step saying
+- **Guided lessons**, inside the app on **Ctrl+Alt+F1**, each step saying
   what to press, why, and what you should hear when it worked.
 - **Free AI help**, off until you switch it on *and* accept the agreement:
   summarize, rewrite, proofread, explain, and a question about the open

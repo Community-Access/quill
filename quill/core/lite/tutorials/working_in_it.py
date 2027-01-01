@@ -1,14 +1,15 @@
 """QUILL Lite, track 2: working in a document.
 
-Five lessons, and the first four are about the same problem: doing without a
-glance. Selecting text you cannot see the extent of, finding your way back to
-where you were, skimming something long, and hearing that a word is wrong
-without being interrupted while you type it.
+The first four lessons are about the same problem: doing without a glance.
+Selecting text you cannot see the extent of, finding your way back to where you
+were, skimming something long, and hearing that a word is wrong without being
+interrupted while you type it.
 
-The fifth is the odd one out and says so: asking the AI about a document is the
-only thing in this product that sends anything off the computer, so it is
-taught rather than discovered -- what has to be true before it will send, what
-goes when it does, and what is recorded afterwards.
+The fifth is the odd one out and says so: asking the AI about a document sends
+text off the computer, so it is taught rather than discovered -- what has to be
+true before it will send, what goes when it does, and what is recorded
+afterwards. Then two about sound: saving a document as speech audio, and
+writing by talking, which leads into the shared dictation lessons.
 """
 
 from __future__ import annotations
@@ -221,10 +222,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Rearrange it, if the shape is wrong",
                 body=(
-                    "The Heading Organizer shows every heading as one list. Tab "
-                    "makes a heading one level lower, Shift+Tab one level higher, "
-                    "and Move Up and Move Down carry the heading along with "
-                    "everything under it."
+                    "The Heading Organizer shows every heading as one list. "
+                    "Demote makes a heading one level lower, Promote makes it one "
+                    "level higher, and Move Up and Move Down carry the heading "
+                    "along with everything under it."
                 ),
                 command="cmd_heading_organizer",
                 hear="Each heading as you arrow, with a preview of its section.",
@@ -287,8 +288,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Check the whole thing",
                 body=(
                     "F7 goes through the document one word at a time. It starts "
-                    "where your cursor is, and when it reaches the end it offers "
-                    "to carry on from the beginning."
+                    "where your cursor is, and when it reaches the end it carries "
+                    "on from the beginning."
                 ),
                 command="cmd_spell_review",
                 hear="Each word, its suggestions, and a summary of what changed at the end.",
@@ -307,7 +308,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         minutes=6,
         surfaces=("QUILL Lite",),
         summary=(
-            "AI help is the one feature that sends anything off your computer. "
+            "AI help sends text off your computer, so it is worth a careful start. "
             "Here is how to turn it on, what is sent when you use it, and what "
             "it will not do."
         ),
@@ -399,6 +400,83 @@ TUTORIALS: tuple[Tutorial, ...] = (
         closing=(
             "What is kept is how many requests you made and how big they were. "
             "What you wrote, and what came back, is not kept."
+        ),
+    ),
+    Tutorial(
+        slug="save-as-speech-audio",
+        title="Save a document as speech audio",
+        track="working-in-it",
+        minutes=5,
+        surfaces=("QUILL Lite",),
+        summary=(
+            "Turn a document into an audio file you can play anywhere, with a "
+            "voice that is already on your computer and nothing to download."
+        ),
+        steps=(
+            Step(
+                title="Open the export window",
+                body=(
+                    "Open a document with some text in it, or type a few "
+                    "sentences. To save only part of it, select that part first. "
+                    "Then open Export to Speech Audio on the File menu."
+                ),
+                command="cmd_export_speech_audio",
+                hear="Export to Speech Audio, with focus on Engine.",
+                note=(
+                    "If you hear that there is no readable text to export, the "
+                    "document is empty. Type something and try again."
+                ),
+            ),
+            Step(
+                title="Choose a voice you already have",
+                body=(
+                    "In Engine, choose Windows SAPI 5. Then Tab to Voice and arrow "
+                    "to one you like. These are the voices that came with "
+                    "Windows, so this needs no download and no account."
+                ),
+                hear="The name of each voice as you arrow.",
+            ),
+            Step(
+                title="Try it before you save",
+                body=(
+                    "Choose Preview document audio. It reads a short piece of your "
+                    "document with the voice and speed you chose, and saves nothing."
+                ),
+                hear="The start of your document, in the voice you chose.",
+                note=(
+                    "If you hear nothing, check that other sounds play on this "
+                    "computer, then choose another voice and preview again."
+                ),
+            ),
+            Step(
+                title="Save it as WAV",
+                body=(
+                    "Leave Output format on WAV, which needs nothing extra, and "
+                    "choose Save Audio. Pick a folder and a name, then press Enter. "
+                    "A window shows the progress, and you can cancel from it."
+                ),
+                hear='"Speech audio saved to", then the name of the file.',
+                note=(
+                    "Your document is not changed. If the export fails, an audio "
+                    "file you made earlier with the same name is kept."
+                ),
+            ),
+            Step(
+                title="Want a more natural voice, or MP3?",
+                body=(
+                    "Both are optional, and both are downloads you make once. For a "
+                    "more natural voice, choose Phonon in Engine, then Download "
+                    "voice or engine. It is about 75 MB, and after that it works "
+                    "offline. For MP3 and other formats, choose Install FFmpeg, and "
+                    "they join WAV in Output format."
+                ),
+                hear="A question first, each time. Nothing downloads until you answer Yes.",
+            ),
+        ),
+        closing=(
+            "You can now listen to your own writing on a phone, a player or a "
+            "computer with no screen reader. The export window remembers your "
+            "choices for next time."
         ),
     ),
     Tutorial(

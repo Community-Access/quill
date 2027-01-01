@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Lite 2.0</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -272,14 +278,12 @@ voice”.</p>
 interview or a lecture becomes a transcript while you get on with
 something else, and QUILL Lite can even work out who was speaking. See
 “Turning a recording into text”.</p>
-<p><strong>You can save a document as speech audio.</strong> File &gt;
-Export to Speech Audio (Alt+F, then H) reads a document or selection
-into WAV or other audio formats. Choose one of the offline or explicitly
-approved online voices, preview it, and save. Markdown and HTML are read
-as human-readable text. Preview a short document passage or a
-prerecorded voice sample before downloading, use shared pronunciation
-dictionaries and text cleanup, and remember export preferences. This is
-file export, not live Read Aloud.</p>
+<p><strong>You can save a document as speech audio.</strong>
+<strong>File &gt; Export to Speech Audio</strong>
+(<strong>Alt+F</strong>, then <strong>H</strong>) turns a document, or
+the part you selected, into an audio file, with the voices already in
+Windows or a more natural one. See “Saving a document as speech
+audio”.</p>
 <p><strong>You can say what you want.</strong> Press
 <strong>F11</strong>, type “make this bold” or “go to line 120”, and
 QUILL Lite does it. See “Say or Type a Command”.</p>
@@ -388,7 +392,7 @@ key.</li>
 <hr />
 <h2 id="writing-by-voice">Writing by voice</h2>
 <p>Dictation is the biggest change in QUILL Lite 2.0, and everything in
-this chapter is in QUILL too, on the same keys. Seven new lessons in
+this chapter is in QUILL too, on the same keys. New lessons in
 <strong>Help &gt; Tutorials</strong> (<strong>Ctrl+Alt+F1</strong>) walk
 you through it, starting with “Write by talking”.</p>
 <h3 id="talk-and-it-writes">Talk, and it writes</h3>
@@ -644,6 +648,35 @@ Failures always reach you. <strong>Help &gt; Notifications…</strong>
 keeps earlier results, so you can open a finished transcript or go
 straight to a job that failed.</p>
 <hr />
+<h2 id="saving-a-document-as-speech-audio">Saving a document as speech
+audio</h2>
+<p><strong>File &gt; Export to Speech Audio…</strong>
+(<strong>Alt+F</strong>, then <strong>H</strong>) saves your document as
+an audio file you can play on a phone, a player or another computer.
+Select some text first to save only that part. Markdown and HTML are
+turned into ordinary text, so you do not hear the tags.</p>
+<ul>
+<li><strong>It works straight away.</strong> The voices that come with
+Windows need no download and no account, and save as WAV.</li>
+<li><strong>Phonon is a more natural voice that works offline.</strong>
+It is one download of about 75 MB, and you are asked first. Kokoro,
+Piper, eSpeak NG and your own licensed DECtalk are there too.</li>
+<li><strong>WAV needs nothing extra. Other formats need FFmpeg.</strong>
+Choose <strong>Install FFmpeg…</strong> in the same window once, and
+MP3, M4A, M4B, OGG, Opus and FLAC join the list.</li>
+<li><strong>Listen before you save.</strong> <strong>Preview document
+audio</strong> reads the start of your document with the voice and speed
+you chose, and saves nothing.</li>
+<li><strong>Online voices are your choice.</strong> Google Gemini and
+ElevenLabs use your own API key, send your text to that company and may
+cost money. QUILL Lite asks each time. With an offline voice, your
+document stays on your computer.</li>
+</ul>
+<p>This makes a file. It does not read your document aloud while you
+work. The lesson <em>Save a document as speech audio</em>, in
+<strong>Help &gt; Tutorials</strong> (<strong>Ctrl+Alt+F1</strong>),
+takes you through it.</p>
+<hr />
 <h2 id="say-or-type-a-command">Say or Type a Command</h2>
 <p>Sometimes you know exactly what you want, but not where it lives.
 Press <strong>F11</strong>, type it in your own words, such as “turn it
@@ -731,44 +764,32 @@ change</strong> lets you keep some word edits and drop others. If you
 allow Copilot’s own file and command tools for a project, each use still
 asks first, but those edits go straight to disk rather than through
 Review AI Changes, so read what you are approving.</p>
-<h3 id="read-and-navigate-an-agent-conversation-your-way">Read and
-navigate an agent conversation your way</h3>
-<p>You can choose how to read an AI conversation instead of making the
-AI choose for you. Ctrl+6 opens <strong>Ask AI a Question</strong>;
-Ctrl+3 opens <strong>Do a Document Task</strong>, or the current project
-task in the Developer profile. In the agent window itself, Ctrl+Shift+L
-opens <strong>Agent Look</strong> when the key is available. Otherwise
-press F10 and use that window’s View menu. Keep Classic or choose Answer
-List, Terminal, Workbench, Outline, Document, Changes, Braille-first or
-Guided where supported. Your conversation and unsent instruction stay
-the same as you change looks.</p>
-<p>Arrow through messages, read the selected message with Alt+F2, and
-press Alt+F1 for help with the current reading area. F1 describes the
-focused control. In a supported task, <strong>Plan First</strong> lets
-you read and edit a plan before explicitly approving work. A waiting
-permission always requires the task’s actual keyboard-accessible
-decision; selecting a look or speaking an approval never authorizes
-work. Use Sessions to return to an open task. Optional local reviewed
-dictation and optional reply narration start off; choose them in the
-agent window’s <strong>Agent voice controls…</strong>. Use Ctrl+F9 from
-the composer where available, review the words, then send with the
-ordinary keyboard control. Brief Me and a reviewed local recap are
-available in supported windows.</p>
-<p>The supported release does not enable automatic voice sending,
-continuous hands-free Ask, global Presenting, a docked instruction
-composer or true detachment, external fork/relay/comparison, atomic
-restore, winner apply or automatic PR repair. It keeps the familiar
-keyboard reviews and explicit decisions. Actual device and screen-reader
-testing remains separate from the software checks.</p>
-<p>For exact keyboard navigation see Chapter 10 of the User Guide,
-including local reader keys, the plan review decisions, the distinction
-between Full QUILL’s leader chords and QUILL Lite’s menu access, and how
-to return to an originating document or task. In a live task, Minimize
-Task (Keep Running) keeps the same native window and task available; it
-does not detach a task or create another composer. In a supported
-project task, Ctrl+3 returns to the existing task for the current
-project. An existing document task remains tied to its original
-document.</p>
+<h3 id="read-a-long-ai-conversation-your-way">Read a long AI
+conversation your way</h3>
+<p>In the agent window, <strong>Agent Look</strong> lets you choose how
+a conversation is laid out. Press <strong>Ctrl+Shift+L</strong>, or
+press <strong>F10</strong> and look in that window’s own View menu. Keep
+<strong>Classic</strong>, or try <strong>Answer List</strong>,
+<strong>Terminal</strong>, <strong>Workbench</strong>,
+<strong>Outline</strong>, <strong>Document</strong>,
+<strong>Changes</strong>, <strong>Braille-first</strong> or
+<strong>Guided</strong>. Your conversation and anything you have typed
+stay as they are.</p>
+<ul>
+<li><strong>Alt+F2</strong> opens the message you are on in a box you
+can read line by line.</li>
+<li><strong>Alt+F1</strong> explains the part of the window you are
+reading, and <strong>F1</strong> the control you are on.</li>
+<li><strong>Plan First</strong> has the AI write a plan before it does
+any work. You can read the plan, change it, and then say yes or no.</li>
+<li><strong>Sessions</strong> takes you back to a task you left
+open.</li>
+<li><strong>Talking to an agent</strong> is optional and starts off.
+What you say is written down for you to check, and nothing is sent until
+you send it.</li>
+</ul>
+<p>Nothing the AI wants to change goes ahead until you say so from the
+keyboard. Chapter 10 of the user guide has every key.</p>
 <h3 id="your-own-key">Your own key</h3>
 <p><strong>Use My Own AI Key</strong> (<strong>Alt+F2</strong>) now
 opens on a <strong>Provider</strong> list: OpenAI, Google Gemini,
@@ -1022,6 +1043,11 @@ up blank lines.</p>
 <code>${field:Name}</code> or
 <code>${choice:Reminder|first|second}</code> in an abbreviation, and a
 small form asks before the text goes in.</p>
+<p><strong>Post what you wrote.</strong> <strong>Tools &gt;
+Share</strong> (<strong>Alt+T</strong>, then <strong>V</strong>) sends
+your selection or document to Mastodon, or publishes it to Micro.blog,
+WriteFreely or Ghost. You see it first, and nothing is sent until you
+choose to send it.</p>
 <p><strong>Document Statistics, pressed twice.</strong> <strong>Document
 Statistics</strong> (<strong>Ctrl+Shift+G</strong>) still says words,
 lines and characters straight away. Press it twice quickly to hear
@@ -1147,6 +1173,9 @@ quick burst, such as dictation’s live preview, settle on your braille
 display instead of replacing each other faster than you can read. The
 editor also uses the same two settings QUILL does to put text in the
 first braille cell and show the selection with dots 7 and 8.</li>
+<li><strong>JAWS braille comes back to your line.</strong> A message now
+shows for the flash time you set in JAWS, and then the line you were
+reading returns by itself.</li>
 </ul>
 <hr />
 <h2 id="looking-after-your-files">Looking after your files</h2>
@@ -1252,10 +1281,11 @@ Radio and QUILL Cast have the same box.</p>
 last document and the window still has File, Tools and Help, and QUILL
 Lite says once how to begin.</p>
 <p><strong>What’s New and the guide.</strong> <strong>Help &gt; What’s
-New</strong> opens the full list of changes in your browser, and
-<strong>Open User Guide</strong> (<strong>Ctrl+Shift+F1</strong>) opens
-the guide, both even with no document open. The Compact installation now
-includes the documentation.</p>
+New</strong> opens the short tour of this version, <strong>Help &gt;
+Changelog</strong> opens the full list of changes, and <strong>Open User
+Guide</strong> (<strong>Ctrl+Shift+F1</strong>) opens the guide, all
+even with no document open. The Compact installation now includes the
+documentation.</p>
 <p><strong>Pinned to the taskbar, QUILL Lite opens as itself.</strong> A
 QUILL Lite pinned from its running window used to ask which QuillVille
 app to open, then ignore your settings. A new pin now opens QUILL Lite
@@ -1265,10 +1295,10 @@ update.</p>
 <h2 id="updates-and-installing">Updates and installing</h2>
 <h3 id="choose-stable-beta-or-dev">Choose Stable, Beta or Dev</h3>
 <p>New on the Help menu: <strong>Release Channel…</strong>. Every copy
-stays on <strong>Stable</strong>, the version we check with JAWS and
-NVDA, unless you choose otherwise. <strong>Beta</strong> gets new
-features a few weeks early, and <strong>Dev</strong> is the work in
-progress, for testers.</p>
+stays on <strong>Stable</strong>, the finished version, unless you
+choose otherwise. <strong>Beta</strong> gets new features a few weeks
+early, and <strong>Dev</strong> is the work in progress, for people who
+like to try things first.</p>
 <p>Arrowing through the three only explains them. If you choose Beta or
 Dev, a short warning says plainly what could go wrong and how to come
 back, and nothing moves until you check <strong>I understand</strong>
@@ -1337,6 +1367,9 @@ stays read-only until the text arrives, and closing the window cancels
 it.</li>
 <li><strong>QUILL Lite starts sooner</strong>, because everything that
 is not needed for the first document now starts after it.</li>
+<li><strong>A newer toolkit underneath.</strong> QUILL Lite is now built
+on wxPython 4.4.0, which draws its windows and controls. There is
+nothing for you to do.</li>
 <li><strong>Two copies at once</strong> no longer undo each other’s
 preferences.</li>
 <li><strong>Closing is tidier.</strong> Documents sent to QUILL Lite
@@ -1610,8 +1643,8 @@ a time:</p>
 <ul>
 <li>Chapter 7, “Checking your writing”, for the thesaurus, Look Up and
 the AI dictionary.</li>
-<li>Chapter 8, “What you hear”, for Activity and Repeat Last
-Result.</li>
+<li>Chapter 8, “What you hear”, for saving speech audio, braille,
+Activity and Repeat Last Result.</li>
 <li>Chapter 9, “Writing by voice”, for dictation, speech models and
 turning a recording into text.</li>
 <li>Chapter 10, “AI help”, for Choose Your AI, your own key, your
@@ -1624,9 +1657,9 @@ channels and keeping QUILL Lite up to date.</li>
 <li>Chapter 17, “Scribe for Documents”.</li>
 </ul>
 <p><strong>Help &gt; Tutorials</strong> (<strong>Ctrl+Alt+F1</strong>)
-has short lessons for the editor, seven for dictation, and, in the
-Developer profile, one for project tasks, if you would like a guided
-start.</p>
+has short lessons for the editor, for dictation and for saving speech
+audio, if you would like a guided start. The Developer profile adds one
+for project tasks.</p>
 <p>If you get stuck, choose <strong>Help &gt; Get Help from
 Support</strong> (<strong>Ctrl+Alt+F2</strong>), or write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.

@@ -833,22 +833,6 @@ says so and leaves your other AI choices available.
 
 ## Propose Alt Text
 
-**Tools > AI > Propose Alt Text...** opens the same window with the request
-already typed in: give alt text to every picture in this document that has
-none. Send it (**Enter**, or **Control+Enter** if you chose that), or change it first. It has no key of its own;
-**Ctrl+3** reaches the same window.
-
-The task proposes short alt text for each Markdown or HTML picture that is
-missing it, one at a time, and each proposal opens **Review AI Changes** on
-that one change, undone with **Ctrl+Z**. When the AI in use can see pictures,
-the task may ask to look at one, and **Allow This Step?** names it; the first
-picture on each AI also asks whether pictures may go to that company. Only
-pictures saved on this computer are sent, never one from a web address. On an
-AI that cannot see, the proposals come from the words around each picture.
-QUILL has the same command in its AI menu.
-
-## Propose Alt Text
-
 **Tools > AI > Propose Alt Text...** opens the same window as Do a Document
 Task with the request already typed in: give alt text to every picture in this
 document that has none. Send it as it is (**Enter**, or **Control+Enter** if you chose that), or
@@ -865,7 +849,8 @@ If the AI in use can see pictures, the task may ask to look at one, and
 **Allow This Step?** names the picture first. Only pictures saved on this
 computer are ever sent; a picture on a web address is never fetched. On an AI
 that cannot see pictures, every proposal comes from the words around the
-picture, and the summary says so. Like Do a Document Task, it needs a
+picture, and the summary says so. The first picture on each AI also asks
+whether pictures may go to that company. Like Do a Document Task, it needs a
 task-capable AI connection.
 
 ## QUILL's free AI

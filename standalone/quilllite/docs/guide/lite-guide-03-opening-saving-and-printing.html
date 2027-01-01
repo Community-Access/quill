@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 3: Opening, saving and printing</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -738,8 +744,7 @@ numbered 1, 2, 3 in the text itself, so you hear the right number on
 each line. An equation comes through as text, the way an equation is
 written in Markdown: “Pythagorean theorem: (a^{2}+b^{2}=c^{2})”, where
 <code>^{2}</code> means “squared” and <code>\(</code> and
-<code>\)</code> mark where the equation starts and ends. (Before October
-2026 equations were left out without a word.)</li>
+<code>\)</code> mark where the equation starts and ends.</li>
 <li><strong>Excel:</strong> each sheet starts with a heading, “Sheet:
 Budget”, and its cells follow as a text table whose first row is the
 header row. Dates read as dates and numbers as you would say them. A
@@ -783,9 +788,9 @@ checker’s language. Press <strong>Ctrl+,</strong> for
 href="lite-guide-11-making-quill-lite-yours.html#spelling-and-autocorrect">Chapter
 11</a>. Saving over an existing Word file keeps that file’s
 language.</p>
-<p>Since October 2026 QUILL Lite <strong>edits</strong> Word documents.
-Open a <code>.docx</code> and it arrives as rich text, with its
-headings, lists, bold and links shown formatted; change it; press
+<p>QUILL Lite <strong>edits</strong> Word documents. Open a
+<code>.docx</code> and it arrives as rich text, with its headings,
+lists, bold and links shown formatted; change it; press
 <strong>Ctrl+S</strong>; and what is written is a real Word document
 that Word, and anyone you send it to, opens as one. QUILL Lite does this
 with QUILL’s own Word code, the same code QUILL’s File &gt; Open and
@@ -812,15 +817,6 @@ edited because saving it would drop its macros, and Word refuses a
 You hear “Opening report.docx”, and when it is ready, “Opened as Rich
 Text. Headings and bold are shown formatted.”</li>
 </ul>
-<p>Word editing works in every copy of QUILL Lite, installed or
-portable, since the builds of 17 October 2026. Earlier test builds of
-the <em>installed</em> copy were missing a part Word editing needs, so
-they opened every <code>.docx</code> as text; the portable copy was not
-affected. If a copy were ever to lose that part again, a
-<code>.docx</code> would open as text, as described above, and
-<strong>Ctrl+S</strong> would offer Save As, so nothing would be lost.
-QUILL Lite’s build checks for exactly this and refuses to finish, so it
-should never happen to you.</p>
 <h3 id="what-is-kept">What is kept</h3>
 <p>Everything QUILL Lite can show in rich text comes in, and goes back
 out when you save:</p>
@@ -1330,11 +1326,11 @@ with <strong>Markdown (*.md)</strong> selected is saved as
 <p><strong>Word documents.</strong> A rich text window saves a real Word
 document: type <code>minutes.docx</code>, or choose <strong>Word
 document (*.docx)</strong> in Save as type (see <em>Word documents</em>,
-above). Until October 2026 a name ending in <code>.docx</code> got plain
-text written under it, which made a file Word refuses to open, so a
-plain text window is still refused, and so is every other Word ending
-(<code>.docm</code>, <code>.dotx</code>, <code>.dotm</code>). QUILL Lite
-shows a short message instead and writes nothing:</p>
+above). A plain text window cannot be saved under a name ending in
+<code>.docx</code>, because Word would refuse to open it, and no window
+can be saved with the other Word endings (<code>.docm</code>,
+<code>.dotx</code>, <code>.dotm</code>). QUILL Lite shows a short
+message instead and writes nothing:</p>
 <blockquote>
 <p>QUILL Lite saves Word documents from rich text, so minutes.docx was
 not written from this plain text window. Switch Document Mode (Alt Shift

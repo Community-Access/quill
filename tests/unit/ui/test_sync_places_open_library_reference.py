@@ -32,15 +32,15 @@ class CaptureController:
 def setup(
     tmp_path: Path, monkeypatch: object, *, state: PodcastPlayerState = PodcastPlayerState.STOPPED
 ):
-    from quill.core import paths
     from quill.core.podcasts import playback_cache
 
     data = tmp_path / "cast-data"
     remote = tmp_path / "shared"
     data.mkdir()
     remote.mkdir()
-    monkeypatch.setattr(paths, "app_data_dir", lambda: data)
-    monkeypatch.setattr(sync_places_command, "app_data_dir", lambda: data)
+    # The variable, not a stand-in for app_data_dir: a module first imported
+    # during one of these tests would keep the stand-in for the whole run.
+    monkeypatch.setenv("QUILL_DATA_DIR", str(data))
     monkeypatch.setattr(playback_cache, "cached_audio", lambda *_a, **_k: None)
     show = PodcastShow(
         id="synthetic-public-show",

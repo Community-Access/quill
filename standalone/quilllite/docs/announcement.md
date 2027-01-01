@@ -35,8 +35,8 @@ It is free, it is open source, and it installs in about a minute.
 
 Under the AI is an editor that talks back to you. It tells you which heading
 you just landed on, spells a misspelled word out letter by letter, gives you a
-status bar you can read one cell at a time, and teaches itself to you in nine
-short lessons.
+status bar you can read one cell at a time, and teaches itself to you in short
+lessons.
 
 ---
 
@@ -194,7 +194,7 @@ always have. The difference is that QUILL Lite talks back:
 - Press **F1** anywhere and it tells you what window you are in and what the
   control you are on does.
 - Press **Ctrl+F1** and every key it has is in one list you can search.
-- Press **Ctrl+Alt+F1** and nine short lessons walk you through it, including
+- Press **Ctrl+Alt+F1** and short lessons walk you through it, including
   one on asking a question about your document.
 - Type a word wrong and you hear a short, quiet sound. Press one key and it
   spells the word out for you. "Receive" and "recieve" sound the same, and only
@@ -334,16 +334,17 @@ It also checks once a day when it starts. It stays quiet unless there is
 something new, and it says nothing if the network is down. One checkbox in
 Settings turns this off.
 
-### Nine lessons that teach you the editor
+### Lessons that teach you the editor
 
-Press **Ctrl+Alt+F1** to open **Tutorials**: nine short guided lessons in two
-tracks, about forty-two minutes in all.
+Press **Ctrl+Alt+F1** to open **Tutorials**: short guided lessons in two
+tracks, a few minutes each.
 
 The first track covers opening a file and giving it back unchanged, the four
 kinds of document, your numbered documents, and what to press when you are
 lost. The second covers selecting more than a few words, finding your way back,
-skimming something long, spelling without a red squiggle, and asking a question
-about the document in front of you.
+skimming something long, spelling without a red squiggle, asking a question
+about the document in front of you, saving a document as speech audio, and
+writing by voice.
 
 Each step tells you what to press, why, and what you should hear when it worked.
 That last part is the one you need most when you cannot see whether anything
@@ -445,7 +446,7 @@ puts it in a new window and leaves your current work alone.
 Download QUILL Lite from **https://www.quillforall.org/quilllite.html**. The
 version you can download today is 1.1.2, and 2.0.0 is being prepared. There
 are two files. Take the first one, unless you want to run QUILL Lite from a USB
-stick.
+stick. When it has downloaded, open it and follow the steps.
 
 | Download | Take this if |
 |---|---|
@@ -475,9 +476,9 @@ start with the first lesson.
 ## It is free, and it is yours
 
 QUILL Lite is open source, under the MIT licence. There is no account, no
-subscription and no advertising, and it does not report on you. It only goes
-online when you ask it to: to check for an update, or to send a passage to the
-AI when you press Send. Your settings and recovered work stay in a folder on
+subscription and no advertising, and it does not report on you. It goes online
+to check for updates, which you can turn off, and when you use something that
+needs it, such as sending a passage to the AI. Your settings and recovered work stay in a folder on
 your computer, and uninstalling does not delete them.
 
 If it does something wrong, or does not do something you need, please tell us.
@@ -524,6 +525,14 @@ downloaded without your say, and nothing is deleted behind your back.
 a lecture into a transcript in the background, and can work out who was
 speaking, all on your computer. You can then read the transcript one person at
 a time.
+
+### A document becomes audio
+
+**File > Export to Speech Audio** (**Alt+F**, then **H**) saves a document, or
+the part you selected, as an audio file. The voices that come with Windows work
+straight away and save WAV files. **Phonon** is a more natural voice that also
+works offline, after one download of about 75 MB. MP3 and other formats need
+FFmpeg, which the same window can install for you.
 
 ### Say what you want, in your own words
 
