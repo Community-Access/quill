@@ -399,3 +399,23 @@ def test_a_marker_added_or_removed_while_running_is_noticed(tmp_path: Path) -> N
     assert storage_mode._has_portable_evidence(tmp_path)
     (tmp_path / "data").rmdir()
     assert not storage_mode._has_portable_evidence(tmp_path)
+
+
+def test_a_settled_folder_is_looked_at_once_then_again_after_a_while(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import os
+
+    from quill.core import storage_mode
+
+    os.utime(tmp_path, (1_000_000_000, 1_000_000_000))
+    looks: list[Path] = []
+    clock = [100.0]
+    monkeypatch.setattr(storage_mode, "_look_for_portable_evidence", looks.append)
+    monkeypatch.setattr(storage_mode.time, "monotonic", lambda: clock[0])
+    for _ in range(5):
+        storage_mode._has_portable_evidence(tmp_path)
+    assert len(looks) == 1
+    clock[0] += storage_mode._EVIDENCE_SECONDS
+    storage_mode._has_portable_evidence(tmp_path)
+    assert len(looks) == 2

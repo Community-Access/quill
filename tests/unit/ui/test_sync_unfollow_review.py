@@ -25,12 +25,10 @@ def held(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> Any:
 
 
 @pytest.fixture
-def frame() -> Any:
-    app = wx.App.Get() or wx.App()
+def frame(wx_session_app: Any) -> Any:
     window = wx.Frame(None)
     yield window
     window.Destroy()
-    del app
 
 
 def _boxes(window: Any) -> list[Any]:

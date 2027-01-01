@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -52,11 +53,17 @@ PORTABLE_LAUNCHER_EXES: tuple[str, ...] = (
 )
 
 
-#: Answers already worked out, by folder: (the folder's own timestamp, answer).
-#: Starting an app asks this over a hundred times, and each answer costs about
-#: nine disk lookups. Adding or removing anything in the folder changes its
-#: timestamp, so a marker that appears or goes is still noticed at once.
-_evidence_seen: dict[str, tuple[int, bool]] = {}
+#: Answers already worked out, by folder: (the folder's own timestamp, when the
+#: answer was worked out, answer). Starting an app asks this over a hundred
+#: times, and each answer costs about nine disk lookups.
+_evidence_seen: dict[str, tuple[int, float, bool]] = {}
+
+#: How long an answer is kept. Adding or removing anything in an NTFS folder
+#: changes its timestamp, so a change is noticed at once; a FAT or exFAT stick
+#: may not record it, and there the answer is out of date for this long at most.
+#: A folder that changed this recently is always looked at again, because two
+#: changes close together can carry the same timestamp.
+_EVIDENCE_SECONDS = 2.0
 
 
 def _has_portable_evidence(anchor: Path) -> bool:
@@ -67,10 +74,12 @@ def _has_portable_evidence(anchor: Path) -> bool:
         return False
     key = str(anchor)
     seen = _evidence_seen.get(key)
-    if seen is not None and seen[0] == stamp:
-        return seen[1]
+    now = time.monotonic()
+    settled = abs(time.time() - stamp / 1e9) > _EVIDENCE_SECONDS
+    if seen is not None and settled and seen[0] == stamp and now - seen[1] < _EVIDENCE_SECONDS:
+        return seen[2]
     answer = _look_for_portable_evidence(anchor)
-    _evidence_seen[key] = (stamp, answer)
+    _evidence_seen[key] = (stamp, now, answer)
     return answer
 
 
