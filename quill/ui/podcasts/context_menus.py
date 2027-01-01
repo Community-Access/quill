@@ -68,7 +68,9 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
 
         rows.append(("&Clear Inbox...", lambda: clear_inbox(host)))
     if place_id in ("inbox", "new_episodes"):
-        rows.append(("Mark &All as Played...", host.podcast_mark_all_played))
+        from quill.ui.podcasts.place_played import mark_place_played
+
+        rows.append(("Mark &All as Played...", lambda: mark_place_played(host, place_id)))
     if place_id == "queue":
         rows.append(("&Clear Entire Queue...", host.podcast_clear_entire_queue))
         rows.append(("Play Queue &Shuffled", host.podcast_shuffle_queue))

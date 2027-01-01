@@ -3827,7 +3827,8 @@ Enter plays, Space queues, Shift+F10 opens everything else. Delete takes an
 episode off this list without touching it anywhere else.
 
 On a morning when you want a clean slate, press the Applications key on the
-New Episodes place and choose **Mark All as Played...**. Cast asks first.
+New Episodes place and choose **Mark All as Played...**. Cast says how many
+episodes and podcasts that covers, and asks first.
 
 ### The Inbox
 
@@ -3845,7 +3846,8 @@ box and nothing moves until you say so:
   for later, which the Inbox folders section explains. This starts in the Standard
   profile.
 - **Mark All as Played...**, on the Inbox place's Applications key menu,
-  clears the lot when you are starting fresh.
+  marks every episode the Inbox lists as played, after asking. To empty the
+  Inbox and keep the episodes unplayed, use Clear Inbox.
 
 Nothing you do in the Inbox removes an episode from your library. When Cast
 opens and something is waiting in the Inbox, that is where it starts you.

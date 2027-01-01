@@ -334,7 +334,7 @@ def test_cast_native_menu_rows_have_unique_access_letters(cast_menus) -> None:
 
 
 def test_the_bar_is_the_one_jeff_approved(cast_menus) -> None:
-    """menus.md (2027-01-01): the order and the Alt letter of every menu.
+    """Agreed on 2027-01-01: the order and the Alt letter of every menu.
 
     Folder starts in Standard and AI in Advanced, so they are on the second bar only.
     """

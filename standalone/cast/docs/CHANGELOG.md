@@ -70,6 +70,8 @@ Notes** (Ctrl+Alt+R) the longer one. **Help > About QUILL Cast** shows your vers
 - **A new place to open on:** the Inbox when something is waiting, else the Play
   Queue. Simple starts this way.
 - **Fixed: a podcast you leave out stays out of the Inbox.**
+- **Fixed: Mark All as Played on the Inbox and New Episodes places** marks what the
+  place holds. It used to mark the podcast that was playing. It always asks first.
 
 ### Listening
 
