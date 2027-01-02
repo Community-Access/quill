@@ -60,6 +60,7 @@ def virtual_report_list(
     row_text: Callable[[int, int], str],
     *,
     style: int = 0,
+    row_checked: Callable[[int], bool] | None = None,
 ) -> Any:
     """A report-mode ``wx.ListCtrl`` that pulls its cells from *row_text*.
 
@@ -73,6 +74,9 @@ def virtual_report_list(
     ``SetName``, ``Select``, ``Focus``, ``GetFirstSelected``, the
     ``EVT_LIST_ITEM_*`` events and their ``GetIndex()``) behaves exactly as it
     does on an ordinary list, so index-based selection handlers need no change.
+
+    *row_checked* answers for a row's checkbox, and is asked only while the caller
+    has switched checkboxes on with ``EnableCheckBoxes``.
     """
 
     class _VirtualReportList(wx.ListCtrl):  # type: ignore[misc, name-defined]
@@ -84,6 +88,12 @@ def virtual_report_list(
                 return row_text(item, column)
             except Exception:  # noqa: BLE001 - a paint callback never raises at the user
                 return ""
+
+        def OnGetItemIsChecked(self, item: int) -> bool:  # noqa: N802 - wx callback
+            try:
+                return row_checked is not None and bool(row_checked(item))
+            except Exception:  # noqa: BLE001 - a paint callback never raises at the user
+                return False
 
         def set_rows(self, count: int) -> None:
             """Show *count* rows. Constant time, whatever *count* is."""

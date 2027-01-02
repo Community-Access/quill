@@ -6,9 +6,19 @@ from copy import deepcopy
 from typing import Any
 from uuid import uuid4
 
-from quill.core.podcasts import arrange_layouts, cast_features, menu_mode, places, profile_shortcuts
+from quill.core.podcasts import (
+    arrange_layouts,
+    cast_features,
+    launch_place,
+    menu_mode,
+    places,
+    profile_shortcuts,
+)
+from quill.core.podcasts.menu_layout import ADVANCED_ROWS, STANDARD_ROWS
 
 KEY = "cast_interface_profiles"
+#: Which contents the built-in levels were saved with (:func:`upgrade_saved`).
+LEVELS = 2
 LEGACY = "current"
 BUILTINS = ("simple", "standard", "advanced")
 LABELS = {
@@ -19,13 +29,14 @@ LABELS = {
 }
 DESCRIPTIONS = {
     "simple": (
-        "Just listen. Find podcasts, hear new or unfinished episodes, navigate chapters, "
-        "queue and download."
+        "Just listen. New episodes come to the Inbox, and you add the ones you want to the "
+        "Play Queue. Find podcasts, navigate chapters and download."
     ),
     "standard": (
-        "Organize and discover. Adds Inbox, Favorites, Playlists, Collections and more tools."
+        "Organize. Adds folders, Favorites, Playlists, Inbox folders, arranging, sharing "
+        "and backups."
     ),
-    "advanced": "Power user. Show the full set of Cast menus and places.",
+    "advanced": "Every command on a menu, including AI, layouts, feed tools and Quillins.",
     LEGACY: "Keep your existing menus, arrangement, pinned commands and starting view.",
 }
 # These are menu presentation choices only. Operational feature switches never
@@ -47,18 +58,25 @@ _SIMPLE_AREAS = frozenset({
     "tutorials",
     "transitions",
     "tray",
+    "inbox",
 })
 _STANDARD_EXTRA = frozenset({
-    "inbox",
     "playlists",
     "folders",
     "notifications",
     "personal_audio",
     "feed_check",
-    "customizing",
     "caught_up",
     "lineups",
     "keep_episode",
+    "share",
+    "statistics",
+    "sync",
+    "sound",
+    "backups",
+    "filters",
+    "retention",
+    "feed_timer",
 })
 BUTTON_AREAS = frozenset({"favorite_button", "unfollow_button", "chapter_buttons"})
 # Only offer controls with actual presentation wiring. Other Customize Features
@@ -99,7 +117,13 @@ VISIBLE_AREAS = frozenset({
     "caught_up",
     "feed_timer",
 })
-EXTRA_AREAS = frozenset({"collections", "advanced_tools", "transcripts_detail"})
+EXTRA_AREAS = frozenset({
+    "collections",
+    "advanced_tools",
+    "transcripts_detail",
+    STANDARD_ROWS,
+    ADVANCED_ROWS,
+})
 ALL_VISIBLE = VISIBLE_AREAS | BUTTON_AREAS | EXTRA_AREAS
 ADVANCED_AREA = {
     "backup": "backups",
@@ -119,7 +143,57 @@ ADVANCED_AREA = {
     "unlock_code": "advanced_tools",
     "prd": "advanced_tools",
 }
-SIMPLE_PLACES = ("podcasts", "new_episodes", "continue_listening", "queue", "downloads")
+SIMPLE_PLACES = (
+    "podcasts",
+    "inbox",
+    "new_episodes",
+    "continue_listening",
+    "queue",
+    "downloads",
+)
+#: What the built-in levels hid before 2.1.0, so an untouched one saved then takes
+#: the new level and one somebody changed keeps exactly what it shows.
+_OLD_SIMPLE = _SIMPLE_AREAS - {"inbox"}
+_OLD_STANDARD = _OLD_SIMPLE | {
+    "inbox",
+    "playlists",
+    "folders",
+    "notifications",
+    "personal_audio",
+    "feed_check",
+    "customizing",
+    "caught_up",
+    "lineups",
+    "keep_episode",
+}
+_OLD_SIMPLE_PLACES = tuple(place for place in SIMPLE_PLACES if place != "inbox")
+
+
+def _old_hidden(key: str) -> set[str]:
+    visible = _OLD_STANDARD if key == "standard" else _OLD_SIMPLE
+    hidden = set(cast_features.area_ids()) - visible
+    hidden.update({"advanced_tools", "transcripts_detail"})
+    if key == "simple":
+        hidden.update({"favorite_button", "unfollow_button", "collections"})
+    return hidden
+
+
+def _upgraded(key: str, entry: dict[str, Any]) -> dict[str, Any]:
+    """An untouched Simple or Standard saved by an earlier version, at its new level."""
+    if key not in ("simple", "standard") or set(entry["hidden_areas"]) != _old_hidden(key):
+        return entry
+    fresh = preset(key)
+    entry = dict(entry, hidden_areas=fresh["hidden_areas"], description=fresh["description"])
+    if key == "simple":
+        layout = dict(entry["layout"])
+        old = places.decode(layout.get("places", ""))
+        # The Inbox joins Simple's places unless the listener arranged them since.
+        if set(places.DEFAULT_ORDER) - set(old.hidden) == set(_OLD_SIMPLE_PLACES):
+            layout["places"] = fresh["layout"]["places"]
+        if layout.get("launch") in ("", "podcasts"):
+            layout["launch"] = fresh["layout"]["launch"]
+        entry["layout"] = arrange_layouts.sanitize(layout)
+    return entry
 
 
 def preset(key: str) -> dict[str, Any]:
@@ -128,9 +202,9 @@ def preset(key: str) -> dict[str, Any]:
     visible = _SIMPLE_AREAS | (_STANDARD_EXTRA if key == "standard" else frozenset())
     hidden = set() if key == "advanced" else set(cast_features.area_ids()) - visible
     if key != "advanced":
-        hidden.update({"advanced_tools", "transcripts_detail"})
+        hidden.update({"advanced_tools", ADVANCED_ROWS})
     if key == "simple":
-        hidden.update((BUTTON_AREAS - {"chapter_buttons"}) | {"collections"})
+        hidden.update({"favorite_button", "collections", "transcripts_detail", STANDARD_ROWS})
     # Collections is a source within Podcasts, not a feature to activate.
     layout = arrange_layouts.sanitize({
         "version": arrange_layouts.VERSION,
@@ -147,14 +221,14 @@ def preset(key: str) -> dict[str, Any]:
                 else places.DEFAULT_HIDDEN,
             )
         ),
-        "launch": "podcasts" if key == "simple" else "",
+        "launch": launch_place.INBOX_THEN_QUEUE if key == "simple" else "",
     })
     return {
         "name": LABELS[key],
         "description": DESCRIPTIONS[key],
         "layout": layout,
         "hidden_areas": sorted(hidden),
-        "compact": key == "simple",
+        "full_context": False,
         "shortcuts": {},
     }
 
@@ -173,7 +247,7 @@ def _clean(data: object) -> dict[str, Any]:
         "description": str(data.get("description", ""))[:500],
         "layout": arrange_layouts.sanitize(data.get("layout")),
         "hidden_areas": sorted(set(hidden) & (set(cast_features.area_ids()) | ALL_VISIBLE)),
-        "compact": bool(data.get("compact", False)),
+        "full_context": bool(data.get("full_context", False)),
         "shortcuts": profile_shortcuts.sanitize(data.get("shortcuts")),
     }
 
@@ -186,7 +260,7 @@ def read(library: Any, mode: str) -> dict[str, Any]:
         "description": DESCRIPTIONS[LEGACY],
         "layout": arrange_layouts.snapshot(library, mode),
         "hidden_areas": [],
-        "compact": False,
+        "full_context": False,
         "shortcuts": {},
     }
     profiles[LEGACY] = current
@@ -198,7 +272,7 @@ def read(library: Any, mode: str) -> dict[str, Any]:
             for key, value in entries.items():
                 if isinstance(key, str):
                     try:
-                        profiles[key] = _clean(value)
+                        profiles[key] = _upgraded(key, _clean(value))
                     except ValueError:
                         continue
         wanted = raw.get("active")
@@ -208,7 +282,45 @@ def read(library: Any, mode: str) -> dict[str, Any]:
     # Capture the current presentation: regular Arrange and layout edits belong
     # to the active profile, not the one the listener switches to next.
     profiles[active]["layout"] = current["layout"]
-    return {"version": 1, "active": active, "offered": offered, "profiles": profiles}
+    return {
+        "version": 1,
+        "levels": LEVELS,
+        "active": active,
+        "offered": offered,
+        "profiles": profiles,
+    }
+
+
+def upgrade_saved(library: Any) -> None:
+    """Give untouched built-in levels saved before 2.1.0 their new contents, once.
+
+    Run as a library is loaded, before the first menu is built. The active profile's
+    places and opening place live in the library's own settings, so they move too.
+    """
+    raw = getattr(library, "extra_settings", {}).get(KEY)
+    if not isinstance(raw, dict) or raw.get("version") != 1 or raw.get("levels") == LEVELS:
+        return
+    raw["levels"] = LEVELS
+    entries = raw.get("profiles")
+    if not isinstance(entries, dict):
+        return
+    for key in ("simple", "standard"):
+        try:
+            entry = _clean(entries.get(key))
+        except ValueError:
+            continue
+        live = key == "simple" and raw.get("active") == key
+        if live:
+            entry["layout"]["places"] = library.settings.places_layout
+            entry["layout"]["launch"] = library.settings.default_launch_view
+        fresh = _upgraded(key, entry)
+        if fresh is entry:
+            continue
+        entries[key] = fresh
+        if live:
+            library.settings.places_layout = fresh["layout"]["places"]
+            if not launch_place.was_chosen(library, in_simple=True):
+                library.settings.default_launch_view = fresh["layout"]["launch"]
 
 
 def selected(library: Any) -> dict[str, Any]:
@@ -244,6 +356,9 @@ def save(library: Any, state: dict[str, Any]) -> None:
 def switch(library: Any, state: dict[str, Any], key: str) -> str:
     """Apply the chosen layout and save all profiles together."""
     entry = _clean(state["profiles"][key])
+    if key in BUILTINS and launch_place.was_chosen(library, in_simple=state["active"] == "simple"):
+        # An opening place the listener picked outranks a built-in level's own.
+        entry["layout"]["launch"] = library.settings.default_launch_view
     mode = arrange_layouts.apply(library, entry["layout"])
     state["active"] = key
     state["offered"] = True

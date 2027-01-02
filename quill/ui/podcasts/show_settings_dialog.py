@@ -41,6 +41,7 @@ from typing import Any
 from quill.core.podcasts import episode_filter_maintenance as maintenance
 from quill.core.podcasts import episode_filters as filters
 from quill.core.podcasts import settings_catalog, settings_help
+from quill.core.podcasts.inbox import in_inbox, set_in_inbox
 from quill.core.podcasts.models import PodcastShow
 from quill.core.podcasts.settings_types import (
     CATEGORY_LABELS,
@@ -179,8 +180,8 @@ class ShowSettingsWindow:
         root.Add(self._favorite, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         self._route_inbox = wx.CheckBox(body, label="&Route new episodes to the Inbox")
-        self._route_inbox.SetValue(show.route_to_inbox)
-        self._route_inbox.SetHelpText(settings_help.HELP["inbox_mode"])
+        self._route_inbox.SetValue(in_inbox(library, show))
+        self._route_inbox.SetHelpText(settings_help.SHOW_HELP["inbox"])
         root.Add(self._route_inbox, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         self._auto_queue = wx.CheckBox(body, label="New episodes go straight to the Play &Queue")
@@ -445,7 +446,7 @@ class ShowSettingsWindow:
         changed = apply_controls(self._library, self._show, self._controls, pending=self._pending)
         show = self._show
         show.is_favorite = self._favorite.GetValue()
-        show.route_to_inbox = self._route_inbox.GetValue()
+        set_in_inbox(self._library, show, self._route_inbox.GetValue())
         show.auto_queue = self._auto_queue.GetValue()
         kept_note = f"{self._save_kept_local(show)} {self._save_share_anyway(show)}".strip()
         self._changed = True

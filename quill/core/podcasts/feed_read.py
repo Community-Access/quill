@@ -36,6 +36,7 @@ from datetime import datetime
 from quill.core.display_text import clean_display_text
 from quill.core.podcasts import check_state, feed_problems
 from quill.core.podcasts.feed_reader import FeedInfo, FetchNotes
+from quill.core.podcasts.inbox_everything import start_at_newest
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary, merge_episodes
 
@@ -150,6 +151,8 @@ def record_success(
         show.episodes = [e for e in show.episodes if e.guid in known or e.guid not in twins]
         arrived = [episode for episode in arrived if episode.guid not in twins]
     backfilled = apply_backfill(library, show) if baseline and arrived else 0
+    if baseline:
+        start_at_newest(library, show, arrived)
     check_state.record_success(
         library,
         show,

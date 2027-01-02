@@ -36,11 +36,17 @@ negative somebody has to work out while listening.
 
 from __future__ import annotations
 
+from typing import Any
+
 import wx
 
 from quill.core.podcasts import cast_features, menu_mode
 
 __all__ = ["CAST_AREAS", "CastViewMenuMixin"]
+
+#: Areas whose absence changes what the builders make elsewhere: with no AI menu, AI
+#: sign-out goes on Tools; with no queue, Stop After This Episode stands on its own.
+_DECIDED_WHILE_BUILDING = frozenset({"ai_features", "queue"})
 
 CAST_AREAS = cast_features.AREAS
 
@@ -163,12 +169,13 @@ class CastViewMenuMixin:
             place_id: (label, accel, opener) for place_id, label, accel, opener in self._PLACE_ROWS
         }
         layout = places_model.decode(self._podcast_library.settings.places_layout)
+        self._place_menu_items: dict[str, Any] = {}
         for place in places_model.visible(
             layout, enabled=self._cast_area_enabled, include_hidden=True
         ):
             label, accelerator, opener = rows[place.id]
             item_id = wx.NewIdRef()
-            view_menu.Append(item_id, f"{label}\t{accelerator}")
+            self._place_menu_items[place.id] = view_menu.Append(item_id, f"{label}\t{accelerator}")
             handler = getattr(self, opener)
             self.frame.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
             self._keep_menu_ids(item_id)
@@ -375,7 +382,9 @@ class CastViewMenuMixin:
 
         # An area the interface profiles made up (advanced_tools) is no switch,
         # so it is never in the switched-off set.
-        return self._cast_area_enabled(ADVANCED_AREA.get(row, "")) and advanced_visible(
+        if not self._cast_area_enabled(ADVANCED_AREA.get(row, "")):
+            return False
+        return self._cast_layout_hides_rows() or advanced_visible(
             self._podcast_library, row, self._cast_menu_mode()
         )
 
@@ -495,8 +504,20 @@ class CastViewMenuMixin:
     def _cast_area_visible(self, area_id: str) -> bool:
         from quill.core.podcasts.interface_profiles import area_visible
 
-        return self._cast_area_enabled(area_id) and area_visible(
-            getattr(self, "_podcast_library", None), area_id
+        if not self._cast_area_enabled(area_id):
+            return False
+        if area_id not in _DECIDED_WHILE_BUILDING and self._cast_layout_hides_rows():
+            return True
+        return area_visible(getattr(self, "_podcast_library", None), area_id)
+
+    def _cast_layout_hides_rows(self) -> bool:
+        """True while the bar is built for a profile: every row is made, and the layout
+        pass takes off the ones the profile hides, so the palette can still run them."""
+        from quill.core.podcasts.interface_profiles import selected
+
+        return bool(
+            getattr(self, "_cast_building_bar", False)
+            and selected(getattr(self, "_podcast_library", None))
         )
 
     def _profile_keymap_entries(self) -> frozenset[str] | None:

@@ -30,7 +30,10 @@ def act_on_browse_episode(
         return False
     show, saved = selected
     if enqueue:
-        added = add_to_queue(library, show.id, saved.guid)
+        from quill.ui.podcasts.queue_from_inbox import listener_adds
+
+        with listener_adds(host, library):
+            added = add_to_queue(library, show.id, saved.guid)
         host._save_podcast_library()
         say(
             f"Added {saved.title} to the Play Queue."

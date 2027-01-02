@@ -193,6 +193,9 @@ class PodcastsAppFrame(
 
         wx.CallAfter(surface_data_folder_startup, self)
         self._refresh_statusbar()
+        from quill.apps import podcasts_hidden_rows
+
+        self._when_cast_library_ready(lambda: podcasts_hidden_rows.register(self))
         self._when_cast_library_ready(self._say_launch_digest)
         self._when_cast_library_ready(self._check_at_launch)
         self._when_cast_library_ready(self._start_folder_watching)

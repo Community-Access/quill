@@ -214,7 +214,9 @@ class CastLibraryActionsMixin:
             find_new_address(self, show)
 
     def _on_library_context_menu(self, _event: object) -> None:
-        entries = self._library_context_entries()
+        from quill.ui.podcasts.context_menus import show_tree_menu
+
+        entries = [] if show_tree_menu(self) else self._library_context_entries()
         if entries:
             context_rows.popup_tree_menu(self, entries)  # a dimmed row says why
 

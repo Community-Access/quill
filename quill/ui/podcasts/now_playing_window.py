@@ -278,6 +278,10 @@ class NowPlayingWindow(NowPlayingNoteMixin):
             self._volume.SetValue(percent)
 
     def _refresh_favorite(self, show: Any) -> None:
+        from quill.ui.podcasts.feature_rows import area_on
+
+        # The same choice as the main window's Favorites button.
+        self._favorite.Show(area_on(self._host, "favorite_button"))
         self._favorite.Enable(show is not None)
         label = (
             "Remove from F&avorites"

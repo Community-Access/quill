@@ -280,6 +280,7 @@ class PodcastSettingsDialog:
             if settings.default_launch_view in _LAUNCH_VIEW_VALUES
             else 0
         )
+        self._launch_view_was = self._launch_view_choice.GetSelection()
         grid.Add(self._launch_view_choice, 1, wx.EXPAND)
 
         grid.Add(
@@ -343,7 +344,7 @@ class PodcastSettingsDialog:
             choices=[
                 # The same words as Preferences > The Inbox (settings_defs_library).
                 "Only the ones I mark",
-                "Every show except the ones I mark",
+                "Every podcast except the ones I leave out",
             ],
         )
         self._inbox_mode.SetName(settings_help.HELP["inbox_mode"])
@@ -577,7 +578,12 @@ class PodcastSettingsDialog:
             prebuffer_next=self._prebuffer_check.GetValue(),
             continue_after_group=self._continue_group_check.GetValue(),
             announce_show_name_first=self._name_first_check.GetValue(),
-            default_launch_view=_LAUNCH_VIEW_VALUES[launch_index],
+            # Cast offers more places than this list; one it chose is kept.
+            default_launch_view=(
+                self._settings.default_launch_view
+                if launch_index == self._launch_view_was
+                else _LAUNCH_VIEW_VALUES[launch_index]
+            ),
             auto_trim_silence=self._auto_trim_check.GetValue(),
             normalize_loudness=self._normalize_check.GetValue(),
             reconnect_enabled=self._reconnect_check.GetValue(),

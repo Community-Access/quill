@@ -398,7 +398,8 @@ def test_compact_custom_profile_episode_menu_targets_selected_not_playing(cast, 
     monkeypatch.setattr(context_menus, "_append_selection_items", lambda *_a: None)
     monkeypatch.setattr(context_rows, "episode_rows", lambda *_a, **_k: [])
     monkeypatch.setattr(context_rows, "command_chords", lambda *_a: {})
-    monkeypatch.setattr(context_menus, "_popup", lambda *_a: None)
+    monkeypatch.setattr(context_menus, "popup", lambda *_a: None)
+    host._content = SimpleNamespace(control=None)
     actions = [
         manager_menus.ResolvedAction("episode_notes", "Episode Notes", True, lambda: None),
         manager_menus.ResolvedAction("download", "Download", True, lambda: None),
@@ -407,12 +408,14 @@ def test_compact_custom_profile_episode_menu_targets_selected_not_playing(cast, 
     ]
     monkeypatch.setattr(context_menus, "resolved_episode_actions", lambda *_a: actions)
     context_menus.episode_row_menu(host)
-    top = menus[0].items
+    top = next(menu.items for menu in menus if any("More Actions" in i.label for i in menu.items))
     assert any("Download" in item.label and "Ctrl+2" in item.label for item in top)
     assert not any("Episode Notes" in item.label for item in top)
     assert any("Chapter List" in item.label.replace("&", "") for item in top)
     assert not any("Analyse Chapters" in item.label.replace("&", "") for item in top)
-    assert any("Analyse Chapters" in item.label.replace("&", "") for item in menus[1].items)
+    # It starts in Standard, so a profile made from Simple does not list it at all.
+    rest = [item for menu in menus if menu.items is not top for item in menu.items]
+    assert not any("Analyse Chapters" in item.label.replace("&", "") for item in rest)
     assert any("More Actions" in item.label for item in top)
     row = next(item for item in top if "Transcribe Episode" in item.label)
     host._selected_episode = lambda: None

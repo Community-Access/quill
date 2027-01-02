@@ -265,18 +265,22 @@ def _apply(library: PodcastLibrary, show: Any, episode: Any, action: str) -> boo
         return True
     show_id = str(getattr(show, "id", "") or "")
     guid = str(getattr(episode, "guid", "") or "")
+    from quill.core.podcasts.inbox_queue import queued_by_listener
+
     if action == ACTION_QUEUE_TOP:
         from quill.core.podcasts import queue as queue_module
 
         # play_next rather than add-then-move: it keeps an already-queued
         # episode's original added_at, so reordering the queue does not
         # quietly reset that episode's expiry clock.
-        queue_module.play_next(library, show_id, guid)
+        with queued_by_listener(library):  # asked for in Radio, but asked for
+            queue_module.play_next(library, show_id, guid)
         return True
     if action == ACTION_QUEUE_BOTTOM:
         from quill.core.podcasts import queue as queue_module
 
-        return bool(queue_module.add_to_queue(library, show_id, guid))
+        with queued_by_listener(library):
+            return bool(queue_module.add_to_queue(library, show_id, guid))
     if action == ACTION_INBOX:
         from quill.core.podcasts import inbox as inbox_module
 

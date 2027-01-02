@@ -81,6 +81,29 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         )
         self._keep_menu_ids(next_id, prev_id, played_next_id)  # type: ignore[attr-defined]
 
+    def podcast_add_checked(self) -> None:
+        """Queue the episodes checked in the Inbox."""
+        from quill.ui.podcasts.inbox_checked_queue import add_checked
+
+        add_checked(self)
+
+    def podcast_add_checked_and_clear(self) -> None:
+        """Queue the checked episodes and clear the rest of the Inbox, after one question."""
+        from quill.ui.podcasts.inbox_checked_queue import add_checked_and_clear
+
+        add_checked_and_clear(self)
+
+    def podcast_uncheck_all(self) -> None:
+        from quill.ui.podcasts.inbox_checks import uncheck_all
+
+        uncheck_all(self)
+
+    def podcast_clear_inbox(self) -> None:
+        """Take every listed episode out of the Inbox, after one question."""
+        from quill.ui.podcasts.clear_inbox import clear_inbox
+
+        clear_inbox(self)
+
     def _register_cast_tray_hotkey(self) -> None:
         """Cast's own show/hide chord, like QUILL's and Quill Radio's
         (core/family_chords.py). Without it the shared default added
@@ -105,6 +128,14 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
             ("podcasts.copy_to_folder", "Copy to Folder", "_on_library_copy_to_folder"),
             ("podcasts.new_folder", "New Folder", "_on_library_new_folder"),
             ("podcasts.mark_all_played", "Mark All as Played", "podcast_mark_all_played"),
+            ("podcasts.clear_inbox", "Clear Inbox...", "podcast_clear_inbox"),
+            ("podcasts.add_checked", "Add Checked to Play Queue", "podcast_add_checked"),
+            (
+                "podcasts.add_checked_and_clear",
+                "Add Checked to Play Queue and Clear the Rest...",
+                "podcast_add_checked_and_clear",
+            ),
+            ("podcasts.uncheck_all", "Uncheck All", "podcast_uncheck_all"),
             ("podcasts.time_remaining", "Time Remaining", "say_time_remaining"),
             ("podcasts.where_am_i", "Where Am I", "say_where_am_i"),
             ("podcasts.say_now_playing", "Say Current Episode", "say_now_playing"),
@@ -319,11 +350,7 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         id is harmless; what makes the feature *absent* is that the row, its key,
         its place and its cell are not built, and the palette says where it went.
         """
-        if not self._cast_area_enabled(area):  # type: ignore[attr-defined]
-            return False
-        from quill.core.podcasts.interface_profiles import area_visible
-
-        if not area_visible(getattr(self, "_podcast_library", None), area):
+        if not self._cast_area_visible(area):  # type: ignore[attr-defined]
             return False
         menu.Append(item_id, label)
         return True

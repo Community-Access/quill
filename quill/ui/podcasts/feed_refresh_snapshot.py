@@ -262,8 +262,9 @@ def _prepare_refresh(
 
     assignment_changes = {
         key: library.inbox_assignments.get(key)
-        for key, previous in assignment_before.items()
-        if library.inbox_assignments.get(key) != previous
+        # New keys too: a first read keeps the back catalogue out of the Inbox.
+        for key in {**assignment_before, **library.inbox_assignments}
+        if library.inbox_assignments.get(key) != assignment_before.get(key)
     }
     playlist_additions: dict[str, list[Any]] = {}
     for playlist in library.playlists:

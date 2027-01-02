@@ -89,6 +89,14 @@ class PodcastDialogsMixin:
         updated = dialog.show()
         if updated is None:
             return
+        if updated.inbox_mode != self._podcast_library.settings.inbox_mode:
+            from quill.core.podcasts.inbox_everything import remember_choice
+
+            remember_choice(self._podcast_library)
+        if updated.default_launch_view != self._podcast_library.settings.default_launch_view:
+            from quill.core.podcasts import launch_place
+
+            launch_place.remember_choice(self._podcast_library)
         self._podcast_library.settings = updated
         self._save_podcast_library()
         from quill.core.podcasts.download_folder_change import follow_new_folder

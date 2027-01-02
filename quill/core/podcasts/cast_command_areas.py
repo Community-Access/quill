@@ -109,6 +109,10 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.play_unheard_oldest": "",
     "podcasts.inbox": "inbox",
     "podcasts.inbox_folder": "inbox",
+    "podcasts.clear_inbox": "inbox",
+    "podcasts.add_checked": "inbox",
+    "podcasts.add_checked_and_clear": "inbox",
+    "podcasts.uncheck_all": "inbox",
     "podcasts.mark_all_played": "",
     # the episodes as files, and taking one out of its list
     "podcasts.copy_files": "downloads",

@@ -156,8 +156,10 @@ def test_refresh_feed_is_not_offered_for_local_shows_or_in_safe_mode() -> None:
     assert not any(label.startswith("Refres&h Feed") for label in _labels(safe))
 
 
-def test_refresh_feed_is_first_in_the_real_popup_menu() -> None:
+def test_refresh_feed_is_an_everyday_row_in_the_real_popup_menu() -> None:
     import wx
+
+    from quill.core.podcasts.quick_actions import QuickActionOrders
 
     app = wx.GetApp() or shared_wx_app()
     assert app is not None
@@ -169,11 +171,14 @@ def test_refresh_feed_is_first_in_the_real_popup_menu() -> None:
 
     host._shows_tree = SimpleNamespace(PopupMenu=capture_menu)
     host._library_find_active = lambda: False
+    host._wx = wx
+    host._quick_actions = QuickActionOrders()
 
     host._on_library_context_menu(None)
 
-    assert popup_labels[0] == "Refresh Feed"
-    assert popup_labels.count("Arrange") == 1
+    everyday = popup_labels[: popup_labels.index("More Actions")]
+    assert everyday.count("Refresh Feed") == 1, everyday
+    assert everyday[-2].startswith("Unfollow"), everyday
 
 
 class _TreeNode:

@@ -68,7 +68,7 @@ def test_names_counts_and_empty_sentences_come_from_the_library() -> None:
     assert places.count(library, "queue") == 0
     assert places.count(library, "notifications", unread_notices=3) == 3
     assert places.count(library, "new_episodes") == 2
-    assert "Space on any episode adds it" in places.empty_state(library, "queue")
+    assert "Space on an episode adds it" in places.empty_state(library, "queue")
     assert "Add to Favorites" in places.empty_state(library, "favorites")
     assert places.empty_state(library, "bogus") == ""
 

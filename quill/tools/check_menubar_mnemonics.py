@@ -107,6 +107,18 @@ DYNAMIC_LABELS: dict[str, tuple[tuple[str, Callable[[], list[str]]], ...]] = {
     "radio": (("quill/core/transport_button.py", _radio_dynamic_labels),),
 }
 
+
+def _cast_menu_titles() -> list[str]:
+    from quill.core.podcasts import menu_layout
+
+    return [title for title, _rows in menu_layout.bar()]
+
+
+#: Apps whose finished bar is not the one their builders append: Cast's builders make
+#: the rows and ``core/podcasts/menu_layout.py`` says which menus they end up on. The
+#: titles come from there, and the builders' own appends are not read.
+MENU_TITLES: dict[str, Callable[[], list[str]]] = {"cast": _cast_menu_titles}
+
 _MNEMONIC = re.compile(r"&([A-Za-z0-9])")
 _CONTROLS = frozenset({"Button", "StaticText", "CheckBox", "RadioButton", "ToggleButton"})
 
@@ -187,8 +199,13 @@ def _scan(path: Path, found: _Found, *, menus: bool, controls: bool) -> None:
 def check_app(app: str) -> list[Collision]:
     menu_files, control_files = APPS[app]
     found = _Found()
-    for rel in menu_files:
-        _scan(_ROOT / rel, found, menus=True, controls=False)
+    if app in MENU_TITLES:
+        for title in MENU_TITLES[app]():
+            if letter := _letter(title):
+                found.menus.setdefault(letter, title)
+    else:
+        for rel in menu_files:
+            _scan(_ROOT / rel, found, menus=True, controls=False)
     for rel in control_files:
         _scan(_ROOT / rel, found, menus=False, controls=True)
     for rel, provider in DYNAMIC_LABELS.get(app, ()):

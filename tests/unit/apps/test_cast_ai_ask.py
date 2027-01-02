@@ -110,6 +110,14 @@ def _ai_submenu(frame):
     return [i.GetItemLabel() for i in ai_menu.GetMenuItems() if not i.IsSeparator()]
 
 
+def _ai_group(frame, title):
+    """One of the AI menu's own submenus."""
+    bar = frame.frame.GetMenuBar()
+    ai_menu = bar.GetMenu(bar.FindMenu("AI"))
+    group = next(i for i in ai_menu.GetMenuItems() if i.GetItemLabelText() == title)
+    return [i.GetItemLabel() for i in group.GetSubMenu().GetMenuItems()]
+
+
 def test_ai_features_open_on_ask_which_ai_and_choose_your_ai_on_casts_keys(cast) -> None:
     labels = _ai_submenu(cast)
     # The family's one AI menu shape: Ask first, Which AI and Choose Your AI
@@ -120,7 +128,8 @@ def test_ai_features_open_on_ask_which_ai_and_choose_your_ai_on_casts_keys(cast)
         "Choose You&r AI...\tCtrl+Shift+F8",
         "Accounts and &Usage",
     ]
-    assert "What &Did I Miss in This Episode?" in labels
+    words = [label.replace("&", "") for label in _ai_group(cast, "This Episode")]
+    assert "What Did I Miss in This Episode?" in words
 
 
 def test_ask_is_about_this_episode_with_its_notes_and_place(cast, quill_data_dir) -> None:

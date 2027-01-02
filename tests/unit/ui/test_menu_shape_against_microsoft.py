@@ -244,9 +244,9 @@ def test_the_github_menu_comes_and_goes_with_workbench_mode_after_tools() -> Non
 
 #: QUILL Cast's menus in the roles Microsoft's menus play (R-MENUS, Jeff,
 #: 2026-12-15). Podcasts is Cast's File: it opens the things Cast works on and
-#: ends with Exit. Cast has no Insert or Format; its own menus (Episode,
-#: Playback, Transcript, Downloads) sit between View and Tools, and AI,
-#: Quillins and Window between Tools and Help, as in QUILL.
+#: ends with Exit. Cast has no Insert or Format; its own menus (Go, Folder,
+#: Episode, Playback, Transcript) sit between View and Tools, and AI and Window
+#: between Tools and Help, as in QUILL. Simple leaves out Folder and AI.
 _CAST_ROLES: dict[str, str] = {"Podcasts": "File", "Edit": "Edit", "View": "View"}
 
 
@@ -261,6 +261,7 @@ def test_quill_cast_keeps_microsofts_order(cast_menus) -> None:  # noqa: F811
     is inserted by the shared support wiring at index 1, which no scan of
     ``podcasts_menu.py`` would see.
     """
+    own = ("Go", "Folder", "Episode", "Playback", "Transcript")
     for titles in cast_menus.titles:  # Simple, then Advanced
         names = [_plain(title) for title in titles]
         roles = [_CAST_ROLES.get(name, name) for name in names]
@@ -269,9 +270,11 @@ def test_quill_cast_keeps_microsofts_order(cast_menus) -> None:  # noqa: F811
         assert shared == ["File", "Edit", "View", "Tools", "Help"], names
         assert names[-1] == "Help", names
         # Cast's own menus go between the shared ones, never ahead of View.
-        for own in ("Episode", "Playback", "Transcript", "Downloads"):
-            assert names.index("View") < names.index(own) < names.index("Tools"), names
-        assert names.index("Tools") < names.index("AI") < names.index("Window"), names
+        shown = names[names.index("View") + 1 : names.index("Tools")]
+        assert shown == [name for name in own if name != "Folder" or "Folder" in names], names
+        after = names[names.index("Tools") + 1 : names.index("Help")]
+        assert after == [name for name in ("AI", "Window") if name != "AI" or "AI" in names], names
+    assert "Folder" in names and "AI" in names, names
 
 
 def test_quill_cast_ends_its_file_menu_with_exit(cast_menus) -> None:  # noqa: F811
@@ -280,7 +283,7 @@ def test_quill_cast_ends_its_file_menu_with_exit(cast_menus) -> None:  # noqa: F
         for item in cast_menus.simple
         if item.path[:1] == ("&Podcasts",) and len(item.path) == 2
     ]
-    assert rows and rows[-1] == "Exit", rows
+    assert rows and _plain(rows[-1]) == "Exit", rows
 
 
 def test_quill_transcribe_keeps_file_first_and_help_last() -> None:

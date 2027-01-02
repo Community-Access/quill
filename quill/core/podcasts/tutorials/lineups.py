@@ -28,7 +28,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
         summary=(
             "Make a QUILL Lineup: a list of episodes, and anything else Quill Radio "
             "plays, brought in by rules you choose and kept in the order you choose. "
-            "Play it through the Play Queue, and save the queue's own order as one."
+            "Play it through the Play Queue, and save the queue's own order as one. "
+            "Lineups start in the Standard profile."
         ),
         steps=(
             Step(
@@ -41,7 +42,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
                 command="podcasts.lineups",
                 hear="Lineups, then New Lineup button.",
-                note="It is also on the View menu, in Go To and in the Command Palette.",
+                note="In Standard and Advanced it is also on the Go menu. Go To has it too.",
             ),
             Step(
                 title="Start from an example",

@@ -38,12 +38,15 @@ def play_folder(dialog: Any, folder_id: str) -> None:
         dialog._announce("Nothing in that folder is unplayed.")
         return
     from quill.core.podcasts import queue as queue_module
+    from quill.ui.podcasts.queue_from_inbox import listener_adds, show_result
 
     added = 0
-    for show, episode in pairs:
-        if queue_module.add_to_queue(library, str(show.id), str(episode.guid)):
-            added += 1
+    with listener_adds(dialog, library) as from_inbox:
+        for show, episode in pairs:
+            if queue_module.add_to_queue(library, str(show.id), str(episode.guid)):
+                added += 1
     dialog._on_library_changed()
+    show_result(dialog, from_inbox)
     first_show, first_episode = pairs[0]
     # Started here, through the one shared starter, rather than through the
     # host's own play verb: the Manager's needs a resume point and Cast's
@@ -70,15 +73,18 @@ def add_folder_to_queue(dialog: Any, folder_id: str) -> None:
     """
     library = dialog._library
     from quill.core.podcasts import queue as queue_module
+    from quill.ui.podcasts.queue_from_inbox import listener_adds, show_result
 
     added = 0
-    for show, episode in folder_actions.unplayed_in_folder(library, folder_id):
-        if queue_module.add_to_queue(library, str(show.id), str(episode.guid)):
-            added += 1
+    with listener_adds(dialog, library) as from_inbox:
+        for show, episode in folder_actions.unplayed_in_folder(library, folder_id):
+            if queue_module.add_to_queue(library, str(show.id), str(episode.guid)):
+                added += 1
     if not added:
         dialog._announce("Nothing in that folder is unplayed.")
         return
     dialog._on_library_changed()
+    show_result(dialog, from_inbox)
     dialog._announce(f"Added {added} episode{'' if added == 1 else 's'} to the queue.")
 
 
@@ -145,6 +151,7 @@ def export_folder_opml(dialog: Any, folder_id: str) -> None:
 
 def open_folder_settings(dialog: Any, folder_id: str) -> None:
     """Apply a few settings to every show in the folder, once."""
+    from quill.core.podcasts.inbox import set_in_inbox
     from quill.ui.podcasts.folder_settings_dialog import FolderSettingsDialog
 
     library = dialog._library
@@ -168,11 +175,12 @@ def open_folder_settings(dialog: Any, folder_id: str) -> None:
     # apply_show_override (which clones from whatever is currently effective,
     # so a folder setting never resets the other overrides a show carries);
     # Inbox routing is a field on the show itself.
+    # set_in_inbox writes it, because under opt-out the mark means "keep out".
     routing = chosen.pop("route_to_inbox", None)
     for show in shows:
         if chosen:
             library.apply_show_override(show, **chosen)
         if routing is not None:
-            show.route_to_inbox = bool(routing)
+            set_in_inbox(library, show, bool(routing))
     dialog._on_library_changed()
     dialog._announce(f"Applied to {len(shows)} podcast{'' if len(shows) == 1 else 's'}.")

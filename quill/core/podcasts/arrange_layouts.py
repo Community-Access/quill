@@ -97,7 +97,7 @@ def sanitize(raw: object) -> dict[str, Any]:
             raise ValueError("Invalid profile visibility.")
         result["interface_visibility"] = {
             "hidden_areas": sorted(set(hidden) & ALL_VISIBLE),
-            "compact": bool(visibility.get("compact", False)),
+            "full_context": bool(visibility.get("full_context", False)),
             "shortcuts": sanitize_shortcuts(visibility.get("shortcuts")),
         }
     return result

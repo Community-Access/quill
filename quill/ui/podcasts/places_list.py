@@ -55,7 +55,7 @@ class PlacesList:
             "a place. Ctrl+V drops it after another place, Ctrl+Shift+V before. "
             "Escape cancels the pickup. Alt+Shift+End pins or unpins a place. "
             "Pinned places move within their group. Ctrl+Z undoes a move, pin, hide "
-            "or rename. View > Places restores "
+            "or rename. Go > Places restores "
             "anything hidden. Alt+1 through Alt+9 jump to the first nine shown places "
             "in your order. Alt+Shift+L saves an episode filter here."
         )

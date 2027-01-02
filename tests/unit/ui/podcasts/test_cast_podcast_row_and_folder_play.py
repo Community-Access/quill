@@ -54,20 +54,27 @@ def test_a_podcast_row_offers_refresh_feed_once_and_no_check_now() -> None:
     from quill.ui.podcasts import context_menus
 
     library, show = _library()
-    menu = _Menu()
+    menus: list[_Menu] = []
+
+    def new_menu() -> _Menu:
+        menus.append(_Menu())
+        return menus[-1]
+
     host = SimpleNamespace(
-        _wx=SimpleNamespace(Menu=iter((menu, _Menu())).__next__, ID_ANY=-1, EVT_MENU=object()),
+        _wx=SimpleNamespace(Menu=new_menu, ID_ANY=-1, EVT_MENU=object()),
         _selected_show=lambda: show,
         _content=SimpleNamespace(control=SimpleNamespace(PopupMenu=lambda _m: None)),
         _library=library,
         _safe_mode=False,
         _quick_actions=QuickActionOrders(),
+        _on_library_copy_to_folder=lambda: None,
+        _on_library_new_folder=lambda: None,
     )
     context_menus.podcast_row_menu(host)
-    assert menu.labels.count("Arran&ge") == 1
-    assert "Chec&k Now" not in menu.labels
-    refresh = [label for label in menu.labels if label.startswith("&Refresh Feed")]
-    assert len(refresh) == 1, menu.labels
+    assert sum(made.labels.count("Arran&ge") for made in menus) == 1
+    labels = [label.replace("&", "") for made in menus for label in made.labels]
+    assert "Check Now" not in labels
+    assert len([label for label in labels if label.startswith("Refresh Feed")]) == 1, labels
 
 
 def test_play_all_unheard_queues_one_each_and_starts_the_first(monkeypatch) -> None:

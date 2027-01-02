@@ -311,6 +311,10 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
     host._cast_area_enabled = lambda area: True
     host.keymap = dict(DEFAULT_KEYMAP)
     host.keymap.update(app_keymap_overrides("cast", host.keymap))
+    # What each builder makes, before the rows are put where menu_layout.py says;
+    # test_cast_menu_layout.py reads the finished bar on the real frame.
+    monkeypatch.setattr("quill.apps.podcasts_menu_layout.apply_layout", lambda *_a: None)
+    monkeypatch.setattr("quill.apps.podcasts_menu_layout.build_new_rows", lambda *_a: None)
     host._build_menu_bar()
     bar = host.frame.SetMenuBar.call_args.args[0]
     menus = dict(bar.entries)

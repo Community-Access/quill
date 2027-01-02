@@ -204,7 +204,14 @@ def test_cast_pause_download_says_why_it_is_dimmed(monkeypatch) -> None:
         def AppendSeparator(self) -> None:  # noqa: N802 - wx's name
             pass
 
+        def Destroy(self) -> None:  # noqa: N802 - wx's name
+            pass
+
+    from quill.core.podcasts.quick_actions import default_order
+
     host = _cast_host("episode")
+    host._content = SimpleNamespace(control=SimpleNamespace(PopupMenu=lambda _menu: None))
+    host._quick_actions = SimpleNamespace(order=default_order)
     host._wx = SimpleNamespace(Menu=_Menu, ID_ANY=-1, EVT_MENU=object())
     host._episodes = SimpleNamespace(GetSelectedItemCount=lambda: 1)
     host._append_transcript_items = lambda *_a: None

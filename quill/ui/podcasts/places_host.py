@@ -353,6 +353,11 @@ class CastPlacesHostMixin(CastPlaceContentMixin, CastPlaceNoticeMixin):
         if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             self._activate_content_row(selected)
             return
+        from quill.ui.podcasts import inbox_checks
+
+        if code == wx.WXK_SPACE and inbox_checks.showing(self):
+            # Review first (Space never queues here); Ctrl+Space stays the list's own.
+            return event.Skip() if event.HasAnyModifiers() else inbox_checks.toggle(self)
         if code == wx.WXK_SPACE and selected is not None and selected[0] == "episode":
             self._queue_selected_episode()
             return
@@ -435,8 +440,14 @@ class CastPlacesHostMixin(CastPlaceContentMixin, CastPlaceNoticeMixin):
             self._announce("The Play Queue is off in Customize Features.")  # type: ignore[attr-defined]
             return
         show, episode = pair
-        if queue_ops.add_to_queue(self._podcast_library, show.id, episode.guid):  # type: ignore[attr-defined]
+        from quill.ui.podcasts.queue_from_inbox import listener_adds, show_result
+
+        library = self._podcast_library  # type: ignore[attr-defined]
+        with listener_adds(self, library) as added:
+            queued = queue_ops.add_to_queue(library, show.id, episode.guid)
+        if queued:
             self._save_podcast_library()  # type: ignore[attr-defined]
+            show_result(self, added)
             self._refresh_place_counts()
             say_outcome(
                 self, f"Added {episode.title} to the Play Queue.", sound=SoundEvent.CAST_QUEUE_ADDED

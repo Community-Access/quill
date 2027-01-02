@@ -32,97 +32,104 @@ _BAR: dict[str, tuple[str, ...]] = {
         "Podcasts > Add Podcast...",
         "Podcasts > Browse Podcasts...",
         "Podcasts > Open Episode Link...",
-        "Podcasts > Add an Audiobook Collection...",
-        "Podcasts > Follow Podcast Collection...",
+        "Podcasts > Add From > Add an Audiobook Collection...",
+        "Podcasts > Add From > Follow Podcast Collection...",
     ),
     "backups": (
-        "Podcasts > Import OPML...",
-        "Podcasts > Export OPML...",
-        "Podcasts > Back Up My Podcasts...",
-        "Podcasts > Restore from a Backup...",
-        "Podcasts > Back Up Family Settings...",
-        "Podcasts > Restore Family Settings...",
-        "Tools > Export My Setup...",
-        "Tools > Import My Setup...",
+        "Podcasts > Backup and Transfer > Import OPML...",
+        "Podcasts > Backup and Transfer > Export OPML...",
+        "Podcasts > Backup and Transfer > Back Up My Podcasts...",
+        "Podcasts > Backup and Transfer > Restore from a Backup...",
+        "Podcasts > Backup and Transfer > Back Up Family Settings...",
+        "Podcasts > Backup and Transfer > Restore Family Settings...",
+        "Podcasts > Backup and Transfer > Export My Setup...",
+        "Podcasts > Backup and Transfer > Import My Setup...",
     ),
     "folders": (
-        "Podcasts > New Folder...",
-        "Podcasts > Move to Folder...",
-        "Podcasts > Copy to Folder...",
-        "View > Library and Inbox > Rearrange Library and Inbox...",
+        "Folder > New Folder...",
+        "Folder > Move to Folder...",
+        "Folder > Copy to Folder...",
+        "Folder > Rearrange Library and Inbox...",
         "View > Sort Podcasts > Custom Order",
     ),
-    "personal_audio": ("Podcasts > Add Personal Audio...", "View > Personal Audio"),
-    "acb_media": ("Podcasts > Follow ACB Media Podcasts",),
-    "credentials": ("Podcasts > Podcast Index Credentials...",),
-    "feed_check": ("Podcasts > Feed Check...", "Podcasts > Review Feed Repairs..."),
+    "personal_audio": ("Podcasts > Add From > Add Personal Audio...", "Go > Personal Audio"),
+    "acb_media": ("Podcasts > Add From > Follow ACB Media Podcasts",),
+    "credentials": ("Podcasts > Feed Tools > Podcast Index Credentials...",),
+    "feed_check": (
+        "Podcasts > Feed Tools > Feed Check...",
+        "Podcasts > Feed Tools > Review Feed Repairs...",
+    ),
     "customizing": (
-        "Podcasts > Quick Actions...",
-        "Podcasts > Choose Columns...",
-        "View > My Commands",
+        "Tools > Quick Actions...",
+        "View > Layout > Choose Columns...",
+        "Tools > Edit My Commands...",
     ),
     "export_data": (
-        "Podcasts > Export My Data...",
-        "Podcasts > Clear All Podcast Data from This Computer...",
+        "Podcasts > Backup and Transfer > Export My Data...",
+        "Podcasts > Backup and Transfer > Clear All Podcast Data from This Computer...",
         "Edit > Export Listening Queue...",
         "Edit > Export Listening Notes...",
     ),
-    "spotify": ("Podcasts > Spotify",),
+    "spotify": (
+        "Podcasts > Add From > Connect to Spotify...",
+        "Podcasts > Add From > Browse Spotify Podcasts...",
+    ),
     "tray": ("Podcasts > Send to Tray",),
     "downloads": (
         "Edit > Copy Files",
         "Edit > Copy All Files",
         "Edit > Copy Files to a Drive or Folder...",
-        "View > Downloads",
-        "Downloads > Pause All Downloads",
-        "Downloads > Resume All Downloads",
-        "Downloads > Download Queue Order...",
+        "Go > Downloads",
+        "Tools > Downloads > Pause All Downloads",
+        "Tools > Downloads > Resume All Downloads",
+        "Tools > Downloads > Download Queue Order...",
     ),
-    "retention": ("Downloads > Free Up Space", "Downloads > Run Housekeeping Now"),
-    "find": ("View > Find",),
+    "retention": ("Tools > Downloads > Free Up Space", "Tools > Downloads > Run Housekeeping Now"),
+    "find": ("Go > Find",),
     "inbox": (
-        "View > Inbox",
-        "View > Library and Inbox > Inbox Folder Mode",
-        "View > Library and Inbox > Inbox Folder...",
+        "Go > Inbox",
+        "Folder > Inbox Folder Mode",
+        "Folder > Inbox Folder...",
     ),
-    "recently_played": ("View > Continue Listening",),
-    "playlists": ("View > Playlists",),
+    "recently_played": ("Go > Continue Listening",),
+    "playlists": ("Go > Playlists",),
     "queue": (
-        "View > Play Queue",
-        "View > Recently Expired",
+        "Go > Play Queue",
+        "Go > Recently Expired",
+        "Folder > Add All to Queue",
         "Playback > Play Queue Run",
         "Edit > Export Listening Queue...",
     ),
-    "notifications": ("View > Notifications", "Help > Notifications..."),
-    "caught_up": ("View > Library and Inbox > Hide Caught-Up Podcasts",),
-    "lineups": ("View > Lineups...",),
+    "notifications": ("Go > Notifications", "Help > Messages and Progress > Notifications..."),
+    "caught_up": ("View > Hide Caught-Up Podcasts",),
+    "lineups": ("Go > Lineups...",),
     "status_bar": ("View > Show Status Bar",),
     "transcripts": (
         "Episode > Chapter List...",
         "Episode > Play Checked Chapters...",
-        "Episode > Make Clip...",
-        "Episode > Clips...",
+        "Episode > Clips > Make Clip...",
+        "Episode > Clips > Clips...",
         "Playback > Next Chapter",
         "Playback > Previous Chapter",
         "Transcript",
     ),
     "notes": (
         "Edit > Export Listening Notes...",
-        "Episode > Bookmark This Moment",
-        "Episode > Bookmark with a Note...",
-        "Episode > Bookmarks in This Episode...",
+        "Episode > Bookmarks > Bookmark This Moment",
+        "Episode > Bookmarks > Bookmark with a Note...",
+        "Episode > Bookmarks > Bookmarks in This Episode...",
         "Episode > Add Episode Note...",
         "Episode > About This Episode...",
     ),
     "now_playing": ("Episode > Now Playing...",),
     "keep_episode": ("Episode > Keep This Episode",),
     "share": (
-        "Episode > Post This Episode to WordPress...",
-        "Episode > Post What's Playing to Mastodon...",
-        "Episode > Process with Auphonic in Quill Converter...",
+        "Episode > Share and Send > Post This Episode to WordPress...",
+        "Episode > Share and Send > Post What's Playing to Mastodon...",
+        "Episode > Share and Send > Process with Auphonic in Quill Converter...",
     ),
     "scribe": (
-        "Episode > Convert Linked Document with Scribe for Documents...",
+        "Episode > Share and Send > Convert Linked Document with Scribe for Documents...",
         "Tools > Scribe for Documents",
     ),
     "skipping": (
@@ -142,12 +149,28 @@ _BAR: dict[str, tuple[str, ...]] = {
     "statistics": ("Tools > Listening Statistics...",),
     "global_hotkeys": ("Tools > Global Hotkeys...",),
     "ai_features": ("AI",),
-    "quillins": ("Quillins",),
+    "quillins": ("Tools > Quillins", "Tools > Manage Quillins..."),
     "palette": ("Help > Command Palette...", "Help > Go To..."),
     "tutorials": ("Help > Tutorials...",),
 }
 
-#: The Arrange submenu's rows, on the View menu and on every row's own menu.
+#: How places look and read: View > Layout on the bar, Arrange on a row's menu.
+_LAYOUT = (
+    "Place View Details...",
+    "Place Columns...",
+    "Place Row Speech...",
+    "Speak in Column Order",
+    "Save Layout...",
+    "Switch Layout...",
+    "Export Layout...",
+    "Import Layout...",
+    "What Have I Changed?...",
+    "Pin Context Command...",
+    "Clear Context Command Pins",
+)
+_BAR["customizing"] += tuple(f"View > Layout > {row}" for row in _LAYOUT)
+
+#: The Arrange submenu's rows, wherever it appears.
 _ARRANGE: dict[str, tuple[str, ...]] = {
     "folders": (
         "Move Up",
@@ -161,19 +184,7 @@ _ARRANGE: dict[str, tuple[str, ...]] = {
         "Cancel Pick Up",
         "Pin to Top",
     ),
-    "customizing": (
-        "Place View Details...",
-        "Place Columns...",
-        "Place Row Speech...",
-        "Speak in Column Order",
-        "Save Layout...",
-        "Switch Layout...",
-        "Export Layout...",
-        "Import Layout...",
-        "What Have I Changed?...",
-        "Pin Context Command...",
-        "Clear Context Command Pins",
-    ),
+    "customizing": _LAYOUT,
 }
 
 #: Context-menu rows, wherever they appear.
@@ -284,9 +295,20 @@ def _gone(scene: str, row: str, off: frozenset[str]) -> bool:
             for area in off
             for owned in _BAR.get(area, ())
         )
-    if row in _ALREADY_HERE and scene.startswith(("kept", "podcast", "show")):
+    if row.rpartition(" > ")[2] in _ALREADY_HERE and scene.startswith(("kept", "podcast", "show")):
         return False
-    return any(row in _CONTEXT.get(area, ()) for area in off)
+    return any(row.rpartition(" > ")[2] in _CONTEXT.get(area, ()) for area in off)
+
+
+def _without_empty_menus(everything: list[str], left: list[str]) -> list[str]:
+    """*left* without the submenus and menus whose every row has gone."""
+    parents = {row.rpartition(" > ")[0] for row in everything}
+    while True:
+        holding = {row.rpartition(" > ")[0] for row in left}
+        kept = [row for row in left if row not in parents or row in holding]
+        if kept == left:
+            return kept
+        left = kept
 
 
 def _expected(everything: dict[str, list[str]], off: frozenset[str]) -> dict[str, list[str]]:
@@ -294,10 +316,14 @@ def _expected(everything: dict[str, list[str]], off: frozenset[str]) -> dict[str
         scene: [row for row in _plain_rows(rows) if not _gone(scene, row, off)]
         for scene, rows in everything.items()
     }
-    if {"downloads", "retention"} <= off:
-        expected["bar"].remove("Downloads")
-    if {"inbox", "caught_up", "folders"} <= off:
-        expected["bar"].remove("View > Library and Inbox")
+    expected = {
+        scene: _without_empty_menus(_plain_rows(everything[scene]), rows)
+        for scene, rows in expected.items()
+    }
+    if "queue" in off:  # this one is the player's, so it moves up instead of going
+        after = ("Playback > Sleep", "Playback > Sound")
+        place = min(expected["bar"].index(row) for row in after if row in expected["bar"])
+        expected["bar"].insert(place, "Playback > Stop After This Episode")
     if "ai_features" in off:
         end = max(i for i, row in enumerate(expected["bar"]) if row.startswith("Tools"))
         expected["bar"][end + 1 : end + 1] = _AI_LEAVES
@@ -355,8 +381,9 @@ def test_everything_on_has_every_row_it_always_had(cast: _Cast) -> None:
     """The rows, letters and keys recorded before the switches reached them all.
 
     In order and complete; a row added since is allowed, a lost or reworded one
-    is not. Pinned Listening is the one row taken away on purpose, and rows that
-    depend on the computer are not in the record.
+    is not. Recorded again when 2.1.0 grouped the menus; what was on the bar before
+    that is checked in test_cast_menu_layout.py. Rows that depend on the computer
+    are not in the record.
     """
     shipped = json.loads(_SHIPPED.read_text(encoding="utf-8"))
     now = cast.rows()
@@ -368,6 +395,7 @@ def test_everything_on_has_every_row_it_always_had(cast: _Cast) -> None:
     assert not [row for rows in now.values() for row in rows if "Pinned" in row]
 
 
+@pytest.mark.timeout(120)  # every menu, once for each of some forty switches
 def test_each_feature_takes_exactly_its_own_rows_and_gives_them_back(cast: _Cast) -> None:
     everything = cast.rows()
     wrong = {}
@@ -409,7 +437,7 @@ def test_all_off_keeps_the_way_back_and_what_you_already_have(cast: _Cast) -> No
         "Edit > Undo Last Action",
         "View > Customize Features...",
         "View > Interface Profiles...",
-        "Episode > Bookmarks...",
+        "Episode > Bookmarks > Bookmarks...",
         "Playback > Play/Pause",
         "Playback > Stop",
         "Help > User Guide",
@@ -430,11 +458,12 @@ def test_a_row_in_use_outlives_its_switch(cast: _Cast) -> None:
     finally:
         del cast.frame._clip_store
     bar = _plain_rows(now["bar"])
-    assert "View > Library and Inbox > Hide Caught-Up Podcasts" in bar
+    assert "View > Hide Caught-Up Podcasts" in bar
     assert "View > Sort Podcasts > Custom Order" in bar
-    assert "Episode > Clips..." in bar
-    assert "Feed Credentials..." in _plain_rows(now["podcast, list"])
-    assert "Feed Credentials..." in _plain_rows(now["show, tree"])
+    assert any(row.startswith("Episode > ") and row.endswith("> Clips...") for row in bar)
+    feed = "More Actions > Feed > Feed Credentials..."
+    assert feed in _plain_rows(now["podcast, list"])
+    assert feed in _plain_rows(now["show, tree"])
 
 
 def test_every_command_has_a_switch_or_is_the_apps_own(cast: _Cast) -> None:

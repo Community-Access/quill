@@ -76,7 +76,7 @@ def _host(
         _play_pause_btn=_Button("Pla&y -- nothing selected"),
         _stop_btn=_Button("S&top"),
         _unfollow_btn=_Button("&Unfollow"),
-        _favorite_toggle_btn=_Button("Add to &Favorites"),
+        _favorite_toggle_btn=_Button("A&dd to Favorites"),
         _cast_status_bar=None,
         _content_is_list=lambda: False,
         spoken=[],
@@ -218,11 +218,11 @@ def test_unfollow_with_nothing_selected_is_bare_and_disabled() -> None:
 def test_the_favorites_toggle_carries_its_state_in_the_label() -> None:
     host = _host(state=PodcastPlayerState.PLAYING, playing=("the daily", "e4"))
     host._refresh_favorite_toggle()
-    assert host._favorite_toggle_btn.label == "Add to &Favorites"
+    assert host._favorite_toggle_btn.label == "A&dd to Favorites"
     assert host._favorite_toggle_btn.enabled is True
     host._podcast_library.find_show("the daily").is_favorite = True
     host._refresh_favorite_toggle()
-    assert host._favorite_toggle_btn.label == "Remove from &Favorites"
+    assert host._favorite_toggle_btn.label == "Re&move from Favorites"
 
 
 def test_stop_is_available_during_pending_public_collection_download():

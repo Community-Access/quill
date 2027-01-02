@@ -24,6 +24,7 @@ from quill.core.podcasts.chapter_sources import (
     episode_has_possible_chapters,
 )
 from quill.core.podcasts.download_queue import PodcastDownloadQueue
+from quill.core.podcasts.inbox import in_inbox
 from quill.core.podcasts.models import PodcastEpisode, PodcastFolder, PodcastShow
 from quill.core.podcasts.sorting import (
     EPISODE_SORT_MODES,
@@ -801,7 +802,7 @@ class PodcastManagerDialog(
                 "Refresh Feed on this show -- that still checks it on demand."
             )
             menu.Bind(wx.EVT_MENU, lambda _e: self._on_toggle_show_paused(show), pause_item)
-            if show.route_to_inbox and show.inbox_default_folder_id:
+            if in_inbox(self._library, show) and show.inbox_default_folder_id:
                 forget_item = menu.Append(wx.ID_ANY, "For&get Remembered Inbox Folder")
                 menu.Bind(wx.EVT_MENU, lambda _e: self._on_forget_inbox_folder(show), forget_item)
             menu.AppendSeparator()

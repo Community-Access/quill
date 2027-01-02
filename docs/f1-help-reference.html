@@ -3111,17 +3111,18 @@ id="castepisodelistmixin-quilluipodcastsepisode_listpy">CastEpisodeListMixin
 <ul>
 <li><code>self._episodes</code>: The episodes (or podcasts) of the place
 you chose, one per row, read column by column. Enter plays an episode or
-opens a podcast; Space adds an episode to the queue; Delete removes it
-from this place; Shift+F10 offers everything else. Tab and Shift+Tab
-move between Places and this content. On one episode in a podcast,
-Personal Audio item, Continue Listening item or playlist, use Arrange.
-Alt+Shift+End pins or unpins. Alt+Up and Alt+Down move within the group,
-Alt+Home and Alt+End go to either end and Alt+Shift+Home chooses a
-number. Ctrl+X picks up. Ctrl+V drops after, Ctrl+Shift+V before. Escape
-cancels. Ctrl+Z undoes. Alt+Shift+G adds or removes a favorite episode
-or podcast. Alt+Shift+M adds it to a collection. In Favorites, press
-Enter on a collection to open it. Backspace returns. Alt+Shift+L adds a
-collection, podcast or playlist to Places.</li>
+opens a podcast; Space adds an episode to the queue, or in the Inbox
+checks it; Delete removes it from this place; Shift+F10 offers
+everything else. Tab and Shift+Tab move between Places and this content.
+On one episode in a podcast, Personal Audio item, Continue Listening
+item or playlist, use Arrange. Alt+Shift+End pins or unpins. Alt+Up and
+Alt+Down move within the group, Alt+Home and Alt+End go to either end
+and Alt+Shift+Home chooses a number. Ctrl+X picks up. Ctrl+V drops
+after, Ctrl+Shift+V before. Escape cancels. Ctrl+Z undoes. Alt+Shift+G
+adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a
+collection. In Favorites, press Enter on a collection to open it.
+Backspace returns. Alt+Shift+L adds a collection, podcast or playlist to
+Places.</li>
 </ul>
 <h4
 id="episodenotesdialog-quilluipodcastsepisode_notes_dialogpy">EpisodeNotesDialog
@@ -3247,7 +3248,8 @@ changes.</li>
 it at your own pace.</li>
 <li><code>self._place</code>: Which place has focus each time QUILL Cast
 opens. What is new lands on the Inbox when anything is waiting, else
-Continue Listening, else Podcasts. You can change it later in
+Continue Listening, else Podcasts. Inbox, then Play Queue opens the
+queue once the Inbox is empty. You can change it later in
 Preferences.</li>
 <li><code>self._tips_check</code>: One sentence, once each, the first
 time you reach somewhere a tip would help.</li>
@@ -3663,7 +3665,7 @@ Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top,
 Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a
 place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape
 cancels the pickup. Alt+Shift+End pins or unpins a place. Pinned places
-move within their group. Ctrl+Z undoes a move, pin, hide or rename. View
+move within their group. Ctrl+Z undoes a move, pin, hide or rename. Go
 &gt; Places restores anything hidden. Alt+1 through Alt+9 jump to the
 first nine shown places in your order. Alt+Shift+L saves an episode
 filter here.</li>

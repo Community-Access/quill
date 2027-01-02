@@ -70,12 +70,13 @@ def _playing(frame, show_id: str, guid: str, position: int, length: int, rate: f
 
 
 def test_ctrl_shift_t_says_time_left(cast) -> None:
-    labels = [
-        item.GetItemLabel()
-        for index in range(cast.frame.GetMenuBar().GetMenuCount())
-        for item in cast.frame.GetMenuBar().GetMenu(index).GetMenuItems()
-    ]
-    assert "&Time Remaining\tCtrl+Shift+T" in labels  # on Playback since R-MENUS
+    from tests.unit.apps.cast_menu_rows import bar_rows
+
+    rows = [row.replace("&", "") for row in bar_rows(cast.frame.GetMenuBar())]
+    assert any(
+        row.startswith("Playback > ") and row.endswith("Time Remaining\tCtrl+Shift+T")
+        for row in rows
+    )
     cast.say_time_remaining()
     assert cast.said[-1] == "Nothing is playing."
     real = _playing(cast, "s1", "s1e1", 60_000, 600_000)

@@ -145,10 +145,22 @@ HELP: dict[str, str] = {
         "to them."
     ),
     "inbox_mode": (
-        "Which shows the Inbox holds. Choosing every show suits a large library "
-        "you triage; choosing only some suits a few shows you follow closely. "
-        "Shows the Inbox does not hold are not hidden -- they are exactly where "
-        "they were, in the library tree."
+        "Which podcasts send their new episodes to the Inbox: only the ones you "
+        "mark, or every podcast except the ones you leave out. To mark a podcast or "
+        "leave it out, open its menu with Shift+F10. When every podcast goes in, "
+        "one you start following brings only its newest episode; the older ones "
+        "stay in its own list. Podcasts left out keep all their episodes, in the "
+        "podcast list."
+    ),
+    "inbox_leave_when_queued": (
+        "Once you add an episode to the Play Queue, it leaves the Inbox. It is not "
+        "marked as played, and its download stays. Ctrl+Z undoes both. Taking it "
+        "out of the queue later does not put it back in the Inbox. Episodes that "
+        "Auto-Queue adds by itself stay in the Inbox, so you still hear about them."
+    ),
+    "inbox_clear_opens_queue": (
+        "After you use Clear Inbox, Cast opens the Play Queue on its first episode. "
+        "If the queue is empty, you stay where you are. Nothing starts playing."
     ),
     "continue_queue": (
         "Auto-advance through the Play Queue. On by default -- this is what "
@@ -211,6 +223,11 @@ HELP: dict[str, str] = {
 #: of them has the same extra thing to say: *this show only*, and clearing it
 #: goes back to the shared default rather than to off.
 SHOW_HELP: dict[str, str] = {
+    "inbox": (
+        "Checked, this podcast's new episodes go to the Inbox. Clear it to keep "
+        "them out; they still arrive in the podcast's own list. Preferences, The "
+        "Inbox sets what happens to podcasts you have not changed here."
+    ),
     "auto_download": (
         "How many of this show's newest episodes to download automatically, "
         "instead of the shared setting. Newest first: it does not fetch this "

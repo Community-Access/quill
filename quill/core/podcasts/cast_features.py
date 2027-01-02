@@ -122,14 +122,14 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "transcripts",
         "Transcripts and chapters",
         "The Transcript menu, the chapter and clip rows, and the chapter buttons. Clips "
-        "you have already made stay on the Episode menu.",
+        "you have already made stay under Clips, on the Episode menu.",
     ),
     _area(
         "playing",
         "notes",
         "Show notes and your notes",
         "The rows for show notes, About This Episode, bookmarking and writing notes. "
-        "Bookmarks you have already made stay on the Episode menu.",
+        "Bookmarks you have already made stay under Bookmarks, on the Episode menu.",
     ),
     _area(
         "playing",
@@ -182,7 +182,7 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "library",
         "find",
         "Find",
-        "The Find row on the View menu. The Find box itself stays above the places.",
+        "The Find row on the Go menu. The Find box itself stays above the places.",
     ),
     _area(
         "library",

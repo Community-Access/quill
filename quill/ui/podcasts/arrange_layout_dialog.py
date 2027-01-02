@@ -51,7 +51,7 @@ def run_layout(host: Any, command: str) -> None:
         if active:
             data["interface_visibility"] = {
                 "hidden_areas": list(active.get("hidden_areas", [])),
-                "compact": bool(active.get("compact", False)),
+                "full_context": bool(active.get("full_context", False)),
                 "shortcuts": active.get("shortcuts", {}),
             }
         arrange_layouts.save(library, name, data)

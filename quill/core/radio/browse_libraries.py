@@ -24,7 +24,7 @@ from quill.core.radio.models import RadioStation
 
 if TYPE_CHECKING:
     from quill.core.podcasts.feed_reader import FeedInfo
-    from quill.core.podcasts.models import PodcastEpisode
+    from quill.core.podcasts.models import PodcastEpisode, PodcastShow
     from quill.core.podcasts.subscriptions import PodcastLibrary
 
 # --- Apple Podcasts -----------------------------------------------------------
@@ -200,7 +200,6 @@ def _my_podcast_level(library: PodcastLibrary, folder_id: str | None) -> list[Br
     both use the shared counters, so the two apps can never disagree.
     """
     from quill.core.paths import app_data_dir
-    from quill.core.podcasts.models import PodcastShow
     from quill.core.podcasts.radio_listens import finished_audio_urls
     from quill.core.podcasts.sorting import unheard_count, unheard_count_for_folder
 
@@ -285,6 +284,20 @@ def _browse_my_podcast_folder(args: list[str], *, safe_mode: bool) -> list[Brows
     return _my_podcast_level(load_library(app_data_dir()), args[0])
 
 
+def _merge_for_inbox(
+    library: PodcastLibrary, show: PodcastShow, fetched: list[PodcastEpisode]
+) -> int:
+    """Merge a feed; on its first read, only the newest episode is Inbox news."""
+    from quill.core.podcasts.inbox_everything import start_at_newest
+    from quill.core.podcasts.subscriptions import merge_episodes
+
+    first_read = not show.episodes
+    gained = merge_episodes(show, fetched)
+    if first_read:
+        start_at_newest(library, show)
+    return gained
+
+
 def _sync_subscribed_episodes(feed_url: str, fetched: list[PodcastEpisode]) -> None:
     """Fold a just-fetched episode list into the shared library, and save.
 
@@ -302,7 +315,6 @@ def _sync_subscribed_episodes(feed_url: str, fetched: list[PodcastEpisode]) -> N
     from quill.core.podcasts.subscriptions import (
         PodcastLibraryReadError,
         load_library,
-        merge_episodes,
         save_library,
     )
 
@@ -312,7 +324,7 @@ def _sync_subscribed_episodes(feed_url: str, fetched: list[PodcastEpisode]) -> N
     if (
         show is None
         or getattr(show, "public_collection_only", False)
-        or not merge_episodes(show, fetched)
+        or not _merge_for_inbox(library, show, fetched)
     ):
         return
     try:
@@ -328,7 +340,7 @@ def _sync_subscribed_episodes(feed_url: str, fetched: list[PodcastEpisode]) -> N
             or getattr(current, "public_collection_only", False)
         ):
             return
-        if merge_episodes(current, fetched):
+        if _merge_for_inbox(latest, current, fetched):
             save_library(data_dir, latest)
 
 

@@ -927,7 +927,14 @@ def _arrange_key(frame, code, *, control=False, alt=False, shift=False):
 
 
 def _arrange_rows(menu):
-    group = next(item for item in menu.GetMenuItems() if item.GetItemLabelText() == "Arrange")
+    """Arrange is on the View menu, and under More Actions on a row's own menu."""
+    rows = {item.GetItemLabelText(): item for item in menu.GetMenuItems()}
+    if "Arrange" not in rows:
+        rows = {
+            item.GetItemLabelText(): item
+            for item in rows["More Actions"].GetSubMenu().GetMenuItems()
+        }
+    group = rows["Arrange"]
     return {
         item.GetItemLabelText().split(" (")[0]: item for item in group.GetSubMenu().GetMenuItems()
     }
@@ -972,8 +979,13 @@ def test_arrange_frame_keys_and_both_row_menus_keep_the_native_selection(cast_fr
     from quill.ui.podcasts.arrange import COMMANDS
 
     frame_only = {title.replace("&", "") for key, title, _ in COMMANDS if key.endswith("_layout")}
-    assert frame_only <= set(commands)
-    assert seen == [set(commands) - frame_only, set(commands) - frame_only]
+    layout = next(item for item in view.GetMenuItems() if item.GetItemLabelText() == "Layout")
+    layout_rows = {item.GetItemLabelText() for item in layout.GetSubMenu().GetMenuItems()}
+    assert frame_only <= layout_rows
+    # These three are on Podcasts and Go in the menu bar.
+    elsewhere = {"Archive Podcast...", "Restore Archived Podcast...", "Go to Place by Number..."}
+    offered = (set(commands) | layout_rows | elsewhere) - frame_only - {"", "Choose Columns..."}
+    assert seen == [offered, offered]
     assert {"Move to Position...", "Pick Up", "Drop Before", "Drop After"} <= set(commands)
     _arrange_key(frame, wx.WXK_DOWN, alt=True, shift=True)
     assert places.box.HasFocus() and places.selected == "inbox" and places.box.GetSelection() == 1
@@ -1982,12 +1994,12 @@ def test_the_main_window_claims_each_access_key_once(cast_frame) -> None:
     panel = frame._places.box.GetParent()
     labels = _control_labels(panel)
     assert "Filter episodes:" in labels, "the walk must reach the Inbox filter"
-    assert "Add to &Favorites" in labels
-    assert duplicates(panel, ("Remove from &Favorites",)) == []
+    assert "A&dd to Favorites" in labels
+    assert duplicates(panel, ("Re&move from Favorites",)) == []
     menus = _menu_letters(frame.frame)
     taken = [
         f"{label!r} takes Alt+{_letter(label)} from {menus[_letter(label)]!r}"
-        for label in (*labels, "Remove from &Favorites")
+        for label in (*labels, "Re&move from Favorites")
         if _letter(label) in menus
     ]
     assert taken == []
@@ -2049,7 +2061,7 @@ def test_native_profiles_switch_custom_and_keep_episode_actions(cast_frame, monk
     from quill.ui.podcasts import interface_profiles as ui
 
     frame = cast_frame
-    assert frame.show_place("inbox", focus=False)
+    assert frame.show_place("playlists", focus=False)
     library = frame._podcast_library
     original_shows = tuple(show.id for show in library.shows)
     state = profiles.read(library, frame._cast_menu_mode())

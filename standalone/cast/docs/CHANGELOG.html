@@ -249,10 +249,10 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
-<p>Every version of QUILL Cast, newest first. <strong>Help &gt;
-Changelog</strong> (Alt+Shift+F12) opens this list. <strong>Help &gt;
-What’s New</strong> (Ctrl+Shift+F1) opens the short page for the version
-you have, and <strong>Help &gt; Release Notes</strong> (Ctrl+Alt+R) the
+<p>Every version of QUILL Cast, newest first. In Help &gt; News and
+Changes, <strong>Changelog</strong> (Alt+Shift+F12) opens this list.
+<strong>What’s New</strong> (Ctrl+Shift+F1) opens the short page for the
+version you have, and <strong>Release Notes</strong> (Ctrl+Alt+R) the
 longer one. <strong>Help &gt; About QUILL Cast</strong> shows your
 version.</p>
 <h2 id="210">2.1.0</h2>
@@ -261,12 +261,26 @@ see</h3>
 <ul>
 <li><strong>Interface Profiles.</strong> View &gt; Interface Profiles…
 (Ctrl+Alt+Shift+G) switches between Simple, Standard, Advanced and
-profiles of your own. Simple keeps five places, short menus and
+profiles of your own. Simple keeps six places, short menus and
 everything for listening, chapters included. Standard adds every place,
-folders, Collections and Lineups. Advanced shows everything. Cast offers
-the choice once; Escape keeps your current menus, or chooses Simple if
-you are new. A profile changes what you see, never your podcasts,
-downloads, sharing or privacy settings.</li>
+folders, favorites, Collections, Lineups, clips, filters, backups and
+OPML. Advanced shows everything. Cast offers the choice once; Escape
+keeps your current rows, or chooses Simple if you are new. A profile
+changes what you see, never your podcasts, downloads, sharing or privacy
+settings. The one setting it can change is which podcasts go to the
+Inbox, when you first choose Simple.</li>
+<li><strong>Shorter menus.</strong> New Go (Alt+G) and Folder (Alt+F)
+menus. Downloads and Quillins are inside Tools. Podcasts, View, Episode,
+Playback, AI and Help use short submenus. Every command is still there
+with the same key.</li>
+<li><strong>Shorter Shift+F10 menus.</strong> The commands you use most
+come first, and the rest are in submenus under More Actions. Full
+context menus, in Customize Interface Profiles, puts them in one long
+list.</li>
+<li><strong>Unfollow This Podcast</strong> is on the Podcasts menu.</li>
+<li><strong>New Alt letters in the main window.</strong> Add to
+Favorites is Alt+D and Remove from Favorites is Alt+M. Now playing has
+none; Ctrl+T says it.</li>
 <li><strong>Customize Interface Profiles.</strong> View &gt; Customize
 Interface Profiles… (Ctrl+Shift+F6) shows or hides parts of a profile,
 duplicates it, copies another into it, resets a built-in one, and
@@ -275,13 +289,12 @@ under Interface.</li>
 <li><strong>Customize Features shortens every menu.</strong> A feature
 you switch off in View &gt; Customize Features… (Ctrl+Alt+C) now leaves
 the menu bar, the Shift+F10 menus, Quick Actions, the places and Go To.
-With every Advanced row showing, Just Listen takes the menu bar from 262
-rows to 152, an episode’s menu from 51 to 33 and a podcast’s from 47 to
-34. Earshot-like takes them to 194, 41 and 38. Gone means off; dimmed
-means it cannot run right now, and Cast says why. Switching a feature
-back on brings back the same rows, and your Quick Actions order is kept.
-Rows you are still using stay, such as Clips once you have made
-one.</li>
+In the Advanced profile, Just Listen takes the menu bar from 270 rows to
+158, an episode’s menu from 58 to 39 and a podcast’s from 55 to 41.
+Earshot-like takes them to 201, 48 and 45. Gone means off; dimmed means
+it cannot run right now, and Cast says why. Switching a feature back on
+brings back the same rows, and your Quick Actions order is kept. Rows
+you are still using stay, such as Clips once you have made one.</li>
 <li><strong>Statistics off means not counted.</strong> Unchecking
 Statistics stops the count and keeps the numbers you have. Just Listen
 and Earshot-like both switch it off.</li>
@@ -293,15 +306,42 @@ under AI Accounts and Privacy.</li>
 <li><strong>Pinned Listening has gone from the menus.</strong> It was
 never finished. Bookmark This Moment marks a place to come back to.</li>
 </ul>
+<h3 id="the-inbox">The Inbox</h3>
+<ul>
+<li><strong>Check boxes.</strong> Space in the Inbox checks or unchecks
+an episode, and nothing moves. It no longer adds the episode to the Play
+Queue. In every other list, Space still does. Ctrl+3 still queues the
+one you are on.</li>
+<li><strong>Add Checked to Play Queue</strong>, <strong>Add Checked to
+Play Queue and Clear the Rest…</strong> and <strong>Uncheck All</strong>
+are on an Inbox episode’s menu, the Inbox place’s menu and the Command
+Palette. Ctrl+Z takes back either of the first two in one step.</li>
+<li><strong>Clear Inbox…</strong> is on the Inbox place’s menu. It asks
+first, and warns about checked episodes you have not queued.</li>
+<li><strong>Every podcast except the ones I leave out</strong> is a
+choice for Which podcasts go to the Inbox, and how Simple starts. Only
+the newest episode of a podcast you follow goes in. Keep This Podcast
+Out of the Inbox and Put Back in the Inbox are on a podcast’s menu.</li>
+<li><strong>Two settings, both off at first:</strong> Take an episode
+out of the Inbox when I add it to the Play Queue, and Go to the Play
+Queue after clearing the Inbox.</li>
+<li><strong>A new place to open on:</strong> the Inbox when something is
+waiting, else the Play Queue. Simple starts this way.</li>
+<li><strong>Fixed: a podcast you leave out stays out of the
+Inbox.</strong></li>
+<li><strong>Fixed: Mark All as Played on the Inbox and New Episodes
+places</strong> marks what the place holds. It used to mark the podcast
+that was playing. It always asks first.</li>
+</ul>
 <h3 id="listening">Listening</h3>
 <ul>
 <li><strong>Play in This Order.</strong> On a podcast’s menu
-(Shift+F10), it plays the episodes from the top of the list down. It
-follows the sort, the filters and any order you made by hand, includes
-played episodes unless a filter leaves them out, and starts each at its
-saved place. The Play Queue is not used or changed. It stops after the
-last episode, ends if you play something else, and is not remembered
-after you close Cast.</li>
+(Shift+F10), under More Actions &gt; Episodes, it plays the episodes
+from the top of the list down. It follows the sort, the filters and any
+order you made by hand, includes played episodes unless a filter leaves
+them out, and starts each at its saved place. The Play Queue is not used
+or changed. It stops after the last episode, ends if you play something
+else, and is not remembered after you close Cast.</li>
 <li><strong>Next Chapter on the last chapter finishes the
 episode.</strong> While it is playing, Ctrl+Alt+Right marks it played
 and carries on with what comes next. A podcast set to delete a download
@@ -326,8 +366,8 @@ ask.</li>
 <li><strong>Mark Episodes.</strong> Mark Episodes… on an episode list’s
 menu (Shift+F10) opens a checklist. Check episodes anywhere in the list,
 filter without losing your checks, then select, queue, download, copy or
-mark them, or add them to a playlist. In the Simple profile it is under
-More Actions.</li>
+mark them, or add them to a playlist. It is under More Actions &gt;
+Select, in Standard and Advanced.</li>
 <li><strong>Checklists for podcasts.</strong> Moving several podcasts to
 a folder, and choosing the podcasts for a smart playlist, now use a list
 where Space checks a row.</li>
@@ -337,21 +377,21 @@ another one plays. If a public episode is not downloaded, Cast offers to
 download it first. Nothing is transcribed until you review the options.
 It is also in the Play Queue, search results and a podcast’s
 preview.</li>
-<li><strong>Post What’s Playing to Mastodon.</strong> Episode &gt; Post
-What’s Playing to Mastodon… (Alt+Shift+X) writes a post about the
-episode and your place and opens it for you to change. Nothing is sent
-until you press Post. The same command and key are in QUILL Player,
-QUILL Cast and Quill Radio, with the Mastodon accounts QUILL already
-uses. The Simple and Standard profiles hide it; there, find it in the
+<li><strong>Post What’s Playing to Mastodon.</strong> Episode &gt; Share
+and Send &gt; Post What’s Playing to Mastodon… (Alt+Shift+X) writes a
+post about the episode and your place and opens it for you to change.
+Nothing is sent until you press Post. The same command and key are in
+QUILL Player, QUILL Cast and Quill Radio, with the Mastodon accounts
+QUILL already uses. The Simple profile hides it; there, find it in the
 Command Palette (Ctrl+Shift+P).</li>
 </ul>
 <h3 id="podcast-collections">Podcast Collections</h3>
 <ul>
-<li><strong>Follow a publisher’s whole list.</strong> Podcasts &gt;
-Follow Podcast Collection… follows a public OPML list on the web. Browse
-it under Collections in the Podcasts place, search it, hear what is new
-and export it. Following a list does not follow the podcasts in it. The
-last good copy stays if a refresh fails.</li>
+<li><strong>Follow a publisher’s whole list.</strong> Podcasts &gt; Add
+From &gt; Follow Podcast Collection… follows a public OPML list on the
+web. Browse it under Collections in the Podcasts place, search it, hear
+what is new and export it. Following a list does not follow the podcasts
+in it. The last good copy stays if a refresh fails.</li>
 <li><strong>My Collection Podcasts.</strong> Podcasts you follow from a
 list are kept apart from your own library. Download and Play downloads
 an MP3 episode and then plays it; these podcasts do not stream, and
@@ -427,8 +467,7 @@ message shows for the flash time set in JAWS, then the line you were
 reading comes back by itself.</li>
 <li><strong>Built on wxPython 4.4.0 (wxWidgets 3.4.0).</strong> QUILL
 Cast moves up from wxPython 4.3.2, the toolkit that draws its windows,
-menus and lists. Nothing you use has moved and your settings carry
-over.</li>
+menus and lists. Your settings carry over.</li>
 </ul>
 <h2 id="201">2.0.1</h2>
 <ul>
@@ -454,42 +493,44 @@ this change still restores. Your downloaded episodes are named with
 their folder, so you can copy them yourself. The Data Folder now carries
 QUILL Lite’s and QUILL Scan’s own settings as well. The guide: <a
 href="https://community-access.github.io/quill/moving-to-a-new-computer.html">https://community-access.github.io/quill/moving-to-a-new-computer.html</a></p></li>
-<li><p><strong>Help &gt; What’s New opens this version’s notes; Help
-&gt; Changelog has every version’s.</strong> What’s New (Ctrl+Shift+F1)
-opens the What’s New page for the version you have instead of the full
-changelog. If your copy has no page for its version, it asks whether to
-open the full changelog instead; Yes is the default, and No closes the
-question. The full changelog has its own row beside it, Help &gt;
+<li><p><strong>Help &gt; News and Changes &gt; What’s New opens this
+version’s notes; Help &gt; News and Changes &gt; Changelog has every
+version’s.</strong> What’s New (Ctrl+Shift+F1) opens the What’s New page
+for the version you have instead of the full changelog. If your copy has
+no page for its version, it asks whether to open the full changelog
+instead; Yes is the default, and No closes the question. The full
+changelog has its own row beside it, Help &gt; News and Changes &gt;
 Changelog (Alt+Shift+F12), which opens the one on quillforall.org when
 your copy has none. The installer now puts both in the part of the
 install that is always installed, so a Compact or Custom install has
 them too.</p></li>
-<li><p><strong>Moving to a new computer.</strong> Podcasts &gt; Back Up
-Family Settings… (Ctrl+Shift+F10) saves the settings of every QUILL app
-on this computer in one zip file: the podcasts you follow, their folders
-and history, your quick actions, and the other apps’ settings too. On
-the new computer, Podcasts &gt; Restore Family Settings…
-(Ctrl+Shift+F11) says which apps’ settings the backup changes, asks you
-to close any other QUILL app that is open, and writes nothing until you
-choose Yes; then close QUILL Cast, and the settings are put back when it
-next starts. Both rows are shown in Simple mode too. It is the same file
-QuillVille’s Tools menu makes, and QuillVille is not needed. Downloaded
-episodes, caches and logs stay behind, and so do passwords and sign-ins,
-which Windows keeps for one computer only. The guide: <a
+<li><p><strong>Moving to a new computer.</strong> Podcasts &gt; Backup
+and Transfer &gt; Back Up Family Settings… (Ctrl+Shift+F10) saves the
+settings of every QUILL app on this computer in one zip file: the
+podcasts you follow, their folders and history, your quick actions, and
+the other apps’ settings too. On the new computer, Podcasts &gt; Backup
+and Transfer &gt; Restore Family Settings… (Ctrl+Shift+F11) says which
+apps’ settings the backup changes, asks you to close any other QUILL app
+that is open, and writes nothing until you choose Yes; then close QUILL
+Cast, and the settings are put back when it next starts. Both rows are
+shown in Simple mode too. It is the same file QuillVille’s Tools menu
+makes, and QuillVille is not needed. Downloaded episodes, caches and
+logs stay behind, and so do passwords and sign-ins, which Windows keeps
+for one computer only. The guide: <a
 href="https://community-access.github.io/quill/moving-to-a-new-computer.html">https://community-access.github.io/quill/moving-to-a-new-computer.html</a></p></li>
 </ul>
 <h2 id="200">2.0.0</h2>
 <ul>
 <li><p><strong>Add an Audiobook Collection.</strong> Podcasts &gt; Add
-an Audiobook Collection… (Ctrl+Alt+F9) adds a set of free audiobooks
-from LibriVox, such as Children’s Classics, Mystery and Detective, or
-Science Fiction. Each book becomes a podcast, with one episode for each
-chapter, in a folder named after the collection under Audiobooks. Cast
-says how many books it is about to add before it adds them, skips any
-you already follow, and then says what it did, such as “Added 48
-audiobooks from Children’s Classics. 2 were already in your list.” The
-books stream, so nothing starts a pile of downloads. The same command is
-in Quill Radio.</p></li>
+From &gt; Add an Audiobook Collection… (Ctrl+Alt+F9) adds a set of free
+audiobooks from LibriVox, such as Children’s Classics, Mystery and
+Detective, or Science Fiction. Each book becomes a podcast, with one
+episode for each chapter, in a folder named after the collection under
+Audiobooks. Cast says how many books it is about to add before it adds
+them, skips any you already follow, and then says what it did, such as
+“Added 48 audiobooks from Children’s Classics. 2 were already in your
+list.” The books stream, so nothing starts a pile of downloads. The same
+command is in Quill Radio.</p></li>
 <li><p><strong>About recommends QuillVille.</strong> When QuillVille is
 not on this computer, Help &gt; About says that QuillVille installs and
 updates the whole QUILL family in one place, and a Get QuillVille button
@@ -518,9 +559,10 @@ never starts a second voice over your screen reader.</p></li>
 </ul>
 <p>QUILL Cast 2.0 brings one window, every list from the keyboard, and a
 plain sentence whenever something happens. For a friendly tour, open
-<strong>Help &gt; Release Notes</strong> (Ctrl+Alt+R). This page is the
-full record. The newest work comes first, and the rest is grouped by
-subject, so you can move through it by heading.</p>
+<strong>Help &gt; News and Changes &gt; Release Notes</strong>
+(Ctrl+Alt+R). This page is the full record. The newest work comes first,
+and the rest is grouped by subject, so you can move through it by
+heading.</p>
 <p>Install 2.0 over the version you have. Your podcasts, folders, places
 in episodes, notes, bookmarks and settings all carry over.</p>
 <h3 id="f1-answers-for-every-control-2026-12-23">F1 answers for every
@@ -565,7 +607,7 @@ Commands and context pins use the Command Palette registry and are saved
 in named layouts.</p>
 <h3 id="personalize-a-places-view-2026-12-22">Personalize a place’s view
 (2026-12-22)</h3>
-<p>View &gt; Arrange &gt; Place View Details saves count and
+<p>View &gt; Layout &gt; Place View Details saves count and
 move-position preferences with the library. Episode-list views choose
 their own sort, folder/show/day (or flat) grouping, finished-episode
 filter, and short or long date and duration wording. Place Columns
@@ -575,12 +617,12 @@ names are supported. Speak in Column Order restores the default. Go To
 honors the place’s count and position preferences.</p>
 <h3 id="send-an-episode-to-quill-converter-for-auphonic-2026-12-21">Send
 an episode to Quill Converter for Auphonic (2026-12-21)</h3>
-<p><strong>Episode &gt; Process with Auphonic in Quill
-Converter…</strong> (<strong>Alt+Shift+Q</strong>) puts the selected
-downloaded episodes in Quill Converter’s queue, in list order. Cast
-uploads nothing. Quill Converter asks before every upload. Cast sends
-nothing while <strong>Auphonic (beta)</strong> is off in Quill Converter
-or in Safe Mode, and says how to turn it on.</p>
+<p><strong>Episode &gt; Share and Send &gt; Process with Auphonic in
+Quill Converter…</strong> (<strong>Alt+Shift+Q</strong>) puts the
+selected downloaded episodes in Quill Converter’s queue, in list order.
+Cast uploads nothing. Quill Converter asks before every upload. Cast
+sends nothing while <strong>Auphonic (beta)</strong> is off in Quill
+Converter or in Safe Mode, and says how to turn it on.</p>
 <h3
 id="favorites-collections-and-shortcuts-in-places-2026-12-19">Favorites,
 collections and shortcuts in Places (2026-12-19)</h3>
@@ -736,10 +778,11 @@ background on this computer in any QuillVille app, such as a recording
 being transcribed or a speech model downloading. Enter opens the
 family’s Progress window, and the cell’s menu (Shift+F10) has
 <strong>Say Progress</strong>.</p></li>
-<li><p><strong>Help &gt; Progress…</strong> (Ctrl+Shift+PageUp) and
-<strong>Help &gt; Say Progress</strong> (Ctrl+Shift+PageDown), beside
-Activity: the family’s keys, as in QUILL, QUILL Lite, QUILL Transcribe
-and Quill Radio.</p></li>
+<li><p><strong>Help &gt; Messages and Progress &gt; Progress…</strong>
+(Ctrl+Shift+PageUp) and <strong>Help &gt; Messages and Progress &gt; Say
+Progress</strong> (Ctrl+Shift+PageDown), beside Activity: the family’s
+keys, as in QUILL, QUILL Lite, QUILL Transcribe and Quill
+Radio.</p></li>
 </ul>
 <h4 id="the-menus-rearranged-so-none-is-a-long-walk">The menus,
 rearranged so none is a long walk</h4>
@@ -916,21 +959,22 @@ folder paths as an expandable tree. Switch back to <strong>Flat
 List</strong> at any time. <strong>Filter episodes</strong> narrows the
 view by episode or podcast name. Neither the view nor the filter changes
 what plays next.</li>
-<li><strong>Downloads &gt; Download Queue Order…</strong> lists the
-downloads still waiting, in the order they will start. <strong>Move
-Up</strong> (Alt+U), <strong>Move Down</strong> (Alt+D) and <strong>Move
-to Front</strong> (Alt+F), also on the row’s menu, change what downloads
-next, and Cast says the new place. <strong>Refresh</strong> is Alt+R; it
-had shared Alt+F with Move to Front, so Alt+F only cycled between the
-two. A download already running carries on, and one you paused stays
-paused. The Play Queue is not changed.</li>
+<li><strong>Tools &gt; Downloads &gt; Download Queue Order…</strong>
+lists the downloads still waiting, in the order they will start.
+<strong>Move Up</strong> (Alt+U), <strong>Move Down</strong> (Alt+D) and
+<strong>Move to Front</strong> (Alt+F), also on the row’s menu, change
+what downloads next, and Cast says the new place.
+<strong>Refresh</strong> is Alt+R; it had shared Alt+F with Move to
+Front, so Alt+F only cycled between the two. A download already running
+carries on, and one you paused stays paused. The Play Queue is not
+changed.</li>
 <li><strong>Copy podcast folder structure to Inbox</strong>, in
 Preferences &gt; The Inbox, files each newly arriving Inbox episode
 under a copy of its podcast’s folders. It starts off, and turning it on
 or off never moves what is already there.</li>
-<li><strong>View &gt; Library and Inbox &gt; Inbox Folder Mode</strong>
-shows the Inbox as its own folder tree; Right and Left Arrow open and
-close folders. Uncheck it for one list.</li>
+<li><strong>Folder &gt; Inbox Folder Mode</strong> shows the Inbox as
+its own folder tree; Right and Left Arrow open and close folders.
+Uncheck it for one list.</li>
 <li><strong>Filter episodes</strong>, just above the Inbox list, narrows
 the Inbox by episode title or podcast name as you type. In the tree it
 keeps the matches and the folders they are in. Clear it to see
@@ -1002,7 +1046,7 @@ finds it</h4>
 working without saying where the show went. Cast now goes looking for
 it.</p>
 <ul>
-<li><strong>Podcasts &gt; Review Feed Repairs…</strong>
+<li><strong>Podcasts &gt; Feed Tools &gt; Review Feed Repairs…</strong>
 (Ctrl+Alt+Shift+O) lists every podcast whose feed has stopped working,
 with what Cast found for each: a new address and how sure Cast is, or
 that it found nothing and the show may have ended.</li>
@@ -1129,9 +1173,9 @@ slow or busy is left to the refreshes.</li>
 episode’s download has failed, its row’s context menu (Applications key
 or Shift+F10) in the main window and in the Podcast Manager has
 <strong>Copy Details</strong>, and so does a Download row in Help &gt;
-Recent Problems, as a button and on the row’s own menu. It copies a
-short note to paste into a message to support: what Cast said, the
-podcast and episode, the name of the server, the time and Cast’s
+Support &gt; Recent Problems, as a button and on the row’s own menu. It
+copies a short note to paste into a message to support: what Cast said,
+the podcast and episode, the name of the server, the time and Cast’s
 version. Never a full address, a user name or a password. Cast says
 “Details copied”.</li>
 </ul>
@@ -1210,10 +1254,11 @@ over it, and <strong>Skip &gt; Stop Skipping Any</strong> to clear those
 marks. Changing episodes clears them too.</li>
 <li><strong>Clips</strong>: in Now Playing, press <code>[</code> for the
 start and <code>]</code> for the end (outside a text field). Back in the
-main window, <strong>Episode &gt; Make Clip…</strong> lets you adjust
-the times, and <strong>Episode &gt; Clips…</strong> lists what you
-saved. If they are missing, turn on <strong>Transcripts and
-chapters</strong> in View &gt; Customize Features.</li>
+main window, <strong>Episode &gt; Clips &gt; Make Clip…</strong> lets
+you adjust the times, and <strong>Episode &gt; Clips &gt;
+Clips…</strong> lists what you saved. If they are missing, turn on
+<strong>Transcripts and chapters</strong> in View &gt; Customize
+Features.</li>
 <li><strong>Every key does one thing, even with every feature
 on.</strong> Three keys were each shown beside two commands, so one of
 the pair never worked. Chapter List keeps <strong>Ctrl+Alt+L</strong>
@@ -1431,16 +1476,17 @@ Updates</strong> opens the waiting update at once. On Beta and Dev,
 “Update downloaded” is written on the status bar instead of spoken.</p>
 <h3 id="a-linked-document-made-accessible-2026-11-21">A linked document,
 made accessible (2026-11-21)</h3>
-<p>Episode &gt; Convert Linked Document with Scribe for Documents…
-(Alt+Shift+F6) finds the links in the selected episode’s show notes that
-point straight at a PDF or another document, and sends the one you
-choose to Scribe for Documents, which rebuilds it as accessible Word,
-HTML, EPUB, DAISY, MP3 or braille. With one link the Convert dialog
-opens at once; with several, a list asks which. The result opens in
-QUILL, or QUILL Lite, from Conversions on This Computer. The Tools
-menu’s Scribe for Documents submenu holds Conversions on This Computer,
-Documents in My Scribe Account, Scribe Status, Repeat Last Scribe
-Message and Scribe for Documents Options, on Alt+Shift+F7 to F11.</p>
+<p>Episode &gt; Share and Send &gt; Convert Linked Document with Scribe
+for Documents… (Alt+Shift+F6) finds the links in the selected episode’s
+show notes that point straight at a PDF or another document, and sends
+the one you choose to Scribe for Documents, which rebuilds it as
+accessible Word, HTML, EPUB, DAISY, MP3 or braille. With one link the
+Convert dialog opens at once; with several, a list asks which. The
+result opens in QUILL, or QUILL Lite, from Conversions on This Computer.
+The Tools menu’s Scribe for Documents submenu holds Conversions on This
+Computer, Documents in My Scribe Account, Scribe Status, Repeat Last
+Scribe Message and Scribe for Documents Options, on Alt+Shift+F7 to
+F11.</p>
 <h3 id="the-newest-choice-is-the-one-saved-2026-11-20">The newest choice
 is the one saved (2026-11-20)</h3>
 <p>A listening record still waiting to be saved could be written after a
@@ -1526,12 +1572,12 @@ let the download carry on from where it stopped, how many downloads were
 running, and the free space.</li>
 </ul>
 <h3 id="earlier-in-20">Earlier in 2.0</h3>
-<p>The release notes (Help &gt; Release Notes, Ctrl+Alt+R) describe 2.0
-for listeners. The changes below are grouped by subject, so you can move
-through them by heading: the main window, listening, sound and volume,
-your library, feeds, dictation and AI, help and notifications,
-Preferences and keys, updates and installing, and speed and
-reliability.</p>
+<p>The release notes (Help &gt; News and Changes &gt; Release Notes,
+Ctrl+Alt+R) describe 2.0 for listeners. The changes below are grouped by
+subject, so you can move through them by heading: the main window,
+listening, sound and volume, your library, feeds, dictation and AI, help
+and notifications, Preferences and keys, updates and installing, and
+speed and reliability.</p>
 <h3
 id="finishing-an-episode-means-finishing-it-and-earshots-latest-ideas-2026-11-15">Finishing
 an episode means finishing it, and Earshot’s latest ideas
@@ -1663,17 +1709,17 @@ licence. Choose in the Sound Scheme window of QUILL or QUILL Lite, or in
 QUILL’s setup wizard, and QUILL Cast plays it from the next time it
 starts. Anything it has no sound for stays quiet, or is spoken
 instead.</p></li>
-<li><p><strong>Find and Follow</strong> [2026-11-01]. AI &gt; Find and
-Follow (Ctrl+F3) takes a request in plain words, such as “find a podcast
-about birds, follow it and put it in a Nature folder”, and carries it
-out with Cast’s own directory search, follow, folder and Play Queue
-code. Reading what you follow never asks; following, making a folder,
-moving a podcast and queueing an episode each ask first, and the first
-three show the change as text before anything happens. It never
-unfollows, deletes or downloads. It needs My GitHub Copilot or Codex;
-with another AI the row says “(needs Copilot or Codex)” and nothing is
-sent. Build Me a Listening Run’s access key is now B, to make
-room.</p></li>
+<li><p><strong>Find and Follow</strong> [2026-11-01]. AI &gt; My
+Podcasts &gt; Find and Follow (Ctrl+F3) takes a request in plain words,
+such as “find a podcast about birds, follow it and put it in a Nature
+folder”, and carries it out with Cast’s own directory search, follow,
+folder and Play Queue code. Reading what you follow never asks;
+following, making a folder, moving a podcast and queueing an episode
+each ask first, and the first three show the change as text before
+anything happens. It never unfollows, deletes or downloads. It needs My
+GitHub Copilot or Codex; with another AI the row says “(needs Copilot or
+Codex)” and nothing is sent. Build Me a Listening Run’s access key is
+now B, to make room.</p></li>
 <li><p><strong>Choose Your AI and Ask</strong> [2026-11-01]. Cast keeps
 its own AI choice, with the five rows the editors have; <strong>Choose
 Your AI</strong> is Ctrl+Shift+F8, <strong>Which AI Am I Using</strong>
@@ -1732,7 +1778,7 @@ Queue, Downloads, Notifications and Podcasts) beside the place you are
 in, and the show notes of the episode you are on one Tab away. The
 Podcast Manager, the Play Queue, Downloads and Continue Listening
 windows are places now. Reorder, hide and rename places, or choose them
-in View &gt; Places (Ctrl+Shift+G).</li>
+in Go &gt; Places (Ctrl+Shift+G).</li>
 <li><strong>Now Playing (Ctrl+2)</strong>, with a position slider,
 chapters, the sleep timer, the show notes and a note of your own.
 <strong>Episode &gt; Player Information… (Ctrl+I)</strong> has a menu
@@ -1767,12 +1813,12 @@ and episode lists keep their letter typeahead; holding Shift+Right to
 scan works in the Now Playing window, with the other player keys. This
 fixes C announcing “Nothing is playing” when trying to jump to a
 podcast.</li>
-<li><strong>Help &gt; Keyboard Shortcuts… and Tools &gt; Global
-Hotkeys…</strong> The same Keyboard Manager and Global Hotkeys manager
-QUILL uses, scoped to QUILL Cast’s own commands. A new <strong>Show/Hide
-QUILL Cast to the Tray</strong> command can be given a system-wide key
-(Ctrl+Alt+Shift+F12 by default) so the window tucks away or comes back
-even when another program has focus.</li>
+<li><strong>Help &gt; Keyboard Help &gt; Keyboard Shortcuts… and Tools
+&gt; Global Hotkeys…</strong> The same Keyboard Manager and Global
+Hotkeys manager QUILL uses, scoped to QUILL Cast’s own commands. A new
+<strong>Show/Hide QUILL Cast to the Tray</strong> command can be given a
+system-wide key (Ctrl+Alt+Shift+F12 by default) so the window tucks away
+or comes back even when another program has focus.</li>
 </ul>
 <h4 id="a-first-time-listener-is-welcomed">A first-time listener is
 welcomed</h4>
@@ -2000,13 +2046,13 @@ say when asked – 42 controls now answer with the same sentence they
 announce.</p>
 <h3 id="your-library">Your library</h3>
 <ul>
-<li><strong>View &gt; Library and Inbox &gt; Rearrange Library and
-Inbox… (Ctrl+Shift+R).</strong> Folders first, folders only, podcasts
-only, or all together by name; five ways to sort podcasts and folders
-each; folders open or closed; what the counts say; and whether empty
-folders are listed. Each choice takes effect as you make it. The Inbox
-can list your folders first, or only your folders. The same choices are
-in a new Preferences section, <strong>The library</strong>.</li>
+<li><strong>Folder &gt; Rearrange Library and Inbox…
+(Ctrl+Shift+R).</strong> Folders first, folders only, podcasts only, or
+all together by name; five ways to sort podcasts and folders each;
+folders open or closed; what the counts say; and whether empty folders
+are listed. Each choice takes effect as you make it. The Inbox can list
+your folders first, or only your folders. The same choices are in a new
+Preferences section, <strong>The library</strong>.</li>
 <li><strong>Copy a podcast to another folder without following it
 twice.</strong> Folder copies share one subscription, episode list,
 listening history and downloads. Move changes the selected placement.
@@ -2149,11 +2195,11 @@ number of days, Until finished or a number of days, Always, and Max
 kept), and your own hands outrank them: Keep This Item, Remove from
 Lineup into Removed Items, Recently Left with reasons, Bring Back, Why
 Is This Here and Undo. Lineups are shared, so the same ones appear in
-both apps and both can edit them at once. Open it with View &gt;
-Lineups… (Ctrl+U, the same key as in Quill Radio), Go To or the Command
-Palette; Add to Lineup… is on every episode and podcast menu and is a
-Quick Action. Playing an episode puts it and the Lineup’s later episodes
-at the front of the Play Queue and plays it, so the queue carries on by
+both apps and both can edit them at once. Open it with Go &gt; Lineups…
+(Ctrl+U, the same key as in Quill Radio), Go To or the Command Palette;
+Add to Lineup… is on every episode and podcast menu and is a Quick
+Action. Playing an episode puts it and the Lineup’s later episodes at
+the front of the Play Queue and plays it, so the queue carries on by
 itself; stations, YouTube and Local Media are sent to Quill Radio. Start
 Here (Ctrl+Alt+H) opens a Lineup when Cast starts. A Customize Features
 area, QUILL Lineups, under Playing; Lineups are in Cast’s backup. User
@@ -2290,7 +2336,7 @@ never trimmed at all – anything you have started, anything in the Play
 Queue, and anything you filed into an Inbox folder by hand. That
 distinction is the difference between a helpful cap and losing your
 place.</li>
-<li><strong>Downloads</strong> (View &gt; Downloads, Ctrl+D) is a place
+<li><strong>Downloads</strong> (Go &gt; Downloads, Ctrl+D) is a place
 listing every downloaded episode. Delete there removes the downloaded
 copy, and the episode still streams.</li>
 <li><strong>Two automatic storage rules</strong>, both off by default:
@@ -2640,13 +2686,14 @@ Chapters. Every suggestion is reviewed before anything changes.</li>
 </ul>
 <h3 id="help-notifications-and-undo">Help, notifications and undo</h3>
 <ul>
-<li><strong>Help &gt; What’s New (Ctrl+Shift+F1)</strong> opens this
-changelog in your browser, as a web page. Every standalone Quill app has
-the same row on the same key; the release notes stay on Help &gt;
-Release Notes (Ctrl+Alt+R).</li>
-<li><strong>Help &gt; Notifications… says how many are unread</strong>,
-such as “Notifications (3 new)…”, read again each time the Help menu
-opens. Shared with Quill Radio.</li>
+<li><strong>Help &gt; News and Changes &gt; What’s New
+(Ctrl+Shift+F1)</strong> opens this changelog in your browser, as a web
+page. Every standalone Quill app has the same row on the same key; the
+release notes stay on Help &gt; News and Changes &gt; Release Notes
+(Ctrl+Alt+R).</li>
+<li><strong>Help &gt; Messages and Progress &gt; Notifications… says how
+many are unread</strong>, such as “Notifications (3 new)…”, read again
+each time the Help menu opens. Shared with Quill Radio.</li>
 <li><strong>Notifications</strong> as a place, a status-bar cell and a
 window, with Play Now and Add to Queue on a new-episode notice, and one
 sentence at launch about what came in overnight.</li>
@@ -2676,23 +2723,23 @@ Ctrl+Z still takes back the newest, and the one before when pressed
 again. Quill Radio has the same list.</li>
 <li><strong>The user guide now matches the menus a new install
 shows.</strong> Three things it taught were wrong, and are fixed.
-<strong>New Folder</strong> is <strong>Ctrl+Shift+E</strong> (Podcasts
+<strong>New Folder</strong> is <strong>Ctrl+Shift+E</strong> (Folder
 &gt; New Folder…); the guide said Ctrl+Shift+F, which does nothing in
 Cast. The two <strong>Spotify</strong> rows, Connect to Spotify…
 (Ctrl+Alt+S) and Browse Spotify Podcasts… (Ctrl+Alt+V), are on the menus
-from the start (now Podcasts &gt; Spotify); the guide said they stayed
-hidden until you redeemed an unlock code, and no code is needed. And
-every <strong>Advanced row</strong> the guide teaches, such as Back Up
-My Podcasts, Restore from a Backup, Export My Data, Clear All Podcast
-Data, Free Up Space, Run Housekeeping Now, Media Tools, Get FFmpeg and
-Redeem Unlock Code, now says it is one. The guide also says plainly what
-was always true: an Advanced row’s key belongs to its menu row, so it
-works only while <strong>View &gt; Interface Profiles</strong>
-(Ctrl+Alt+Shift+G) is set to Advanced. For example, in Simple mode
-Ctrl+Alt+Shift+B does nothing; press Ctrl+Shift+P for the Command
-Palette, type “back up” and press Enter instead, or choose Advanced in
-Interface Profiles and press it again. The guide now matches Cast’s real
-menus, in both modes.</li>
+from the start (now Podcasts &gt; Add From, in the Advanced profile);
+the guide said they stayed hidden until you redeemed an unlock code, and
+no code is needed. And every <strong>Advanced row</strong> the guide
+teaches, such as Back Up My Podcasts, Restore from a Backup, Export My
+Data, Clear All Podcast Data, Free Up Space, Run Housekeeping Now, Media
+Tools, Get FFmpeg and Redeem Unlock Code, now says it is one. The guide
+also says plainly what was always true: an Advanced row’s key belongs to
+its menu row, so it works only while <strong>View &gt; Interface
+Profiles</strong> (Ctrl+Alt+Shift+G) is set to Advanced. For example, in
+Simple mode Ctrl+Alt+Shift+B does nothing; press Ctrl+Shift+P for the
+Command Palette, type “back up” and press Enter instead, or choose
+Advanced in Interface Profiles and press it again. The guide now matches
+Cast’s real menus, in both modes.</li>
 <li><strong>Every Advanced command is in the Command Palette, as the
 guide always said.</strong> Simple menus leave the Advanced rows off,
 and the guide promised the Command Palette (Ctrl+Shift+P) still reaches
@@ -2753,13 +2800,13 @@ you: if marking a show played fired your delete-after-play rule, the
 undo brings those files back too. It is one step, not a stack, and where
 something cannot come back (a private feed’s stored password is deleted
 deliberately) the offer says so in the same breath.</p></li>
-<li><p><strong>Help &gt; Recent Problems.</strong> Feeds that failed and
-downloads that died, each with its reason, its time, and a Retry.
-Announcements are transient by design, which is right until the sentence
-you needed went past while you were in another window or asleep; that
-was the single place this app was not screen-reader-first. A feed
-failing on each of six checks reads as one row with a fresh time, but a
-<em>different</em> reason gets its own row. Copy All is for a bug
+<li><p><strong>Help &gt; Support &gt; Recent Problems.</strong> Feeds
+that failed and downloads that died, each with its reason, its time, and
+a Retry. Announcements are transient by design, which is right until the
+sentence you needed went past while you were in another window or
+asleep; that was the single place this app was not screen-reader-first.
+A feed failing on each of six checks reads as one row with a fresh time,
+but a <em>different</em> reason gets its own row. Copy All is for a bug
 report: addresses and error messages, never passwords. Nothing leaves
 this computer.</p></li>
 <li><p><strong>Quiet hours (Tools, Ctrl+Alt+Shift+Z).</strong> A window
@@ -2888,11 +2935,11 @@ reaches the window.</li>
 <li><strong>Cast’s own show and hide key</strong> is Ctrl+Alt+Shift+F12,
 so it no longer takes Ctrl+Alt+Shift+Q, QUILL’s show and hide key, while
 Cast runs.</li>
-<li><strong>Podcasts &gt; Restore from a Backup (an Advanced row) moves
-from Ctrl+Alt+Shift+R to Ctrl+Alt+F12</strong>, the key QUILL and QUILL
-Lite give Restore Settings. Ctrl+Alt+Shift+R is Quill Radio’s
-system-wide show and hide key, so with Radio running, Restore never
-fired.</li>
+<li><strong>Podcasts &gt; Backup and Transfer &gt; Restore from a Backup
+(an Advanced row) moves from Ctrl+Alt+Shift+R to Ctrl+Alt+F12</strong>,
+the key QUILL and QUILL Lite give Restore Settings. Ctrl+Alt+Shift+R is
+Quill Radio’s system-wide show and hide key, so with Radio running,
+Restore never fired.</li>
 <li>Quill Cast’s QuillVille row in the other apps is now
 Ctrl+Alt+Shift+F12, Cast’s own show and hide key, so the launcher and
 the hotkey are one key.</li>
@@ -3001,7 +3048,7 @@ written for QUILL Cast appear. A sample Quillin that comes with Cast
 signs in to a private, subscriber-only feed. Off in Safe Mode;
 third-party Quillins stay disabled in this release.</li>
 <li><strong>Spotify podcasts (experimental).</strong> Play
-Spotify-hosted podcasts from Podcasts &gt; Spotify. It needs a Spotify
+Spotify-hosted podcasts from Podcasts &gt; Add From. It needs a Spotify
 Premium account and your own Spotify Client ID, and it is off in Safe
 Mode. Spotify audio is copy-protected, so an episode plays but cannot be
 downloaded. See the User Guide.</li>
@@ -3127,12 +3174,13 @@ had.</li>
 an equalizer preset (Flat/Bass Boost/Voice Clarity/Podcast), a
 compressor (“Even Out Volume”), and Smart Speed (trims silence between
 words/sentences during playback) – applied live via ffmpeg, no new audio
-engine, no new install step. Off by default; needs FFmpeg (Help &gt; Get
-FFmpeg…, now an Advanced row). Full seek/scrub-bar support while
-enhanced, not a degraded mode. Distinct from the existing download-time
-silence trim (which permanently shortens the saved file’s
-leading/trailing silence once); Smart Speed is a live, reversible,
-mid-episode filter you can toggle on any episode at any time.</li>
+engine, no new install step. Off by default; needs FFmpeg (Help &gt;
+Advanced Help &gt; Get FFmpeg…, now an Advanced row). Full
+seek/scrub-bar support while enhanced, not a degraded mode. Distinct
+from the existing download-time silence trim (which permanently shortens
+the saved file’s leading/trailing silence once); Smart Speed is a live,
+reversible, mid-episode filter you can toggle on any episode at any
+time.</li>
 <li>Download All Episodes and Remove All Episodes, on every show’s
 context menu (Podcast Manager and the main library tree alike): Download
 All queues everything not already downloaded or in progress; Remove All
@@ -3156,7 +3204,8 @@ button, Mute/Unmute.</li>
 entry.</li>
 <li>Downloads now auto-reconnect on a dropped connection, configurable
 in Podcast Settings.</li>
-<li>Help &gt; Get FFmpeg… safety net (now an Advanced row).</li>
+<li>Help &gt; Advanced Help &gt; Get FFmpeg… safety net (now an Advanced
+row).</li>
 <li>Automatic Check for Updates: a throttled, silent check once a day on
 launch – quiet unless a real update is found.</li>
 <li>Preferences… (Ctrl+,): a small dialog for Resume Last Episode on

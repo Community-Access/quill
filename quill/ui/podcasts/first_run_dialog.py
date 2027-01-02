@@ -39,6 +39,7 @@ FIRST_RUN_PLACES: tuple[str, ...] = (
     "continue_listening",
     "favorites",
     "podcasts",
+    launch_place.INBOX_THEN_QUEUE,
 )
 
 _WORDS = (
@@ -93,6 +94,7 @@ class FirstRunDialog:
         self._place.SetHelpText(
             "Which place has focus each time QUILL Cast opens. What is new lands on the "
             "Inbox when anything is waiting, else Continue Listening, else Podcasts. "
+            "Inbox, then Play Queue opens the queue once the Inbox is empty. "
             "You can change it later in Preferences."
         )
         current = launch_view if launch_view in self._places else launch_place.AUTOMATIC
@@ -212,7 +214,10 @@ def maybe_run_first_run(host: Any) -> bool:
         def _land(value: str) -> None:
             if settings is None:
                 return
+            if value == settings.default_launch_view:
+                return
             settings.default_launch_view = value
+            launch_place.remember_choice(library)
             save = getattr(host, "_save_podcast_library", None)
             if callable(save):
                 save()

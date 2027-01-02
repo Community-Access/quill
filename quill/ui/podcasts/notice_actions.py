@@ -77,7 +77,11 @@ def add_to_queue(host: Any, notice: Any) -> bool:
         return False
     show, episode = live
     _mark_read(notice)
-    if not queue_ops.add_to_queue(host._podcast_library, show.id, episode.guid):
+    from quill.ui.podcasts.queue_from_inbox import listener_adds
+
+    with listener_adds(host, host._podcast_library):
+        queued = queue_ops.add_to_queue(host._podcast_library, show.id, episode.guid)
+    if not queued:
         host._announce(f"{episode.title} is already in the Play Queue.")
         return False
     host._save_podcast_library()

@@ -77,12 +77,16 @@ class CastLineupsHost(LineupsHost):
         if library is None or not episodes:
             return
         items = [QueueItem(*split_key(ref)) for ref in episodes]
-        apply_lineup(
-            library, Playlist(id="lineup-play", name="this lineup", kind="manual", items=items)
-        )
+        from quill.ui.podcasts.queue_from_inbox import listener_adds, show_result
+
+        with listener_adds(self.app, library) as added:
+            apply_lineup(
+                library, Playlist(id="lineup-play", name="this lineup", kind="manual", items=items)
+            )
         save = getattr(self.app, "_save_podcast_library", None)
         if callable(save):
             save()
+        show_result(self.app, added)
 
     def _hand_to_radio(self, lineup: Lineup, refs: list[ItemRef]) -> str:
         """Hand stations and videos to Quill Radio: one sentence, and a true one.
@@ -122,15 +126,19 @@ class CastLineupsHost(LineupsHost):
         episodes = [ref for ref in refs if ref.kind == KIND_EPISODE]
         if library is None or not episodes:
             return "Play Next and Up Next work on episodes in Quill Cast."
-        for ref in reversed(episodes) if not at_end else episodes:
-            show_id, guid = split_key(ref)
-            if at_end:
-                queue.add_to_queue(library, show_id, guid, reason="a lineup")
-            else:
-                queue.play_next(library, show_id, guid)
+        from quill.ui.podcasts.queue_from_inbox import listener_adds, show_result
+
+        with listener_adds(self.app, library) as added:
+            for ref in reversed(episodes) if not at_end else episodes:
+                show_id, guid = split_key(ref)
+                if at_end:
+                    queue.add_to_queue(library, show_id, guid, reason="a lineup")
+                else:
+                    queue.play_next(library, show_id, guid)
         save = getattr(self.app, "_save_podcast_library", None)
         if callable(save):
             save()
+        show_result(self.app, added)
         count = len(episodes)
         where = "at the end of the queue" if at_end else "next in the queue"
         return f"{count} episode{'s' if count != 1 else ''} {where}."

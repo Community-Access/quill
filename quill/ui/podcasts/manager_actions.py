@@ -21,6 +21,7 @@ Mixed into ``PodcastManagerDialog``; touches only attributes that class owns.
 
 from __future__ import annotations
 
+from quill.core.podcasts.inbox import in_inbox
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.sorting import sort_episodes
 
@@ -72,7 +73,9 @@ class ManagerActionsMixin:
         # actually needed, and the one it did not have. Offered only when
         # something in the selection is routed there, since filing an episode
         # of a show that never reaches the Inbox files it nowhere.
-        if area_on(self, "inbox") and any(show.route_to_inbox for _index, show, _episode in rows):
+        if area_on(self, "inbox") and any(
+            in_inbox(self._library, show) for _index, show, _episode in rows
+        ):
             file_item = menu.Append(wx.ID_ANY, f"F&ile {count} Episodes to Inbox Folder...")
             menu.Bind(wx.EVT_MENU, lambda _e: self._on_bulk_file_to_inbox(), file_item)
         if area_on(self, "playlists"):
@@ -85,14 +88,17 @@ class ManagerActionsMixin:
 
     def _on_bulk_queue(self) -> None:
         from quill.core.podcasts import queue as queue_ops
+        from quill.ui.podcasts.queue_from_inbox import listener_adds, show_result
 
         rows = self._selected_rows()
-        added = sum(
-            1
-            for _index, show, episode in rows
-            if queue_ops.add_to_queue(self._library, show.id, episode.guid)
-        )
+        with listener_adds(self, self._library) as from_inbox:
+            added = sum(
+                1
+                for _index, show, episode in rows
+                if queue_ops.add_to_queue(self._library, show.id, episode.guid)
+            )
         self._on_library_changed()
+        show_result(self, from_inbox)
         skipped = len(rows) - added
         message = f"Added {added} episode(s) to the Play Queue"
         if skipped:
@@ -171,7 +177,7 @@ class ManagerActionsMixin:
         rows = [
             (show, episode)
             for _index, show, episode in self._selected_rows()
-            if show.route_to_inbox
+            if in_inbox(self._library, show)
         ]
         if not rows:
             self._announce("None of those podcasts route to the Inbox.")

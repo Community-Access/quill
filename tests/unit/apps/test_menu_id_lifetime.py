@@ -85,6 +85,41 @@ class Pool:
         self.check(menu)
 
 
+class Row:
+    """One wx.MenuItem. It points at its menu weakly, so dropping the menu frees the ids."""
+
+    def __init__(self, key, auto, label, menu):
+        self.key, self.auto, self.label = key, auto, label
+        self.home = weakref.ref(menu)
+        self.child = None
+
+    def GetItemLabel(self):
+        return self.label
+
+    def GetItemLabelText(self):
+        return self.label.replace("&", "").split("\t")[0]
+
+    def SetItemLabel(self, text):
+        self.label = text
+
+    def GetHelp(self):
+        return ""
+
+    def GetId(self):
+        return self.key
+
+    def IsSeparator(self):
+        return not self.label
+
+    def GetSubMenu(self):
+        return self.child
+
+    def GetMenu(self):
+        return self.home()
+
+    Check = Enable = SetHelp = nop
+
+
 class Menu:
     """Minimal wx menu or frame event table, with numeric dispatch and real teardown."""
 
@@ -95,34 +130,42 @@ class Menu:
         self.destroyed = False
         self.bar = None
 
-    def Append(self, item, label, *args, **kwargs):
+    def Append(self, item, label="", *args, **kwargs):
         # ID_ANY menu items own their automatically assigned native IDs.
+        if isinstance(item, Row):  # a row Remove() gave back, as wx lets one be moved
+            return self._take(item)
         auto = wx.NewIdRef() if item == wx.ID_ANY else None
         key = int(auto or item)
-        row = NS(
-            GetItemLabel=lambda: label,
-            GetItemLabelText=lambda: label.replace("&", "").split("\t")[0],
-            Check=nop,
-            Enable=nop,
-            SetHelp=nop,
-            SetItemLabel=nop,
-            GetId=lambda: key,
-            auto=auto,
-            IsSeparator=lambda: not label,
-            GetSubMenu=lambda: None,
-        )
+        row = Row(key, auto, label, self)
         self.rows.append(row)
+        return row
+
+    def _take(self, row):
+        row.home = weakref.ref(self)
+        self.rows.append(row)
+        if row.child is not None:
+            self.children.append(row.child)
+        return row
+
+    def Remove(self, row):
+        self.rows.remove(row)
+        if row.child is not None:
+            self.children.remove(row.child)
+        row.home = nop
         return row
 
     AppendCheckItem = AppendRadioItem = Append
 
     def AppendSubMenu(self, child, label, *args, **kw):
         self.children.append(child)
-        return self.Append(wx.ID_ANY, label)
+        row = self.Append(wx.ID_ANY, label)
+        row.child = child
+        return row
 
     def Insert(self, position, item, label, child):
         self.children.append(child)
         row = self.Append(item, label)
+        row.child = child
         self.rows.insert(position, self.rows.pop())
         return row
 
@@ -161,6 +204,9 @@ class Menu:
         if isinstance(item, int):
             item = next(row for row in self.rows if row.GetId() == item)
         self.rows.remove(item)
+        if item.child is not None:
+            self.children.remove(item.child)
+            item.child.Destroy()
 
     def GetTitle(self):
         return "Test"
@@ -208,6 +254,9 @@ class Bar:
 
     def GetMenu(self, index):
         return self.entries[index][1]
+
+    def Remove(self, index):
+        return self.entries.pop(index)[1]
 
     def Destroy(self):
         for _, menu in self.entries:
@@ -317,8 +366,15 @@ def cast(probe):
         show_status_bar=True,
     )
     host._podcast_library = NS(
-        settings=NS(places_layout="", episode_sort_mode="newest", show_sort_mode="title"),
+        settings=NS(
+            places_layout="",
+            episode_sort_mode="newest",
+            show_sort_mode="title",
+            default_launch_view="",
+            view_names={},
+        ),
         extra_settings={},
+        find_show=lambda _show_id: None,
     )
     host._windows = WindowManager(wx)
     host._save_podcast_history = nop
@@ -452,6 +508,7 @@ def test_cast_tray_and_library_tree(pool):
     assert pool.popups == 2000
 
 
+@pytest.mark.timeout(150)  # two thousand whole menu bars, for each of the two apps
 @pytest.mark.parametrize("build", [radio_bar, cast])
 def test_replacing_complete_bar_releases_only_the_old_generation(pool, build):
     host = build(pool)
@@ -470,8 +527,17 @@ def test_replacing_complete_bar_releases_only_the_old_generation(pool, build):
             host._reload_quillins_menu()
 
     bound(pool, host, update)
+
+    def every_row(menu):
+        for row in menu.rows:
+            yield row
+            if row.GetSubMenu() is not None:  # Cast keeps Quillins in a Tools submenu
+                yield from every_row(row.GetSubMenu())
+
     labels = {
-        row.GetItemLabel(): row.GetId() for _, menu in host.frame.bar.entries for row in menu.rows
+        row.GetItemLabel(): row.GetId()
+        for _, menu in host.frame.bar.entries
+        for row in every_row(menu)
     }
     host.frame.handlers[wx.EVT_MENU, labels["Quillin"]][0](None)
     assert calls == ["test.command"]
@@ -752,7 +818,6 @@ def test_cast_ai_menu_dispatch_survives_profile_switches(pool, monkeypatch):
     from quill.ui.podcasts.cast_ai_features import AI_FEATURE_ROWS
     from quill.ui.podcasts.cast_ai_host import AI_ROWS
 
-    monkeypatch.setattr(Bar, "Remove", lambda bar, index: bar.entries.pop(index)[1], raising=False)
     host = cast(pool)
     calls = []
     registered = Counter()

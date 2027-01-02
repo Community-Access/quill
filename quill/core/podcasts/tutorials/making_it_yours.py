@@ -30,11 +30,13 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Make a folder",
                 body=(
-                    "Once you follow more than a handful, folders help: News, Comedy, "
-                    "Long Drives, whatever suits you. New Folder, on the Podcasts "
-                    "menu, asks for a name. Folders live in the Podcasts place."
+                    "Folders start in the Standard profile, so choose Standard or "
+                    "Advanced under View, Interface Profiles for this lesson. Once you "
+                    "follow more than a handful, folders help: News, Comedy, Long "
+                    "Drives, whatever suits you. New Folder, on the Folder menu, asks "
+                    "for a name. Folders live in the Podcasts place."
                 ),
-                keys=("Ctrl+Shift+F",),
+                keys=("Ctrl+Shift+E",),
                 hear="The new folder, in Podcasts.",
             ),
             Step(
@@ -86,7 +88,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Keep a row at the top",
                 body=(
                     "Choose a podcast, folder, episode, playlist, place or Personal Audio "
-                    "recording. In Arrange, choose Pin to Top. Use Alt+Up or Alt+Down "
+                    "recording. In Arrange, under More Actions on its menu, choose Pin "
+                    "to Top. Use Alt+Up or Alt+Down "
                     "to move it among other pinned rows. Press Alt+Shift+End again to "
                     "unpin it. Ctrl+Z undoes an arrangement in this list. To protect "
                     "files from automatic cleanup, use Keep downloads under Storage in "
@@ -98,7 +101,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Save the arrangement as a layout",
                 body=(
-                    "Choose View, Arrange, Save Layout and call it Morning. Change a "
+                    "Saved layouts are in the Advanced profile. Choose View, Layout, "
+                    "Save Layout and call it Morning. Change a "
                     "place's column order and save another layout as Evening. Switch "
                     "Layout back to Morning and its columns return. Export Layout "
                     "writes Morning to a JSON file; Import Layout brings it back under "
@@ -109,10 +113,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Make a menu of your own commands",
                 body=(
-                    "View, My Commands, Edit My Commands opens an ordered list. Add two "
-                    "navigation commands, move the second earlier and confirm; My "
-                    "Commands shows them in that order. On a podcast row, press "
-                    "Shift+F10, open Arrange and choose Pin Context Command to put a "
+                    "In the Advanced profile, Tools, Edit My Commands opens an ordered "
+                    "list. Add two navigation commands, move the second earlier and "
+                    "confirm; My Commands, on the Tools menu, shows them in that order. "
+                    "On a podcast row, press Shift+F10, open More Actions, then "
+                    "Arrange, and choose Pin Context Command to put a "
                     "command first on that kind of row menu. Clear Context Command "
                     "Pins puts the menu back. A saved layout keeps both."
                 ),
@@ -133,7 +138,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Give one place its own view",
                 body=(
-                    "Open Downloads, then View, Arrange, Place View Details. Choose "
+                    "In the Advanced profile, open Downloads, then View, Layout, Place "
+                    "View Details. Choose "
                     "Title A to Z, group by publication day, long dates and length in "
                     "words, and turn Announce counts off. New Episodes keeps its own "
                     "view. Place Columns reorders the columns, Place Row Speech chooses "
@@ -167,6 +173,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Keep your favorites close",
                 body=(
+                    "Favorites start in the Standard profile. "
                     "Select one episode. Press Alt+Shift+G to add it to Favorites. "
                     "Press Alt+Shift+U, choose New Collection and type For the car. "
                     "Press Enter. Open Favorites with Alt+Shift+V. Press Enter on "
@@ -310,7 +317,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "podcasts you follow, folders, playlists, your place in each "
                     "episode, notes, statistics and bookmarks. It asks whether to "
                     "include downloads, and the answer starts on No. You will find it "
-                    "once you choose Advanced in Interface Profiles."
+                    "once you choose Standard or Advanced in Interface Profiles."
                 ),
                 keys=("Ctrl+Alt+Shift+B",),
                 hear="Cast telling you the backup is written.",

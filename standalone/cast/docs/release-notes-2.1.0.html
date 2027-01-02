@@ -259,8 +259,13 @@ you update.</p>
 you want to see.</li>
 <li>Press <strong>Ctrl+Alt+C</strong> to switch off what you never use,
 and get shorter menus.</li>
-<li>Press <strong>Shift+F10</strong> on a podcast and choose
-<strong>Play in This Order</strong>.</li>
+<li>Open the <strong>Inbox</strong> (<strong>Ctrl+Shift+I</strong>),
+press Space on what you want to hear, then press
+<strong>Shift+F10</strong> and choose <strong>Add Checked to Play
+Queue</strong>.</li>
+<li>Press <strong>Shift+F10</strong> on a podcast, then open
+<strong>More Actions &gt; Episodes</strong> and choose <strong>Play in
+This Order</strong>.</li>
 <li>Press <strong>Alt+Shift+T</strong> on an episode to turn it into
 text.</li>
 <li>Press <strong>Ctrl+Alt+Shift+F5</strong> to hear only the chapters
@@ -276,20 +281,20 @@ Profiles: Simple, Standard and Advanced</h3>
 shows. It is a view, not a limit: nothing is deleted, and nothing stops
 playing.</p>
 <ul>
-<li><strong>Simple</strong> is for listening. Places has five rows:
-Podcasts, New Episodes, Continue Listening, Play Queue and Downloads.
-Chapters, speed, skipping, the sleep timer, bookmarks, clips and
-transcripts all stay. The AI and Quillins menus, folder commands, Feed
-Check, Lineups, sharing and sound controls leave the menus. An episode’s
-own menu is short, with the rest under <strong>More
-Actions</strong>.</li>
+<li><strong>Simple</strong> is for listening. It has six places:
+Podcasts, Inbox, New Episodes, Continue Listening, Play Queue and
+Downloads. Chapters, speed, skipping, the sleep timer, bookmarks, notes
+and transcripts all stay. Nothing about favorites, folders, clips,
+backups or AI is on a menu.</li>
 <li><strong>Standard</strong> is for organizing as well. It adds every
-place, folders, Collections, Lineups, Feed Check, Personal Audio, Keep
-This Episode, Quick Actions and Choose Columns.</li>
-<li><strong>Advanced</strong> shows everything, including backups, OPML,
-AI, Quillins, statistics, sharing, sound controls and media tools.</li>
-<li><strong>Keep current experience</strong> leaves your menus as they
-were.</li>
+place, the Folder menu, favorites, Collections, Lineups, clips, episode
+filters, backups, OPML, statistics, sound controls and posting to
+Mastodon.</li>
+<li><strong>Advanced</strong> shows everything, including AI, saved
+layouts, Choose Columns, Quick Actions, feed tools, Spotify, Quillins
+and media tools.</li>
+<li><strong>Keep current experience</strong> keeps every row, place and
+button you had.</li>
 </ul>
 <p>To switch:</p>
 <ol type="1">
@@ -308,6 +313,39 @@ back. The command still has a name in the Command Palette
 (Ctrl+Shift+P).</p>
 <p>The user guide has a full section on each profile: who it is for,
 what stays, what goes and how to get something back.</p>
+<p>A profile does not change your settings, with one exception. The
+first time you choose Simple, Cast sends new episodes of every podcast
+to the Inbox. It does that only if you have never chosen an Inbox
+setting or marked a podcast for the Inbox, and it tells you. Moving to
+another profile does not change it back. The setting is in Preferences,
+under <strong>The Inbox</strong>.</p>
+<h3 id="shorter-menus-with-two-new-ones">Shorter menus, with two new
+ones</h3>
+<p>Every menu is now grouped, so there is less to arrow past. Every
+command is still there, with the same key.</p>
+<ul>
+<li><strong>Go</strong> (Alt+G) has Find, every place and Lineups.</li>
+<li><strong>Folder</strong> (Alt+F) has everything for folders, in
+Standard and Advanced.</li>
+<li><strong>Downloads</strong> and <strong>Quillins</strong> are inside
+Tools.</li>
+<li>Podcasts, View, Episode, Playback, AI and Help use short submenus.
+For example, backups and OPML are under <strong>Podcasts &gt; Backup and
+Transfer</strong>.</li>
+<li><strong>Unfollow This Podcast…</strong> is on the Podcasts
+menu.</li>
+</ul>
+<p>The menus you open with <strong>Shift+F10</strong> put the commands
+you use most first. The rest are under <strong>More Actions</strong>, in
+short submenus. Ctrl+1 to Ctrl+9 and your Quick Actions order work as
+before. To have one long list instead, turn on <strong>Full context
+menus</strong> in Customize Interface Profiles.</p>
+<p>Alt+G and Alt+F used to reach two things in the main window.
+<strong>Add to Favorites</strong> is now Alt+D, and <strong>Remove from
+Favorites</strong> is Alt+M. Now playing has no letter; press Ctrl+T to
+hear it.</p>
+<p>The user guide has a table, “Where did it go?”, for every row that
+moved.</p>
 <h3 id="your-own-profiles">Your own profiles</h3>
 <p><strong>View &gt; Customize Interface Profiles…</strong>
 (<strong>Ctrl+Shift+F6</strong>) changes a profile or makes a new one.
@@ -345,8 +383,8 @@ sharing, Scribe for Documents, statistics, Global Hotkeys, tutorials and
 AI, among others.</li>
 <li><strong>Everything</strong> brings every row back.</li>
 </ul>
-<p>Here is how many rows you could arrow through, before this change and
-after it, with every Advanced row showing:</p>
+<p>Here is how many rows each set has in the Advanced profile, with
+every submenu counted:</p>
 <table>
 <thead>
 <tr>
@@ -359,21 +397,21 @@ after it, with every Advanced row showing:</p>
 <tbody>
 <tr>
 <td>Everything</td>
-<td>263, now 262</td>
-<td>51, still 51</td>
-<td>46, now 47</td>
+<td>270</td>
+<td>58</td>
+<td>55</td>
 </tr>
 <tr>
 <td>Earshot-like</td>
-<td>225, now 194</td>
-<td>51, now 41</td>
-<td>46, now 38</td>
+<td>201</td>
+<td>48</td>
+<td>45</td>
 </tr>
 <tr>
 <td>Just Listen</td>
-<td>196, now 152</td>
-<td>48, now 33</td>
-<td>45, now 34</td>
+<td>158</td>
+<td>39</td>
+<td>41</td>
 </tr>
 </tbody>
 </table>
@@ -395,14 +433,72 @@ under Around the app.</li>
 <li><strong>You can still sign out of AI.</strong> When the AI menu is
 hidden, signing out and the privacy agreement are on the Tools menu,
 under <strong>AI Accounts and Privacy</strong>.</li>
-<li><strong>Cast tells you when it can.</strong> Press Space on an
-episode with the Play Queue off and you should hear “The Play Queue is
-off in Customize Features.”</li>
+<li><strong>Cast tells you when it can.</strong> Outside the Inbox,
+press Space on an episode with the Play Queue off and you should hear
+“The Play Queue is off in Customize Features.”</li>
 </ul>
 <p>For some features the box removes the rows and the work carries on.
 Folders you watch, Global Hotkeys and a folder you share in Carry My
 Place are three. Turn those off in their own windows first. The user
 guide lists them all.</p>
+<h2 id="the-inbox">The Inbox</h2>
+<h3 id="check-what-you-want-then-queue-it">Check what you want, then
+queue it</h3>
+<p>Each episode in the Inbox now has a check box, in every profile.
+<strong>Space checks or unchecks it.</strong> It no longer adds the
+episode to the Play Queue, so you can review everything before anything
+moves.</p>
+<ol type="1">
+<li>Press <strong>Ctrl+Shift+I</strong> for the Inbox.</li>
+<li>Arrow through it. Press Tab to read an episode’s show notes.</li>
+<li>Press <strong>Space</strong> on each one you want to hear.</li>
+<li>Press <strong>Shift+F10</strong> and choose one of these:
+<ul>
+<li><strong>Add Checked to Play Queue</strong> adds them and leaves the
+Inbox as it is.</li>
+<li><strong>Add Checked to Play Queue and Clear the Rest…</strong> also
+clears the other episodes. Cast asks first, with both numbers.</li>
+<li><strong>Uncheck All</strong> starts you over.</li>
+</ul></li>
+<li>Press <strong>Ctrl+Shift+Q</strong> for the Play Queue.</li>
+</ol>
+<p>Ctrl+Z takes back either one in a single step. Checks stay while you
+sort, filter or visit another place, and are gone when you close Cast.
+To queue just one episode, press <strong>Ctrl+3</strong> or choose
+<strong>Add to Queue</strong> on its menu. In every other list, Space
+still adds to the Play Queue.</p>
+<h3 id="clear-the-inbox">Clear the Inbox</h3>
+<p>Press the Applications key on the Inbox place and choose
+<strong>Clear Inbox…</strong>. Cast asks first, and warns you if
+something is checked but not queued. Cleared episodes stay unplayed in
+their podcasts.</p>
+<h3 id="send-every-podcast-to-the-inbox">Send every podcast to the
+Inbox</h3>
+<p>In <strong>Preferences &gt; The Inbox</strong>, set <strong>Which
+podcasts go to the Inbox</strong> to <strong>Every podcast except the
+ones I leave out</strong>. The Simple profile starts this way. To leave
+one out, press Shift+F10 on it, open <strong>More Actions &gt; New
+Episodes</strong>, and choose <strong>Keep This Podcast Out of the
+Inbox</strong>. <strong>Put Back in the Inbox</strong> is in the same
+place. When you follow a podcast, only its newest episode goes to the
+Inbox.</p>
+<p>Leaving a podcast out now keeps its episodes out. In earlier versions
+some could still show up.</p>
+<h3 id="settings-for-a-quicker-inbox">Settings for a quicker Inbox</h3>
+<p>These are in <strong>Preferences &gt; The Inbox</strong>, and both
+start off:</p>
+<ul>
+<li><strong>Take an episode out of the Inbox when I add it to the Play
+Queue.</strong> Episodes that Auto-Queue or a watched folder adds stay
+in the Inbox, so you don’t lose one you have never looked at.</li>
+<li><strong>Go to the Play Queue after clearing the Inbox.</strong></li>
+</ul>
+<h3 id="open-where-you-will-use-it">Open where you will use it</h3>
+<p><strong>Where to land on launch</strong>, in Preferences, has a new
+choice: <strong>Inbox, then Play Queue (else Continue Listening, else
+Podcasts)</strong>. Cast opens on the Inbox when something is waiting,
+and on the Play Queue when nothing is. The Simple profile starts this
+way.</p>
 <h2 id="listening">Listening</h2>
 <h3 id="play-one-podcast-in-order">Play one podcast in order</h3>
 <p>For a serial or a course, <strong>Play in This Order</strong> plays a
@@ -412,7 +508,8 @@ podcast from the top of its episode list to the bottom.</p>
 <strong>View &gt; Sort Episodes &gt; Oldest First</strong>.</li>
 <li>In the <strong>Podcasts</strong> place, select the podcast and press
 <strong>Shift+F10</strong>.</li>
-<li>Choose <strong>Play in This Order</strong>. You should hear how many
+<li>Open <strong>More Actions</strong>, then <strong>Episodes</strong>,
+and choose <strong>Play in This Order</strong>. You should hear how many
 episodes will play, and the name of the first.</li>
 </ol>
 <p>It follows the sort, the filters and any order you made by hand.
@@ -474,9 +571,10 @@ episodes</h2>
 <p>Mark Episodes is a checklist. Use it to act on episodes that are not
 next to each other.</p>
 <ol type="1">
-<li>In an episode list, press <strong>Shift+F10</strong> and choose
-<strong>Mark Episodes…</strong>. In the Simple profile it is under
-<strong>More Actions</strong>.</li>
+<li>In an episode list, press <strong>Shift+F10</strong>, open
+<strong>More Actions</strong>, then <strong>Select</strong>, and choose
+<strong>Mark Episodes…</strong>. It is in the Standard and Advanced
+profiles.</li>
 <li>Arrow through the list and press Space to check an episode.</li>
 <li>Type in <strong>Filter episodes</strong> (Alt+F) to shorten the
 list. Anything you checked stays checked, even when the filter hides
@@ -520,8 +618,8 @@ in one step, and Cast keeps it up to date. Following a list does not
 follow the podcasts in it.</p>
 <ol type="1">
 <li>Make sure you are in the Standard or Advanced profile.</li>
-<li>Choose <strong>Podcasts &gt; Follow Podcast Collection…</strong> and
-enter the list’s public web address.</li>
+<li>Choose <strong>Podcasts &gt; Add From &gt; Follow Podcast
+Collection…</strong> and enter the list’s public web address.</li>
 <li>In the Podcasts place, arrow to <strong>Collections</strong> and
 press Right Arrow. Open the publisher, then any folder inside it.</li>
 <li>Press Enter on a podcast to preview it. Nothing plays and nothing is
@@ -550,8 +648,8 @@ you have downloaded. You start each one yourself.</p>
 Mastodon</h3>
 <ol type="1">
 <li>While an episode is in the player, press
-<strong>Alt+Shift+X</strong>, or choose <strong>Episode &gt; Post What’s
-Playing to Mastodon…</strong>.</li>
+<strong>Alt+Shift+X</strong>, or choose <strong>Episode &gt; Share and
+Send &gt; Post What’s Playing to Mastodon…</strong>.</li>
 <li>A post opens, already written: the episode, the podcast and how far
 in you are. If the podcast has a public web page, its address is on the
 next line.</li>
@@ -562,8 +660,8 @@ without posting. Cast never adds the feed’s own address, and it leaves
 out the web page of a podcast you sign in to. The key is the same in
 QUILL Player and Quill Radio, and all three use the Mastodon accounts
 you set up in QUILL.</p>
-<p>The Simple and Standard profiles hide this row and its key. In those,
-press <strong>Ctrl+Shift+P</strong> and type “Mastodon”.</p>
+<p>The Simple profile hides this row and its key. There, press
+<strong>Ctrl+Shift+P</strong> and type “Mastodon”.</p>
 <h2 id="your-place-on-more-than-one-computer">Your place on more than
 one computer</h2>
 <h3 id="carry-my-place-opens-again">Carry My Place opens again</h3>
@@ -643,7 +741,7 @@ Window</strong> in QuillVille’s Options.</p>
 <h3 id="pinned-listening-has-gone">Pinned Listening has gone</h3>
 <p><strong>Pinned Listening</strong> is off the menus, because it was
 never finished. To come back to a moment, use <strong>Episode &gt;
-Bookmark This Moment</strong>.</p>
+Bookmarks &gt; Bookmark This Moment</strong>.</p>
 <h3 id="ai-menu-commands-keep-working">AI menu commands keep
 working</h3>
 <p>Commands on the AI menu could stop answering after the menus were
@@ -661,8 +759,8 @@ pressed a key. It now shows for the time you set for flash messages in
 JAWS, and then the line you were reading comes back.</p>
 <h3 id="a-newer-foundation">A newer foundation</h3>
 <p>Cast is built on a newer version of the toolkit that draws its
-windows, menus and lists (wxPython 4.4.0). Nothing you use has
-moved.</p>
+windows, menus and lists (wxPython 4.4.0). You should notice no
+difference.</p>
 <h2 id="get-quill-cast">Get QUILL Cast</h2>
 <p>Update from inside Cast with <strong>Help &gt; Check for
 Updates…</strong> (Ctrl+Alt+U), or download it from the <a
@@ -674,13 +772,13 @@ free, and runs on 64-bit Windows 10 and Windows 11.</p>
 feature here in full.</li>
 <li><strong>Help &gt; Tutorials</strong> (Ctrl+Alt+F1) walks you through
 Cast step by step.</li>
-<li><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) is the short
-version of these notes.</li>
-<li><strong>Help &gt; Changelog</strong> (Alt+Shift+F12) lists the
-changes in every version.</li>
+<li><strong>Help &gt; News and Changes &gt; What’s New</strong>
+(Ctrl+Shift+F1) is the short version of these notes.</li>
+<li><strong>Help &gt; News and Changes &gt; Changelog</strong>
+(Alt+Shift+F12) lists the changes in every version.</li>
 </ul>
-<p>Stuck, or found a problem? Choose <strong>Help &gt; Get Help from
-Support…</strong> (Ctrl+Alt+F2), or write to <a
+<p>Stuck, or found a problem? Choose <strong>Help &gt; Support &gt; Get
+Help from Support…</strong> (Ctrl+Alt+F2), or write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>
