@@ -13,10 +13,9 @@ ROWS = (Interval("One", 0, 1000), Interval("Two", 1000, 2000), Interval("Three",
 
 
 @pytest.mark.parametrize("playing", [False, True])
-def test_nothing_is_checked_and_starting_says_so(playing):
+def test_nothing_is_checked_and_starting_says_so(playing, wx_session_app):
     if not picker.supported():
         pytest.skip("needs wxPython 4.4")
-    app = wx.GetApp() or wx.App()
     frame = wx.Frame(None)
     said: list[str] = []
     ended: list[int] = []
@@ -40,4 +39,3 @@ def test_nothing_is_checked_and_starting_says_so(playing):
     finally:
         dialog.Destroy()
         frame.Destroy()
-        assert app is not None

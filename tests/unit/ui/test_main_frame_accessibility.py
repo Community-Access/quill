@@ -67,7 +67,11 @@ class _TransitionSettings:
     announce_dialog_transitions = True
 
 
-def test_show_modal_dialog_announces_entry_and_exit() -> None:
+def test_show_modal_dialog_announces_entry_and_exit(monkeypatch) -> None:
+    from quill.ui import dialog_contract
+
+    # Said only for somebody who turned the cue on.
+    monkeypatch.setattr(dialog_contract, "_transition_announcement_policy", lambda: True)
     frame = MainFrame.__new__(MainFrame)
     frame._region_tracker = RegionTracker()
     frame.settings = _TransitionSettings()
