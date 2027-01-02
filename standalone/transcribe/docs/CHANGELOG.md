@@ -6,6 +6,21 @@ file is the itemized list.
 
 ## 1.0.0 - not yet released
 
+- **Use a key another QUILL app has.** When the key you choose for dictation
+  already belongs to a QUILL app, QUILL Transcribe now says which app and which
+  command use it and lets you choose **Use This Shortcut Anyway** or **Choose
+  Another Key**. It used to refuse. If Windows will not give it the key, you keep
+  the one you had. Set Up no longer suggests Ctrl+Alt+PageUp, which JAWS uses for
+  its speech rate.
+
+- **Back Up and Restore Family Settings in the File menu.** File > Back Up
+  Family Settings... (Ctrl+Shift+F10) saves one zip with the settings of every
+  QUILL app on this computer, for moving to a new one. File > Restore Family
+  Settings... (Ctrl+Shift+F12) reads one back: it says which apps it changes,
+  asks you to close any other QUILL app, and writes nothing until you say Yes
+  and a QUILL app next starts. Passwords and keys are never in the file.
+  Restore is not on Ctrl+Shift+F11 here, because that is Switch Dictation Language.
+
 - **Insert your abbreviations and clips by voice.** While dictating into any
   program, "QUILL insert abbreviation sig" types what your Quill Inkwell
   abbreviation *sig* expands to, and "QUILL insert clip 3" or "QUILL insert

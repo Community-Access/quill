@@ -15,6 +15,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from quill.core.app_keymaps_family import BACKUP_KEY, RESTORE_KEY
+
 BINDINGS_NAME = "keymap.json"
 
 # Canonical modifier order so chord strings compare equal regardless of how the
@@ -74,6 +76,8 @@ DEFAULT_BINDINGS: dict[str, str] = {
     # something also ask first.
     "add_account": "Ctrl+Shift+A",
     "preferences": "Ctrl+,",
+    "family_backup": BACKUP_KEY,  # the family's keys for the two rows
+    "family_restore": RESTORE_KEY,
     "flag": "Ctrl+Shift+G",
     "accessibility_check": "F7",
     "send_to_quill": "Ctrl+Shift+Q",

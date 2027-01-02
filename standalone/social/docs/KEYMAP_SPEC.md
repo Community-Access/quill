@@ -108,6 +108,8 @@ Example: open a feed, press Ctrl+Shift+L, and the first unread article starts. P
 | :--- | :--- | :--- | :--- |
 | **Ctrl+Shift+A** | Add Account | File | Connects an account: Mastodon or a Mastodon-compatible server, Lemmy, or Bluesky. |
 | **Ctrl+Comma** | Preferences | File | Announcement verbosity, high contrast and what each row speaks. |
+| **Ctrl+Shift+F10** | Back Up Family Settings | File | Saves the settings of every QUILL app in one zip file. |
+| **Ctrl+Shift+F11** | Restore Family Settings | File | Reads such a file back, after asking. |
 | **Alt+F4** | Exit | File | Closes QUILL Social. Your reading place is remembered. |
 | **Ctrl+Shift+H** | Catch Up | Tools | Opens Catch Up under Discover: recent posts, with repeats joined into one. |
 | **Ctrl+Alt+I** | Insights / Analytics | Tools | Early: a report that mostly counts the demo account's posts. |

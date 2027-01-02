@@ -23,6 +23,9 @@ __title__ = "QUILL Social"
 
 def main() -> int:
     """Entry point used by the gui-script and the PyInstaller launcher."""
+    from quill.core.data_location import apply_pending_at_launch
+
+    apply_pending_at_launch()  # a family restore that is ready, before any data read
     from quill.apps.social.ui.app import run
 
     return run()

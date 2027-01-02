@@ -278,7 +278,9 @@ AGENT_TASK_TITLES: dict[str, str] = {
 
 
 def with_agent_tasks(keymaps: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
-    """*keymaps* with :data:`AGENT_TASK_KEYMAPS` merged into each app's row."""
+    """*keymaps* with :data:`AGENT_TASK_KEYMAPS`, then the family backup rows, merged in."""
+    from quill.core.app_keymaps_family import with_family_backup
+
     for app, rows in AGENT_TASK_KEYMAPS.items():
         keymaps.setdefault(app, {}).update(rows)
-    return keymaps
+    return with_family_backup(keymaps)

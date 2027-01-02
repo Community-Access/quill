@@ -27,6 +27,10 @@ class SocialMenuMixin:
         menus = (
             ("&File", (
                 ("Add &Account...", "add_account"),
+                None,
+                ("Back &Up Family Settings...", "family_backup"),
+                ("&Restore Family Settings...", "family_restore"),
+                None,
                 ("&Preferences...", "preferences"),
                 None,
                 ("E&xit\tAlt+F4", "exit"),
@@ -160,9 +164,19 @@ class SocialMenuMixin:
         self.Bind(wx.EVT_MENU, lambda _e: handler(), item)
         return int(item.GetId())
 
+    def _family_backup_handlers(self) -> tuple:
+        from quill.ui.family_backup_commands import family_backup_handlers
+
+        return family_backup_handlers(
+            self, app_key="social", app_name=__title__, announce=self._announce
+        )
+
     def _command_handlers(self) -> dict:
         """Command id -> what it runs: the menu and the key hook share this."""
+        back_up_family, restore_family = self._family_backup_handlers()
         return {
+            "family_backup": back_up_family,
+            "family_restore": restore_family,
             **{key: getattr(self, handler) for key, _, handler in self._AI_ROWS if key},
             "compose": self.cmd_compose,
             "reply": self.cmd_reply,

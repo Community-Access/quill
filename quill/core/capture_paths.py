@@ -9,8 +9,28 @@ import tempfile
 from pathlib import Path
 
 EXE_NAME = "QuillCapture.exe"
+#: The installed edition's own folder, in ``%APPDATA%``.
+APP_FOLDER = "QUILL Capture"
 PORTABLE_MARKER = "capture-portable.flag"
 _MARKER_BYTES = b"QUILL Capture Portable"
+#: This process's data folder, when it is the packaged Capture.
+_packaged_data: Path | None = None
+
+
+def capture_data_dir() -> Path:
+    """Where Capture keeps its own settings, asked from any QUILL app. Creates nothing.
+
+    In a portable copy of another app it is a folder inside that copy's own
+    ``data``, so a restore there never writes to the host computer.
+    """
+    if _packaged_data is not None:
+        return _packaged_data
+    from quill.core.paths import app_data_dir, portable_bundle_root
+
+    roaming = os.environ.get("APPDATA", "").strip()
+    if portable_bundle_root() is not None or not roaming:
+        return app_data_dir() / APP_FOLDER
+    return Path(roaming) / APP_FOLDER
 
 
 def _private_dir(root: Path, leaf: str) -> Path:
@@ -56,13 +76,24 @@ def prepare_packaged_storage() -> Path | None:
         roaming = os.environ.get("APPDATA", "").strip()
         if not roaming:
             raise OSError("Windows did not provide an AppData folder for QUILL Capture.")
-        data = Path(roaming) / "QUILL Capture"
+        data = Path(roaming) / APP_FOLDER
         data.mkdir(parents=True, exist_ok=True)
         os.environ.pop("QUILL_PORTABLE", None)
         os.environ["QUILL_APP_ROOT"] = str(root)
 
-    from quill.core.paths import confine_app_data_dir, use_running_app_data_dir
+    from quill.core.paths import (
+        confine_app_data_dir,
+        stored_data_dir,
+        use_family_data_dir,
+        use_running_app_data_dir,
+    )
 
+    # A family backup or restore keeps the family's files apart from Capture's:
+    # in the family's own folder when installed, beside Capture's on a stick.
+    portable = "QUILL_PORTABLE" in os.environ
+    use_family_data_dir((lambda: data / "Quill") if portable else stored_data_dir)
+    global _packaged_data
+    _packaged_data = data
     confine_app_data_dir(lambda: data)
     use_running_app_data_dir(lambda: data)
     return data

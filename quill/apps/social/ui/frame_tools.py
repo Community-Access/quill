@@ -267,6 +267,7 @@ class SocialToolsMixin:
     def _build_commands(self) -> list[Command]:
         has_item = self._current_item() is not None
         km = self.keymap
+        back_up_family, restore_family = self._family_backup_handlers()
         commands = [
             Command(
                 "compose",
@@ -393,6 +394,8 @@ class SocialToolsMixin:
                 shortcut=km.chord_for("where_am_i"),
             ),
             Command("add_account", "Add account", lambda: self._on_add_account(None)),
+            Command("family_backup", "Back Up Family Settings", back_up_family),
+            Command("family_restore", "Restore Family Settings", restore_family),
             Command("preferences", "Preferences", lambda: self._on_preferences(None)),
             Command(
                 "check_updates",

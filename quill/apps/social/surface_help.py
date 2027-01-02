@@ -1,5 +1,7 @@
 """Purposes for the shared F1 dialog help and its published reference."""
 
+from quill.core.family_backup_help import family_backup_purposes
+
 PURPOSES = {
     "QUILL Social": "Browse feeds and posts. Press F1 in the main window for the keyboard guide.",
     "Insights": "Review activity for your posts.",
@@ -28,6 +30,10 @@ PURPOSES = {
     "Safety Center": "Manage filters, muted accounts and blocked accounts.",
     "Queue schedule": "Set times for queued posts and periods to avoid.",
     "Approvals": "Check the status and history of posts awaiting approval.",
+    **family_backup_purposes(
+        "QUILL Social's",
+        "Your accounts, posts and feeds are left out too; Export OPML saves your feeds.",
+    ),
 }
 PREFIX_PURPOSES = {"Feed settings: ": "Set the refresh interval and article rules for this feed."}
 

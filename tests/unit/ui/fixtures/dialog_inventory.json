@@ -1433,6 +1433,7 @@
   "quill/ui/setup_wizard_pages.py::SetupWizardDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/setup_wizard_pages.py::_DataLocationPage._on_choose_folder::wx.DirDialog": "native",
   "quill/ui/show_hide_key_picker.py::_key_dialog::wx.Dialog": "hardened_custom",
+  "quill/ui/show_hide_key_picker.py::_use_anyway::wx.MessageDialog": "native",
   "quill/ui/simple_open_dialog.py::SimpleOpenDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/single_convert_dialog.py::prompt_open_in_new_window::wx.MessageDialog": "native",
   "quill/ui/skill_library_dialog.py::SkillLibraryDialog.__init__::wx.Dialog": "hardened_custom",

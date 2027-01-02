@@ -130,6 +130,15 @@ class CaptureFrame(
         wx.CallAfter(self._offer_guided_setup)
 
     def _setup_menu(self):
+        from quill.ui.family_backup_commands import family_backup_handlers
+
+        back_up_family, restore_family = family_backup_handlers(
+            self.frame,
+            app_key="capture",
+            app_name=_TITLE,
+            announce=self._announce,
+            show_modal=self._show_modal_dialog,
+        )
         menu_bar = wx.MenuBar()
         self._command_items = []
         items = {}
@@ -143,6 +152,18 @@ class CaptureFrame(
                     ("play", "P&lay last file", self._play, self.play_btn),
                     *self._after_save_rows(),
                     ("output_folder", "&Open save folder", self._open_output_folder, None),
+                    (
+                        "family_backup",
+                        self._menu_label("Back &Up Family Settings...", "capture.family_backup"),
+                        back_up_family,
+                        None,
+                    ),
+                    (
+                        "family_restore",
+                        self._menu_label("Res&tore Family Settings...", "capture.family_restore"),
+                        restore_family,
+                        None,
+                    ),
                     (
                         "preferences",
                         "P&references…\tCtrl+,",
@@ -478,14 +499,18 @@ def main() -> int:
     from quill.core.net import configure_ssl_trust
 
     configure_ssl_trust()
-    from quill.core.data_location import apply_pending_at_launch
+    from quill.core.data_location import apply_pending_at_launch, apply_pending_family_restore
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
     from quill.stability.logging_config import configure_logging
     from quill.stability.safe_mode import should_enable_safe_mode
+    from quill.ui.family_backup_commands import hold_running_marker
 
     # Dedicated installed, portable and batch-test profiles must not migrate
-    # the family profile. A direct source-module launch still shares it.
-    if not getattr(sys, "frozen", False) and not os.environ.get("QUILL_DATA_DIR"):
+    # the family profile. A direct source-module launch still shares it. A
+    # packaged Capture still writes a family restore that is ready.
+    if getattr(sys, "frozen", False):
+        apply_pending_family_restore()
+    elif not os.environ.get("QUILL_DATA_DIR"):
         apply_pending_at_launch()
     listener = configure_logging(app_data_dir() / "logs")
     try:
@@ -493,6 +518,7 @@ def main() -> int:
         app = wx.App()
         window = CaptureFrame(safe_mode=should_enable_safe_mode(sys.argv[1:], os.environ))
         window._log_listener = listener
+        window._running_marker = hold_running_marker("capture")
         window.frame.Show()
         app.MainLoop()
     finally:

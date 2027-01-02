@@ -18,6 +18,10 @@ Press Ctrl+N. Plain text posts can be sent now, scheduled, or saved as drafts. Y
 
 Pictures, polls and quotes are not sent yet, and Publish now sends a reply as a new post.
 
+## Move to a new computer
+
+File > **Back Up Family Settings** (Ctrl+Shift+F10) saves the settings of every QUILL app in one file. On the new computer, File > **Restore Family Settings** (Ctrl+Shift+F11) reads it back. Passwords are never in it, so you sign in again.
+
 ## Know this first
 
 The Safety Center saves filters, mutes and blocks, but does not act on them yet. Use your network's own site to mute or block someone. The full list of limits is at the end of Help > User Guide (Ctrl+F1).

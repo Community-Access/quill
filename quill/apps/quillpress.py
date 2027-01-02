@@ -17,6 +17,7 @@ from typing import Any
 
 import wx
 
+from quill.apps.quillpress_family import QuillPressFamilyMixin
 from quill.core.paths import app_data_dir
 from quill.ui import wordpress_press_word
 from quill.ui.app_shell import AppShellFrame
@@ -186,7 +187,7 @@ class QuillPressHost:
         return start_wx_repeating(self._app.frame, seconds, callback)
 
 
-class QuillPressFrame(AppShellFrame, AppAiMixin):
+class QuillPressFrame(QuillPressFamilyMixin, AppShellFrame, AppAiMixin):
     """The standalone QuillPress editor and WordPress command shell."""
 
     _AI_APP = "quillpress"
@@ -304,11 +305,13 @@ class QuillPressFrame(AppShellFrame, AppAiMixin):
             ("&Publish or Update...", self._wordpress_commands.cmd_publish),
             ("&Schedule Publish...", self._wordpress_commands.cmd_schedule),
             ("&WordPress Workbench...", self.open_workbench),
-            ("E&xit\tCtrl+Q", self.exit_app),
         )
         for label, handler in rows:
             item = file_menu.Append(wx.ID_ANY, label)
             self.frame.Bind(wx.EVT_MENU, lambda _e, fn=handler: fn(), item)
+        self._append_family_backup_rows(file_menu)
+        exit_item = file_menu.Append(wx.ID_ANY, "E&xit\tCtrl+Q")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.exit_app(), exit_item)
         menu_bar.Append(file_menu, "&File")
 
         edit_menu = wx.Menu()
@@ -468,6 +471,12 @@ class QuillPressFrame(AppShellFrame, AppAiMixin):
             ("forms.check", "Check This Form", self._forms_commands.cmd_check),
             ("press.palette", "Command Palette", self.open_palette),
             ("press.save_as", "Save Local As", self.save_as),
+            ("quillpress.family_backup", "Back Up Family Settings", self.back_up_family_settings),
+            (
+                "quillpress.family_restore",
+                "Restore Family Settings",
+                self.restore_family_settings,
+            ),
         ):
             self.commands.try_register(command_id, title, handler, feature_id="core.wordpress")
 

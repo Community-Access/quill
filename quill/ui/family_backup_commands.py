@@ -3,9 +3,9 @@
 A listener who moved to a new computer did not know how to bring Quill Radio's
 schedules and settings along (2026-12). The commands existed only in
 QuillVille's Tools menu, and QuillVille is optional, so most people never meet
-them. QUILL, QUILL Lite, Quill Radio, QUILL Cast, QUILL Player and QUILL Scan
-now carry the same two rows in their File menu (Radio's Station menu and Cast's
-Podcasts menu, which are those apps' File menus).
+them. Every QUILL app now carries the same two rows in its File menu (Radio's
+Station menu, Cast's Podcasts menu and Studio's Studio menu, which are those
+apps' File menus).
 
 **The family's settings, not the one app's.** Every app writes the same file
 QuillVille does (:mod:`quill.core.quillville.backup`): the settings of every
@@ -45,6 +45,8 @@ __all__ = [
     "RESTORE_TITLE",
     "append_family_backup_rows",
     "back_up_family_settings",
+    "family_backup_handlers",
+    "hold_running_marker",
     "restore_family_settings",
 ]
 
@@ -200,6 +202,38 @@ def restore_family_settings(
     return pending
 
 
+def family_backup_handlers(
+    parent: Any,
+    *,
+    app_key: str,
+    app_name: str,
+    announce: Callable[[str], None],
+    show_modal: ShowModal | None = None,
+) -> tuple[Callable[[], Any], Callable[[], Any]]:
+    """``(back up, restore)`` for an app whose menu is built from a table of its own."""
+
+    def back_up() -> Any:
+        return back_up_family_settings(parent, announce=announce, show_modal=show_modal)
+
+    def restore() -> Any:
+        return restore_family_settings(
+            parent, app_key=app_key, app_name=app_name, show_modal=show_modal
+        )
+
+    return back_up, restore
+
+
+def hold_running_marker(app_key: str) -> Any:
+    """The named mutex that says *app_key* is open. Keep what this returns until exit.
+
+    For an app with no single-instance guard, so Restore can name it as open. It
+    never stops a second copy from starting.
+    """
+    from quill.core.quillville.local import running_mutex_prefix
+
+    return wx.SingleInstanceChecker(f"{running_mutex_prefix(app_key)}-{wx.GetUserId()}")
+
+
 def append_family_backup_rows(
     host: Any,
     menu: Any,
@@ -210,29 +244,31 @@ def append_family_backup_rows(
     restore_label: str = "Restore Family Settings...",
     backup_key: str = "Ctrl+Shift+F10",
     restore_key: str = "Ctrl+Shift+F11",
+    from_keymap: bool = False,
 ) -> tuple[Any, Any]:
     """Append the two rows to *menu* for an app frame host and bind them.
 
     *host* is the family's app-shell contract: ``.frame``, ``._announce``,
     ``._show_modal_dialog`` and ``._keep_menu_ids`` (Quill Radio, QUILL Cast,
     QUILL Player). Each app passes labels whose access keys are free in its menu.
+    *from_keymap* shows the keys bound now (``<app_key>.family_backup`` and
+    ``<app_key>.family_restore`` in ``APP_KEYMAPS``) instead of the two given.
     """
     backup_id, restore_id = wx.NewIdRef(), wx.NewIdRef()
-    menu.Append(backup_id, f"{backup_label}\t{backup_key}")
-    menu.Append(restore_id, f"{restore_label}\t{restore_key}")
-    host.frame.Bind(
-        wx.EVT_MENU,
-        lambda _e: back_up_family_settings(
-            host.frame, announce=host._announce, show_modal=host._show_modal_dialog
-        ),
-        id=backup_id,
+    backup_row, restore_row = f"{backup_label}\t{backup_key}", f"{restore_label}\t{restore_key}"
+    if from_keymap:
+        backup_row = host._menu_label(backup_label, f"{app_key}.family_backup")
+        restore_row = host._menu_label(restore_label, f"{app_key}.family_restore")
+    menu.Append(backup_id, backup_row)
+    menu.Append(restore_id, restore_row)
+    back_up, restore = family_backup_handlers(
+        host.frame,
+        app_key=app_key,
+        app_name=app_name,
+        announce=host._announce,
+        show_modal=host._show_modal_dialog,
     )
-    host.frame.Bind(
-        wx.EVT_MENU,
-        lambda _e: restore_family_settings(
-            host.frame, app_key=app_key, app_name=app_name, show_modal=host._show_modal_dialog
-        ),
-        id=restore_id,
-    )
+    host.frame.Bind(wx.EVT_MENU, lambda _e: back_up(), id=backup_id)
+    host.frame.Bind(wx.EVT_MENU, lambda _e: restore(), id=restore_id)
     host._keep_menu_ids(backup_id, restore_id)
     return backup_id, restore_id

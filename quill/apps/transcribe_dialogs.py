@@ -169,7 +169,7 @@ class SetupDialog(wx.Dialog):
         self.key = wx.TextCtrl(self, value=key)
         self.key.SetHelpText(
             "The key that starts and stops dictation from any program: Alt+Shift+\\ "
-            "unless you change it. Type another, for example Ctrl+Alt+PageUp, press "
+            "unless you change it. Type another, for example Ctrl+Alt+F4, press "
             "Record Key to press it instead, or leave the box empty to use the tray "
             "menu only."
         )

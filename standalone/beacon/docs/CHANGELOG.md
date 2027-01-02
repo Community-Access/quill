@@ -2,6 +2,14 @@
 
 ## 0.1.0 (not yet released)
 
+- **Back Up and Restore Family Settings in the File menu.** File > Back Up
+  Family Settings... (Ctrl+Shift+F10) saves one zip with the settings of every
+  QUILL app on this computer, for moving to a new one. File > Restore Family
+  Settings... (Ctrl+Shift+F11) reads one back: it says which apps it changes,
+  asks you to close any other QUILL app, and writes nothing until you say Yes
+  and a QUILL app next starts. Passwords and keys are never in the file.
+  Your library is not in it either; the snapshots in Sync History work as before.
+
 - **OK instead of Save.** A window that keeps your changes and closes now ends in
   **OK** and **Cancel**, in every QUILL app. Save is for windows that stay open.
 - **The installer asks first.** It shows the license, and lets you choose the

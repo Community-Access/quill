@@ -26,6 +26,10 @@ Revalidate Health (Ctrl+Alt+H) checks your saved links, after asking. Review Loc
 
 Sync Settings (Ctrl+F9) keeps your library the same through a folder you already share, such as OneDrive or Dropbox. It is encrypted with your passphrase first, and it is off until you turn it on.
 
+## Move to a new computer
+
+File > **Back Up Family Settings** (Ctrl+Shift+F10) saves the settings of every QUILL app in one file. On the new computer, File > **Restore Family Settings** (Ctrl+Shift+F11) reads it back. Passwords are never in it, so you sign in again.
+
 ## AI, only if you want it
 
 The Assist menu can describe a saved picture (Ctrl+F5), read something you hold up to the camera (Ctrl+Alt+C), or suggest how to organize your library (Ctrl+3). Nothing is sent until you ask, and nothing changes until you agree.

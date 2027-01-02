@@ -292,10 +292,10 @@ def apply_pending_at_launch() -> None:
         _tell_user_move_in_progress(MOVE_IN_PROGRESS_MESSAGE)
         raise SystemExit(0) from None  # told the user; not a crash to report
     apply_pending_legacy_import()
-    _apply_pending_family_restore()
+    apply_pending_family_restore()
 
 
-def _apply_pending_family_restore() -> None:
+def apply_pending_family_restore() -> None:
     """A Restore Family Settings made ready from inside an app, written now.
 
     After any Data Folder move, so it lands in the folder this launch will use;

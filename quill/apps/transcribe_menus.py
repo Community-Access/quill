@@ -78,6 +78,18 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     )
     _add(host, file_menu, "&Notifications...\tCtrl+Shift+N", host.open_dictation_notifications)
     file_menu.AppendSeparator()
+    from quill.ui.family_backup_commands import append_family_backup_rows
+
+    append_family_backup_rows(
+        host,
+        file_menu,
+        app_key="transcribe",
+        app_name=title,
+        backup_label="&Back Up Family Settings...",
+        restore_label="Rest&ore Family Settings...",
+        from_keymap=True,
+    )
+    file_menu.AppendSeparator()
     _add(host, file_menu, "Minimize to &Tray\tCtrl+W", host.toggle_window_to_tray)
     host._append_key_items(file_menu)  # Show and Hide, Start and Stop, Command, ... Keys
     file_menu.AppendSeparator()

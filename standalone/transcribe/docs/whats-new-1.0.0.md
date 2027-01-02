@@ -26,4 +26,12 @@ A local model is always the default. You can add Google Gemini, OpenAI or Micros
 
 **Speakers, Sections and Summary** (Ctrl+F3) asks an AI to suggest speaker names, headings and a summary. It needs an AI that runs tasks, such as your ChatGPT plan, GitHub Copilot or Codex; pick one in **Choose Your AI** (Ctrl+Shift+F8). It reads the words, never the audio, and you see everything before you choose Apply.
 
+## Use the key you want
+
+If your dictation key already belongs to another QUILL app, Transcribe tells you which app and command, and you can choose **Use This Shortcut Anyway**.
+
+## Move to a new computer
+
+File > **Back Up Family Settings** (Ctrl+Shift+F10) saves the settings of every QUILL app in one file. On the new computer, File > **Restore Family Settings** (Ctrl+Shift+F12) reads it back. Passwords are never in it, so you sign in again.
+
 For more, open **Help > User Guide** (Ctrl+F1), or read the [QUILL Transcribe release notes](https://www.quillforall.org/docs/transcribe-release-notes.html) and the [QUILL Transcribe user guide](https://www.quillforall.org/docs/transcribe-userguide.html).

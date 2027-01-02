@@ -21,7 +21,7 @@ def _export_app_root() -> None:
     stick. The installed copy ships no ``data`` folder, so it keeps using the
     platform app-data directory. Never overrides an explicitly set environment.
     """
-    if os.environ.get("QUILLSOCIAL_DATA") or os.environ.get("QUILL_APP_ROOT"):
+    if os.environ.get("QUILLSOCIAL_DATA"):
         return
     if not getattr(sys, "frozen", False):
         return

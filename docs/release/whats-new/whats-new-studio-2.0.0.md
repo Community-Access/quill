@@ -30,6 +30,10 @@ Capture screen (Ctrl+Alt+Shift+S) takes a picture of a window, and the Screensho
 - Find Chapters in a Recording (Ctrl+Shift+R) proposes chapters from the silences.
 - Process with Auphonic in Quill Converter (Alt+Shift+Q) hands over a finished file. Quill Converter asks before every upload.
 
+## Move to a new computer
+
+Studio > **Back Up Family Settings** (Ctrl+Shift+F10) saves the settings of every QUILL app in one file. On the new computer, Studio > **Restore Family Settings** (Ctrl+Shift+F11) reads it back. Passwords are never in it, so you sign in again.
+
 ## Help
 
 F1 says what a window is for and what the control you are on does. Help > What's New (Ctrl+Shift+F1) opens this page, and Help > Changelog (Alt+Shift+F12) lists every change.

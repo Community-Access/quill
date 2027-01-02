@@ -28,13 +28,19 @@ def main() -> int:
 
     components.register_running_app("beacon", OPTIONAL_COMPONENTS)
 
+    from quill.core.data_location import apply_pending_at_launch
+
+    apply_pending_at_launch()  # a family restore that is ready, before any data read
+
     # wx.adv must load before the wx.App exists; imported later (the tray icon
     # did) it re-registers wx's image handlers and wx prints "Adding duplicate
     # image handler" lines on every launch. See quill/ui/mac_open_file_app.py.
     import wx.adv  # noqa: F401
 
     from quill.apps.beacon.app import run
+    from quill.ui.family_backup_commands import hold_running_marker
 
+    _marker = hold_running_marker("beacon")  # so Restore in another app sees Beacon open
     return run()
 
 

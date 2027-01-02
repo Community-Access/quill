@@ -6,6 +6,8 @@ choose it, the same way in all four: type the key, or leave the box empty for
 none. A key the family already uses -- another app's show/hide key, or any
 app's shortcut -- is refused in one sentence that says whose it is, and the box
 comes back with what was typed so it can be corrected rather than retyped.
+QUILL Transcribe's keys ask instead, naming the app and the command, and the
+person may use the key anyway (#5242).
 
 Typed first, pressed if you like: a key some other program has registered
 system-wide never reaches a "press the key now" box at all, so typing is always
@@ -24,6 +26,7 @@ from typing import Any
 __all__ = [
     "ShowHideKeyMixin",
     "choose_show_hide_key",
+    "overridable_key_problem",
     "run_show_hide_key_command",
     "run_system_key_command",
 ]
@@ -105,6 +108,46 @@ def _key_dialog(host: Any, wx: Any, prompt: str, caption: str, value: str) -> An
     return dialog
 
 
+def _use_anyway(host: Any, wx: Any, caption: str, sentence: str) -> bool:
+    """Use This Shortcut Anyway, or Choose Another Key (the default, and Escape)."""
+    from quill.ui.dialog_contract import apply_modal_ids
+
+    style = wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING
+    dialog = wx.MessageDialog(host.frame, sentence, caption, style)
+    try:
+        dialog.SetYesNoLabels("&Use This Shortcut Anyway", "&Choose Another Key")
+        apply_modal_ids(dialog, affirmative_id=wx.ID_YES, escape_id=wx.ID_NO)
+        return bool(host._show_modal_dialog(dialog, caption) == wx.ID_YES)
+    finally:
+        dialog.Destroy()
+
+
+def overridable_key_problem(
+    host: Any,
+    wx: Any,
+    typed: str,
+    *,
+    app_id: str,
+    caption: str,
+    taken: dict[str, str] | None = None,
+    own: dict[str, str] | None = None,
+) -> str | None:
+    """Why *typed* cannot be used, "" when it can, or None for Choose Another Key.
+
+    A key another QUILL app uses is a question rather than a refusal (#5242):
+    which app and command, then the person decides.
+    """
+    from quill.core.family_chord_uses import family_uses, uses_sentence
+    from quill.core.family_chords import show_hide_key_problem
+
+    refusal = str(show_hide_key_problem(typed, app_id=app_id, taken=taken, own=own))
+    uses = family_uses(typed, app_id=app_id, taken=taken, own=own) if refusal else []
+    if not uses:
+        return refusal
+    sentence = uses_sentence(typed, uses, app_id=app_id)
+    return "" if _use_anyway(host, wx, caption, sentence) else None
+
+
 def choose_show_hide_key(
     host: Any,
     wx: Any,
@@ -116,6 +159,7 @@ def choose_show_hide_key(
     purpose: str = "",
     own: dict[str, str] | None = None,
     problem: Any = None,
+    allow_override: bool = False,
 ) -> str | None:
     """Ask until the answer is usable. The key (``""`` for none), or None if cancelled.
 
@@ -123,7 +167,8 @@ def choose_show_hide_key(
     app's show/hide key; *own* is the app's other system-wide keys, which this
     one may not equal either. *problem* (``problem(typed) -> str``) replaces
     the usual rules, for a key with its own (Inkwell's prefix key may be a
-    single key, such as F12 or the grave accent).
+    single key, such as F12 or the grave accent). *allow_override* asks about a
+    key another QUILL app uses instead of refusing it (QUILL Transcribe's keys).
     """
     from quill.core.family_chords import show_hide_key_problem
     from quill.core.lite.keymap import normalise_chord
@@ -141,15 +186,22 @@ def choose_show_hide_key(
             return None
         if problem is not None:
             refusal = str(problem(typed))
+        elif allow_override and typed == current:
+            return current  # kept as it was, so nothing to ask about
+        elif allow_override:
+            refusal = overridable_key_problem(
+                host, wx, typed, app_id=app_id, caption=caption, taken=taken, own=own
+            )
         else:
             refusal = show_hide_key_problem(typed, app_id=app_id, taken=taken, own=own)
-        if not refusal:
+        if refusal == "":
             if not typed:
                 return ""
             spelled = _spelled(normalise_chord(typed))
             # A lone punctuation key has no modifiers to put in order.
             return spelled or typed if problem is not None else spelled
-        host._show_message_box(refusal, caption, wx.OK | wx.ICON_WARNING)
+        if refusal is not None:
+            host._show_message_box(refusal, caption, wx.OK | wx.ICON_WARNING)
         value = typed
 
 
@@ -176,6 +228,7 @@ def run_system_key_command(
     replace: Any,
     save: Any,
     own: dict[str, str] | None = None,
+    allow_override: bool = False,
 ) -> None:
     """Choose one of an app's system-wide keys other than show/hide: ask,
     swap the registration (``replace(key) -> bool``), keep (``save(key)``),
@@ -190,6 +243,7 @@ def run_system_key_command(
         caption=caption,
         purpose=purpose,
         own=own,
+        allow_override=allow_override,
     )
     if chosen is None or chosen == current:
         return

@@ -32,6 +32,7 @@ Wording rules, unchanged from Radio's and Cast's:
 
 from __future__ import annotations
 
+from quill.core.family_backup_help import family_backup_purposes
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 
 #: Surface purposes by exact window title.
@@ -190,6 +191,10 @@ PURPOSES: dict[str, str] = {
         "Which media player handles handoffs: the default player, optional "
         "paths to VLC and mpv for installs not on PATH, and a per-type "
         "override so radio and podcasts can open in different players."
+    ),
+    **family_backup_purposes(
+        "Quill Beacon's",
+        "Your Beacon library is left out too: use File, Export for it.",
     ),
 }
 

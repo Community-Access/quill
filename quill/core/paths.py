@@ -77,6 +77,22 @@ _RUNNING_APP_DATA_DIR: Callable[[], Path] | None = None
 _CONFINED_APP_DATA_DIR: Callable[[], Path] | None = None
 
 
+#: Set by a packaged QUILL Capture, whose own files are confined to its own
+#: folder: where the family's shared settings are, which is somewhere else.
+_FAMILY_DATA_DIR: Callable[[], Path] | None = None
+
+
+def use_family_data_dir(provider: Callable[[], Path] | None) -> None:
+    """Say where the family's folder is when this app is confined to its own."""
+    global _FAMILY_DATA_DIR
+    _FAMILY_DATA_DIR = provider
+
+
+def family_data_dir_outside() -> bool:
+    """Whether :func:`family_data_dir` is a different folder from :func:`app_data_dir`."""
+    return _CONFINED_APP_DATA_DIR is not None and _FAMILY_DATA_DIR is not None
+
+
 def confine_app_data_dir(provider: Callable[[], Path] | None) -> None:
     """Make :func:`app_data_dir` answer with *provider*, whatever the storage mode.
 
@@ -137,6 +153,33 @@ def app_data_dir() -> Path:
     confined = _CONFINED_APP_DATA_DIR
     if confined is not None:
         return confined()
+    return stored_data_dir()
+
+
+def family_data_dir() -> Path:
+    """The folder the family shares, for a family backup or restore.
+
+    :func:`app_data_dir`, except in a packaged QUILL Capture, whose own
+    settings live apart from the family's. Never creates a folder.
+    """
+    provider = _FAMILY_DATA_DIR
+    if provider is not None and family_data_dir_outside():
+        return provider()
+    return app_data_dir()
+
+
+def family_machine_local_dir() -> Path:
+    """:func:`machine_local_dir` for the family's folder rather than the running app's."""
+    if not family_data_dir_outside():
+        return machine_local_dir()
+    home = family_data_dir()
+    if load_storage_mode() == "custom" and storage_mode.custom_path() is not None:
+        return machine_local_dir()
+    return home
+
+
+def stored_data_dir() -> Path:
+    """The family's folder by the saved storage mode, whatever app is running."""
     override = os.environ.get("QUILL_DATA_DIR")
     if override and _DEV_BUILD:
         resolved = Path(override).expanduser().resolve()

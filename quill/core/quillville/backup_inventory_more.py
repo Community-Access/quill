@@ -154,15 +154,31 @@ _PLAYER_AND_STUDIO: tuple[Row, ...] = (
     (S, "studio-recordings/", "studio", "large", "the demonstrations you recorded"),
     (S, "broadcasts/", "studio", "large", "your broadcast recordings"),
     (S, "studio-descriptions/", "studio", "cache", _CACHE),
-    (S, "capture-preset.json", "capture", B, "your capture preset"),
-    (S, "capture-cues.json", "capture", B, "your capture cues"),
-    (S, "capture-recording.json", "capture", B, "how recordings are made"),
-    (S, "capture-tray.json", "capture", B, "the capture tray"),
-    (S, "capture-guided-setup.json", "capture", "state", _STATE),
-    (S, "capture-device-visibility.json", "capture", "machine", "this computer's devices"),
-    (S, "capture-recordings/", "capture", "large", "the recordings you made"),
-    (S, "capture-rehearsals/", "capture", "large", "your rehearsals"),
-    (S, "capture-review/", "capture", "cache", _CACHE),
+)
+
+# Capture's own folder (quill.core.capture_paths): its copies of the shared
+# choices too, because the installed app reads none of the family's.
+K = "capture"
+_CAPTURE: tuple[Row, ...] = (
+    (K, "capture-preset.json", "capture", B, "your capture preset"),
+    (K, "capture-cues.json", "capture", B, "your capture cues"),
+    (K, "capture-recording.json", "capture", B, "how recordings are made"),
+    (K, "capture-tray.json", "capture", B, "the capture tray"),
+    (K, "capture-microphone.json", "capture", B, "how your microphone sounds"),
+    (K, "capture-source-effects.json", "capture", B, "the effects on each source"),
+    (K, "capture-streams.json", "capture", B, "your broadcast servers, without passwords"),
+    (K, "settings.json", "capture", B, "Capture's settings and recording shortcuts"),
+    (K, "keymap.json", "capture", B, "the keys you rebound"),
+    (K, "app_sounds.json", "capture", B, "which sounds Capture plays"),
+    (K, "sound_schemes/", "capture", B, "the sound schemes you made"),
+    (K, "family_preferences.json", "capture", B, "the preferences every app shares"),
+    (K, "assistant-connection.json", "capture", B, "which AI provider and model you chose"),
+    (K, "capture-guided-setup.json", "capture", "state", _STATE),
+    (K, "capture-device-visibility.json", "capture", "machine", "this computer's devices"),
+    (K, "capture-recordings/", "capture", "large", "the recordings you made"),
+    (K, "capture-rehearsals/", "capture", "large", "your rehearsals"),
+    (K, "capture-review/", "capture", "cache", _CACHE),
+    (K, "logs/", "capture", "log", _LOG),
 )
 
 _OTHER_APPS: tuple[Row, ...] = (
@@ -207,6 +223,7 @@ _OTHER_APPS: tuple[Row, ...] = (
     ),
     (S, "transcribe.json", "transcribe", B, "QUILL Transcribe's settings"),
     (S, "transcript-reader.json", "transcribe", B, "how transcripts are read"),
+    (S, "cloud-transcription.json", "transcribe", B, "the cloud services you turned off"),
     (S, "transcribe-dictation-review.json", "transcribe", "state", _STATE),
     (S, "transcription-queue.json", "transcribe", "state", _STATE),
     (S, "transcription-runner.json", "transcribe", "state", _STATE),
@@ -220,6 +237,19 @@ _OTHER_APPS: tuple[Row, ...] = (
     (S, "wordpress-sites.json", "quillpress", B, "your WordPress sites, without passwords"),
     (S, "forms-published.json", "quillpress", B, "the forms you published"),
     (S, "mastodon-accounts.json", "quillpress", B, "your Mastodon accounts, without tokens"),
+    (S, "wordpress/", "quillpress", "large", "the pages and posts you keep on this computer"),
+    (S, "send-queue.json", "quillpress", "state", "what is still waiting to reach a site"),
+    (S, "workbench_options.json", "quillpress", B, "the WordPress Workbench's settings"),
+    (S, "workbench_access.json", "quillpress", B, "how much the Workbench may change"),
+    (S, "workbench_reviews.json", "quillpress", B, "the reviewers you assigned"),
+    (S, "workbench_watches.json", "quillpress", "state", _STATE),
+    (
+        S,
+        "workbench_rest_requests.json",
+        "quillpress",
+        "secret",
+        "requests you typed, which can include passwords",
+    ),
     (S, "wordpress-bulk-undo.json", "quillpress", "state", _STATE),
     (S, "menu-history.json", "quillpress", "state", _STATE),
     (S, "what-changed.json", "quillpress", "state", _STATE),
@@ -317,6 +347,9 @@ _DICTATION: tuple[Row, ...] = (
     (D, "family_dictation.json", "family", B, "how dictation works in every app"),
     (D, "dictation.md", "family", B, "your dictation word list"),
     (D, "dictation-before-merge.md", "family", B, "your word list from before a merge"),
+    (D, "dictation-before-import.md", "family", B, "your word list from before an import"),
+    (D, "dictation-instructions.md", "family", B, "your dictation instructions"),
+    (D, "dictation-contexts.json", "family", B, "your dictation context for each document"),
     (D, "family-words-moved.json", "family", "state", _STATE),
     (D, "removed-model-notices.json", "family", "state", _STATE),
     (D, "spanish-tip.json", "family", "state", _STATE),
@@ -365,6 +398,7 @@ _TUTORIALS: tuple[Row, ...] = (
 )
 
 _NOT_DATA: tuple[Row, ...] = (
+    (S, "QUILL Capture", "capture", N, "Capture's own folder, which has its own rows"),
     (S, "metadata.json", "family", N, "a file inside a diagnostics bundle"),
     (S, "settings-redacted.json", "family", N, "a file inside a diagnostics bundle"),
     (S, "product-feedback.yml", "family", N, "a feedback form's name"),
@@ -395,6 +429,7 @@ MORE_ROWS: tuple[Row, ...] = (
     *_RADIO,
     *_CAST,
     *_PLAYER_AND_STUDIO,
+    *_CAPTURE,
     *_OTHER_APPS,
     *_GITHUB,
     *_LITE,

@@ -29,6 +29,10 @@ File > WordPress Workbench opens comments, media, people, menus, plugins and set
 
 The Forms menu makes an accessible form, checks it, and lets you fill it in yourself. It cannot send the form to your site. To put it there, build it with the free QUILL Accessible Forms plugin on the site.
 
+## Move to a new computer
+
+File > **Back Up Family Settings** (Ctrl+Shift+F10) saves the settings of every QUILL app in one file. On the new computer, File > **Restore Family Settings** (Ctrl+Shift+F11) reads it back. Passwords are never in it, so you sign in again.
+
 ## Help
 
 F1 says what a window is for, then what the control you are on does. Help > QuillPress Guide (Ctrl+F1) opens the full manual in your browser. To reach a person, write to support@community-access.org.

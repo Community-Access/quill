@@ -26,4 +26,8 @@ Chapter marks (Alt+K) keeps a file's own chapters, reads a chapter list you save
 
 The AI menu (Alt+I) does nothing until you use it. **Choose Your AI** (Ctrl+Shift+F8) picks which AI answers: the free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. **Will This Play on My Device?** (Ctrl+Shift+D) asks which device and says what to convert to. **Make This Right for My Player** (Ctrl+F3) turns a sentence into one conversion, and tells you exactly what it will do first. It needs an AI that runs tasks, which the free AI does not. The AI gets file details such as length and format, never your folders and never the sound.
 
+## Move to a new computer
+
+File > **Back Up Family Settings** (Ctrl+Shift+F10) saves the settings of every QUILL app in one file. On the new computer, File > **Restore Family Settings** (Ctrl+Shift+F11) reads it back. Passwords are never in it, so you sign in again.
+
 Read the full story in the [Quill Converter 2.0 release notes](https://www.quillforall.org/docs/converter-release-notes.html) or Help > Release Notes (Shift+F1), and learn every feature in the [Quill Converter user guide](https://www.quillforall.org/docs/converter-userguide.html) or Help > User Guide (Ctrl+F1).

@@ -1986,6 +1986,8 @@ Control coverage: 417 audited sites (417 helped).
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, QUILL Studio's among them. Caches, logs and recordings are left out, and so are passwords and keys.
+
 **Broadcast live.** Stream to an Icecast or SHOUTcast server. Fill in the server, the show and the sound quality, choose what goes into the stream (your screen reader starts left out), and whether to save a copy. Press Check; Go live is available when nothing stops it. Test the connection privately first if you like.
 
 **Capture screen.** Choose a named window for a whole-window screenshot without entering sizes. Or choose a display, full desktop, delayed active window or guided region. For a guided region, choose a source and Whole source, top, bottom, left, right or middle. Review Capture plan and guidance before starting. Exact coordinates are optional advanced settings. Review local OCR or framing afterward. AI sharing requires approval or previously enabled automatic AI.
@@ -2071,6 +2073,8 @@ Control coverage: 417 audited sites (417 helped).
 **Recover unfinished recordings.** A recording interrupted by a crash or power cut, named by what it is, when it started and how much was recorded. Finish joins, checks and saves it; Discard deletes its recorded pieces after asking; Skip leaves it for later.
 
 **Rename.** The document's new title in your Scribe account.
+
+**Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
 
 **Review temporary screenshot.** Choose Discard, Keep or Retake after reviewing the temporary desktop screenshot.
 
@@ -2953,6 +2957,8 @@ Control coverage: 49 audited sites (49 helped).
 
 **Ask.** A conversation about your dictation, on whichever AI is in use: the transcript you last reviewed, or this session's dictated phrases, go with every message, never your voice. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Who said what? and a few more.
 
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, QUILL Transcribe's and the family's dictation words among them. Caches, logs and recordings are left out, and so are passwords and keys.
+
 **Choose Microphone.** The microphone QUILL Transcribe listens on. The Windows default follows whatever Windows is set to; a named microphone stays chosen.
 
 **Choose Model.** Every speech model QUILL knows, each marked as running on this computer or sending your speech over the internet, with its languages and whether it is downloaded. The model you choose is used every time until you choose another.
@@ -3001,6 +3007,8 @@ Control coverage: 49 audited sites (49 helped).
 
 **Release Channel: QUILL Transcribe.** Choose which versions this app offers you: Stable, the one we recommend; Beta, new features a few weeks early; or Dev, work in progress for testers. Arrowing through the choices only explains them -- nothing changes until you choose Switch.
 
+**Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
+
 **Review Dictation.** Dictated words wait here before they are inserted. Read them, type or keep dictating to change them, ask the AI to change them if AI is on, and hear what changed. Control Enter inserts them where they were going; nothing is written before that.
 
 **Review Transcript.** A finished transcript of a recording, read-only. Type it, or the part you selected, into a field in another program; copy it, save it as a text file, or open it in QUILL. Nothing is copied or typed anywhere unless you choose it.
@@ -3023,7 +3031,7 @@ Control coverage: 49 audited sites (49 helped).
 
 **Speech Providers.** Use a speech service you already have an account with -- Azure, Google, Amazon, Deepgram and others -- for dictation. Choose one to see what it can do and what it needs, enter that, test it, and save it; keys go to Windows Credential Manager. Then choose it as the speech engine in Dictation Settings.
 
-**Start and Stop Key.** Choose the key that starts and stops dictation from any program. It is Alt+Shift+Backslash unless you change it. Type another, press Record Key to press it instead, or leave the box empty for no key; a key another QuillVille app already uses is refused, and you are told whose it is.
+**Start and Stop Key.** Choose the key that starts and stops dictation from any program. It is Alt+Shift+Backslash unless you change it. Type another, press Record Key to press it instead, or leave the box empty for no key. If a QUILL app already uses the key, you are told which app and command, and can use it anyway.
 
 **Transcribe a Recording.** Choose a language with Alt+L and a speech model with Alt+M. Alt+D opens Get More Models. Download keeps your selection. Only Download and Transcribe starts the job after downloading. Alt+V opens cloud setup where available. Check the estimate and confirm each upload. Safe Mode blocks downloads and cloud use. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. Use Progress or Notifications to open the result when you are ready.
 
@@ -3067,7 +3075,7 @@ Control coverage: 49 audited sites (49 helped).
 - `self.test_result`: What the last microphone test found.
 - `self.model`: The model that turns your speech into text. Only models already on this computer are listed here; more can be downloaded later from the Model Library. The one you choose is used every time until you change it.
 - `self.advice`: The model that suits this computer and why, as an estimate. It is only advice: the model you choose above is the one used.
-- `self.key`: The key that starts and stops dictation from any program: Alt+Shift+\ unless you change it. Type another, for example Ctrl+Alt+PageUp, press Record Key to press it instead, or leave the box empty to use the tray menu only.
+- `self.key`: The key that starts and stops dictation from any program: Alt+Shift+\ unless you change it. Type another, for example Ctrl+Alt+F4, press Record Key to press it instead, or leave the box empty to use the tray menu only.
 - `self.record_key`: Press a key combination and it is written into the start and stop key box. A key another program already uses may not arrive: type that one.
 - `self.command_key`: Optional. Press this key in the field you are dictating into and the next thing you say is a command, as if you had said QUILL first: press it, then say scratch that. Press it twice for command mode. Empty unless you choose one; saying QUILL before a command works without it.
 - `self.record_command`: Press a key combination and it is written into the command key box.
@@ -3865,6 +3873,8 @@ Control coverage: 140 audited sites (140 helped).
 
 **Auphonic Work Waiting.** Productions Auphonic accepted whose results have not been saved yet, remembered on this computer without contacting Auphonic. Resume waits for them and saves the results; Dismiss forgets one here, and it stays in your Auphonic account.
 
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, Quill Converter's among them. Caches, logs and recordings are left out, and so are passwords and keys.
+
 **Chapter Workbench.** Edit the chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split and merge chapters at the playhead, find them at the pauses, or import and export a chapter list. Save writes them into the file itself, and every later conversion carries them.
 
 **Choose Your AI.** Choose where Quill Converter's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. Quill Converter signs in on its own, as QUILL Converter. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
@@ -3910,6 +3920,8 @@ Control coverage: 140 audited sites (140 helped).
 **Quill Converter.** Convert audio and video between formats: sound to sound, video to sound, or video to video. Queue your files or folders, choose a format, a preset and any effects -- Preview lets you hear fifteen seconds of the result first -- and Convert. Everything runs on this computer, your originals are never touched, and a file already in the output folder is numbered around, never overwritten.
 
 **Rename.** The document's new title in your Scribe account.
+
+**Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
 
 **Save Preset to Auphonic?.** The last look before a preset is written to your Auphonic account: its name, what it will hold and what it never holds. Save to Account writes it; Cancel saves nothing. Quill never deletes a preset.
 
@@ -4165,6 +4177,8 @@ Control coverage: 142 audited sites (142 helped).
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, Quill Beacon's among them. Caches, logs and recordings are left out, and so are passwords and keys. Your Beacon library is left out too: use File, Export for it.
+
 **Build Search.** A form that writes the search query for you: words, an exact phrase, exclusions, type, collection, tag, link health, and domain. Search runs the built query in the main window's search box, where it can also be saved as a Smart Collection.
 
 **Choose Your AI.** Choose where QuillBeacon's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. QuillBeacon signs in on its own, as QUILL Beacon. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
@@ -4202,6 +4216,8 @@ Control coverage: 142 audited sites (142 helped).
 **Read on This Computer.** The words read in the selected beacon's picture on this computer, because the AI in use cannot see pictures. Nothing was sent. Copy puts the words on the clipboard.
 
 **Rename.** The document's new title in your Scribe account.
+
+**Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
 
 **Review Location Repair.** A saved location resolved poorly, and this is the decision: read what was saved against what the repair engine proposes, then accept the repair, keep the old location, or mark the bookmark broken for later. Nothing is rewritten without your choice.
 
@@ -4432,6 +4448,8 @@ Control coverage: 72 audited sites (72 helped).
 
 **Ask.** A conversation with whichever AI is in use about the last recording's check: the recording mode, the check's results and which words were found go with every message, never the recording, a picture or a file path. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added above.
 
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, QUILL Capture's among them. Caches, logs and recordings are left out, and so are passwords and keys.
+
 **Broadcast live.** Stream to an Icecast or SHOUTcast server. Fill in the server, the show and the sound quality, choose what goes into the stream, and whether to save a copy. Press Check; Go live is available when nothing stops it.
 
 **Capture Device Visibility.** Hide a microphone or camera you never use from Capture's lists, or show it again. This changes QUILL Capture only, never Windows or other apps; OK keeps the change and Cancel leaves the lists as they were.
@@ -4461,6 +4479,8 @@ Control coverage: 72 audited sites (72 helped).
 **QUILL Capture Release Notes.** What changed in each version of QUILL Capture.
 
 **QUILL Capture User Guide.** The QUILL Capture User Guide: every tab, command and choice, with what each one records. Read it with your screen reader's reading keys.
+
+**Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
@@ -4596,6 +4616,8 @@ Control coverage: 12 audited sites (12 helped).
 
 **Ask.** A conversation with whichever AI is in use about the document you are writing. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added above.
 
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, QuillPress's list of sites among them. Caches, logs and recordings are left out, and so are passwords and keys. The pages and posts you keep on this computer are left out too.
+
 **Check Before Publishing.** The automatic check found something to fix before this page goes out. Fix goes to the first issue, Publish Anyway goes on to the confirmation, and Cancel or Escape publishes nothing.
 
 **Choose Your AI.** Choose where QuillPress's AI comes from: QUILL's free AI, your ChatGPT plan or your own key. The list says which is in use; Enter uses the selected one or signs in to it.
@@ -4607,6 +4629,8 @@ Control coverage: 12 audited sites (12 helped).
 **Open Document as Page.** Turn a Word or Rich Text document into a draft page on one of your sites: choose the site, then the file. You are shown what the page will hold before anything is sent, and its pictures go to the Media Library.
 
 **QuillPress.** QuillPress writes and publishes WordPress pages and posts. Document holds the text you are working on, kept on this computer until you choose Save Draft to Site or Publish; the File and WordPress menus open, save and publish, and Forms builds forms. Waiting sends, when it shows, lists what is still to reach a site.
+
+**Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
 
 **Restore as Draft.** Confirm bringing the chosen page or post back from the Trash as a draft, which only people who can edit the site see.
 
@@ -4824,6 +4848,8 @@ Control coverage: 143 audited sites (143 helped).
 
 **Approvals.** Check the status and history of posts awaiting approval.
 
+**Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app on this computer, QUILL Social's among them. Caches, logs and recordings are left out, and so are passwords and keys. Your accounts, posts and feeds are left out too; Export OPML saves your feeds.
+
 **Command Center.** Find a command by name and press Enter to run it.
 
 **Compose.** Write a post, check the account and review attachments before sending.
@@ -4863,6 +4889,8 @@ Control coverage: 143 audited sites (143 helped).
 **Queue schedule.** Set times for queued posts and periods to avoid.
 
 **Reply.** Write a response to the selected post.
+
+**Restore Family Settings.** Choose a family settings backup to read back. You are told which apps it changes and asked to close any other QUILL app first; No is the default, and even after Yes nothing is written until a QUILL app next starts with no other open.
 
 **Safety Center.** Manage filters, muted accounts and blocked accounts.
 

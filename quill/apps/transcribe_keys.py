@@ -264,7 +264,13 @@ class TranscribeKeysMixin:
             self._save()  # type: ignore[attr-defined]
 
         run_system_key_command(
-            self, wx, app_id="transcribe", save=keep, own=self._own_keys(field), **picker
+            self,
+            wx,
+            app_id="transcribe",
+            save=keep,
+            own=self._own_keys(field),
+            allow_override=True,
+            **picker,
         )
 
     def _append_key_items(self, menu: Any) -> None:

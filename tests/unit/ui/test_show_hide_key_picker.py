@@ -211,7 +211,109 @@ def test_the_prompt_says_what_the_key_is_now_and_offers_a_free_one() -> None:
     from quill.ui.show_hide_key_picker import _prompt
 
     said = _prompt("weather", "")
-    assert "for example Ctrl+Alt+PageUp" in said
+    assert "for example Ctrl+Alt+F4" in said
     assert "Leave the box empty for no key." in said
     assert "It has no key now." in said
     assert "It is Ctrl+Alt+Shift+Left now." in _prompt("weather", "Ctrl+Alt+Shift+Left")
+
+
+# -- Use This Shortcut Anyway (#5242) ------------------------------------------------
+
+
+class _Question:
+    """Stands in for the two-button question."""
+
+    asked: list[str] = []
+    labels: list[tuple[str, str]] = []
+
+    def __init__(self, _parent, text, _caption, style) -> None:
+        self.value = ""
+        assert style & _ASK.NO_DEFAULT
+        _Question.asked.append(text)
+
+    def SetYesNoLabels(self, yes, no) -> None:  # noqa: N802 - wx's name
+        _Question.labels.append((yes, no))
+
+    def Destroy(self) -> None:  # noqa: N802 - wx's name
+        pass
+
+
+_ASK = SimpleNamespace(
+    **vars(_WX), YES_NO=10, NO_DEFAULT=128, ID_YES=5103, ID_NO=5104, MessageDialog=_Question
+)
+
+
+@pytest.fixture
+def questions(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    from quill.ui import dialog_contract
+
+    monkeypatch.setattr(dialog_contract, "apply_modal_ids", lambda *_a, **_k: None)
+    _Question.asked, _Question.labels = [], []
+    return _Question.asked
+
+
+def _dictation_key(host: _Host, *, current: str = "", kept: list[str], gives: bool = True) -> None:
+    run_system_key_command(
+        host,
+        _ASK,
+        app_id="transcribe",
+        current=current,
+        caption="Start and Stop Key",
+        purpose="starts and stops dictation",
+        name="Dictation",
+        replace=lambda _chord: gives,
+        save=kept.append,
+        own={"Command Key": "Ctrl+Alt+F4"},
+        allow_override=True,
+    )
+
+
+def test_a_family_key_is_asked_about_and_used_anyway(questions: list[str]) -> None:
+    host, kept = _Host(), []
+    _answers((_ASK.ID_OK, "Ctrl+Shift+Q"), (_ASK.ID_YES, ""))
+    _dictation_key(host, kept=kept)
+    assert "QUILL for Quote Lines" in questions[0]
+    assert _Question.labels == [("&Use This Shortcut Anyway", "&Choose Another Key")]
+    assert kept == ["Ctrl+Shift+Q"] and host.boxes == []
+    assert host.said == ["Ctrl+Shift+Q now starts and stops dictation."]
+
+
+def test_choose_another_key_goes_back_to_the_box(questions: list[str]) -> None:
+    host, kept = _Host(), []
+    _answers((_ASK.ID_OK, "Ctrl+Shift+Q"), (_ASK.ID_NO, ""), (_ASK.ID_CANCEL, ""))
+    _dictation_key(host, kept=kept)
+    assert _Dialog.shown == ["", "Ctrl+Shift+Q"]  # the box comes back holding it
+    assert kept == [] and host.boxes == [] and host.said == []
+
+
+def test_a_key_windows_refuses_after_use_anyway_keeps_the_old_one(questions: list[str]) -> None:
+    host, kept = _Host(), []
+    _answers((_ASK.ID_OK, "Ctrl+Shift+Q"), (_ASK.ID_YES, ""))
+    _dictation_key(host, current="Alt+Shift+\\", kept=kept, gives=False)
+    assert kept == []
+    assert host.said == [
+        "Another program already uses Ctrl+Shift+Q, so Dictation kept its old key."
+    ]
+
+
+@pytest.mark.parametrize("chord", ["Win+D", "Insert+Q", "Ctrl+Alt+F4"])
+def test_a_reserved_key_is_refused_without_the_question(chord: str, questions: list[str]) -> None:
+    """Windows's, a screen reader's, and this app's own Command Key."""
+    host, kept = _Host(), []
+    _answers((_ASK.ID_OK, chord), (_ASK.ID_CANCEL, ""))
+    _dictation_key(host, kept=kept)
+    assert questions == [] and len(host.boxes) == 1 and kept == []
+
+
+def test_the_key_it_already_has_is_not_asked_about_again(questions: list[str]) -> None:
+    host, kept = _Host(), []
+    _answers((_ASK.ID_OK, "Ctrl+Shift+Q"))
+    _dictation_key(host, current="Ctrl+Shift+Q", kept=kept)
+    assert questions == [] and host.boxes == [] and kept == []
+
+
+def test_the_other_pickers_still_refuse_a_family_key(questions: list[str]) -> None:
+    host = _Host()
+    _answers((_ASK.ID_OK, "Ctrl+Shift+Q"), (_ASK.ID_CANCEL, ""))
+    assert choose_show_hide_key(host, _ASK, app_id="weather", current="") is None
+    assert questions == [] and "already a shortcut in" in host.boxes[0]

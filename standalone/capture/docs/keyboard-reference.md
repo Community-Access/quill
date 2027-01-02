@@ -72,6 +72,8 @@ Each button has its own Alt key, on its own tab. A button that does not apply ri
 - **AI menu (Alt+I):** Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8) and Choose Your AI (Ctrl+4). Its Accounts and Usage submenu holds Use My ChatGPT Subscription (Alt+F5), Use My Own AI Key (Alt+F2; Ask About a Moment needs this or a signed-in ChatGPT plan with a model that accepts pictures), AI Usage (Ctrl+Alt+Shift+F2) and Privacy Agreement (Ctrl+Alt+Shift+K).
 - **In the Check Last Recording window:** Result (Alt+R), Words to look for (Alt+F; Enter looks), Look (Alt+L), Moments (Alt+M), Question about the selected moment (Alt+Q), Ask About This Moment (Alt+A), Answer (Alt+N), Copy Report (Alt+C), and Escape to close.
 - **Help > Guided Setup:** four short steps to a first recording; offered once on first run.
+- **File > Back Up Family Settings (Ctrl+Shift+F10):** save the settings of every QUILL app in one zip file.
+- **File > Restore Family Settings (Ctrl+Shift+F11):** read such a file back, after asking.
 - **Help > What's New (Ctrl+Shift+F1):** the notes for the version you have. If your copy has no page for it, Capture asks whether to open the full changelog instead.
 - **Help > Changelog (Alt+Shift+F12):** every version's changes, from your copy or from quillforall.org.
 - **Check for updates:** check the Capture channel without silently installing anything.

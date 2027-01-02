@@ -330,14 +330,13 @@ class TranscribeCommandsMixin:
     def open_setup(self) -> None:
         """Set Up QUILL Transcribe: microphone, model, key, start with Windows."""
         from quill.apps.transcribe_dialogs import SetupDialog
-        from quill.core.family_chords import show_hide_key_problem
-        from quill.ui.show_hide_key_picker import _family_choices
 
         microphone = str(self._settings.dictation.get("windows_dictation_microphone", "") or "")
         engine, key = self.chosen_engine(), self._settings.dictation_hotkey
         command = self._settings.command_hotkey
         at_login = self.launch_at_startup_enabled()
         registered = (self.dictation_key(), self.command_key())  # type: ignore[attr-defined]
+        approved = {key, command}  # kept as they are, or already said yes to
         while True:
             dialog = SetupDialog(
                 self.frame,
@@ -367,27 +366,29 @@ class TranscribeCommandsMixin:
                     f"it. {PRACTICE_FIRST}"
                 )
                 return
-            problem = show_hide_key_problem(
+            problem = self._setup_key_problem(
                 key,
-                app_id="transcribe",
-                taken=_family_choices(),
                 own=self._own_keys("dictation"),  # type: ignore[attr-defined]
+                approved=approved,
             )
-            if not problem and key != self._settings.dictation_hotkey and not self._safe_mode:
+            if problem == "" and key != self._settings.dictation_hotkey and not self._safe_mode:
                 if not self._register_dictation_key(key):  # type: ignore[attr-defined]
                     problem = (
                         f"Windows says another program is already using {key}. Windows "
                         "does not say which one. Choose another key, or leave the box empty."
                     )
-            if not problem:
-                problem = self._setup_command_key_problem(command, key)
-            if not problem:
+            if problem == "":
+                problem = self._setup_command_key_problem(command, key, approved)
+            if problem == "":
                 break
             # Nothing is saved until every key passes: a start and stop key
             # registered before the Command Key was refused must not stay live
             # behind the saved one (#3021).
             self._restore_setup_keys(*registered)
-            self._show_message_box(problem, "Set Up QUILL Transcribe", wx.OK | wx.ICON_WARNING)  # type: ignore[attr-defined]
+            if problem:
+                self._show_message_box(  # type: ignore[attr-defined]
+                    problem, "Set Up QUILL Transcribe", wx.OK | wx.ICON_WARNING
+                )
         self._settings.dictation = {
             **self._settings.dictation,
             "windows_dictation_microphone": microphone,
@@ -420,20 +421,36 @@ class TranscribeCommandsMixin:
         if self.command_key() != command:  # type: ignore[attr-defined]
             self._register_command_key(command)  # type: ignore[attr-defined]
 
-    def _setup_command_key_problem(self, command: str, key: str) -> str:
-        """Why the Command Key typed in setup cannot be used, or ``""`` once it is
-        registered (D-1). It may not be the start and stop key."""
-        from quill.core.family_chords import show_hide_key_problem
-        from quill.ui.show_hide_key_picker import _family_choices
+    def _setup_key_problem(self, key: str, *, own: Any, approved: set[str]) -> str | None:
+        """The picker's own rule for a key typed in setup: why not, ``""`` for yes,
+        or None when the person answered Choose Another Key."""
+        from quill.core.family_chords import fixed_key_problem
+        from quill.ui.show_hide_key_picker import _family_choices, overridable_key_problem
 
+        if key in approved:
+            return str(fixed_key_problem(key, app_id="transcribe", own=own)) if key else ""
+        problem = overridable_key_problem(
+            self,
+            wx,
+            key,
+            app_id="transcribe",
+            caption="Set Up QUILL Transcribe",
+            taken=_family_choices(),
+            own=own,
+        )
+        if problem == "":
+            approved.add(key)
+        return problem
+
+    def _setup_command_key_problem(self, command: str, key: str, approved: set[str]) -> str | None:
+        """Why the Command Key typed in setup cannot be used, or ``""`` once it is
+        registered (D-1). It may not be the start and stop key. None as above."""
         if command and command.lower() == key.lower():
             return "The Command Key and the start and stop key must be different keys."
         own = {**self._own_keys("command"), "start and stop key": key}  # type: ignore[attr-defined]
-        problem = show_hide_key_problem(
-            command, app_id="transcribe", taken=_family_choices(), own=own
-        )
-        if problem or command == self._settings.command_hotkey or self._safe_mode:
-            return str(problem or "")
+        problem = self._setup_key_problem(command, own=own, approved=approved)
+        if problem != "" or command == self._settings.command_hotkey or self._safe_mode:
+            return problem
         if not self._register_command_key(command):  # type: ignore[attr-defined]
             return (
                 f"Windows says another program is already using {command}. Windows does "

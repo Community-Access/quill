@@ -89,9 +89,9 @@ class PendingRestore:
 def _folder(folder: Path | None) -> Path:
     if folder is not None:
         return folder
-    from quill.core.paths import machine_local_dir
+    from quill.core.paths import family_machine_local_dir
 
-    return machine_local_dir()
+    return family_machine_local_dir()
 
 
 def join_names(names: Sequence[str]) -> str:

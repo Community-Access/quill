@@ -39,7 +39,12 @@ __all__ = [
 ]
 
 
-_OWN_FOLDERS = {"scan": "QUILL Scan", "beacon": "QuillBeacon", "social": "QuillSocial"}
+_OWN_FOLDERS = {
+    "scan": "QUILL Scan",
+    "beacon": "QuillBeacon",
+    "social": "QuillSocial",
+    "capture": "QUILL Capture",
+}
 
 
 def location_dir(location: str) -> Path | None:
@@ -59,9 +64,13 @@ def location_dir(location: str) -> Path | None:
 
             return app_data_dir() / _OWN_FOLDERS[location]
         if location == "shared":
-            from quill.core.paths import app_data_dir
+            from quill.core.paths import family_data_dir
 
-            return app_data_dir()
+            return family_data_dir()
+        if location == "capture":
+            from quill.core.capture_paths import capture_data_dir
+
+            return capture_data_dir()
         if location == "lite":
             from quill.core.lite.paths import data_file
 

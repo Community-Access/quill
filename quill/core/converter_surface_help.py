@@ -34,6 +34,7 @@ Wording rules, unchanged from Radio's, so the entries stay worth reading:
 
 from __future__ import annotations
 
+from quill.core.family_backup_help import family_backup_purposes
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 
 #: Surface purposes by exact window title.
@@ -261,6 +262,7 @@ PURPOSES: dict[str, str] = {
         "How much each AI you have set up has been used, one sentence each, and whose "
         "count it is. Manage Usage opens the selected one's own page."
     ),
+    **family_backup_purposes("Quill Converter's"),
 }
 
 #: Purposes for windows whose titles carry live data, matched by prefix.

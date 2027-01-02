@@ -53,10 +53,11 @@ It has one page:
    is only advice: the model in the box above is the one you get.
 4. **Start and stop key** - the key that starts and stops dictation from any
    program. It is **Alt+Shift+Backslash** (`Alt+Shift+\`) unless you change it.
-   Type another, for example Ctrl+Alt+PageUp, or press **Record Key** (Alt+C)
+   Type another, for example Ctrl+Alt+F4, or press **Record Key** (Alt+C)
    and then press the combination you want: it is written into the box for you.
-   Leave the box empty for no key. A key another QuillVille app already uses is
-   refused with the name of the app that uses it. If a key does something else
+   Leave the box empty for no key. If a QUILL app already
+   uses the key, you hear which app and which command, and choose **Use This
+   Shortcut Anyway** or **Choose Another Key**. If a key does something else
    when you press it in Record Key, another program already uses it: type it, or
    choose another.
 5. **Command key** - optional, and empty unless you choose one. Press it in
@@ -1479,8 +1480,13 @@ from other programs, until you choose them:
 - **Discard Held Words Key** (Ctrl+Alt+Shift+Y) - when dictation is paused,
   throws the held words away.
 
-Type the key, or leave the box empty for none. If the family already uses the
-key, you are told which app uses it. If another program has already taken it,
+Type the key, or leave the box empty for none. If a QUILL app already uses the
+key, you are told which app and which command. Choose **Use This Shortcut
+Anyway** (Alt+U) to have it, and it stops working in that app while QUILL
+Transcribe is running, or **Choose Another Key** (Alt+C), which goes back to the
+box. Keys that belong to Windows or to your screen reader are always refused,
+and so is a key QUILL Transcribe already uses from any program. The Show and
+Hide Key does not ask: it has to be a key no QUILL app uses. If another program has already taken it,
 Windows says so, but Windows does not say which program, so neither can QUILL
 Transcribe.
 
@@ -2089,18 +2095,24 @@ first, so nothing is thrown away.
 
 ## Moving to a new computer
 
-QUILL Transcribe has no backup command of its own, because
-the family backup already carries its settings. Make the backup from any QUILL
-app: **Tools > Back Up Family Settings...** in QuillVille (Ctrl+Shift+B), or
-**Back Up Family Settings...** in the File menu of QUILL,
-QUILL Lite, QUILL Player or QUILL Scan, the Station menu of Quill Radio or the
-Podcasts menu of QUILL Cast. They all make the same file: one ordinary zip with
-the settings of every QUILL app on the computer.
+On the old computer, choose **File > Back Up Family Settings...**
+(Ctrl+Shift+F10). Choose a folder and a name, and save. The file is one
+ordinary zip with the settings of every QUILL app on the computer, QUILL Transcribe's settings and your words and phrases
+among them. Copy it to the new computer by memory stick, email or a cloud folder.
 
-On the new computer, install QUILL Transcribe and restore the file with **Tools > Restore
-Family Settings...** in QuillVille (Ctrl+Shift+R), or **Restore Family
-Settings...** in any of those apps. Close QUILL Transcribe first. The restore says which
-apps it will change and writes nothing until you choose Yes.
+On the new computer, install QUILL Transcribe, choose **File > Restore Family
+Settings...** (Ctrl+Shift+F12) and pick the file. If another QUILL app is
+open, QUILL Transcribe names it and asks you to close it first, and nothing is
+changed. Otherwise it says which apps' settings the backup has and asks whether
+to restore them; No is the default. Even after Yes nothing is written yet: close
+QUILL Transcribe, and the settings are put back the next time a QUILL app
+starts while no other QUILL app is open. That app tells you what it restored.
+
+The same two commands, and the same file, are in every other QUILL app and in
+QuillVille's Tools menu, so a backup made in any of them restores here.
+
+Restore is on Ctrl+Shift+F12 here, not Ctrl+Shift+F11 as in the other apps: that key
+is Switch Dictation Language.
 
 Caches, logs, recordings and downloads stay behind. So do passwords, keys and
 sign-ins: Windows protects them for the old computer only, so you sign in again
@@ -2269,6 +2281,8 @@ In the QUILL Transcribe window:
 | Pause or Resume in Progress | Alt+P or Alt+E |
 | Say Progress (Help menu) | Ctrl+Shift+PageDown |
 | Notifications | Ctrl+Shift+N |
+| Back Up Family Settings | Ctrl+Shift+F10 |
+| Restore Family Settings | Ctrl+Shift+F12 |
 | Minimize to tray | Ctrl+W |
 | Exit | Ctrl+Q |
 | User guide | Ctrl+F1 |
