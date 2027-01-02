@@ -95,6 +95,7 @@ NOT_AN_APP_HELP_MENU: dict[str, str] = {
         "the WordPress Workbench window's own menu, opened from QUILL or QuillPress, "
         "whose Help menus have the rows"
     ),
+    "quill/core/podcasts/menu_layout.py": "a table of where QUILL Cast's menu rows go",
     "quill/core/lite/portable_needs.py": "a table of what each QUILL Lite menu needs installed",
     "quill/core/menu_customization.py": "the names of QUILL's menus for Customize Menus",
     "quill/devtools/console_window.py": "a Help button in the developer console, not a menu",
