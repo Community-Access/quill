@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import tempfile
 import unicodedata
 from collections.abc import Sequence
@@ -174,7 +175,7 @@ def _identity(path: Path) -> tuple[int, int]:
     return stat.st_dev, stat.st_ino
 
 
-def _publish(temporary: Path, target: Path, payload: bytes) -> None:
+def _publish(temporary: Path, target: Path) -> None:
     """Give a complete staged file its final name; never replace an existing file.
 
     A hard link refuses a name that is taken, but exFAT and FAT32, which most USB
@@ -192,15 +193,15 @@ def _publish(temporary: Path, target: Path, payload: bytes) -> None:
     if _RENAME_KEEPS_EXISTING:
         os.rename(temporary, target)
     else:
-        _create_new(target, payload)
+        _copy_new(temporary, target)
 
 
-def _create_new(target: Path, payload: bytes) -> None:
-    """Write *payload* to a name nobody has; take back our own file if that fails."""
-    with open(target, "xb") as handle:
+def _copy_new(temporary: Path, target: Path) -> None:
+    """Copy the staged file to a name nobody has; take our copy back if that fails."""
+    with temporary.open("rb") as staged, open(target, "xb") as handle:
         stat = os.fstat(handle.fileno())
         try:
-            handle.write(payload)
+            shutil.copyfileobj(staged, handle)
             handle.flush()
             os.fsync(handle.fileno())
             return
@@ -254,8 +255,8 @@ def export_contacts(
             finally:
                 if fd != -1:
                     os.close(fd)
-        for (temporary, target, _), payload in zip(staged, payloads, strict=True):
-            _publish(temporary, target, payload)
+        for temporary, target, _ in staged:
+            _publish(temporary, target)
             published.append((target, _identity(target)))
     except BaseException:
         for target, identity in reversed(published):

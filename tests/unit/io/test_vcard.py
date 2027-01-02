@@ -139,10 +139,13 @@ def test_without_hard_links_a_file_that_appears_meanwhile_is_kept(
 def test_a_stick_that_fills_up_leaves_no_half_written_contact(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    staged = tmp_path / "staged.tmp"
+    staged.write_bytes(b"BEGIN:VCARD")
+
     def full(_fd):
         raise OSError(28, "No space left on device")
 
     monkeypatch.setattr(os, "fsync", full)
     with pytest.raises(OSError, match="No space"):
-        vcard._create_new(tmp_path / "contacts.vcf", b"BEGIN:VCARD")
-    assert not list(tmp_path.iterdir())
+        vcard._copy_new(staged, tmp_path / "contacts.vcf")
+    assert list(tmp_path.iterdir()) == [staged]

@@ -186,10 +186,15 @@ def test_about_this_episode_is_one_window_that_follows_the_episode(cast) -> None
     assert first.frame.IsShown()
 
 
-def test_the_contract_works_for_a_host_with_no_window_menu(quill_data_dir: Path, wx_app) -> None:
+def test_the_contract_works_for_a_host_with_no_window_menu(
+    quill_data_dir: Path, wx_app, monkeypatch
+) -> None:
     """QUILL's own frame keeps no Window manager; a peer there still closes right."""
+    from quill.ui import dialog_contract
     from quill.ui.podcasts.peer_window import open_peer
 
+    # Said only for somebody who turned the cue on.
+    monkeypatch.setattr(dialog_contract, "_transition_announcement_policy", lambda: True)
     owner = wx.Frame(None)
     said: list[str] = []
 
