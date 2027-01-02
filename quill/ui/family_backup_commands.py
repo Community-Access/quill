@@ -265,8 +265,9 @@ def append_family_backup_rows(
         host.frame,
         app_key=app_key,
         app_name=app_name,
-        announce=host._announce,
-        show_modal=host._show_modal_dialog,
+        # Looked up when the row is used, as every other menu row is.
+        announce=lambda text: host._announce(text),
+        show_modal=lambda *args, **kwargs: host._show_modal_dialog(*args, **kwargs),
     )
     host.frame.Bind(wx.EVT_MENU, lambda _e: back_up(), id=backup_id)
     host.frame.Bind(wx.EVT_MENU, lambda _e: restore(), id=restore_id)

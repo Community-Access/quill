@@ -9,8 +9,6 @@ never offered. wx-free.
 
 from __future__ import annotations
 
-import re
-
 from quill.core import family_chords
 
 __all__ = ["family_uses", "uses_sentence"]
@@ -24,7 +22,9 @@ def _command_words(where: str) -> str:
     """``QUILL edit.quote_lines`` or ``apps/studio.py Play Queue...`` as a command name."""
     path, _space, label = where.partition(" ")
     if path.endswith(".py"):
-        return re.sub(r"\s*(\(.*\)|\.\.\.|\u2026)+$", "", label).strip()
+        name = label.strip().rstrip(".\u2026").rstrip()
+        # "Generate Captions (Offline)..." is called Generate Captions.
+        return name.partition(" (")[0] if name.endswith(")") else name
     name = where.rsplit(" ", 1)[-1].rsplit(".", 1)[-1].removeprefix("cmd_")
     return name.replace("_", " ").title().removesuffix(" Mdi")
 
