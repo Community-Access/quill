@@ -18,6 +18,8 @@ def profile(monkeypatch, tmp_path):
     monkeypatch.setattr(capture_paths.tempfile, "tempdir", None)
     monkeypatch.setattr(paths, "_CONFINED_APP_DATA_DIR", None)
     monkeypatch.setattr(paths, "_RUNNING_APP_DATA_DIR", None)
+    monkeypatch.setattr(paths, "_FAMILY_DATA_DIR", None)
+    monkeypatch.setattr(capture_paths, "_packaged_data", None)
     for k in ("QUILL_PORTABLE", "QUILL_APP_ROOT", "TEMP", "TMP", "TMPDIR", "QUILL_FAMILY_DIR"):
         monkeypatch.setenv(k, "preexisting")
     monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
@@ -47,6 +49,41 @@ def test_installed_uses_own_roaming_profile(profile):
     assert paths.portable_bundle_root() is None
     assert "QUILL_PORTABLE" not in capture_paths.os.environ
     assert not (bundle / "data").exists()
+
+
+def test_installed_capture_backs_up_the_family_and_itself_apart(profile, monkeypatch):
+    """Issue #5295: the family's files are not in Capture's own folder."""
+    from quill.core.quillville.backup_extras import location_dir
+    from quill.core.quillville.restore_at_launch import _folder
+
+    home, _bundle = profile
+    monkeypatch.delenv("QUILL_DATA_DIR", raising=False)
+    data = capture_paths.prepare_packaged_storage()
+    assert location_dir("capture") == data
+    assert location_dir("shared") == home / "Roaming" / "Quill" == _folder(None)
+    assert paths.app_data_dir() == data  # what Capture itself reads has not moved
+
+
+def test_portable_capture_keeps_a_restore_inside_the_portable_copy(profile, monkeypatch):
+    from quill.core.quillville.backup_extras import location_dir
+    from quill.core.quillville.restore_at_launch import _folder
+
+    _home, bundle = profile
+    monkeypatch.delenv("QUILL_DATA_DIR", raising=False)
+    (bundle / capture_paths.PORTABLE_MARKER).write_bytes(b"QUILL Capture Portable\r\n")
+    data = capture_paths.prepare_packaged_storage()
+    assert location_dir("capture") == data
+    assert location_dir("shared") == data / "Quill" == _folder(None)
+
+
+def test_another_app_finds_the_installed_captures_folder(profile, monkeypatch):
+    from quill.core.quillville.backup_extras import location_dir
+
+    home, _bundle = profile
+    for name in ("QUILL_PORTABLE", "QUILL_APP_ROOT", "QUILL_DATA_DIR"):
+        monkeypatch.delenv(name, raising=False)
+    assert location_dir("capture") == home / "Roaming" / "QUILL Capture"
+    assert not (home / "Roaming").exists()  # asking creates nothing
 
 
 def test_source_launch_does_not_change_profile(profile, monkeypatch):

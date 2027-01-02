@@ -6,6 +6,14 @@ semantic versioning once it reaches a stable release.
 
 ## Unreleased
 
+- **Back Up and Restore Family Settings in the File menu.** File > Back Up
+  Family Settings... (Ctrl+Shift+F10) saves one zip with the settings of every
+  QUILL app on this computer, for moving to a new one. File > Restore Family
+  Settings... (Ctrl+Shift+F11) reads one back: it says which apps it changes,
+  asks you to close any other QUILL app, and writes nothing until you say Yes
+  and a QUILL app next starts. Passwords and keys are never in the file.
+  Your accounts, feeds, drafts and saved posts are not in it either.
+
 - **The AI menu works.** Ask, Describe a Picture, Which AI Am I Using and Choose Your AI failed because Social had nowhere to keep its AI choice. It now keeps its own.
 
 - **Help > What's New opens this version's notes; Help > Changelog has every

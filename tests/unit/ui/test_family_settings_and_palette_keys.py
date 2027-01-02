@@ -428,6 +428,34 @@ def test_a_shell_menu_label_shows_the_comma_key() -> None:
     assert AppShellFrame._menu_label(shell, "&Chord...", "x.chord") == "&Chord..."
 
 
+@pytest.mark.parametrize(
+    ("app", "menu", "restore_key"),
+    [
+        ("converter", "file", "Ctrl+Shift+F11"),
+        ("studio", "studio", "Ctrl+Shift+F11"),
+        ("transcribe", "file", "Ctrl+Shift+F12"),  # F11 is Switch Dictation Language
+        ("capture", "file", "Ctrl+Shift+F11"),
+        ("press", "file", "Ctrl+Shift+F11"),
+        ("beacon", "file", "Ctrl+Shift+F11"),
+        ("social", "file", "Ctrl+Shift+F11"),
+    ],
+)
+def test_seven_apps_have_the_family_backup_rows_in_their_first_menu(
+    app: str, menu: str, restore_key: str, request: pytest.FixtureRequest
+) -> None:
+    """#5291, #5293 to #5298: the family's two rows, on the family's keys."""
+    items = _items_for(app, request)
+    first = normalise(items[0].path[0]).casefold()
+    assert first == menu
+    for title, key in (
+        ("back up family settings", "Ctrl+Shift+F10"),
+        ("restore family settings", restore_key),
+    ):
+        (row,) = [item for item in _leaves(items) if normalise(item.path[-1]).casefold() == title]
+        assert normalise(row.path[0]).casefold() == menu
+        assert _canonical(row.key) == _canonical(key)
+
+
 @pytest.mark.parametrize("app", ("quill", "lite"))
 def test_family_backup_commands_have_reachable_file_rows_without_default_key(
     app: str, request: pytest.FixtureRequest

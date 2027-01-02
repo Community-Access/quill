@@ -46,6 +46,8 @@ reached by its underlined letter or by **Find a Setting or Command**
 | Scribe for Documents, Scribe for Documents Options... | Alt+Shift+F11 |
 | Open Output Folder | Ctrl+Shift+F |
 | Upload to WordPress... | Ctrl+Alt+W |
+| Back Up Family Settings... | Ctrl+Shift+F10 |
+| Restore Family Settings... | Ctrl+Shift+F11 |
 | Preferences... | Ctrl+, |
 | App Sounds (on or off) | Alt+Shift+M |
 | Minimize to Tray | Ctrl+W |

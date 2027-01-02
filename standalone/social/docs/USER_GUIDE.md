@@ -426,7 +426,7 @@ Press **Ctrl+Shift+P**, type part of a command's name, such as `reply`, and pres
 Press **Alt**, then the menu's letter, then the command's letter. For example,
 Alt+S and then D opens Studio > Drafts.... Every row says its key.
 
-- **File** (Alt+F): **File > Add Account...** (Ctrl+Shift+A), **File > Preferences...** (Ctrl+Comma) for announcement verbosity, high contrast and what each row speaks, and **File > Exit** (Alt+F4).
+- **File** (Alt+F): **File > Add Account...** (Ctrl+Shift+A), **File > Back Up Family Settings...** (Ctrl+Shift+F10), **File > Restore Family Settings...** (Ctrl+Shift+F11), **File > Preferences...** (Ctrl+Comma) for announcement verbosity, high contrast and what each row speaks, and **File > Exit** (Alt+F4).
 - **Compose** (Alt+C): **Compose > New Post** (Ctrl+N), **Compose > Reply** (Ctrl+R) and **Compose > Quote** (Ctrl+Q). Reply and Quote work on the focused post.
 - **Item** (Alt+I), for the focused post: **Item > Boost / Repost** (Ctrl+Shift+R), **Item > Favourite** (Ctrl+F), **Item > Bookmark** (Alt+B), **Item > Flag for follow-up** (Ctrl+Shift+G), **Item > Open conversation** (Ctrl+G), **Item > Open links** (Ctrl+O), **Item > Mark read** (Ctrl+K), **Item > Next unread** (Alt+.), **Item > Previous unread** (Alt+,), **Item > Accessibility check** (F7), **Item > Send to QUILL** (Ctrl+Shift+Q), **Item > Play media** (Ctrl+Enter) and **Item > Convert Linked Document with Scribe for Documents...** (Alt+Shift+F6).
 - **Feeds** (Alt+D): **Feeds > Add Feed...** (Ctrl+Shift+N), **Feeds > New Folder...** (Ctrl+Alt+F), **Feeds > Feed settings...** (Ctrl+Shift+C), **Feeds > Mark all read** (Ctrl+Shift+K) and **Feeds > Undo mark all read** (Ctrl+Z), then **Feeds > New smart folder...** (Ctrl+Shift+M), **Feeds > Edit smart folder...** (Ctrl+Alt+M), **Feeds > Delete smart folder** (Ctrl+Shift+Delete), **Feeds > Import OPML...** (Ctrl+I), **Feeds > Export OPML...** (Ctrl+E) and **Feeds > Unsubscribe from feed** (Ctrl+Alt+Shift+U). Delete smart folder and Unsubscribe ask before they remove anything. Export OPML says how many feeds went to which file in which folder once the file is written, for example "Exported 12 feeds to quill-social-feeds.opml in Downloads."
@@ -459,6 +459,34 @@ buttons and access keys.
 - **Help > Get Help from Support...** (Ctrl+Alt+F2): writes a message to
   Community Access in your own mail program. Nothing is sent until you send it.
   You can also write to **support@community-access.org**.
+
+## Moving to a new computer
+
+On the old computer, choose **File > Back Up Family Settings...**
+(Ctrl+Shift+F10). Choose a folder and a name, and save. The file is one
+ordinary zip with the settings of every QUILL app on the computer, QUILL Social's preferences and keys
+among them. Copy it to the new computer by memory stick, email or a cloud folder.
+
+On the new computer, install QUILL Social, choose **File > Restore Family
+Settings...** (Ctrl+Shift+F11) and pick the file. If another QUILL app is
+open, QUILL Social names it and asks you to close it first, and nothing is
+changed. Otherwise it says which apps' settings the backup has and asks whether
+to restore them; No is the default. Even after Yes nothing is written yet: close
+QUILL Social, and the settings are put back the next time a QUILL app
+starts while no other QUILL app is open. That app tells you what it restored.
+
+The same two commands, and the same file, are in every other QUILL app and in
+QuillVille's Tools menu, so a backup made in any of them restores here.
+
+Your accounts, feeds, drafts and saved posts are not in the file. Add your
+accounts again on the new computer. **Feeds > Export OPML...** (Ctrl+E) saves your
+feeds, or copy the whole `QuillSocial` folder by hand; the
+backup names it.
+
+Caches, logs, recordings and downloads stay behind. So do passwords, keys and
+sign-ins: Windows protects them for the old computer only, so you sign in again
+on the new one. The whole story, with where each app keeps its data, is on the
+website: [Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## What does not work yet
 

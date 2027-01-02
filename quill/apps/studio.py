@@ -933,6 +933,18 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         )
         studio.Check(self._resume_menu_item_id, self._history.resume_on_launch)
         studio.AppendSeparator()
+        from quill.ui.family_backup_commands import append_family_backup_rows
+
+        append_family_backup_rows(
+            self,
+            studio,
+            app_key="studio",
+            app_name="QUILL Studio",
+            backup_label="B&ack Up Family Settings...",
+            restore_label="&Restore Family Settings...",
+            from_keymap=True,
+        )
+        studio.AppendSeparator()
         studio.Append(prefs_id, "&Preferences...\tCtrl+,")
         _app_sounds.append_menu_item(self, studio)  # Alt+Shift+M, family-wide
         studio.AppendSeparator()
@@ -1192,6 +1204,15 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         pin_menu(menu, studio_id, resume_id)  # released with the tray popup (#4468)
 
     def _register_commands(self) -> None:
+        from quill.ui.family_backup_commands import family_backup_handlers
+
+        back_up_family, restore_family = family_backup_handlers(
+            self.frame,
+            app_key="studio",
+            app_name="QUILL Studio",
+            announce=self._announce,
+            show_modal=self._show_modal_dialog,
+        )
         self._register_capture_commands()
         for command_id, title, handler in (
             ("studio.open", "Open Studio Wizard...", self.open_studio),
@@ -1237,6 +1258,8 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
                 self.open_optional_components,
             ),
             ("studio.ai_setup", "Set Up AI...", self.open_ai_setup),
+            ("studio.family_backup", "Back Up Family Settings...", back_up_family),
+            ("studio.family_restore", "Restore Family Settings...", restore_family),
             ("studio.preferences", "Preferences...", self._open_preferences),
             ("studio.minimize_to_tray", "Minimize to Tray", self._send_to_tray),
             ("studio.updates", "Check for Updates...", self.check_updates_manual),

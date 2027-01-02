@@ -110,7 +110,10 @@ class _Host(TranscribeInsertVoiceMixin):
         # As AppShellFrame._menu_label: the default chord after a tab, and no
         # chord text for a comma chord (#612). Help > Activity and Repeat Last
         # Result use it (FUX-04).
-        binding = DEFAULT_KEYMAP.get(command_id, "")
+        from quill.core.app_keymaps import APP_KEYMAPS
+
+        own = APP_KEYMAPS["transcribe"]
+        binding = own.get(command_id) or DEFAULT_KEYMAP.get(command_id, "")
         if not binding or "," in binding:
             return title
         return f"{title}	{binding}"

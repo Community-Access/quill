@@ -16,6 +16,7 @@ and fails when an app starts keeping a file or folder that is not a row here.
 * ``scan`` -- QUILL Scan's own folder (``%APPDATA%\\QUILL Scan``);
 * ``dictation`` -- the family's dictation folder (``%LOCALAPPDATA%\\QuillVille\\Dictation``);
 * ``beacon`` and ``social`` -- the two later apps' own folders;
+* ``capture`` -- QUILL Capture's own folder (``%APPDATA%\\QUILL Capture``);
 * ``machine`` -- :func:`quill.core.paths.machine_local_dir`, caches on purpose.
 
 **Name.** A top-level file (``macros.json``), a whole folder (``sound_schemes/``,
@@ -64,7 +65,7 @@ __all__ = [
     "is_classified",
 ]
 
-Location = Literal["shared", "lite", "scan", "dictation", "beacon", "social", "machine"]
+Location = Literal["shared", "lite", "scan", "dictation", "beacon", "social", "capture", "machine"]
 Decision = Literal[
     "backup",
     "cache",
@@ -80,7 +81,16 @@ Decision = Literal[
 ]
 
 BACKUP = "backup"
-LOCATIONS: tuple[str, ...] = ("shared", "lite", "scan", "dictation", "beacon", "social", "machine")
+LOCATIONS: tuple[str, ...] = (
+    "shared",
+    "lite",
+    "scan",
+    "dictation",
+    "beacon",
+    "social",
+    "capture",
+    "machine",
+)
 DECISIONS: tuple[str, ...] = (
     "backup",
     "cache",

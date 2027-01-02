@@ -2,6 +2,14 @@
 
 ## 0.1.0 (not yet released; first built 2026-07-15)
 
+- **Back Up and Restore Family Settings in the File menu.** File > Back Up
+  Family Settings... (Ctrl+Shift+F10) saves one zip with the settings of every
+  QUILL app on this computer, for moving to a new one. File > Restore Family
+  Settings... (Ctrl+Shift+F11) reads one back: it says which apps it changes,
+  asks you to close any other QUILL app, and writes nothing until you say Yes
+  and a QUILL app next starts. Passwords and keys are never in the file.
+  Your library is not in it either; the snapshots in Sync History work as before.
+
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

@@ -694,6 +694,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F5 | Describe a Picture... | `studio.describe_picture` |
 | Ctrl+F9 | Start Watching for Changes | `studio.ai_watch_start` |
 | Ctrl+Shift+3 | Narrate a Recording... | `studio.ai_narrative` |
+| Ctrl+Shift+F10 | Back Up Family Settings... | `studio.family_backup` |
+| Ctrl+Shift+F11 | Restore Family Settings... | `studio.family_restore` |
 | Ctrl+Shift+F5 | Describe a Folder... | `studio.describe_folder` |
 | Ctrl+Shift+F6 | Copy Picture with Description... | `studio.copy_described_picture` |
 | Ctrl+Shift+F9 | Stop Watching for Changes | `studio.ai_watch_stop` |
@@ -711,6 +713,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F3 | Speakers, Sections and Summary... | `tools.hosted_ai_task` |
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
+| Ctrl+Shift+F10 | Back Up Family Settings... | `transcribe.family_backup` |
+| Ctrl+Shift+F12 | Restore Family Settings... | `transcribe.family_restore` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 
 ## QuillVille (app keys)
@@ -1077,6 +1081,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+D | Ai will play | `converter.ai_will_play` |
+| Ctrl+Shift+F10 | Back Up Family Settings... | `converter.family_backup` |
+| Ctrl+Shift+F11 | Restore Family Settings... | `converter.family_restore` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 
 ## QUILL Player (app keys)
@@ -1133,6 +1139,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+F5 | Describe picture | `beacon.describe_picture` |
+| Ctrl+Shift+F10 | Back Up Family Settings... | `beacon.family_backup` |
+| Ctrl+Shift+F11 | Restore Family Settings... | `beacon.family_restore` |
 
 ## QUILL Scan (app keys)
 
@@ -1174,6 +1182,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+Z | Broadcast mute | `capture.broadcast_mute` |
 | Ctrl+F5 | Ask about a moment | `capture.ask_about_a_moment` |
 | Ctrl+S | Save | `capture.save` |
+| Ctrl+Shift+F10 | Back Up Family Settings... | `capture.family_backup` |
+| Ctrl+Shift+F11 | Restore Family Settings... | `capture.family_restore` |
 | Ctrl+Shift+F5 | Check last recording | `capture.check_last_recording` |
 | Ctrl+Shift+S | Save as | `capture.save_as` |
 
@@ -1191,6 +1201,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+O | Open Page or Post... | `wordpress.open` |
 | Ctrl+Shift+D | Open Local Draft... | `wordpress.open_local_draft` |
 | Ctrl+Shift+Delete | Move to Trash... | `wordpress.trash` |
+| Ctrl+Shift+F10 | Back Up Family Settings... | `quillpress.family_backup` |
+| Ctrl+Shift+F11 | Restore Family Settings... | `quillpress.family_restore` |
 | Ctrl+Shift+H | Site-wide Find and Replace... | `wordpress.site_find_replace` |
 | Ctrl+Shift+I | Open on Site | `wordpress.open_on_site` |
 | Ctrl+Shift+K | Check Before Publishing... | `wordpress.check` |

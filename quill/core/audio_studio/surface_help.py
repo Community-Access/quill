@@ -39,6 +39,7 @@ from quill.core.control_help import (
 from quill.core.control_help import (
     role_usage as role_usage,
 )
+from quill.core.family_backup_help import family_backup_purposes
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 
 #: Surface purposes by exact window title.
@@ -340,6 +341,7 @@ PURPOSES: dict[str, str] = {
         "For Phonon, review the download before it starts. To stop or retry "
         "a download after closing this dialog, press Ctrl+Shift+PageUp."
     ),
+    **family_backup_purposes("QUILL Studio's"),
 }
 
 # Legacy names remain discoverable for old builds and documentation.

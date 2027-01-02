@@ -302,12 +302,13 @@ advice: the model in the box above is the one you get.</li>
 <li><strong>Start and stop key</strong> - the key that starts and stops
 dictation from any program. It is <strong>Alt+Shift+Backslash</strong>
 (<code>Alt+Shift+\</code>) unless you change it. Type another, for
-example Ctrl+Alt+PageUp, or press <strong>Record Key</strong> (Alt+C)
-and then press the combination you want: it is written into the box for
-you. Leave the box empty for no key. A key another QuillVille app
-already uses is refused with the name of the app that uses it. If a key
-does something else when you press it in Record Key, another program
-already uses it: type it, or choose another.</li>
+example Ctrl+Alt+F4, or press <strong>Record Key</strong> (Alt+C) and
+then press the combination you want: it is written into the box for you.
+Leave the box empty for no key. If a QUILL app already uses the key, you
+hear which app and which command, and choose <strong>Use This Shortcut
+Anyway</strong> or <strong>Choose Another Key</strong>. If a key does
+something else when you press it in Record Key, another program already
+uses it: type it, or choose another.</li>
 <li><strong>Command key</strong> - optional, and empty unless you choose
 one. Press it in the field you are dictating into and the next thing you
 say is a command, as if you had said QUILL first (see “The command
@@ -2210,10 +2211,16 @@ on.</li>
 <li><strong>Discard Held Words Key</strong> (Ctrl+Alt+Shift+Y) - when
 dictation is paused, throws the held words away.</li>
 </ul>
-<p>Type the key, or leave the box empty for none. If the family already
-uses the key, you are told which app uses it. If another program has
-already taken it, Windows says so, but Windows does not say which
-program, so neither can QUILL Transcribe.</p>
+<p>Type the key, or leave the box empty for none. If a QUILL app already
+uses the key, you are told which app and which command. Choose
+<strong>Use This Shortcut Anyway</strong> (Alt+U) to have it, and it
+stops working in that app while QUILL Transcribe is running, or
+<strong>Choose Another Key</strong> (Alt+C), which goes back to the box.
+Keys that belong to Windows or to your screen reader are always refused,
+and so is a key QUILL Transcribe already uses from any program. The Show
+and Hide Key does not ask: it has to be a key no QUILL app uses. If
+another program has already taken it, Windows says so, but Windows does
+not say which program, so neither can QUILL Transcribe.</p>
 <h3 id="options">Options</h3>
 <ul>
 <li><strong>Start QUILL Transcribe with Windows</strong> (Ctrl+Alt+W) -
@@ -3006,19 +3013,26 @@ settings; if it can’t yet, it offers to wait for Stable or to put back
 the copy saved when you joined, and saves a copy of how things are now
 first, so nothing is thrown away.</p>
 <h2 id="moving-to-a-new-computer">Moving to a new computer</h2>
-<p>QUILL Transcribe has no backup command of its own, because the family
-backup already carries its settings. Make the backup from any QUILL app:
-<strong>Tools &gt; Back Up Family Settings…</strong> in QuillVille
-(Ctrl+Shift+B), or <strong>Back Up Family Settings…</strong> in the File
-menu of QUILL, QUILL Lite, QUILL Player or QUILL Scan, the Station menu
-of Quill Radio or the Podcasts menu of QUILL Cast. They all make the
-same file: one ordinary zip with the settings of every QUILL app on the
-computer.</p>
-<p>On the new computer, install QUILL Transcribe and restore the file
-with <strong>Tools &gt; Restore Family Settings…</strong> in QuillVille
-(Ctrl+Shift+R), or <strong>Restore Family Settings…</strong> in any of
-those apps. Close QUILL Transcribe first. The restore says which apps it
-will change and writes nothing until you choose Yes.</p>
+<p>On the old computer, choose <strong>File &gt; Back Up Family
+Settings…</strong> (Ctrl+Shift+F10). Choose a folder and a name, and
+save. The file is one ordinary zip with the settings of every QUILL app
+on the computer, QUILL Transcribe’s settings and your words and phrases
+among them. Copy it to the new computer by memory stick, email or a
+cloud folder.</p>
+<p>On the new computer, install QUILL Transcribe, choose <strong>File
+&gt; Restore Family Settings…</strong> (Ctrl+Shift+F12) and pick the
+file. If another QUILL app is open, QUILL Transcribe names it and asks
+you to close it first, and nothing is changed. Otherwise it says which
+apps’ settings the backup has and asks whether to restore them; No is
+the default. Even after Yes nothing is written yet: close QUILL
+Transcribe, and the settings are put back the next time a QUILL app
+starts while no other QUILL app is open. That app tells you what it
+restored.</p>
+<p>The same two commands, and the same file, are in every other QUILL
+app and in QuillVille’s Tools menu, so a backup made in any of them
+restores here.</p>
+<p>Restore is on Ctrl+Shift+F12 here, not Ctrl+Shift+F11 as in the other
+apps: that key is Switch Dictation Language.</p>
 <p>Caches, logs, recordings and downloads stay behind. So do passwords,
 keys and sign-ins: Windows protects them for the old computer only, so
 you sign in again on the new one. The whole story, with where each app
@@ -3285,6 +3299,14 @@ installed, the line and the button go away.</p>
 <tr>
 <td>Notifications</td>
 <td>Ctrl+Shift+N</td>
+</tr>
+<tr>
+<td>Back Up Family Settings</td>
+<td>Ctrl+Shift+F10</td>
+</tr>
+<tr>
+<td>Restore Family Settings</td>
+<td>Ctrl+Shift+F12</td>
 </tr>
 <tr>
 <td>Minimize to tray</td>

@@ -1280,3 +1280,57 @@ def test_returning_to_the_saved_key_after_a_refusal_leaves_it_registered(
     assert len(host.boxes) == 1
     assert load_settings(host._data_dir).dictation_hotkey == "Ctrl+Alt+PageUp"
     assert host.dictation_key() == "Ctrl+Alt+PageUp"
+
+
+@pytest.mark.parametrize("use_anyway", [True, False])
+def test_setup_asks_once_about_a_key_another_quill_app_uses(
+    host: Host, monkeypatch: pytest.MonkeyPatch, use_anyway: bool
+) -> None:
+    """#5242: Use This Shortcut Anyway keeps it; Choose Another Key goes back to Set Up."""
+    import wx
+
+    import quill.ui.show_hide_key_picker as picker
+
+    class Dialog(_RejectedCommandSetup):
+        commands = ["Ctrl+Shift+Q", ""]  # the same as the start key first: refused
+        keys = ["Ctrl+Shift+Q"]
+
+        def chosen_command_key(self) -> str:
+            return type(self).commands.pop(0) if type(self).commands else ""
+
+    asked: list[str] = []
+
+    def use(_host: Any, _wx: Any, _caption: str, sentence: str) -> bool:
+        asked.append(sentence)
+        return use_anyway
+
+    monkeypatch.setattr(picker, "_use_anyway", use)
+    monkeypatch.setattr(transcribe_dialogs, "SetupDialog", Dialog)
+    monkeypatch.setattr(host, "launch_at_startup_enabled", lambda: False)
+    answers = iter([wx.ID_OK, wx.ID_OK] if use_anyway else [wx.ID_OK])
+    host.modal = lambda _d, _l: next(answers, wx.ID_CANCEL)
+    before = host._settings.dictation_hotkey
+    host.open_setup()
+    assert len(asked) == 1 and "QUILL for Quote Lines" in asked[0]
+    if use_anyway:
+        assert len(host.boxes) == 1  # only the Command Key's refusal
+        assert load_settings(host._data_dir).dictation_hotkey == "Ctrl+Shift+Q"
+        assert host.dictation_key() == "Ctrl+Shift+Q"
+    else:
+        assert host.boxes == []
+        assert host._settings.dictation_hotkey == before
+
+
+def test_every_key_transcribe_offers_may_be_used_anyway(
+    host: Host, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import quill.ui.show_hide_key_picker as picker
+
+    seen: list[bool] = []
+    monkeypatch.setattr(
+        picker, "run_system_key_command", lambda *_a, **kw: seen.append(kw["allow_override"])
+    )
+    host.choose_dictation_key()
+    host.choose_command_key()
+    host.choose_optional_key("status_hotkey")
+    assert seen == [True, True, True]

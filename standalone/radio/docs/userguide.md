@@ -4089,7 +4089,7 @@ favorite has one until you choose it.
 
 1. In the favorites tree, or in Manage Favorites, arrow to the station and
    press **Shift+F10**.
-2. Choose **System-Wide Key...**. Type the key, such as `Ctrl+Alt+PageUp`, and
+2. Choose **System-Wide Key...**. Type the key, such as `Ctrl+Alt+F4`, and
    press **Enter**. Leave the box empty to take a key away.
 3. You should hear the key and the station's name. If the key cannot be used,
    Quill Radio says why and nothing changes: it needs Ctrl or Alt, it must not

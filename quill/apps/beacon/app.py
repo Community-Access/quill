@@ -25,6 +25,7 @@ from quill.apps.beacon import (
     edit_keys,
     exporters,
     external_player,
+    family,
     first_task,
     health_words,
     help_docs,
@@ -352,7 +353,7 @@ class BeaconFrame(
             m_file, "&Import...\tCtrl+I", self._on_import, "Import bookmarks or subscriptions"
         )
         self._add(m_file, "&Export...\tCtrl+E", self._on_export, "Export the library")
-        m_file.AppendSeparator()
+        family.append_rows(self, m_file)
         self._add(m_file, "E&xit\tCtrl+Q", lambda _e: self.Close(), "Exit QuillBeacon")
         mb.Append(m_file, "&File")
 
@@ -621,8 +622,7 @@ class BeaconFrame(
         sidebar = wx.Panel(self.splitter, style=wx.TAB_TRAVERSAL)
         sidebar.SetName("Sidebar")
         sb_sizer = wx.BoxSizer(wx.VERTICAL)
-        sb_label = wx.StaticText(sidebar, label="&Destinations")
-        sb_sizer.Add(sb_label, 0, wx.ALL, 6)
+        sb_sizer.Add(wx.StaticText(sidebar, label="&Destinations"), 0, wx.ALL, 6)
         self.dest_list = wx.ListBox(sidebar, style=wx.LB_SINGLE)
         _name(
             self.dest_list,
@@ -1342,6 +1342,7 @@ class BeaconFrame(
             Command("New Bookmark", "Ctrl+N", self._on_capture),
             Command("Import", "Ctrl+I", self._on_import),
             Command("Export", "Ctrl+E", self._on_export),
+            *family.palette_rows(self),
             Command("Build Search", "Ctrl+Shift+F", self._on_build_search),
             Command("Save Search as Smart Collection", "Ctrl+Shift+G", self._on_save_search),
             Command("Find Duplicates", "Ctrl+Alt+D", self._on_duplicates),

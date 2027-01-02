@@ -22,7 +22,7 @@ def _export_app_root() -> None:
     platform app-data directory (%APPDATA%\\QuillBeacon). Never overrides an
     explicitly set environment.
     """
-    if os.environ.get("QUILLBEACON_DATA") or os.environ.get("QUILL_APP_ROOT"):
+    if os.environ.get("QUILLBEACON_DATA"):
         return
     if not getattr(sys, "frozen", False):
         return

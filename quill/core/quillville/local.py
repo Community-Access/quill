@@ -68,7 +68,17 @@ LEGACY_DISPLAY_NAMES: dict[str, tuple[str, ...]] = {
 _MUTEX_PREFIXES: dict[str, str] = {
     "quilllite": "QuillLite",  # quill/apps/lite.py: f"{APP_ID}-{wx.GetUserId()}"
     "studio": "quill-audio-studio",  # quill/apps/studio.py
+    # Not a guard, only a marker: family_backup_commands.hold_running_marker.
+    "capture": "quill-capture",
+    "social": "quill-social",
+    "beacon": "quill-beacon",
 }
+
+
+def running_mutex_prefix(app_key: str) -> str:
+    """The mutex prefix *app_key* holds while it is open."""
+    return _MUTEX_PREFIXES[app_key]
+
 
 #: Apps whose ``wx.SingleInstanceChecker`` is named ``<prefix>-<hash>``, the
 #: hash being the first 20 hex digits of the SHA-256 of the user name

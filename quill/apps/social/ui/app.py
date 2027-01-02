@@ -377,6 +377,9 @@ def _run_window() -> int:
     # Keep F1 on the main frame bound to the existing keyboard guide.
     app_context_help.activate(purpose_for_title)
     frame = SocialFrame()
+    from quill.ui.family_backup_commands import hold_running_marker
+
+    frame._running_marker = hold_running_marker("social")
     frame.Show()
     from quill.ui.startup_launch import defer_ssl_trust_setup
 

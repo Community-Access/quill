@@ -17,6 +17,8 @@ Wording: one to three sentences, to the person, no key-by-key tours.
 
 from __future__ import annotations
 
+from quill.core.family_backup_help import family_backup_purposes
+
 __all__ = [
     "GENERIC_PURPOSE",
     "PREFIX_PURPOSES",
@@ -133,6 +135,7 @@ PURPOSES: dict[str, str] = {
         "Whether a newer signed QUILL Capture release is available, and what it brings. "
         "Nothing is downloaded until you say so."
     ),
+    **family_backup_purposes("QUILL Capture's"),
 }
 
 #: Surface purposes by title prefix, for titles that carry a name.

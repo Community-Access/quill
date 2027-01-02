@@ -4,8 +4,10 @@ A single source of truth for where the local store and per-user files live, so
 the GUI (``ui/app.py``), the headless CLI (``cli.py``), and the services all
 agree. Importing this module must not pull in wx.
 
-Override with the ``QUILLSOCIAL_DATA`` (or ``QUILL_APP_ROOT``) environment
-variable; otherwise the platform's per-user application-data directory is used.
+Override with the ``QUILLSOCIAL_DATA`` environment variable (a portable copy's launcher
+sets it); otherwise the platform's per-user application-data directory is used.
+Never ``QUILL_APP_ROOT``: on an installed copy that is the shared runtime's
+folder, which an update replaces.
 Mirrors ``quill_beacon.paths`` and ``quill.core.paths``.
 """
 
@@ -20,7 +22,7 @@ APP_DIRNAME = "QuillSocial"
 
 def data_dir() -> Path:
     """Return the QUILL Social data directory, creating it if needed."""
-    base = os.environ.get("QUILLSOCIAL_DATA") or os.environ.get("QUILL_APP_ROOT")
+    base = os.environ.get("QUILLSOCIAL_DATA")
     if base:
         p = Path(base) / APP_DIRNAME
     elif sys.platform.startswith("win"):

@@ -115,7 +115,7 @@ them on the **Keys** page of Preferences:
    arrow down to **Keys**.
 2. Tab to the key you want. Each one has a box that says the key it has now,
    or None, then a **Change** button and a **Clear** button.
-3. Press **Change**, type the key you want, for example Ctrl+Alt+PageUp, or
+3. Press **Change**, type the key you want, for example Ctrl+Alt+F4, or
    press **Record Key** and press it, and press Enter. Inkwell says the key
    back. If it is already a shortcut in a QuillVille app, or another program
    already holds it, Inkwell says so and the old key stays.

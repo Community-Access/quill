@@ -761,6 +761,34 @@ Your library and settings are in the `QuillBeacon` folder in your Windows
 application data folder (`%APPDATA%\QuillBeacon`). The portable copy keeps them
 in its own `data` folder instead.
 
+## Moving to a new computer
+
+On the old computer, choose **File > Back Up Family Settings...**
+(Ctrl+Shift+F10). Choose a folder and a name, and save. The file is one
+ordinary zip with the settings of every QUILL app on the computer, QuillBeacon's preferences
+among them. Copy it to the new computer by memory stick, email or a cloud folder.
+
+On the new computer, install QuillBeacon, choose **File > Restore Family
+Settings...** (Ctrl+Shift+F11) and pick the file. If another QUILL app is
+open, QuillBeacon names it and asks you to close it first, and nothing is
+changed. Otherwise it says which apps' settings the backup has and asks whether
+to restore them; No is the default. Even after Yes nothing is written yet: close
+QuillBeacon, and the settings are put back the next time a QUILL app
+starts while no other QUILL app is open. That app tells you what it restored.
+
+The same two commands, and the same file, are in every other QUILL app and in
+QuillVille's Tools menu, so a backup made in any of them restores here.
+
+Your library is not in the file. Use **File > Export...** (Ctrl+E), turn on sync on
+both computers, or copy the whole `QuillBeacon` folder by hand; the backup names it.
+The snapshots in **Sync > Sync History...** are something else: copies of your
+library, kept on this computer, for rolling back a sync.
+
+Caches, logs, recordings and downloads stay behind. So do passwords, keys and
+sign-ins: Windows protects them for the old computer only, so you sign in again
+on the new one. The whole story, with where each app keeps its data, is on the
+website: [Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
+
 ## Getting help
 
 - **F1** anywhere tells you what the window is for and what the control you
@@ -800,6 +828,8 @@ window. Keys cannot be changed in this version.
 | File > New Bookmark | Ctrl+N |
 | File > Import... | Ctrl+I |
 | File > Export... | Ctrl+E |
+| File > Back Up Family Settings... | Ctrl+Shift+F10 |
+| File > Restore Family Settings... | Ctrl+Shift+F11 |
 | File > Exit | Ctrl+Q |
 
 ### Edit

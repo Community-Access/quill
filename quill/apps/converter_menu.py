@@ -80,6 +80,19 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     from quill.apps.converter_wordpress import upload_outputs
 
     add(file_menu, "Upload to &WordPress...\tCtrl+Alt+W", lambda: upload_outputs(host))
+    file_menu.AppendSeparator()
+    from quill.ui.family_backup_commands import append_family_backup_rows
+
+    append_family_backup_rows(
+        host,
+        file_menu,
+        app_key="converter",
+        app_name="Quill Converter",
+        backup_label="&Back Up Family Settings...",
+        restore_label="&Restore Family Settings...",
+        from_keymap=True,
+    )
+    file_menu.AppendSeparator()
     # Ctrl+, is Preferences in every app in the family (qc.md X-01). P is
     # Paste Files, so the access key is E.
     from quill.apps.converter_preferences import open_preferences

@@ -17,6 +17,7 @@ Wording: one to three sentences, to the person, no key-by-key tours.
 
 from __future__ import annotations
 
+from quill.core.family_backup_help import family_backup_purposes
 from quill.core.windows_dictation.surface_help import (
     PROGRESS_PREFIX_PURPOSES,
     TRANSCRIPTION_PURPOSES,
@@ -57,8 +58,8 @@ PURPOSES: dict[str, str] = {
     "Start and Stop Key": (
         "Choose the key that starts and stops dictation from any program. It is "
         "Alt+Shift+Backslash unless you change it. Type another, press Record Key "
-        "to press it instead, or leave the box empty for no key; a key another "
-        "QuillVille app already uses is refused, and you are told whose it is."
+        "to press it instead, or leave the box empty for no key. If a QUILL app "
+        "already uses the key, you are told which app and command, and can use it anyway."
     ),
     "Show and Hide Key": (
         "Choose one key that shows and hides the QUILL Transcribe window from any "
@@ -177,6 +178,7 @@ PURPOSES: dict[str, str] = {
         "A new QUILL Transcribe is on disk and ready. Install and restart applies it "
         "and relaunches -- your settings are kept -- or Open folder shows the installer."
     ),
+    **family_backup_purposes("QUILL Transcribe's and the family's dictation words"),
 }
 
 #: Purposes for windows whose titles carry live data, matched by prefix.

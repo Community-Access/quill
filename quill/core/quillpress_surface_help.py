@@ -21,6 +21,7 @@ Wording: one to three sentences, to the person, no key-by-key tours.
 
 from __future__ import annotations
 
+from quill.core.family_backup_help import family_backup_purposes
 from quill.core.wordpress import surface_help as _shared
 
 __all__ = [
@@ -82,6 +83,10 @@ PURPOSES: dict[str, str] = {
         "Choose where QuillPress's AI comes from: QUILL's free AI, your ChatGPT plan or "
         "your own key. The list says which is in use; Enter uses the selected one or "
         "signs in to it."
+    ),
+    **family_backup_purposes(
+        "QuillPress's list of sites",
+        "The pages and posts you keep on this computer are left out too.",
     ),
 }
 

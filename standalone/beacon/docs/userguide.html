@@ -1149,6 +1149,35 @@ and your library’s size, Trash and Needs Attention counts at a glance.
 in your Windows application data folder
 (<code>%APPDATA%\QuillBeacon</code>). The portable copy keeps them in
 its own <code>data</code> folder instead.</p>
+<h2 id="moving-to-a-new-computer">Moving to a new computer</h2>
+<p>On the old computer, choose <strong>File &gt; Back Up Family
+Settings…</strong> (Ctrl+Shift+F10). Choose a folder and a name, and
+save. The file is one ordinary zip with the settings of every QUILL app
+on the computer, QuillBeacon’s preferences among them. Copy it to the
+new computer by memory stick, email or a cloud folder.</p>
+<p>On the new computer, install QuillBeacon, choose <strong>File &gt;
+Restore Family Settings…</strong> (Ctrl+Shift+F11) and pick the file. If
+another QUILL app is open, QuillBeacon names it and asks you to close it
+first, and nothing is changed. Otherwise it says which apps’ settings
+the backup has and asks whether to restore them; No is the default. Even
+after Yes nothing is written yet: close QuillBeacon, and the settings
+are put back the next time a QUILL app starts while no other QUILL app
+is open. That app tells you what it restored.</p>
+<p>The same two commands, and the same file, are in every other QUILL
+app and in QuillVille’s Tools menu, so a backup made in any of them
+restores here.</p>
+<p>Your library is not in the file. Use <strong>File &gt;
+Export…</strong> (Ctrl+E), turn on sync on both computers, or copy the
+whole <code>QuillBeacon</code> folder by hand; the backup names it. The
+snapshots in <strong>Sync &gt; Sync History…</strong> are something
+else: copies of your library, kept on this computer, for rolling back a
+sync.</p>
+<p>Caches, logs, recordings and downloads stay behind. So do passwords,
+keys and sign-ins: Windows protects them for the old computer only, so
+you sign in again on the new one. The whole story, with where each app
+keeps its data, is on the website: <a
+href="https://www.quillforall.org/moving-to-a-new-computer.html">Moving
+to a new computer</a>.</p>
 <h2 id="getting-help">Getting help</h2>
 <ul>
 <li><strong>F1</strong> anywhere tells you what the window is for and
@@ -1207,6 +1236,14 @@ the main window. Keys cannot be changed in this version.</p>
 <tr>
 <td>File &gt; Export…</td>
 <td>Ctrl+E</td>
+</tr>
+<tr>
+<td>File &gt; Back Up Family Settings…</td>
+<td>Ctrl+Shift+F10</td>
+</tr>
+<tr>
+<td>File &gt; Restore Family Settings…</td>
+<td>Ctrl+Shift+F11</td>
 </tr>
 <tr>
 <td>File &gt; Exit</td>

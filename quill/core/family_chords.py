@@ -126,6 +126,18 @@ class FamilyChord:
     chord: str
 
 
+#: Apps and windows the launcher's list has no name for.
+_TITLES: dict[str, str] = {
+    "scan": "QUILL Scan",
+    "capture": "QUILL Capture",
+    "quillpress": "QuillPress",
+    "beacon": "Quill Beacon",
+    "social": "QUILL Social",
+    "github_workbench": "the GitHub Workbench",
+    "wordpress_workbench": "the WordPress Workbench",
+}
+
+
 def _identity(chord: str) -> str:
     from quill.core.lite.keymap import chord_identity
 
@@ -135,7 +147,7 @@ def _identity(chord: str) -> str:
 def _title(app_id: str) -> str:
     from quill.core.app_launcher import app_name
 
-    return app_name(app_id)
+    return _TITLES.get(app_id) or app_name(app_id)
 
 
 def show_hide_owners() -> dict[str, str]:
@@ -224,6 +236,11 @@ def _app_for(relative: str) -> str:
         (("apps", "inkwell"), "inkwell"),
         (("apps", "transcribe"), "transcribe"),
         (("apps", "quillville"), "quillville"),
+        (("apps", "scan"), "scan"),
+        (("apps", "capture"), "capture"),
+        (("apps", "quillpress"), "quillpress"),
+        (("apps", "beacon"), "beacon"),
+        (("apps", "social"), "social"),
     )
     for (folder, stem), app in prefixes:
         if head[0] == folder and (name.startswith(stem) or (len(head) > 2 and head[1] == stem)):
@@ -396,25 +413,14 @@ def show_hide_key_problem(
     (Inkwell's ``{"show and hide key": ..., "Expand Word key": ...}`` while its
     Quick Insert key is being chosen).
     """
-    from quill.core.lite.keymap import describe_binding_problem, normalise_chord
-
     text = chord.strip()
     if not text:
         return ""
-    problem = describe_binding_problem(text)
+    problem = fixed_key_problem(text, app_id=app_id, own=own)
     if problem:
         return problem
-    parts = {part.strip().lower() for part in normalise_chord(text).split("+")[:-1]}
-    if not parts & {"ctrl", "alt"}:
-        return (
-            f"{text} has no Ctrl or Alt in it, so it would take that key away from "
-            "every program you type in."
-        )
     me = _title(app_id)
     wanted = _identity(text)
-    for purpose, key in (own or {}).items():
-        if key.strip() and _identity(key) == wanted:
-            return f"{text} is already {me}'s {purpose}."
     for system in default_system_wide_keys():
         if system.app_id != app_id and _identity(system.chord) == wanted:
             return f"{text} is already {_title(system.app_id)}'s {system.purpose}."
@@ -430,16 +436,42 @@ def show_hide_key_problem(
     return ""
 
 
+def fixed_key_problem(chord: str, *, app_id: str, own: dict[str, str] | None = None) -> str:
+    """Why nobody may choose *chord*, whatever they answer, or "".
+
+    Not a key, kept for Windows or a screen reader, no Ctrl or Alt in it, or
+    another of this app's own system-wide keys. A key another QUILL app uses is
+    not in here: :func:`quill.core.family_chord_uses.family_uses` names those.
+    """
+    from quill.core.lite.keymap import describe_binding_problem, normalise_chord
+
+    text = chord.strip()
+    problem = describe_binding_problem(text)
+    if problem:
+        return problem
+    parts = {part.strip().lower() for part in normalise_chord(text).split("+")[:-1]}
+    if not parts & {"ctrl", "alt"}:
+        return (
+            f"{text} has no Ctrl or Alt in it, so it would take that key away from "
+            "every program you type in."
+        )
+    me = _title(app_id)
+    wanted = _identity(text)
+    for purpose, key in (own or {}).items():
+        if key.strip() and _identity(key) == wanted:
+            return f"{text} is already {me}'s {purpose}."
+    return ""
+
+
 #: Keys offered as an example in the picker, first free one wins. Not the
 #: arrows: the screen-reader keymap profile walks table cells with them. Not
 #: Ctrl+Alt+Shift+PageUp/PageDown either: dictation took both in 2026-10.
 #: Not Ctrl+Alt with a letter or digit: on an AltGr keyboard that types a
 #: character. tests/unit/core/test_show_hide_keys.py checks each is still free.
 _SUGGESTIONS = (
-    "Ctrl+Alt+PageUp",
-    # Not Ctrl+Alt+PageDown since 2026-12: Help > Family News took it in every
-    # app (quill/ui/family_news.py), as the only free key fit for a menu.
-    # Inkwell has three keys to choose, so its third is typed or recorded
+    # Not Ctrl+Alt+PageUp or Ctrl+Alt+PageDown: JAWS changes its speech rate
+    # with them (#5242). Help > Family News also holds Ctrl+Alt+PageDown.
+    # Inkwell has three keys to choose, so the others are typed or recorded
     # rather than suggested until another plain chord comes free. Not
     # Alt+Shift+PageUp/PageDown: Next and Previous Indent Change took both in
     # 2026-11. Ctrl+Alt+F4 is the one plain chord still free family-wide.

@@ -433,7 +433,7 @@ Use **Recording > Recording Sounds** to turn the cues on or off. Read **Recordin
 
 Press Alt to reach the menu bar. Several commands match a button on the main window, sometimes under a slightly different name; both are given here.
 
-- **File:** **Save recording** (Ctrl+S), **Save recording as** (Ctrl+Shift+S or F12; the **Save recording as…** button), **Save a copy**, **Cancel save** (Escape while saving), **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
+- **File:** **Save recording** (Ctrl+S), **Save recording as** (Ctrl+Shift+S or F12; the **Save recording as…** button), **Save a copy**, **Cancel save** (Escape while saving), **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Back Up Family Settings** (Ctrl+Shift+F10), **Restore Family Settings** (Ctrl+Shift+F11), **Preferences** (Ctrl+,) and **Exit**.
 - **View:** **Interactive status bar** (the same as F6), **Recording details**, which turns to **Recordings** and moves focus to the read-only details of the current setup or recording, **Options** (Alt+O), which turns to the **Options** tab, and the system tray commands.
 - **Recording:** everything about a take, in the order you use it:
   - **Refresh capture sources** and **Focus capture sources**, which turns to **What to Record** and moves focus to the Sources list.
@@ -501,6 +501,33 @@ files and default recordings under the neighboring `data` folder. If the
 folder cannot be written, Capture says so rather than using the computer's
 AppData. Choose another folder explicitly if you want to keep a recording
 elsewhere. Close Capture before moving the portable folder.
+
+## Moving to a new computer
+
+On the old computer, choose **File > Back Up Family Settings...**
+(Ctrl+Shift+F10). Choose a folder and a name, and save. The file is one
+ordinary zip with the settings of every QUILL app on the computer, QUILL Capture's settings, preset, sources and effects
+among them. Copy it to the new computer by memory stick, email or a cloud folder.
+
+On the new computer, install QUILL Capture, choose **File > Restore Family
+Settings...** (Ctrl+Shift+F11) and pick the file. If another QUILL app is
+open, QUILL Capture names it and asks you to close it first, and nothing is
+changed. Otherwise it says which apps' settings the backup has and asks whether
+to restore them; No is the default. Even after Yes nothing is written yet: close
+QUILL Capture, and the settings are put back the next time a QUILL app
+starts while no other QUILL app is open. That app tells you what it restored.
+
+The same two commands, and the same file, are in every other QUILL app and in
+QuillVille's Tools menu, so a backup made in any of them restores here.
+
+Your recordings are files in the folder you chose, so copy those yourself. Your
+broadcast servers come along without their passwords. In a portable copy, Back Up
+saves the settings in that copy's own `data` folder.
+
+Caches, logs, recordings and downloads stay behind. So do passwords, keys and
+sign-ins: Windows protects them for the old computer only, so you sign in again
+on the new one. The whole story, with where each app keeps its data, is on the
+website: [Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## Find a preference
 

@@ -65,7 +65,7 @@ def family_custom_dir() -> Path | None:
     """
     from quill.core import paths, storage_mode
 
-    if paths._CONFINED_APP_DATA_DIR is not None:
+    if paths._CONFINED_APP_DATA_DIR is not None and not paths.family_data_dir_outside():
         return None
     if dev_override_active():
         return None

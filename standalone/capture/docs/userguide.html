@@ -1429,7 +1429,9 @@ copy</strong>, <strong>Cancel save</strong> (Escape while saving),
 folder</strong> button), <strong>Save choices as preset</strong>,
 <strong>Play last file</strong>, <strong>Edit last file in
 Studio</strong>, <strong>Record again</strong>, <strong>Open save
-folder</strong>, <strong>Preferences</strong> (Ctrl+,) and
+folder</strong>, <strong>Back Up Family Settings</strong>
+(Ctrl+Shift+F10), <strong>Restore Family Settings</strong>
+(Ctrl+Shift+F11), <strong>Preferences</strong> (Ctrl+,) and
 <strong>Exit</strong>.</li>
 <li><strong>View:</strong> <strong>Interactive status bar</strong> (the
 same as F6), <strong>Recording details</strong>, which turns to
@@ -1597,6 +1599,34 @@ the folder cannot be written, Capture says so rather than using the
 computer’s AppData. Choose another folder explicitly if you want to keep
 a recording elsewhere. Close Capture before moving the portable
 folder.</p>
+<h2 id="moving-to-a-new-computer">Moving to a new computer</h2>
+<p>On the old computer, choose <strong>File &gt; Back Up Family
+Settings…</strong> (Ctrl+Shift+F10). Choose a folder and a name, and
+save. The file is one ordinary zip with the settings of every QUILL app
+on the computer, QUILL Capture’s settings, preset, sources and effects
+among them. Copy it to the new computer by memory stick, email or a
+cloud folder.</p>
+<p>On the new computer, install QUILL Capture, choose <strong>File &gt;
+Restore Family Settings…</strong> (Ctrl+Shift+F11) and pick the file. If
+another QUILL app is open, QUILL Capture names it and asks you to close
+it first, and nothing is changed. Otherwise it says which apps’ settings
+the backup has and asks whether to restore them; No is the default. Even
+after Yes nothing is written yet: close QUILL Capture, and the settings
+are put back the next time a QUILL app starts while no other QUILL app
+is open. That app tells you what it restored.</p>
+<p>The same two commands, and the same file, are in every other QUILL
+app and in QuillVille’s Tools menu, so a backup made in any of them
+restores here.</p>
+<p>Your recordings are files in the folder you chose, so copy those
+yourself. Your broadcast servers come along without their passwords. In
+a portable copy, Back Up saves the settings in that copy’s own
+<code>data</code> folder.</p>
+<p>Caches, logs, recordings and downloads stay behind. So do passwords,
+keys and sign-ins: Windows protects them for the old computer only, so
+you sign in again on the new one. The whole story, with where each app
+keeps its data, is on the website: <a
+href="https://www.quillforall.org/moving-to-a-new-computer.html">Moving
+to a new computer</a>.</p>
 <h2 id="find-a-preference">Find a preference</h2>
 <p>Open <strong>File &gt; Preferences</strong> or press
 <strong>Ctrl+,</strong>. Focus starts in <strong>Find a

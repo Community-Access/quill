@@ -134,7 +134,7 @@ def choose_key(
     current = hotkeys.get(favorite.key, "")
     prompt = (
         f"A key that plays {favorite.display_label} from anywhere, even with another "
-        "program in front -- for example Ctrl+Alt+PageUp. It needs Ctrl or Alt. "
+        "program in front -- for example Ctrl+Alt+F4. It needs Ctrl or Alt. "
         "Leave it empty for no key."
     )
     typed = (ask or _ask_with_dialog(parent))(prompt, current)

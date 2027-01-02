@@ -188,6 +188,32 @@ What to expect:
 - Do Not Disturb, Focus Assist and Quiet Hours hold the notification back. Quiet Hours never hold back a task that needs you. A sound plays with the notification only when this app's sounds are on.
 - You'll also find each one in the Notification Center, so a notification you missed is not lost. Opening it there brings the task back too, and once you answer the question it is no longer marked New.
 
+## Moving to a new computer
+
+On the old computer, choose **File > Back Up Family Settings...**
+(Ctrl+Shift+F10). Choose a folder and a name, and save. The file is one
+ordinary zip with the settings of every QUILL app on the computer, your list of WordPress sites and QuillPress's settings
+among them. Copy it to the new computer by memory stick, email or a cloud folder.
+
+On the new computer, install QuillPress, choose **File > Restore Family
+Settings...** (Ctrl+Shift+F11) and pick the file. If another QUILL app is
+open, QuillPress names it and asks you to close it first, and nothing is
+changed. Otherwise it says which apps' settings the backup has and asks whether
+to restore them; No is the default. Even after Yes nothing is written yet: close
+QuillPress, and the settings are put back the next time a QUILL app
+starts while no other QUILL app is open. That app tells you what it restored.
+
+The same two commands, and the same file, are in every other QUILL app and in
+QuillVille's Tools menu, so a backup made in any of them restores here.
+
+The pages and posts you saved only on this computer are not in the file. Send them
+to your site as drafts first, or copy the folder the backup names.
+
+Caches, logs, recordings and downloads stay behind. So do passwords, keys and
+sign-ins: Windows protects them for the old computer only, so you sign in again
+on the new one. The whole story, with where each app keeps its data, is on the
+website: [Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
+
 ## What's new and the changelog
 
 **Help > What's New** (Ctrl+Shift+F1) opens the notes for the version of QuillPress you have. If your copy has no page for that version, QuillPress asks whether to open the full changelog instead; Yes is the default. **Help > Changelog** (Alt+Shift+F12) opens every version's changes, from your copy or, when it has none, from quillforall.org.

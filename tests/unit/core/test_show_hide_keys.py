@@ -10,6 +10,7 @@ import pytest
 
 from quill.core import family_chords, show_hide_keys
 from quill.core.expansion.settings import InkwellSettings, load_settings, save_settings
+from quill.core.family_chord_uses import family_uses, uses_sentence
 
 FOUR = ("weather", "converter", "player", "inkwell", "transcribe", "quillville")
 
@@ -194,11 +195,11 @@ def test_an_inkwell_key_is_refused_when_it_is_one_of_inkwells_others() -> None:
         family_chords.suggest_show_hide_key(
             "inkwell",
             own={
-                "show and hide key": "Ctrl+Alt+PageUp",
-                "Expand Word key": "Ctrl+Alt+PageDown",
+                "show and hide key": "Ctrl+Alt+F4",
+                "Expand Word key": "",
             },
         )
-        == "Ctrl+Alt+F4"
+        == ""
     )
 
 
@@ -267,7 +268,51 @@ def test_a_key_another_family_app_was_given_is_refused() -> None:
 def test_no_key_and_a_free_key_are_both_fine() -> None:
     assert family_chords.show_hide_key_problem("", app_id="inkwell") == ""
     assert family_chords.show_hide_key_problem("Ctrl+Alt+PageUp", app_id="inkwell") == ""
-    assert family_chords.suggest_show_hide_key("inkwell") == "Ctrl+Alt+PageUp"
+    assert family_chords.suggest_show_hide_key("inkwell") == "Ctrl+Alt+F4"
+
+
+def test_jaws_speech_rate_keys_are_never_suggested() -> None:
+    """#5242: JAWS changes its speech rate with these two."""
+    assert not {"Ctrl+Alt+PageUp", "Ctrl+Alt+PageDown"} & set(family_chords._SUGGESTIONS)
+
+
+# -- Use This Shortcut Anyway (#5242) ------------------------------------------------
+
+
+def test_a_family_key_names_each_app_and_its_command_once() -> None:
+    uses = family_uses("Ctrl+Shift+Q", app_id="transcribe")
+    assert uses[:2] == ["QUILL for Quote Lines", "QUILL Lite for Quote Lines"]
+    apps = [use.partition(" for ")[0] for use in uses]
+    assert len(apps) == len(set(apps))
+    said = uses_sentence("Ctrl+Shift+Q", uses[:2], app_id="transcribe")
+    assert said == (
+        "Ctrl+Shift+Q is already used by QUILL for Quote Lines and QUILL Lite for Quote "
+        "Lines. If you use it here, it stops working there while QUILL Transcribe is running."
+    )
+
+
+def test_another_apps_system_wide_key_is_a_use_too() -> None:
+    uses = family_uses("Ctrl+Alt+Shift+R", app_id="transcribe")
+    assert "Quill Radio for its show and hide key" in uses
+    given = family_uses(
+        "Ctrl+Alt+PageUp", app_id="transcribe", taken={"player": "Ctrl+Alt+PageUp"}, menus=[]
+    )
+    assert given == ["QUILL Player for its show and hide key"]
+
+
+@pytest.mark.parametrize("chord", ["Insert+Q", "CapsLock+Q", "Win+D", "Shift+F9", "Q"])
+def test_a_key_kept_for_windows_or_a_screen_reader_is_never_offered(chord: str) -> None:
+    assert family_chords.fixed_key_problem(chord, app_id="transcribe")
+    assert family_uses(chord, app_id="transcribe") == []
+
+
+def test_the_apps_own_other_key_is_never_offered() -> None:
+    own = {"Command Key": "Ctrl+Shift+Q"}
+    assert family_uses("Ctrl+Shift+Q", app_id="transcribe", own=own) == []
+
+
+def test_a_free_key_has_no_uses() -> None:
+    assert family_uses("Ctrl+Alt+F4", app_id="transcribe") == []
 
 
 @pytest.mark.parametrize("chord", family_chords._SUGGESTIONS)

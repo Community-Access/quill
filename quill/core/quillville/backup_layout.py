@@ -64,8 +64,14 @@ __all__ = [
 LOCATED_FORMAT = 3
 MARK = "@"
 #: Folders a backup may name; ``machine`` holds caches and never travels.
-_LOCATIONS = frozenset({"shared", "lite", "scan", "dictation", "beacon", "social"})
-_HOMES = {"quilllite": "lite", "quillscan": "scan", "beacon": "beacon", "social": "social"}
+_LOCATIONS = frozenset({"shared", "lite", "scan", "dictation", "beacon", "social", "capture"})
+_HOMES = {
+    "quilllite": "lite",
+    "quillscan": "scan",
+    "beacon": "beacon",
+    "social": "social",
+    "capture": "capture",
+}
 
 DUPLICATE_SENTENCE = (
     "That backup names the same file more than once, so it cannot be restored safely. "

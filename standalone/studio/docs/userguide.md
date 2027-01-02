@@ -749,6 +749,8 @@ channel at a time.
 | Open Library Window | Ctrl+Alt+Y |
 | Open Book File | Ctrl+O |
 | Preferences | Ctrl+Comma |
+| Back Up Family Settings | Ctrl+Shift+F10 |
+| Restore Family Settings | Ctrl+Shift+F11 |
 | Command Palette | Ctrl+Shift+P |
 | Move focus to the status bar (and back out) | F6 |
 | Open selected book (Library Window) | Enter |
@@ -828,18 +830,21 @@ Only the handful of window-behavior preferences above are app-local. Uninstallin
 
 ## Moving to a new computer
 
-QUILL Studio has no backup command of its own, because
-the family backup already carries its settings, library, history and play queue. Make the backup from any QUILL
-app: **Tools > Back Up Family Settings...** in QuillVille (Ctrl+Shift+B), or
-**Back Up Family Settings...** in the File menu of QUILL,
-QUILL Lite, QUILL Player or QUILL Scan, the Station menu of Quill Radio or the
-Podcasts menu of QUILL Cast. They all make the same file: one ordinary zip with
-the settings of every QUILL app on the computer.
+On the old computer, choose **Studio > Back Up Family Settings...**
+(Ctrl+Shift+F10). Choose a folder and a name, and save. The file is one
+ordinary zip with the settings of every QUILL app on the computer, QUILL Studio's settings, library, history and play queue
+among them. Copy it to the new computer by memory stick, email or a cloud folder.
 
-On the new computer, install QUILL Studio and restore the file with **Tools > Restore
-Family Settings...** in QuillVille (Ctrl+Shift+R), or **Restore Family
-Settings...** in any of those apps. Close QUILL Studio first. The restore says which
-apps it will change and writes nothing until you choose Yes.
+On the new computer, install QUILL Studio, choose **Studio > Restore Family
+Settings...** (Ctrl+Shift+F11) and pick the file. If another QUILL app is
+open, QUILL Studio names it and asks you to close it first, and nothing is
+changed. Otherwise it says which apps' settings the backup has and asks whether
+to restore them; No is the default. Even after Yes nothing is written yet: close
+QUILL Studio, and the settings are put back the next time a QUILL app
+starts while no other QUILL app is open. That app tells you what it restored.
+
+The same two commands, and the same file, are in every other QUILL app and in
+QuillVille's Tools menu, so a backup made in any of them restores here.
 
 Your recordings and finished audio are files in folders you chose, so copy those yourself.
 

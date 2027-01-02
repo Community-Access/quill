@@ -36,6 +36,10 @@ recorded right now. **Ctrl+Alt+Shift+B** marks a moment to find again.
 **Hide screen** records black instead of your screen. **Mute microphone** is
 separate, and Capture tells you which one changed.
 
+## Move to a new computer
+
+File > **Back Up Family Settings** (Ctrl+Shift+F10) saves the settings of every QUILL app in one file. On the new computer, File > **Restore Family Settings** (Ctrl+Shift+F11) reads it back. Passwords are never in it, so you sign in again.
+
 ## Save it your way
 
 **File > Save recording as** (**Ctrl+Shift+S**, or **F12**) saves WAV, FLAC, MP3,
