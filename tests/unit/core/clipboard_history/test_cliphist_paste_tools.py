@@ -154,7 +154,8 @@ def test_a_pinned_slot_is_protected(tmp_path: Path) -> None:
 
 def test_recent_position_follows_the_configured_keys() -> None:
     assert recent_position("Alt+Shift+1", DEFAULT_RECENT_KEYS) == 1
-    assert recent_position("shift+alt+0", DEFAULT_RECENT_KEYS) == 10
+    assert recent_position("shift+alt+8", DEFAULT_RECENT_KEYS) == 8
+    assert recent_position("Alt+Shift+9", DEFAULT_RECENT_KEYS) == 0
     assert recent_position("Ctrl+Alt+1", DEFAULT_RECENT_KEYS) == 0
     custom = ("Ctrl+Alt+1",) + ("",) * 9
     assert recent_position("Ctrl+Alt+1", custom) == 1

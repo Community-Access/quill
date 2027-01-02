@@ -36,6 +36,7 @@ def open_picker(host):
             playing=playing,
             active=getattr(panel, "_checked_plan", None) is not None,
             configure=configure,
+            announce=host._announce,
         )
         if result is None:
             return

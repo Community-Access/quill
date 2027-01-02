@@ -69,7 +69,7 @@ class ClipboardPage:
         self.enabled.SetValue(bool(config.enabled))
         self.enabled.SetHelpText(
             "Keep a history of what you copy in any program, encrypted for your Windows "
-            "account, so Alt+Shift+1 to Alt+Shift+0 paste the ten most recent and "
+            "account, so Alt+Shift+1 to Alt+Shift+8 paste the eight most recent and "
             "Clipboard History lists them all. Off until you turn it on; turning it off "
             "deletes everything it kept. Copies from password managers, sign-in windows "
             "and password fields are never kept."
@@ -317,10 +317,10 @@ def build_clipboard_keys(
     listing.SetName("Clipboard keys")
     listing.SetHelpText(
         "Every clipboard command that works from any program, with its key or None. "
-        "They work while the clipboard history is on. Paste the 1st to 10th most "
-        "recent entry start on Alt+Shift+1 to Alt+Shift+0; the clip slots have no "
-        "keys until you choose them. A key QUILL or another program already uses is "
-        "not set, and the row says so. Change and Clear act on the selected row."
+        "They work while the clipboard history is on. Paste the 1st to 8th most "
+        "recent entry start on Alt+Shift+1 to Alt+Shift+8; the 9th, the 10th and the "
+        "clip slots have no keys until you choose them. A key QUILL or another program "
+        "already uses is not set, and the row says so. Change and Clear act on the selected row."
     )
     sizer.Add(listing, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
     row = wx.BoxSizer(wx.HORIZONTAL)

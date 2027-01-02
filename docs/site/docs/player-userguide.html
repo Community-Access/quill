@@ -741,11 +741,11 @@ Equalizer</h4>
 </tr>
 </tbody>
 </table>
-<p><strong>A matters if you save sound for your books.</strong> In
-Classic, sound you saved with Remember Sound for This Item
-(Ctrl+Alt+Shift+E) does not load by itself until you press A. You hear
-“Automatic remembered sound on.” Player remembers your choice. The
-normal window is not affected: it loads saved sound as always.</p>
+<p>Sound you saved with Remember Sound for This Item (Ctrl+Alt+Shift+E)
+loads by itself, as it does in the normal window. Press
+<strong>A</strong> if you want Classic to leave the sound alone. You
+hear “Automatic remembered sound off”, and Player remembers your choice.
+The normal window is not affected.</p>
 <h4 id="what-needs-the-normal-window">What needs the normal window</h4>
 <p>Mini Player, Compact Mode, Magical Mode, the Audio page’s sound
 effects, the Chapters tree and the Bookmarks page are in the normal
@@ -756,6 +756,9 @@ does what you chose in Preferences.</p>
 playback commands (Windows installed edition)</h3>
 <p>You can play, queue or collect audio from File Explorer without
 opening Player first. A portable copy does not add these commands.</p>
+<p>The commands are added only for the person who installs Player, even
+on a computer that several people use. Anyone else who wants them runs
+Player’s installer from their own Windows account.</p>
 <h4 id="play-or-queue-something">Play or queue something</h4>
 <ol type="1">
 <li>In File Explorer, select one audio file, playlist or folder.</li>
@@ -765,8 +768,8 @@ opening Player first. A portable copy does not add these commands.</p>
 </ol>
 <ul>
 <li><strong>Play with QUILL Player</strong> replaces the Playlist and
-starts it. It always starts from the beginning, even if Player remembers
-a place in the file; to resume, open the file with Ctrl+O instead.</li>
+starts it. If Player remembers your place in the first file, it carries
+on from there, as Ctrl+O does.</li>
 <li><strong>Play Next in QUILL Player</strong> puts it straight after
 the track that is playing.</li>
 <li><strong>Add to QUILL Player Queue</strong> puts it at the end of the
@@ -2013,10 +2016,10 @@ Open Playlist is Ctrl+Alt+O.</td>
 <tr>
 <td>Playlist editor</td>
 <td>Ctrl+Delete</td>
-<td>Crop (remove the others)</td>
+<td>Crop (remove others)</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
-<td></td>
+<td>Classic has it.</td>
 <td></td>
 </tr>
 <tr>
@@ -2034,7 +2037,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Remove missing files</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
-<td></td>
+<td>Classic has it.</td>
 <td></td>
 </tr>
 <tr>
@@ -2133,7 +2136,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Reverse the playlist</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
-<td></td>
+<td>Classic has it.</td>
 <td></td>
 </tr>
 <tr>
@@ -2208,7 +2211,7 @@ puts them back</td>
 <td>Equalizer auto-load</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
-<td>Classic A opts in.</td>
+<td>Classic has it.</td>
 <td></td>
 </tr>
 <tr>
@@ -2316,7 +2319,8 @@ and Ctrl+W hides a window in every Microsoft app.</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
 <td>The Player is one window and never hides it from itself; Ctrl+Alt+P
-goes to the Deck, and the tray icon brings the window back.</td>
+(and Alt+W in Classic) goes to the Deck; the tray icon brings the window
+back.</td>
 <td></td>
 </tr>
 <tr>
@@ -2631,11 +2635,11 @@ is one file on this computer, with chapters, and Plugins turned off
 <ol type="1">
 <li>Press <strong>Ctrl+Alt+Shift+F5</strong>, or choose <strong>Play
 &gt; Play Checked Chapters…</strong>.</li>
-<li>Every chapter starts checked. To pick a few, press <strong>Clear
-All</strong> (Alt+L), then press Space on each one you want.
-<strong>Checked chapter count</strong> reads how many are checked.
-<strong>Check All</strong> (Alt+A) and <strong>Invert Checks</strong>
-(Alt+I) help too.</li>
+<li>Nothing is checked to start with. Press Space on each chapter you
+want. <strong>Checked chapter count</strong> reads how many are checked.
+To leave out only a few, press <strong>Check All</strong> (Alt+A), then
+Space on those. <strong>Clear All</strong> (Alt+L) and <strong>Invert
+Checks</strong> (Alt+I) help too.</li>
 <li>Choose how to begin:
 <ul>
 <li><strong>Finish Current Chapter</strong> (Alt+F) lets this chapter
@@ -2645,6 +2649,9 @@ are skipped.</li>
 the first checked chapter.</li>
 </ul></li>
 </ol>
+<p>If you start with nothing checked, Player says “No chapters checked.
+Press Space on each one you want to play.” and goes back to the
+list.</p>
 <p>After the last one you hear “Checked chapters finished.” and Player
 pauses. Press X to go on from there.</p>
 <p>To stop early, open the window again and choose <strong>End Checked
@@ -3665,13 +3672,12 @@ The audio itself never leaves your computer.</p>
 <h3 id="picking-an-ai">Picking an AI</h3>
 <p>Open <strong>AI &gt; Choose Your AI…</strong>
 (<strong>Ctrl+Shift+F8</strong>). You can use QUILL’s free AI, your
-ChatGPT plan, GitHub Copilot, Codex, or your own key. The player signs
-in on its own, as QUILL Media Player (its name before 1.0, kept so you
-stay signed in), so signing in here doesn’t sign in any other QuillVille
-app. To hear which one is in use, press <strong>Ctrl+F8</strong>
-(<strong>AI &gt; Which AI Am I Using</strong>). The AI line in the main
-window says the same thing; press Enter on it to open Choose Your
-AI.</p>
+ChatGPT plan, GitHub Copilot or your own key. The player signs in on its
+own, as QUILL Media Player (its name before 1.0, kept so you stay signed
+in), so signing in here doesn’t sign in any other QuillVille app. To
+hear which one is in use, press <strong>Ctrl+F8</strong> (<strong>AI
+&gt; Which AI Am I Using</strong>). The AI line in the main window says
+the same thing; press Enter on it to open Choose Your AI.</p>
 <p>The rest of the AI menu is its <strong>Accounts and Usage</strong>
 submenu: <strong>Use My ChatGPT Subscription…</strong>
 (<strong>Alt+F5</strong>), <strong>Use My Own AI Key…</strong>
@@ -3720,11 +3726,11 @@ transcript of the audio for it to search, so “the part where the captain
 gets angry” works only if a chapter title or one of your bookmark notes
 says so, or if the AI already knows the book. Good bookmark notes make
 it much better at this.</p>
-<p>This needs an AI that can run tasks, such as My ChatGPT plan, GitHub
-Copilot or Codex. With any other AI the menu item says “(needs an AI
-that runs tasks)” and offers to switch instead of sending anything.
-Nothing is sent but the book’s title, the chapter titles, your bookmark
-notes and times; never the audio.</p>
+<p>This needs an AI that can run tasks, such as My ChatGPT plan or
+GitHub Copilot. With any other AI the menu item says “(needs an AI that
+runs tasks)” and offers to switch instead of sending anything. Nothing
+is sent but the book’s title, the chapter titles, your bookmark notes
+and times; never the audio.</p>
 <hr />
 <h2 id="14-settings">14. Settings</h2>
 <p><strong>File &gt; Preferences…</strong> (Ctrl+, or Ctrl+P, as in
@@ -3906,7 +3912,7 @@ share one set of settings. Do not use QUILL apps on two computers with
 the same folder at the same time.</p>
 <p>The whole story, with where each app keeps its data, is on the
 website: <a
-href="https://community-access.github.io/quill/moving-to-a-new-computer.html">Moving
+href="https://www.quillforall.org/moving-to-a-new-computer.html">Moving
 to a new computer</a>.</p>
 <h2 id="15-privacy-and-safety">15. Privacy and safety</h2>
 <ul>

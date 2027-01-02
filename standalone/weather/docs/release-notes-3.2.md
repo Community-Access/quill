@@ -96,6 +96,35 @@ installation to have the user guide and release notes on your computer. Help >
 User Guide (Ctrl+Alt+G) then opens without an internet connection. You can run
 it over a copy that QuillVille installed.
 
+## Places and commands in 3.2.5
+
+### One rule for which place you hear about
+
+Show a place, and every command in the Weather and AI menus is about that place.
+This includes Next Few Hours, Weather Around Me, all of Forecast Sources, Watch
+This Place, Should I Go Out? and both past-weather windows. Before, some of them
+used your primary place instead.
+
+Quick Weather is the one exception. It always tells you about your primary place,
+whichever place is showing.
+
+To try it, press Ctrl+Page Down to show another place, then Ctrl+Shift+U for Next
+Few Hours. You should hear "Getting the next few hours for", then that place's
+name.
+
+### More in the Command Palette
+
+Press Ctrl+Shift+P and type "rain". Recent Rain is now in the list. So are Flood
+Risk, Storms Nearby, Weather Brief, Check Coastal Water Levels, Check Aurora,
+NOAA Weather Radio and every command in the Places menu.
+
+### Turning off an area hides all of it
+
+If you turn off NOAA Weather Radio in Options > Customize Features, all three of
+its rows leave the Weather menu, not two. If you turn off Alert Monitoring, its
+commands leave the Command Palette too. The change shows the next time you open
+Quill Weather.
+
 ## Windows and braille in 3.2.5
 
 ### Closing Quill Weather closes all of it

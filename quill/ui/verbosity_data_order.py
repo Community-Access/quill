@@ -58,7 +58,7 @@ class VerbosityDataOrderDialog:
         self._down_btn = wx.Button(self.dialog, label="Move &Down")
         self._reset_btn = wx.Button(self.dialog, label="&Reset")
         self._preview_btn = wx.Button(self.dialog, label="&Preview")
-        save_btn = wx.Button(self.dialog, id=wx.ID_SAVE, label="Sa&ve")
+        save_btn = wx.Button(self.dialog, id=wx.ID_SAVE, label="OK")
         cancel_btn = wx.Button(self.dialog, id=wx.ID_CANCEL, label="Cancel")
         for b in (self._up_btn, self._down_btn, self._reset_btn, self._preview_btn):
             btns.Add(b, 0, wx.RIGHT, 6)
@@ -70,7 +70,7 @@ class VerbosityDataOrderDialog:
         self.dialog.SetSizer(root)
         self.dialog.Fit()
         apply_modal_ids(
-            self.dialog, affirmative_id=wx.ID_SAVE, affirmative_label="Save", cancel_id=wx.ID_CANCEL
+            self.dialog, affirmative_id=wx.ID_SAVE, affirmative_label="OK", cancel_id=wx.ID_CANCEL
         )
 
         self._up_btn.Bind(wx.EVT_BUTTON, lambda _e: self._move(-1))

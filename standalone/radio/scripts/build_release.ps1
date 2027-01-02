@@ -99,7 +99,7 @@ if ($DevVersion -and -not $SkipPublishedCheck) {
 
 # -- station catalog seed (the whole directory, shipped) ----------------------
 # Builds quill\data\radio-catalog\seed.db.xz from the live directories with a
-# hard 10 MB size gate, so first launch browses 60k+ stations offline. A
+# hard 15 MB size gate, so first launch browses 90k+ stations offline. A
 # release MUST ship a same-day seed; -SkipCatalog is for dev builds only.
 if (-not $SkipCatalog) {
     & $Python (Join-Path $QuillRepo "scripts\build_radio_catalog.py")

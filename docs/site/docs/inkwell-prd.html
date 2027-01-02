@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Inkwell -- Product Requirements</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -1591,12 +1597,13 @@ question appears once and defaults to Clipman.</li>
 </ul>
 <h3 id="175-part-2-inkwells-own-system-wide-history">17.5 Part 2:
 Inkwell’s own system-wide history</h3>
-<h4 id="iw-clip-6-paste-one-of-the-ten-most-recent-copies">IW-CLIP-6
-Paste one of the ten most recent copies</h4>
+<h4 id="iw-clip-6-paste-one-of-the-most-recent-copies">IW-CLIP-6 Paste
+one of the most recent copies</h4>
 <p>Status: Built.</p>
 <ul>
-<li>Alt+Shift+1 to Alt+Shift+0 paste the 1st to 10th most recent entry.
-Each paste says the first few words and what kind of item it is.</li>
+<li>Alt+Shift+1 to Alt+Shift+8 paste the 1st to 8th most recent entry;
+the 9th and 10th have no key until one is chosen (2027-01-01). Each
+paste says the first few words and what kind of item it is.</li>
 <li>The keys can be changed in Preferences &gt; Keys.</li>
 <li>A clash check runs when the keys are registered and when you change
 them: if another program or a family app already holds a chord, Inkwell

@@ -24,6 +24,8 @@ DOCS = [
     # The key card (#2217) names each command beside its key: the claim this gate reads.
     ROOT / "standalone" / "quillville" / "docs" / "key-card.md",
     ROOT / "standalone" / "quillville" / "docs" / "release-notes-1.0.md",
+    ROOT / "standalone" / "quillville" / "docs" / "release-notes-1.1.md",
+    ROOT / "standalone" / "quillville" / "docs" / "release-notes-1.2.md",
 ]
 
 #: Findings allowed on purpose, each with its reason. Empty: fix the document.

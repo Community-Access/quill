@@ -74,10 +74,13 @@ def test_now_playing_modeless_replaces_the_open_snapshot(wx_app) -> None:
         assert now_playing_dialog._OPEN is None
 
 
-def test_song_history_modeless_registers_and_unregisters(wx_app) -> None:
+def test_song_history_modeless_registers_and_unregisters(wx_app, monkeypatch) -> None:
     from quill.core.radio.song_history import SongHistory
+    from quill.ui import dialog_contract
     from quill.ui.radio.song_history_dialog import SongHistoryDialog
 
+    # Said only for somebody who turned the cue on.
+    monkeypatch.setattr(dialog_contract, "_transition_announcement_policy", lambda: True)
     history = SongHistory()
     history.record("key-1", "WQXR", "Song One by Artist")
     windows = WindowManager(wx)

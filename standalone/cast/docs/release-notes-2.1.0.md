@@ -101,7 +101,7 @@ open with Shift+F10. Now a feature you switch off leaves the menu bar, the
 Shift+F10 menus, Quick Actions, the places and Go To together.
 
 Two ready-made sets do it in one step. Choose one in **Profile** (Alt+P), then
-press **Save**:
+press **OK**:
 
 - **Just Listen** keeps the Inbox, Play Queue, Downloads, Continue Listening,
   Now Playing, the sleep timer, speed, skipping, notes and bookmarks, Find,
@@ -239,8 +239,8 @@ chapters and Cast plays them.
 
 1. Play or pause an episode you have downloaded.
 2. Choose **Episode > Play Checked Chapters...** (**Ctrl+Alt+Shift+F5**).
-3. Every chapter starts checked. Press Space to clear the ones you do not
-   want. To pick only a few, press **Clear All** first.
+3. Press Space on each chapter you want. Nothing is checked to start with. To
+   leave out only a few, press **Check All** first, then Space on those.
 4. Press **Finish Current Chapter** to hear the rest of this chapter and then
    the later checked ones. Press **Start Checked Chapters Now** to go straight
    to the first checked chapter.

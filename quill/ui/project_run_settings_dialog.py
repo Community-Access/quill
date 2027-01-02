@@ -75,7 +75,7 @@ class ProjectRunSettingsDialog(wx.Dialog):
             suggest.Bind(wx.EVT_BUTTON, lambda _event, k=kind: self._choose(k))
             sizer.Add(suggest, 0, wx.ALL, 8)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        save = wx.Button(self, wx.ID_OK, "Save")
+        save = wx.Button(self, wx.ID_OK, "OK")
         save.SetHelpText("Save these preferences in QUILL app data, without running commands.")
         save.Bind(wx.EVT_BUTTON, self._save)
         cancel = wx.Button(self, wx.ID_CANCEL, "Cancel")
@@ -89,7 +89,7 @@ class ProjectRunSettingsDialog(wx.Dialog):
         apply_modal_ids(
             self,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
             cancel_label="Cancel",
         )

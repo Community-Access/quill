@@ -230,7 +230,7 @@ class CastPreferencesWindow:
         root.Add(self._panel, 1, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer(1)
-        ok = wx.Button(self.dialog, wx.ID_OK, label="Save")
+        ok = wx.Button(self.dialog, wx.ID_OK, label="OK")
         ok.SetHelpText("Saves every change made in any section and says what changed.")
         cancel = wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel")
         cancel.SetHelpText("Closes this window without saving; nothing you changed here is kept.")
@@ -241,7 +241,7 @@ class CastPreferencesWindow:
         self.dialog.SetSize(dip_size(self.dialog, 720, 560))
         self.dialog.SetMinSize(dip_size(self.dialog, 560, 400))
         apply_modal_ids(
-            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="Save", cancel_id=wx.ID_CANCEL
+            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="OK", cancel_id=wx.ID_CANCEL
         )
         ok.Bind(wx.EVT_BUTTON, self._on_save)
         # Find a setting reaches every section, not only the one showing.

@@ -185,7 +185,7 @@ class StickyNoteEditorDialog:
             # Windows with AttributeError.
             ok_button = self.dialog.FindWindowById(wx.ID_OK)
             if ok_button is not None:
-                ok_button.SetLabel("Save")
+                ok_button.SetLabel("OK")
             sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
 
 

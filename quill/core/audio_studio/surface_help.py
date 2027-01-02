@@ -112,7 +112,7 @@ PURPOSES: dict[str, str] = {
     ),
     "Choose Your AI": (
         "Choose where QUILL Studio's AI comes from: QUILL's free AI, your ChatGPT plan, "
-        "GitHub Copilot, Codex or your own key. The list says which is in use; Enter uses "
+        "GitHub Copilot or your own key. The list says which is in use; Enter uses "
         "the selected one or signs in to it, and Delete signs a signed-in one out. Every "
         "picture Studio asks about goes to the one in use. Choosing here changes nothing "
         "in the other apps."

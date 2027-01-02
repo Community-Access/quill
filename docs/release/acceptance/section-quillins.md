@@ -356,7 +356,7 @@ Events…** per-event on/off control.
    press **Ctrl+W** to close it.
 2. In the Manager, select **Document Guardian** and press **Configure Events…**.
    Read the checkbox list of its events; **uncheck** "Warn before closing short
-   documents"; press **Save**.
+   documents"; press **OK**.
 3. Repeat step 1 and confirm the warning no longer speaks.
 
 **You should see and hear**

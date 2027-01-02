@@ -730,3 +730,30 @@ def test_show_source_says_when_the_source_has_left_the_page(scan, modals, monkey
     assert scan.editor.selection is None
     assert scan.said == ["The sender source text is no longer in the edited page."]
     assert scan.current.mail_review is None
+
+
+@pytest.mark.parametrize("kind", [".txt", ".md", ".html"])
+def test_save_all_text_says_which_files_hold_reviewed_tables(
+    scan, modals, monkeypatch, tmp_path, kind
+):
+    from quill.apps import scan_text_export
+
+    def cell(column, text):
+        return {"row": 1, "column": column, "bounds": [0, 0, 5, 5], "text": text}
+
+    table = {"rows": 1, "columns": 2, "blocks": [cell(1, "Reviewed"), cell(2, "Price")]}
+    asked = []
+    monkeypatch.setattr(
+        scan_text_export,
+        "select_pages",
+        lambda _p, message, *_a, **_k: asked.append(message) or [0],
+    )
+    target = tmp_path / f"table{kind}"
+    scan.pages = [SimpleNamespace(corrected="Body", table_review=table)]
+    modals.answers["FileDialog"] = [choose(target)]
+    scan.export_document_text()
+    assert "except in plain text (.txt), the tables you reviewed" in asked[0]
+    saved = target.read_text(encoding="utf-8")
+    assert "Body" in saved
+    assert ("Reviewed" in saved and "Price" in saved) == (kind != ".txt")
+    assert "corrected text only" not in saved

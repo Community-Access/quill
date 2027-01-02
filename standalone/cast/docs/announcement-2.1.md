@@ -1,7 +1,7 @@
 # QUILL Cast 2.1: as small as you like, in the order you like
 
 You only want to listen. In QUILL Cast 2.1 you press **Ctrl+Alt+C**, choose
-**Just Listen**, and press **Save**. The menu bar drops from 270 rows to 158,
+**Just Listen**, and press **OK**. The menu bar drops from 270 rows to 158,
 and the menus on your podcasts and episodes get shorter too. Want something
 back? Check its box, and it returns to where it was.
 

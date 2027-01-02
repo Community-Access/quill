@@ -42,7 +42,7 @@ order and the pin stay the same.
 - **Identify This Song** (**Ctrl+K**) tells you when it could not take a sample,
   instead of asking you to keep listening.
 - **Updates** show a window that says what is happening. The older version runs
-  this update, so you may first see it next time.
+  this update, so this first time the window is a plainer one.
 - **Say or Type a Command** (**Alt+F11**) and **What Can I Say Here?**
   (**Ctrl+Alt+Shift+F1**) open their windows again.
 - **Braille with JAWS:** a message shows for the flash time you set, then the

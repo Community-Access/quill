@@ -20,7 +20,7 @@ Quill Radio is not a fork. The whole application lives in the [quill](https://gi
 - Every window reaches the player: volume, mute, stop and the rest work from any Quill Radio window.
 - Sound Enhancements (Ctrl+E): equalizer presets, a compressor, mono and one-ear modes, night mode and broadcast polish, applied live.
 - Lives in the system tray, with a system-wide show and hide key (Ctrl+Alt+Shift+R) and the keyboard's media keys.
-- New in 4.1: post what is playing to Mastodon (Alt+Shift+X); follow an online playlist as one favorite (Alt+Shift+Y); sync public stations, playlists and receivers between computers (Ctrl+Alt+F12); UberSDR and PhantomSDR in Radio Receivers (Ctrl+Alt+Shift+F7); Repair Stream for a favorite that moved; and a window that follows each update. See the [4.1.0 release notes](docs/release-notes-4.0.md).
+- New in 4.1: post what is playing to Mastodon (Alt+Shift+X); follow an online playlist as one favorite (Alt+Shift+Y); sync public stations, playlists and receivers between computers (Ctrl+Alt+F12); UberSDR and PhantomSDR in Radio Receivers (Ctrl+Alt+Shift+F7); Repair Stream for a favorite that moved; and a window that follows each update. See the [4.1.0 release notes](docs/release-notes-4.1.md).
 - Around live radio: Identify This Song (Ctrl+K), Lyrics (Ctrl+Alt+B), What the Station Played (Alt+Shift+H), a time-shift buffer of up to five hours, jumping between songs in it (Alt+Shift+Left and Right) and saving them to files (Ctrl+Alt+F5 to F8).
 - Finding more: twenty broadcasters' own networks, a public radio directory, Play Random Station (Alt+Shift+O), Station Details (Alt+Shift+I), and tuning as you move through stations, off until you turn it on (Alt+Shift+U). Some of these ideas came from StreamSift and from BlindRadio by serrebidev.
 - Your own audio: Local Media (Ctrl+O) for music and audiobooks, QUILL Lineups (Ctrl+U), shared with QUILL Cast, and recordings split into one file per song.
@@ -87,7 +87,7 @@ The PyInstaller spec is onedir on purpose: instant startup (no per-launch temp e
 - [User Guide](docs/userguide.md) -- every feature, step by step (Help > User Guide, Ctrl+F1)
 - [Tutorials](docs/tutorials.md) -- the guided lessons, generated from the ones
   the app itself teaches (Help > Tutorials..., Ctrl+Alt+F1)
-- [Release Notes (4.1 and 4.0)](docs/release-notes-4.0.md) and [Release Notes (3.0)](docs/release-notes-3.0.md) -- also
+- [Release Notes (4.1 and 4.0)](docs/release-notes-4.1.md) and [Release Notes (3.0)](docs/release-notes-3.0.md) -- also
   [2.0](docs/release-notes-2.0.md), [1.0 and 1.1](docs/release-notes-1.0.md)
 - [Changelog](CHANGELOG.md)
 - [Product Requirements](docs/prd.md)

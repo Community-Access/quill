@@ -112,8 +112,8 @@ class PlayerSettingsDialog(wx.Dialog):
         sizer.Add(ts, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
-        self._save_btn = wx.Button(self, label="&Save")
-        _name(self._save_btn, "Save")
+        self._save_btn = wx.Button(self, label="OK")
+        _name(self._save_btn, "OK")
         self._save_btn.SetHelpText(
             "Save these player settings and close; the next Play in External Player uses them."
         )

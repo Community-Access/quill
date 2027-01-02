@@ -80,6 +80,7 @@ RestartApplications=no
 UninstallDisplayName={#AppName} {#AppVersion}
 UninstallDisplayIcon={app}\quill-social.ico
 SetupIconFile=..\assets\quill-social.ico
+LicenseFile=..\LICENSE
 SetupLogging=yes
 
 [Languages]
@@ -145,3 +146,4 @@ Type: filesandordirs; Name: "{app}"
 #define FamilyLaunchExe "QuillSocial.exe"
 #include "..\..\..\installer\desktop-and-launch.isi"
 
+#include "..\..\..\installer\license-radio-group.isi"

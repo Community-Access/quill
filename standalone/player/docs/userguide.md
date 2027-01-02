@@ -374,10 +374,10 @@ The window has one line, which reads your settings.
 | S, Ctrl+S or Ctrl+Alt+S | Opens the presets |
 | A | Turns automatic remembered sound on or off |
 
-**A matters if you save sound for your books.** In Classic, sound you saved with
-Remember Sound for This Item (Ctrl+Alt+Shift+E) does not load by itself until
-you press A. You hear "Automatic remembered sound on." Player remembers your
-choice. The normal window is not affected: it loads saved sound as always.
+Sound you saved with Remember Sound for This Item (Ctrl+Alt+Shift+E) loads by
+itself, as it does in the normal window. Press **A** if you want Classic to leave
+the sound alone. You hear "Automatic remembered sound off", and Player remembers
+your choice. The normal window is not affected.
 
 #### What needs the normal window
 
@@ -391,6 +391,10 @@ Alt+F4 still does what you chose in Preferences.
 You can play, queue or collect audio from File Explorer without opening Player
 first. A portable copy does not add these commands.
 
+The commands are added only for the person who installs Player, even on a
+computer that several people use. Anyone else who wants them runs Player's
+installer from their own Windows account.
+
 #### Play or queue something
 
 1. In File Explorer, select one audio file, playlist or folder.
@@ -398,9 +402,9 @@ first. A portable copy does not add these commands.
    options**.
 3. Choose a command.
 
-- **Play with QUILL Player** replaces the Playlist and starts it. It always
-  starts from the beginning, even if Player remembers a place in the file; to
-  resume, open the file with Ctrl+O instead.
+- **Play with QUILL Player** replaces the Playlist and starts it. If
+  Player remembers your place in the first file, it carries on from there, as
+  Ctrl+O does.
 - **Play Next in QUILL Player** puts it straight after the track that is playing.
 - **Add to QUILL Player Queue** puts it at the end of the Playlist.
 - **Add to QUILL Player Playlist...** makes a new playlist file, either empty or
@@ -922,9 +926,9 @@ Winamp.
 | Playlist editor | Ctrl+A | Select all | Select all | Same |  |  |
 | Playlist editor | Ctrl+I | Invert the selection | Invert the selection | Same |  |  |
 | Playlist editor | Delete | Remove the selected tracks | Remove from Playlist | Same |  |  |
-| Playlist editor | Ctrl+Delete | Crop (remove the others) | Nothing | No Player equivalent |  |  |
+| Playlist editor | Ctrl+Delete | Crop (remove others) | Nothing | No Player equivalent | Classic has it. |  |
 | Playlist editor | Ctrl+Shift+Delete | Clear the playlist | Clear Playlist | Same |  |  |
-| Playlist editor | Alt+Delete | Remove missing files | Nothing | No Player equivalent |  |  |
+| Playlist editor | Alt+Delete | Remove missing files | Nothing | No Player equivalent | Classic has it. |  |
 | Playlist editor | Alt+Up | Move the selection up | Move Up | Same |  |  |
 | Playlist editor | Alt+Down | Move the selection down | Move Down | Same |  |  |
 | Playlist editor | Up and Down | Move the cursor | Move between rows | Same |  |  |
@@ -935,7 +939,7 @@ Winamp.
 | Playlist editor | Ctrl+Shift+1 | Sort by title | Sort by title | Same |  |  |
 | Playlist editor | Ctrl+Shift+2 | Sort by file name | Sort by file name | Same |  |  |
 | Playlist editor | Ctrl+Shift+3 | Sort by path and file name | Sort by folder and file name | Same |  |  |
-| Playlist editor | Ctrl+R | Reverse the playlist | Nothing | No Player equivalent |  |  |
+| Playlist editor | Ctrl+R | Reverse the playlist | Nothing | No Player equivalent | Classic has it. |  |
 | Playlist editor | Ctrl+Shift+R | Randomize the playlist | Randomise Order | Same |  |  |
 | Playlist editor | Ctrl+F4 | Close (hide) the playlist editor | Hide the Playlist, from inside it | Same | Alt+E does it too. |  |
 | Equalizer | 1 to 0 | Raise bands 1 to 10 | On the Audio page: raise bands 1 to 10 by 1 dB | Same |  |  |
@@ -943,7 +947,7 @@ Winamp.
 | Equalizer | ` (backquote) | Raise the preamp | On the Audio page: Volume boost up a step (Shift+backquote, down) | Same | The Player's preamp is Volume boost. |  |
 | Equalizer | Tab | Lower the preamp | Move to the next control | Different | Tab moves focus in every Windows window (rule 1). | Cannot be switched: Tab must move focus for anyone on the keyboard. |
 | Equalizer | N | Turn the equalizer on or off | On the Audio page: the equalizer off, keeping the bands; N again puts them back | Same |  |  |
-| Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent | Classic A opts in. |  |
+| Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent | Classic has it. |  |
 | Equalizer | S | Open the presets menu | Go to the equalizer preset | Same |  |  |
 | Equalizer | Ctrl+S | Load a preset | Save Playlist | Different | Ctrl+S is Microsoft's Save (rule 1). | Can be switched in Preferences > Winamp Keys |
 | Equalizer | Ctrl+F4 | Close (hide) the equalizer | Hide the tabs, from inside them | Same |  |  |
@@ -954,7 +958,7 @@ Winamp.
 | Any window | Ctrl+W | Windowshade mode | Minimize to Tray | Different | Ctrl+W closes a window in Microsoft's apps (rule 1); here it tucks the Player into the tray and keeps playing. Compact Mode (Ctrl+Alt+K) is the nearest to windowshade. | Cannot be switched: windowshade has nothing to show a screen reader, and Ctrl+W hides a window in every Microsoft app. |
 | Any window | Ctrl+D | Double size | Nothing | No Player equivalent | Windows' own scaling and the screen magnifier do this. |  |
 | Any window | Ctrl+E | Easy move | Nothing | No Player equivalent |  |  |
-| Any window | Alt+W | Show or hide the main window | Nothing | No Player equivalent | The Player is one window and never hides it from itself; Ctrl+Alt+P goes to the Deck, and the tray icon brings the window back. |  |
+| Any window | Alt+W | Show or hide the main window | Nothing | No Player equivalent | The Player is one window and never hides it from itself; Ctrl+Alt+P (and Alt+W in Classic) goes to the Deck; the tray icon brings the window back. |  |
 | Any window | Alt+E | Show or hide the playlist editor | Show or hide the Playlist | Same |  |  |
 | Any window | Alt+G | Show or hide the equalizer | Equalizer and Effects | Same |  |  |
 | Any window | Alt+L | Media library | Book Library | Same |  |  |
@@ -1074,14 +1078,18 @@ Hear only the chapters you choose, then pause. You need a book that is one file
 on this computer, with chapters, and Plugins turned off (Ctrl+Alt+Shift+U).
 
 1. Press **Ctrl+Alt+Shift+F5**, or choose **Play > Play Checked Chapters...**.
-2. Every chapter starts checked. To pick a few, press **Clear All** (Alt+L), then
-   press Space on each one you want. **Checked chapter count** reads how many are
-   checked. **Check All** (Alt+A) and **Invert Checks** (Alt+I) help too.
+2. Nothing is checked to start with. Press Space on each chapter you want.
+   **Checked chapter count** reads how many are checked. To leave out only a few,
+   press **Check All** (Alt+A), then Space on those. **Clear All** (Alt+L) and
+   **Invert Checks** (Alt+I) help too.
 3. Choose how to begin:
    - **Finish Current Chapter** (Alt+F) lets this chapter end, then plays the
      checked ones after it. Checked chapters before it are skipped.
    - **Start Checked Chapters Now** (Alt+S) goes straight to the first checked
      chapter.
+
+If you start with nothing checked, Player says "No chapters checked. Press Space
+on each one you want to play." and goes back to the list.
 
 After the last one you hear "Checked chapters finished." and Player pauses. Press
 X to go on from there.
@@ -1935,7 +1943,7 @@ itself never leaves your computer.
 ### Picking an AI
 
 Open **AI > Choose Your AI...** (**Ctrl+Shift+F8**). You can use QUILL's free
-AI, your ChatGPT plan, GitHub Copilot, Codex, or your own key. The player signs
+AI, your ChatGPT plan, GitHub Copilot or your own key. The player signs
 in on its own, as QUILL Media Player (its name before 1.0, kept so you stay
 signed in), so signing in here doesn't sign in any other QuillVille app. To hear which one is in use, press **Ctrl+F8**
 (**AI > Which AI Am I Using**). The AI line in the main window says the same
@@ -1989,7 +1997,7 @@ the audio for it to search, so "the part where the captain gets angry" works
 only if a chapter title or one of your bookmark notes says so, or if the AI
 already knows the book. Good bookmark notes make it much better at this.
 
-This needs an AI that can run tasks, such as My ChatGPT plan, GitHub Copilot or Codex.
+This needs an AI that can run tasks, such as My ChatGPT plan or GitHub Copilot.
 With any other AI the menu item says "(needs an AI that runs tasks)" and offers to
 switch instead of sending anything. Nothing is sent but the book's title, the
 chapter titles, your bookmark notes and times; never the audio.
@@ -2156,7 +2164,7 @@ Dropbox keeps in sync, and two computers share one set of settings. Do not use
 QUILL apps on two computers with the same folder at the same time.
 
 The whole story, with where each app keeps its data, is on the website:
-[Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+[Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## 15. Privacy and safety
 

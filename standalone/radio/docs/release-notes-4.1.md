@@ -1,4 +1,4 @@
-# Quill Radio 4.0 release notes
+# Quill Radio 4.1 release notes
 
 These notes cover Quill Radio 4.1.0, 4.0.1 and 4.0.0. The newest version comes
 first. To see which version you have, press **Alt+F1** for **Help > About**.
@@ -46,8 +46,9 @@ Quill Radio then opens again and says "Updated to 4.1.0." If the new version
 does not start, you go back to the one you had and hear what happened. Windows
 may close the window part-way; the update carries on.
 
-The older version runs the update to 4.1.0, so you may first see this window
-the next time you update.
+The older version runs the update to 4.1.0, so this first time you get a plainer
+window, also titled "Updating Quill Radio". It has a progress bar and no buttons,
+and it does not speak each step. The full window comes with your next update.
 
 ### Quieter installs
 
@@ -338,11 +339,11 @@ sends nothing at all.
 ### Choosing which AI answers
 
 Ask answers on whichever AI you pick in **Choose Your AI...**
-(**Ctrl+Shift+F8**, on the **Community > AI** menu). There are five choices:
+(**Ctrl+Shift+F8**, on the **Community > AI** menu). There are four choices:
 QUILL's free AI, which Community Access runs for the whole family at no cost
-to you; your own ChatGPT plan; your GitHub Copilot; Codex, for tasks; and your
-own OpenAI or Google Gemini key. If your copy cannot offer GitHub Copilot or
-Codex, that row says Not available yet, and you can choose another.
+to you; your own ChatGPT plan; your GitHub Copilot; and your
+own OpenAI or Google Gemini key. If your copy cannot offer GitHub Copilot,
+that row says Not available yet, and you can choose another.
 With QUILL's free AI, your question and what
 goes with it travel through Community Access's service on the way to the AI
 that answers. Quill Radio keeps its own choice, so choosing here changes

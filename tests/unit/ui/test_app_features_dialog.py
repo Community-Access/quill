@@ -257,7 +257,7 @@ def test_a_profile_change_is_announced(parent) -> None:
         dialog.profile_choice.SetSelection(1)
         dialog._use_profile()
         assert said and "Small profile: 2 of 4 features on." in said[-1]
-        assert "Nothing is saved until you press Save." in said[-1]
+        assert "Nothing is saved until you press OK." in said[-1]
     finally:
         dialog.dialog.Destroy()
 

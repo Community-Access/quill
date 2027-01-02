@@ -315,8 +315,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Find the Forecast Sources submenu",
                 body=(
                     "Open the Weather menu, then Forecast Sources. Each command has its own key "
-                    "and is in the Command Palette. The first six answer for your primary "
-                    "place. Tropical Storms answers for the place you are showing."
+                    "and is in the Command Palette. All seven answer for the place you "
+                    "are showing."
                 ),
                 hear="The submenu with seven items, each showing its key.",
                 note=(

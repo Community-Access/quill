@@ -71,7 +71,7 @@ Search for somewhere by ZIP code, town, county or address, pick the right one ou
 4. **Give it a name you would say out loud.** Type a friendly name, such as Home, Mom's or Work, into the Friendly name field (Alt+N) before you add the place. This is the name every announcement uses. Leave it empty to use the name from the search.
    - You should hear: The place added under your own name for it.
 
-5. **Know what the first place means.** The first place you add becomes your primary place, the one Quick Weather and the Weather menu's one-place commands answer about. To change it, show another place and choose Make This the Primary Place in the Places menu. Add as many more places as you like.
+5. **Know what the first place means.** The first place you add becomes your primary place, the one Quick Weather answers about. The other commands in the Weather menu answer for the place you are showing. To change your primary place, show another place and choose Make This the Primary Place in the Places menu. Add as many more places as you like.
    - You should hear: Nothing now. When you change it: the place is now your primary place. Quick Weather follows it.
 
 6. **Read the safety note once.** Quill Weather is an additional accessible weather tool. Delivery can be delayed by network, device or provider problems. Keep a NOAA Weather Radio, Wireless Emergency Alerts and local emergency instructions as your primary channels.
@@ -183,7 +183,7 @@ Quick Weather speaks a summary of your primary place without opening a window --
 
 3. **Decide what the line says.** In Settings, choose the Quick Weather category. Feels-like, wind, humidity, the active-alert count and the data age can each be switched on or off. Humidity is off until you switch it on. Data age, such as This reading is 12 minutes old, is on.
    - Keys: Ctrl+,
-   - You should hear: Each check box read with its state as you reach it, then, on Save: Weather settings saved.
+   - You should hear: Each check box read with its state as you reach it, then, on OK: Weather settings saved.
 
 4. **Jump straight to the alerts instead.** Active Alerts opens the official text of the alerts for the place you are showing. With more than one, Previous and Next move between them. Escape closes the window.
    - Keys: Ctrl+Shift+Alt+A
@@ -269,7 +269,7 @@ Severity, event names, the sound and how often it repeats -- the four settings t
    - Keys: Ctrl+Alt+Shift+C
    - You should hear: The Alert Choices window opens on its Which alerts page. The three lessons after this one go through it.
 
-2. **Open Settings.** Settings opens on a list of categories. Arrow to Alerts for the severity and hidden events, or to Alert Sound for the sound, then press Tab to reach the settings. Save and Cancel stay at the bottom.
+2. **Open Settings.** Settings opens on a list of categories. Arrow to Alerts for the severity and hidden events, or to Alert Sound for the sound, then press Tab to reach the settings. OK and Cancel stay at the bottom.
    - Keys: Ctrl+,
    - You should hear: Weather Settings, then the Categories list. The category's name as you arrow.
 
@@ -285,7 +285,7 @@ Severity, event names, the sound and how often it repeats -- the four settings t
 6. **Decide how insistent it is.** Play the alert sound this many times goes from 1 to 10 and starts at 1. Choose a higher number if you might be in another room when an alert arrives.
    - You should hear: The repeat count read back as you change it.
 
-7. **Know when the report refreshes.** In the Report and Forecast category, Refresh every sets how often the weather updates itself while it is open, from 1 to 180 minutes, 15 at first. That refresh speaks only if the alerts change. The alert watch has its own timing. Save keeps everything.
+7. **Know when the report refreshes.** In the Report and Forecast category, Refresh every sets how often the weather updates itself while it is open, from 1 to 180 minutes, 15 at first. That refresh speaks only if the alerts change. The alert watch has its own timing. OK keeps everything.
    - You should hear: Weather settings saved.
 
 A watch you have tuned is a watch you leave on. That is the only measure that matters here.
@@ -323,7 +323,7 @@ Pick a ready-made set of alerts or build your own by type, kind and severity, an
 7. **Ask what would happen before you save.** In the Preview group, Sample alert holds a Tornado Warning, a Winter Weather Advisory and so on. Preview says in one sentence what your choices would do with it for the selected place. Test Alert, beside it, plays the whole alert as a test, with the sound for that sample's severity.
    - You should hear: A Tornado Warning (Extreme) at Home would be spoken, interrupting your screen reader, with the alert sound. Or: would not be spoken or sounded because of your alert choices. It would still appear in the alert list.
 
-8. **Save, and hear it said back.** Save keeps every page and says what you chose in one sentence. Escape or Cancel closes without changing anything. A saved change reaches the running watch at once, with no restart.
+8. **Choose OK, and hear it said back.** OK keeps every page and says what you chose in one sentence. Escape or Cancel closes without changing anything. A saved change reaches the running watch at once, with no restart.
    - You should hear: Watching 3 of 3 places. Telling you about tornado, severe thunderstorm and flash flood warnings, and anything Extreme.
    - Worth knowing: An alert your choices keep quiet is never lost: it stays in the Weather Center's alert list and in Alert Feed Status.
 
@@ -360,7 +360,7 @@ Decide whether an alert interrupts or waits, give each severity its own sound, a
    - Keys: Space
    - You should hear: A question: Silence Extreme alerts during quiet hours? Choosing No leaves it checked.
 
-7. **Save, and fix a time it will not take.** Save says the quiet hours back to you. A time that is not hours and minutes, such as 10pm, is refused and focus moves to that field, so type 22:00 instead. Nothing is saved until the times are right.
+7. **Choose OK, and fix a time it will not take.** OK says the quiet hours back to you. A time that is not hours and minutes, such as 10pm, is refused and focus moves to that field, so type 22:00 instead. Nothing is saved until the times are right.
    - You should hear: Quiet hours 22:00 to 07:00. Extreme alerts still speak. Or: The quiet hours start time must be hours and minutes, like 22:00.
 
 Quiet hours with Extreme breaking through is the setting most people want: sleep, and still be woken for the one that matters.
@@ -395,7 +395,7 @@ Switch places on and off, snooze one for an hour, watch another for a trip, give
 7. **Give one place its own choices.** Alert choices for the selected place offers Same as everywhere, Everything, Essentials and Safety. Pick one and that place follows it instead of the first page, so a holiday home can be Safety while home stays Everything.
    - You should hear: The choice read back as you arrow.
 
-8. **Save, and switch the current place without the window.** Save keeps the snoozes, schedules, groups and choices. For your primary place, Watch This Place in the Weather menu switches it on or off without opening anything. The tray menu also has a Watched Places list with a check mark on each place.
+8. **Choose OK, and switch the current place without the window.** OK keeps the snoozes, schedules, groups and choices. For the place you are showing, Watch This Place in the Weather menu switches it on or off without opening anything. The tray menu also has a Watched Places list with a check mark on each place.
    - Keys: Ctrl+Alt+Shift+U
    - You should hear: Watching 2 of 3 places, followed by any place that is not.
 
@@ -474,7 +474,7 @@ Find the National Weather Service's own broadcast voice for your area, hear it i
 
 *6 steps, about 3 minutes.*
 
-1. **Find your local transmitter.** Find your Local NOAA Weather Radio Station, in the Weather menu, finds the transmitter covering your primary place: your county's first, or the nearest one whose coverage includes you. If you have not saved a place yet it says so and opens Add Location instead of failing silently.
+1. **Find your local transmitter.** Find your Local NOAA Weather Radio Station, in the Weather menu, finds the transmitter covering the place you are showing: your county's first, or the nearest one whose coverage includes you. If you have not saved a place yet it says so and opens Add Location instead of failing silently.
    - Keys: Ctrl+Alt+N
    - You should hear: Finding your local NOAA Weather Radio station for the place. Then a box called NOAA Weather Radio: Your nearest NOAA Weather Radio station is the station's name.
    - Worth knowing: If none is found: Could not find a NOAA Weather Radio station near the place. This command and Update NOAA Weather Radio Directory are in the Weather menu and the Command Palette only while Customize Features has NOAA Weather Radio on.
@@ -507,7 +507,7 @@ Look up what the weather was on any day since 1940, move a day, a week, a month 
 
 *8 steps, about 8 minutes.*
 
-1. **Open Weather on a Past Date.** It opens on your primary place, with focus in the Date field. The Place chooser at the top holds every saved place, and changing it shows the same date for that place.
+1. **Open Weather on a Past Date.** It opens on the place you are showing, with focus in the Date field. The Place chooser at the top holds every saved place, and changing it shows the same date for that place.
    - Keys: Ctrl+Alt+D
    - You should hear: The Weather on a Past Date window, with focus in the Date field.
    - Worth knowing: With no place saved you hear: No saved places yet. Add one with Weather, Add Location. The Go button is dimmed.
@@ -551,7 +551,7 @@ Compare today, or any date, with the same date in earlier years, or summarize a 
 
 *7 steps, about 5 minutes.*
 
-1. **Open Weather History.** It opens on your primary place with the Kind of lookup set to On this day, over the years. Place and Kind of lookup are the first two fields.
+1. **Open Weather History.** It opens on the place you are showing, with the Kind of lookup set to On this day, over the years. Place and Kind of lookup are the first two fields.
    - Keys: Ctrl+Shift+T
    - You should hear: The Weather History window, with focus on the Place chooser.
    - Worth knowing: With no place saved you hear: No saved places yet. Add one with Weather, Add Location. Look Up is dimmed.
@@ -586,7 +586,7 @@ Hear whether rain or snow is about to start, how the next four hours look, and w
 
 *6 steps, about 6 minutes.*
 
-1. **Ask for the next few hours.** Next Few Hours speaks for your primary place without opening a window, a little like Quick Weather but looking ahead. It answers with up to three short parts, one after another.
+1. **Ask for the next few hours.** Next Few Hours speaks for the place you are showing without opening a window, a little like Quick Weather but looking ahead. It answers with up to three short parts, one after another.
    - Keys: Ctrl+Shift+U
    - You should hear: Getting the next few hours for the place, then the parts below as one announcement.
    - Worth knowing: With no place saved you hear: No weather location yet. Opening Add Location.
@@ -615,7 +615,7 @@ A spoken stand-in for radar: where rain or snow is near you, how far, and which 
 
 *5 steps, about 5 minutes.*
 
-1. **Ask what is around you.** Weather Around Me samples the weather in eight directions on two rings around your primary place, about 25 and 50 miles out, plus the place itself, in one request. It opens a report window with focus in the text.
+1. **Ask what is around you.** Weather Around Me samples the weather in eight directions on two rings around the place you are showing, about 25 and 50 miles out, plus the place itself, in one request. It opens a report window with focus in the text.
    - Keys: Ctrl+Shift+R
    - You should hear: Checking the weather around the place. Then the Weather Around Me window: Rain and snow within about 50 miles of the place, and which way it is heading.
    - Worth knowing: With no place saved you hear: No weather location yet. Opening Add Location.
@@ -752,7 +752,7 @@ Seven commands, on the Weather menu's Forecast Sources submenu, that answer one 
 
 *9 steps, about 8 minutes.*
 
-1. **Find the Forecast Sources submenu.** Open the Weather menu, then Forecast Sources. Each command has its own key and is in the Command Palette. The first six answer for your primary place. Tropical Storms answers for the place you are showing.
+1. **Find the Forecast Sources submenu.** Open the Weather menu, then Forecast Sources. Each command has its own key and is in the Command Palette. All seven answer for the place you are showing.
    - You should hear: The submenu with seven items, each showing its key.
    - Worth knowing: With no place saved you hear: No weather location yet. Opening Add Location. Outside the United States the National Weather Service commands tell you they cover the United States.
 
@@ -857,7 +857,7 @@ Units, how much forecast, and which details are in the paragraph -- the settings
 
 *5 steps, about 5 minutes.*
 
-1. **Open Settings and start with units.** Settings opens on a list of categories, with General first. Press Tab for its settings: temperature in Fahrenheit or Celsius, and wind in miles per hour, kilometers per hour, knots or meters per second. Ctrl+Tab moves to the next category from anywhere. Save and Cancel are always at the bottom.
+1. **Open Settings and start with units.** Settings opens on a list of categories, with General first. Press Tab for its settings: temperature in Fahrenheit or Celsius, and wind in miles per hour, kilometers per hour, knots or meters per second. Ctrl+Tab moves to the next category from anywhere. OK and Cancel are always at the bottom.
    - Keys: Ctrl+,
    - You should hear: The Categories list, on General. Then each unit as you reach it.
 
@@ -873,7 +873,7 @@ Units, how much forecast, and which details are in the paragraph -- the settings
 
 5. **Turn off the second clock if you never travel.** Current local time at the location adds the time there and the time where you are to each report. If all your places share your time zone, uncheck it to make every report shorter.
    - You should hear: One fewer sentence at the top of every reading, and on the end of Quick Weather.
-   - Worth knowing: Save keeps every choice and says: Weather settings saved.
+   - Worth knowing: OK keeps every choice and says: Weather settings saved.
 
 Nothing here changes what the app can tell you. It changes how long it takes to tell you, which is the setting that matters most when you ask twenty times a day.
 
@@ -919,7 +919,7 @@ Hear wind in the unit your own forecaster uses, know why your first place chose 
    - Keys: Ctrl+,, Alt+W
    - You should hear: Wind speed unit, and its current value.
 
-3. **Choose your own and keep it.** Pick a unit and press Save. Choosing one, even the one already showing, ends the country default for good: a later place in another country never changes it. Wind unit is in Settings whenever you want to change it again.
+3. **Choose your own and keep it.** Pick a unit and press OK. Choosing one, even the one already showing, ends the country default for good: a later place in another country never changes it. Wind unit is in Settings whenever you want to change it again.
    - You should hear: The unit as you choose it, then Weather settings saved.
 
 4. **Hear it in a sentence.** Quick Weather says the wind in your unit, so it is the quickest check that the setting took.

@@ -1047,7 +1047,7 @@ class QuillinsMenuMixin:
             checks.append((event_name, cb))
 
         button_sizer = wx.StdDialogButtonSizer()
-        ok_button = wx.Button(edlg, id=wx.ID_OK, label="&Save")
+        ok_button = wx.Button(edlg, id=wx.ID_OK, label="OK")
         cancel_button = wx.Button(edlg, id=wx.ID_CANCEL, label="&Cancel")
         button_sizer.AddButton(ok_button)
         button_sizer.AddButton(cancel_button)

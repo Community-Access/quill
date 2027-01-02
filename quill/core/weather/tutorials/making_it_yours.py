@@ -109,7 +109,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "Settings opens on a list of categories, with General first. Press Tab for "
                     "its settings: temperature in Fahrenheit or Celsius, and wind in miles per "
                     "hour, kilometers per hour, knots or meters per second. Ctrl+Tab moves to "
-                    "the next category from anywhere. Save and Cancel are always at the bottom."
+                    "the next category from anywhere. OK and Cancel are always at the bottom."
                 ),
                 command="weather.settings",
                 hear="The Categories list, on General. Then each unit as you reach it.",
@@ -159,7 +159,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "One fewer sentence at the top of every reading, and on the "
                     "end of Quick Weather."
                 ),
-                note="Save keeps every choice and says: Weather settings saved.",
+                note="OK keeps every choice and says: Weather settings saved.",
             ),
         ),
         closing=(

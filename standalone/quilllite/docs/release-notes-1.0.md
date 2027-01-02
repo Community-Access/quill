@@ -421,7 +421,7 @@ tells you which command and asks what you want to do.
 - **Record a Key** works the other way round: press a key and hear what it
   does now, or that it is free, or that another program has taken it.
 - **Reset to Default** puts one command back, and **Reset Everything** puts
-  them all back. Nothing is saved until you press Save.
+  them all back. Nothing is saved until you press OK.
 - **Check for Problems** finds a key used twice, a key QUILL Lite cannot read,
   and a key Windows accepts but never delivers.
 - **Insert can never be taken**, because NVDA and JAWS use it.

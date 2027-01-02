@@ -25,7 +25,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Weather on a Past Date",
                 body=(
-                    "It opens on your primary place, with focus in the Date field. "
+                    "It opens on the place you are showing, with focus in the Date field. "
                     "The Place chooser at the top holds every saved place, and "
                     "changing it shows the same date for that place."
                 ),
@@ -149,7 +149,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Weather History",
                 body=(
-                    "It opens on your primary place with the Kind of lookup set to "
+                    "It opens on the place you are showing, with the Kind of lookup set to "
                     "On this day, over the years. Place and Kind of lookup are the "
                     "first two fields."
                 ),
@@ -249,7 +249,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Ask for the next few hours",
                 body=(
-                    "Next Few Hours speaks for your primary place without opening a "
+                    "Next Few Hours speaks for the place you are showing without opening a "
                     "window, a little like Quick Weather but looking ahead. It "
                     "answers with up to three short parts, one after another."
                 ),
@@ -344,7 +344,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Ask what is around you",
                 body=(
                     "Weather Around Me samples the weather in eight directions on "
-                    "two rings around your primary place, about 25 and 50 miles "
+                    "two rings around the place you are showing, about 25 and 50 miles "
                     "out, plus the place itself, in one request. It opens a report "
                     "window with focus in the text."
                 ),

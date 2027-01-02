@@ -13,7 +13,8 @@ phone photos now have check boxes.
   starts until you choose **Continue with checked pages**, or **Import selected**
   for photos.
 
-Exports keep the pages in document order and use your corrected text.
+Exports keep the pages in document order and use your corrected text. **Save all
+text** also keeps the tables you reviewed, in every kind of file but plain text.
 
 ## Read a page again without losing your work
 
@@ -37,7 +38,8 @@ Scan can read up to ten business cards at once, from the scanner or a photo, and
 suggest a contact for each.
 
 1. Turn it on in **Scan > Experimental Features**.
-2. Press **Ctrl+Alt+B** and say where the cards are and how many there are.
+2. Press **Ctrl+Alt+B** and say where the cards are. You can also say how many
+   there are, so Scan can warn you if it misses one.
 3. Check each contact. **Page Down** moves to the next card, and **Alt+R** shows
    what Scan read.
 4. Check **I have verified these contact details**, or **Skip this card**.
@@ -60,8 +62,9 @@ address book for you. Do not use it for identity or payment cards.
 
 ## Updates you can follow
 
-After **Install and restart now**, a small window says what the update is doing,
-step by step, and the installer runs quietly. If you have 1.3.3 or earlier, this
-is new to you too.
+From your next update on, **Install and restart now** opens a small window that
+says what the update is doing, step by step, and the installer runs quietly. The
+update to 1.4.0 itself works as before: Scan closes, and you hear nothing until
+it opens again.
 
 The steps for everything here are in the user guide (**Ctrl+F1**).

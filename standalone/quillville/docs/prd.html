@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QuillVille -- Product Requirements</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -313,16 +319,18 @@ from Help &gt; Check for Updates, as every app does.</li>
 <li><strong>Closing keeps it in the tray</strong> while Check for
 Updates Automatically is on and Windows has a notification area, so the
 background check can run; File &gt; Exit closes it.</li>
-<li><strong>It offers three apps at first (owner decision,
-2026-12-23).</strong> “QuillVille should only offer Perspective Meetings
-and Weather initially”, and QUILL Player joined them the same day. The
-others are added back one at a time, after the owner has tested each in
-QuillVille: QUILL Scan (<code>quillscan</code>); then Quill Cast
-(<code>cast</code>) and Quill Radio (<code>radio</code>); then Quill
-Converter (<code>converter</code>) and Quill Transcribe
-(<code>transcribe</code>). Quill Social, Quill Beacon, QUILL Press and
-the QUILL Workbench for GitHub are delayed. The lever is the owner’s
-roster, <code>quill/core/quillville/offered.json</code> (read by
+<li><strong>It offers six apps: QUILL Cast, Perspective Meetings, QUILL
+Player, QUILL Scan, Quill Radio and Quill Weather.</strong> It began
+with three (owner decision, 2026-12-23): “QuillVille should only offer
+Perspective Meetings and Weather initially”, and QUILL Player joined
+them the same day. The others are added back one at a time, after the
+owner has tested each in QuillVille: QUILL Scan
+(<code>quillscan</code>); then Quill Cast (<code>cast</code>) and Quill
+Radio (<code>radio</code>); then Quill Converter
+(<code>converter</code>) and Quill Transcribe (<code>transcribe</code>).
+Quill Social, Quill Beacon, QUILL Press and the QUILL Workbench for
+GitHub are delayed. The lever is the owner’s roster,
+<code>quill/core/quillville/offered.json</code> (read by
 <code>roster.py</code> as <code>OFFERED</code>): an app not on it is
 dark and says “held by its owner”, like <code>wave="held"</code>, but
 unlike held it changes nothing outside QuillVille – the app’s own update

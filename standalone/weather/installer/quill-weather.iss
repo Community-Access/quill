@@ -29,10 +29,10 @@
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
 ; /dAppBuild= and /dAppFileVersion=; these literals are only the fallback.
 #ifndef AppBuild
-  #define AppBuild "1"
+  #define AppBuild "2"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "3.2.5.1"
+  #define AppFileVersion "3.2.5.2"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill-weather"
@@ -45,6 +45,8 @@
 #define RuntimeVersion "3.14.8"
 #define RuntimeSourceDir "..\..\runtime\dist\QuillVilleRuntime"
 #define AppRefId "weather"
+; No Codex or GitHub Copilot here, so their engines stay out of this installer.
+#define NoAgentEngines
 
 [Setup]
 #ifdef Sign

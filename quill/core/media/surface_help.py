@@ -180,7 +180,7 @@ PURPOSES: dict[str, str] = {
     ),
     "Choose Your AI": (
         "Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT "
-        "plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as "
+        "plan, GitHub Copilot or your own key. The player signs in on its own, as "
         "QUILL Media Player. The list says which is in use; Enter uses the selected one "
         "or signs in to it, and Delete signs a signed-in one out."
     ),

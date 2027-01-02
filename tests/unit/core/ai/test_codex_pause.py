@@ -1,8 +1,8 @@
 """Codex is offered in this version (#2570); the pause is a switch left off.
 
 Owner decision, 2026-12-25: Codex is not paused. Choose Your AI offers it in
-both editors and every app that offers it, the AI Hub lists its engine, a task
-can start on it, and someone who chose it keeps it, with nothing said.
+every developer app (``app_connections.CODEX_APPS``), the AI Hub lists its
+engine, a task can start on it, and someone who chose it keeps it, with nothing said.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from quill.core.ai import codex_pause
-from quill.core.ai.app_connections import APP_EXCLUDED_CONNECTIONS, excluded_connections
+from quill.core.ai.app_connections import CODEX_APPS, excluded_connections
 from quill.core.ai.connection_caps import AUTO, CHATGPT, CODEX
 from quill.core.ai.engines import build_engine_registry
 from quill.ui import hosted_ai_copilot_route as route
@@ -66,12 +66,9 @@ def test_codex_ships_offered() -> None:
     assert not hasattr(codex_pause, "PAUSED_SENTENCE")
 
 
-def test_every_app_that_offers_codex_offers_it_again() -> None:
-    for app in ("quill", "lite", "radio", "studio", "cast", "player", ""):
+def test_every_developer_app_offers_codex() -> None:
+    for app in CODEX_APPS:
         assert CODEX not in excluded_connections(app), app
-    # Only an app's own reasoned list still leaves it out.
-    for app, own in APP_EXCLUDED_CONNECTIONS.items():
-        assert (CODEX in excluded_connections(app)) == (CODEX in own), app
 
 
 def test_the_ai_hub_lists_the_codex_engine() -> None:

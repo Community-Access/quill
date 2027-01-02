@@ -69,7 +69,7 @@ Control coverage: 418 audited sites (418 helped).
 
 **Chapters.** The chapter list of what is playing. Enter jumps straight to the highlighted chapter; the player keeps playing from there.
 
-**Choose Your AI.** Choose where Quill Radio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out. Choosing here changes nothing in the other apps.
+**Choose Your AI.** Choose where Quill Radio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out. Choosing here changes nothing in the other apps.
 
 **Closing Quill Radio.** A recording is being written right now, and exiting would stop it. Exit finishes the file and quits; Minimize to Tray keeps recording with the window tucked away; Cancel returns to the app. The checkbox makes your answer permanent -- changeable later in Preferences.
 
@@ -841,7 +841,7 @@ Control coverage: 471 audited sites (471 helped).
 
 **Change the Rules.** The change lets some items go. They will be in Recently Left.
 
-**Choose Your AI.** Choose where QUILL Cast's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out. Choosing here changes nothing in the other apps.
+**Choose Your AI.** Choose where QUILL Cast's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out. Choosing here changes nothing in the other apps.
 
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
@@ -1248,7 +1248,7 @@ Control coverage: 471 audited sites (471 helped).
 - `self._key`: Paste the API key Podcast Index gave you when you signed up at api.podcastindex.org/signup. Leave it empty and finding podcasts uses Apple Podcasts only.
 - `self._secret`: Paste the API secret that came with your key. It stays hidden, and it is kept in the Windows credential store, never in a settings file. Press Alt+R to hear how many characters it has.
 - `review_btn`: Says how many characters the secret has, without reading it out, so you can check a paste arrived whole.
-- `clear_btn`: Empties both boxes. Choose Save afterwards to remove the key and secret from this computer.
+- `clear_btn`: Empties both boxes. Choose OK afterwards to remove the key and secret from this computer.
 - `save_btn`: Stores the key and secret securely and closes this window. They work in QUILL Cast and Quill Radio alike.
 - `cancel_btn`: Closes this window without changing the stored credentials.
 #### (module level) (`quill/ui/podcasts/discovery_dialog.py`)
@@ -1713,7 +1713,7 @@ Control coverage: 131 audited sites (131 helped).
 
 **Choose Missing Track.** Choose the exact reference you want to locate, not just its title.
 
-**Choose Your AI.** Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+**Choose Your AI.** Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Classic Bookmarks.** Choose an existing bookmark, then jump to it without expanding normal layout.
 
@@ -1849,9 +1849,9 @@ Control coverage: 131 audited sites (131 helped).
 - `close`: Close the history without playing anything.
 #### ClassicGuideDialog (`quill/ui/media/player_classic_guide.py`)
 
-- `self.query`: Type a key, command, or window name to filter the reference.
-- `self.all`: Unchecked: show commands that apply here; checked: include every window.
-- `self.results`: Arrow through results. Each row gives the effective key, action and window.
+- `self.query`: Type a key, a command or a window name to shorten the list.
+- `self.all`: Check this to list the keys for every window, not only this one.
+- `self.results`: Arrow through the list. Each row gives the key, what it does and the window.
 - `close`: Return to the window where you asked for help.
 #### PlayerCloseConfirmDialog (`quill/ui/media/player_close_confirm_dialog.py`)
 
@@ -1996,7 +1996,7 @@ Control coverage: 417 audited sites (417 helped).
 
 **Check camera framing.** The camera is open while this window is: Studio says whether your face is in view and centred, and which way to move. Face detection runs on this computer; nothing is recorded or saved.
 
-**Choose Your AI.** Choose where QUILL Studio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out. Every picture Studio asks about goes to the one in use. Choosing here changes nothing in the other apps.
+**Choose Your AI.** Choose where QUILL Studio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out. Every picture Studio asks about goes to the one in use. Choosing here changes nothing in the other apps.
 
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
@@ -2659,7 +2659,7 @@ Control coverage: 100 audited sites (100 helped).
 
 **Check This Address?.** Inkwell asks before its first request to a library's web address: Yes subscribes and checks it once a day; No fetches nothing.
 
-**Choose Your AI.** Choose where Quill Inkwell's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Inkwell signs in on its own, as QUILL Inkwell. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+**Choose Your AI.** Choose where Quill Inkwell's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. Quill Inkwell signs in on its own, as QUILL Inkwell. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Choose a Clip Slot.** The twelve clip slots, the same ones as QUILL's Copy Tray, each with its name and first words or empty. Choose one and press Enter.
 
@@ -2799,7 +2799,7 @@ Control coverage: 100 audited sites (100 helped).
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
-**Windows titled "Quick Note, ...".** A note, titled with the date and time it was started. Type it and choose Save: it is kept as a text file in Quill Notes in your Documents folder, which QUILL opens. Escape closes it without saving.
+**Windows titled "Quick Note, ...".** A note, titled with the date and time it was started. Type it and choose OK: it is kept as a text file in Quill Notes in your Documents folder, which QUILL opens. Escape closes it without saving.
 
 **Windows titled "Viewing ...".** One abbreviation's text, read-only, in a window that stays open while you work in other programs. Read it line by line, copy all or part of it, and close it: viewing it again from Quick Insert opens it at the line you left.
 
@@ -2814,12 +2814,12 @@ Control coverage: 100 audited sites (100 helped).
 - `quick_btn`: Pick an abbreviation and have its expansion typed into the window you were just working in -- the way to use entries set to expand only manually. Also on Ctrl+K here, and from any program on the key you choose with File, Quick Insert Key.
 #### (module level) (`quill/apps/inkwell_clipboard_prefs.py`)
 
-- `listing`: Every clipboard command that works from any program, with its key or None. They work while the clipboard history is on. Paste the 1st to 10th most recent entry start on Alt+Shift+1 to Alt+Shift+0; the clip slots have no keys until you choose them. A key QUILL or another program already uses is not set, and the row says so. Change and Clear act on the selected row.
+- `listing`: Every clipboard command that works from any program, with its key or None. They work while the clipboard history is on. Paste the 1st to 8th most recent entry start on Alt+Shift+1 to Alt+Shift+8; the 9th, the 10th and the clip slots have no keys until you choose them. A key QUILL or another program already uses is not set, and the row says so. Change and Clear act on the selected row.
 - `change`: Choose the selected command's key: type it, or press Record Key and press it. A key another program or app in the family uses is refused with whose it is.
 - `clear`: Take the selected command's key away, so nothing is registered for it.
 #### ClipboardPage (`quill/apps/inkwell_clipboard_prefs.py`)
 
-- `self.enabled`: Keep a history of what you copy in any program, encrypted for your Windows account, so Alt+Shift+1 to Alt+Shift+0 paste the ten most recent and Clipboard History lists them all. Off until you turn it on; turning it off deletes everything it kept. Copies from password managers, sign-in windows and password fields are never kept.
+- `self.enabled`: Keep a history of what you copy in any program, encrypted for your Windows account, so Alt+Shift+1 to Alt+Shift+8 paste the eight most recent and Clipboard History lists them all. Off until you turn it on; turning it off deletes everything it kept. Copies from password managers, sign-in windows and password fields are never kept.
 - `self.size`: How many entries the history keeps. When it is full, the oldest entry that is not pinned makes room for the newest.
 - `self.days`: Entries older than this many days are deleted, except pinned ones. 0 keeps every entry until the history is full.
 - `self.clear_after`: Clear the clipboard after Inkwell pastes an entry, and, in append mode, after each Ctrl+V, so what you pasted does not stay on the clipboard.
@@ -2876,7 +2876,7 @@ Control coverage: 100 audited sites (100 helped).
 - `mine`: Saves a code of your own for any character, such as 999 for an arrow.
 #### QuickNoteDialog (`quill/apps/inkwell_tools_windows.py`)
 
-- `self.text`: Type your note. Save keeps it as a text file in Quill Notes in your Documents folder, named by today's date and time, where QUILL opens it.
+- `self.text`: Type your note. OK keeps it as a text file in Quill Notes in your Documents folder, named by today's date and time, where QUILL opens it.
 #### ProgramNotesDialog (`quill/apps/inkwell_tools_windows.py`)
 
 - `self.program`: The program the note is for, by its file name, such as outlook.exe. Pick one running now or type a name. Programs with a note are listed too.
@@ -2957,7 +2957,7 @@ Control coverage: 49 audited sites (49 helped).
 
 **Choose Model.** Every speech model QUILL knows, each marked as running on this computer or sending your speech over the internet, with its languages and whether it is downloaded. The model you choose is used every time until you choose another.
 
-**Choose Your AI.** Choose where QUILL Transcribe's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. QUILL Transcribe signs in on its own, as QUILL Transcribe. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+**Choose Your AI.** Choose where QUILL Transcribe's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. QUILL Transcribe signs in on its own, as QUILL Transcribe. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Dictation Commands.** Everything dictation understands, to read with the arrow keys. In another program only the commands that do not need to read its text work.
 
@@ -3222,17 +3222,17 @@ Control coverage: 148 audited sites (148 helped).
 
 **Add Weather Location.** Save a new place to watch. Type a ZIP code, city, county, address, or a forecast zone code such as MDZ013 and press Search; the matching places, anywhere in the world, come back as a list so same-named towns are told apart. A five-digit US ZIP can use a second keyless postal service when OpenStreetMap is empty, times out or fails. Add Selected saves the one you choose. A bare latitude,longitude pair resolves to that exact point with no search.
 
-**Alert Choices.** Choose which saved places Weather Guardian watches, which alerts it tells you about, how it tells you, and when it stays quiet. Which alerts picks a ready-made set (Everything, Essentials, Safety) or your own; Places switches places on or off, snoozes them, watches one for a while, or sets a schedule; How you are told chooses speech and a sound for each severity; Quiet hours holds back everything below Extreme, unless you let Extreme alerts break through. Alerts these choices hide are never lost: they stay in the alert list and in Alert Feed Status. Preview says what would happen to a sample alert, Test Alert plays the whole alert for the sample's severity with the sound you set for it, and Save keeps your choices; Cancel changes nothing.
+**Alert Choices.** Choose which saved places Weather Guardian watches, which alerts it tells you about, how it tells you, and when it stays quiet. Which alerts picks a ready-made set (Everything, Essentials, Safety) or your own; Places switches places on or off, snoozes them, watches one for a while, or sets a schedule; How you are told chooses speech and a sound for each severity; Quiet hours holds back everything below Extreme, unless you let Extreme alerts break through. Alerts these choices hide are never lost: they stay in the alert list and in Alert Feed Status. Preview says what would happen to a sample alert, Test Alert plays the whole alert for the sample's severity with the sound you set for it, and OK keeps your choices; Cancel changes nothing.
 
 **Alert Feed Status.** Whether Quill Weather can reach the services that give it alerts, and the last alerts it was given. For each place you watch it says the state, the last successful check, the last attempt and, when a check failed, what went wrong in plain words. A check that failed is never the same as no alerts: alerts shown from before are marked last known. Copy puts the report on the clipboard.
 
-**Area Forecast Discussion.** The forecasters' own written discussion of the forecast, from the National Weather Service office for your primary place, cleaned up to read aloud. Read it with the arrow keys; Copy puts it on the clipboard.
+**Area Forecast Discussion.** The forecasters' own written discussion of the forecast, from the National Weather Service office for the place you are showing, cleaned up to read aloud. Read it with the arrow keys; Copy puts it on the clipboard.
 
 **Ask.** A conversation about the weather, on whichever AI is in use: your primary place's name, never its coordinates, the current conditions, the next hours, the forecast and any active alerts by their official names go with every message. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Do I need a coat at 5? and a few more.
 
 **Aurora.** Read local NOAA aurora model guidance. Darkness and a favorable model signal do not guarantee a sighting. Escape closes this report.
 
-**Choose Your AI.** Choose where Quill Weather's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Weather signs in on its own, as QUILL Weather. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+**Choose Your AI.** Choose where Quill Weather's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. Quill Weather signs in on its own, as QUILL Weather. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Coastal Water Levels.** Read the latest measured level and any available predictions at a nearby NOAA tide station. The report names the station and its reference level. This is not a flood warning. Escape closes this report.
 
@@ -3242,7 +3242,7 @@ Control coverage: 148 audited sites (148 helped).
 
 **Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
-**Hazardous Weather Outlook.** The forecasters' own outlook of hazardous weather expected over the coming days, from the National Weather Service office for your primary place. Read it with the arrow keys; Copy puts it on the clipboard.
+**Hazardous Weather Outlook.** The forecasters' own outlook of hazardous weather expected over the coming days, from the National Weather Service office for the place you are showing. Read it with the arrow keys; Copy puts it on the clipboard.
 
 **Listen on GWES.** Choose a listed community weather radio stream and press Enter to open it in your browser. Escape closes without opening a stream.
 
@@ -3264,7 +3264,7 @@ Control coverage: 148 audited sites (148 helped).
 
 **Save Weather for a Date Range.** Save every day between two dates, up to a year, as a spreadsheet file (CSV) or as plain text, in your units, with the data credits. Save asks where to put the file; Close leaves without saving.
 
-**Should I Go Out?.** The AI's answer to Should I Go Out?, in plain words, from the forecast for your primary place. Any active alert comes first, in the Weather Service's own words, never reworded by the AI. Copy puts the answer on the clipboard.
+**Should I Go Out?.** The AI's answer to Should I Go Out?, in plain words, from the forecast for the place you are showing. Any active alert comes first, in the Weather Service's own words, never reworded by the AI. Copy puts the answer on the clipboard.
 
 **Show and Hide Key.** Choose one key that shows and hides Quill Weather from any program. Type it, for example with Ctrl, Alt and Shift held, or leave the box empty for no key. A key another QuillVille app already uses is refused, and you are told whose it is.
 
@@ -3274,7 +3274,7 @@ Control coverage: 148 audited sites (148 helped).
 
 **Update History: Quill Weather.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
-**Weather Around Me.** Rain and snow within about 50 miles (80 kilometres) of your primary place, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
+**Weather Around Me.** Rain and snow within about 50 miles (80 kilometres) of the place you are showing, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
 
 **Weather Brief.** Read current conditions, next-hour precipitation, and active alerts for the selected place in one report. Close and press F5 to check again. Use Active Alerts for the issuer’s complete warning.
 
@@ -3282,7 +3282,7 @@ Control coverage: 148 audited sites (148 helped).
 
 **Weather History.** The weather of the past for one of your places: today's date over many years, another date over many years, or a date range, with a summary in plain words of how it compares with normal and the records. Look Up runs it; Go to Date (Ctrl+G) opens one day from the list hour by hour. Every day looked up is saved on your computer, so a second look needs no internet.
 
-**Weather Settings.** Every weather preference, in categories: the list on the left holds General (units, and in Quill Weather what it shows when it starts), Report and Forecast, Current Conditions, Quick Weather, Alerts and Alert Sound, and the chosen category's settings appear beside it as a named group. Ctrl+Tab and Ctrl+Shift+Tab move between categories from anywhere. Save applies every page at once; Cancel changes nothing.
+**Weather Settings.** Every weather preference, in categories: the list on the left holds General (units, and in Quill Weather what it shows when it starts), Report and Forecast, Current Conditions, Quick Weather, Alerts and Alert Sound, and the chosen category's settings appear beside it as a named group. Ctrl+Tab and Ctrl+Shift+Tab move between categories from anywhere. OK applies every page at once; Cancel changes nothing.
 
 **Weather on a Past Date.** One past day's weather, read like the current report: the high and low, rain and snow, wind, sunrise and sunset, then each hour, and how the day compared with normal. Type a date in the Date field and press Enter, then move a day, a week, a month or a year at a time with the buttons or the keys their help names; Ctrl+G returns to the Date field and Ctrl+S saves a range.
 
@@ -3327,7 +3327,7 @@ Control coverage: 148 audited sites (148 helped).
 - `close`: Close the browser and return to Weather. Escape does the same.
 #### AlertChoicesDialog (`quill/ui/weather/alert_choices_dialog.py`)
 
-- `self._book`: The four parts of your alert choices: Which alerts, Places, How you are told and Quiet hours. Ctrl+Tab and Ctrl+Shift+Tab move between them; Save keeps the choices on every page.
+- `self._book`: The four parts of your alert choices: Which alerts, Places, How you are told and Quiet hours. Ctrl+Tab and Ctrl+Shift+Tab move between them; OK keeps the choices on every page.
 - `ok`: Save these choices and close. A sentence then says what you chose.
 - `cancel`: Close without changing anything. Escape does the same.
 #### AlertChoicesPages (`quill/ui/weather/alert_choices_pages.py`)
@@ -3651,7 +3651,7 @@ Control coverage: 169 audited sites (169 helped).
 
 - `enable`: Off by default. Enable to use the experimental Page menu command. You can turn it off at any time; existing files are unaffected.
 - `source`: Use a selected photo or page, or acquire a new flatbed image.
-- `expected`: Tell Scan how many cards you placed so it can report a mismatch.
+- `expected`: How many cards you placed. Choose a number and Scan warns you when it finds more or fewer. With I am not sure, it only says how many it found.
 - `single`: For a closely cropped single card only; bypass outline detection.
 #### CardReviewDialog (`quill/apps/scan_cards_review.py`)
 
@@ -3867,7 +3867,7 @@ Control coverage: 140 audited sites (140 helped).
 
 **Chapter Workbench.** Edit the chapters of an MP3, M4B or M4A: hear it, then add, rename, move, split and merge chapters at the playhead, find them at the pauses, or import and export a chapter list. Save writes them into the file itself, and every later conversion carries them.
 
-**Choose Your AI.** Choose where Quill Converter's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Converter signs in on its own, as QUILL Converter. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+**Choose Your AI.** Choose where Quill Converter's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. Quill Converter signs in on its own, as QUILL Converter. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
@@ -4167,7 +4167,7 @@ Control coverage: 142 audited sites (142 helped).
 
 **Build Search.** A form that writes the search query for you: words, an exact phrase, exclusions, type, collection, tag, link health, and domain. Search runs the built query in the main window's search box, where it can also be saved as a Smart Collection.
 
-**Choose Your AI.** Choose where QuillBeacon's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. QuillBeacon signs in on its own, as QUILL Beacon. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+**Choose Your AI.** Choose where QuillBeacon's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. QuillBeacon signs in on its own, as QUILL Beacon. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
@@ -4444,7 +4444,7 @@ Control coverage: 72 audited sites (72 helped).
 
 **Family News.** Messages from the QUILL family about QUILL Capture: new releases, changes and notices. Read one with the arrow keys; nothing here changes your recordings.
 
-**Global Hotkeys.** The keys that work from anywhere in Windows while Capture is running, such as starting a checked setup; only this safe list can go global. Choose a command, then Assign or Clear its key, and Save.
+**Global Hotkeys.** The keys that work from anywhere in Windows while Capture is running, such as starting a checked setup; only this safe list can go global. Choose a command, then Assign or Clear its key, and choose OK.
 
 **Guided Setup.** Four short steps to a first recording: what to record, the apps and screen readers, the microphone, then a five-second test. Your choices apply to Capture's main window as you make them, and Close keeps them.
 
@@ -4456,7 +4456,7 @@ Control coverage: 72 audited sites (72 helped).
 
 **QUILL Capture Keyboard Reference.** Every key QUILL Capture answers to, in the main window and from any program.
 
-**QUILL Capture Preferences.** Capture's settings, by category: choose a category in the list, then Tab to its settings, or press Ctrl+F to find one by name. Save applies the changes; Cancel leaves everything as it was.
+**QUILL Capture Preferences.** Capture's settings, by category: choose a category in the list, then Tab to its settings, or press Ctrl+F to find one by name. OK applies the changes; Cancel leaves everything as it was.
 
 **QUILL Capture Release Notes.** What changed in each version of QUILL Capture.
 
@@ -4580,7 +4580,7 @@ Control coverage: 72 audited sites (72 helped).
 - `self.close`: Close Guided Setup. The choices you made stay.
 #### CapturePreferencesDialog (`quill/ui/capture_preferences_dialog.py`)
 
-- `self.dialog`: Find a setting with Control F, or Tab to Preferences categories and use the Up and Down arrows. Settings on each page follow the categories in Tab order. Save applies changes; Cancel leaves unsaved changes alone.
+- `self.dialog`: Find a setting with Control F, or Tab to Preferences categories and use the Up and Down arrows. Settings on each page follow the categories in Tab order. OK applies changes; Cancel leaves unsaved changes alone.
 - `self.sound_format`: The file an audio-only recording is saved as. M4A is small and plays almost anywhere; WAV and FLAC keep every detail; MP3 plays everywhere; Opus is smallest for speech. A recording with a picture is always MP4. The next recording uses the new choice, so Check again before a global Start.
 - `self.tracks`: One mixed track is a single file to play or share. Separate tracks also save each track as a WAV file beside the recording, all starting together and the same length, for editing in a multitrack editor; give each source a track number in the main window. Separate tracks on a sound-only recording keep only the tracks; a video always keeps its mixed sound.
 - `save`: Save any changes and close Preferences.
@@ -5105,13 +5105,13 @@ Control coverage: 449 audited sites (449 helped).
 
 **Create GitHub Repository.** Make a new repository on GitHub: its name, a description, public or private, and optionally the organization it belongs to.
 
-**Dependabot Configuration.** dependabot.yml as a list of entries: each ecosystem and folder, how often, and how many pull requests, with what Dependabot would refuse listed before Save.
+**Dependabot Configuration.** dependabot.yml as a list of entries: each ecosystem and folder, how often, and how many pull requests, with what Dependabot would refuse listed before OK.
 
 **Discussion #.** One discussion thread: read it, and reply if you are signed in.
 
 **Draft Release Notes.** Write release notes from the changes between two points, then edit and copy them. This only drafts: no release is made on GitHub.
 
-**Edit Release.** Change a release's name, notes, and whether it is a draft or a prerelease. Nothing is sent until Save; publishing a draft asks first, because watchers are told.
+**Edit Release.** Change a release's name, notes, and whether it is a draft or a prerelease. Nothing is sent until OK; publishing a draft asks first, because watchers are told.
 
 **Entry.** One Dependabot entry: ecosystem, folders, schedule and limits.
 
@@ -5209,7 +5209,7 @@ Control coverage: 449 audited sites (449 helped).
 
 **Template Chooser.** Whether blank issues are allowed, the contact links, and the order the templates appear in. Nothing reaches GitHub until you save and confirm.
 
-**Template:.** Build or edit a template: its keys, its fields as a list, its source and a preview, with the problems GitHub would report listed before Save.
+**Template:.** Build or edit a template: its keys, its fields as a list, its source and a preview, with the problems GitHub would report listed before OK.
 
 **Trigger:.** One trigger's filters: branches, tags, paths and activity types.
 
@@ -5225,7 +5225,7 @@ Control coverage: 449 audited sites (449 helped).
 
 **Workbench Options.** The GitHub Workbench's own preferences: where it opens, how lists start, how often notifications are checked, your pinned repositories and favorites, and privacy. OK saves, Cancel changes nothing.
 
-**Workflow Editor.** A workflow file as lists: its triggers, permissions and jobs, each job's steps and what it runs after, when the jobs run, and what GitHub would reject before Save.
+**Workflow Editor.** A workflow file as lists: its triggers, permissions and jobs, each job's steps and what it runs after, when the jobs run, and what GitHub would reject before OK.
 
 **Workflow Permissions.** What GITHUB_TOKEN may do in every job, scope by scope.
 
@@ -7387,12 +7387,12 @@ Control coverage: 449 audited sites (449 helped).
 - `close`: Closes this window. Every move has already been sent.
 #### TemplateBuilderDialog (`quill/ui/github_template_builder_dialog.py`)
 
-- `self.checks`: Every problem GitHub would report after saving, found before it. Errors stop Save; warnings do not.
+- `self.checks`: Every problem GitHub would report after saving, found before it. Errors stop OK; warnings do not.
 - `self.pull`: Save to a new branch and open a pull request into the default branch. Checked already when the default branch is protected.
 - `save`: Check the template, then ask before committing it to GitHub.
 - `cancel`: Close without saving anything.
 - `self.fields`: The form's fields in order. Enter edits one; the buttons beside add, move and remove.
-- `self.source`: The file as GitHub holds it. Edit it here and Save.
+- `self.source`: The file as GitHub holds it. Edit it here, then choose OK.
 #### FieldDialog (`quill/ui/github_template_field_dialog.py`)
 
 - `self.multiple`: For a drop-down: let people choose more than one.
@@ -7586,7 +7586,7 @@ Control coverage: 546 audited sites (546 helped).
 
 **Edit Inline Note.** Change what this note says, or delete it. The text the note is about is never changed. A note written into the file is changed in the file, so Undo takes the change back.
 
-**Edit Prompt.** Change a prompt's name, category or instruction. Save keeps the change; Cancel leaves the prompt as it was.
+**Edit Prompt.** Change a prompt's name, category or instruction. OK keeps the change; Cancel leaves the prompt as it was.
 
 **Edit Replace Job.** A replace job's name and its steps, in the order they run. Each step runs on the result of the one before.
 

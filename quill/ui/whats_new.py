@@ -400,11 +400,15 @@ def open_app_document(
     folders: list[Path] | None = None,
     open_url: Callable[[str], bool] = webbrowser.open,
 ) -> bool:
-    """Open *app*'s bundled document *stem* in the browser as *title*; True when it opened."""
+    """Open *app*'s document *stem* in the browser as *title*; True when it opened.
+
+    The web page opens when this copy carries none, as the changelog's does.
+    """
     found = find_doc(app, stem, folders=folders)
     if found is None:
-        announce(f"{title} was not found in this build.")
-        return False
+        from quill.core.online_docs import open_online
+
+        return open_online(app, stem, title, announce, open_url)
     return _open_found(found, title, app, stem, announce, open_url)
 
 

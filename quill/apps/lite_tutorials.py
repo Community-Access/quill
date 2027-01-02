@@ -56,17 +56,16 @@ def _book_path() -> Path | None:
 def _open_book(host: Any) -> None:
     """Open the rendered tutorial book in the browser.
 
-    Best effort, and quiet about the one way it fails: a build with no staged
-    documents. Saying "the book is missing" to somebody who pressed a button
-    labelled "Open the book" tells them nothing they can act on, so the window
-    keeps its own copy of the lessons either way -- which is the point of the
-    book and the window being one source.
+    Best effort. A copy installed without its documents opens the same book on
+    the website, and the window keeps its own copy of the lessons either way.
     """
     book = _book_path()
-    if book is None:
-        return
+    from quill.core import online_docs
+
     try:
-        webbrowser.open(book.as_uri())
+        webbrowser.open(
+            online_docs.online_page("quilllite", "tutorials") if book is None else book.as_uri()
+        )
     except Exception:  # noqa: BLE001 - no browser is not a failed tutorial
         return
 

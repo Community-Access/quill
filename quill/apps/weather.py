@@ -43,7 +43,7 @@ _TITLE = "Quill Weather"
 #: version line with Quill Radio, but the two update independently (each
 #: resolves its own release asset), so nothing requires the numbers to agree.
 _VERSION = "3.2.5"
-_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
 #: Every QuillVille app now updates from the one shared repo, each resolving its
 #: own release asset (Quill-Weather-*), so they update and maintain independently.
 _REPO = "Community-Access/quill"
@@ -108,9 +108,9 @@ class WeatherAppFrame(
         self._build_menu_bar()
         self._build_main_panel()
         self.frame.Bind(wx.EVT_CHAR_HOOK, self._on_weather_char_hook)
-        from quill.apps.weather_commands import register_weather_commands
+        from quill.apps.weather_commands import register_home_commands
 
-        register_weather_commands(self)
+        register_home_commands(self)
         self._ensure_tray_icon(self._build_weather_tray_menu, tooltip=_TITLE)
         # Show/hide to the tray: no key until the listener chooses one in File >
         # Show and Hide Key (Ctrl+Alt+Shift+W until 2026-10-05; family_chords.py).

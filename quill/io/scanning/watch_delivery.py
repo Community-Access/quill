@@ -209,14 +209,31 @@ def deliver_separate_document(
                     stream.write(json.dumps(record, ensure_ascii=True).encode("utf-8"))
                     stream.flush()
                     os.fsync(stream.fileno())
-            # Unlike write_session's replace-based publication, a hard link
-            # atomically fails if another writer already published this item.
-            os.link(completed, target)
+            # Unlike write_session's replace-based publication, this fails at once
+            # if another writer already published this item.
+            _publish_new(completed, target)
             return target
         finally:
             _cleanup(publish)
     finally:
         _cleanup(work)
+
+
+def _publish_new(completed: Path, target: Path) -> None:
+    """Name the finished document; a name already taken is refused, never replaced.
+
+    USB sticks (exFAT, FAT32) have no hard links; there Windows' own rename
+    refuses a taken name just as firmly. Elsewhere rename would replace, so the
+    error stands.
+    """
+    try:
+        os.link(completed, target)
+    except FileExistsError:
+        raise
+    except OSError:
+        if os.name != "nt":
+            raise
+        os.rename(completed, target)
 
 
 __all__ = ["deliver_separate_document", "provenance_notes"]

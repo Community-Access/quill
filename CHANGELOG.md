@@ -2,6 +2,11 @@
 
 ## 1.0.0
 
+### OK and Cancel (2027-01-01)
+
+- **OK instead of Save.** A window that keeps your changes and closes now ends in
+  **OK** and **Cancel**, in every QUILL app. Save is for windows that stay open.
+
 ### Hear a sample before you save a document as audio (2026-12-31)
 
 - **Preview document.** Tools > Speech > Export to Speech Audio... now asks whether to save the recording or play a sample first. The sample is up to 400 characters of your own text, in the same voice and with the same settings as the finished file. You can cancel it, and nothing is saved. Tools > Reading and Dictation > Read Aloud > Generate Audio... is the same command.

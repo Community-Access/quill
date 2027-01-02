@@ -52,7 +52,9 @@ MAX_ITEM_CHARS_CEILING = 16_000_000
 MAX_FILES_PER_ENTRY = 1000
 
 #: Paste recent: the 1st to 10th most recent entry.
-DEFAULT_RECENT_KEYS: tuple[str, ...] = tuple(f"Alt+Shift+{digit}" for digit in "1234567890")
+#: Keys for the first eight only: Alt+Shift+9 and Alt+Shift+0 are QUILL's own
+#: (AutoCorrect Entries, Recent Documents). The 9th and 10th can be chosen.
+DEFAULT_RECENT_KEYS: tuple[str, ...] = (*(f"Alt+Shift+{digit}" for digit in range(1, 9)), "", "")
 
 #: Clip slots are QUILL's Copy Tray (Part 2: "12 Clip slots are already QUILL's
 #: Copy Tray"), so there are exactly as many as the tray has.

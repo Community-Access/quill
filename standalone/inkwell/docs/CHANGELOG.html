@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Inkwell changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -245,6 +251,8 @@
 <h1 id="quill-inkwell-changelog">Quill Inkwell changelog</h1>
 <h2 id="100">1.0.0</h2>
 <ul>
+<li><p><strong>Help always opens the guide.</strong> If you installed
+without the documentation, the same page opens on the website.</p></li>
 <li><p><strong>The Inkwell key</strong>, optional and none until you
 choose it on the Keys page: any key or combination, such as F12 or the
 grave accent. Press it, then a letter, to run a command in any program;
@@ -268,6 +276,8 @@ a note of your own for each program.</p></li>
 <li><p><strong>Ask Inkwell How To</strong> (Ctrl+F1) answers from this
 guide, on your computer. <strong>Copy Last Announcement</strong>
 (Ctrl+F9) copies what Inkwell said last.</p></li>
+<li><p><strong>User Guide</strong> (Shift+F1) is in the Help menu.
+Without the guide on your computer, it opens on the website.</p></li>
 <li><p><strong>Find a Setting or Command</strong> says each command’s
 key after its name.</p></li>
 <li><p><strong>Open Link and Open Folder in Clipboard History.</strong>
@@ -456,15 +466,16 @@ keeps what you copy in any program, encrypted for your Windows account;
 copies from password managers, sign-in windows and password fields are
 never kept, and turning it off asks first and deletes everything it
 kept. While it is on, Alt+Shift+1 to Alt+Shift+8 paste the eight most
-recent copies in any program (QUILL uses Alt+Shift+9 and Alt+Shift+0, so
-Inkwell does not take them, and says so once). The new Clipboard menu
-has Clipboard History (Ctrl+H) – search, pin, name, delete, copy back,
-mark with Space, unmark with full stop, clear marks with slash, Paste in
-Order one entry per Ctrl+V, and Combine – Append Mode (Ctrl+Shift+J),
-Speak Clipboard (Ctrl+Shift+S), Clear Clipboard (Ctrl+Shift+Delete),
-Stop Paste in Order (Ctrl+Shift+O), and twelve clip slots shared with
-QUILL’s Copy Tray. Every clipboard key can be changed on the Keys page.
-A command that cannot act is dimmed and its key says why.</p></li>
+recent copies in any program. QUILL uses Alt+Shift+9 and Alt+Shift+0, so
+the ninth and tenth have no key until you choose one. The new Clipboard
+menu has Clipboard History (Ctrl+H) – search, pin, name, delete, copy
+back, mark with Space, unmark with full stop, clear marks with slash,
+Paste in Order one entry per Ctrl+V, and Combine – Append Mode
+(Ctrl+Shift+J), Speak Clipboard (Ctrl+Shift+S), Clear Clipboard
+(Ctrl+Shift+Delete), Stop Paste in Order (Ctrl+Shift+O), and twelve clip
+slots shared with QUILL’s Copy Tray. Every clipboard key can be changed
+on the Keys page. A command that cannot act is dimmed and its key says
+why.</p></li>
 <li><p><strong>Expansion in other programs.</strong> A mouse click now
 ends the Backspace undo, and a Backspace that cannot undo is no longer
 lost. Expand Word works for abbreviations that start with punctuation,

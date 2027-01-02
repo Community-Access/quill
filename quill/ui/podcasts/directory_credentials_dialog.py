@@ -91,13 +91,13 @@ class DirectoryCredentialsDialog:
         )
         clear_btn = wx.Button(self.dialog, label="&Forget These")
         clear_btn.SetHelpText(
-            "Empties both boxes. Choose Save afterwards to remove the key and "
+            "Empties both boxes. Choose OK afterwards to remove the key and "
             "secret from this computer."
         )
         buttons.Add(review_btn, 0, wx.RIGHT, 6)
         buttons.Add(clear_btn, 0)
         buttons.AddStretchSpacer()
-        save_btn = wx.Button(self.dialog, wx.ID_OK, "&Save")
+        save_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         save_btn.SetHelpText(
             "Stores the key and secret securely and closes this window. They "
             "work in QUILL Cast and Quill Radio alike."
@@ -139,7 +139,7 @@ class DirectoryCredentialsDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=self._wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=self._wx.ID_CANCEL,
             escape_id=self._wx.ID_CANCEL,
         )

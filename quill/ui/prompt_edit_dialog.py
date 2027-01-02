@@ -80,7 +80,7 @@ class PromptEditDialog:
         root.Add(self._text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         btn_sizer = wx.StdDialogButtonSizer()
-        ok_btn = wx.Button(self.dialog, wx.ID_OK, label="&Save")
+        ok_btn = wx.Button(self.dialog, wx.ID_OK, label="OK")
         ok_btn.SetHelpText("Saves the prompt in the library and closes this window.")
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel")
         cancel_btn.SetHelpText("Closes this window without saving anything.")
@@ -94,7 +94,7 @@ class PromptEditDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
         )
 

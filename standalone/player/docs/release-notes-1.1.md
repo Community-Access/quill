@@ -168,8 +168,8 @@ Hear only the chapters you choose, then pause.
 
 1. Open a book that is one file with chapters.
 2. Press Ctrl+Alt+Shift+F5, or choose **Play > Play Checked Chapters...**.
-3. Every chapter starts checked. To pick a few, press Alt+L to clear them all,
-   then press Space on each one you want.
+3. Press Space on each chapter you want. Nothing is checked to start with, and
+   Alt+A checks them all.
 4. Choose **Finish Current Chapter** to hear this one out first, or **Start
    Checked Chapters Now**.
 
@@ -220,8 +220,8 @@ Select one audio file, playlist or folder in File Explorer, press the
 Applications key (or Shift+F10), and choose one. On Windows 11, choose **Show
 more options** first.
 
-- **Play with QUILL Player** replaces the Playlist and starts from the
-  beginning.
+- **Play with QUILL Player** replaces the Playlist and starts it, from your
+  place in the file if Player remembers one.
 - **Play Next in QUILL Player** puts it after the track that is playing.
 - **Add to QUILL Player Queue** puts it at the end. Nothing is interrupted.
 

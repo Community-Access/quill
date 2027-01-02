@@ -318,7 +318,7 @@ Next: The Queue.
 
 Fill the Play Queue, play one next, and move through it while it plays. You will also hear what is coming before it starts, save the order as a lineup, and get back an episode that waited too long.
 
-*8 steps, about 7 minutes.*
+*9 steps, about 7 minutes.*
 
 1. **Add to the end of the queue.** Space on an episode, in any list but the Inbox, adds it to the end of the Play Queue. For several at once, select them with Shift and the arrows, or Ctrl+Space one at a time, then press Space.
    - Keys: Space, Ctrl+Space
@@ -352,6 +352,11 @@ Fill the Play Queue, play one next, and move through it while it plays. You will
    - Keys: Ctrl+Shift+X
    - You should hear: Recently Expired, then the episodes waiting there.
 
+9. **Play one podcast in order.** For a serial or a course. First choose View > Sort Episodes > Oldest First. Then press Shift+F10 on the podcast, open More Actions, then Episodes, and choose Play in This Order. It does not use or change your Play Queue.
+   - Keys: Shift+F10
+   - You should hear: How many episodes will play, and the name of the first.
+   - Worth knowing: Playing anything else ends the run.
+
 Fill the queue in the morning and Cast plays one episode after another until it runs out. Next, let's play audio that is not a podcast at all.
 
 Next: Your own audio; Downloads, and the disk they live on.
@@ -374,7 +379,7 @@ Play your own recordings, audiobooks and lectures with every key you already kno
    - Keys: Ctrl+Alt+W
    - You should hear: Watched Folders, then your folders, or that there are none yet.
 
-4. **Add a folder.** Press Add Folder and choose the folder the way you would anywhere in Windows. A settings page opens for it. The choices it starts with are good ones, so you can press Save straight away. Cast takes a first look right then.
+4. **Add a folder.** Press Add Folder and choose the folder the way you would anywhere in Windows. A settings page opens for it. The choices it starts with are good ones, so you can press OK straight away. Cast takes a first look right then.
    - Keys: Alt+A
    - You should hear: Cast saying it is watching the folder, then anything already there.
 
@@ -685,41 +690,45 @@ Next: Chapters, and skipping what you did not come for.
 
 Move by chapter, skip a chapter you never want, and skip the same intro and outro every week. Cast can even work out chapters for an episode that came without any.
 
-*8 steps, about 7 minutes.*
+*9 steps, about 7 minutes.*
 
 1. **Move by chapter.** Many episodes are split into chapters: the news, the interview, the listener questions. Next and Previous Chapter hop straight between them, and Cast says each chapter's name as you arrive.
    - Keys: Ctrl+Alt+Right, Ctrl+Alt+Left
    - You should hear: The chapter's name as you arrive.
 
-2. **Open the Chapter List.** Start an episode. In the main window, choose Episode > Chapter List. Arrow to a chapter and press Enter to play from there. The list stays open and keeps your selection as you listen.
+2. **Finish from the last chapter.** On the last chapter, Next Chapter finishes the episode. Use it when only the credits are left. Cast marks the episode played and goes on to whatever is next. While the episode is paused, nothing changes.
+   - Keys: Ctrl+Alt+Right
+   - You should hear: Up next and the next episode's name, or Finished and this one's. While paused, This is the last chapter.
+
+3. **Open the Chapter List.** Start an episode. In the main window, choose Episode > Chapter List. Arrow to a chapter and press Enter to play from there. The list stays open and keeps your selection as you listen.
    - Keys: Enter
    - You should hear: The chapter title first, then the start time.
    - Worth knowing: If Cast says this episode has no chapters, try another. If the command is missing, check Transcripts and chapters under View > Customize Features.
 
-3. **Skip a chapter while you listen.** On a chapter in the playing episode's Chapter List, press Shift+F10 and choose Skip > Skip While Playing. Repeat that command to remove the mark. Skip > Stop Skipping Any clears all the temporary marks.
+4. **Skip a chapter while you listen.** On a chapter in the playing episode's Chapter List, press Shift+F10 and choose Skip > Skip While Playing. Repeat that command to remove the mark. Skip > Stop Skipping Any clears all the temporary marks.
    - Keys: Shift+F10
    - You should hear: Skipping and the title, or No longer skipping and the title.
    - Worth knowing: Changing episodes clears these marks. To leave the chapter you are in just once, select it and choose Skip > Skip This Chapter Now.
 
-4. **Play only the chapters you check.** On a downloaded episode with chapters, choose Episode > Play Checked Chapters. Every chapter starts checked, and Space clears one. Then choose Finish Current Chapter or Start Checked Chapters Now. Cast pauses after the last checked chapter.
+5. **Play only the chapters you check.** On a downloaded episode with chapters, choose Episode > Play Checked Chapters. Nothing is checked to start with, and Space checks a chapter. Then choose Finish Current Chapter or Start Checked Chapters Now. Cast pauses after the last checked chapter.
    - Keys: Ctrl+Alt+Shift+F5, Space
    - You should hear: How many chapters are checked, then that they are playing.
    - Worth knowing: Open the window again and choose End Checked Playback to go back to normal. Sound Enhancements must be off.
 
-5. **Keep a short passage as a clip.** In Now Playing, move out of text boxes. Press the left bracket at the start of a passage and the right bracket at the end. Return to the main window and choose Episode > Clips > Make Clip. Review Start and End in the Clip Editor. Press Enter to save.
+6. **Keep a short passage as a clip.** In Now Playing, move out of text boxes. Press the left bracket at the start of a passage and the right bracket at the end. Return to the main window and choose Episode > Clips > Make Clip. Review Start and End in the Clip Editor. Press Enter to save.
    - Keys: [, ], Ctrl+1, Enter
    - You should hear: Clip start and the time, then Clip end and the time and length.
    - Worth knowing: Choose Episode > Clips > Clips (Alt+Shift+C) to find the result by title, then time. If the clip commands are missing, check Transcripts and chapters under View > Customize Features.
 
-6. **Skip the intro and outro every time.** Tired of the same long intro every week? In Settings for This Podcast, Skip the first jumps over it, and Stop this far before the end leaves off the credits. The intro skip only happens when an episode starts from the beginning.
+7. **Skip the intro and outro every time.** Tired of the same long intro every week? In Settings for This Podcast, Skip the first jumps over it, and Stop this far before the end leaves off the credits. The intro skip only happens when an episode starts from the beginning.
    - Keys: Ctrl+Alt+,
    - You should hear: Your settings saved for that podcast.
 
-7. **Let Cast work out chapters.** Most episodes come without chapters, and Cast can find some for you. In Preferences, under Chapters, How long to spend looking offers not long, a while, or as long as it takes. The longest listens to the whole episode on your own computer, without the internet.
+8. **Let Cast work out chapters.** Most episodes come without chapters, and Cast can find some for you. In Preferences, under Chapters, How long to spend looking offers not long, a while, or as long as it takes. The longest listens to the whole episode on your own computer, without the internet.
    - Keys: Ctrl+,
    - You should hear: The Chapters section, and its first choice.
 
-8. **Ask for chapters on one episode now.** Analyse Chapters, on a downloaded episode's menu, works them out while you wait, then opens Review Chapters. Preview This Mark plays a few seconds either side. If one is in the wrong place, Nudge Earlier and Nudge Later fix it. Save Chapters keeps them.
+9. **Ask for chapters on one episode now.** Analyse Chapters, on a downloaded episode's menu, works them out while you wait, then opens Review Chapters. Preview This Mark plays a few seconds either side. If one is in the wrong place, Nudge Earlier and Nudge Later fix it. Save Chapters keeps them.
    - Keys: Shift+F10, Alt+P
    - You should hear: How Cast is getting on, then the chapters it found.
 

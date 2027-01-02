@@ -26,6 +26,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.radio import federated_browse
+from quill.core.radio.search_article import shorter_name_note, without_article
 from quill.ui.radio import browse_feedback
 
 #: The results branch's node id. Not a browse source -- nothing ever fetches
@@ -119,7 +120,9 @@ def run(
         remembered = None
 
     def _search(
-        chosen: tuple[federated_browse.SearchTarget, ...] | None, deadline: float
+        chosen: tuple[federated_browse.SearchTarget, ...] | None,
+        deadline: float,
+        query: str = query,
     ) -> federated_browse.FederatedBrowse:
         found = federated_browse.search_everything(
             query,
@@ -143,8 +146,20 @@ def run(
             network=deadline >= federated_browse.SEARCH_DEADLINE_SECONDS,
         )
 
+    #: The name without its article, when that is the one that found something.
+    matched: list[str] = []
+
     def _work(**_kwargs: Any) -> federated_browse.FederatedBrowse:
-        return _search(targets, federated_browse.SEARCH_DEADLINE_SECONDS)
+        found = _search(targets, federated_browse.SEARCH_DEADLINE_SECONDS)
+        shorter = without_article(query)
+        if found.rows or not shorter:
+            return found
+        # "The Ride Radio" is listed as "Ride Radio" (#5317).
+        again = _search(targets, federated_browse.SEARCH_DEADLINE_SECONDS, shorter)
+        if not again.rows:
+            return found
+        matched.append(shorter)
+        return again
 
     def _work_fast(**_kwargs: Any) -> federated_browse.FederatedBrowse:
         return _search(federated_browse.fast_targets(targets), FAST_PASS_SECONDS)
@@ -156,6 +171,10 @@ def run(
         host._active_source_search = None
         browse_feedback.stop_search_notice(host)
         if isinstance(found, federated_browse.FederatedBrowse):
+            if matched:
+                note = shorter_name_note(query, matched[0])
+                show_results(host, matched[0], found, note=note)
+                return
             if targets is None:
                 import time
 
@@ -299,6 +318,7 @@ def show_results(
     found: federated_browse.FederatedBrowse,
     *,
     partial: bool = False,
+    note: str = "",
 ) -> None:
     """Render *found* as the Search Results branch and land the cursor in it.
 
@@ -337,7 +357,7 @@ def show_results(
     # flag is what makes that keystroke reach browse_find.clear_find at all
     # when the Find box itself was never used.
     host._find_active = True
-    said = federated_browse.describe(query, found, safe_mode=host._safe_mode)
+    said = note + federated_browse.describe(query, found, safe_mode=host._safe_mode)
     host._announce(f"{said} Still searching the rest." if partial else said)
     first, _cookie = tree.GetFirstChild(node)
     if land_focus and first.IsOk():

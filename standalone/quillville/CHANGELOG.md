@@ -5,6 +5,8 @@ in `docs/CHANGELOG.md` (and its HTML and EPUB twins) and ships with the app.
 
 ## 1.2.0
 
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
 - **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** QuillVille moves up from wxPython
   4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
   has moved and your settings carry over.

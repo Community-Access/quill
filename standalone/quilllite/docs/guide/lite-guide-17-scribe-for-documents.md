@@ -27,7 +27,7 @@ There are two ways to turn it on:
 
 - **From the menu.** Choose **Tools > Customize Features** (**Ctrl+Alt+F10**).
   Check **Scribe for Documents (sends the documents you choose to Pneuma
-  Solutions)**, and press **Save**.
+  Solutions)**, and press **OK**.
 - **When a document needs it.** If you import a scanned PDF with **File >
   Import / Convert Document (OCR)...**, the question offers **Turn on Scribe
   for Documents and convert**. Choose it, and the Convert dialog opens. When

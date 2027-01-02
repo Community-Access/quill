@@ -35,12 +35,14 @@ def test_open_user_guide_renders_quill_lites_guide(lite_window, monkeypatch, tmp
     assert win.app.voice.said[-1] == "Opened user guide in browser"
 
 
-def test_open_user_guide_says_when_there_is_none(lite_window, monkeypatch, opened) -> None:
+def test_open_user_guide_opens_the_website_when_there_is_none(
+    lite_window, monkeypatch, opened
+) -> None:
     monkeypatch.setattr(guide_opener, "find_guide", lambda *_a, **_k: None)
     win = lite_window("text")
     win.cmd_user_guide()
-    assert opened == []
-    assert win.app.voice.said[-1] == "The user guide is not in this copy of QUILL Lite."
+    assert opened == ["https://quillforall.org/docs/quilllite-userguide.html"]
+    assert "is not in this copy, so it opened online" in win.app.voice.said[-1]
 
 
 def test_user_guide_is_on_the_help_menu_with_quills_key() -> None:

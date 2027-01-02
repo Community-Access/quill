@@ -2,6 +2,10 @@
 
 ## 0.1.0 (not yet released)
 
+- **OK instead of Save.** A window that keeps your changes and closes now ends in
+  **OK** and **Cancel**, in every QUILL app. Save is for windows that stay open.
+- **The installer asks first.** It shows the license, and lets you choose the
+  documentation and a desktop icon.
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
   have instead of the full changelog. If your copy has no page for its version,

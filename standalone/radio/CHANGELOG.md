@@ -1,11 +1,20 @@
 # Changelog
 
-All notable changes to Quill Radio are documented here. See `docs/release-notes-4.0.md` (Help > Release Notes, Shift+F1) for the fuller narrative version of the latest release.
+All notable changes to Quill Radio are documented here. See `docs/release-notes-4.1.md` (Help > Release Notes, Shift+F1) for the fuller narrative version of the latest release.
 
 ## [4.1.0]
 
 There was no public 4.0.2; its fixes are part of this version.
 
+- **A leading The, A or An no longer hides a station.** If a search finds nothing,
+  Quill Radio tries again without it, shows what it found and tells you.
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
+- **Codex is no longer in Choose Your AI.** It is a coding tool, so only QUILL,
+  QUILL Lite and Quill GitHub offer it now, and the download is smaller. If you
+  had chosen it, choose another: your ChatGPT plan still works.
+- **OK instead of Save.** A window that keeps your changes and closes now ends in
+  **OK** and **Cancel**, in every QUILL app. Save is for windows that stay open.
 - **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** Quill Radio moves up from wxPython
   4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
   has moved and your settings carry over.
@@ -80,7 +89,7 @@ There was no public 4.0.2; its fixes are part of this version.
   portable copy, over an older one now also removes the files the older version
   left behind. Your stations, recordings and settings are not touched.
 
-- **The family backup now carries everything you set up.** Back Up Family Settings now also carries Quill Radio's wake timer and reminders, station notes, channel alerts, receiver presets, favorite hotkeys, list columns, show speeds and listening statistics, and every other app's settings and content too: QUILL's macros, snippets, abbreviations and personal dictionary, QUILL Lite's and QUILL Scan's own folders, sound schemes, voices and Weather places. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores. The Data Folder (a folder OneDrive or Dropbox keeps in step) now carries QUILL Lite's and QUILL Scan's own settings as well. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+- **The family backup now carries everything you set up.** Back Up Family Settings now also carries Quill Radio's wake timer and reminders, station notes, channel alerts, receiver presets, favorite hotkeys, list columns, show speeds and listening statistics, and every other app's settings and content too: QUILL's macros, snippets, abbreviations and personal dictionary, QUILL Lite's and QUILL Scan's own folders, sound schemes, voices and Weather places. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores. The Data Folder (a folder OneDrive or Dropbox keeps in step) now carries QUILL Lite's and QUILL Scan's own settings as well. The guide: https://www.quillforall.org/moving-to-a-new-computer.html
 
 - **Help > What's New opens this version's notes; Help > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
@@ -91,7 +100,7 @@ There was no public 4.0.2; its fixes are part of this version.
   none. The installer now puts both in the part of the install that is always
   installed, so a Compact or Custom install has them too.
 
-- **Moving to a new computer.** Station > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: your favorites, history, recording schedule and recording settings, Go To list, station tags, servers, YouTube saved items and quick actions, and the other apps' settings too. On the new computer, Station > Restore Family Settings... (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close Quill Radio, and the settings are put back when it next starts. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Recordings, caches and logs stay behind, and so do passwords and sign-ins, which Windows keeps for one computer only. Back Up Stations and Settings (Ctrl+Shift+U) still makes Quill Radio's own backup, with recordings if you want them. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+- **Moving to a new computer.** Station > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: your favorites, history, recording schedule and recording settings, Go To list, station tags, servers, YouTube saved items and quick actions, and the other apps' settings too. On the new computer, Station > Restore Family Settings... (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close Quill Radio, and the settings are put back when it next starts. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Recordings, caches and logs stay behind, and so do passwords and sign-ins, which Windows keeps for one computer only. Back Up Stations and Settings (Ctrl+Shift+U) still makes Quill Radio's own backup, with recordings if you want them. The guide: https://www.quillforall.org/moving-to-a-new-computer.html
 
 - **What's New always opens.** Help > What's New (Ctrl+Shift+F1) could say "What's New in Quill Radio was not found in this build." The installer put the changelog in the optional Documentation part, so a Compact install, or a Custom install with Documentation unchecked, had none, and an upgrade kept that choice; and Quill Radio opened from another QuillVille app, such as QUILL Cast, looked for it in that app's folder. Now the installer always installs the changelog, Quill Radio opened from another app finds its own files and reports its own version, and a copy with no changelog opens the Quill Radio changelog on quillforall.org and says so.
 

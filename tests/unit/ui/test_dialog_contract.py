@@ -70,13 +70,17 @@ def test_show_modal_dialog_calls_accessibility_hooks_in_order() -> None:
 
     dialog = _DialogWithIds(result=9)
 
-    result = show_modal_dialog(
-        dialog,
-        "Find",
-        announce=announce,
-        enter_region=enter_region,
-        exit_region=exit_region,
-    )
+    set_transition_announcement_policy(lambda: True)
+    try:
+        result = show_modal_dialog(
+            dialog,
+            "Find",
+            announce=announce,
+            enter_region=enter_region,
+            exit_region=exit_region,
+        )
+    finally:
+        set_transition_announcement_policy(None)
 
     assert result == 9
     assert events == [
@@ -96,6 +100,14 @@ def _run_dialog_with_hooks(events: list[str]) -> int:
         enter_region=lambda label: events.append(f"enter:{label}"),
         exit_region=lambda label: events.append(f"exit:{label}"),
     )
+
+
+def test_an_app_without_the_setting_never_says_entered_or_exited() -> None:
+    """Quill Weather has no such setting, and said "Exited ..." on every close."""
+    events: list[str] = []
+    set_transition_announcement_policy(None)
+    assert _run_dialog_with_hooks(events) == 9
+    assert events == ["enter:Find", "exit:Find"]
 
 
 def test_show_modal_dialog_policy_off_silences_transition_cues() -> None:

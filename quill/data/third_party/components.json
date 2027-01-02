@@ -2322,7 +2322,9 @@
       "homepage": "https://github.com/openai/codex",
       "what": "The Codex agent engine, run as a separate program. Ships unmodified, signed by OpenAI, in the shared runtime's tools\\codex with its licence as CODEX-LICENSE.txt and its NOTICE as CODEX-NOTICE.txt.",
       "products": [
-        "all"
+        "quill",
+        "quilllite",
+        "runtime"
       ],
       "delivery": "shared-runtime"
     },
@@ -2339,7 +2341,9 @@
       "homepage": "https://github.com/openai/codex",
       "what": "The helper the Codex app-server runs its exec tool in, from the same release. Ships unmodified, signed by OpenAI, beside codex-app-server.exe in the shared runtime's tools\\codex, under the same CODEX-LICENSE.txt and CODEX-NOTICE.txt.",
       "products": [
-        "all"
+        "quill",
+        "quilllite",
+        "runtime"
       ],
       "delivery": "shared-runtime"
     },

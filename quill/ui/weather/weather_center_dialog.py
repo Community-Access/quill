@@ -56,6 +56,7 @@ class WeatherCenterDialog:
         safe_mode: bool,
         announce_cb: Callable[[str], None] | None = None,
         windows: object | None = None,
+        place_id: str = "",
     ) -> None:
         import wx
 
@@ -67,6 +68,7 @@ class WeatherCenterDialog:
         self._safe_mode = safe_mode
         self._announce = announce_cb or (lambda _m: None)
         self._store = loc_store.load_locations(data_dir)
+        self._place_id = place_id  # the place to open on; "" is the primary one
         self._settings = settings_mod.load_settings(data_dir)
         self._report: WeatherReport | None = None
         self._checked_at: datetime | None = None  # when self._report was fetched
@@ -378,11 +380,7 @@ class WeatherCenterDialog:
     # -- location chooser -------------------------------------------------------
 
     def _reload_location_choice(self) -> None:
-        primary = self._store.primary()
-        index = self._store.locations.index(primary) if primary is not None else -1
-        follow.sync_choice(
-            self._location_choice, [loc.label for loc in self._store.locations], index
-        )
+        follow.sync_place(self)
 
     def _current_location(self) -> WeatherLocation | None:
         index = self._location_choice.GetSelection()
@@ -393,6 +391,7 @@ class WeatherCenterDialog:
     def _on_location_chosen(self) -> None:
         location = self._current_location()
         if location is not None:
+            self._place_id = location.id
             self._store.set_primary(location.id)
             loc_store.save_locations(self._data_dir, self._store)
             self._refresh()

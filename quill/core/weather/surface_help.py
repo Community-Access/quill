@@ -70,12 +70,12 @@ PURPOSES: dict[str, str] = {
     ),
     "Should I Go Out?": (
         "The AI's answer to Should I Go Out?, in plain words, from the forecast for "
-        "your primary place. Any active alert comes first, in the Weather Service's own "
+        "the place you are showing. Any active alert comes first, in the Weather Service's own "
         "words, never reworded by the AI. Copy puts the answer on the clipboard."
     ),
     "Choose Your AI": (
         "Choose where Quill Weather's AI comes from: QUILL's free AI, your ChatGPT plan, "
-        "GitHub Copilot, Codex or your own key. Quill Weather signs in on its own, as "
+        "GitHub Copilot or your own key. Quill Weather signs in on its own, as "
         "QUILL Weather. The list says which is in use; Enter uses the selected one or "
         "signs in to it, and Delete signs a signed-in one out."
     ),
@@ -105,7 +105,7 @@ PURPOSES: dict[str, str] = {
         "Extreme, unless you let Extreme alerts break through. Alerts these choices hide "
         "are never lost: they stay in the alert list and in Alert Feed Status. Preview says "
         "what would happen to a sample alert, Test Alert plays the whole alert for the "
-        "sample's severity with the sound you set for it, and Save keeps your choices; "
+        "sample's severity with the sound you set for it, and OK keeps your choices; "
         "Cancel changes nothing."
     ),
     "Alert Feed Status": (
@@ -155,7 +155,7 @@ PURPOSES: dict[str, str] = {
         "Report and Forecast, Current Conditions, Quick Weather, Alerts and "
         "Alert Sound, and the chosen category's settings appear beside it as a "
         "named group. Ctrl+Tab and Ctrl+Shift+Tab move between categories from "
-        "anywhere. Save applies every page at once; Cancel changes nothing."
+        "anywhere. OK applies every page at once; Cancel changes nothing."
     ),
     "Weather History": (
         "The weather of the past for one of your places: today's date over many "
@@ -191,7 +191,7 @@ PURPOSES: dict[str, str] = {
         "it in your browser. Escape closes without opening a stream."
     ),
     "Weather Around Me": (
-        "Rain and snow within about 50 miles (80 kilometres) of your primary place, one "
+        "Rain and snow within about 50 miles (80 kilometres) of the place you are showing, one "
         "line for each direction, and whether it is moving toward you. It comes from the "
         "current weather at the eight compass points around you, not from radar."
     ),
@@ -217,12 +217,12 @@ PURPOSES: dict[str, str] = {
     ),
     "Area Forecast Discussion": (
         "The forecasters' own written discussion of the forecast, from the National "
-        "Weather Service office for your primary place, cleaned up to read aloud. "
+        "Weather Service office for the place you are showing, cleaned up to read aloud. "
         "Read it with the arrow keys; Copy puts it on the clipboard."
     ),
     "Hazardous Weather Outlook": (
         "The forecasters' own outlook of hazardous weather expected over the coming "
-        "days, from the National Weather Service office for your primary place. Read "
+        "days, from the National Weather Service office for the place you are showing. Read "
         "it with the arrow keys; Copy puts it on the clipboard."
     ),
     # -- the shared shell dialogs, as this app titles them -----------------------

@@ -41,9 +41,10 @@ from quill.core.radio.directory_search import (
     wxindex_search_stations,
 )
 from quill.core.radio.models import RadioStation
+from quill.core.radio.search_article import shorter_name_note, without_article
 from quill.core.radio.spotify_search import spotify_search_stations, youtube_search_stations
 
-__all__ = ["run_search"]
+__all__ = ["answered_query", "run_search", "run_search_or_shorter", "with_note"]
 
 
 def run_search(
@@ -166,3 +167,36 @@ def run_search(
 
     extras = lane_rows(host, name or tag, safe_mode=safe_mode) + extras
     return radio, extras
+
+
+def run_search_or_shorter(
+    host: Any, *, name: str, **rest: Any
+) -> tuple[list[RadioStation], list[RadioStation]]:
+    """:func:`run_search`, and once more without a leading article if it found nothing.
+
+    Runs on a worker thread. What matched is left on *host* for the UI thread,
+    which collects it with :func:`answered_query`.
+    """
+    host._search_shorter = None
+    radio, extras = run_search(host, name=name, **rest)
+    shorter = without_article(name)
+    if radio or extras or not shorter:
+        return radio, extras
+    radio, extras = run_search(host, name=shorter, **rest)
+    if radio or extras:
+        host._search_shorter = (name, shorter)
+    return radio, extras
+
+
+def answered_query(host: Any, query: str) -> str:
+    """The name the results are for; the next page and the ranking must use it."""
+    typed, shorter = getattr(host, "_search_shorter", None) or ("", "")
+    host._search_shorter = None
+    matched = bool(shorter) and typed == query
+    host._search_note = shorter_name_note(typed, shorter) if matched else ""
+    return shorter if matched else query
+
+
+def with_note(host: Any, said: str) -> str:
+    """*said*, after the one sentence that names the shorter search, if it was used."""
+    return f"{getattr(host, '_search_note', '')}{said}"

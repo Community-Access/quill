@@ -26,7 +26,7 @@ Station > Radio Receivers (Ctrl+Alt+Shift+F7) now also finds UberSDR and Phantom
 
 ## A window that follows each update
 
-After Install and restart now, a window titled "Updating Quill Radio" says what is happening. Cancel stops the update while that is safe. Close, or Escape, closes only the window. If the new version does not start, you go back to the one you had. Your older version runs the update to 4.1.0, so you may first see this next time.
+After Install and restart now, a window titled "Updating Quill Radio" says what is happening. Cancel stops the update while that is safe. Close, or Escape, closes only the window. If the new version does not start, you go back to the one you had. Your older version runs the update to 4.1.0, so this first time you get a plainer window with the same title, a progress bar and no buttons.
 
 For the installer's own pages, turn on Show Each Installer's Full Setup Window in QuillVille's Options menu. A first install from QuillVille adds a desktop icon and leaves out the documentation, which is at quillforall.org.
 

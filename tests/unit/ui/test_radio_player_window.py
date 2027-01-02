@@ -90,7 +90,11 @@ def test_summon_with_windows_opens_once_then_raises_the_open_window(wx_app) -> N
     first.window.Destroy()
 
 
-def test_closing_the_modeless_player_unregisters_it(wx_app) -> None:
+def test_closing_the_modeless_player_unregisters_it(wx_app, monkeypatch) -> None:
+    from quill.ui import dialog_contract
+
+    # Said only for somebody who turned the cue on.
+    monkeypatch.setattr(dialog_contract, "_transition_announcement_policy", lambda: True)
     windows = WindowManager(wx)
     host = _Host(windows=windows)
 

@@ -404,7 +404,7 @@ PURPOSES.update({
         "Type {selection} where the text you run it on should go."
     ),
     "Edit Prompt": (
-        "Change a prompt's name, category or instruction. Save keeps the change; "
+        "Change a prompt's name, category or instruction. OK keeps the change; "
         "Cancel leaves the prompt as it was."
     ),
     "Review AI Changes": (

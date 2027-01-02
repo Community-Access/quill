@@ -121,9 +121,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
             ),
             Step(
-                title="Save, and hear it said back",
+                title="Choose OK, and hear it said back",
                 body=(
-                    "Save keeps every page and says what you chose in one "
+                    "OK keeps every page and says what you chose in one "
                     "sentence. Escape or Cancel closes without changing anything. "
                     "A saved change reaches the running watch at once, with no "
                     "restart."
@@ -228,9 +228,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
             ),
             Step(
-                title="Save, and fix a time it will not take",
+                title="Choose OK, and fix a time it will not take",
                 body=(
-                    "Save says the quiet hours back to you. A time that is not "
+                    "OK says the quiet hours back to you. A time that is not "
                     "hours and minutes, such as 10pm, is refused and focus moves to "
                     "that field, so type 22:00 instead. Nothing is saved until the "
                     "times are right."
@@ -346,10 +346,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="The choice read back as you arrow.",
             ),
             Step(
-                title="Save, and switch the current place without the window",
+                title="Choose OK, and switch the current place without the window",
                 body=(
-                    "Save keeps the snoozes, schedules, groups and choices. For your "
-                    "primary place, Watch This Place in the Weather menu switches it "
+                    "OK keeps the snoozes, schedules, groups and choices. For the "
+                    "place you are showing, Watch This Place in the Weather menu switches it "
                     "on or off without opening anything. The tray menu also has a "
                     "Watched Places list with a check mark on each place."
                 ),

@@ -28,9 +28,12 @@ def card_reader(prefs: Preferences, stop: Event) -> Callable[[Image.Image], OcrR
 
 
 def process_cards(
-    image: Image.Image, count: int, single: bool, prefs: Preferences, stop: Event
+    image: Image.Image, count: int | None, single: bool, prefs: Preferences, stop: Event
 ) -> tuple[list[CardReading], str]:
-    """Split a working copy and read each card without modifying the source."""
+    """Split a working copy and read each card without modifying the source.
+
+    A *count* of None means the person is not sure, so no mismatch is reported.
+    """
     split = None if single else split_cards(image, expected_count=count, cancelled=stop.is_set)
     crops = (whole_card(image),) if split is None else split.cards
     reader = card_reader(prefs, stop)

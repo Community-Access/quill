@@ -268,5 +268,5 @@ def test_save_button_has_no_access_key_that_collides_with_show_hide() -> None:
 
     source = inspect.getsource(module)
     assert '"&Save"' not in source
-    assert 'SetLabel("Save")' in source
+    assert 'SetLabel("OK")' in source
     assert source.count("&Show/Hide") >= 1

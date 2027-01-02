@@ -1665,7 +1665,7 @@ List items support:
 - Time expressed with context, such as “until 4:45 PM today”
 - Clear distinction between current, forecast, and historical information
 
-> **Status in 3.0.0.** What is enforced by the repository's gates rather than by intent: every control has an accessible name and F1 help written beside it (GATE-WEATHER-HELP, `quill/tools/weather_help_audit.py`); no two controls in one window share an access key (GATE-14 -- Weather Settings, for one, leaves most of its check boxes without a letter rather than share one); every menu item shows a working key (`test_menu_accelerators.py`); sizes are DPI-aware (GATE-DPI); announcements are also brailled (GATE-BRAILLE) and never repeat what the screen reader already says (GATE-13); a window's Close button is bound so it works whether the window is modal or not. Weather Settings keeps its body scrollable with Save and Cancel pinned beneath, so a small or high-DPI screen never pushes them off the bottom. Weather Center lists keep the reader's row on refresh, and a refresh never takes focus. No chart or map exists; Weather Around Me is the spoken stand-in for radar.
+> **Status in 3.0.0.** What is enforced by the repository's gates rather than by intent: every control has an accessible name and F1 help written beside it (GATE-WEATHER-HELP, `quill/tools/weather_help_audit.py`); no two controls in one window share an access key (GATE-14 -- Weather Settings, for one, leaves most of its check boxes without a letter rather than share one); every menu item shows a working key (`test_menu_accelerators.py`); sizes are DPI-aware (GATE-DPI); announcements are also brailled (GATE-BRAILLE) and never repeat what the screen reader already says (GATE-13); a window's Close button is bound so it works whether the window is modal or not. Weather Settings keeps its body scrollable with OK and Cancel pinned beneath, so a small or high-DPI screen never pushes them off the bottom. Weather Center lists keep the reader's row on refresh, and a refresh never takes focus. No chart or map exists; Weather Around Me is the spoken stand-in for radar.
 
 ---
 
@@ -2783,7 +2783,7 @@ The Quill Weather menu bar is **File**, **Weather**, **Options**, **AI**, **Help
 | `weather.test_alert` | Test Alert (preview sound, tray, and dialog) | Ctrl+Alt+Shift+T |
 | `weather.feed_status` | Alert Feed Status... | Ctrl+Alt+8 |
 | `weather.alert_choices` | Alert Choices... | Ctrl+Alt+Shift+C |
-| `weather.watch_place` | Watch This Place (a check item for the primary place) | Ctrl+Alt+Shift+U |
+| `weather.watch_place` | Watch This Place (a check item for the place showing) | Ctrl+Alt+Shift+U |
 | `weather.past_date` | Weather on a Past Date... | Ctrl+Alt+D |
 | `weather.history` | Weather History... | Ctrl+Shift+T |
 | `weather.next_hours` | Next Few Hours | Ctrl+Shift+U |
@@ -2798,12 +2798,21 @@ The Quill Weather menu bar is **File**, **Weather**, **Options**, **AI**, **Help
 | `weather.tropical_storms` | Forecast Sources > Tropical Storms | Ctrl+Alt+Shift+G |
 | `weather.noaa_listen` | Find your Local NOAA Weather Radio Station (Quill Radio says Listen to your Local NOAA Weather Radio) | Ctrl+Alt+N |
 | `weather.noaa_update` | Update NOAA Weather Radio Directory | Ctrl+Alt+Shift+N |
+| `weather.noaa_stations` | NOAA Weather Radio... | none |
+| `weather.brief` | Weather Brief... | Ctrl+Shift+B |
+| `weather.recent_rain` | Recent Rain | none |
+| `weather.flood_risk` | Flood Risk | none |
+| `weather.storms_nearby` | Storms Nearby | none |
+| `weather.check_coastal` | Check Coastal Water Levels | none |
+| `weather.check_aurora` | Check Aurora | none |
 | `weather.monitor_toggle` | Start Weather Monitoring / Stop Weather Monitoring | Ctrl+Alt+Shift+M |
 | `weather.monitor_pause` | Pause Alert Checks / Resume Alert Checks (disabled while monitoring is off) | Ctrl+Alt+Shift+P |
 | `weather.tutorials` | (Help) Tutorials... | Ctrl+Alt+F1 |
 | `weather.ai_go_out` | (AI) Should I Go Out? | Ctrl+Shift+G |
 
 The Weather menu groups these with separators: the three ways to read the weather, then places and alerts (Add Location through Watch This Place), then the on-demand reports (Past Date through Weather Around Me and the Forecast Sources submenu), then NOAA Weather Radio (only when that area is on in Options > Customize Features...), then Start/Stop Weather Monitoring and Pause/Resume Alert Checks (only when the Alert Monitoring area is on). The Pause row says "Resume" while paused.
+
+Every row on the Weather, Places and View menus is in the Command Palette (`test_weather_palette_rows.py` compares the two), and a row turned off in Customize Features leaves both. Every command answers for the place showing, except Quick Weather, which follows the primary place.
 
 The other menus:
 
@@ -2841,7 +2850,7 @@ Weather > Alert Choices... (Ctrl+Alt+Shift+C) opens one window with four pages a
 - **How you are told.** *How should an alert you chose be delivered?* -- **As before: interrupt for urgent alerts, speak the rest** (the default), **Speak and interrupt**, **Speak quietly**, **Sound only**, or **Show in the list only** -- and a sound for each severity (Choose <severity> sound..., Standard <severity>).
 - **Quiet hours.** *Use quiet hours* (off by default), a start and end in 24-hour time (22:00 and 07:00 to begin with), and *Let Extreme alerts break through quiet hours* (checked; unchecking asks first, default No).
 - **Preview and Test Alert.** *Sample alert* lists seven examples (Tornado Warning, Severe Thunderstorm Warning, Flash Flood Watch, Winter Weather Advisory, Heat Advisory, Wind Advisory, Special Weather Statement); **Preview** says in one sentence what the current choices would do with it for the selected place, and **Test Alert** runs the full rehearsal, playing the sound set for that sample's severity as the window now shows it, saved or not.
-- **Save** writes the choices, the places' watch rules and the list of switched-off places, and says one sentence of what was chosen; if the data folder cannot be written it says so and keeps the window open with the choices in it. **Cancel** changes nothing.
+- **OK** writes the choices, the places' watch rules and the list of switched-off places, and says one sentence of what was chosen; if the data folder cannot be written it says so and keeps the window open with the choices in it. **Cancel** changes nothing.
 
 Two promises are enforced in `alert_rules.decide` and nowhere else, so they cannot drift. **Nothing is lost:** an alert the choices, or the severity floor and hidden events in Settings, hide from speech, sound and toast is still in the alert list and in Alert Feed Status, and the start summary counts it ("2 alerts hidden by your settings, still in the alert list"). **Extreme is never hidden by accident:** while the always-tell option is on, an Extreme alert is told whatever the selection says, and it is never list-only. A place that is snoozed or outside its schedule is *checked* but quiet exactly as quiet hours are quiet, and Extreme breaks through under the same rule; a place that is switched off, or whose watch-until has run out, is not checked at all, and says so once when a snooze or temporary watch ends. **Watch This Place** (the check item on the Weather menu) switches the primary place on or off without opening the window, and says who is now watched.
 

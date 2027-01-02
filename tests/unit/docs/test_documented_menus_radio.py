@@ -51,7 +51,7 @@ DOCUMENTS = [
     DOCS / "whats-new-4.0.0.md",
     DOCS / "whats-new-4.1.0.md",
     # The release notes and announcement for the coming release name menus too.
-    DOCS / "release-notes-4.0.md",
+    DOCS / "release-notes-4.1.md",
     DOCS / "announcement-4.0.md",
     DOCS / "announcement-4.1.md",
 ]

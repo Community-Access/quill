@@ -7,6 +7,26 @@ Notes** (Ctrl+Alt+R) the longer one. **Help > About QUILL Cast** shows your vers
 
 ## 2.1.0
 
+### OK and Cancel (2027-01-01)
+
+- **OK instead of Save.** A window that keeps your changes and closes now ends in
+  **OK** and **Cancel**, in every QUILL app. Save is for windows that stay open.
+- **The installer asks first.** It shows the license, and lets you choose the
+  documentation and a desktop icon.
+
+### Help, menus and AI (2027-01-01)
+
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
+- **Just Listen keeps the Command Palette.** In Customize Features, every ready-made
+  set now has it, so you can find what the set took away.
+- **The Tray switch is called Send to Tray.** It never removed the tray icon.
+- **Two more things in the tutorials:** playing a podcast in order, and what Next
+  Chapter does on the last chapter.
+- **Codex is no longer in Choose Your AI.** It is a coding tool, so only QUILL,
+  QUILL Lite and Quill GitHub offer it now, and the download is smaller. If you
+  had chosen it, choose another: your ChatGPT plan still works.
+
 ### Choose how much of Cast you see
 
 - **Interface Profiles.** View > Interface Profiles... (Ctrl+Alt+Shift+G)
@@ -87,7 +107,7 @@ Notes** (Ctrl+Alt+R) the longer one. **Help > About QUILL Cast** shows your vers
   podcast set to delete a download after playing does so. Paused, nothing
   changes.
 - **Play Checked Chapters.** Episode > Play Checked Chapters...
-  (Ctrl+Alt+Shift+F5) plays only the chapters you leave checked. Finish the
+  (Ctrl+Alt+Shift+F5) plays only the chapters you check. None start checked. Finish the
   current chapter first, or start at once. Cast pauses at the end of the last
   checked chapter, and does not start the next episode or mark this one played.
   It needs a downloaded episode with chapter times, and Sound Enhancements off.
@@ -199,7 +219,7 @@ Notes** (Ctrl+Alt+R) the longer one. **Help > About QUILL Cast** shows your vers
   copy, over an older one now also removes the files the older version left
   behind. Your subscriptions, downloads and settings are not touched.
 
-- **The family backup now carries everything you set up.** Back Up Family Settings now also carries QUILL Cast's queue and played episodes, episode notes and clips, Audiobookshelf servers and listening-sync places, and every other app's settings and content too: QUILL's macros, snippets, abbreviations and personal dictionary, QUILL Lite's and QUILL Scan's own folders, sound schemes and voices. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores. Your downloaded episodes are named with their folder, so you can copy them yourself. The Data Folder now carries QUILL Lite's and QUILL Scan's own settings as well. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+- **The family backup now carries everything you set up.** Back Up Family Settings now also carries QUILL Cast's queue and played episodes, episode notes and clips, Audiobookshelf servers and listening-sync places, and every other app's settings and content too: QUILL's macros, snippets, abbreviations and personal dictionary, QUILL Lite's and QUILL Scan's own folders, sound schemes and voices. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores. Your downloaded episodes are named with their folder, so you can copy them yourself. The Data Folder now carries QUILL Lite's and QUILL Scan's own settings as well. The guide: https://www.quillforall.org/moving-to-a-new-computer.html
 
 - **Help > News and Changes > What's New opens this version's notes; Help > News and Changes > Changelog has every
   version's.** What's New (Ctrl+Shift+F1) opens the What's New page for the version you
@@ -209,7 +229,7 @@ Notes** (Ctrl+Alt+R) the longer one. **Help > About QUILL Cast** shows your vers
   none. The installer now puts both in the part of the install that is always
   installed, so a Compact or Custom install has them too.
 
-- **Moving to a new computer.** Podcasts > Backup and Transfer > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: the podcasts you follow, their folders and history, your quick actions, and the other apps' settings too. On the new computer, Podcasts > Backup and Transfer > Restore Family Settings... (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Cast, and the settings are put back when it next starts. Both rows are shown in Simple mode too. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Downloaded episodes, caches and logs stay behind, and so do passwords and sign-ins, which Windows keeps for one computer only. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+- **Moving to a new computer.** Podcasts > Backup and Transfer > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: the podcasts you follow, their folders and history, your quick actions, and the other apps' settings too. On the new computer, Podcasts > Backup and Transfer > Restore Family Settings... (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Cast, and the settings are put back when it next starts. Both rows are shown in Simple mode too. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Downloaded episodes, caches and logs stay behind, and so do passwords and sign-ins, which Windows keeps for one computer only. The guide: https://www.quillforall.org/moving-to-a-new-computer.html
 
 ## 2.0.0
 

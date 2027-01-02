@@ -424,7 +424,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "same",
         check=_m("Remove from Playlist"),
     ),
-    ClassicKey(_LIST, "Ctrl+Delete", "Crop (remove the others)", "Nothing", "none"),
+    ClassicKey(_LIST, "Ctrl+Delete", "Crop (remove others)", "Nothing", "none", "Classic has it."),
     ClassicKey(
         _LIST,
         "Ctrl+Shift+Delete",
@@ -433,7 +433,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "same",
         check=_m("Clear Playlist"),
     ),
-    ClassicKey(_LIST, "Alt+Delete", "Remove missing files", "Nothing", "none"),
+    ClassicKey(_LIST, "Alt+Delete", "Remove missing files", "Nothing", "none", "Classic has it."),
     ClassicKey(_LIST, "Alt+Up", "Move the selection up", "Move Up", "same", check=_m("Move Up")),
     ClassicKey(
         _LIST, "Alt+Down", "Move the selection down", "Move Down", "same", check=_m("Move Down")
@@ -464,7 +464,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "same",
         check=_m("By Folder and File Name"),
     ),
-    ClassicKey(_LIST, "Ctrl+R", "Reverse the playlist", "Nothing", "none"),
+    ClassicKey(_LIST, "Ctrl+R", "Reverse the playlist", "Nothing", "none", "Classic has it."),
     ClassicKey(
         _LIST,
         "Ctrl+Shift+R",
@@ -525,7 +525,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "same",
         check=_k("N", "eq_toggle", context=EQUALIZER),
     ),
-    ClassicKey(_EQ, "A", "Equalizer auto-load", "Nothing", "none", "Classic A opts in."),
+    ClassicKey(_EQ, "A", "Equalizer auto-load", "Nothing", "none", "Classic has it."),
     ClassicKey(
         _EQ,
         "S",
@@ -624,7 +624,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Nothing",
         "none",
         "The Player is one window and never hides it from itself; Ctrl+Alt+P "
-        "goes to the Deck, and the tray icon brings the window back.",
+        "(and Alt+W in Classic) goes to the Deck; the tray icon brings the window back.",
     ),
     ClassicKey(
         _GEN,

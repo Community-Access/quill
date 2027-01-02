@@ -87,8 +87,19 @@ def _cell(text: str) -> str:
 
 
 def render(results: dict[str, Any]) -> str:
-    """The Markdown between the markers, newline-terminated."""
+    """The Markdown between the markers, newline-terminated.
+
+    Empty until some program has been measured: a table in which every row says
+    Untested tells a reader nothing (owner, 2027-01-01).
+    """
+    if all(classify(row) == "Untested" for row in results.get("programs", [])):
+        return ""
     lines = [
+        "- **Supported**: at least 95 out of every 100 phrases arrived exactly.",
+        "- **Best effort**: at least half did. Dictation works, but check what was typed.",
+        "- **Unsupported**: fewer than half did.",
+        "- **Untested**: not tried yet on that version.",
+        "",
         "| Program | Version | Result | Phrases exact | Checked | Review by | Notes |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]

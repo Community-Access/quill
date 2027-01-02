@@ -272,6 +272,7 @@ class ScanHelpCommands:
         open_key_card(
             [self._docs_folder() / f"{KEY_CARD_STEM}.html"],
             app_name=TITLE,
+            standalone_folder="quillscan",
             announce=self.say,  # type: ignore[attr-defined]
             open_url=wx.LaunchDefaultBrowser,
         )

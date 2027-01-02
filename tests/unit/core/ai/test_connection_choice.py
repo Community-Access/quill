@@ -276,8 +276,19 @@ def test_scan_and_weather_never_offer_copilot_or_codex() -> None:
 
     assert excluded_connections("scan") == {FREE, COPILOT, CODEX}
     assert excluded_connections("weather") == {COPILOT, CODEX}
-    assert excluded_connections("radio") == frozenset()
-    assert excluded_connections("") == frozenset()
+    assert excluded_connections("") == {CODEX}
+
+
+def test_only_the_developer_apps_offer_codex() -> None:
+    from quill.core.ai.app_connections import CODEX_APPS, excluded_connections
+    from quill.core.ai.connection_caps import CODEX, COPILOT
+    from quill.core.app_keymaps import APP_KEYMAPS
+
+    for app in ("quill", "quilllite", "quillgithub"):
+        assert excluded_connections(app) == frozenset(), app
+    for app in {*APP_KEYMAPS, "social"} - CODEX_APPS:
+        assert CODEX in excluded_connections(app), app
+    assert COPILOT not in excluded_connections("radio")  # only Codex went
 
 
 def test_an_excluded_connection_has_no_row_and_is_never_ready() -> None:

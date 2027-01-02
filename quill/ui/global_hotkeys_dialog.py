@@ -156,7 +156,7 @@ class GlobalHotkeysDialog:
         buttons.Add(assign_btn, 0, wx.RIGHT, 6)
         buttons.Add(clear_btn, 0)
         buttons.AddStretchSpacer()
-        save_btn = wx.Button(self.dialog, id=wx.ID_OK, label="&Save")
+        save_btn = wx.Button(self.dialog, id=wx.ID_OK, label="OK")
         cancel_btn = wx.Button(self.dialog, id=wx.ID_CANCEL, label="Cancel")
         buttons.Add(save_btn, 0, wx.RIGHT, 6)
         buttons.Add(cancel_btn, 0)

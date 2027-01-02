@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>App — Quill Weather (public standalone app, version
 2.2.0)</title>
@@ -36,27 +36,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -163,7 +142,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -586,7 +592,7 @@ changing Settings. Network required for the live values.</li>
 <strong>Weather menu ▸ Settings…</strong>).</li>
 <li>In the current-conditions detail list, confirm <strong>Moon phase,
 moonrise and moonset</strong> is checked (it is on by default); leave it
-checked. <strong>Save</strong>.</li>
+checked. <strong>OK</strong>.</li>
 <li>Back in Weather Center, read the <strong>Current conditions</strong>
 field again.</li>
 </ol>
@@ -737,7 +743,7 @@ the Quick Weather include checks, and the <strong>Hide these alert
 events</strong> box.</li>
 <li>Change <strong>Temperature unit</strong> to
 <strong>Celsius</strong>, then press the default button
-<strong>Save</strong>.</li>
+<strong>OK</strong>.</li>
 <li>Reopen Settings and confirm the change stuck; restore it.</li>
 </ol>
 <p><strong>You should see and hear</strong></p>
@@ -746,13 +752,13 @@ events</strong> box.</li>
 control is announced with a meaningful name and is reachable and
 operable by keyboard (choices with arrows, spin controls with up/down,
 checkboxes with Space).</li>
-<li><strong>Save</strong> announces <strong>“Weather settings
+<li><strong>OK</strong> announces <strong>“Weather settings
 saved.”</strong> and closes; the change is visible on reopen and in the
 next reading (Celsius temperatures, changed alert filtering, etc.).
 <strong>Escape</strong> / <strong>Cancel</strong> discards changes and
 closes with no save.</li>
 <li>If the settings file cannot be written (a read-only data folder),
-<strong>Save</strong> says <strong>“Weather settings were not saved: the
+<strong>OK</strong> says <strong>“Weather settings were not saved: the
 data folder could not be written. Your choices are still in this
 window.”</strong> and the window stays open.</li>
 </ul>
@@ -784,7 +790,7 @@ times</strong> and set it to <strong>2</strong>.</li>
 it to preview.</li>
 <li><strong>Tab</strong> to <strong>Use Default</strong> and press
 it.</li>
-<li><strong>Save</strong>.</li>
+<li><strong>OK</strong>.</li>
 </ol>
 <p><strong>You should see and hear</strong></p>
 <ul>
@@ -824,7 +830,7 @@ select.</li>
 <li>In the file dialog, navigate to your <code>.wav</code> and press
 <strong>Enter</strong> (Open).</li>
 <li>Press <strong>Play</strong> to preview it, then
-<strong>Save</strong>.</li>
+<strong>OK</strong>.</li>
 </ol>
 <p><strong>You should see and hear</strong></p>
 <ul>
@@ -832,7 +838,7 @@ select.</li>
 dialog opens, filtered to <strong>Sound files (*.wav)</strong>, fully
 keyboard-navigable and screen-read. On Open you hear <strong>“Alert
 sound chosen.”</strong> and the path field shows your file.
-<strong>Play</strong> now previews your file; <strong>Save</strong>
+<strong>Play</strong> now previews your file; <strong>OK</strong>
 persists it. Cancelling the file dialog leaves the prior choice
 untouched.</li>
 </ul>

@@ -44,6 +44,8 @@
 #define RuntimeVersion "3.14.8"
 #define RuntimeSourceDir "..\..\runtime\dist\QuillVilleRuntime"
 #define AppRefId "quillville"
+; No Codex or GitHub Copilot here, so their engines stay out of this installer.
+#define NoAgentEngines
 
 [Setup]
 #ifdef Sign

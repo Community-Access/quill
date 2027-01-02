@@ -219,6 +219,7 @@ class WeatherMixin(
             safe_mode=self._safe_mode,
             announce_cb=self._announce,
             windows=getattr(self, "_windows", None),
+            place_id=self._weather_place_showing_id(),
         ).show(focus_alerts=focus_alerts)
 
     def open_weather_add_location(self) -> None:

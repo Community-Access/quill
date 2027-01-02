@@ -74,7 +74,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "work even while you are in another program. They are only "
                     "for safe playback commands: play/pause, stop, mute, volume "
                     "up and down, and show or hide to the tray. Choose Assign, "
-                    "press the key you want, then Save."
+                    "press the key you want, then OK."
                 ),
                 keys=("Ctrl+Alt+G",),
                 hear="Global Hotkeys, then a list of commands, each with its global key or none.",

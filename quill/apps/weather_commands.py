@@ -18,8 +18,75 @@ from __future__ import annotations
 from typing import Any
 
 
+def _register(host: Any, command_id: str, title: str, handler: Any, key: str = "") -> None:
+    binding = host._binding_for(command_id) or key or None
+    host.commands.try_register(command_id, title, handler, binding, feature_id="core.weather")
+
+
+def register_home_commands(host: Any) -> None:
+    """Every Weather verb, and the rows Quill Weather's own window adds to its menus.
+
+    Recent Rain, Flood Risk and Storms Nearby were on the menu and not here until
+    Weather 3.2.5 build 2. ``test_weather_palette_rows.py`` now reads the real menu
+    bar against the palette, so a new row cannot be left out again.
+    """
+    from quill.ui.weather import home_brief, home_context, home_hazards, home_weather_radio
+
+    register_weather_commands(host)
+    _register(
+        host,
+        "weather.brief",
+        "Weather: Weather Brief...",
+        lambda: home_brief.open_brief(host),
+        "Ctrl+Shift+B",
+    )
+    for view, title in home_hazards.views():
+        _register(
+            host,
+            f"weather.{view}",
+            f"Weather: {title}",
+            lambda key=view: home_hazards.open_view(host, key),
+        )
+    for view, title in home_context.menu_choices():
+        _register(
+            host,
+            f"weather.check_{view}",
+            f"Weather: Check {title}",
+            lambda key=view: home_context.choose_context(host, key),
+        )
+    if host._weather_area_enabled("noaa_radio"):
+        _register(
+            host,
+            "weather.noaa_stations",
+            "Weather: NOAA Weather Radio...",
+            lambda: home_weather_radio.show(host),
+        )
+    for command_id, title, handler, key in (
+        ("next_place", "Next Place", lambda: host.home_next_place(1), "Ctrl+PgDn"),
+        ("previous_place", "Previous Place", lambda: host.home_next_place(-1), "Ctrl+PgUp"),
+        ("refresh", "Refresh", lambda: host.home_refresh(say_place=True), "F5"),
+        (
+            "make_primary",
+            "Make This the Primary Place",
+            host.home_make_primary,
+            "Ctrl+Alt+Shift+Home",
+        ),
+        ("place_earlier", "Move This Place Earlier", lambda: host.home_move_place(-1), ""),
+        ("place_later", "Move This Place Later", lambda: host.home_move_place(1), ""),
+        ("remove_place", "Remove This Place...", host.home_remove_place, "Ctrl+Shift+Del"),
+        (
+            "weather_center",
+            "Open in Weather Center...",
+            host.open_weather_center_lists,
+            "Ctrl+Shift+C",
+        ),
+    ):
+        _register(host, f"weather.{command_id}", f"Places: {title}", handler, key)
+
+
 def register_weather_commands(host: Any) -> None:
     """Put every Weather verb in the app's command palette."""
+    watching = host._weather_area_enabled("monitoring")
     for command_id, title, handler in (
         ("weather.now", "Weather: Weather Now...", host.open_weather_center),
         ("weather.quick", "Weather: Quick Weather", host.weather_quick),
@@ -94,6 +161,8 @@ def register_weather_commands(host: Any) -> None:
             host.toggle_report_style,
         ),
     ):
+        if command_id.startswith("weather.monitor_") and not watching:
+            continue  # Customize Features turned Alert Monitoring off: no rows for it
         host.commands.try_register(
             command_id, title, handler, host._binding_for(command_id), feature_id="core.weather"
         )

@@ -2,7 +2,7 @@
 
 * **Only while the history is on.** :meth:`_register_clipboard_keys` releases
   every clipboard key and, when the history is on, registers
-  ``service.key_bindings()``: paste recent (Alt+Shift+1 to Alt+Shift+0 by
+  ``service.key_bindings()``: paste recent (Alt+Shift+1 to Alt+Shift+8 by
   default), the clip slots and the rest, each as the person chose it on the
   Keys page of Preferences.
 * **The clash check covers the family, not only Windows** (IW-CLIP-6). A key

@@ -8,6 +8,11 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 ## 1.1.0
 
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
+- **Codex is no longer in Choose Your AI.** It is a coding tool, so only QUILL,
+  QUILL Lite and Quill GitHub offer it now, and the download is smaller. If you
+  had chosen it, choose another: your ChatGPT plan still works.
 - **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** QUILL Player moves up from wxPython
   4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
   has moved and your settings carry over.
@@ -48,8 +53,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
   when you leave Classic.
 - **Winamp's playlist editor and equalizer keys.** In the Classic Playlist,
   Ctrl+Z and Ctrl+B play the first and last track and Alt+Backspace is Undo. In
-  the Classic Equalizer, A turns automatic remembered sound on; until you do,
-  saved sound does not load by itself in Classic.
+  the Classic Equalizer, S opens the presets and N turns the equalizer on or off.
+- **Sound you saved loads in Classic too.** Sound saved with Remember Sound for
+  This Item comes back when you open the book, show or folder. A in the Classic
+  Equalizer stops that, and starts it again.
+- **F1 in Classic is easier to read.** Each key has a plain description, and
+  Ctrl+Alt+T is listed as another way to open Play Checked Chapters.
 
 ### Choosing tracks and chapters
 
@@ -57,7 +66,7 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
   Playlist with check boxes. Save the checked tracks as a new playlist, play only
   those, queue them next, move them together or remove them from the list.
 - **Play Checked Chapters.** **Play > Play Checked Chapters...**
-  (Ctrl+Alt+Shift+F5) plays only the chapters you check, then pauses. They all
+  (Ctrl+Alt+Shift+F5) plays only the chapters you check, then pauses. None
   start checked. It needs a book in one file, with Plugins off.
 
 ### Playlists whose files have moved
@@ -78,7 +87,8 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 - **Play from File Explorer.** The installed Player adds Play, Play Next and Add
   to Queue for one audio file, playlist or folder. Three more, for new playlists
   and for folders with their subfolders, are off to start with. Choose them in
-  Preferences > Windows Integration.
+  Preferences > Windows Integration. Play carries on from your place in the file,
+  as Ctrl+O does.
 - **Player can be your default.** It is in Windows' Open with list and Default
   apps settings for audio and playlists, and takes nothing over. A portable copy
   changes nothing in Windows.
@@ -146,7 +156,7 @@ later entry changed a key or a menu, the later entry is what 1.0.0 does.
   settings are put back when it next starts. It is the same file QuillVille's
   Tools menu makes, and QuillVille is not needed. Caches and logs stay behind,
   and so do passwords and sign-ins, which Windows keeps for one computer only.
-  The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+  The guide: https://www.quillforall.org/moving-to-a-new-computer.html
 - **The family backup carries everything you set up.** Back Up Family Settings carries QUILL Player's pinned items and plug-in presets as well as its sound, speed, places and plug-in chain, and every other app's settings and content too. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores. Plug-ins you installed yourself are not in it; install them again.
 - **The AI recaps are on the AI menu.** Summarize This Chapter (AI)
   (Ctrl+Alt+C) and AI Recap of Where I Am (Ctrl+Alt+R) are on the AI menu,

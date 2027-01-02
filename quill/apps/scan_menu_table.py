@@ -591,6 +591,10 @@ class ScanMenus(ScanCards):
         self.say(message)
 
     def open_doc(self, stem):
+        from quill.core.online_docs import open_online
+
         path = self._docs_folder() / (stem + ".html")
-        if not path.is_file() or not wx.LaunchDefaultBrowser(path.as_uri()):
-            self.say("Could not open the local guide. Check the docs folder.")
+        if not path.is_file():  # a quiet install leaves the guides out
+            open_online("quillscan", stem, "The guide", self.say, wx.LaunchDefaultBrowser)
+        elif not wx.LaunchDefaultBrowser(path.as_uri()):
+            self.say(f"Could not open a browser. The guide is at {path}")

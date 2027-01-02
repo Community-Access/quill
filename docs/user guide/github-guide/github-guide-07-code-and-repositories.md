@@ -254,7 +254,7 @@ Signed in, a release's context menu has:
 - **Edit Release...** opens **Edit Release** and the tag, with **Release
   name:** (`Alt+N`), **Release notes:** (`Alt+O`), **Draft (not published
   yet)** (`Alt+D`) and **Pre-release** (`Alt+P`). To publish a draft, uncheck
-  Draft and press **Save**. Quill GitHub asks first, because publishing notifies
+  Draft and press **OK**. Quill GitHub asks first, because publishing notifies
   everyone watching the repository and makes the release public. What you
   hear afterwards is built from GitHub's reply, so a publish GitHub did not do
   is never reported as done.
@@ -395,7 +395,7 @@ directories, how often, the day, time and time zone, the most open pull
 requests and the target branch. Groups, ignore rules and registries are kept
 as they are and counted on the row. **What Dependabot would say** lists what
 it would refuse, such as two entries for the same ecosystem and folder, and
-Save refuses while any is listed. When the file is missing, the row starts
+OK refuses while any is listed. When the file is missing, the row starts
 one that keeps the repository's actions up to date.
 
 On a pull request Dependabot opened, **Dependabot Commands...** lists its

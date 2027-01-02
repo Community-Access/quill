@@ -14,8 +14,8 @@ from quill.io.scanning.document import ScanPage
 from quill.io.scanning.table_layout import TableGrid
 
 _EXPORT_NOTE = (
-    "This export contains corrected text only. It preserves selected page order and blank pages; "
-    "Scan does not infer headings or tables."
+    "This export contains corrected text and any tables reviewed in Scan. It preserves selected "
+    "page order and blank pages; Scan does not guess headings or other tables."
 )
 _MARKDOWN_PUNCTUATION = re.compile(r"([!\"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~])")
 

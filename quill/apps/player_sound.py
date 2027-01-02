@@ -276,16 +276,16 @@ class PlayerSoundMixin:
         )
 
     def _sound_auto_allowed(self) -> bool:
-        """Normal mode keeps its original remembered-sound behavior."""
+        """Whether saved sound loads by itself: always, unless A turned it off in Classic."""
         if not self._classic_sound_context():
             return True
         from quill.apps.player_transport import deck_pref
 
         value = getattr(self, "_classic_auto_sound_session", None)
-        return value if isinstance(value, bool) else deck_pref("classic_auto_sound") == "on"
+        return value if isinstance(value, bool) else deck_pref("classic_auto_sound") != "off"
 
     def _classic_toggle_auto_presets(self) -> None:
-        """A: explicit Classic opt-in; no setup is created without Remember Sound."""
+        """A, in Classic: stop saved sound loading by itself, or start it again."""
         from quill.apps.player_transport import save_deck_pref
 
         enabled = not self._sound_auto_allowed()

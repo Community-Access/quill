@@ -76,6 +76,7 @@ RestartApplications=no
 UninstallDisplayName={#AppName} {#AppVersion}
 UninstallDisplayIcon={app}\quill-beacon.ico
 SetupIconFile=..\assets\quill-beacon.ico
+LicenseFile=..\LICENSE
 SetupLogging=yes
 
 [Languages]
@@ -143,3 +144,4 @@ Type: filesandordirs; Name: "{app}"
 #define FamilyLaunchExe "QuillBeacon.exe"
 #include "..\..\..\installer\desktop-and-launch.isi"
 
+#include "..\..\..\installer\license-radio-group.isi"

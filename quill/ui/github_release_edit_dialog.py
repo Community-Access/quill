@@ -32,7 +32,7 @@ class EditReleaseValues:
 
 
 class EditReleaseDialog:
-    """Four fields and Save or Cancel; nothing is sent from here."""
+    """Four fields and OK or Cancel; nothing is sent from here."""
 
     def __init__(
         self,
@@ -87,7 +87,7 @@ class EditReleaseDialog:
         root.Add(self._prerelease, 0, wx.ALL, 8)
 
         buttons = wx.StdDialogButtonSizer()
-        save = wx.Button(panel, wx.ID_OK, "Save")
+        save = wx.Button(panel, wx.ID_OK, "OK")
         save.SetHelpText("Sends these four fields to GitHub.")
         save.SetDefault()
         cancel = wx.Button(panel, wx.ID_CANCEL, "Cancel")

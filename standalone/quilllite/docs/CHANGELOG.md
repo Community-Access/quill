@@ -2,6 +2,10 @@
 
 ## 2.0.0
 
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
+- **OK instead of Save.** A window that keeps your changes and closes now ends in
+  **OK** and **Cancel**, in every QUILL app. Save is for windows that stay open.
 - **Four more parts to switch off, and a much smaller Notepad.** Tools >
   Customize Features (Ctrl+Alt+F10) has four new switches: Tables, Inline notes
   and highlighted passages, Code tools and folding, and Sharing to Mastodon,

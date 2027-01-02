@@ -94,9 +94,10 @@ class DocumentTextExport:
         try:
             selected = select_pages(
                 self,
-                "All pages start selected. Use Space to toggle a page. Exports use corrected text "
-                "only; page boundaries and blank pages are kept. "
-                "Scan does not infer headings or tables.",
+                "All pages start checked. Space checks or unchecks a page. The file holds your "
+                "corrected text and, except in plain text (.txt), the tables you reviewed. "
+                "Page boundaries and blank pages are kept. "
+                "Scan does not guess headings or other tables.",
                 "Export page text",
                 [f"Page {i}" for i in range(1, len(pages) + 1)],
                 defaults=range(len(pages)),

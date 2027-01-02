@@ -874,7 +874,7 @@ Enter to open its settings.
 **Settings tabs.** A Quillin with several groups of settings puts them on
 tabs. Use the Left and Right Arrow keys to move between tabs, and Tab to reach
 the controls on a tab. Changing tabs does not lose anything you have changed;
-everything is applied when you press Save.
+everything is applied when you press OK.
 
 **Labels.** Every labeled control (combo box, text field, number spinner) is
 placed right after its `StaticText` label, so JAWS and NVDA read the right

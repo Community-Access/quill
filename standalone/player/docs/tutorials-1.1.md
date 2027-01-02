@@ -80,13 +80,12 @@ replaces a playlist.
 ## Hear three chapters and stop
 
 1. Open an audiobook that is one file with chapters, such as an M4B.
-2. Press Ctrl+Alt+Shift+F5. A list of chapters opens, and every one is checked.
-3. Press Alt+L to clear them all.
-4. Press Space on three chapters. **Checked chapter count** should say "3 of"
+2. Press Ctrl+Alt+Shift+F5. A list of chapters opens, with none checked.
+3. Press Space on three chapters. **Checked chapter count** should say "3 of"
    and the number in your book.
-5. Press Alt+S to start. You should hear "Playing checked chapters.", then the
+4. Press Alt+S to start. You should hear "Playing checked chapters.", then the
    first one.
-6. When the third ends, you should hear "Checked chapters finished.", and Player
+5. When the third ends, you should hear "Checked chapters finished.", and Player
    pauses.
 
 If you hear "Turn off Plugins before playing checked chapters.", press
@@ -117,7 +116,8 @@ commands.
 
 1. In File Explorer, move to an audio file.
 2. Press Shift+F10. On Windows 11, choose **Show more options**.
-3. Choose **Play with QUILL Player**. It should start from the beginning.
+3. Choose **Play with QUILL Player**. It should start from the
+   beginning, or from your place if you have played it before.
 4. Go back to File Explorer, move to another file, and choose **Play Next in
    QUILL Player** the same way. The first file should keep playing, and the new
    one follow it.

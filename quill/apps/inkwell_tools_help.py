@@ -26,6 +26,29 @@ class InkwellToolsHelpMixin:
 
     frame: Any
 
+    def _append_guide_rows(self, menu: Any) -> list[Any]:
+        import wx
+
+        ids = []
+        for label, run in (
+            ("User &Guide\tShift+F1", self.open_user_guide),
+            # Answered from the user guide, on this computer.
+            ("Ask Inkwell How &To...\tCtrl+F1", self.ask_inkwell_how),  # type: ignore[attr-defined]
+        ):
+            row = wx.NewIdRef()
+            ids.append(row)  # the caller keeps them alive
+            menu.Append(row, label)
+            self.frame.Bind(wx.EVT_MENU, lambda _e, go=run: go(), id=row)
+        return ids
+
+    def open_user_guide(self) -> None:
+        """Help > User Guide (Shift+F1): the web page when this copy has none."""
+        self.open_app_document(  # type: ignore[attr-defined]
+            self._doc_candidates("quill-inkwell", "userguide"),  # type: ignore[attr-defined]
+            title="Quill Inkwell User Guide",
+            cache_name="app-docs",
+        )
+
     # -- Ask Inkwell How To (IW-CMD-4) ---------------------------------------- #
 
     def _guide_sections(self) -> list[Any]:

@@ -24,7 +24,7 @@ AI help is off until you turn it on. **Choose Your AI** (Ctrl+4) offers QUILL's 
 
 ## Choose how full the menus are
 
-Pick a profile in **Customize Features** (Ctrl+Alt+F10) and press **Save**. What it turns off leaves the menus, and its keys stop working. Tables, notes, code tools and sharing can be turned off now too. Already on **Notepad** or **WordPad**? Choose it again to get the shorter menus.
+Pick a profile in **Customize Features** (Ctrl+Alt+F10) and press **OK**. What it turns off leaves the menus, and its keys stop working. Tables, notes, code tools and sharing can be turned off now too. Already on **Notepad** or **WordPad**? Choose it again to get the shorter menus.
 
 - **Recommended:** most people.
 - **Everything:** every writing tool.

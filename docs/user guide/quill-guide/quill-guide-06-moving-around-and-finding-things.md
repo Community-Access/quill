@@ -968,7 +968,7 @@ change any of their keys in the Keymap Editor.
 - **Add Inline Note...** (`Alt+Shift+I`) attaches a note to the selected text,
   or to the current line if nothing is selected. The **Note on** line at the
   top shows the start of that text, so you can check you are in the right
-  place. Type the note and choose Save.
+  place. Type the note and choose OK.
 - **Next Inline Note** (`Alt+Shift+J`) and **Previous Inline Note**
   (`Alt+Shift+K`) move to the next or previous noted text, and QUILL reads the
   note.

@@ -8,6 +8,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [3.2.5]
 
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
+- **Build 2: one rule for which place you hear about.** Every command in the
+  Weather and AI menus is about the place you are showing. Before, Tropical
+  Storms, Recent Rain and Weather Brief were, while Next Few Hours, Weather
+  Around Me, the other Forecast Sources, Watch This Place, Should I Go Out?
+  and the past-weather windows used your primary place. Quick Weather still
+  follows your primary place.
+- **Build 2: every Weather and Places row is in the Command Palette.** Recent
+  Rain, Flood Risk, Storms Nearby, Weather Brief, Check Coastal Water Levels,
+  Check Aurora, NOAA Weather Radio and the Places commands were missing.
+- **Build 2: turning off an area hides all of it.** With NOAA Weather Radio off
+  in Customize Features, **NOAA Weather Radio...** goes too. With Alert
+  Monitoring off, its rows leave the Command Palette as well.
+- **Build 2: OK instead of Save.** Settings, Alert Choices and Customize Features
+  end in **OK** and **Cancel**. OK keeps your choices, as Save did.
+- **Build 2: closing a window no longer says "Exited".** Quill Weather said the
+  name of each window as it opened and closed, on top of your screen reader. Now
+  your screen reader alone says where you are.
+- **Build 2: a smaller installer.** It no longer carries the Codex and GitHub
+  Copilot engines, which Quill Weather never offered.
 - **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** Quill Weather moves up from wxPython
   4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
   has moved and your settings carry over.

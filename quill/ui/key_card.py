@@ -67,13 +67,14 @@ def open_key_card(
     candidates: Iterable[Path],
     *,
     app_name: str,
+    standalone_folder: str,
     announce: Callable[[str], None],
     open_url: Callable[[str], bool] | None = None,
 ) -> Path | None:
     """Open the first card in *candidates* that exists; the path opened, or None.
 
     Silent when it opens (the reader announces the browser); a sentence when
-    the card is missing or the browser does not start.
+    the card is missing and its web page opens instead, or no browser starts.
     """
     for candidate in candidates:
         try:
@@ -82,7 +83,10 @@ def open_key_card(
         except OSError:
             continue
     else:
-        announce(f"The {app_name} key card is not in this copy. Reinstalling puts it back.")
+        from quill.core.online_docs import open_online
+
+        title = f"The {app_name} key card"
+        open_online(standalone_folder, KEY_CARD_STEM, title, announce, open_url)
         return None
     if not (open_url or webbrowser.open)(candidate.as_uri()):
         announce(f"Could not open a browser. The {app_name} key card is at {candidate}")
@@ -97,6 +101,7 @@ def open_shell_key_card(shell: object, standalone_folder: str, app_name: str) ->
     return open_key_card(
         key_card_candidates(app_folders(), standalone_folder),
         app_name=app_name,
+        standalone_folder=standalone_folder,
         announce=shell._announce,  # type: ignore[attr-defined]
     )
 

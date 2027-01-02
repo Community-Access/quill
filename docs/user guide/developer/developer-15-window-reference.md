@@ -151,7 +151,7 @@ Opened by **Edit as Text...** in Commands Allowed in This Project. Chapter 5.
   starts here, on the first line.
 - **Your organization's rules** (read-only text): only when your organization
   set some. One sentence to a rule.
-- **Save** (button): checks every line and saves. If a line is not a rule,
+- **OK** (button): checks every line and saves. If a line is not a rule,
   the **Rules Not Saved** message names it by line number, nothing is saved,
   and the caret goes to the first such line.
 - **Cancel** (button): closes the window and keeps the rules as they were.

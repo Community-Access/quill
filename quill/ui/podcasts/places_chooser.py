@@ -93,7 +93,7 @@ class PlacesChooser:
         root.Add(buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         closing = wx.BoxSizer(wx.HORIZONTAL)
         closing.AddStretchSpacer(1)
-        ok = wx.Button(self.dialog, wx.ID_OK, label="Save")
+        ok = wx.Button(self.dialog, wx.ID_OK, label="OK")
         ok.SetHelpText("Keeps this order and these names in the main window.")
         cancel = wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel")
         cancel.SetHelpText("Closes this window without saving; nothing you changed here is kept.")
@@ -103,7 +103,7 @@ class PlacesChooser:
         self.dialog.SetSizer(root)
         self.dialog.SetSize(dip_size(self.dialog, 520, 420))
         apply_modal_ids(
-            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="Save", cancel_id=wx.ID_CANCEL
+            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="OK", cancel_id=wx.ID_CANCEL
         )
         self._names: dict[str, str] = {}
         self._fill(keep=0)

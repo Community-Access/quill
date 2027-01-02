@@ -71,18 +71,31 @@ class WeatherMoreMixin:
         """The "Data feeds" section for Alert Feed Status."""
         return list(self._weather_data_health().status_lines(time.time()))
 
-    def _weather_primary_place(self) -> tuple[Any, Any] | None:
-        """(location, settings) for the primary place, or None after offering Add."""
+    def _weather_place_showing(self, store: Any) -> Any:
+        """The one place rule: every Weather command answers for the place being
+        shown. A host that shows none (this default) answers for the primary place.
+        Quick Weather alone always follows the primary place."""
+        return store.primary()
+
+    def _weather_asked_place(self) -> tuple[Any, Any] | None:
+        """(location, settings) for the place showing, or None after offering Add."""
         from quill.core.weather import locations as loc_store
         from quill.core.weather import settings as settings_mod
 
         data_dir = self._weather_data_dir()
-        location = loc_store.load_locations(data_dir).primary()
+        location = self._weather_place_showing(loc_store.load_locations(data_dir))
         if location is None:
             self._announce("No weather location yet. Opening Add Location.")
             self.open_weather_add_location()
             return None
         return location, settings_mod.load_settings(data_dir)
+
+    def _weather_place_showing_id(self) -> str:
+        """Its id, for a window with a place box of its own; "" when there is none."""
+        from quill.core.weather import locations as loc_store
+
+        place = self._weather_place_showing(loc_store.load_locations(self._weather_data_dir()))
+        return "" if place is None else str(place.id)
 
     def _weather_settings_metric(self) -> bool:
         from quill.core.weather import settings as settings_mod
@@ -104,7 +117,7 @@ class WeatherMoreMixin:
     def weather_around_me(self) -> None:
         if self._weather_blocked_in_safe_mode():
             return
-        place = self._weather_primary_place()
+        place = self._weather_asked_place()
         if place is None:
             return
         location, settings = place
@@ -167,7 +180,7 @@ class WeatherMoreMixin:
         """Speak rain starting soon, the four-hour glance and the daylight change."""
         if self._weather_blocked_in_safe_mode():
             return
-        place = self._weather_primary_place()
+        place = self._weather_asked_place()
         if place is None:
             return
         location, settings = place
@@ -206,6 +219,7 @@ class WeatherMoreMixin:
             announce_cb=self._announce,
             health=self._weather_data_health(),
             on_health_changed=self._weather_data_health_save,
+            place_id=self._weather_place_showing_id(),
             open_day=lambda place_id, day: self.open_weather_past_date(
                 place_id=place_id, start=day
             ),
@@ -215,6 +229,7 @@ class WeatherMoreMixin:
         """Weather on a Past Date: type a date, then move a day, week, month or year."""
         if self._weather_blocked_in_safe_mode():
             return
+        place_id = place_id or self._weather_place_showing_id()
         from quill.ui.weather.past_date_dialog import PastDateDialog
 
         PastDateDialog(

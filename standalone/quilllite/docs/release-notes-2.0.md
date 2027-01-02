@@ -962,7 +962,7 @@ lesson, "Your first project task", is waiting in Help > Tutorials.
 ## Choosing how much QUILL Lite has
 
 **Tools > Customize Features** (**Ctrl+Alt+F10**) has five profiles and 27
-separate switches. Choose a profile and press **Save**. It changes the menus
+separate switches. Choose a profile and press **OK**. It changes the menus
 too: what it switches off leaves its menu, and its keys stop working. Nothing is
 lost. Choose another profile, or check one switch, and it comes back.
 
@@ -995,7 +995,7 @@ Notepad turns all four off. Snippets now goes with the clip library, Word
 Prediction with the dictionary, and Replace Jobs with Matches.
 
 **Already using Notepad or WordPad?** The four new switches start on for you.
-Choose the profile again and press **Save** to get the shorter menus. Snippets,
+Choose the profile again and press **OK** to get the shorter menus. Snippets,
 Word Prediction and Replace Jobs leave at once, because their areas are off in
 those profiles.
 

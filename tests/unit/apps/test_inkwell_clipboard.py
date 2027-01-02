@@ -213,15 +213,28 @@ def test_off_nothing_listens_and_no_key_is_taken(inkwell, hotkeys) -> None:
     assert hotkeys[0] == {}
 
 
-def test_turning_on_listens_and_takes_keys_except_quills_own(inkwell, hotkeys) -> None:
+def test_turning_on_listens_and_takes_eight_keys_and_refuses_none(inkwell, hotkeys) -> None:
     _turn_on(inkwell)
     assert inkwell.watcher.started == 1
     taken = set(hotkeys[0].values())
     assert "Alt+Shift+1" in taken and "Alt+Shift+8" in taken
     assert "Alt+Shift+9" not in taken and "Alt+Shift+0" not in taken
-    refused = {clash.chord for clash in inkwell.clipboard_key_clashes()}
-    assert {"Alt+Shift+9", "Alt+Shift+0"} <= refused
-    assert all(ANOTHER_PROGRAM in clash.sentence for clash in inkwell.clipboard_key_clashes())
+    assert inkwell.clipboard_key_clashes() == []  # so turning it on reports no problem
+
+
+def test_the_user_guide_opens_from_help(inkwell, monkeypatch) -> None:
+    import webbrowser
+
+    import wx
+
+    opened: list[str] = []
+    monkeypatch.setattr(webbrowser, "open", lambda url: bool(opened.append(url)) or True)
+    bar = inkwell.frame.GetMenuBar()
+    menu = bar.GetMenu(bar.FindMenu("Help"))
+    (row,) = [i for i in menu.GetMenuItems() if i.GetItemLabel() == "User &Guide\tShift+F1"]
+    event = wx.CommandEvent(wx.EVT_MENU.typeId, row.GetId())
+    inkwell.frame.ProcessEvent(event)
+    assert len(opened) == 1 and opened[0].endswith("/standalone/inkwell/docs/userguide.html")
 
 
 def test_a_key_windows_refuses_is_another_programs(inkwell, hotkeys) -> None:
@@ -465,7 +478,11 @@ def test_the_keys_page_rows_say_none_and_why_a_key_was_not_set(inkwell) -> None:
     _turn_on(inkwell)
     rows = dict(key_rows(inkwell._clip_service.config, inkwell.clipboard_key_clashes()))
     assert rows["clipboard.paste_recent_1"].endswith("Alt+Shift+1")
-    assert "not set" in rows["clipboard.paste_recent_9"]
+    assert rows["clipboard.paste_recent_9"].endswith(": None")
+    config = inkwell._clip_service.config
+    clash = KeyClash("clipboard.paste_recent_9", "Alt+Shift+9", ClashKind.ANOTHER_PROGRAM, "x")
+    chosen = config.with_changes(recent_keys=(*config.recent_keys[:8], "Alt+Shift+9", ""))
+    assert "not set" in dict(key_rows(chosen, [clash]))["clipboard.paste_recent_9"]
     assert rows["clipboard.slot_paste_1"].endswith(": None")
 
 

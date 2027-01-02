@@ -27,6 +27,7 @@ __all__ = [
     "set_text",
     "size_for_reading",
     "sync_choice",
+    "sync_place",
 ]
 
 
@@ -37,6 +38,14 @@ def sync_choice(choice: Any, labels: list[str], index: int) -> None:
         choice.Set(labels)
     if index >= 0 and choice.GetSelection() != index:
         choice.SetSelection(index)
+
+
+def sync_place(center: Any) -> None:
+    """Show the place the window was opened on or last moved to, else the primary."""
+    store = center._store
+    place = store.find(center._place_id) or store.primary()
+    index = store.locations.index(place) if place is not None else -1
+    sync_choice(center._location_choice, [loc.label for loc in store.locations], index)
 
 
 def set_text(box: Any, text: str) -> None:

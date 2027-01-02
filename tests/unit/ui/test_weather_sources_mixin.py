@@ -35,7 +35,7 @@ class Host(mod.WeatherSourcesMixin):
     def _weather_blocked_in_safe_mode(self) -> bool:
         return self._blocked
 
-    def _weather_primary_place(self) -> tuple[Any, Any] | None:
+    def _weather_asked_place(self) -> tuple[Any, Any] | None:
         return PLACE, WeatherSettings()
 
     def _weather_in_background(self, name: str, work: Any, done: Any) -> None:

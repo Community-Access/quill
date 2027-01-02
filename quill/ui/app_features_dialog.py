@@ -110,7 +110,7 @@ _PROFILE_HELP = (
     "A named starting point. Choosing one checks and unchecks every box below "
     "straight away, and Custom puts them back to how you found them. After that "
     "the boxes are the truth, so you can change any one of them without having "
-    "to leave the profile first. Nothing is saved until you press Save."
+    "to leave the profile first. Nothing is saved until you press OK."
 )
 
 #: Lines of the read-only impact box. Tall enough for the longest shipped
@@ -251,7 +251,7 @@ class AppFeaturesDialog:
         btn_row.AddStretchSpacer()
         # No access key on either: Enter and Escape already serve them, and
         # every letter they give up resolves a collision elsewhere (GATE-14).
-        ok = wx.Button(self.dialog, wx.ID_OK, "Save")
+        ok = wx.Button(self.dialog, wx.ID_OK, "OK")
         btn_row.Add(ok, 0, wx.RIGHT, 6)
         btn_row.Add(wx.Button(self.dialog, wx.ID_CANCEL, "Cancel"))
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 12)
@@ -478,7 +478,7 @@ class AppFeaturesDialog:
         # nobody which one.
         self._announce(
             profile_summary(profile, self._areas, self._setting_words())
-            + " Nothing is saved until you press Save."
+            + " Nothing is saved until you press OK."
         )
 
     def _restore_opening_areas(self) -> None:
@@ -489,7 +489,7 @@ class AppFeaturesDialog:
         self._show_profile_description()
         self._announce(
             "Custom: your own mix, as you had it when this window opened. "
-            "Nothing is saved until you press Save."
+            "Nothing is saved until you press OK."
         )
 
     def _show_profile_description(self) -> None:
@@ -583,7 +583,7 @@ class AppFeaturesDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=self._wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=self._wx.ID_CANCEL,
             cancel_label="Cancel",
         )

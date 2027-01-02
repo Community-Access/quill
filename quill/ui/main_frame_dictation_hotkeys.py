@@ -197,7 +197,7 @@ class DictationHotkeysMixin(WindowsDictationCommandsMixin):
         apply_modal_ids(
             dialog,
             affirmative_id=wx.ID_OK,
-            affirmative_label="&Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
             cancel_label="Cancel",
         )

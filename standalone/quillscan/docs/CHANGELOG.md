@@ -4,6 +4,8 @@
 
 ### Added
 
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
 - **Check exactly the pages and photos you want.** **Batch > Read selected
   pages**, **File > Save all text**, **File > Export > Export selected page
   images** and **Scan > From your phone > Connected phone photos** use a list of
@@ -15,15 +17,23 @@
   **Scan > Experimental Features**. **Ctrl+Alt+B** reads up to ten cards from the
   flatbed or a page, on this computer, and suggests a contact for each. Review
   each one, see what Scan read (Alt+R), turn or rescan the card, undo, add its
-  back, then verify or skip it. **Ctrl+S** saves vCard 3.0 or 4.0 files and never
-  replaces a file. Nothing is sent to an AI or added to your address book.
+  back, then verify or skip it. **Ctrl+S** saves vCard 3.0 or 4.0 files, on a USB
+  stick too, and never replaces a file. Nothing is sent to an AI or added to your
+  address book.
 
 ### Changed
 
+- **Closing a window no longer says "Exited".** Your screen reader alone says
+  where you are.
+- **The installer asks first.** It shows the license, and lets you choose the
+  documentation and a desktop icon.
 - **Read selected pages reads finished pages again.** The new reading waits in
   **Read > Use the second reading**. The first reading and your corrections stay
   until you accept it. **Read all waiting pages** and background reading still
   leave finished pages alone.
+- **Save all text says what the file holds**: your corrected text and the tables
+  you reviewed. It used to say that tables were left out. Plain text (.txt) has
+  the page text only.
 - **Connected phone photos keeps your checks when you list the photos again**, for
   exactly the same photos. New photos arrive unchecked.
 - **Built on wxPython 4.4.0 (wxWidgets 3.4.0)**, up from 4.3.2. This is the
@@ -40,6 +50,9 @@
 
 ## 1.3.4
 
+This version was not released on its own. If you have 1.3.3, these changes come
+with 1.4.0.
+
 - **Install and restart now says what it is doing.** QUILL Scan closes and a small
   window titled "Updating QUILL Scan" follows the update in words and with a
   progress bar: waiting for QUILL Scan to close, preparing, closing programs,
@@ -48,9 +61,11 @@
   update before anything is changed and is offered only while that is safe;
   when it goes, one sentence says why. Close, or Escape, closes only the
   window and never stops the update. When it is done, Scan opens again and
-  says "Updated to 1.3.4."; a failed update goes back to the version you
+  says "Updated to" and the version; a failed update goes back to the version you
   had, as before, and says so. The installer runs quietly unless
-  QuillVille's Options, Show Each Installer's Full Setup Window, is on.
+  QuillVille's Options, Show Each Installer's Full Setup Window, is on. The
+  version you already have starts this window, so you first meet it when you
+  update from 1.4.0.
 - **The installer reports its progress, and a quiet first install from
   QuillVille gives you a desktop icon and leaves out the documentation.**
 
@@ -68,7 +83,7 @@
 
 - **Scan's own settings follow the Data Folder.** While the family keeps its data in a folder you chose, such as one OneDrive keeps in step, QUILL Scan's own settings live in a QUILL Scan folder inside it and move with it. The scanner, camera and paired phone, and Scan's logs, stay on each computer.
 
-- **Moving to a new computer.** **File > Back up family settings...** (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: Scan's options, reading, description, folder, page-label and tray settings, and the other apps' settings too. On the new computer, **File > Restore family settings...** (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Scan, and the settings are put back when it next starts. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Your scanned documents, caches and logs stay behind, and so do saved keys, scanner choices and the phone pairing, which belong to one computer. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+- **Moving to a new computer.** **File > Back up family settings...** (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: Scan's options, reading, description, folder, page-label and tray settings, and the other apps' settings too. On the new computer, **File > Restore family settings...** (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Scan, and the settings are put back when it next starts. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Your scanned documents, caches and logs stay behind, and so do saved keys, scanner choices and the phone pairing, which belong to one computer. The guide: https://www.quillforall.org/moving-to-a-new-computer.html
 
 - **Data folder.** **Scan > Scanning options > Data folder...** opens the family's Data Folder window, to keep the folder QUILL Scan shares with the other QUILL apps (sounds and AI choices) somewhere else, such as a folder your cloud service keeps in step between computers. The move happens the next time QUILL Scan starts.
 

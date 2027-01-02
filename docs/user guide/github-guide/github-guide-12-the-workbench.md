@@ -230,9 +230,9 @@ whether the file is the repository's own, inherited from the organization's
 
 - **Open Template...** (Enter) opens an issue or discussion form in the
   builder, with every option labelled, and anything else as text. A missing
-  community file starts from a short starter. Before **Save**, Quill GitHub checks
-  the form the way GitHub will, and each problem is named on its line. Save
-  says where the file will go, the default branch or a new branch with a pull
+  community file starts from a short starter. When you press **OK**, Quill
+  GitHub first checks the form the way GitHub will, and names each problem on
+  its line. It says where the file will go, the default branch or a new branch with a pull
   request when the branch is protected, and asks before it commits. Templates
   only take effect once they are on the default branch.
 - **New Template...** (`Ctrl+N` on Templates) makes an issue form, a

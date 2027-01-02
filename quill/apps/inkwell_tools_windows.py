@@ -344,12 +344,12 @@ class QuickNoteDialog(wx.Dialog):
         root.Add(wx.StaticText(self, label="&Note:"), 0, wx.LEFT | wx.TOP, _PAD)
         self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE)
         self.text.SetHelpText(
-            "Type your note. Save keeps it as a text file in Quill Notes in your "
+            "Type your note. OK keeps it as a text file in Quill Notes in your "
             "Documents folder, named by today's date and time, where QUILL opens it."
         )
         root.Add(self.text, 1, wx.EXPAND | wx.ALL, _PAD)
         root.Add(
-            _buttons(self, "Save", "Saves the note to Quill Notes."), 0, wx.EXPAND | wx.ALL, _PAD
+            _buttons(self, "OK", "Saves the note to Quill Notes."), 0, wx.EXPAND | wx.ALL, _PAD
         )
         self.SetSizer(root)
         self.SetSize(dip_size(self, 520, 380))

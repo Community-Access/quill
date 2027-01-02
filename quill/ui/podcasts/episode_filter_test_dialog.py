@@ -106,7 +106,7 @@ class EpisodeFilterTestDialog:
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
-        ok_btn = wx.Button(self.dialog, wx.ID_OK, "Save")
+        ok_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         ok_btn.SetHelpText(
             "Keeps this test in the rule. Nothing is applied until the filter is saved."
         )
@@ -124,7 +124,7 @@ class EpisodeFilterTestDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
             escape_id=wx.ID_CANCEL,
         )

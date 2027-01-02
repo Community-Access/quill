@@ -417,14 +417,14 @@ about, as it always was.</p>
 <p>When one command line chains several commands, each part is checked,
 and the strictest answer counts: deny beats ask, and ask beats
 allow.</p>
-<p><strong>Save</strong> (<code>Alt+S</code>, or <code>Ctrl+S</code>
-anywhere in the window) checks every line first. If a line is not a
-rule, nothing is saved: a message names each such line by its number and
-says what is wrong, and the cursor is put on the first of them.
-<strong>Cancel</strong>, or Escape, keeps the rules as they were; if you
-have typed changes, QUILL asks before it throws them away. Typing
-<code>run * allow</code> asks you to confirm, exactly as checking
-<strong>Run commands without asking</strong> does.</p>
+<p><strong>OK</strong> (or <code>Ctrl+S</code> anywhere in the window)
+checks every line first. If a line is not a rule, nothing is saved: a
+message names each such line by its number and says what is wrong, and
+the cursor is put on the first of them. <strong>Cancel</strong>, or
+Escape, keeps the rules as they were; if you have typed changes, QUILL
+asks before it throws them away. Typing <code>run * allow</code> asks
+you to confirm, exactly as checking <strong>Run commands without
+asking</strong> does.</p>
 <p>The list and the document are the same rules. A command you add in
 the list is an <code>allow</code> line here, <strong>Run commands
 without asking</strong> is the line <code>run * allow</code> at the top,

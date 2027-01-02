@@ -71,7 +71,7 @@ class AlertChoicesDialog(AlertChoicesPages, AlertChoicesPlaces):
         self._book.SetHelpText(
             "The four parts of your alert choices: Which alerts, Places, How you are "
             "told and Quiet hours. Ctrl+Tab and Ctrl+Shift+Tab move between them; "
-            "Save keeps the choices on every page."
+            "OK keeps the choices on every page."
         )
         self._book.AddPage(self._build_which(), "Which alerts")
         self._book.AddPage(self._build_places(), "Places")
@@ -81,7 +81,7 @@ class AlertChoicesDialog(AlertChoicesPages, AlertChoicesPlaces):
         root.Add(self._build_preview(), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.AddStretchSpacer()
-        ok = wx.Button(self.dialog, wx.ID_OK, "Save")
+        ok = wx.Button(self.dialog, wx.ID_OK, "OK")
         ok.SetHelpText("Save these choices and close. A sentence then says what you chose.")
         row.Add(ok, 0, wx.RIGHT, 6)
         cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
@@ -305,7 +305,7 @@ class AlertChoicesDialog(AlertChoicesPages, AlertChoicesPlaces):
         apply_modal_ids(
             self.dialog,
             affirmative_id=self._wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=self._wx.ID_CANCEL,
             cancel_label="Cancel",
         )

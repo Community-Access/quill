@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Lite -- sign-off checklist</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -1522,7 +1528,7 @@ yes leaves Sort Lines on Ctrl+S and File
 <p>Save reading as <strong>no key</strong> in the list.</p>
 </blockquote></li>
 <li>Then press <strong>Reset Everything</strong>, say yes, and
-<strong>Save</strong>. Confirm Ctrl+S saves again.</li>
+<strong>OK</strong>. Confirm Ctrl+S saves again.</li>
 <li>Fail if the prompt does not name the command, if Enter alone moves
 the key, or if the reset does not restore it.</li>
 </ul>
@@ -1533,7 +1539,7 @@ the key, or if the reset does not restore it.</li>
 palette</strong></p>
 <ul>
 <li>Do: give <strong>Tools &gt; Change Case &gt; UPPER CASE</strong> the
-key <strong>Ctrl+Alt+Shift+U</strong> and press <strong>Save</strong>.
+key <strong>Ctrl+Alt+Shift+U</strong> and press <strong>OK</strong>.
 Then open that menu and listen to the item; press
 <strong>Ctrl+F1</strong> and find the row; press
 <strong>Ctrl+Shift+P</strong> and find the command.</li>
@@ -1550,7 +1556,7 @@ everything</strong></p>
 <ul>
 <li>Do: <strong>Ctrl+Alt+F10</strong>. Type <code>curly quotes</code>.
 Then clear the box, choose the <strong>Notepad</strong> profile, press
-<strong>Use Profile</strong>, and press <strong>Save</strong>.</li>
+<strong>Use Profile</strong>, and press <strong>OK</strong>.</li>
 <li>Pass: typing narrows the list to Autocorrect (it matches what the
 feature <em>does</em>, not only its name) and the count is announced;
 Use Profile announces how many features are on and that nothing is saved

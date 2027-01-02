@@ -317,7 +317,7 @@ document**, so it comes back when you reopen the file.
 **Do this**
 1. Press **Alt+Shift+I**, or **Navigate menu ▸ Sticky Notes ▸** the inline-note
    command.
-2. In the note dialog, type **`Check this figure`**; activate **Save**.
+2. In the note dialog, type **`Check this figure`**; activate **OK**.
 
 **You should see and hear**
 - The dialog is labelled and keyboard-complete. On Save, QUILL announces
@@ -386,7 +386,7 @@ hear it — walking your notes in order.
 **Do this**
 1. Press **Alt+Shift+H** once — listen.
 2. Press **Alt+Shift+H twice in quick succession** (within about half a second).
-3. In the editor dialog, change the text and **Save** — or use **Delete** — then
+3. In the editor dialog, change the text and **OK** — or use **Delete** — then
    run NOTE-04 again to confirm.
 
 **You should see and hear**

@@ -66,6 +66,7 @@ def open_picker(host):
             before[2],
             playing=controller.is_playing(),
             active=getattr(controller, "_checked_plan", None) is not None,
+            announce=host._announce,
         )
         if result is None:
             return

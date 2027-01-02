@@ -156,7 +156,7 @@ class ListSettingDialog:
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.AddStretchSpacer()
-        ok_btn = wx.Button(self.dialog, wx.ID_OK, "Save")
+        ok_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         ok_btn.SetHelpText("Saves this list for this podcast only.")
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel_btn.SetHelpText("Leaves the list exactly as it was.")
@@ -276,7 +276,7 @@ class ListSettingDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
             escape_id=wx.ID_CANCEL,
         )
