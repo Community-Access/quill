@@ -377,38 +377,12 @@ phrase went in when it is not sure.
 
 ## Programs and how well dictation works in them
 
-QUILL Transcribe is made to type into almost any program with a text field. The
-programs below are the ones we measure, by typing the same short dictation into
-each and checking that every phrase arrived exactly. **None of them has been
-measured yet**, so every row says Untested. That does not mean dictation fails
-there. Try a short sentence first, and check what was typed.
-
-- **Supported**: at least 95 out of every 100 phrases arrived exactly.
-- **Best effort**: at least half did. Dictation works, but check what was
-  typed.
-- **Unsupported**: fewer than half did.
-- **Untested**: not tried yet on that version.
-
-Programs update often, so each row says when it was checked and when it is
-due to be checked again. If a program you use behaves differently from its
-row, tell us which version you have.
+QUILL Transcribe is made to type into almost any program with a text field. Try
+a short sentence first in a program that is new to you, and check what was
+typed. If a phrase goes missing or arrives changed, tell us the program and its
+version.
 
 <!-- compatibility:start -->
-| Program | Version | Result | Phrases exact | Checked | Review by | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| Notepad | 11.2607.14.0 | Untested | - | 2026-10-15 | 2027-01-13 | The test run was interrupted before it finished, so nothing was measured yet. |
-| WordPad | - | Untested | - | 2026-10-15 | 2027-01-13 | WordPad was removed from Windows 11 in version 24H2. |
-| Microsoft Word | 16.0.20430.20146 | Untested | - | 2026-10-15 | 2027-01-13 | Installed on the test computer, not run yet. |
-| Microsoft Outlook | 16.0.20430.20146 | Untested | - | 2026-10-15 | 2027-01-13 | Installed on the test computer, not run yet. |
-| Microsoft Edge | 155.0.4283.45 | Untested | - | 2026-10-15 | 2027-01-13 | Installed on the test computer, not run yet. |
-| Google Chrome | 155.0.8059.84 | Untested | - | 2026-10-15 | 2027-01-13 | Installed on the test computer, not run yet. |
-| Mozilla Firefox | 157.0.1.583 | Untested | - | 2026-10-15 | 2027-01-13 | Installed on the test computer, not run yet. |
-| Visual Studio Code | 1.142.0.0 | Untested | - | 2026-10-15 | 2027-01-13 | Installed on the test computer, not run yet. |
-
-Each tested program was sent the same 12 phrases. A phrase counts as
-exact when the program's text, read back afterwards, grew by exactly that
-phrase. A program's own formatting, such as Word's curly quotes, and its
-own line ending are not counted as changes.
 <!-- compatibility:end -->
 
 ## Commands while dictating into other programs
@@ -2131,7 +2105,7 @@ apps it will change and writes nothing until you choose Yes.
 Caches, logs, recordings and downloads stay behind. So do passwords, keys and
 sign-ins: Windows protects them for the old computer only, so you sign in again
 on the new one. The whole story, with where each app keeps its data, is on the
-website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+website: [Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## AI: Choose Your AI and Ask
 
@@ -2139,7 +2113,7 @@ QUILL Transcribe has its own **AI** menu (Alt+A), the same one Quill Radio,
 QUILL Cast and the editors have.
 
 - **Choose Your AI** (Ctrl+Shift+F8) picks where the AI comes from: QUILL's
-  free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Arrow
+  free AI, your ChatGPT plan, GitHub Copilot or your own key. Arrow
   through the list; each row says whether it is in use, signed in or not set
   up. Enter uses the one you are on, or signs in to it.
 - **Which AI Am I Using** (Ctrl+F8) says the AI in use and its model in one
@@ -2209,8 +2183,8 @@ the proposed text before allowing changes. In Review Dictation, **Undo
 Change** (**Ctrl+Z**) restores the previous words. If you have words kept
 from another session, insert or discard them first.
 
-The task needs an AI that can run tasks: your ChatGPT plan, GitHub Copilot,
-Codex, or your own key with a model that supports tools. QUILL's free AI cannot
+The task needs an AI that can run tasks: your ChatGPT plan, GitHub Copilot
+or your own key with a model that supports tools. QUILL's free AI cannot
 run it. With a different AI selected, you can switch before starting.
 
 ## Safe Mode

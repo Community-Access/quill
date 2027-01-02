@@ -254,13 +254,17 @@ def show(host: Any, view: str, *, explicit: bool = False) -> None:
         failed(view, error)
 
 
+def menu_choices() -> tuple[tuple[str, str], ...]:
+    """(view, title) of each Check row; Tropical Storms has its own, in Forecast Sources."""
+    return tuple((key, title) for key, title in available() if key != "tropical")
+
+
 def append_menu(host: Any, menu_bar: Any) -> None:
     """Explicit menu checks explain unsupported, no event, and unavailable."""
     import wx
 
     index = menu_bar.FindMenu("Weather")
-    choices = available()
-    choices = tuple((key, title) for key, title in choices if key != "tropical")
+    choices = menu_choices()
     if index == wx.NOT_FOUND or not choices:
         return
     menu = menu_bar.GetMenu(index)

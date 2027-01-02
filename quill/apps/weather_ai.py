@@ -8,7 +8,7 @@ Mode's refusal all come from the code every app shares.
 
 What Quill Weather *does* with AI is :class:`WeatherAiFeaturesMixin`:
 
-* **Ask** (Ctrl+Shift+8, AI > Ask...) about the forecast: the primary place's
+* **Ask** (Ctrl+Shift+8, AI > Ask...) about the forecast: the shown place's
   name -- never its coordinates -- the current conditions, the next hours, the
   forecast and the active alerts by the Weather Service's own names
   (``app_ask_context.weather_context``), read fresh for each question.
@@ -88,15 +88,23 @@ class WeatherAiFeaturesMixin:
     # -- the forecast, fetched only when asked --------------------------------- #
 
     def _weather_ai_fresh_report(self) -> Any:
-        """The forecast fetched for AI in the last ten minutes, or None."""
-        report = getattr(self, "_weather_ai_report", None)
+        """The shown place's forecast, if AI fetched it in the last ten minutes."""
+        report = self._weather_ai_shown_report()
         at = float(getattr(self, "_weather_ai_report_at", 0.0) or 0.0)
         if report is None or time.monotonic() - at > _FRESH_SECONDS:
             return None
         return report
 
+    def _weather_ai_shown_report(self) -> Any:
+        """The forecast last fetched for AI, unless another place is showing now."""
+        report = getattr(self, "_weather_ai_report", None)
+        shown = self._home_location()  # type: ignore[attr-defined]
+        if report is None or (shown is not None and report.location.id != shown.id):
+            return None
+        return report
+
     def _weather_ai_with_report(self, then: Callable[[Any], None]) -> None:
-        """Run *then* with the primary place's forecast, fetching it if it is old."""
+        """Run *then* with the shown place's forecast, fetching it if it is old."""
         report = self._weather_ai_fresh_report()
         if report is not None:
             then(report)
@@ -106,7 +114,8 @@ class WeatherAiFeaturesMixin:
         from quill.core.weather import settings as settings_mod
 
         data_dir = self._weather_data_dir()  # type: ignore[attr-defined]
-        location = loc_store.load_locations(data_dir).primary()
+        store = loc_store.load_locations(data_dir)
+        location = self._weather_place_showing(store)  # type: ignore[attr-defined]
         if location is None:
             self._announce("No weather location yet. Opening Add Location.")  # type: ignore[attr-defined]
             self.open_weather_add_location()  # type: ignore[attr-defined]
@@ -163,7 +172,7 @@ class WeatherAiMixin(WeatherAiFeaturesMixin, AppAiMixin):
     _AI_ROWS = AI_ROWS
     _AI_SUBJECT = "this forecast"
     _AI_ABOUT_FACTS = (
-        "your primary place's name, never its coordinates, the current conditions, the "
+        "the name of the place you are showing, never its coordinates, the current conditions, the "
         "next hours, the forecast and the active alerts by their official names"
     )
 
@@ -180,7 +189,7 @@ class WeatherAiMixin(WeatherAiFeaturesMixin, AppAiMixin):
 
         report = self._weather_ai_fresh_report()
         if report is None:
-            stale = getattr(self, "_weather_ai_report", None)
+            stale = self._weather_ai_shown_report()
             self._weather_ai_with_report(lambda _report: None)  # fresh for the next turn
             if stale is None:
                 return AppFacts("weather", (Fact("Forecast", "not fetched yet"),))

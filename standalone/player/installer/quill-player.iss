@@ -245,6 +245,13 @@ Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueNa
 
 #include "player-explorer-verbs.isi"
 
+[Code]
+// Setup allows only constants inside a Check parameter, so HKCU is named here.
+function ExplorerVerbIsNew(Key: String): Boolean;
+begin
+  Result := not RegKeyExists(HKCU, Key);
+end;
+
 #ifndef EnableExplorerBatch
 [InstallDelete]
 ; Remove a previously tested helper when returning to a normal installer.

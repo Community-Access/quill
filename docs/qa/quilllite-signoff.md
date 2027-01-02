@@ -834,7 +834,7 @@ person can check that pressing the key afterwards does the thing.
 - Pass: the prompt *names* File > Save rather than saying "that key is taken";
   the default answer is **No**; saying yes leaves Sort Lines on Ctrl+S and File
   > Save reading as **no key** in the list.
-- Then press **Reset Everything**, say yes, and **Save**. Confirm Ctrl+S saves
+- Then press **Reset Everything**, say yes, and **OK**. Confirm Ctrl+S saves
   again.
 - Fail if the prompt does not name the command, if Enter alone moves the key, or
   if the reset does not restore it.
@@ -842,7 +842,7 @@ person can check that pressing the key afterwards does the thing.
 
 **L-103. A rebound key reaches the menu, the F1 list and the palette**
 - Do: give **Tools > Change Case > UPPER CASE** the key **Ctrl+Alt+Shift+U** and
-  press **Save**. Then open that menu and listen to the item; press **Ctrl+F1**
+  press **OK**. Then open that menu and listen to the item; press **Ctrl+F1**
   and find the row; press **Ctrl+Shift+P** and find the command.
 - Pass: all three say **Ctrl+Alt+Shift+U**, and the key works.
 - Fail if any of the three still says the old key. Three readers of one list is
@@ -851,7 +851,7 @@ person can check that pressing the key afterwards does the thing.
 
 **L-104. Customize Features searches, and a profile sets everything**
 - Do: **Ctrl+Alt+F10**. Type `curly quotes`. Then clear the box, choose the
-  **Notepad** profile, press **Use Profile**, and press **Save**.
+  **Notepad** profile, press **Use Profile**, and press **OK**.
 - Pass: typing narrows the list to Autocorrect (it matches what the feature
   *does*, not only its name) and the count is announced; Use Profile announces
   how many features are on and that nothing is saved yet; after Save the Format

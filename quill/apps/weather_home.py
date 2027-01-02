@@ -155,6 +155,12 @@ class WeatherHomeMixin(WeatherHomePlacesMixin, WeatherViewMixin):
         places = getattr(self, "_home_places", [])
         return places[index] if 0 <= index < len(places) else None
 
+    def _weather_place_showing(self, store: Any) -> Any:
+        """The place in the Location box, as *store* has it; the primary place until
+        the window has one. What every Weather command but Quick Weather answers for."""
+        shown = self._home_location()
+        return (store.find(shown.id) if shown is not None else None) or store.primary()
+
     def _home_on_choice(self) -> None:
         """Arrowed in the Location box: the reader said the place, so only fetch."""
         self._home_rows_check()
@@ -537,7 +543,9 @@ class WeatherHomeMixin(WeatherHomePlacesMixin, WeatherViewMixin):
         self._home_rows_check()
 
     def _home_rows_check(self) -> None:
-        """Mark the row of the place showing, and only that one (none past nine)."""
+        """Mark the row of the place showing, and only that one (none past nine),
+        and say on Watch This Place whether that place is watched."""
+        self._sync_weather_watch_item()  # type: ignore[attr-defined]
         menu = getattr(self, "_places_menu", None)
         if menu is None:
             return

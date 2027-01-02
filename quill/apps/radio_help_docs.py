@@ -17,7 +17,7 @@ from quill.ui.whats_new import CHANGELOG_MENU_LABEL
 #: Which document each Help-menu item opens, by its file stem.
 DOC_TITLES: dict[str, str] = {
     "userguide": "Quill Radio User Guide",
-    "release-notes-4.0": "Quill Radio Release Notes",
+    "release-notes-4.1": "Quill Radio Release Notes",
     "prd": "Quill Radio Product Requirements",
     "tutorials": "Quill Radio Tutorials",
 }
@@ -117,7 +117,7 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     frame.Bind(wx.EVT_MENU, lambda _e: open_key_card(host), id=ids["card"])
     for name, stem in (
         ("guide", "userguide"),
-        ("notes", "release-notes-4.0"),
+        ("notes", "release-notes-4.1"),
         ("prd", "prd"),
     ):
         frame.Bind(wx.EVT_MENU, lambda _e, s=stem: open_doc(host, s), id=ids[name])

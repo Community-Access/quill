@@ -101,7 +101,7 @@ class SingleSettingDialog:
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
-        ok_btn = wx.Button(self.dialog, wx.ID_OK, "&Save")
+        ok_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         ok_btn.SetHelpText("Applies this setting to this podcast only.")
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel_btn.SetHelpText("Leaves the setting as it was.")
@@ -113,7 +113,7 @@ class SingleSettingDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
             escape_id=wx.ID_CANCEL,
         )

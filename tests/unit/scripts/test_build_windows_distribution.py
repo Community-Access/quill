@@ -409,13 +409,13 @@ def test_build_inno_setup_script_mentions_portable_bundle() -> None:
     # The dead "aiassistant" component (no [Files] payload) was removed; the
     # Writing Assistant ships with the core bundle, not as a toggle.
     assert "aiassistant" not in script
-    # PRD 10.2.x footprint unbundle: NO optional components remain. Pandoc,
-    # Piper, Node.js, the braille pack, whisper.cpp, Kokoro, DECtalk, and
-    # eSpeak-NG all download on demand, so the installer has no [Types] or
-    # [Components] section and no component/setup-type selection page at all.
-    assert "\n[Types]\n" not in script
-    assert "\n[Components]\n" not in script
-    assert "WizardIsComponentSelected" not in script
+    # PRD 10.2.x footprint unbundle: Pandoc, Piper, Node.js, the braille pack,
+    # whisper.cpp, Kokoro, DECtalk, and eSpeak-NG all download on demand. The
+    # documentation is the one choice, a checkbox as in every family installer
+    # (owner, 2027-01-01); components-as-tasks.isi keeps the page away.
+    components = script.split("\n[Components]\n", 1)[1].split("\n[", 1)[0]
+    assert re.findall(r'^Name: "([^"]+)"', components, re.MULTILINE) == ["main", "docs"]
+    assert '#include "components-as-tasks.isi"' in script
     assert "wpSelectComponents" not in script
     assert "ShouldSkipPage" not in script
     # No component definitions or [Files] gates for any optional tool.

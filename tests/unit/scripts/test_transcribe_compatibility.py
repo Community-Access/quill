@@ -69,9 +69,15 @@ def test_an_interrupted_run_shows_no_count_and_no_reason_in_the_guide() -> None:
         "phrases_exact": 0,
         "incomplete": "another window came to the front (msedge.exe)",
     }
-    table = script.render({"phrases": ["a"], "programs": [row]})
+    measured = {**row, "key": "word", "program": "Word", "phrases_exact": 4, "incomplete": ""}
+    table = script.render({"phrases": ["a"], "programs": [row, measured]})
     assert "| Notepad | - | Untested | - | 2026-10-15 | 2027-01-13 |" in table
     assert "msedge" not in table
+
+
+def test_no_table_until_a_program_has_been_measured() -> None:
+    script = _script()
+    assert script.render({"phrases": ["a"], "programs": [{"status": "untested"}]}) == ""
 
 
 def test_the_table_replaces_only_what_is_between_the_markers() -> None:

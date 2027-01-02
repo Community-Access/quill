@@ -157,7 +157,7 @@ def _source(relative: str) -> str:
         ("quill/ui/radio/add_station_dialog.py", 'label="Te&st"'),
         # No free letter is left on this crowded surface, so the loser gets none.
         ("quill/ui/radio/player_panel.py", 'label="Add to Favorites"'),
-        ("quill/ui/radio/caption_settings_dialog.py", 'wx.ID_OK, "Save"'),
+        ("quill/ui/radio/caption_settings_dialog.py", 'wx.ID_OK, "OK"'),
     ],
 )
 def test_collided_access_keys_were_moved(relative: str, needle: str) -> None:

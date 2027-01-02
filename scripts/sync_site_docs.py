@@ -64,7 +64,7 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # never published under either number); the 3.0 notes stay rendered and
         # reachable, they are just no longer the page Help > Release Notes and
         # the site point at.
-        "release-notes": "release-notes-4.0.html",
+        "release-notes": "release-notes-4.1.html",
         # The 3.0 announcement. Unlike ``radio-pr.html`` (the 1.0 press release,
         # deliberately left as a historical page) this one is generated from the
         # repo, so it cannot drift from the release it announces.
@@ -99,9 +99,10 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # /quillville/ page and the links QuillVille's own Help menu opens.
         "userguide": "userguide.html",
         "key-card": "key-card.html",
-        # The 1.1 notes since QuillVille 1.1.0 (2026-12-27); the 1.0 notes stay
-        # rendered and reachable beside them, as Weather's 3.0 notes do.
-        "release-notes": "release-notes-1.1.html",
+        # The plain name is always the newest notes, so its links never move. The
+        # 1.1 and 1.0 notes stay rendered and reachable beside it.
+        "release-notes": "release-notes-1.2.html",
+        "release-notes-1.1": "release-notes-1.1.html",
         "release-notes-1.0": "release-notes-1.0.html",
         "changelog": "CHANGELOG.html",
     },

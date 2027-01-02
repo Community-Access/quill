@@ -127,6 +127,8 @@ begin
     Answer := Answer + #10 + 'docs'
   else
     Answer := Answer + #10 + 'no docs';
+  if WizardForm.Visible then
+    Answer := Answer + #10 + WizardForm.Caption;
   SaveStringToFile(ExpandConstant('{{param:PROBE|}}'), Answer, False);
 end;
 """
@@ -189,6 +191,24 @@ def test_a_quiet_install_reports_every_stage_and_ends_done(probe: Path, tmp_path
     stages = [s for s in map(setup_progress.stage_for_line, lines) if s]
     assert stages[0] == setup_progress.PREPARING and stages[-1] == setup_progress.DONE
     assert setup_progress.APP in stages and setup_progress.FINISHING in stages
+
+
+@pytest.mark.parametrize("log", ["updates/setup-Quill-Radio-Setup.log", "winget.log"])
+def test_an_older_apps_update_shows_the_installing_page(
+    probe: Path, tmp_path: Path, log: str
+) -> None:
+    # The exact arguments Quill Radio 4.0.1's own updater passes: no /PROGRESSFILE.
+    answer = tmp_path / "answer.txt"
+    (tmp_path / "updates").mkdir()
+    args = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/LOG={tmp_path / log}"]
+    done = subprocess.run(
+        [str(probe), *args, f"/DIR={tmp_path / 'app'}", f"/PROBE={answer}"],
+        timeout=180,
+        check=False,
+    )
+    assert done.returncode == 0
+    shown = answer.read_text(encoding="utf-8").split("\n")[2:]
+    assert shown == (["Updating Progress Probe"] if log.startswith("updates") else [])
 
 
 def test_a_first_install_takes_the_owners_defaults(probe: Path, tmp_path: Path) -> None:

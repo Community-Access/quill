@@ -43,7 +43,7 @@ def _error_text(exc: BaseException) -> str:
 
 
 class _Sheet:
-    """A dialog with Save and Cancel at the bottom; subclasses fill :meth:`body`."""
+    """A dialog with OK and Cancel at the bottom; subclasses fill :meth:`body`."""
 
     title = "Sheet"
 
@@ -63,7 +63,7 @@ class _Sheet:
         self.problem.SetName("Sheet problem")
         self.root.Add(self.problem, 0, wx.EXPAND | wx.ALL, 8)
         buttons = wx.StdDialogButtonSizer()
-        save = wx.Button(self.dialog, wx.ID_OK, "Save")
+        save = wx.Button(self.dialog, wx.ID_OK, "OK")
         save.SetHelpText("Ask, then commit this file to GitHub.")
         cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel.SetHelpText("Close without saving anything.")

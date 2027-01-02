@@ -3088,7 +3088,7 @@ Signed in, a release's context menu has:
 - **Edit Release...** opens **Edit Release** and the tag, with **Release
   name:** (`Alt+N`), **Release notes:** (`Alt+O`), **Draft (not published
   yet)** (`Alt+D`) and **Pre-release** (`Alt+P`). To publish a draft, uncheck
-  Draft and press **Save**. Quill GitHub asks first, because publishing notifies
+  Draft and press **OK**. Quill GitHub asks first, because publishing notifies
   everyone watching the repository and makes the release public. What you
   hear afterwards is built from GitHub's reply, so a publish GitHub did not do
   is never reported as done.
@@ -3229,7 +3229,7 @@ directories, how often, the day, time and time zone, the most open pull
 requests and the target branch. Groups, ignore rules and registries are kept
 as they are and counted on the row. **What Dependabot would say** lists what
 it would refuse, such as two entries for the same ecosystem and folder, and
-Save refuses while any is listed. When the file is missing, the row starts
+OK refuses while any is listed. When the file is missing, the row starts
 one that keeps the repository's actions up to date.
 
 On a pull request Dependabot opened, **Dependabot Commands...** lists its
@@ -5412,9 +5412,9 @@ whether the file is the repository's own, inherited from the organization's
 
 - **Open Template...** (Enter) opens an issue or discussion form in the
   builder, with every option labelled, and anything else as text. A missing
-  community file starts from a short starter. Before **Save**, Quill GitHub checks
-  the form the way GitHub will, and each problem is named on its line. Save
-  says where the file will go, the default branch or a new branch with a pull
+  community file starts from a short starter. When you press **OK**, Quill
+  GitHub first checks the form the way GitHub will, and names each problem on
+  its line. It says where the file will go, the default branch or a new branch with a pull
   request when the branch is protected, and asks before it commits. Templates
   only take effect once they are on the default branch.
 - **New Template...** (`Ctrl+N` on Templates) makes an issue form, a

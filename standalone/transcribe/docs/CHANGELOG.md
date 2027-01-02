@@ -369,11 +369,6 @@ Quill Inkwell.
   not type".
 - **Resume in This Field**, from the window or the tray: choosing it again
   cancels the wait, and says your words are still held.
-- **Programs it has been tested with.** A new section of the user guide lists
-  Notepad, WordPad, Word, Outlook, Edge, Chrome, Firefox and Visual Studio
-  Code, each marked supported, best effort, unsupported or untested, with the
-  version and the day it was checked. So far every row says untested: a
-  program that was not tried is never listed as unsupported.
 
 ### What you hear, and what is typed
 

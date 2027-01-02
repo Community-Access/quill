@@ -24,19 +24,17 @@ class ClassicGuideDialog(wx.Dialog):
         root.Add(wx.StaticText(self, label="&Search commands:"), 0, wx.ALL, 6)
         self.query = wx.TextCtrl(self, name="Search commands")
         set_accessible_name(self.query, "Search commands")
-        self.query.SetHelpText("Type a key, command, or window name to filter the reference.")
+        self.query.SetHelpText("Type a key, a command or a window name to shorten the list.")
         root.Add(self.query, 0, wx.EXPAND | wx.ALL, 6)
-        self.all = wx.CheckBox(self, label="Show &all window contexts")
+        self.all = wx.CheckBox(self, label="Show keys for &all windows")
         self.all.SetValue(all_contexts)
-        self.all.SetHelpText(
-            "Unchecked: show commands that apply here; checked: include every window."
-        )
+        self.all.SetHelpText("Check this to list the keys for every window, not only this one.")
         root.Add(self.all, 0, wx.ALL, 6)
         root.Add(wx.StaticText(self, label="Matching &commands:"), 0, wx.ALL, 6)
         self.results = wx.ListBox(self, name="Matching commands", size=self.FromDIP((540, 230)))
         set_accessible_name(self.results, "Matching commands")
         self.results.SetHelpText(
-            "Arrow through results. Each row gives the effective key, action and window."
+            "Arrow through the list. Each row gives the key, what it does and the window."
         )
         root.Add(self.results, 1, wx.EXPAND | wx.ALL, 6)
         self.count = wx.StaticText(self, label="")

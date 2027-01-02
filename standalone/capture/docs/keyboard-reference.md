@@ -76,7 +76,7 @@ Each button has its own Alt key, on its own tab. A button that does not apply ri
 - **Help > Changelog (Alt+Shift+F12):** every version's changes, from your copy or from quillforall.org.
 - **Check for updates:** check the Capture channel without silently installing anything.
 - **Menu commands without a key:** File has **Save a copy**, **Cancel save** (Escape while saving), **Open save folder** and **Exit**. View has **Recording details**, **Options** (Alt+O), **Minimize to system tray** and **System tray preferences**. Recording has **Focus capture sources**, **Announce recording status**, and separate **Hide screen picture** and **Show screen picture**. Help has **Repeat last announcement**. All of them are also in the command palette.
-- **In Global Recording Shortcuts:** **Assign** (Alt+A), **Clear** (Alt+L), **Save** (Alt+S).
+- **In Global Recording Shortcuts:** **Assign** (Alt+A), **Clear** (Alt+L), **OK**.
 - **In Check Camera Framing:** **The camera gives a mirror image** (Alt+M), and Escape to close.
 - **In Capture Device Visibility** (Preferences > Devices > **Manage hidden devices**): arrow to a device, then **Space**, **Shift+F10** or the **Menu** key hides or shows it in Capture.
 

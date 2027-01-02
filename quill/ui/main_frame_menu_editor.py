@@ -36,7 +36,7 @@ class MenuEditorMixin:
         Factory Defaults (MENU-5).
 
         Edits are made on a working copy and only persisted when the person
-        chooses Save, so Cancel always leaves the live menus untouched.
+        chooses OK, so Cancel always leaves the live menus untouched.
         """
         wx = self._wx
         default_keys = [key for key, _ in _TOP_MENU_DEFS]
@@ -86,7 +86,7 @@ class MenuEditorMixin:
                     dialog,
                     label=(
                         "Customize top-level menus and menu items. "
-                        "Changes apply when you choose Save."
+                        "Changes apply when you choose OK."
                     ),
                 ),
                 0,
@@ -128,8 +128,7 @@ class MenuEditorMixin:
                 outer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
             ok_button = dialog.FindWindow(wx.ID_OK)
             if ok_button is not None:
-                # No access key: S belongs to Show/Hide here; Save answers Enter (#4690/27).
-                ok_button.SetLabel("Save")
+                ok_button.SetLabel("OK")
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
             dialog.SetSizer(outer)
             dialog.CentreOnParent()
@@ -292,7 +291,7 @@ class MenuEditorMixin:
             _refresh()
             for refresh_other_tab in reset_listeners or ():
                 refresh_other_tab()
-            self._set_status("Menus reset to factory defaults. Choose Save to apply.")
+            self._set_status("Menus reset to factory defaults. Choose OK to apply.")
 
         up_btn.Bind(wx.EVT_BUTTON, _on_up)
         down_btn.Bind(wx.EVT_BUTTON, _on_down)

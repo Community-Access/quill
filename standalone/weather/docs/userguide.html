@@ -686,9 +686,12 @@ move to the next or previous saved place, round the list, and say
 <li><strong>Alt+1</strong> to <strong>Alt+9</strong> go straight to the
 first nine places.</li>
 </ul>
-<p>Looking at a place never changes your <strong>primary place</strong>,
-the one Quick Weather follows. Every saved place is watched for alerts
-either way.</p>
+<p><strong>Which place a command uses.</strong> A Weather or AI command
+that is about one place uses the place you are showing. Only
+<strong>Quick Weather</strong> is different: it always tells you about
+your <strong>primary place</strong>, whichever place is showing. Looking
+at a place never changes your primary place, and every saved place is
+watched for alerts.</p>
 <p>The <strong>Places</strong> menu (Alt+P) holds:</p>
 <ul>
 <li><strong>Next Place</strong> (Ctrl+PgDn) and <strong>Previous
@@ -813,7 +816,7 @@ Customize Features.</li>
 place. It is a submenu with one row per saved place, each with a check
 mark when that place is watched. Choosing a row switches that place on
 or off, the same as <strong>Weather &gt; Watch This Place</strong> does
-for your primary place, and says a sentence like “Watching 2 of 3
+for the place you are showing, and says a sentence like “Watching 2 of 3
 places.”</li>
 <li><strong>Exit Quill Weather</strong> (Alt+E) – quits for real.</li>
 </ol>
@@ -998,9 +1001,9 @@ four pages – <strong>Which alerts</strong>, <strong>Places</strong>,
 <strong>How you are told</strong> and <strong>Quiet hours</strong> –
 and, below them, a <strong>Preview</strong> box with a
 <strong>Preview</strong> button and a <strong>Test Alert</strong>
-button, then <strong>Save</strong> and <strong>Cancel</strong>. Press
+button, then <strong>OK</strong> and <strong>Cancel</strong>. Press
 Ctrl+Tab to move between pages. The first two pages scroll when the
-window is small. Nothing is kept until you press <strong>Save</strong>;
+window is small. Nothing is kept until you press <strong>OK</strong>;
 Escape or <strong>Cancel</strong> throws your changes away. To change
 what you are told about:</p>
 <ol type="1">
@@ -1037,12 +1040,11 @@ severity.</li>
 checked unless you really want your other choices to be able to hide an
 Extreme alert. Unchecking it asks first, “Stop always telling you about
 Extreme alerts?”, with No as the default.</li>
-<li>Press <strong>Save</strong>. Quill Weather says one sentence, such
-as “Watching 3 of 5 places. Cabin is snoozed until 6 PM. Telling you
-about tornado, severe thunderstorm and flash flood warnings, and
-anything Extreme.” If the data folder cannot be written, it says “Alert
-choices were not saved” and the window stays open with your choices in
-it.</li>
+<li>Press <strong>OK</strong>. Quill Weather says one sentence, such as
+“Watching 3 of 5 places. Cabin is snoozed until 6 PM. Telling you about
+tornado, severe thunderstorm and flash flood warnings, and anything
+Extreme.” If the data folder cannot be written, it says “Alert choices
+were not saved” and the window stays open with your choices in it.</li>
 </ol>
 <p>To see what a choice would do before you rely on it, pick a
 <strong>Sample alert</strong> in the Preview box (for example Tornado
@@ -1088,10 +1090,10 @@ place.</li>
 <p>A snoozed place, or one outside its schedule, is still checked, but
 stays quiet like quiet hours. You can also switch places without opening
 the window: <strong>Weather &gt; Watch This Place</strong>
-(Ctrl+Alt+Shift+U) switches your primary place on or off and says the
-summary sentence, and the tray’s <strong>Watched Places</strong> submenu
-does it for any place. A change takes effect at once; you do not need to
-restart monitoring.</p>
+(Ctrl+Alt+Shift+U) switches the place you are showing on or off and says
+the summary sentence, and the tray’s <strong>Watched Places</strong>
+submenu does it for any place. A change takes effect at once; you do not
+need to restart monitoring.</p>
 <p><strong>How you are told.</strong> Choose how the alerts you chose
 are delivered: <strong>As before: interrupt for urgent alerts, speak the
 rest</strong>, <strong>Speak and interrupt</strong>, <strong>Speak
@@ -1129,25 +1131,25 @@ trim the app to what you use:</p>
 named “Enable Alert Monitoring” and “Enable NOAA Weather Radio”.</li>
 <li>Uncheck the areas you do not want (Space toggles the focused
 box).</li>
-<li>Press <strong>Save</strong>. Quill Weather says “Feature settings
+<li>Press <strong>OK</strong>. Quill Weather says “Feature settings
 saved. Menu changes take effect the next time you open Quill
 Weather.”</li>
 <li>Close and reopen Quill Weather. An area you turned off no longer has
-its menu items: Alert Monitoring covers Start Weather Monitoring, Pause
-Alert Checks and the tray’s Start/Stop Monitoring row; NOAA Weather
-Radio covers the two NOAA rows on the Weather menu, <strong>Find your
-Local NOAA Weather Radio Station</strong> (Ctrl+Alt+N) and
-<strong>Update NOAA Weather Radio Directory</strong> (Ctrl+Alt+Shift+N),
-and their rows in the Command Palette. Check the box again to bring them
-back. <strong>NOAA Weather Radio…</strong>, the station list at the end
-of the Weather menu, stays either way.</li>
+its menu items or its rows in the Command Palette. Alert Monitoring
+covers Start Weather Monitoring, Pause Alert Checks and the tray’s
+Start/Stop Monitoring row. NOAA Weather Radio covers three rows on the
+Weather menu: <strong>Find your Local NOAA Weather Radio
+Station</strong> (Ctrl+Alt+N), <strong>Update NOAA Weather Radio
+Directory</strong> (Ctrl+Alt+Shift+N) and <strong>NOAA Weather
+Radio…</strong>, the station list. Check the box again to bring them
+back.</li>
 </ol>
 <p><strong>Find your Local NOAA Weather Radio Station</strong> finds the
-NOAA transmitter nearest your primary place. Quill Weather has no radio
-player, so it only finds it: you hear “Finding your local NOAA Weather
-Radio station for …”, then a message names the station and tells you to
-open it in Quill Radio to listen. Quill Radio’s and QUILL’s own Weather
-menus play it (“Listen to your Local NOAA Weather Radio”).</p>
+NOAA transmitter nearest the place you are showing. Quill Weather has no
+radio player, so it only finds it: you hear “Finding your local NOAA
+Weather Radio station for …”, then a message names the station and tells
+you to open it in Quill Radio to listen. Quill Radio’s and QUILL’s own
+Weather menus play it (“Listen to your Local NOAA Weather Radio”).</p>
 <h2 id="quillins">Quillins</h2>
 <p>Quill Weather does not load <strong>Quillins</strong>, QUILL’s
 add-ons. Every alert you hear comes from the official alert services
@@ -1441,7 +1443,7 @@ QUILL Cast. A backup made in any of them restores in any other.</p>
 keys and sign-ins: Windows protects them for the old computer only, so
 you sign in again on the new one. To find out where each app keeps its
 data, see <a
-href="https://community-access.github.io/quill/moving-to-a-new-computer.html">Moving
+href="https://www.quillforall.org/moving-to-a-new-computer.html">Moving
 to a new computer</a>.</p>
 <h2 id="asking-the-ai-about-the-weather">Asking the AI about the
 weather</h2>
@@ -1505,19 +1507,19 @@ window says which AI is in use, like “AI: ChatGPT plan”. Press
 <strong>F6</strong> to enter the status bar, arrow to the AI cell, and
 press Enter to open Choose Your AI.</p>
 <p><strong>Should I Go Out?</strong> (Ctrl+Shift+G) gets the forecast
-for your primary place and asks for a plain answer: whether the next few
-hours are a good time to be outside, what to wear or bring, and a better
-time if there is one. The answer is read to you and stays in a window
-you can copy from. If there is an active alert, it comes first, word for
-word as the Weather Service wrote it. The AI is never allowed to reword
-an alert.</p>
+for the place you are showing and asks for a plain answer: whether the
+next few hours are a good time to be outside, what to wear or bring, and
+a better time if there is one. The answer is read to you and stays in a
+window you can copy from. If there is an active alert, it comes first,
+word for word as the Weather Service wrote it. The AI is never allowed
+to reword an alert.</p>
 <p><strong>Ask</strong> (Ctrl+Shift+8) opens a conversation about the
-weather. With every message go your primary place’s name, the current
-conditions, the next hours, the forecast and the names of any active
-alerts. Your place’s coordinates never go. The Quick questions list
-starts with “Do I need a coat at 5?” and “When is the rain coming?”.
-“What can I do here?” is answered from this guide’s own help, on your
-computer, and sends nothing.</p>
+weather. With every message go the name of the place you are showing,
+the current conditions, the next hours, the forecast and the names of
+any active alerts. Your place’s coordinates never go. The Quick
+questions list starts with “Do I need a coat at 5?” and “When is the
+rain coming?”. “What can I do here?” is answered from this guide’s own
+help, on your computer, and sends nothing.</p>
 <p>A few things stay the same no matter what:</p>
 <ul>
 <li>The alert watch never uses AI. Alerts are spoken exactly as
@@ -1656,9 +1658,8 @@ rather choose than type.</li>
 <li>The first location you add becomes your primary location. Add as
 many as you like and switch between them with <strong>Location</strong>
 in the main window. To make another one primary, show it and press
-<strong>Ctrl+Alt+Shift+Home</strong>. Quick Weather, Next Few Hours,
-Weather Around Me and the Forecast Sources commands report on the
-primary place, except Tropical Storms, which follows the place you are
+<strong>Ctrl+Alt+Shift+Home</strong>. Quick Weather reports on the
+primary place. Every other Weather command reports on the place you are
 showing. A new primary place in a country with its own wind unit also
 sets your wind unit, and says so: “Wind is shown in meters per second
 for this country.” (see <strong>Units</strong> under Settings).</li>
@@ -1762,11 +1763,11 @@ names its <strong>Add Location…</strong> button (Alt+A), and focus goes
 to that button.</li>
 <li>Otherwise, unless you turned <strong>Refresh automatically when the
 weather is opened</strong> off in Settings, it says “Loading weather for
-Home.” and fetches the primary place. When the report arrives it says a
-summary, unless you turned <strong>Announce a short summary when the
-weather loads</strong> off: “Weather for Home. There are 2 active
-alerts. The most urgent is a Heat Warning. 96 degrees Fahrenheit and
-clear, wind …” or “There are no active alerts.”</li>
+Home.” and fetches the place you were showing. When the report arrives
+it says a summary, unless you turned <strong>Announce a short summary
+when the weather loads</strong> off: “Weather for Home. There are 2
+active alerts. The most urgent is a Heat Warning. 96 degrees Fahrenheit
+and clear, wind …” or “There are no active alerts.”</li>
 <li>The window has, from the top: <strong>Location</strong> (Alt+L) with
 the buttons <strong>Refresh</strong> (Alt+R), <strong>Add
 Location…</strong> (Alt+A), <strong>Remove Location</strong> (Alt+M) and
@@ -2159,11 +2160,11 @@ with the credits as the last line (CSV) or the end (text).</p>
 <p><strong>Weather menu &gt; Weather History…</strong> (or
 <strong>Ctrl+Shift+T</strong>) looks up the weather of the past for any
 saved place. It needs the internet (Safe Mode shows the Safe Mode
-message instead of opening it). The window opens on the primary place
-with <strong>Place</strong> (Alt+P) and <strong>Kind of lookup</strong>
-(Alt+K). With no saved places it says “No saved places yet. Add one with
-Weather, Add Location.” and Look Up is off. Choose one of three
-kinds:</p>
+message instead of opening it). The window opens on the place you are
+showing, with <strong>Place</strong> (Alt+P) and <strong>Kind of
+lookup</strong> (Alt+K). With no saved places it says “No saved places
+yet. Add one with Weather, Add Location.” and Look Up is off. Choose one
+of three kinds:</p>
 <ul>
 <li><strong>On this day, over the years</strong> (the default): today’s
 date in each of the last N years, N being <strong>Years to look
@@ -2391,8 +2392,7 @@ are marginal (1), slight (2), enhanced (3), moderate (4) and high (5).
 could develop, not that it is happening. Weather Now mentions it only
 when some level of risk covers your place. United States only.</li>
 <li><strong>Tropical Storms</strong> (Ctrl+Alt+Shift+G): the National
-Hurricane Center’s storms that matter to the place you are
-<strong>showing</strong>, which may not be your primary one. If
+Hurricane Center’s storms that matter to the place you are showing. If
 <strong>Tropical Systems</strong> is already in Show weather, the report
 changes to it and takes focus. If not, you hear “Checking tropical
 systems for Home.” and a window opens with the answer. Positions are for
@@ -2492,8 +2492,8 @@ alert events.</li>
 <li><strong>Alert Sound</strong> – Play a sound when a new alert is
 announced, the sound file, and how many times it plays.</li>
 </ol>
-<p>Each page scrolls on its own, and <strong>Save</strong> and
-<strong>Cancel</strong> stay at the bottom. Save writes every page at
+<p>Each page scrolls on its own, and <strong>OK</strong> and
+<strong>Cancel</strong> stay at the bottom. OK writes every page at
 once, says “Weather settings saved.” and closes, and the weather report
 redraws with the new choices. Cancel or Escape changes nothing. If the
 settings file cannot be written it says “Weather settings were not

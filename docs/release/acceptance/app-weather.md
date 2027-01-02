@@ -262,7 +262,7 @@ along in the current-conditions block. This proves the toggles reach the reading
 1. From Weather Center, press the **Settings…** button (or **Weather menu ▸
    Settings…**).
 2. In the current-conditions detail list, confirm **Moon phase, moonrise and
-   moonset** is checked (it is on by default); leave it checked. **Save**.
+   moonset** is checked (it is on by default); leave it checked. **OK**.
 3. Back in Weather Center, read the **Current conditions** field again.
 
 **You should see and hear**
@@ -378,18 +378,18 @@ alert sounder (covered on its own in WEATHER-13/14). No network needed.
    open), the current-conditions detail checks, the Quick Weather include checks,
    and the **Hide these alert events** box.
 3. Change **Temperature unit** to **Celsius**, then press the default button
-   **Save**.
+   **OK**.
 4. Reopen Settings and confirm the change stuck; restore it.
 
 **You should see and hear**
 - The dialog is titled **Weather Settings**. Every control is announced with a
   meaningful name and is reachable and operable by keyboard (choices with arrows,
   spin controls with up/down, checkboxes with Space).
-- **Save** announces **"Weather settings saved."** and closes; the change is
+- **OK** announces **"Weather settings saved."** and closes; the change is
   visible on reopen and in the next reading (Celsius temperatures, changed alert
   filtering, etc.). **Escape** / **Cancel** discards changes and closes with no
   save.
-- If the settings file cannot be written (a read-only data folder), **Save**
+- If the settings file cannot be written (a read-only data folder), **OK**
   says **"Weather settings were not saved: the data folder could not be written.
   Your choices are still in this window."** and the window stays open.
 
@@ -413,7 +413,7 @@ preview, and **Use Default**. No network needed.
 2. **Tab** to **Play the alert sound this many times** and set it to **2**.
 3. **Tab** to the **Play** button and press it to preview.
 4. **Tab** to **Use Default** and press it.
-5. **Save**.
+5. **OK**.
 
 **You should see and hear**
 - The sound row exposes a read-only **Alert sound** path field (announced "Chosen
@@ -441,13 +441,13 @@ dialog in the app — the Windows file picker.
 **Do this**
 1. In the alert-sound row, press **Choose…**.
 2. In the file dialog, navigate to your `.wav` and press **Enter** (Open).
-3. Press **Play** to preview it, then **Save**.
+3. Press **Play** to preview it, then **OK**.
 
 **You should see and hear**
 - A standard Windows **Choose an alert sound** file dialog opens, filtered to
   **Sound files (\*.wav)**, fully keyboard-navigable and screen-read. On Open you
   hear **"Alert sound chosen."** and the path field shows your file. **Play** now
-  previews your file; **Save** persists it. Cancelling the file dialog leaves the
+  previews your file; **OK** persists it. Cancelling the file dialog leaves the
   prior choice untouched.
 
 **Sign off** — `[ ] Pass  [ ] Fail  [ ] Blocked  [ ] N/A`

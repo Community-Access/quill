@@ -8,6 +8,7 @@ from threading import Event
 import wx
 from PIL import Image
 
+from quill.apps.scan_text_export import save_problem
 from quill.io.scanning.card_upright import read_card_as_is
 from quill.io.scanning.card_workflow import Draft, card_reader, process_cards, selected_contacts
 from quill.io.vcard import export_contacts
@@ -34,6 +35,13 @@ MULTIPLE = {"work_phones", "mobile_phones", "faxes", "emails"}
 
 def plain(label):
     return label.replace("&", "")
+
+
+def evidence_lines(provenance):
+    """Where each suggestion came from, by the names the review's own fields have."""
+    return "\n".join(
+        f"{plain(label)}: {provenance[key]}" for key, label in FIELDS if key in provenance
+    )
 
 
 class CardReviewDialog(wx.Dialog):
@@ -223,7 +231,7 @@ class CardReviewDialog(wx.Dialog):
     def read_text(self):
         self.store()
         item = self.drafts[self.index]
-        evidence = "\n".join(f"{key}: {value}" for key, value in item.suggestion.provenance.items())
+        evidence = evidence_lines(item.suggestion.provenance)
         warnings = "\n".join(item.suggestion.warnings)
         sides = [("Front", item.reading)]
         if item.back is not None:
@@ -498,7 +506,7 @@ class CardReviewDialog(wx.Dialog):
                 f"Saved {len(contacts)} {noun}, {len(self.drafts) - len(contacts)} skipped."
             )
         except (ValueError, OSError) as error:
-            show_message_box(str(error), TITLE, wx.OK, self)
+            show_message_box(save_problem(error), TITLE, wx.OK, self)
 
     def feedback(self):
         if (

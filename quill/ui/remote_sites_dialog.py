@@ -448,7 +448,7 @@ class _SiteEditorDialog(wx.Dialog):
         apply_modal_ids(
             self,
             affirmative_id=wx.ID_OK,
-            affirmative_label="&Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
             cancel_label="&Cancel",
         )
@@ -529,7 +529,7 @@ class _SiteEditorDialog(wx.Dialog):
         # OK / Cancel (sizer with wx.EXPAND per the dialog contract).
         button_row = wx.BoxSizer(wx.HORIZONTAL)
         button_row.AddStretchSpacer(1)
-        ok = wx.Button(panel, id=wx.ID_OK, label="&Save")
+        ok = wx.Button(panel, id=wx.ID_OK, label="OK")
         cancel = wx.Button(panel, id=wx.ID_CANCEL, label="&Cancel")
         ok.SetName("Save remote site")
         cancel.SetName("Cancel")

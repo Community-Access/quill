@@ -256,10 +256,10 @@ def test_deno_is_installed_unconditionally_for_the_apps_that_play_youtube() -> N
 def test_the_ai_engines_ship_in_every_runtime_with_their_licences() -> None:
     """The Copilot runtime and codex-app-server.exe are ungated and licensed.
 
-    Every shared runtime carries both engines (codex.md section 9), so no app
-    opts in; each required file is its own entry so ISCC refuses to compile
-    without its required runtime or licence. Copilot SDK 2 needs only its pinned
-    native runtime library and the corresponding licence text.
+    Codex is packed only by the developer apps (the next test). Each
+    required file is its own entry, so ISCC refuses to compile without it.
+    Copilot SDK 2 needs only its pinned native runtime library and the
+    corresponding licence text.
     """
     source = FRAGMENT.read_text(encoding="utf-8")
     expected = {
@@ -276,9 +276,25 @@ def test_the_ai_engines_ship_in_every_runtime_with_their_licences() -> None:
             assert "skipifsourcedoesntexist" not in entry
             assert rf'DestDir: "{{code:RuntimeDir}}\tools\{tool}"' in entry
             before = source.split(marker, 1)[0]
-            assert before.count("#ifdef") == before.count("#endif"), (
-                f"{tool} must not sit inside an #ifdef: every runtime carries it"
+            opened = re.findall(r"^#(?:ifn?def .+|endif)$", before, re.M)
+            assert opened[-1] == (
+                "#ifdef ToolCodex" if tool == "codex" else "#ifndef NoAgentEngines"
             )
+
+
+def test_only_the_developer_apps_pack_codex() -> None:
+    """Codex is a coding tool (owner, 2027-01-01): 300 MB nobody else can use."""
+    wanted = {
+        "standalone/quilllite/installer/quilllite.iss",
+        "standalone/quillgithub/installer/quill-github.iss",
+    }
+    scripts = sorted((REPO / "standalone").glob("*/installer/*.iss"))
+    packing = {
+        script.relative_to(REPO).as_posix()
+        for script in scripts
+        if "#define ToolCodex" in script.read_text(encoding="utf-8-sig")
+    }
+    assert packing == wanted
 
 
 def test_no_copilot_cli_bundle_is_included_in_the_installer() -> None:

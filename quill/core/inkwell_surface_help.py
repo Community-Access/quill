@@ -357,7 +357,7 @@ PURPOSES: dict[str, str] = {
     ),
     "Choose Your AI": (
         "Choose where Quill Inkwell's AI comes from: QUILL's free AI, your ChatGPT "
-        "plan, GitHub Copilot, Codex or your own key. Quill Inkwell signs in on its "
+        "plan, GitHub Copilot or your own key. Quill Inkwell signs in on its "
         "own, as QUILL Inkwell. The list says which is in use; Enter uses the selected "
         "one or signs in to it, and Delete signs a signed-in one out."
     ),
@@ -495,7 +495,7 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     (
         "Quick Note, ",
         "A note, titled with the date and time it was started. Type it and choose "
-        "Save: it is kept as a text file in Quill Notes in your Documents folder, "
+        "OK: it is kept as a text file in Quill Notes in your Documents folder, "
         "which QUILL opens. Escape closes it without saving.",
     ),
     (

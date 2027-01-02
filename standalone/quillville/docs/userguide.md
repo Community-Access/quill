@@ -507,7 +507,7 @@ Passwords, keys and sign-ins stay behind, and you enter them again on the new
 computer. To keep two computers in step all the time, use the **Data Folder**
 option in the Preferences of QUILL, Quill Radio or QUILL Cast instead. The whole
 story, with where each app keeps its data, is on the website: [Moving to a new
-computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## Find a command, or hear a result again
 

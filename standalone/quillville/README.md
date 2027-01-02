@@ -7,9 +7,8 @@ an update, and installs, opens, updates, repairs or removes any of them. Type
 what you want to do, such as "listen to the radio" or "read a scanned letter",
 and it finds the app that does it.
 
-This is version 1.2.0. See `docs/userguide.md`, `docs/release-notes-1.1.md`
-(which covers 1.1 and 1.2) and `docs/CHANGELOG.md`; the full product
-requirements are in
+This is version 1.2.0. See `docs/userguide.md`, `docs/release-notes-1.2.md`
+and `docs/CHANGELOG.md`; the full product requirements are in
 `docs/Product Requirement Documents and Specifications/quillville-hub.md`.
 
 ## Downloads

@@ -26,8 +26,8 @@ Space, then save, play, queue, move or remove them together.
 
 ## Play Checked Chapters
 
-Ctrl+Alt+Shift+F5 plays only the chapters you check, then pauses. All of them
-start checked; Alt+L clears them. It needs a book in one file, with Plugins off.
+Ctrl+Alt+Shift+F5 plays only the chapters you check, then pauses. None
+start checked; Alt+A checks them all. It needs a book in one file, with Plugins off.
 
 ## Playlists whose files have moved
 

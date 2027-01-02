@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 12: The GitHub Workbench, place by place</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -518,12 +524,12 @@ repository, or missing.</p>
 <ul>
 <li><strong>Open Template…</strong> (Enter) opens an issue or discussion
 form in the builder, with every option labelled, and anything else as
-text. A missing community file starts from a short starter. Before
-<strong>Save</strong>, Quill GitHub checks the form the way GitHub will,
-and each problem is named on its line. Save says where the file will go,
-the default branch or a new branch with a pull request when the branch
-is protected, and asks before it commits. Templates only take effect
-once they are on the default branch.</li>
+text. A missing community file starts from a short starter. When you
+press <strong>OK</strong>, Quill GitHub first checks the form the way
+GitHub will, and names each problem on its line. It says where the file
+will go, the default branch or a new branch with a pull request when the
+branch is protected, and asks before it commits. Templates only take
+effect once they are on the default branch.</li>
 <li><strong>New Template…</strong> (<code>Ctrl+N</code> on Templates)
 makes an issue form, a discussion form, a pull request template or the
 chooser. An issue form can start from a starter (bug report, feature

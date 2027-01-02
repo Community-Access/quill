@@ -62,7 +62,9 @@ later version.
 - **Closing keeps it in the tray** while Check for Updates Automatically is on
   and Windows has a notification area, so the background check can run;
   File > Exit closes it.
-- **It offers three apps at first (owner decision, 2026-12-23).** "QuillVille
+- **It offers six apps: QUILL Cast, Perspective Meetings, QUILL Player, QUILL
+  Scan, Quill Radio and Quill Weather.** It began with three (owner decision,
+  2026-12-23): "QuillVille
   should only offer Perspective Meetings and Weather initially", and QUILL
   Player joined them the same day. The others are added back one at a time,
   after the owner has tested each in QuillVille: QUILL Scan (`quillscan`);

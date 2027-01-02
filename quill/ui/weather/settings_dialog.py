@@ -99,7 +99,7 @@ class WeatherSettingsDialog:
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         btn_row.AddStretchSpacer()
-        ok = wx.Button(dlg, wx.ID_OK, "Save")
+        ok = wx.Button(dlg, wx.ID_OK, "OK")
         ok.SetHelpText(
             "Save every setting, on every page of this window, and close it. "
             "Changes apply immediately: the weather report is drawn again with "
@@ -536,7 +536,7 @@ class WeatherSettingsDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=self._wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=self._wx.ID_CANCEL,
             cancel_label="Cancel",
         )

@@ -350,7 +350,7 @@ SURFACE_PURPOSES: dict[str, str] = {
     ),
     "Template:": (
         "Build or edit a template: its keys, its fields as a list, its source and a "
-        "preview, with the problems GitHub would report listed before Save."
+        "preview, with the problems GitHub would report listed before OK."
     ),
     "Template Chooser": (
         "Whether blank issues are allowed, the contact links, and the order the "
@@ -369,11 +369,11 @@ SURFACE_PURPOSES: dict[str, str] = {
     ),
     "Workflow Editor": (
         "A workflow file as lists: its triggers, permissions and jobs, each job's steps and "
-        "what it runs after, when the jobs run, and what GitHub would reject before Save."
+        "what it runs after, when the jobs run, and what GitHub would reject before OK."
     ),
     "Dependabot Configuration": (
         "dependabot.yml as a list of entries: each ecosystem and folder, how often, and how "
-        "many pull requests, with what Dependabot would refuse listed before Save."
+        "many pull requests, with what Dependabot would refuse listed before OK."
     ),
     "Compare Configuration": (
         "The files that differ from the source, checked to update, and the differences of "
@@ -423,7 +423,7 @@ SURFACE_PURPOSES: dict[str, str] = {
     ),
     "Edit Release": (
         "Change a release's name, notes, and whether it is a draft or a prerelease. "
-        "Nothing is sent until Save; publishing a draft asks first, because watchers "
+        "Nothing is sent until OK; publishing a draft asks first, because watchers "
         "are told."
     ),
     "Draft Release Notes": (

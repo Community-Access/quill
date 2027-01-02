@@ -9,6 +9,8 @@ from quill.core.speech.chapter_io import format_timestamp
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip, dip_size
 
+NOTHING_CHECKED = "No chapters checked. Press Space on each one you want to play."
+
 
 def supported() -> bool:
     return wx.VERSION[:2] >= (4, 4) and hasattr(wx.ListCtrl, "EnableCheckBoxes")
@@ -17,7 +19,9 @@ def supported() -> bool:
 class CheckedChaptersDialog(wx.Dialog):
     """Choose any chapter; does not change playback until an action is picked."""
 
-    def __init__(self, parent, rows: tuple[Interval, ...], *, playing: bool, active: bool):
+    def __init__(
+        self, parent, rows: tuple[Interval, ...], *, playing: bool, active: bool, announce=None
+    ):
         super().__init__(parent, title="Play Checked Chapters", size=dip_size(parent, 620, 490))
         from quill.ui.app_context_help import install
 
@@ -27,10 +31,12 @@ class CheckedChaptersDialog(wx.Dialog):
         )
         self.rows = rows
         self.finish_current = playing
+        self._announce = announce
         root = wx.BoxSizer(wx.VERTICAL)
         explanation = wx.StaticText(
             self,
             label=(
+                "Check the chapters to play. "
                 "Finish Current Chapter skips earlier checked chapters. "
                 "Start Checked Chapters Now plays from the first checked chapter."
                 if playing
@@ -53,7 +59,6 @@ class CheckedChaptersDialog(wx.Dialog):
             self.list.InsertItem(i, row.title)
             self.list.SetItem(i, 1, format_timestamp(row.start))
             self.list.SetItem(i, 2, format_timestamp(row.end))
-            self.list.CheckItem(i, True)
         self.list.SetColumnWidth(0, dip(self.list, 330))
         self.list.SetColumnWidth(1, dip(self.list, 100))
         self.list.SetColumnWidth(2, dip(self.list, 100))
@@ -131,8 +136,6 @@ class CheckedChaptersDialog(wx.Dialog):
     def _refresh(self):
         count = len(self.checked())
         self.summary.ChangeValue(f"{count} of {len(self.rows)} chapters checked")
-        self.finish.Enable(count > 0)
-        self.start.Enable(count > 0)
 
     def _bulk(self, mode):
         for i in range(len(self.rows)):
@@ -142,13 +145,20 @@ class CheckedChaptersDialog(wx.Dialog):
         self._refresh()
 
     def _accept(self, finish):
-        if self.checked():
-            self.finish_current = finish
-            self.EndModal(wx.ID_OK)
+        if not self.checked():
+            # The list opens with nothing checked, so say what is missing.
+            if self._announce is not None:
+                self._announce(NOTHING_CHECKED)
+            self.list.SetFocus()
+            return
+        self.finish_current = finish
+        self.EndModal(wx.ID_OK)
 
 
-def choose(parent, rows, *, playing, active=False, configure=None):
-    with CheckedChaptersDialog(parent, rows, playing=playing, active=active) as dialog:
+def choose(parent, rows, *, playing, active=False, configure=None, announce=None):
+    with CheckedChaptersDialog(
+        parent, rows, playing=playing, active=active, announce=announce
+    ) as dialog:
         if configure is not None:
             configure(dialog)
         result = dialog.ShowModal()  # dialog_button_contract: exempt

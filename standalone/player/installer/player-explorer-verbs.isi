@@ -538,7 +538,7 @@ Root: HKCU; Subkey: "Software\Classes\CLSID\{{B876E810-49C4-4F6C-9806-8D84E54510
 #else
 Root: HKCU; Subkey: "Software\Classes\CLSID\{{B876E810-49C4-4F6C-9806-8D84E5451006}"; ValueType: none; Flags: deletekey
 #endif
-Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\Directory\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\Directory\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -549,7 +549,7 @@ Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.playl
 Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp3\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.mp3\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp3\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.mp3\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp3\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp3\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -560,7 +560,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp3\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp3\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp3\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4a\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.m4a\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4a\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.m4a\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4a\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4a\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -571,7 +571,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4a\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4a\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4a\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4b\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.m4b\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4b\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.m4b\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4b\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4b\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -582,7 +582,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4b\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4b\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m4b\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aac\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.aac\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aac\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.aac\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aac\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aac\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -593,7 +593,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aac\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aac\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aac\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ogg\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.ogg\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ogg\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.ogg\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ogg\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ogg\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -604,7 +604,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ogg\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ogg\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.ogg\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.oga\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.oga\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.oga\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.oga\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.oga\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.oga\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -615,7 +615,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.oga\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.oga\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.oga\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.opus\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.opus\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.opus\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.opus\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.opus\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.opus\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -626,7 +626,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.opus\shell\QuillPl
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.opus\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.opus\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.flac\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.flac\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.flac\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.flac\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.flac\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.flac\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -637,7 +637,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.flac\shell\QuillPl
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.flac\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.flac\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wav\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.wav\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wav\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.wav\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wav\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wav\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -648,7 +648,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wav\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wav\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wav\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wma\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.wma\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wma\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.wma\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wma\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wma\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -659,7 +659,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wma\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wma\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.wma\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aiff\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.aiff\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aiff\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.aiff\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aiff\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aiff\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -670,7 +670,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aiff\shell\QuillPl
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aiff\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aiff\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aif\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.aif\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aif\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.aif\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aif\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aif\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -681,7 +681,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aif\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aif\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.aif\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.m3u\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.m3u\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -692,7 +692,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -703,7 +703,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPl
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.m3u8\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pls\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.pls\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pls\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.pls\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pls\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pls\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -714,7 +714,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pls\shell\QuillPla
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pls\shell\QuillPlayer.Explorer.playlist\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillPlayer.exe"" --player-explorer playlist -- ""%1"""; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pls\shell\QuillPlayer.Explorer.playlist\command"; ValueType: none; ValueName: "DelegateExecute"; Flags: deletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.xspf\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\SystemFileAssociations\.xspf\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.xspf\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\SystemFileAssociations\.xspf\shell\QuillPlayer.Explorer.playlist'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.xspf\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Add to QUILL Player Playlist..."; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.xspf\shell\QuillPlayer.Explorer.playlist"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -732,7 +732,7 @@ Root: HKCU; Subkey: "Software\Classes\CLSID\{{B876E810-49C4-4F6C-9806-8D84E54510
 #else
 Root: HKCU; Subkey: "Software\Classes\CLSID\{{B876E810-49C4-4F6C-9806-8D84E5451004}"; ValueType: none; Flags: deletekey
 #endif
-Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.play-tree"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\Directory\shell\QuillPlayer.Explorer.play-tree'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.play-tree"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\Directory\shell\QuillPlayer.Explorer.play-tree'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.play-tree"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Play Folder Including Subfolders with QUILL Player"; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.play-tree"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey
@@ -750,7 +750,7 @@ Root: HKCU; Subkey: "Software\Classes\CLSID\{{B876E810-49C4-4F6C-9806-8D84E54510
 #else
 Root: HKCU; Subkey: "Software\Classes\CLSID\{{B876E810-49C4-4F6C-9806-8D84E5451005}"; ValueType: none; Flags: deletekey
 #endif
-Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.queue-tree"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: not RegKeyExists(HKCU, 'Software\Classes\Directory\shell\QuillPlayer.Explorer.queue-tree'); Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.queue-tree"; ValueType: string; ValueName: "LegacyDisable"; ValueData: ""; Check: ExplorerVerbIsNew('Software\Classes\Directory\shell\QuillPlayer.Explorer.queue-tree'); Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.queue-tree"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Queue Folder Including Subfolders with QUILL Player"; Flags: uninsdeletekey
 #ifdef EnableExplorerBatch
 Root: HKCU; Subkey: "Software\Classes\Directory\shell\QuillPlayer.Explorer.queue-tree"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Flags: uninsdeletekey

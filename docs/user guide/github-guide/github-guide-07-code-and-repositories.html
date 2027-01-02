@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 7: Code and repositories</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -516,7 +522,7 @@ and the tag, with <strong>Release name:</strong> (<code>Alt+N</code>),
 <strong>Release notes:</strong> (<code>Alt+O</code>), <strong>Draft (not
 published yet)</strong> (<code>Alt+D</code>) and
 <strong>Pre-release</strong> (<code>Alt+P</code>). To publish a draft,
-uncheck Draft and press <strong>Save</strong>. Quill GitHub asks first,
+uncheck Draft and press <strong>OK</strong>. Quill GitHub asks first,
 because publishing notifies everyone watching the repository and makes
 the release public. What you hear afterwards is built from GitHub’s
 reply, so a publish GitHub did not do is never reported as done.</li>
@@ -662,9 +668,9 @@ directories, how often, the day, time and time zone, the most open pull
 requests and the target branch. Groups, ignore rules and registries are
 kept as they are and counted on the row. <strong>What Dependabot would
 say</strong> lists what it would refuse, such as two entries for the
-same ecosystem and folder, and Save refuses while any is listed. When
-the file is missing, the row starts one that keeps the repository’s
-actions up to date.</p>
+same ecosystem and folder, and OK refuses while any is listed. When the
+file is missing, the row starts one that keeps the repository’s actions
+up to date.</p>
 <p>On a pull request Dependabot opened, <strong>Dependabot
 Commands…</strong> lists its commands with what each does: rebase,
 recreate, merge or squash and merge when checks pass, cancel merge,

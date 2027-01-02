@@ -94,7 +94,7 @@ class VerbosityTokenEditorDialog:
         self._preview_btn = wx.Button(self.dialog, label="&Preview (F5)")
         self._speak_btn = wx.Button(self.dialog, label="&Speak Current Template")
         self._insert_btn = wx.Button(self.dialog, label="&Insert Token")
-        self._save_btn = wx.Button(self.dialog, id=wx.ID_SAVE, label="S&ave")
+        self._save_btn = wx.Button(self.dialog, id=wx.ID_SAVE, label="OK")
         cancel_btn = wx.Button(self.dialog, id=wx.ID_CANCEL, label="Cancel")
         for b in (self._validate_btn, self._preview_btn, self._speak_btn, self._insert_btn):
             btns.Add(b, 0, wx.RIGHT, 6)
@@ -108,7 +108,7 @@ class VerbosityTokenEditorDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_SAVE,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
         )
 
@@ -169,7 +169,7 @@ class VerbosityTokenEditorDialog:
 
     def _on_save(self) -> None:
         if not self._report().ok:
-            self._announce(f"Save disabled, {len(self._report().errors)} errors.")
+            self._announce(f"OK disabled, {len(self._report().errors)} errors.")
             return
         self._result = self._template.GetValue()
         self.dialog.EndModal(wx.ID_SAVE)

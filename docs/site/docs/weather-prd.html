@@ -2535,9 +2535,9 @@ sizes are DPI-aware (GATE-DPI); announcements are also brailled
 (GATE-BRAILLE) and never repeat what the screen reader already says
 (GATE-13); a window’s Close button is bound so it works whether the
 window is modal or not. Weather Settings keeps its body scrollable with
-Save and Cancel pinned beneath, so a small or high-DPI screen never
-pushes them off the bottom. Weather Center lists keep the reader’s row
-on refresh, and a refresh never takes focus. No chart or map exists;
+OK and Cancel pinned beneath, so a small or high-DPI screen never pushes
+them off the bottom. Weather Center lists keep the reader’s row on
+refresh, and a refresh never takes focus. No chart or map exists;
 Weather Around Me is the spoken stand-in for radar.</p>
 </blockquote>
 <hr />
@@ -3956,7 +3956,7 @@ the id and key below; the keys are those of
 </tr>
 <tr>
 <td><code>weather.watch_place</code></td>
-<td>Watch This Place (a check item for the primary place)</td>
+<td>Watch This Place (a check item for the place showing)</td>
 <td>Ctrl+Alt+Shift+U</td>
 </tr>
 <tr>
@@ -4031,6 +4031,41 @@ to your Local NOAA Weather Radio)</td>
 <td>Ctrl+Alt+Shift+N</td>
 </tr>
 <tr>
+<td><code>weather.noaa_stations</code></td>
+<td>NOAA Weather Radio…</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>weather.brief</code></td>
+<td>Weather Brief…</td>
+<td>Ctrl+Shift+B</td>
+</tr>
+<tr>
+<td><code>weather.recent_rain</code></td>
+<td>Recent Rain</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>weather.flood_risk</code></td>
+<td>Flood Risk</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>weather.storms_nearby</code></td>
+<td>Storms Nearby</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>weather.check_coastal</code></td>
+<td>Check Coastal Water Levels</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>weather.check_aurora</code></td>
+<td>Check Aurora</td>
+<td>none</td>
+</tr>
+<tr>
 <td><code>weather.monitor_toggle</code></td>
 <td>Start Weather Monitoring / Stop Weather Monitoring</td>
 <td>Ctrl+Alt+Shift+M</td>
@@ -4060,6 +4095,11 @@ and the Forecast Sources submenu), then NOAA Weather Radio (only when
 that area is on in Options &gt; Customize Features…), then Start/Stop
 Weather Monitoring and Pause/Resume Alert Checks (only when the Alert
 Monitoring area is on). The Pause row says “Resume” while paused.</p>
+<p>Every row on the Weather, Places and View menus is in the Command
+Palette (<code>test_weather_palette_rows.py</code> compares the two),
+and a row turned off in Customize Features leaves both. Every command
+answers for the place showing, except Quick Weather, which follows the
+primary place.</p>
 <p>The other menus:</p>
 <ul>
 <li><p><strong>File:</strong> Minimize to Tray (Ctrl+W); Show and Hide
@@ -4224,8 +4264,8 @@ sentence what the current choices would do with it for the selected
 place, and <strong>Test Alert</strong> runs the full rehearsal, playing
 the sound set for that sample’s severity as the window now shows it,
 saved or not.</li>
-<li><strong>Save</strong> writes the choices, the places’ watch rules
-and the list of switched-off places, and says one sentence of what was
+<li><strong>OK</strong> writes the choices, the places’ watch rules and
+the list of switched-off places, and says one sentence of what was
 chosen; if the data folder cannot be written it says so and keeps the
 window open with the choices in it. <strong>Cancel</strong> changes
 nothing.</li>

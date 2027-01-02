@@ -230,7 +230,13 @@ class WeatherChoicesMixin:
 
     def _weather_current_place(self) -> Any:
         store, _m, _w, _n = self._weather_watch_setup()
-        return store.primary()
+        return self._weather_place_showing(store)  # type: ignore[attr-defined]
+
+    def _sync_weather_watch_item(self) -> None:
+        """Watch This Place is checked when the place showing is watched."""
+        item = getattr(self, "_weather_watch_item", None)
+        if item is not None:
+            item.Check(self._weather_current_place_watched())
 
     def _weather_current_place_watched(self) -> bool:
         place = self._weather_current_place()
@@ -265,10 +271,7 @@ class WeatherChoicesMixin:
         from quill.core.weather import place_watch
 
         store, muted, watches, now = self._weather_watch_setup()
-        item = getattr(self, "_weather_watch_item", None)
-        place = store.primary()
-        if item is not None and place is not None:
-            item.Check(place_watch.state_of(place.id, muted, watches, now).checked)
+        self._sync_weather_watch_item()
         if announce:
             places = [(loc.id, loc.label) for loc in store.locations]
             self._announce(place_watch.summary_sentence(places, muted, watches, now))

@@ -252,9 +252,7 @@ class QuillInkwellFrame(
         card = "&Key Card\tAlt+Shift+/"  # the one-page card of the keys used most (#2217)
         append_key_card_row(self, help_menu, card, standalone_folder="inkwell", app_name=_TITLE)
         append_activity_rows(self, help_menu)  # F9, Shift+F9, Ctrl+F9 (FUX-04, IW-SEL-3)
-        how_id = wx.NewIdRef()  # IW-CMD-4: answered from the user guide, on this computer
-        help_menu.Append(how_id, "Ask Inkwell How &To...\tCtrl+F1")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.ask_inkwell_how(), id=how_id)
+        guide_ids = self._append_guide_rows(help_menu)  # User Guide, Ask Inkwell How To (IW-CMD-4)
         help_menu.Append(about_id, "&About Quill Inkwell\tCtrl+Alt+I")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._show_about(), id=about_id)
         menu_bar.Append(help_menu, "&Help")
@@ -273,7 +271,7 @@ class QuillInkwellFrame(
             self._expand_now_id,
             self._pause_item_id,
             prefs_id,
-            how_id,
+            *guide_ids,
             updates_id,
             channel_id,
             about_id,

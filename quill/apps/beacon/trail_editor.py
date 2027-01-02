@@ -150,8 +150,8 @@ class TrailEditorDialog(wx.Dialog):
         sizer.Add(order, 0, wx.ALL, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        save = wx.Button(self, label="&Save")
-        _name(save, "Save")
+        save = wx.Button(self, label="OK")
+        _name(save, "OK")
         save.SetHelpText("Save the trail with its steps in their shown order, and close.")
         save.SetDefault()
         cancel = wx.Button(self, label="Cancel", id=wx.ID_CANCEL)

@@ -205,27 +205,30 @@ def test_scan_opens_its_card(scan_window: Any, browser: _Browser) -> None:
     _assert_opens_its_card(scan_window, scan_window.said, browser, "quillscan")
 
 
-def test_scan_says_so_when_the_card_is_missing(
+def test_scan_opens_the_web_card_when_it_has_none(
     scan_window: Any, browser: _Browser, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(type(scan_window), "_docs_folder", staticmethod(lambda: tmp_path))
     _press(scan_window, _key_card_item(scan_window))
-    assert browser.opened == []
+    assert browser.opened == ["https://quillforall.org/docs/quillscan-key-card.html"]
     assert scan_window.said == [
-        "The QUILL Scan key card is not in this copy. Reinstalling puts it back."
+        "The QUILL Scan key card is not in this copy, so it opened online in your browser"
     ]
 
 
-def test_a_missing_card_is_said_rather_than_failing_silently(
-    tmp_path: Path, browser: _Browser
-) -> None:
+def test_a_missing_card_opens_online_and_says_so(tmp_path: Path, browser: _Browser) -> None:
     said: list[str] = []
     opened = key_card.open_key_card(
-        [tmp_path / "docs" / "key-card.html"], app_name="Quill Radio", announce=said.append
+        [tmp_path / "docs" / "key-card.html"],
+        app_name="Quill Radio",
+        standalone_folder="radio",
+        announce=said.append,
     )
     assert opened is None
-    assert browser.opened == []
-    assert said == ["The Quill Radio key card is not in this copy. Reinstalling puts it back."]
+    assert browser.opened == ["https://quillforall.org/docs/radio-key-card.html"]
+    assert said == [
+        "The Quill Radio key card is not in this copy, so it opened online in your browser"
+    ]
 
 
 def test_a_browser_that_will_not_start_says_where_the_card_is(tmp_path: Path) -> None:
@@ -234,7 +237,11 @@ def test_a_browser_that_will_not_start_says_where_the_card_is(tmp_path: Path) ->
     card.write_text("<!DOCTYPE html>", encoding="utf-8")
     said: list[str] = []
     opened = key_card.open_key_card(
-        [card], app_name="QUILL Cast", announce=said.append, open_url=lambda _url: False
+        [card],
+        app_name="QUILL Cast",
+        standalone_folder="cast",
+        announce=said.append,
+        open_url=lambda _url: False,
     )
     assert opened is None
     assert said == [f"Could not open a browser. The QUILL Cast key card is at {card}"]
@@ -246,9 +253,10 @@ def test_the_installed_card_wins_over_the_checkout(tmp_path: Path, browser: _Bro
     installed.write_text("<!DOCTYPE html>", encoding="utf-8")
     candidates = key_card.key_card_candidates([tmp_path], "player")
     said: list[str] = []
-    assert key_card.open_key_card(candidates, app_name="QUILL Player", announce=said.append) == (
-        installed
+    opened = key_card.open_key_card(
+        candidates, app_name="QUILL Player", standalone_folder="player", announce=said.append
     )
+    assert opened == installed
     assert browser.opened == [installed.as_uri()]
     assert said == []
 

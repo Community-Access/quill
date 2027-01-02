@@ -965,11 +965,12 @@ formatted expansion). Still to build: the remaining acceptance checks.
 
 ### 17.5 Part 2: Inkwell's own system-wide history
 
-#### IW-CLIP-6 Paste one of the ten most recent copies
+#### IW-CLIP-6 Paste one of the most recent copies
 
 Status: Built.
 
-- Alt+Shift+1 to Alt+Shift+0 paste the 1st to 10th most recent entry. Each
+- Alt+Shift+1 to Alt+Shift+8 paste the 1st to 8th most recent entry; the 9th
+  and 10th have no key until one is chosen (2027-01-01). Each
   paste says the first few words and what kind of item it is.
 - The keys can be changed in Preferences > Keys.
 - A clash check runs when the keys are registered and when you change them: if

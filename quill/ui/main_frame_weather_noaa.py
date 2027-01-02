@@ -28,7 +28,7 @@ class WeatherNoaaMixin:
 
     def listen_local_noaa_radio(self) -> None:
         """Weather > Listen to your Local NOAA Weather Radio: resolve the
-        nearest station for the saved (primary) location and play it through
+        nearest station for the place showing and play it through
         the shared Internet Radio controller, offering to pin it to
         Favorites. Opens Add Location when no location is saved yet."""
         if self._weather_blocked_in_safe_mode():
@@ -37,7 +37,7 @@ class WeatherNoaaMixin:
 
         data_dir = self._weather_data_dir()
         store = loc_store.load_locations(data_dir)
-        location = store.primary()
+        location = self._weather_place_showing(store)  # type: ignore[attr-defined]
         if location is None:
             self._announce("No weather location yet. Opening Add Location.")
             self.open_weather_add_location()

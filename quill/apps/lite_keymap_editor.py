@@ -411,7 +411,7 @@ class KeymapEditorDialog(RecordingExitMixin):
             return
         self._keymap = defaults
         self._refresh_list("")
-        self._say(f"{changed} keys reset. Nothing is saved until you press Save.")
+        self._say(f"{changed} keys reset. Nothing is saved until you press OK.")
 
     # -- diagnosis ----------------------------------------------------------- #
 
@@ -452,7 +452,7 @@ class KeymapEditorDialog(RecordingExitMixin):
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
             cancel_label="Cancel",
         )

@@ -308,7 +308,7 @@ def build_quillin_pref_dialog(
 
     btn_row = wx.BoxSizer(wx.HORIZONTAL)
     btn_row.AddStretchSpacer()
-    btn_row.Add(wx.Button(dialog, wx.ID_OK, label="Save"), 0, wx.RIGHT, 8)
+    btn_row.Add(wx.Button(dialog, wx.ID_OK, label="OK"), 0, wx.RIGHT, 8)
     btn_row.Add(wx.Button(dialog, wx.ID_CANCEL, label="Cancel"), 0)
     root.Add(btn_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 

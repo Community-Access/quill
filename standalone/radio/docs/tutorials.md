@@ -711,7 +711,7 @@ Change any key to one you prefer, give the player keys that work even while you 
    - Keys: Ctrl+Alt+Shift+K
    - You should hear: A filter box, then how many shortcuts are listed.
 
-4. **Give the player a system-wide key.** Global Hotkeys, on the Help menu, lets you set keys that work even while you are in another program. They are only for safe playback commands: play/pause, stop, mute, volume up and down, and show or hide to the tray. Choose Assign, press the key you want, then Save.
+4. **Give the player a system-wide key.** Global Hotkeys, on the Help menu, lets you set keys that work even while you are in another program. They are only for safe playback commands: play/pause, stop, mute, volume up and down, and show or hide to the tray. Choose Assign, press the key you want, then OK.
    - Keys: Ctrl+Alt+G
    - You should hear: Global Hotkeys, then a list of commands, each with its global key or none.
    - Worth knowing: None are set to start with. If another program already uses a key, Quill Radio leaves it alone and tells you which ones were taken.

@@ -42,13 +42,13 @@ class CardReviewSmoke(unittest.TestCase):
 
             def choose_source_and_count(dialog, _title):
                 source = next(c for c in dialog.GetChildren() if isinstance(c, GroupedRadioBox))
-                expected = next(c for c in dialog.GetChildren() if isinstance(c, wx.SpinCtrl))
+                expected = next(c for c in dialog.GetChildren() if isinstance(c, wx.Choice))
                 self.assertEqual(source.GetName(), "Card source")
                 self.assertTrue(source.GetHelpText())
                 self.assertEqual(source.GetSelection(), 1)
                 self.assertTrue(expected.GetHelpText())
-                expected.SetValue("4")
-                self.assertEqual(expected.GetTextValue(), "4")
+                self.assertEqual(expected.GetStringSelection(), "I am not sure")
+                self.assertTrue(expected.SetStringSelection("4"))
                 return wx.ID_OK
 
             with (

@@ -419,13 +419,13 @@ class CollectionEditorDialog(wx.Dialog):
 
         sizer.Add(form, 1, wx.EXPAND | wx.ALL, 10)
 
-        buttons = self._buttons("&Save", cancel=True)
+        buttons = self._buttons("OK", cancel=True)
         sizer.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 10)
 
         self.SetSizer(sizer)
         sizer.Fit(self)
         self.name.SetFocus()
-        self.FindWindowByName("Save").Bind(wx.EVT_BUTTON, self._done)
+        self.FindWindowByName("OK").Bind(wx.EVT_BUTTON, self._done)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL)
         _context_help(self)
 
@@ -481,7 +481,7 @@ class CollectionEditorDialog(wx.Dialog):
     def _buttons(self, save_label, *, cancel=False) -> wx.Sizer:
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         save = wx.Button(self, label=save_label)
-        save.SetName("Save")
+        save.SetName("OK")
         _name(save, save_label.replace("&", ""))
         save.SetHelpText(
             "Check the name and save the collection. Editing keeps the "
@@ -798,8 +798,8 @@ class RadioProgramDialog(wx.Dialog):
         sizer.Add(form, 1, wx.EXPAND | wx.ALL, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        save = wx.Button(self, label="&Save")
-        _name(save, "Save")
+        save = wx.Button(self, label="OK")
+        _name(save, "OK")
         save.SetHelpText("Save the program to your library and close.")
         save.SetDefault()
         cancel = wx.Button(self, label="Cancel", id=wx.ID_CANCEL)
@@ -1450,8 +1450,8 @@ class RoutingRuleDialog(wx.Dialog):
         sizer.Add(form, 1, wx.EXPAND | wx.ALL, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        ok = wx.Button(self, label="&Save")
-        _name(ok, "Save rule")
+        ok = wx.Button(self, label="OK")
+        _name(ok, "OK")
         ok.SetHelpText("Save the rule. Both the keyword and the folder are required.")
         ok.SetDefault()
         cancel = wx.Button(self, label="&Cancel", id=wx.ID_CANCEL)
@@ -1749,8 +1749,8 @@ class SmartCollectionEditorDialog(wx.Dialog):
         sizer.Add(form, 1, wx.EXPAND | wx.ALL, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        ok = wx.Button(self, label="&Save", id=wx.ID_OK)
-        _name(ok, "Save")
+        ok = wx.Button(self, label="OK", id=wx.ID_OK)
+        _name(ok, "OK")
         ok.SetHelpText("Save the changes to this saved search. Name and query are both required.")
         ok.SetDefault()
         cancel = wx.Button(self, label="Cancel", id=wx.ID_CANCEL)

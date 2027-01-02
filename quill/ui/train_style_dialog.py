@@ -71,7 +71,7 @@ class TrainStyleDialog:
         self.clear_button = wx.Button(self.dialog, label="Clear Style")
         footer.Add(self.clear_button, 0, wx.RIGHT, 8)
         footer.AddStretchSpacer()
-        self.save_button = wx.Button(self.dialog, wx.ID_OK, label="Save")
+        self.save_button = wx.Button(self.dialog, wx.ID_OK, label="OK")
         footer.Add(self.save_button, 0, wx.RIGHT, 8)
         footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel"), 0)
         outer.Add(footer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 14)

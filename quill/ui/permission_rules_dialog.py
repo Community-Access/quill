@@ -101,7 +101,7 @@ class PermissionRulesDialog(wx.Dialog):
         set_accessible_name(self.rules, "Permission rules")
         self.rules.SetHelpText(
             "This project's rules, one to a line: action, resource, effect. The last "
-            "line that matches wins. Ctrl+S saves: Save checks every line and names "
+            "line that matches wins. Ctrl+S saves: OK checks every line and names "
             "any that is not a rule by its line number."
         )
         self.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
@@ -128,7 +128,7 @@ class PermissionRulesDialog(wx.Dialog):
             sizer.Add(self.policy, 0, wx.EXPAND | wx.ALL, _PAD)
         end = wx.BoxSizer(wx.HORIZONTAL)
         end.AddStretchSpacer(1)
-        save = wx.Button(self, wx.ID_OK, "&Save")
+        save = wx.Button(self, wx.ID_OK, "OK")
         save.SetHelpText(
             "Checks every line and saves the rules. If a line is not a rule, nothing "
             "is saved and QUILL tells you which lines."

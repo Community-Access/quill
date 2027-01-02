@@ -73,7 +73,7 @@ QUILL Lite, its own settings come along too: while the family uses a folder
 you chose, they live in a QuillLite folder inside it. Your recovered documents,
 logs, updates and document backups stay on each computer. Where each app keeps
 its data is on the website: [Moving to a new
-computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## Keeping QUILL Lite up to date
 

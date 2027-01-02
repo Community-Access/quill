@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from quill.io import vcard
 from quill.io.scanning.contact_fields import Contact, parse_contact_qr
 from quill.io.vcard import export_contacts, render_vcards
 
@@ -84,4 +85,64 @@ def test_batch_rolls_back_on_racing_existing_file(
 def test_invalid_export_does_not_write(tmp_path: Path, contact: Contact) -> None:
     with pytest.raises(ValueError):
         export_contacts([contact], tmp_path / "contacts.vcf")
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.fixture(params=["rename", "create"])
+def no_hard_links(request, monkeypatch: pytest.MonkeyPatch) -> str:
+    """A USB stick: os.link answers as exFAT does (seen on a real exFAT drive)."""
+    if request.param == "rename" and os.name != "nt":
+        pytest.skip("Only Windows refuses to rename onto an existing file.")
+
+    def refuse(source, target):
+        raise OSError(22, "Incorrect function", str(source), 1, str(target))
+
+    monkeypatch.setattr(os, "link", refuse)
+    monkeypatch.setattr(vcard, "_RENAME_KEEPS_EXISTING", request.param == "rename")
+    return request.param
+
+
+@pytest.mark.parametrize("separate", [False, True])
+def test_contacts_save_on_a_drive_without_hard_links(
+    tmp_path: Path, no_hard_links: str, separate: bool
+) -> None:
+    contacts = [Contact(first_name="Alice"), Contact(first_name="Bob")]
+    target = tmp_path if separate else tmp_path / "contacts.vcf"
+    paths = export_contacts(contacts, target, separate=separate)
+    assert sorted(tmp_path.iterdir()) == sorted(paths)  # and no working file left
+    assert b"".join(path.read_bytes() for path in paths) == render_vcards(contacts)
+    with pytest.raises(FileExistsError):
+        export_contacts(contacts, target, separate=separate)
+    assert b"".join(path.read_bytes() for path in paths) == render_vcards(contacts)
+
+
+def test_without_hard_links_a_file_that_appears_meanwhile_is_kept(
+    tmp_path: Path, no_hard_links: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    collision = tmp_path / "Bob.vcf"
+    refuse = os.link
+
+    def racing_link(source, target):
+        if target == collision:
+            collision.write_bytes(b"independent file")
+        refuse(source, target)
+
+    monkeypatch.setattr(os, "link", racing_link)
+    with pytest.raises(FileExistsError):
+        export_contacts(
+            [Contact(first_name="Alice"), Contact(first_name="Bob")], tmp_path, separate=True
+        )
+    assert list(tmp_path.iterdir()) == [collision]
+    assert collision.read_bytes() == b"independent file"
+
+
+def test_a_stick_that_fills_up_leaves_no_half_written_contact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def full(_fd):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(os, "fsync", full)
+    with pytest.raises(OSError, match="No space"):
+        vcard._create_new(tmp_path / "contacts.vcf", b"BEGIN:VCARD")
     assert not list(tmp_path.iterdir())

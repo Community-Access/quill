@@ -515,7 +515,7 @@ its progress, such as `> Python basics (2/5)`.
    the note field clears for the next one.
 6. Repeat for each step. In **Steps**, use **Up**, **Down** and **Remove**
    (or **Delete**) to arrange them.
-7. Press **Save**.
+7. Press **OK**.
 
 You hear, for example, "Trail Python basics saved with 4 steps", and the new
 trail is selected in the sidebar.
@@ -526,7 +526,7 @@ Select the trail in the sidebar, then choose **Tools > Trail Editor...**
 (**Ctrl+Alt+T**), or **Trail Editor...** from the sidebar's row menu. The
 editor opens on that trail, with its title, description and steps, so you can
 add, reorder or remove steps. Steps you have already completed keep their
-done mark. **Save** changes that trail; it does not make a new one.
+done mark. **OK** changes that trail; it does not make a new one.
 
 ### Stepping through a trail
 

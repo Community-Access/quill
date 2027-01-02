@@ -141,7 +141,7 @@ always was.
 When one command line chains several commands, each part is checked, and the
 strictest answer counts: deny beats ask, and ask beats allow.
 
-**Save** (`Alt+S`, or `Ctrl+S` anywhere in the window) checks every line
+**OK** (or `Ctrl+S` anywhere in the window) checks every line
 first. If a line is not a rule, nothing is saved: a message names each such
 line by its number and says what is wrong, and the cursor is put on the first
 of them. **Cancel**, or Escape, keeps the rules as they were; if you have

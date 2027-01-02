@@ -22,6 +22,13 @@
 // code 7, "PrepareToInstall failed: ..." in its log) before Restart Manager
 // closes anything or a file is copied. From "installing" on, "cancel=no".
 //
+// An app too old to pass /PROGRESSFILE (Quill Radio 4.0.1, QUILL Cast 2.0.1 and
+// earlier) has no update window of its own, so its update ran with nothing on
+// the screen. For those, this setup shows its own Installing page, with the
+// progress bar and no Cancel: files are being replaced by then. They are told
+// apart by the log every one of them asks for, <data>\updates\setup-<file>.log.
+// Any other /VERYSILENT run (WinGet, an administrator) still shows nothing.
+//
 // Included by desktop-and-launch.isi, which every family installer includes,
 // so each installer picks this up with its next build
 // (tests/unit/structure/test_progress_report.py). Older installers have none
@@ -75,6 +82,20 @@ begin
   Result := (FamilyProgressPath() <> '') and FileExists(FamilyProgressPath() + '.cancel');
 end;
 
+function FamilyOlderAppIsUpdating(): Boolean;
+begin
+  Result := WizardSilent() and (FamilyProgressPath() = '') and
+    (Pos('\updates\setup-', Lowercase(ExpandConstant('{param:LOG|}'))) > 0);
+end;
+
+procedure FamilyShowInstallingPage();
+begin
+  WizardForm.Caption := 'Updating {#AppName}';
+  WizardForm.CancelButton.Visible := False;
+  WizardForm.Show();
+  WizardForm.BringToFront();
+end;
+
 <event('InitializeWizard')>
 procedure InitializeWizard_FamilyProgress;
 begin
@@ -97,7 +118,11 @@ end;
 procedure CurStepChanged_FamilyProgress(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then
-    FamilyReportProgress('installing', 0, False)
+  begin
+    FamilyReportProgress('installing', 0, False);
+    if FamilyOlderAppIsUpdating() then
+      FamilyShowInstallingPage();
+  end
   else if CurStep = ssPostInstall then
     FamilyReportProgress('finishing', 100, False)
   else if CurStep = ssDone then

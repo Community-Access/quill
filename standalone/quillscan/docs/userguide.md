@@ -430,7 +430,8 @@ opens in its place, titled "Updating QUILL Scan". It says what the update is doi
 for example "Waiting for QUILL Scan to close", "Installing the shared runtime: 40
 percent" or "Finishing", with a progress bar beside it, and you hear each new
 step, at most every thirty seconds. The installer runs quietly, with no pages
-to answer.
+to answer. The version you already have starts this window, and versions before
+1.4.0 do not have it, so you first meet it when you update from 1.4.0.
 
 - **Cancel** stops the update before anything is changed, and Scan opens
   again as it was. It is there only while stopping is safe. Once the update is
@@ -438,8 +439,8 @@ to answer.
   leave Scan broken.
 - **Close**, or Escape, closes only that window. The update keeps going.
 
-When it is done, Scan opens again by itself and says, for example,
-"Updated to 1.4.0." If the new version cannot be installed or does not start,
+When it is done, Scan opens again by itself and says "Updated to" and the new
+version number. If the new version cannot be installed or does not start,
 Scan goes back to the version you had and tells you what happened; nothing
 of yours is changed. An update that brings a new QuillVille Runtime makes
 Windows close the small window part-way. The update carries on, and Scan
@@ -595,7 +596,7 @@ folder you chose, they live in a QUILL Scan folder inside it. The scanner,
 camera and paired phone, and Scan's logs, stay on each computer.
 
 The whole story, with where each app keeps its data, is on the website:
-[Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+[Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## Troubleshoot a Windows setup
 
@@ -1676,6 +1677,9 @@ If a checked page has no text, Scan names it and asks whether to keep its empty
 place. To fix it first, answer No, then read or type that page. Scan asks before
 it replaces a file.
 
+The file holds your corrected text and any tables you have reviewed. Plain text
+(`.txt`) is the exception: it has the page text only.
+
 Text uses form-feed separators; the structured formats label the original page
 numbers. Exports use corrected text in page order and omit original OCR.
 Reviewed table headers and merges are retained in semantic HTML, DOCX and EPUB;
@@ -1807,12 +1811,12 @@ Granite Docling. To choose one, see
    (Experimental)**.
 3. In **Card source**, choose **Scan the flatbed now**, or **Selected page** to
    use the page you are on.
-4. Set **Expected card count**, from 1 to 10. It starts at 1. Scan uses it to warn
-   you when it finds more or fewer.
+4. Leave **Expected card count** at **I am not sure**, or choose a number from 1 to
+   10. With a number, Scan warns you when it finds more or fewer.
 5. Choose OK. Scan says how many cards it found, then opens the review.
 
-If a photo shows one card and nothing else, check **Use entire image as one card**
-and leave the count at 1.
+If a photo shows one card and nothing else, check **Use entire image as one card**.
+Leave the count at **I am not sure**, or choose 1.
 
 Escape stops the reading. Nothing is saved.
 
@@ -1823,7 +1827,8 @@ correct them. In the phone, fax and email fields, put each number or address on
 its own line.
 
 1. Press **Alt+R** to hear everything Scan read on the card, where each suggestion
-   came from and what it was unsure of.
+   came from, such as "Work phones: OCR text: check card", and what it was unsure
+   of.
 2. Correct the fields. When several names are possible, Scan leaves the name blank
    for you.
 3. Check **I have verified these contact details** (Alt+V). Changing a field
@@ -1864,9 +1869,9 @@ work on.
 3. Choose where to save. Scan never replaces a file, so choose a new name.
 4. Import the file in your own contact program.
 
-If Scan says it cannot save there, choose a folder on this computer's own drive.
-Some USB sticks and network folders will not work. If your contact program refuses
-the file, try the other vCard version.
+You can save to a USB stick. If Scan says it could not write the file, choose
+another folder. If your contact program refuses the file, try the other vCard
+version.
 
 Escape closes the review, after asking. Contacts you have not saved are lost.
 

@@ -89,7 +89,7 @@ def show_inline_note_dialog(
         sizer.Add(in_file_box, 0, wx.LEFT | wx.RIGHT, 10)
 
     btns = wx.BoxSizer(wx.HORIZONTAL)
-    save_btn = wx.Button(dialog, wx.ID_OK, label="&Save", name="inline_note_save")
+    save_btn = wx.Button(dialog, wx.ID_OK, label="OK", name="inline_note_save")
     save_btn.SetHelpText("Save the note.")
     save_btn.SetDefault()
     btns.AddStretchSpacer()

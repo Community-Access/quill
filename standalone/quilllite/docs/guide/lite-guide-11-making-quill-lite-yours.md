@@ -349,7 +349,7 @@ You do not have to go through the checkboxes one by one. The **Profile** box at
 the top of the window offers five ready-made choices. **Choosing one sets every
 checkbox below it straight away.** There is no second button to press.
 
-Nothing is saved until you press **Save**. So you can try a profile, look at
+Nothing is saved until you press **OK**. So you can try a profile, look at
 what it would do, and change your mind.
 
 #### Hearing what a profile does
@@ -363,7 +363,7 @@ the same thing.
 
 When you choose a profile, QUILL Lite says a short version, like this: "Notepad
 profile: 3 of 27 features on. New documents will be plain text. Nothing is saved
-until you press Save." Your screen reader already reads the profile's name, and
+until you press OK." Your screen reader already reads the profile's name, and
 the longer description is there for you to read at your own pace.
 
 #### Changing your mind
@@ -435,10 +435,10 @@ off it has no Thesaurus or Dictionary submenu.
 you, so tables, notes, the code tools and Share are still in your menus.
 Snippets, Word Prediction and Replace Jobs go, because the areas they now belong
 to are off in those profiles. To get the shorter menus, choose the profile again
-and press **Save**.
+and press **OK**.
 
 To get one thing back without changing profile, open **Tools > Customize
-Features** (**Ctrl+Alt+F10**), check that area and press **Save**. Its menu
+Features** (**Ctrl+Alt+F10**), check that area and press **OK**. Its menu
 items and keys come back at once. The Profile box then says Custom.
 
 #### Recommended
@@ -812,7 +812,7 @@ Manager...** (**Ctrl+Alt+Shift+Space**).
    find it.
 2. Press **Enter** on the command you want.
 3. Press the new key.
-4. Press **Save** when you are done.
+4. Press **OK** when you are done.
 
 ### Finding out what a key already does
 
@@ -858,7 +858,7 @@ you either.
 
 - **Reset to Default** puts the command you are on back to its original key.
 - **Reset Everything** does that for every command, after asking you first.
-- Nothing is saved until you press **Save**. Press **Escape** to leave with your
+- Nothing is saved until you press **OK**. Press **Escape** to leave with your
   keys just as they were.
 
 **Check for Problems** looks over all your keys at once. It tells you about a

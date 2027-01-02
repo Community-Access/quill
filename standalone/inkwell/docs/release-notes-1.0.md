@@ -263,6 +263,7 @@ or folder, and only after you say yes.
   menu at once. Type part of a name and press Enter on the row you want.
 - **Help > Ask Inkwell How To...** (**Ctrl+F1**) answers a question in your own
   words from the user guide, on your computer.
+- **Help > User Guide** (**Shift+F1**) opens the full guide.
 - **Help > What's New** (**Ctrl+Shift+F1**) opens the short version of these notes,
   and **Help > Changelog** (**Alt+Shift+F12**) lists every change.
 - **File > Back Up Family Settings...** (**Ctrl+Shift+F10**) saves the settings of

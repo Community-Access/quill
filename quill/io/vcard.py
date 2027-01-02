@@ -18,6 +18,8 @@ from quill.io.scanning.contact_fields import Contact
 _MAX_CONTACTS = 10
 _MAX_FIELD = 4096
 _MAX_MULTIPLE = 20
+#: Windows refuses to rename onto a name that is taken; other systems replace it.
+_RENAME_KEEPS_EXISTING = os.name == "nt"
 _RESERVED = re.compile(r"(?i)^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)")
 
 
@@ -172,6 +174,43 @@ def _identity(path: Path) -> tuple[int, int]:
     return stat.st_dev, stat.st_ino
 
 
+def _publish(temporary: Path, target: Path, payload: bytes) -> None:
+    """Give a complete staged file its final name; never replace an existing file.
+
+    A hard link refuses a name that is taken, but exFAT and FAT32, which most USB
+    sticks use, and some network folders have no hard links: Windows answers
+    "Incorrect function". There, Windows' own rename refuses a taken name just as
+    firmly. Elsewhere rename would replace, so the file is created exclusively.
+    """
+    try:
+        os.link(temporary, target)
+        return
+    except FileExistsError:
+        raise
+    except OSError:
+        pass
+    if _RENAME_KEEPS_EXISTING:
+        os.rename(temporary, target)
+    else:
+        _create_new(target, payload)
+
+
+def _create_new(target: Path, payload: bytes) -> None:
+    """Write *payload* to a name nobody has; take back our own file if that fails."""
+    with open(target, "xb") as handle:
+        stat = os.fstat(handle.fileno())
+        try:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+            return
+        except BaseException:
+            handle.close()
+            if _identity(target) == (stat.st_dev, stat.st_ino):
+                target.unlink()
+            raise
+
+
 def export_contacts(
     contacts: Sequence[Contact],
     destination: Path,
@@ -181,11 +220,10 @@ def export_contacts(
 ) -> tuple[Path, ...]:
     """Write reviewed contacts only; fail closed if destination exists.
 
-    Each complete file is staged next to its final name. Atomic hard-link
-    publication cannot overwrite pre-existing files, even during a race. If a
-    filesystem cannot support this operation the export fails rather than
-    using a less safe replacement path. A batch failure removes only files
-    published by this operation whose identities still match the staged files.
+    Each complete file is staged next to its final name, then published by
+    :func:`_publish`, which cannot overwrite a pre-existing file, even during a
+    race or on a drive without hard links. A batch failure removes only files
+    published by this operation whose identities still match.
     """
     payloads = (
         [render_vcards([c], version=version) for c in contacts]
@@ -216,9 +254,9 @@ def export_contacts(
             finally:
                 if fd != -1:
                     os.close(fd)
-        for temporary, target, identity in staged:
-            os.link(temporary, target)
-            published.append((target, identity))
+        for (temporary, target, _), payload in zip(staged, payloads, strict=True):
+            _publish(temporary, target, payload)
+            published.append((target, _identity(target)))
     except BaseException:
         for target, identity in reversed(published):
             try:

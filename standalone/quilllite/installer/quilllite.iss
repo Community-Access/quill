@@ -60,6 +60,7 @@
 ; The Node.js tools QUILL Lite uses (quill.core.lite.portable_needs: Navigate >
 ; Code language servers; ripgrep is excluded there).
 ; Without these the installed copy reported them missing (#2503).
+#define ToolCodex
 #define ToolNode
 #define ToolLanguageServers
 #define ToolWpPlayground

@@ -12,7 +12,8 @@ def append_menu(host: Any, menu_bar: Any) -> None:
     import wx
 
     index = menu_bar.FindMenu("Weather")
-    if index == wx.NOT_FOUND:
+    # Customize Features can turn NOAA Weather Radio off: all three rows go.
+    if index == wx.NOT_FOUND or not host._weather_area_enabled("noaa_radio"):
         return
     item_id = wx.NewIdRef()
     menu_bar.GetMenu(index).Append(item_id, "NOAA Weather Radio...")

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QuillBeacon changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -245,6 +251,12 @@
 <h1 id="quillbeacon-changelog">QuillBeacon changelog</h1>
 <h2 id="010-not-yet-released">0.1.0 (not yet released)</h2>
 <ul>
+<li><p><strong>OK instead of Save.</strong> A window that keeps your
+changes and closes now ends in <strong>OK</strong> and
+<strong>Cancel</strong>, in every QUILL app. Save is for windows that
+stay open.</p></li>
+<li><p><strong>The installer asks first.</strong> It shows the license,
+and lets you choose the documentation and a desktop icon.</p></li>
 <li><p><strong>Help &gt; What’s New opens this version’s notes; Help
 &gt; Changelog has every version’s.</strong> What’s New (Ctrl+Shift+F1)
 opens the What’s New page for the version you have instead of the full

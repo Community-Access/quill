@@ -109,7 +109,7 @@ def test_the_picker_starts_on_the_main_windows_selection(frame, monkeypatch):
 
 
 def _answer(monkeypatch, fill):
-    """Run *fill* on the editor in place of the modal loop, then press Save."""
+    """Run *fill* on the editor in place of the modal loop, then press OK."""
 
     def show(dlg, _label):
         fill(dlg)

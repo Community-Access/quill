@@ -44,7 +44,7 @@ PURPOSES: dict[str, str] = {
     ),
     "QUILL Capture Preferences": (
         "Capture's settings, by category: choose a category in the list, then Tab to "
-        "its settings, or press Ctrl+F to find one by name. Save applies the changes; "
+        "its settings, or press Ctrl+F to find one by name. OK applies the changes; "
         "Cancel leaves everything as it was."
     ),
     "Capture Device Visibility": (
@@ -86,7 +86,7 @@ PURPOSES: dict[str, str] = {
     "Global Hotkeys": (
         "The keys that work from anywhere in Windows while Capture is running, such as "
         "starting a checked setup; only this safe list can go global. Choose a command, "
-        "then Assign or Clear its key, and Save."
+        "then Assign or Clear its key, and choose OK."
     ),
     "Family News": (
         "Messages from the QUILL family about QUILL Capture: new releases, changes and "

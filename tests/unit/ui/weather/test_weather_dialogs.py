@@ -664,7 +664,7 @@ def test_weather_settings_access_keys_are_unique_and_save_stays_reachable(app, t
         assert all(isinstance(page, wx.ScrolledWindow) for page in dlg._pages)
         assert all(page.GetParent() is dlg.dialog for page in dlg._pages)
         ok = dlg.dialog.FindWindowById(wx.ID_OK)
-        assert ok.GetParent() is dlg.dialog and ok.GetLabel() == "Save"
+        assert ok.GetParent() is dlg.dialog and ok.GetLabel() == "OK"
     finally:
         dlg.dialog.Destroy()
 

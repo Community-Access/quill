@@ -99,7 +99,7 @@ class HeaderFooterDialog:
         root.Add(options_row, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
-        self._btn_save = wx.Button(self.dialog, wx.ID_OK, label="&Save")
+        self._btn_save = wx.Button(self.dialog, wx.ID_OK, label="OK")
         btn_cancel = wx.Button(self.dialog, wx.ID_CANCEL, label="C&ancel")
         btn_row.AddStretchSpacer(1)
         btn_row.Add(self._btn_save, 0, wx.RIGHT, 4)
@@ -114,7 +114,7 @@ class HeaderFooterDialog:
         apply_modal_ids(
             self.dialog,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Save",
+            affirmative_label="OK",
             cancel_id=wx.ID_CANCEL,
             cancel_label="Cancel",
         )

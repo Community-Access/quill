@@ -153,7 +153,7 @@ def test_player_classic_picker_configures_temporary_dialog_then_restores_deck(
         frame=object(),
     )
 
-    def choose(parent, rows, *, playing, active, configure):
+    def choose(parent, rows, *, playing, active, configure, announce):
         assert parent is host.frame and playing and not active
         configure("dialog")
         return None

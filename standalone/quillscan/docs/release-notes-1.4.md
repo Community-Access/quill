@@ -5,8 +5,8 @@ combination. It can read a page a second time without touching the text you
 have corrected. It also has a first, experimental way to turn business cards
 into contact files. Everything here runs on your own computer.
 
-These notes cover everything new since 1.3.4. If you are coming from 1.3.3 or
-earlier, also read [Updates you can follow](#updates-you-can-follow).
+These notes cover everything new since 1.3.3. There was no 1.3.4 release; what
+was planned for it is here, in [Updates you can follow](#updates-you-can-follow).
 
 ## Choose exactly which pages and photos
 
@@ -49,8 +49,8 @@ Press Alt+F, then A, for **File > Save all text**. Check the pages, continue,
 then choose a file name and type: text, Markdown, HTML, Word, EPUB or
 braille-ready BRF.
 
-The file holds your corrected text, in the order the pages have in the
-document. If a checked page has no text, Scan names it and asks whether to keep
+The file holds your corrected text and any tables you reviewed, in the order the
+pages have in the document. Plain text has no tables, only the page text. If a checked page has no text, Scan names it and asks whether to keep
 its empty position. Scan asks before it replaces a file.
 
 ### Save the pictures of just some pages
@@ -134,14 +134,15 @@ off.
    (Experimental)**.
 3. In **Card source**, choose **Scan the flatbed now**, or **Selected page** for
    a photo or page already in Scan.
-4. Set **Expected card count** to the number of cards, from 1 to 10. Choose OK.
+4. Leave **Expected card count** at **I am not sure**, or choose the number of
+   cards, from 1 to 10. Choose OK.
 
 Scan finds each card, turns it the right way up and reads it with your local
-reading model. Then it says how many it found, and warns you if that is not the
-number you expected. Escape stops it, and nothing is saved.
+reading model. Then it says how many it found. If you chose a number and it found
+more or fewer, it warns you. Escape stops it, and nothing is saved.
 
 For a photo of one card that fills the picture, check **Use entire image as one
-card** and leave the count at 1.
+card**. Leave the count at **I am not sure**, or choose 1.
 
 ### Check each contact
 
@@ -180,7 +181,8 @@ Press **Ctrl+S** in the review window and choose one of three:
 - **One vCard 3.0 file per contact**
 - **One vCard 4.0 file for all contacts**
 
-Every card must be either verified or skipped before Scan saves. Scan never
+Every card must be either verified or skipped before Scan saves. You can save to
+this computer or to a USB stick. Scan never
 replaces a file that is already there; choose another name or folder. Then open
 the file, or import it, in your own contact program. We have not tested every
 contact program. If one will not take the file, try the other vCard version.
@@ -220,7 +222,9 @@ they were, and your settings carry over.
 
 ## Updates you can follow
 
-If you have 1.3.3 or earlier, this is new to you as well.
+The version you already have runs the update, so moving from 1.3.3 to 1.4.0 works
+as before: Scan closes, and you hear nothing until it opens again. From 1.4.0 on,
+each update tells you what it is doing.
 
 ### What Install and restart now does
 
@@ -228,7 +232,7 @@ Choose **Help > Check for updates** (Ctrl+Alt+U), then **Install and restart
 now**. Scan closes and a small window, "Updating QUILL Scan", says what the
 update is doing, step by step, with a progress bar. New steps are spoken at most
 every thirty seconds. The installer runs quietly, so there are no pages to
-answer. Scan then opens again and says "Updated to 1.4.0."
+answer. Scan then opens again and says "Updated to" and the new version number.
 
 ### Stop it, or put the window away
 

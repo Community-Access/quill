@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Chapter 5: Permissions, the allow list and the bypass</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -415,14 +421,14 @@ about, as it always was.</p>
 <p>When one command line chains several commands, each part is checked,
 and the strictest answer counts: deny beats ask, and ask beats
 allow.</p>
-<p><strong>Save</strong> (<code>Alt+S</code>, or <code>Ctrl+S</code>
-anywhere in the window) checks every line first. If a line is not a
-rule, nothing is saved: a message names each such line by its number and
-says what is wrong, and the cursor is put on the first of them.
-<strong>Cancel</strong>, or Escape, keeps the rules as they were; if you
-have typed changes, QUILL asks before it throws them away. Typing
-<code>run * allow</code> asks you to confirm, exactly as checking
-<strong>Run commands without asking</strong> does.</p>
+<p><strong>OK</strong> (or <code>Ctrl+S</code> anywhere in the window)
+checks every line first. If a line is not a rule, nothing is saved: a
+message names each such line by its number and says what is wrong, and
+the cursor is put on the first of them. <strong>Cancel</strong>, or
+Escape, keeps the rules as they were; if you have typed changes, QUILL
+asks before it throws them away. Typing <code>run * allow</code> asks
+you to confirm, exactly as checking <strong>Run commands without
+asking</strong> does.</p>
 <p>The list and the document are the same rules. A command you add in
 the list is an <code>allow</code> line here, <strong>Run commands
 without asking</strong> is the line <code>run * allow</code> at the top,

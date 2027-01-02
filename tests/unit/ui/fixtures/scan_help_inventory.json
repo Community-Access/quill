@@ -25,7 +25,7 @@
   "quill/apps/scan_camera.py::CameraDialog.__init__::wx.Choice#2": "helped",
   "quill/apps/scan_camera.py::CameraDialog.__init__::wx.TextCtrl": "helped",
   "quill/apps/scan_cards.py::ScanCards.business_cards::wx.CheckBox": "helped",
-  "quill/apps/scan_cards.py::ScanCards.business_cards::wx.SpinCtrl": "helped",
+  "quill/apps/scan_cards.py::ScanCards.business_cards::wx.Choice": "helped",
   "quill/apps/scan_cards.py::ScanCards.configure_experimental_cards::wx.CheckBox": "helped",
   "quill/apps/scan_cards_review.py::CardReviewDialog.__init__::wx.Button": "helped",
   "quill/apps/scan_cards_review.py::CardReviewDialog.__init__::wx.Button#2": "helped",

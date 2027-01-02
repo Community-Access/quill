@@ -249,7 +249,7 @@ class SiteEditDialog:
         root.Add(grid, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer(1)
-        buttons.Add(wx.Button(self.dialog, wx.ID_OK, label="Save"), 0, wx.RIGHT, 8)
+        buttons.Add(wx.Button(self.dialog, wx.ID_OK, label="OK"), 0, wx.RIGHT, 8)
         buttons.Add(wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel"), 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
         self.dialog.SetSizerAndFit(root)

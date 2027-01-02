@@ -1142,7 +1142,7 @@ If it is still missing in Advanced, it is switched off in Customize Features.
 3. Choose what to do:
    - **Switch to this profile.**
    - **Customize visible features.** A list of check boxes opens. Check what
-     you want to see, clear what you do not, and press Save. **Standard menu
+     you want to see, clear what you do not, and press OK. **Standard menu
      items** and **Advanced menu items** are the rows that start in those
      profiles. **Transcript processing details** is the speaker and timestamp
      rows. **Full context menus** puts a Shift+F10 menu in one long list, without
@@ -1174,9 +1174,10 @@ Notifications, Watched Folders and Lineups. They all work the same way:
 - Opening it again brings the same window to the front instead of a second
   copy. If you ask for it on a different podcast or episode, the same window
   shows that one instead.
-- Where a window changes settings, its button says **Save** rather than OK,
-  and the window stays open afterwards, so you can try something and adjust
-  it. Ctrl+S saves too. **Close** leaves without saving anything you have not
+- Most windows end in **OK**, which keeps your changes and closes, and
+  **Cancel**. Where a window stays open so you can try something and adjust
+  it, such as Podcast Settings, its buttons are **Save** (Ctrl+S) and
+  **Close**. **Close** leaves without saving anything you have not
   saved.
 
 The few that still ask a single question, such as Delete Folder or the Sleep
@@ -1401,16 +1402,19 @@ Choose the chapters you want, and Cast plays those and passes over the rest.
 
 1. Play or pause an episode you have downloaded.
 2. Choose **Episode > Play Checked Chapters...** (**Ctrl+Alt+Shift+F5**).
-3. In the **Chapters** list, every chapter starts checked. Arrow to one you do
-   not want and press Space. To choose only a few, press **Clear All**, then
-   check those. **Invert Checks** swaps them all. The **Checked chapter count**
-   says how many are checked.
+3. In the **Chapters** list, nothing is checked to start with. Arrow to each
+   chapter you want and press Space. To leave out only a few, press **Check All**,
+   then Space on those. **Invert Checks** swaps them all. The **Checked chapter
+   count** says how many are checked.
 4. Start it:
    - **Finish Current Chapter** plays the rest of the chapter you are in, even
      if it is not checked, and then the checked chapters after it. Checked
      chapters before this point are not played. It is there only while the
      episode is playing.
    - **Start Checked Chapters Now** goes straight to the first checked chapter.
+
+If you start with nothing checked, Cast says "No chapters checked. Press Space on
+each one you want to play." and goes back to the list.
 
 Cast pauses at the end of the last checked chapter and says "Checked chapters
 finished." It does not start the next episode, and it does not mark this one
@@ -1581,7 +1585,7 @@ To choose how hard Cast tries:
      computer, writes down what was said, and finds the sections from that.
      It takes minutes, works without the internet, and you can stop it any
      time.
-4. Press **Save**.
+4. Press **OK**.
 
 When you ask Cast to listen for chapters, it first looks for words it
 already has. If it needs to recognise speech, it tries Vosk, the small
@@ -3097,7 +3101,7 @@ Podcasts > Feed Tools > **Podcast Index Credentials...** (Ctrl+Alt+Shift+I, Adva
    The secret stays masked. The count can help catch a short paste but cannot
    tell you whether the characters match. The window only shows personal
    credentials. Leave both boxes empty to use the built-in key.
-3. Press **Save**.
+3. Press **OK**.
 
 Your key is used from then on, and it is kept by Windows like a feed
 password. **Forget These** (Alt+F) removes it, and Cast goes back to its own.
@@ -3298,7 +3302,7 @@ To watch a folder:
    choose one anywhere else in Windows.
 3. The **Watched Folder Settings** window opens for that folder. The choices
    are explained just below, and the ones it starts with are good ones, so
-   you can simply press **Save**.
+   you can simply press **OK**.
 4. Cast says it is watching the folder and has a first look straight away.
    Anything already there arrives now.
 
@@ -4282,7 +4286,7 @@ To set the shared one:
      (Alt+R) starts again.
    - **Follow the publisher's hint**: uses what the feed says about how
      often it changes.
-4. Press **Save**.
+4. Press **OK**.
 
 Set times and days follow your Windows clock. A 06:00
 check stays due at six in the morning when the clocks change. If the clock
@@ -4947,7 +4951,7 @@ harder. Here is a rule that hides trailers, step by step.
    shorter than this matches. Leave it at 0 for any length.
 9. Press **Try It on Recent Episodes** (Alt+Y) to see what the rule catches.
    "Trying a rule before you keep it", below, tells you more.
-10. Press **Save** to keep the rule and go back to Episode Filters.
+10. Press **OK** to keep the rule and go back to Episode Filters.
 
 **Capital letters have to match too** (Alt+C) makes the words match only
 with the same capitals. **This rule is switched on** (Alt+O) lets you keep a
@@ -4978,7 +4982,7 @@ three things.
    offers the whole test in one choice, such as "is a trailer".
 3. **Value** (Alt+V): the words, the pattern, or the number.
 
-Press **Save**. **Edit Test...** (Alt+E) and **Remove Test** (Alt+R) change or
+Press **OK**. **Edit Test...** (Alt+E) and **Remove Test** (Alt+R) change or
 remove one later. If Cast cannot read what you typed, such as a number with
 letters in it, it tells you why and puts you back in Value.
 
@@ -5129,10 +5133,10 @@ own. Change the skip distance here and every podcast skips that far.
    Preferences** window opens.
 2. Focus starts in the **Section** list. Arrow to the section you want.
 3. Tab into that section's settings and change what you like.
-4. Press **Save**, or Escape to leave without changing anything.
+4. Press **OK**, or Escape to leave without changing anything.
 
 You can move between sections before you save, and Cast keeps what you
-changed in each one. When you press Save, it tells you what changed. If you
+changed in each one. When you press OK, it tells you what changed. If you
 get lost in a long section, Alt+S takes you back to the Section list.
 When you press Save you hear one sentence, such as "Preferences changed: 2
 changes, in use now." Your choices work straight away. If Cast cannot save
@@ -5655,7 +5659,7 @@ To switch features off:
    boxes yourself. They are grouped under eight headings: Places, Playing,
    Library, Getting podcasts, Keeping things, Telling you, Listening data and
    Around the app. To find one quickly, type in **Search features** (Alt+S).
-3. Press **Save**. Until then nothing changes.
+3. Press **OK**. Until then nothing changes.
 
 The menus and places change straight away. The status bar follows the next
 time you open Cast.
@@ -5680,13 +5684,13 @@ differ a little with the episode you are on.
 | --- | --- | --- | --- |
 | Everything | 270 | 58 | 55 |
 | Earshot-like | 201 | 48 | 45 |
-| Just Listen | 158 | 39 | 41 |
+| Just Listen | 160 | 39 | 41 |
 
 #### Everything
 
 **Who it is for:** anybody who wants all of Cast. It is how Cast comes.
 
-All 49 boxes are checked and nothing is removed. Choose it, and press Save, to
+All 49 boxes are checked and nothing is removed. Choose it, and press OK, to
 get everything back after experimenting.
 
 #### Just Listen
@@ -5702,6 +5706,7 @@ transcripts, playlists or AI.
 - Now Playing, show notes, bookmarks and your own notes.
 - Add Podcast, Browse Podcasts, Find, folders and the status bar.
 - Play in This Order, downloading, and Settings for This Podcast.
+- The Command Palette and Go To, so you can find what the set took away.
 
 **What goes from the menu bar:**
 
@@ -5717,7 +5722,7 @@ transcripts, playlists or AI.
 - **Tools:** Free Up Space, Run Housekeeping Now, Listening Statistics, Carry My
   Place Between Machines, Quick Actions, Edit My Commands, Watched Folders,
   Global Hotkeys, Scribe for Documents and Manage Quillins.
-- **Help:** Command Palette, Go To, Notifications and Tutorials.
+- **Help:** Notifications and Tutorials.
 - The whole **Transcript** menu and the whole **AI** menu.
 
 **What goes from an episode's menu:** chapters, Transcribe Episode, Add to
@@ -5741,8 +5746,8 @@ feel familiar without the extras a desktop program adds.
 
 **What stays:** everything in Just Listen, and also Personal Audio, chapters,
 clips, the Transcript menu, Lineups, Keep This Episode, the Sound rows, Episode
-Filters, podcast schedules, backups and OPML, Free Up Space, Hide Caught-Up
-Podcasts, the Command Palette and Go To.
+Filters, podcast schedules, backups and OPML, Free Up Space and Hide Caught-Up
+Podcasts.
 
 **What goes from the menu bar:**
 
@@ -5822,7 +5827,7 @@ new episodes on a schedule**, under Fetching, and the clean-up rows, under Data.
 
 Three boxes do change what Cast does. **Statistics** stops the counting and
 keeps the numbers you have. **New-episode digest** stops the sentence at launch
-about what arrived. With **Tray** off, Alt+F4 no longer sends Cast to the tray;
+about what arrived. With **Send to Tray** off, Alt+F4 no longer sends Cast to the tray;
 the tray icon itself stays.
 
 #### Get a feature back
@@ -5830,13 +5835,12 @@ the tray icon itself stays.
 1. Press **Ctrl+Alt+C**.
 2. Type part of its name in **Search features**, and check its box. To get
    everything back, choose **Everything** in **Profile**.
-3. Press **Save**.
+3. Press **OK**.
 
 If you forget where a feature went, type its name in the Command Palette
 (Ctrl+Shift+P). If it is off, the palette says "off in Customize Features". If
 the box is checked and the row is still missing, your interface profile is
-hiding it: press Ctrl+Alt+Shift+G and choose Advanced. In Just Listen the
-palette is off as well, so start with Ctrl+Alt+C.
+hiding it: press Ctrl+Alt+Shift+G and choose Advanced.
 
 #### Every switch in Customize Features
 
@@ -5861,7 +5865,7 @@ Here is every checkbox, under its heading. F1 on any box says what it is for.
   announcements.
 - **Listening data**: Statistics, Recently played and Continue Listening, and
   Listening Places sync.
-- **Around the app**: Status bar, Tray, Tutorials, Command Palette and Go To,
+- **Around the app**: Status bar, Send to Tray, Tutorials, Command Palette and Go To,
   Share and export audio, Scribe for Documents, Quillins, and AI features.
 
 ### Changing keys
@@ -5929,7 +5933,7 @@ AI help stays off until you turn it on, and nothing is sent until you press a
 key that asks. To turn it on:
 
 1. Press **Ctrl+,** to open Preferences, choose **The window**, and check
-   **AI help**. Press Save.
+   **AI help**. Press OK.
 2. Open the **AI** menu (Alt+A), which is in the Advanced profile, and choose any
    row. The first time, the
    privacy agreement explains where the notes go. Nothing is sent until you
@@ -5970,8 +5974,8 @@ Gemini or Anthropic Claude key. With the free AI in use its row says "(needs a c
 Cast uses the same Choose Your AI window as QUILL and QUILL Lite, and keeps its
 own choice, so choosing an AI here changes nothing in the other apps. Press
 **Ctrl+Shift+F8**, or **Alt+F5** to land on the ChatGPT row ready to sign in.
-The list has five rows: QUILL's free AI, My ChatGPT plan, My GitHub Copilot,
-Codex, for tasks, and My own key. Each says its state, such as "in use" or "not
+The list has four rows: QUILL's free AI, My ChatGPT plan, My GitHub Copilot
+and My own key. Each says its state, such as "in use" or "not
 set up". Enter uses a row or signs in to it, and Delete signs a signed-in one
 out. If you were already signed in to ChatGPT in Cast, nothing changes: it
 stays in use.
@@ -6037,8 +6041,8 @@ want in plain words and have the AI do it with Cast's own tools. For example:
 folder", or "Queue the newest episode of each podcast in my News folder."
 
 Like every row here, it needs AI help turned on in Preferences. It also needs
-an AI that can carry out tasks: My ChatGPT plan, My GitHub Copilot, Codex on
-your ChatGPT plan, or My own key with a provider that runs tasks. With any
+an AI that can carry out tasks: My ChatGPT plan, My GitHub Copilot, or
+My own key with a provider that runs tasks. With any
 other AI in use, the row says "(needs an AI that runs tasks)", and
 pressing it sends nothing and offers to switch.
 
@@ -6390,7 +6394,7 @@ episodes you have played, but never downloaded episodes or recordings; when you
 make it, Cast names the folder your downloads are in and its size, so you can
 copy it yourself. Private feed sign-ins stay behind either way. The whole story,
 with where each app keeps its data, is on the website: [Moving to a new
-computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ### Keeping your place on more than one computer
 
@@ -6882,8 +6886,8 @@ ones and anything you have switched off.
 
 If a command cannot be used right now, the palette tells you why.
 
-If Ctrl+Shift+P does nothing, **Command Palette and Go To** is switched off, as
-it is in Just Listen. Press **Ctrl+Alt+C** to check it again.
+If Ctrl+Shift+P does nothing, **Command Palette and Go To** is switched off.
+Press **Ctrl+Alt+C** to check it again.
 
 **Go To** (**Ctrl+G**) is a short numbered list of places. Press a number
 and you are there. Chapter 2, Finding your way around, shows how to choose
@@ -7253,7 +7257,7 @@ respond, check which control has focus and return to the list with Tab.
 It may be an Advanced row, or a feature switched off in Customize Features
 (Ctrl+Alt+C). The Command Palette (Ctrl+Shift+P) finds it either way and tells
 you which. If the palette itself is missing, press Ctrl+Alt+C and choose
-**Everything** in **Profile**, then press **Save**.
+**Everything** in **Profile**, then press **OK**.
 
 #### Text looks blurry, or a window is the wrong size
 

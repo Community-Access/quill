@@ -86,7 +86,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Know what the first place means",
                 body=(
                     "The first place you add becomes your primary place, the one Quick Weather "
-                    "and the Weather menu's one-place commands answer about. To change it, show "
+                    "answers about. The other commands in the Weather menu answer for the place "
+                    "you are showing. To change your primary place, show "
                     "another place and choose Make This the Primary Place in the Places menu. "
                     "Add as many more places as you like."
                 ),
@@ -408,7 +409,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 command="weather.settings",
                 hear=(
                     "Each check box read with its state as you reach it, then, "
-                    "on Save: Weather settings saved."
+                    "on OK: Weather settings saved."
                 ),
             ),
             Step(

@@ -31,7 +31,11 @@
 ; solves YouTube's challenges with, and for Radio the OptiLab Core adapter:
 ;   #define ToolDeno                      ; tools\deno\deno.exe + DENO-LICENSE.txt
 ;   #define ToolOptiLab                   ; quill-optilab.exe + its LICENSE/NOTICE
-; (tools\copilot and tools\codex need no define: every runtime carries them.)
+; for a developer app (QUILL Lite, Quill GitHub; quill.core.ai.app_connections.CODEX_APPS):
+;   #define ToolCodex                     ; tools\codex (OpenAI Codex)
+; (tools\copilot needs no define: an app gets it unless it says
+;   #define NoAgentEngines                ; this app offers neither GitHub Copilot nor Codex
+; which quill.core.ai.app_connections decides.)
 ; and, for an app whose features run on the bundled Node.js (#2503):
 ;   #define ToolNode                     ; tools\nodejs (code language servers, WordPress Practice Site)
 ;   #define ToolLanguageServers           ; tools\language-servers (a node_modules tree)
@@ -116,19 +120,24 @@ Source: "{#RuntimeSourceDir}\tools\deno\*"; DestDir: "{code:RuntimeDir}\tools\de
   Components: runtime; \
   Flags: ignoreversion recursesubdirs createallsubdirs uninsneveruninstall
 #endif
-; The AI engines: the Copilot SDK native runtime and OpenAI Codex app-server. Not
-; per app -- standalone\runtime\build_runtime.ps1 stages both into every shared
-; runtime (codex.md section 9) -- so no Tool define. Ungated for the same reason as
+; The AI engines: the Copilot SDK native runtime and OpenAI Codex app-server.
+; standalone\runtime\build_runtime.ps1 stages both; Codex is packed only by the
+; developer apps (ToolCodex, owner 2027-01-01). Ungated for the same reason as
 ; the tools above. Each required file and its licence are named one by one,
 ; with no skipifsourcedoesntexist, so ISCC refuses to compile an installer that
 ; would ship either engine without its licence. Copilot is SDK 2's native
 ; runtime library and licence only; no CLI executable or wrapper is shipped.
+; An app that never offers either (NoAgentEngines: Weather, QuillVille) leaves
+; them out; an app installed after it still lays them down, in any order.
+#ifndef NoAgentEngines
 Source: "{#RuntimeSourceDir}\tools\copilot\runtime.node"; DestDir: "{code:RuntimeDir}\tools\copilot"; \
   Components: runtime; \
   Flags: ignoreversion uninsneveruninstall
 Source: "{#RuntimeSourceDir}\tools\copilot\COPILOT-CLI-LICENSE.txt"; DestDir: "{code:RuntimeDir}\tools\copilot"; \
   Components: runtime; \
   Flags: ignoreversion uninsneveruninstall
+#endif
+#ifdef ToolCodex
 Source: "{#RuntimeSourceDir}\tools\codex\codex-app-server.exe"; DestDir: "{code:RuntimeDir}\tools\codex"; \
   Components: runtime; \
   Flags: ignoreversion uninsneveruninstall
@@ -143,6 +152,7 @@ Source: "{#RuntimeSourceDir}\tools\codex\CODEX-LICENSE.txt"; DestDir: "{code:Run
 Source: "{#RuntimeSourceDir}\tools\codex\CODEX-NOTICE.txt"; DestDir: "{code:RuntimeDir}\tools\codex"; \
   Components: runtime; \
   Flags: ignoreversion uninsneveruninstall
+#endif
 ; Node.js and what runs on it, staged into every runtime by
 ; standalone\runtime\stage_runtime_tools.ps1 and gated in runtime-inventory.json,
 ; but excluded from the gated wildcard above like every tools\ folder -- so until

@@ -204,8 +204,8 @@ If you use AI, **Speakers, Sections and Summary** (**Ctrl+F3**) on the AI
 menu reads the transcript as text, suggests names for the speakers from what
 they say, adds section headings, and writes a summary and a list of actions.
 You see the whole result before anything changes, and only Apply puts it in.
-This needs an AI that can run tasks, such as your ChatGPT plan, GitHub Copilot
-or Codex. The AI only ever sees the words, never your recording.
+This needs an AI that can run tasks, such as your ChatGPT plan
+or GitHub Copilot. The AI only ever sees the words, never your recording.
 
 **Ask** (**Ctrl+Shift+8**) lets you ask questions about the transcript you
 last reviewed, or the phrases you dictated this session. It answers on the AI

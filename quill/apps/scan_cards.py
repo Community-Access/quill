@@ -9,13 +9,13 @@ from PIL import Image, ImageOps
 
 from quill.apps.scan_why_not import BUSINESS_CARDS_OFF
 from quill.io.scanning import start_flatbed
+from quill.io.scanning.card_split import MAX_CARDS
 from quill.io.scanning.card_workflow import process_cards
 from quill.io.scanning.models import DOCLING_ID, legacy_engine_id
 from quill.io.scanning.recognition import engine_available
 from quill.io.scanning.working_page import working_image
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
-from quill.ui.spin_value import spin_value
 
 TITLE = "Business Cards to Contacts (Experimental)"
 DESCRIPTION = (
@@ -23,6 +23,8 @@ DESCRIPTION = (
     "Scan can miss cards or misread text. Separate cards with clear gaps. "
     "AI cleanup and direct contact imports are not available."
 )
+NOT_SURE = "I am not sure"
+CARD_COUNTS = (NOT_SURE, *(str(number) for number in range(1, MAX_CARDS + 1)))
 
 
 class ScanCards:
@@ -96,8 +98,12 @@ class ScanCards:
             source.SetHelpText("Use a selected photo or page, or acquire a new flatbed image.")
             layout.Add(source, 0, wx.ALL, 10)
             layout.Add(wx.StaticText(dialog, label="&Expected card count"), 0, wx.LEFT, 10)
-            expected = wx.SpinCtrl(dialog, min=1, max=10, initial=1, name="Expected card count")
-            expected.SetHelpText("Tell Scan how many cards you placed so it can report a mismatch.")
+            expected = wx.Choice(dialog, choices=list(CARD_COUNTS), name="Expected card count")
+            expected.SetSelection(0)
+            expected.SetHelpText(
+                "How many cards you placed. Choose a number and Scan warns you when it finds "
+                "more or fewer. With I am not sure, it only says how many it found."
+            )
             layout.Add(expected, 0, wx.ALL, 10)
             single = wx.CheckBox(dialog, label="&Use entire image as one card")
             single.SetHelpText("For a closely cropped single card only; bypass outline detection.")
@@ -109,12 +115,12 @@ class ScanCards:
             if show_modal_dialog(dialog, TITLE) != wx.ID_OK:
                 return
             count, whole, flatbed = (
-                spin_value(expected),
+                expected.GetSelection() or None,  # the first row, I am not sure, is no count
                 single.GetValue(),
                 source.GetSelection() == 1,
             )
-        if whole and count != 1:
-            self.say("Use entire image requires an expected count of one.")
+        if whole and count not in (None, 1):
+            self.say("Use entire image is for one card. Set the count to 1 or I am not sure.")
             return
         if flatbed:
             self.capture_card_glass(count, whole, prefs)

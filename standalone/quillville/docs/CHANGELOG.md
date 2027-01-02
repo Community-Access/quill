@@ -1,11 +1,13 @@
 # QuillVille Changelog
 
 All notable changes to QuillVille are recorded here, newest first. The release
-notes (`release-notes-1.1.md` and `release-notes-1.0.md`) tell the same story as
-a narrative; this file is the itemized list.
+notes (`release-notes-1.2.md`, `release-notes-1.1.md` and `release-notes-1.0.md`)
+tell the same story as a narrative; this file is the itemized list.
 
 ## 1.2.0
 
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
 - **Built on wxPython 4.4.0 (wxWidgets 3.4.0).** QuillVille moves up from wxPython
   4.3.2, the toolkit that draws its windows, menus and lists. Nothing you use
   has moved and your settings carry over.

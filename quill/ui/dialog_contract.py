@@ -335,11 +335,12 @@ def focus_primary_control(
     return target
 
 
-# The "Entered/Exited <name> dialog" cues are opt-out via the
-# announce_dialog_transitions setting. Standalone dialogs call the module
-# helpers below directly (no MainFrame in scope), so the shell registers a
-# live lookup here at startup; None (bare unit tests, no shell) keeps the
-# cues on, matching the MainFrame wrappers' fallback for test doubles.
+# The "Entered/Exited <name> dialog" cues are off unless somebody turns on
+# announce_dialog_transitions: a screen reader already says which window opens
+# and where focus lands. Standalone dialogs call the module helpers below
+# directly (no MainFrame in scope), so an app with the setting registers a live
+# lookup here at startup. An app without one (None) has no way to turn the cues
+# off, so it never says them (Quill Weather did until 2027-01-01).
 _transition_announcement_policy: Callable[[], bool] | None = None
 
 
@@ -351,7 +352,7 @@ def set_transition_announcement_policy(policy: Callable[[], bool] | None) -> Non
 
 def _transition_cues_enabled() -> bool:
     if _transition_announcement_policy is None:
-        return True
+        return False
     try:
         return bool(_transition_announcement_policy())
     except Exception:

@@ -255,9 +255,9 @@ want, in any combination. It can read a page a second time without
 touching the text you have corrected. It also has a first, experimental
 way to turn business cards into contact files. Everything here runs on
 your own computer.</p>
-<p>These notes cover everything new since 1.3.4. If you are coming from
-1.3.3 or earlier, also read <a href="#updates-you-can-follow">Updates
-you can follow</a>.</p>
+<p>These notes cover everything new since 1.3.3. There was no 1.3.4
+release; what was planned for it is here, in <a
+href="#updates-you-can-follow">Updates you can follow</a>.</p>
 <h2 id="choose-exactly-which-pages-and-photos">Choose exactly which
 pages and photos</h2>
 <p>Four commands used to ask you to pick from a plain list. They now
@@ -303,8 +303,9 @@ pages</h3>
 <p>Press Alt+F, then A, for <strong>File &gt; Save all text</strong>.
 Check the pages, continue, then choose a file name and type: text,
 Markdown, HTML, Word, EPUB or braille-ready BRF.</p>
-<p>The file holds your corrected text, in the order the pages have in
-the document. If a checked page has no text, Scan names it and asks
+<p>The file holds your corrected text and any tables you reviewed, in
+the order the pages have in the document. Plain text has no tables, only
+the page text. If a checked page has no text, Scan names it and asks
 whether to keep its empty position. Scan asks before it replaces a
 file.</p>
 <h3 id="save-the-pictures-of-just-some-pages">Save the pictures of just
@@ -389,15 +390,17 @@ Business Cards to Contacts (Experimental)</strong>.</li>
 <li>In <strong>Card source</strong>, choose <strong>Scan the flatbed
 now</strong>, or <strong>Selected page</strong> for a photo or page
 already in Scan.</li>
-<li>Set <strong>Expected card count</strong> to the number of cards,
-from 1 to 10. Choose OK.</li>
+<li>Leave <strong>Expected card count</strong> at <strong>I am not
+sure</strong>, or choose the number of cards, from 1 to 10. Choose
+OK.</li>
 </ol>
 <p>Scan finds each card, turns it the right way up and reads it with
-your local reading model. Then it says how many it found, and warns you
-if that is not the number you expected. Escape stops it, and nothing is
-saved.</p>
+your local reading model. Then it says how many it found. If you chose a
+number and it found more or fewer, it warns you. Escape stops it, and
+nothing is saved.</p>
 <p>For a photo of one card that fills the picture, check <strong>Use
-entire image as one card</strong> and leave the count at 1.</p>
+entire image as one card</strong>. Leave the count at <strong>I am not
+sure</strong>, or choose 1.</p>
 <h3 id="check-each-contact">Check each contact</h3>
 <p>The review window opens on the first card, in <strong>First
 name</strong>. Tab through the fields: first and last name, job title,
@@ -435,11 +438,12 @@ three:</p>
 <li><strong>One vCard 3.0 file per contact</strong></li>
 <li><strong>One vCard 4.0 file for all contacts</strong></li>
 </ul>
-<p>Every card must be either verified or skipped before Scan saves. Scan
-never replaces a file that is already there; choose another name or
-folder. Then open the file, or import it, in your own contact program.
-We have not tested every contact program. If one will not take the file,
-try the other vCard version.</p>
+<p>Every card must be either verified or skipped before Scan saves. You
+can save to this computer or to a USB stick. Scan never replaces a file
+that is already there; choose another name or folder. Then open the
+file, or import it, in your own contact program. We have not tested
+every contact program. If one will not take the file, try the other
+vCard version.</p>
 <p>Closing the review discards contacts you have not saved. Scan asks
 first.</p>
 <h3 id="keep-identity-and-payment-cards-out-of-it">Keep identity and
@@ -466,7 +470,9 @@ back.</p>
 windows, menus and lists. The new check box lists come from it. Your
 menus and keys are where they were, and your settings carry over.</p>
 <h2 id="updates-you-can-follow">Updates you can follow</h2>
-<p>If you have 1.3.3 or earlier, this is new to you as well.</p>
+<p>The version you already have runs the update, so moving from 1.3.3 to
+1.4.0 works as before: Scan closes, and you hear nothing until it opens
+again. From 1.4.0 on, each update tells you what it is doing.</p>
 <h3 id="what-install-and-restart-now-does">What Install and restart now
 does</h3>
 <p>Choose <strong>Help &gt; Check for updates</strong> (Ctrl+Alt+U),
@@ -474,7 +480,8 @@ then <strong>Install and restart now</strong>. Scan closes and a small
 window, “Updating QUILL Scan”, says what the update is doing, step by
 step, with a progress bar. New steps are spoken at most every thirty
 seconds. The installer runs quietly, so there are no pages to answer.
-Scan then opens again and says “Updated to 1.4.0.”</p>
+Scan then opens again and says “Updated to” and the new version
+number.</p>
 <h3 id="stop-it-or-put-the-window-away">Stop it, or put the window
 away</h3>
 <p><strong>Cancel</strong> stops the update, and is there only while

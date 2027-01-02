@@ -69,7 +69,7 @@ def installer_lines() -> list[str]:
         for path in verb_keys(action):
             command_path = path + r"\command"
             if action not in DEFAULTS:
-                lines.append(value(path, "LegacyDisable", "", f"not RegKeyExists(HKCU, '{path}')"))
+                lines.append(value(path, "LegacyDisable", "", f"ExplorerVerbIsNew('{path}')"))
             lines += [
                 value(path, "MUIVerb", label),
                 "#ifdef EnableExplorerBatch",

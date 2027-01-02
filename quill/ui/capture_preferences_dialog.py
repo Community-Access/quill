@@ -32,7 +32,7 @@ class CapturePreferencesDialog:
         self.dialog.SetHelpText(
             "Find a setting with Control F, or Tab to Preferences categories and "
             "use the Up and Down arrows. "
-            "Settings on each page follow the categories in Tab order. Save "
+            "Settings on each page follow the categories in Tab order. OK "
             "applies changes; Cancel leaves unsaved changes alone."
         )
         self.after_close = None
@@ -165,7 +165,7 @@ class CapturePreferencesDialog:
         buttons = wx.StdDialogButtonSizer()
         # The affirmative button carries no access key (GATE-14): Enter presses it,
         # and S stays with "Configure global recording shortcuts".
-        save = wx.Button(self.dialog, wx.ID_OK, label="Save")
+        save = wx.Button(self.dialog, wx.ID_OK, label="OK")
         save.SetHelpText("Save any changes and close Preferences.")
         save.Bind(wx.EVT_BUTTON, self._save)
         cancel = wx.Button(self.dialog, wx.ID_CANCEL)
@@ -178,7 +178,7 @@ class CapturePreferencesDialog:
         buttons.Realize()
         outer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         apply_modal_ids(
-            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="Save", cancel_id=wx.ID_CANCEL
+            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="OK", cancel_id=wx.ID_CANCEL
         )
         self.dialog.SetSizerAndFit(outer)
         install_preferences_search(self.dialog, announce=owner._announce)

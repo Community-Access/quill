@@ -245,7 +245,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Settings opens on a list of categories. Arrow to Alerts for the severity "
                     "and hidden events, or to Alert Sound for the sound, then press Tab to "
-                    "reach the settings. Save and Cancel stay at the bottom."
+                    "reach the settings. OK and Cancel stay at the bottom."
                 ),
                 command="weather.settings",
                 hear=(
@@ -301,7 +301,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "In the Report and Forecast category, Refresh every sets how often the "
                     "weather updates itself while it is open, from 1 to 180 minutes, 15 at "
                     "first. That refresh speaks only if the alerts change. The alert watch has "
-                    "its own timing. Save keeps everything."
+                    "its own timing. OK keeps everything."
                 ),
                 hear="Weather settings saved.",
             ),
@@ -443,8 +443,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Find your local transmitter",
                 body=(
                     "Find your Local NOAA Weather Radio Station, in the Weather menu, "
-                    "finds the transmitter covering your primary "
-                    "place: your county's first, or the nearest one whose coverage "
+                    "finds the transmitter covering the place you "
+                    "are showing: your county's first, or the nearest one whose coverage "
                     "includes you. If you have not saved a place yet it says so "
                     "and opens Add Location instead of failing silently."
                 ),

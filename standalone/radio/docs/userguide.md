@@ -2480,7 +2480,7 @@ captions says "This video has no captions published."
 2. Set **Caption size** (100 to 300 percent), **Text colour** (Alt+T),
    **Background colour** (Alt+B), **Background opacity** (Alt+O, a slider)
    and **Position** (Alt+P, bottom or top).
-3. Choose **Save**. Quill Radio reads the new style back to you.
+3. Choose **OK**. Quill Radio reads the new style back to you.
 
 Captions start as solid white on solid black. That looks heavier than most
 players on purpose, because captions sit over whatever the picture shows, and
@@ -3067,6 +3067,10 @@ Worth knowing:
 - **The whole search takes at most eight seconds.** Any source that did not
   answer in time is named in the results, such as "Internet Archive did not
   answer within 8 seconds". Search again and it is usually there.
+- **A leading The, A or An does not hide a station.** If "The Ride Radio" finds
+  nothing, Quill Radio searches again for "Ride Radio", shows those results and
+  tells you so. Search Stations does this too. The second search can take
+  another eight seconds.
 - **Searching for the same thing twice is instant.** Answers are kept for ten
   minutes, while a fresh search runs quietly and replaces them.
 - **You can start one from the Find box.** On Search All Sources, or inside its
@@ -4444,7 +4448,7 @@ carries every QUILL app's settings but never recordings or downloads. When you
 make the family backup, Quill Radio names your recordings folder and its size,
 so you can copy it yourself if you want the recordings on the new computer. Passwords and
 sign-ins stay behind either way. The whole story, with where each app keeps its
-data, is on the website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+data, is on the website: [Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ### Sharing data with QUILL
 
@@ -5205,7 +5209,7 @@ shows a single row:
    Index Credentials** window opens.
 3. If you do not have a key yet, get one free at api.podcastindex.org/signup.
 4. Type or paste the key into **Key** and the secret into **Secret**, then
-   press **Save**.
+   press **OK**.
 
 A key you enter in Quill Radio works in QUILL Cast too, and the other way
 round.
@@ -7266,8 +7270,8 @@ Quill Radio uses the same Choose Your AI window as QUILL and QUILL Lite, and it
 keeps its own choice: choosing an AI here changes nothing in the other apps.
 
 - **Choose Your AI...** (**Ctrl+Shift+F8**, Community > AI) opens the window
-  on the AI in use. The list has five rows: QUILL's free AI, My ChatGPT plan,
-  My GitHub Copilot, Codex, for tasks, and My own key. Each says its state,
+  on the AI in use. The list has four rows: QUILL's free AI, My ChatGPT plan,
+  My GitHub Copilot and My own key. Each says its state,
   such as "in use" or "not set up". Press Enter on a row to use it or sign in
   to it, and Delete to sign a signed-in one out. Copilot says "not available
   yet" until Quill Radio has its GitHub sign-in.
@@ -7359,8 +7363,8 @@ example: "Find a jazz station from New Orleans and record it tonight from 8 for
 an hour", or "Record WBGO every Friday at 7:30 PM for half an hour", or "What
 was that song on the station I'm listening to?"
 
-It needs an AI that can carry out tasks, such as My ChatGPT plan, My GitHub
-Copilot or Codex. With any other AI
+It needs an AI that can carry out tasks, such as My ChatGPT plan or My GitHub
+Copilot. With any other AI
 in use, the menu item says "(needs an AI that runs tasks)", and pressing it
 sends nothing and offers to switch.
 
@@ -7780,7 +7784,7 @@ arrow past.
    "Customize Quill Radio Features" opens.
 2. **Search features** filters the list. There is one area: **Enable
    Recording**, which covers the Record menu.
-3. Press **Space** to uncheck it, then choose **Save**.
+3. Press **Space** to uncheck it, then choose **OK**.
 4. You should hear "Feature settings saved. Menu changes take effect the next
    time you open Quill Radio."
 
@@ -7925,7 +7929,7 @@ A global hotkey works even while another program has focus.
    reminds you that a key that works everywhere may take over the same key in
    another program.
 4. **Clear** (Alt+L) removes a global key.
-5. Choose **Save** to keep your changes, or **Cancel**.
+5. Choose **OK** to keep your changes, or **Cancel**.
 
 None are set up to begin with. The list is shared with QUILL, so it also shows
 rows such as New Sticky Note and Podcasts: Play/Pause, which do nothing in
@@ -8343,7 +8347,8 @@ to answer.
 - **Close**, or Escape, closes only that window. The update keeps going.
 
 This window came with 4.1.0. An update from 4.0.1 or earlier is run by that
-older version, so you may not see it that first time.
+older version, so that first time you get a plainer window with the same title. It
+has a progress bar and no buttons, and it does not speak each step.
 
 When it is done, Quill Radio opens again by itself and says, for example,
 "Updated to 4.1.0." If the new version cannot be installed or does not start,

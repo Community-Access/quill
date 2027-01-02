@@ -160,7 +160,7 @@ class StreamServerDialog(wx.Dialog):
         apply_modal_ids(
             self,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Add" if adding else "Save",
+            affirmative_label="Add" if adding else "OK",
             cancel_id=wx.ID_CANCEL,
         )
         ok = self.FindWindow(wx.ID_OK)

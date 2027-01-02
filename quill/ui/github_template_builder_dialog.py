@@ -11,11 +11,11 @@ Move Down and Remove Field beside it. Edit Source... shows the YAML; what is
 typed there comes back into the list, and YAML that cannot be read is said
 and kept, never thrown away. Preview... fills the form exactly as a person
 filing it would and shows the body GitHub will write. The Checks box lists
-every problem, and Save refuses while one is an error.
+every problem, and OK refuses while one is an error.
 
 Anything else -- a Markdown template, a pull request template, the chooser,
 a community file, or a form too large or broken to build -- opens as **the
-source** alone: one text box, its checks and Save. That is the honest
+source** alone: one text box, its checks and OK. That is the honest
 fallback: the draft is never lost because the builder cannot show it.
 
 Nothing is sent from here. :attr:`TemplateBuilderDialog.result` holds the
@@ -133,7 +133,7 @@ class TemplateBuilderDialog:
             )
         intro = wx.StaticText(
             self.dialog,
-            label=where + " Save asks before anything is sent to GitHub.",
+            label=where + " OK asks before anything is sent to GitHub.",
         )
         intro.Wrap(700)
         root.Add(intro, 0, wx.EXPAND | wx.ALL, 8)
@@ -149,7 +149,7 @@ class TemplateBuilderDialog:
                 self.dialog, value=text, style=wx.TE_MULTILINE | wx.TE_DONTWRAP
             )
             self.source.SetName("Source")
-            self.source.SetHelpText("The file as GitHub holds it. Edit it here and Save.")
+            self.source.SetHelpText("The file as GitHub holds it. Edit it here, then choose OK.")
             root.Add(self.source, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         checks_label = wx.StaticText(self.dialog, label="Chec&ks:")
         root.Add(checks_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -159,7 +159,7 @@ class TemplateBuilderDialog:
         self.checks.SetName("Checks")
         self.checks.SetHelpText(
             "Every problem GitHub would report after saving, found before it. "
-            "Errors stop Save; warnings do not."
+            "Errors stop OK; warnings do not."
         )
         root.Add(self.checks, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         self.pull = wx.CheckBox(self.dialog, label="Save through a pull re&quest")
@@ -170,7 +170,7 @@ class TemplateBuilderDialog:
         )
         root.Add(self.pull, 0, wx.ALL, 8)
         buttons = wx.StdDialogButtonSizer()
-        save = wx.Button(self.dialog, wx.ID_OK, "Save")
+        save = wx.Button(self.dialog, wx.ID_OK, "OK")
         save.SetHelpText("Check the template, then ask before committing it to GitHub.")
         cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel.SetHelpText("Close without saving anything.")

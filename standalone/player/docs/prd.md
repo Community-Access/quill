@@ -695,7 +695,8 @@ silently doing nothing.
     bass bands.
 15. **Remember Sound for This Item** (Ctrl+Alt+Shift+E): for a book, a podcast
     show or a folder, like Winamp's auto-load. "Your sound settings for this
-    book loaded." is spoken only when a remembered setting actually loads.
+    book loaded." is spoken only when a remembered setting actually loads. It
+    loads in Classic Keyboard Mode too, unless A there has turned it off.
 16. **Effects off, to compare** (Alt+Shift+0): every effect set aside, saying
     "Effects off", and brought back unchanged with "Effects on".
 17. **Say Equalizer and Effects** (Ctrl+Shift+E, renamed from Say Equalizer

@@ -657,8 +657,7 @@ class AppShellFrame(
         ``.md`` candidate is rendered through the same markdown renderer
         QUILL's own ``open_user_guide`` uses and cached under
         ``app_data_dir()/cache_name`` so repeat opens don't re-render.
-        Missing entirely (a dev checkout with no sibling doc repo, or a
-        stripped-down build) is a quiet announcement, never an error dialog.
+        Missing entirely (a quiet install), it opens the same page on the website.
         """
         import webbrowser
 
@@ -671,8 +670,9 @@ class AppShellFrame(
             except OSError:
                 continue
         if path is None:
-            self._announce(f"{title} was not found in this build.")
-            return
+            from quill.core.online_docs import open_missing
+
+            return open_missing(candidates, title, self._announce)
         if path.suffix.lower() == ".html":
             target = path
         else:

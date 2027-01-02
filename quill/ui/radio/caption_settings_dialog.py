@@ -133,7 +133,7 @@ class CaptionSettingsDialog:
         )
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        save_btn = wx.Button(self._dialog, wx.ID_OK, "Save")
+        save_btn = wx.Button(self._dialog, wx.ID_OK, "OK")
         save_btn.SetHelpText(
             "Applies these caption looks to every video from now on, "
             "including one playing right now."

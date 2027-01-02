@@ -65,8 +65,17 @@ def test_search_respects_scope_and_current_metadata():
 
 def test_ordinary_unsupported_keys_not_claimed_as_classic():
     assert key_command("Ctrl+E", PLAYLIST) is None  # no physical rename
-    assert key_command("A", EQ).action == "eq_auto"  # explicit opt-in, no automatic association
+    assert key_command("A", EQ).action == "eq_auto"  # stops or starts saved sound loading
     assert key_command("Alt+F4", DECK) is None  # OS close
+
+
+def test_f1_lists_both_keys_for_checked_chapters_in_every_window():
+    for context in (DECK, PLAYLIST, EQ, "Library"):
+        assert key_command("Ctrl+Alt+T", context).action == "chapters"
+        # The menu's own row for the key (the tabs) gives way to what it does here.
+        extra = (Command("Ctrl+Alt+T", "", "Tabs (Chapters, Bookmarks and Audio)", ALL),)
+        rows = guide_rows(context, False, "Ctrl+Alt+T", extra)
+        assert [row.description for row in rows] == ["Open Play Checked Chapters."]
 
 
 def test_recovery_chord_is_not_a_player_or_system_wide_binding():

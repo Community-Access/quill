@@ -123,7 +123,7 @@ class PronunciationEntryDialog:
             root.Add(hear, 0, wx.LEFT | wx.BOTTOM, 6)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
-        ok = wx.Button(self.dialog, id=wx.ID_OK, label="S&ave")
+        ok = wx.Button(self.dialog, id=wx.ID_OK, label="OK")
         cancel = wx.Button(self.dialog, id=wx.ID_CANCEL)
         ok.Bind(wx.EVT_BUTTON, self._on_ok)
         btns.AddStretchSpacer()
@@ -293,7 +293,7 @@ class PronunciationDictionaryDialog:
         root.Add(cols, 1, wx.EXPAND)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
-        ok = wx.Button(self.dialog, id=wx.ID_OK, label="Save && &Close")
+        ok = wx.Button(self.dialog, id=wx.ID_OK, label="OK")
         cancel = wx.Button(self.dialog, id=wx.ID_CANCEL)
         btns.AddStretchSpacer()
         btns.Add(ok, 0, wx.RIGHT, 6)
@@ -379,7 +379,7 @@ class PronunciationDictionaryDialog:
         """Put the starter dictionary back into the draft (#4497).
 
         Merged, never reloaded from disk: edits and deletions staged in this
-        dialog stay staged, and nothing is written until Save and Close. A
+        dialog stay staged, and nothing is written until OK. A
         starter already in the list is left exactly as it is.
         """
         starter = starter_dictionary()

@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- **Help always opens the guide.** If you installed without the documentation, the
+  same page opens on the website.
 - **The Inkwell key**, optional and none until you choose it on the Keys page:
   any key or combination, such as F12 or the grave accent. Press it, then a
   letter, to run a command in any program; F1 lists the letters, pressing it
@@ -19,6 +21,8 @@
   and **Notes for Programs** keeps a note of your own for each program.
 - **Ask Inkwell How To** (Ctrl+F1) answers from this guide, on your computer.
   **Copy Last Announcement** (Ctrl+F9) copies what Inkwell said last.
+- **User Guide** (Shift+F1) is in the Help menu. Without the guide on your
+  computer, it opens on the website.
 - **Find a Setting or Command** says each command's key after its name.
 - **Open Link and Open Folder in Clipboard History.** Ctrl+K opens an entry that is a web address in your browser, and Ctrl+E shows an entry that is a file or folder in File Explorer. Each is available only on the right kind of entry.
 - **Pictures in the clipboard history.** A copied picture is kept, encrypted, and described by its size and shape, such as "Image, 1024 by 768, 3.1 MB, from Edge". Pasting one pastes the picture. The 50 most recent are kept, and one over 40 MB is skipped.
@@ -150,8 +154,8 @@
   program, encrypted for your Windows account; copies from password managers,
   sign-in windows and password fields are never kept, and turning it off asks
   first and deletes everything it kept. While it is on, Alt+Shift+1 to
-  Alt+Shift+8 paste the eight most recent copies in any program (QUILL uses
-  Alt+Shift+9 and Alt+Shift+0, so Inkwell does not take them, and says so once).
+  Alt+Shift+8 paste the eight most recent copies in any program. QUILL uses
+  Alt+Shift+9 and Alt+Shift+0, so the ninth and tenth have no key until you choose one.
   The new Clipboard menu has Clipboard History (Ctrl+H) -- search, pin, name,
   delete, copy back, mark with Space, unmark with full stop, clear marks with
   slash, Paste in Order one entry per Ctrl+V, and Combine -- Append Mode

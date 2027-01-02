@@ -37,7 +37,8 @@ into your address book unless you put it there.
   while a window is waiting for an answer.
 - With JAWS and a braille display, Scan's messages clear by themselves after the
   flash time you set in JAWS.
-- Updates run quietly, in a small window that says each step.
+- Your next update, from 1.4.0 on, runs quietly, in a small window that says each
+  step.
 
 ## Get QUILL Scan
 

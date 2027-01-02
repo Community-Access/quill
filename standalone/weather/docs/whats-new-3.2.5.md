@@ -23,6 +23,12 @@ When QuillVille installs Quill Weather for the first time, there are no pages to
 
 To see the installer's pages whenever Quill Weather updates, open QuillVille and turn on **Show Each Installer's Full Setup Window** in its Options menu.
 
+## One rule for which place you hear about
+
+Show a place, and every command in the Weather and AI menus is about that place. Before, some commands, such as Next Few Hours and Weather Around Me, used your primary place instead. Quick Weather still tells you about your primary place, whichever place is showing.
+
+Every command in the Weather and Places menus is now in the Command Palette too. Press Ctrl+Shift+P and type "rain" to find Recent Rain.
+
 ## Closing Quill Weather closes all of it
 
 If you close Quill Weather from the taskbar while one of its windows is waiting for an answer, all of it closes. The same goes when an update or Windows closes it. Before, it could keep running with no window.

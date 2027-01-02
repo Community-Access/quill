@@ -662,6 +662,12 @@ def build_windows_distribution(
     choices_fragment = resolved_source_root / "installer" / FAMILY_CHOICES_FRAGMENT
     if choices_fragment.exists():
         shutil.copy2(choices_fragment, installer_dir / FAMILY_CHOICES_FRAGMENT)
+    # The documentation box, and the progress report desktop-and-launch.isi
+    # #includes: ISCC looks for both beside the script.
+    for name in (DOCS_CHOICE_FRAGMENT, PROGRESS_REPORT_FRAGMENT):
+        fragment = resolved_source_root / "installer" / name
+        if fragment.exists():
+            shutil.copy2(fragment, installer_dir / name)
 
     python_runtime_dir: Path | None = None
     if bundle_python:
@@ -1300,6 +1306,13 @@ LICENSE_RADIO_FRAGMENT = "license-radio-group.isi"
 #: included like the license fragment.
 FAMILY_CHOICES_FRAGMENT = "desktop-and-launch.isi"
 
+#: "Install the documentation" on the Additional Tasks page, in place of the
+#: components list a screen reader cannot read.
+DOCS_CHOICE_FRAGMENT = "components-as-tasks.isi"
+
+#: Included by FAMILY_CHOICES_FRAGMENT itself.
+PROGRESS_REPORT_FRAGMENT = "progress-report.isi"
+
 
 def build_inno_setup_script(
     version: str,
@@ -1443,13 +1456,23 @@ def build_inno_setup_script(
         "; and defaulted as in every family installer.",
         "; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.",
         "",
-        "; No [Types] or [Components] section: every optional component is fetched",
-        "; on demand from its verified source, so the installer shows no setup-type",
-        "; or component-selection page at all. Pandoc, Piper, Node.js, the braille",
+        "; The documentation is the one choice, as in every family installer: a",
+        "; checkbox on the Additional Tasks page (components-as-tasks.isi), never a",
+        "; components page. Every optional tool is fetched on demand from its",
+        "; verified source instead. Pandoc, Piper, Node.js, the braille",
         "; pack, whisper.cpp, Kokoro, DECtalk, and eSpeak-NG all download at point",
         "; of use (PRD 10.2.x footprint unbundle). Quill's core -- the Writing",
         "; Assistant and everything else -- ships unconditionally in the main",
         "; bundle below.",
+        "[Types]",
+        'Name: "full"; Description: "Full installation (recommended)"',
+        'Name: "compact"; Description: "Compact installation (program only, no bundled documentation)"',
+        'Name: "custom"; Description: "Custom installation"; Flags: iscustom',
+        "",
+        "[Components]",
+        'Name: "main"; Description: "{#AppName} (required)"; Types: full compact custom; Flags: fixed',
+        'Name: "docs"; Description: "Documentation (User Guide, GitHub Guide, Release Notes)";'
+        " Types: full custom",
         "",
         "[InstallDelete]",
         "; Upgrade hygiene -- the single most important fix for reliable upgrades.",
@@ -1530,7 +1553,17 @@ def build_inno_setup_script(
     lines += [
         f'Source: "..\\portable\\*"; DestDir: "{{app}}";'
         " Flags: ignoreversion recursesubdirs createallsubdirs;"
-        f' Excludes: "{_files_excludes}"',
+        f' Excludes: "\\docs\\*,{_files_excludes}"',
+        "; The guides are the Documentation box's; the changelog and What's New",
+        "; always go in, because Help opens them (quill.ui.whats_new).",
+        *(
+            f'Source: "..\\portable\\docs\\{name}"; DestDir: "{{app}}\\docs"; Components: main;'
+            " Flags: ignoreversion skipifsourcedoesntexist"
+            for name in ("CHANGELOG.html", "CHANGELOG.md", "whats-new-*.html")
+        ),
+        'Source: "..\\portable\\docs\\*"; DestDir: "{app}\\docs"; Components: docs;'
+        " Flags: ignoreversion recursesubdirs createallsubdirs;"
+        ' Excludes: "QUILL-PRD.md,CHANGELOG.html,CHANGELOG.md,whats-new-*.html"',
     ]
     if bundle_offline_components:
         lines += [
@@ -1557,10 +1590,12 @@ def build_inno_setup_script(
         'Name: "{group}\\{#AppName}"; Filename: "{code:BundledLauncherPath}"; Parameters: "-m quill"; WorkingDir: "{app}"; Check: HasBundledLauncher',
         'Name: "{group}\\{#AppName}"; Filename: "{app}\\{#AppExeName}"; WorkingDir: "{app}"; Check: not HasBundledLauncher',
         'Name: "{group}\\{#AppName} README"; Filename: "{app}\\README.txt"',
-        ('Name: "{group}\\{#AppName} User Guide"; Filename: "{app}\\docs\\userguide.html"'),
+        (
+            'Name: "{group}\\{#AppName} User Guide"; Filename: "{app}\\docs\\userguide.html"; Components: docs'
+        ),
         (
             'Name: "{group}\\{#AppName} GitHub Guide";'
-            ' Filename: "{app}\\docs\\github-guide\\github-guide.html"'
+            ' Filename: "{app}\\docs\\github-guide\\github-guide.html"; Components: docs'
         ),
         'Name: "{group}\\Uninstall {#AppName}"; Filename: "{uninstallexe}"',
         "; The desktop icon is the family's opt-in box (desktop-and-launch.isi).",
@@ -1697,6 +1732,7 @@ def build_inno_setup_script(
         "end;",
         "",
         f'#include "{FAMILY_CHOICES_FRAGMENT}"',
+        f'#include "{DOCS_CHOICE_FRAGMENT}"',
         "",
         "[Code]",
         "// -- Native checkboxes (no [Tasks], no postinstall [Run]) -----------------",
@@ -1822,8 +1858,9 @@ def build_inno_setup_script(
         "  begin",
         "    ViewReadmeCheck := AddFinishedCheck(LaunchCheck.Top +",
         "      LaunchCheck.Height + ScaleY(8), 'View the Quill &README');",
-        "    ViewGuideCheck := AddFinishedCheck(ViewReadmeCheck.Top +",
-        "      ViewReadmeCheck.Height + ScaleY(8), 'View the User &Guide');",
+        "    if WizardIsComponentSelected('docs') then",
+        "      ViewGuideCheck := AddFinishedCheck(ViewReadmeCheck.Top +",
+        "        ViewReadmeCheck.Height + ScaleY(8), 'View the User &Guide');",
         "  end;",
         "end;",
         "",
@@ -1841,7 +1878,7 @@ def build_inno_setup_script(
         "  if ViewReadmeCheck.Checked then",
         "    ShellExecAsOriginalUser('', ExpandConstant('{app}\\README.txt'), '', '',",
         "      SW_SHOWNORMAL, ewNoWait, ErrorCode);",
-        "  if ViewGuideCheck.Checked then",
+        "  if (ViewGuideCheck <> nil) and ViewGuideCheck.Checked then",
         "    ShellExecAsOriginalUser('', ExpandConstant('{app}\\docs\\userguide.html'), '', '',",
         "      SW_SHOWNORMAL, ewNoWait, ErrorCode);",
         "end;",

@@ -91,6 +91,7 @@ RestartApplications=no
 UninstallDisplayName={#AppName} {#AppVersion}
 UninstallDisplayIcon={app}\quill-cast.ico
 SetupIconFile=..\assets\quill-cast.ico
+LicenseFile=..\LICENSE
 SetupLogging=yes
 
 [Languages]
@@ -190,3 +191,5 @@ Root: HKA; Subkey: "Software\Classes\quill-cast\shell\open\command"; ValueType: 
 #include "..\..\..\installer\desktop-and-launch.isi"
 
 #include "cast-episode-link.isi"
+
+#include "..\..\..\installer\license-radio-group.isi"

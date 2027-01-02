@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QuillVille 1.1 Release Notes</title>
+  <title>QuillVille 1.2 Release Notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -248,23 +248,23 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quillville-11-release-notes">QuillVille 1.1 Release Notes</h1>
+<h1 id="quillville-12-release-notes">QuillVille 1.2 Release Notes</h1>
 <p><em>Version 1.2.0. Help &gt; About QuillVille shows the exact build
 you have.</em></p>
 <p>QuillVille 1.2.0 installs apps without setup pages, and tells you
-what is happening from the download to the result. The notes for 1.1
-follow it. Your apps, settings and choices carry over when you
-update.</p>
-<h2 id="120">1.2.0</h2>
-<h3 id="installs-without-setup-pages">Installs without setup pages</h3>
+what is happening from the download to the result. Your apps, settings
+and choices carry over when you update. The <a
+href="https://quillforall.org/docs/quillville-release-notes-1.1.html">QuillVille
+1.1 release notes</a> have a page of their own.</p>
+<h2 id="installs-without-setup-pages">Installs without setup pages</h2>
 <p>Choose <strong>Apps &gt; Install</strong> (<strong>Ctrl+I</strong>),
 Update (<strong>Ctrl+U</strong>) or Repair (<strong>Ctrl+R</strong>),
 and QuillVille does the rest. There is nothing to answer and no window
 to hunt for. A first install puts an icon on your desktop and leaves out
 the documentation, which is always on the QUILL website and in each
 app’s Help menu. An update keeps the choices you made before.</p>
-<h3 id="hear-how-the-install-is-going">Hear how the install is
-going</h3>
+<h2 id="hear-how-the-install-is-going">Hear how the install is
+going</h2>
 <p>The download window stays open once the download is in, and its title
 changes to “Installing”. Its first line says each step: “Preparing to
 install”, “Closing programs that use the files being replaced”,
@@ -272,25 +272,25 @@ install”, “Closing programs that use the files being replaced”,
 “Finishing”, and then the result. Read it again with the arrow keys at
 any time. In QuillVille’s main window you hear each new step, at most
 every thirty seconds.</p>
-<h3 id="know-why-an-install-failed">Know why an install failed</h3>
+<h2 id="know-why-an-install-failed">Know why an install failed</h2>
 <p>If an install cannot finish, QuillVille says why and what to do, for
 example “QUILL Cast 2.1.0 could not be updated: a file it needed to
 replace was in use. Close QUILL Cast and try again.” It also says where
 the installer’s log is, in case support asks for it. The installer puts
 back what it had changed.</p>
-<h3 id="cancel-only-while-it-is-safe">Cancel only while it is safe</h3>
+<h2 id="cancel-only-while-it-is-safe">Cancel only while it is safe</h2>
 <p><strong>Cancel</strong> stops downloads. Once every download is in,
 the button says <strong>Close</strong>. It closes the window and leaves
 the installer running, because stopping it part-way could leave an app
 broken. You still hear how it ended.</p>
-<h3 id="see-the-setup-pages-if-you-want-them">See the setup pages if you
-want them</h3>
+<h2 id="see-the-setup-pages-if-you-want-them">See the setup pages if you
+want them</h2>
 <p>Turn on <strong>Options &gt; Show Each Installer’s Full Setup
 Window</strong> (<strong>Ctrl+Shift+J</strong>). Each installer then
 opens its own pages, brought to the front. It is off to begin with, and
 the other QUILL apps follow it when they update themselves.</p>
-<h3 id="follow-an-app-as-it-updates-itself">Follow an app as it updates
-itself</h3>
+<h2 id="follow-an-app-as-it-updates-itself">Follow an app as it updates
+itself</h2>
 <p>When QuillVille or another QUILL app updates with <strong>Install and
 restart now</strong>, a small window titled “Updating” says each step
 after the app closes. <strong>Cancel</strong> is there until something
@@ -298,7 +298,7 @@ has changed. <strong>Close</strong>, or Escape, closes only the window.
 The app opens again by itself and says “Updated to” its new version. The
 update to 1.2.0 is run by the version you have now, so you may first
 meet this window with the update after it.</p>
-<h3 id="fixes-in-120">Fixes in 1.2.0</h3>
+<h2 id="fixes-in-120">Fixes in 1.2.0</h2>
 <ul>
 <li>Closing QuillVille from the taskbar while one of its windows is
 waiting for an answer, or when an update or Windows closes it, now
@@ -308,77 +308,7 @@ you set in JAWS, then the line you were reading comes back.</li>
 <li>QuillVille is now built on wxPython 4.4.0, the toolkit that draws
 its windows, menus and lists. Nothing you use has moved.</li>
 </ul>
-<h2 id="111">1.1.1</h2>
-<p>QuillVille 1.1.1 restores the new family backups in full. The QUILL
-apps now write a fuller backup, with abbreviations, personal
-dictionaries, macros, snippets, sound schemes, Quillin settings,
-publishing accounts without their passwords and much more of what Radio,
-Cast, Player, Weather and Scan keep, and QuillVille 1.1.0 could put back
-only part of one. Tools &gt; Restore Family Settings
-(<strong>Ctrl+Shift+R</strong>) now restores all of it, and Tools &gt;
-Back Up Family Settings (<strong>Ctrl+Shift+B</strong>) writes the same
-fuller file. Both name the accounts to sign in to again on the new
-computer, Back Up names any large folder it leaves out with its size,
-and older backups still restore. Help &gt; What’s New always opens,
-online if your copy has no changelog.</p>
-<h2 id="the-arrows-always-land-on-an-app">The arrows always land on an
-app</h2>
-<p>In the app list, on the What’s New page and on the Notifications
-page, the row you move to is now selected as well as focused, so your
-screen reader reads it. Before, the What’s New and Notifications lists
-were filled in again at every check with no row focused, so your first
-arrow press only found the list, and Up Arrow then seemed to do nothing.
-When QuillVille checks for updates while you are reading, you now stay
-on the row you were on. Quill Beacon’s Down Arrow from its search box
-had the same fault and is fixed too.</p>
-<h2 id="new-apps-are-announced-when-you-refresh">New apps are announced
-when you refresh</h2>
-<p>When the family adds an app, <strong>View &gt; Refresh</strong>
-(<strong>F5</strong>) says so before anything else, with what the app
-does, for example “New in QuillVille: QUILL Scan. Scan paper and turn it
-into a page image and text you can read and edit.” Two or more new apps
-are named together. Each one is announced once, because QuillVille
-remembers the apps it has already offered you. A check in the background
-stays quiet, and the new app’s row says New until you select it.</p>
-<h2 id="notifications-read-the-title-first">Notifications read the title
-first</h2>
-<p>Each row on the Notifications page is now the message’s title, then
-the date it was published, said as “26 December 2026”. Help &gt; Family
-News in the other QUILL apps reads them the same way.</p>
-<h2 id="clear-the-notifications-you-have-read">Clear the notifications
-you have read</h2>
-<p>Once you have read a message, you can take it off the list. The
-commands are on the View menu and on the list’s context menu:</p>
-<ul>
-<li><strong>Clear This Notification</strong> (<strong>Ctrl+D</strong>,
-or Delete in the list) clears the selected message and tells you how
-many are left.</li>
-<li><strong>Clear All Read Notifications</strong>
-(<strong>Ctrl+Shift+D</strong>) clears every message you have read, and
-asks first when more than five would go.</li>
-<li><strong>Show Cleared Notifications</strong>
-(<strong>Ctrl+Shift+V</strong>) lists the cleared messages again, and
-<strong>Restore This Notification</strong>
-(<strong>Ctrl+Shift+Z</strong>) puts one back.</li>
-</ul>
-<p>A message you clear in QuillVille is cleared in Family News in every
-QUILL app too, and a cleared message is never counted as new.</p>
-<h2 id="notes-read-as-plain-text">Notes read as plain text</h2>
-<p>Release notes and update notes no longer read out symbols such as
-number signs and asterisks, in the What’s New box or in the update
-notes.</p>
-<h2 id="a-window-for-each-download">A window for each download</h2>
-<p><strong>Install</strong>, <strong>Update</strong> and
-<strong>Repair</strong> now open a window named for the download, such
-as “Downloading QUILL Scan 1.3.0”, with a line that says in words what
-is happening: “Downloading the installer: 48 MB of 230 MB, about 1
-minute left”, then “Checking the download” and “Starting the installer”.
-A progress bar sits beside it. <strong>Cancel</strong>, or Escape, stops
-the download and deletes what had arrived. Several downloads share the
-one window, a line each. While you are in QuillVille’s main window, the
-progress is also spoken at each quarter, or every thirty seconds on a
-slow connection.</p>
-<h2 id="getting-quillville-11">Getting QuillVille 1.1</h2>
+<h2 id="getting-quillville-12">Getting QuillVille 1.2</h2>
 <p>Help &gt; Check for Updates offers 1.2.0 to QuillVille 1.0.0, 1.1.0
 and 1.1.1. QuillVille also comes two ways:</p>
 <ul>

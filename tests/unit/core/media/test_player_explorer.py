@@ -138,6 +138,26 @@ def test_queue_and_next_keep_playing_track_and_order(tmp_path):
     ui._adopt(empty, "queue", rows[:1], 0)  # no player invoked on a cold queue
 
 
+def test_play_carries_on_from_the_remembered_place(tmp_path, monkeypatch):
+    """As File > Open (Ctrl+O) does; a file with no saved place starts at the beginning."""
+    from unittest.mock import MagicMock
+
+    from quill.core import paths
+    from quill.core.speech.listening_positions import save_position_ms
+
+    monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path)
+    heard, fresh = make(tmp_path, "heard.mp3"), make(tmp_path, "fresh.mp3")
+    fresh.write_bytes(b"another recording")  # a place follows the same bytes
+    save_position_ms(tmp_path, heard, 90_000)
+    for path, place in ((heard, 90_000), (fresh, 0)):
+        host = MagicMock()
+        ui._adopt(host, "play", [track_item(path)], 0)
+        host._player.load.assert_called_once_with(
+            str(path), host._read_chapters.return_value, resume_ms=place, autoplay=True
+        )
+        host._announce.assert_called_once_with("Started 1 item(s). 0 left out.")
+
+
 def test_registry_plan_owns_only_unique_keys_and_rollback():
     assert all("QuillPlayer.Explorer." in path for path in registration.verb_keys("play"))
     assert "UserChoice" not in str(registration.verb_keys("play"))

@@ -193,7 +193,7 @@ def test_restore_starter_keeps_staged_edits_and_deletions(wx_app, monkeypatch):
         assert [d.id for d in dlg._deleted] == ["b"]
         assert dlg._dicts[0].entries[0].term == "QUILL"
         assert dlg._dict_list.GetSelection() == 1
-        assert writes == []  # nothing saved before Save and Close
+        assert writes == []  # nothing saved before OK
         dlg._on_restore_starter(None)  # a second press adds no duplicate
         assert [d.id for d in dlg._dicts] == ["a", starter_id]
         dlg.dialog.Destroy()

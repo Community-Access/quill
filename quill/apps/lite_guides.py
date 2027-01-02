@@ -28,4 +28,6 @@ class DocumentGuidesMixin:
             "quilllite", "user", render_dir=local_dir() / "user-guide", report=self._announce
         )
         if not found:
-            self._announce("The user guide is not in this copy of QUILL Lite.")
+            from quill.core.online_docs import open_online
+
+            open_online("quilllite", "userguide", "The user guide", self._announce)

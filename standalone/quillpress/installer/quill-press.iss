@@ -92,6 +92,7 @@ Source: "..\docs\whats-new-*.html"; DestDir: "{app}\docs"; Components: main; Fla
 #include "..\..\..\installer\shared-runtime.iss"
 
 [Icons]
+Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Components: docs
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillPress.exe"; IconFilename: "{app}\quill-press.ico"; AppUserModelID: "CommunityAccess.QuillPress"; Components: main
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillPress.exe"; IconFilename: "{app}\quill-press.ico"; AppUserModelID: "CommunityAccess.QuillPress"; Check: WantsDesktopIcon; Components: main

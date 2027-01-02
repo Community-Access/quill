@@ -516,7 +516,8 @@ QuillVille runs each installer quietly and follows it in its download window,
 every family installer reports its stage and percentage
 (`installer/progress-report.isi`), and each app's Install and restart now
 opens a small window that follows the update. The versions are approved; the
-version constants, builds and sign-off sheets are still to do. Each is build 1.
+version constants, builds and sign-off sheets are still to do. Weather is build 2; the
+others are build 1.
 Radio, Cast and Player carry the same change in 4.1.0, 2.1.0 and 1.1.0, which have
 their own sections.
 
@@ -528,11 +529,11 @@ python scripts/publish_release.py --app quillville --version 1.2.0 --build 1 --c
 python scripts/promote_release.py --app quillville --version 1.2.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-quillville-1.2.0.md
 
-python scripts/publish_release.py --app weather --version 3.2.5 --build 1 --channel beta `
+python scripts/publish_release.py --app weather --version 3.2.5 --build 2 --channel beta `
     --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md --dry-run
-python scripts/publish_release.py --app weather --version 3.2.5 --build 1 --channel beta `
+python scripts/publish_release.py --app weather --version 3.2.5 --build 2 --channel beta `
     --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md
-python scripts/promote_release.py --app weather --version 3.2.5+1 --to stable `
+python scripts/promote_release.py --app weather --version 3.2.5+2 --to stable `
     --notes-file docs/release/whats-new/whats-new-weather-3.2.5.md
 
 python scripts/publish_release.py --app quillscan --version 1.3.4 --build 1 --channel beta `

@@ -174,7 +174,7 @@ PURPOSES: dict[str, str] = {
     ),
     "Choose Your AI": (
         "Choose where QuillBeacon's AI comes from: QUILL's free AI, your ChatGPT plan, "
-        "GitHub Copilot, Codex or your own key. QuillBeacon signs in on its own, as "
+        "GitHub Copilot or your own key. QuillBeacon signs in on its own, as "
         "QUILL Beacon. The list says which is in use; Enter uses the selected one or "
         "signs in to it, and Delete signs a signed-in one out."
     ),

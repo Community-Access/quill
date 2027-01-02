@@ -159,8 +159,8 @@ class AIModelDialog:
             self.download_button = wx.Button(self.dialog, label="Download Now")
             buttons.Add(self.download_button, 0, wx.RIGHT, 8)
         buttons.AddStretchSpacer()
-        buttons.Add(wx.Button(self.dialog, wx.ID_OK, label="Save"), 0, wx.RIGHT, 8)
-        buttons.Add(wx.Button(self.dialog, wx.ID_CANCEL, label="Close"), 0)
+        buttons.Add(wx.Button(self.dialog, wx.ID_OK, label="OK"), 0, wx.RIGHT, 8)
+        buttons.Add(wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel"), 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
         self.dialog.SetSizer(root)
 
@@ -190,7 +190,7 @@ class AIModelDialog:
             self.dialog,
             label="Pick how Quill balances speed against quality. The Fast tier "
             "answers quickly; the Strong tier is more capable. Your tier choices "
-            "take effect when you choose Save; Close discards them.",
+            "take effect when you choose OK; Cancel discards them.",
         )
         intro.Wrap(520)
         root.Add(intro, 0, wx.LEFT | wx.RIGHT, 12)
@@ -262,7 +262,7 @@ class AIModelDialog:
             return
         if self._staged_tier_changes():
             message = (
-                "Not saved yet. Choose Save to apply your tier changes, or Close to discard them."
+                "Not saved yet. Choose OK to apply your tier changes, or Cancel to discard them."
             )
         else:
             message = ""

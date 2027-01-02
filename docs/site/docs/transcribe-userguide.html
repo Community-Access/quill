@@ -636,116 +636,11 @@ never says a phrase went in when it is not sure.</p>
 <h2 id="programs-and-how-well-dictation-works-in-them">Programs and how
 well dictation works in them</h2>
 <p>QUILL Transcribe is made to type into almost any program with a text
-field. The programs below are the ones we measure, by typing the same
-short dictation into each and checking that every phrase arrived
-exactly. <strong>None of them has been measured yet</strong>, so every
-row says Untested. That does not mean dictation fails there. Try a short
-sentence first, and check what was typed.</p>
-<ul>
-<li><strong>Supported</strong>: at least 95 out of every 100 phrases
-arrived exactly.</li>
-<li><strong>Best effort</strong>: at least half did. Dictation works,
-but check what was typed.</li>
-<li><strong>Unsupported</strong>: fewer than half did.</li>
-<li><strong>Untested</strong>: not tried yet on that version.</li>
-</ul>
-<p>Programs update often, so each row says when it was checked and when
-it is due to be checked again. If a program you use behaves differently
-from its row, tell us which version you have.</p>
+field. Try a short sentence first in a program that is new to you, and
+check what was typed. If a phrase goes missing or arrives changed, tell
+us the program and its version.</p>
 <!-- compatibility:start -->
 
-<table>
-<thead>
-<tr>
-<th>Program</th>
-<th>Version</th>
-<th>Result</th>
-<th>Phrases exact</th>
-<th>Checked</th>
-<th>Review by</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Notepad</td>
-<td>11.2607.14.0</td>
-<td>Untested</td>
-<td>-</td>
-<td>2026-10-15</td>
-<td>2027-01-13</td>
-<td>The test run was interrupted before it finished, so nothing was
-measured yet.</td>
-</tr>
-<tr>
-<td>WordPad</td>
-<td>-</td>
-<td>Untested</td>
-<td>-</td>
-<td>2026-10-15</td>
-<td>2027-01-13</td>
-<td>WordPad was removed from Windows 11 in version 24H2.</td>
-</tr>
-<tr>
-<td>Microsoft Word</td>
-<td>16.0.20430.20146</td>
-<td>Untested</td>
-<td>-</td>
-<td>2026-10-15</td>
-<td>2027-01-13</td>
-<td>Installed on the test computer, not run yet.</td>
-</tr>
-<tr>
-<td>Microsoft Outlook</td>
-<td>16.0.20430.20146</td>
-<td>Untested</td>
-<td>-</td>
-<td>2026-10-15</td>
-<td>2027-01-13</td>
-<td>Installed on the test computer, not run yet.</td>
-</tr>
-<tr>
-<td>Microsoft Edge</td>
-<td>155.0.4283.45</td>
-<td>Untested</td>
-<td>-</td>
-<td>2026-10-15</td>
-<td>2027-01-13</td>
-<td>Installed on the test computer, not run yet.</td>
-</tr>
-<tr>
-<td>Google Chrome</td>
-<td>155.0.8059.84</td>
-<td>Untested</td>
-<td>-</td>
-<td>2026-10-15</td>
-<td>2027-01-13</td>
-<td>Installed on the test computer, not run yet.</td>
-</tr>
-<tr>
-<td>Mozilla Firefox</td>
-<td>157.0.1.583</td>
-<td>Untested</td>
-<td>-</td>
-<td>2026-10-15</td>
-<td>2027-01-13</td>
-<td>Installed on the test computer, not run yet.</td>
-</tr>
-<tr>
-<td>Visual Studio Code</td>
-<td>1.142.0.0</td>
-<td>Untested</td>
-<td>-</td>
-<td>2026-10-15</td>
-<td>2027-01-13</td>
-<td>Installed on the test computer, not run yet.</td>
-</tr>
-</tbody>
-</table>
-<p>Each tested program was sent the same 12 phrases. A phrase counts as
-exact when the program’s text, read back afterwards, grew by exactly
-that phrase. A program’s own formatting, such as Word’s curly quotes,
-and its own line ending are not counted as changes.</p>
 <!-- compatibility:end -->
 
 <h2 id="commands-while-dictating-into-other-programs">Commands while
@@ -3128,17 +3023,17 @@ will change and writes nothing until you choose Yes.</p>
 keys and sign-ins: Windows protects them for the old computer only, so
 you sign in again on the new one. The whole story, with where each app
 keeps its data, is on the website: <a
-href="https://community-access.github.io/quill/moving-to-a-new-computer.html">Moving
+href="https://www.quillforall.org/moving-to-a-new-computer.html">Moving
 to a new computer</a>.</p>
 <h2 id="ai-choose-your-ai-and-ask">AI: Choose Your AI and Ask</h2>
 <p>QUILL Transcribe has its own <strong>AI</strong> menu (Alt+A), the
 same one Quill Radio, QUILL Cast and the editors have.</p>
 <ul>
 <li><strong>Choose Your AI</strong> (Ctrl+Shift+F8) picks where the AI
-comes from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or
-your own key. Arrow through the list; each row says whether it is in
-use, signed in or not set up. Enter uses the one you are on, or signs in
-to it.</li>
+comes from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot or your
+own key. Arrow through the list; each row says whether it is in use,
+signed in or not set up. Enter uses the one you are on, or signs in to
+it.</li>
 <li><strong>Which AI Am I Using</strong> (Ctrl+F8) says the AI in use
 and its model in one line. Press it twice quickly to open Choose Your
 AI.</li>
@@ -3223,9 +3118,9 @@ Review Dictation, <strong>Undo Change</strong> (<strong>Ctrl+Z</strong>)
 restores the previous words. If you have words kept from another
 session, insert or discard them first.</p>
 <p>The task needs an AI that can run tasks: your ChatGPT plan, GitHub
-Copilot, Codex, or your own key with a model that supports tools.
-QUILL’s free AI cannot run it. With a different AI selected, you can
-switch before starting.</p>
+Copilot or your own key with a model that supports tools. QUILL’s free
+AI cannot run it. With a different AI selected, you can switch before
+starting.</p>
 <h2 id="safe-mode">Safe Mode</h2>
 <p>In Safe Mode, QUILL Transcribe does not listen, registers no keys,
 downloads no models, uses no AI and sends nothing over the internet. The

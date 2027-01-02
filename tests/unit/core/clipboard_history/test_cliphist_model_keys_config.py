@@ -164,7 +164,8 @@ def test_defaults_are_off_with_a_thousand_entries_and_the_familiar_keys() -> Non
     assert config.max_entries == DEFAULT_MAX_ENTRIES == 1000
     assert config.recent_keys == DEFAULT_RECENT_KEYS
     assert DEFAULT_RECENT_KEYS[0] == "Alt+Shift+1"
-    assert DEFAULT_RECENT_KEYS[-1] == "Alt+Shift+0"
+    # QUILL has Alt+Shift+9 and Alt+Shift+0, so the 9th and 10th start with no key.
+    assert DEFAULT_RECENT_KEYS[7:] == ("Alt+Shift+8", "", "")
     assert SLOT_COUNT == 12
     assert len(config.slot_paste_keys) == len(config.slot_store_keys) == 12
 

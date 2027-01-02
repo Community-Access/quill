@@ -147,7 +147,7 @@ class WatchedFolderSettingsDialog:
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer(1)
-        save = wx.Button(self.dialog, wx.ID_OK, label="Save")
+        save = wx.Button(self.dialog, wx.ID_OK, label="OK")
         save.SetHelpText("Keeps these settings. They apply from the next file that arrives.")
         cancel = wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel")
         cancel.SetHelpText("Closes this window; nothing you changed here is kept.")
@@ -156,7 +156,7 @@ class WatchedFolderSettingsDialog:
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         self.dialog.SetSizer(root)
         apply_modal_ids(
-            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="Save", cancel_id=wx.ID_CANCEL
+            self.dialog, affirmative_id=wx.ID_OK, affirmative_label="OK", cancel_id=wx.ID_CANCEL
         )
         self.dialog.SetSize(dip_size(self.dialog, 620, 560))
         self._name.SetFocus()

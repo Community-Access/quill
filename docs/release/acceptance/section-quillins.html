@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Section — Quillins (extensions system)</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -162,7 +141,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -272,10 +278,10 @@ Guardian</strong>, <strong>Journal Stamp</strong>, <strong>BRF
 Tools</strong>, <strong>Daily Stamp</strong>, <strong>AI Writing
 Prompts</strong>, and <strong>AI Writing Skills</strong>. Four more
 bundled Quillins ship for the <strong>companion apps</strong> (Radio
-Community Directory, Cast Premium Auth, Studio
-Normalizer, Beacon Transit Resolver) plus three cloud transcription
-providers; those do <strong>not</strong> appear in the editor’s Manager
-because they target other apps.</p>
+Community Directory, Cast Premium Auth, Studio Normalizer, Beacon
+Transit Resolver) plus three cloud transcription providers; those do
+<strong>not</strong> appear in the editor’s Manager because they target
+other apps.</p>
 <p>Common inputs used below (copy the <code>../qa-samples/</code> folder
 onto the machine first): <code>plain.txt</code>,
 <code>formatting.md</code>.</p>
@@ -351,9 +357,9 @@ contributed <strong>Commands</strong>, any <strong>Events</strong>, an
 line — for a shipped bundled Quillin this should say <strong>“Signature:
 verified, signed by …”</strong> (or, if the build is unsigned,
 “Signature: unsigned. This Quillin is not publisher-attested.”).</li>
-<li>The companion-app Quillins (Radio/Cast/Studio/Beacon) and
-the cloud transcription providers do <strong>not</strong> appear here —
-correct, because they target other apps, not the editor.</li>
+<li>The companion-app Quillins (Radio/Cast/Studio/Beacon) and the cloud
+transcription providers do <strong>not</strong> appear here — correct,
+because they target other apps, not the editor.</li>
 </ul>
 <p><strong>Sign off</strong> —
 <code>[ ] Pass  [ ] Fail  [ ] Blocked  [ ] N/A</code>
@@ -689,7 +695,7 @@ per-event on/off control.</p>
 <li>In the Manager, select <strong>Document Guardian</strong> and press
 <strong>Configure Events…</strong>. Read the checkbox list of its
 events; <strong>uncheck</strong> “Warn before closing short documents”;
-press <strong>Save</strong>.</li>
+press <strong>OK</strong>.</li>
 <li>Repeat step 1 and confirm the warning no longer speaks.</li>
 </ol>
 <p><strong>You should see and hear</strong></p>

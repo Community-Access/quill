@@ -11,9 +11,10 @@ station source. An outage leaves the previously staged files untouched.
 **The size gate is a hard failure**: a seed over budget fails the build, so
 the installers cannot balloon silently. Measured baseline 2026-08-15: the
 full 62,377-station Radio Browser dump plus SomaFM compresses to 6.4 MB
-against the 10 MB budget. By 2027-01-01 Radio Browser listed 99,298 usable
+against the 10 MB budget of the time. By 2027-01-01 Radio Browser listed 99,298 usable
 stations: 11.2 MB at lzma preset 6, 9.7 MB at the strongest preset, which the
-build now uses. Unpacking on the listener's machine takes under a second.
+build now uses. The budget went to 15 MB that day, so a growing directory does
+not stop a release. Unpacking on the listener's machine takes under a second.
 
 Also builds, when Wikidata answers, the RadioDNS identity enrichment -
 resolved here, once, on the build machine, so no listener's computer ever
@@ -26,11 +27,11 @@ as fresh as the release. Radio now downloads that list on the listener's
 request (``quill/core/radio/gutenberg_shelf.py``: asked once at launch, and
 Station > Refresh Audiobook List). LibriVox was never seeded: its full shelf is
 8,978+ books with 194,501 section rows - 60 MB of chapter listings that alone
-blow the 10 MB budget (measured 2026-08-15) - so it stays live.
+blow the budget (measured 2026-08-15) - so it stays live.
 
 Usage:
     python scripts/build_radio_catalog.py [--out DIR]
-                                          [--skip-identities] [--budget-mb 10]
+                                          [--skip-identities] [--budget-mb 15]
                                           [--from-cache FILE]
 
 ``--from-cache`` builds the station table from a previously fetched
@@ -53,7 +54,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 DEFAULT_OUT = REPO / "quill" / "data" / "radio-catalog"
-BUDGET_MB_DEFAULT = 10
+BUDGET_MB_DEFAULT = 15.0
 
 #: Live sources the app still refreshes but the shipped seed leaves out, because
 #: their data has no published redistribution terms. Xiph's directory has none

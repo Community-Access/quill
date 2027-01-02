@@ -74,6 +74,7 @@ class WeatherHistoryDialog:
         health: Any = None,
         on_health_changed: Callable[[], None] | None = None,
         open_day: Callable[[str, date | None], None] | None = None,
+        place_id: str = "",
     ) -> None:
         import wx
 
@@ -118,9 +119,9 @@ class WeatherHistoryDialog:
             "The saved place to look up. Add places with Weather, Add Location."
         )
         place(self._place)
-        primary = self._store.primary()
-        if primary is not None and primary in self._store.locations:
-            self._place.SetSelection(self._store.locations.index(primary))
+        first = self._store.find(place_id) or self._store.primary()
+        if first is not None and first in self._store.locations:
+            self._place.SetSelection(self._store.locations.index(first))
         elif self._store.locations:
             self._place.SetSelection(0)
 

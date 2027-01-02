@@ -273,6 +273,18 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 keys=("Ctrl+Shift+X",),
                 hear="Recently Expired, then the episodes waiting there.",
             ),
+            Step(
+                title="Play one podcast in order",
+                body=(
+                    "For a serial or a course. First choose View > Sort Episodes > "
+                    "Oldest First. Then press Shift+F10 on the podcast, open More "
+                    "Actions, then Episodes, and choose Play in This Order. It does "
+                    "not use or change your Play Queue."
+                ),
+                keys=("Shift+F10",),
+                hear="How many episodes will play, and the name of the first.",
+                note="Playing anything else ends the run.",
+            ),
         ),
         closing=(
             "Fill the queue in the morning and Cast plays one episode after another "
@@ -330,7 +342,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Press Add Folder and choose the folder the way you would anywhere "
                     "in Windows. A settings page opens for it. The choices it starts "
-                    "with are good ones, so you can press Save straight away. Cast "
+                    "with are good ones, so you can press OK straight away. Cast "
                     "takes a first look right then."
                 ),
                 keys=("Alt+A",),

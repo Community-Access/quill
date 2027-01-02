@@ -140,7 +140,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Choose your own and keep it",
                 body=(
-                    "Pick a unit and press Save. Choosing one, even the one already "
+                    "Pick a unit and press OK. Choosing one, even the one already "
                     "showing, ends the country default for good: a later place in "
                     "another country never changes it. Wind unit is in Settings "
                     "whenever you want to change it again."

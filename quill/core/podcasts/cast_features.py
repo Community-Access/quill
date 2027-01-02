@@ -356,8 +356,9 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
     _area(
         "around",
         "tray",
-        "Tray",
-        "Sending Cast to the tray on close, and the tray icon's menu.",
+        "Send to Tray",
+        "The Send to Tray row under Podcasts, and sending Cast to the tray with "
+        "Alt+F4. The tray icon and its menu stay either way.",
     ),
     _area(
         "around",
@@ -435,6 +436,8 @@ _JUST_LISTEN_OFF = frozenset(
         "directory",
         "find",
         "folders",
+        # In every set: it is how people find what a set took away (2027-01-01).
+        "palette",
     }
 )
 
@@ -478,10 +481,11 @@ PROFILES: tuple[AppProfile, ...] = (
         "Just Listen",
         "Short menus for playing podcasts. Keeps the Inbox, Play Queue, Downloads, "
         "Continue Listening, Now Playing, the sleep timer, speed, skipping, notes and "
-        "bookmarks, Find, folders, Add Podcast and the status bar. Takes away the rows "
+        "bookmarks, Find, folders, Add Podcast, the status bar and the Command Palette. "
+        "Takes away the rows "
         "for every other feature, such as transcripts and chapters, playlists, Personal "
-        "Audio, Lineups, sound settings, sharing, backups, statistics, tutorials, the "
-        "Command Palette, extensions and AI, in the menu bar and the context menus. "
+        "Audio, Lineups, sound settings, sharing, backups, statistics, tutorials, "
+        "extensions and AI, in the menu bar and the context menus. "
         "Listening is no longer counted. Automatic checks, notifications and sounds "
         "carry on as you set them in Preferences.",
         _JUST_LISTEN_OFF,

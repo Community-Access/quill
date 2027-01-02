@@ -91,13 +91,22 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 ; and defaulted as in every family installer.
 ; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.
 
-; No [Types] or [Components] section: every optional component is fetched
-; on demand from its verified source, so the installer shows no setup-type
-; or component-selection page at all. Pandoc, Piper, Node.js, the braille
+; The documentation is the one choice, as in every family installer: a
+; checkbox on the Additional Tasks page (components-as-tasks.isi), never a
+; components page. Every optional tool is fetched on demand from its
+; verified source instead. Pandoc, Piper, Node.js, the braille
 ; pack, whisper.cpp, Kokoro, DECtalk, and eSpeak-NG all download at point
 ; of use (PRD 10.2.x footprint unbundle). Quill's core -- the Writing
 ; Assistant and everything else -- ships unconditionally in the main
 ; bundle below.
+[Types]
+Name: "full"; Description: "Full installation (recommended)"
+Name: "compact"; Description: "Compact installation (program only, no bundled documentation)"
+Name: "custom"; Description: "Custom installation"; Flags: iscustom
+
+[Components]
+Name: "main"; Description: "{#AppName} (required)"; Types: full compact custom; Flags: fixed
+Name: "docs"; Description: "Documentation (User Guide, GitHub Guide, Release Notes)"; Types: full custom
 
 [InstallDelete]
 ; Upgrade hygiene -- the single most important fix for reliable upgrades.
@@ -138,7 +147,13 @@ Type: filesandordirs; Name: "{app}\python"
 ; needed now that migration protects the data.
 
 [Files]
-Source: "..\portable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "docs\QUILL-PRD.md,tools\speech\piper\*,tools\speech\dectalk\*,_tool-download\*,_speech-download\*,*\__pycache__\*,tools\pandoc\*,tools\speech\espeak-ng\*,tools\speech\whispercpp\*,vendor\braille-pack\*,kokoro-models\*,speech-models-bundled\whispercpp\*,speech-models-bundled\piper\*,wheels\kokoro\*,wheels\faster-whisper\*,wheels\vosk\*,wheels\mp3\*"
+Source: "..\portable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "\docs\*,docs\QUILL-PRD.md,tools\speech\piper\*,tools\speech\dectalk\*,_tool-download\*,_speech-download\*,*\__pycache__\*,tools\pandoc\*,tools\speech\espeak-ng\*,tools\speech\whispercpp\*,vendor\braille-pack\*,kokoro-models\*,speech-models-bundled\whispercpp\*,speech-models-bundled\piper\*,wheels\kokoro\*,wheels\faster-whisper\*,wheels\vosk\*,wheels\mp3\*"
+; The guides are the Documentation box's; the changelog and What's New
+; always go in, because Help opens them (quill.ui.whats_new).
+Source: "..\portable\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\portable\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\portable\docs\whats-new-*.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\portable\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "QUILL-PRD.md,CHANGELOG.html,CHANGELOG.md,whats-new-*.html"
 ; Only Quill's core bundle is installed. Every optional component --
 ; Pandoc, Piper, Node.js, the braille pack, whisper.cpp, Kokoro,
 ; and eSpeak-NG -- is fetched on demand to %APPDATA%\Quill (verified,
@@ -151,8 +166,8 @@ Source: "..\portable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs c
 Name: "{group}\{#AppName}"; Filename: "{code:BundledLauncherPath}"; Parameters: "-m quill"; WorkingDir: "{app}"; Check: HasBundledLauncher
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Check: not HasBundledLauncher
 Name: "{group}\{#AppName} README"; Filename: "{app}\README.txt"
-Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"
-Name: "{group}\{#AppName} GitHub Guide"; Filename: "{app}\docs\github-guide\github-guide.html"
+Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Components: docs
+Name: "{group}\{#AppName} GitHub Guide"; Filename: "{app}\docs\github-guide\github-guide.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 ; The desktop icon is the family's opt-in box (desktop-and-launch.isi).
 Name: "{autodesktop}\{#AppName}"; Filename: "{code:BundledLauncherPath}"; Parameters: "-m quill"; WorkingDir: "{app}"; Check: WantsDesktopIcon and HasBundledLauncher
@@ -713,6 +728,7 @@ begin
 end;
 
 #include "desktop-and-launch.isi"
+#include "components-as-tasks.isi"
 
 [Code]
 // -- Native checkboxes (no [Tasks], no postinstall [Run]) -----------------
@@ -838,8 +854,9 @@ begin
   begin
     ViewReadmeCheck := AddFinishedCheck(LaunchCheck.Top +
       LaunchCheck.Height + ScaleY(8), 'View the Quill &README');
-    ViewGuideCheck := AddFinishedCheck(ViewReadmeCheck.Top +
-      ViewReadmeCheck.Height + ScaleY(8), 'View the User &Guide');
+    if WizardIsComponentSelected('docs') then
+      ViewGuideCheck := AddFinishedCheck(ViewReadmeCheck.Top +
+        ViewReadmeCheck.Height + ScaleY(8), 'View the User &Guide');
   end;
 end;
 
@@ -857,7 +874,7 @@ begin
   if ViewReadmeCheck.Checked then
     ShellExecAsOriginalUser('', ExpandConstant('{app}\README.txt'), '', '',
       SW_SHOWNORMAL, ewNoWait, ErrorCode);
-  if ViewGuideCheck.Checked then
+  if (ViewGuideCheck <> nil) and ViewGuideCheck.Checked then
     ShellExecAsOriginalUser('', ExpandConstant('{app}\docs\userguide.html'), '', '',
       SW_SHOWNORMAL, ewNoWait, ErrorCode);
 end;

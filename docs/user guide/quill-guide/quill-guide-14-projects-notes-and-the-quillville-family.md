@@ -508,7 +508,7 @@ To keep two computers in step all the time instead, use the Data location
 setting, described under QUILL Sync below: Preferences (`Ctrl+Comma`), the
 General page, **Store QUILL's data**, **Custom folder**, then **Choose
 Folder...**. The whole story, with where each app keeps its data, is on the
-website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+website: [Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## QUILL Sync
 

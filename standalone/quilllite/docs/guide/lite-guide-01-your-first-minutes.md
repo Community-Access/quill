@@ -284,7 +284,7 @@ Press **Alt+Shift+L**. Each row tells you its line. Press Enter to go there.
 1. Press **Ctrl+Alt+Shift+Space** (**Keyboard Manager**).
 2. Find the command and press the key you want. You are told if another
    command already uses it.
-3. Press **Check for Problems** before you leave, then **Save**.
+3. Press **Check for Problems** before you leave, then **OK**.
 
 **29. Make QUILL Lite smaller.**
 
@@ -294,7 +294,7 @@ A profile sets how much QUILL Lite has in it. It shortens the menus as well.
 2. Choose a profile in the Profile box. Every checkbox below changes to match
    straight away.
 3. Press **Tab** to read what it keeps and what it removes. Then press
-   **Save**.
+   **OK**.
 
 - **Recommended** is what you start with, and suits most people.
 - **Everything** has every writing tool, and the longest menus.

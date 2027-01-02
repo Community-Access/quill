@@ -71,7 +71,7 @@ class VerbosityChordEditorDialog:
         btns = wx.BoxSizer(wx.HORIZONTAL)
         self._apply_btn = wx.Button(self.dialog, label="&Apply to chord")
         self._clear_btn = wx.Button(self.dialog, label="C&lear chord")
-        save_btn = wx.Button(self.dialog, id=wx.ID_SAVE, label="Sa&ve")
+        save_btn = wx.Button(self.dialog, id=wx.ID_SAVE, label="OK")
         cancel_btn = wx.Button(self.dialog, id=wx.ID_CANCEL, label="Cancel")
         btns.Add(self._apply_btn, 0, wx.RIGHT, 6)
         btns.Add(self._clear_btn, 0, wx.RIGHT, 6)
@@ -83,7 +83,7 @@ class VerbosityChordEditorDialog:
         self.dialog.SetSizer(root)
         self.dialog.Fit()
         apply_modal_ids(
-            self.dialog, affirmative_id=wx.ID_SAVE, affirmative_label="Save", cancel_id=wx.ID_CANCEL
+            self.dialog, affirmative_id=wx.ID_SAVE, affirmative_label="OK", cancel_id=wx.ID_CANCEL
         )
 
         self._list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_select())

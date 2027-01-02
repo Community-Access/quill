@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -116,11 +117,42 @@ def test_concurrent_target_and_unsupported_link_fail_closed(tmp_path, monkeypatc
         raise OSError("hard links unsupported")
 
     monkeypatch.setattr(watch_delivery.os, "link", no_links)
+    monkeypatch.setattr(watch_delivery.os, "rename", no_links)
     with pytest.raises(OSError, match="unsupported"):
         deliver_separate_document(scan, output)
     assert not target.exists()
     assert list(output.iterdir()) == []
     assert scan.state == "ready"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows' rename refuses a taken name")
+def test_a_usb_stick_without_hard_links_still_gets_the_document(tmp_path, monkeypatch):
+    """exFAT and FAT32 answer "Incorrect function" to a hard link."""
+    from quill.io.scanning import watch_delivery
+
+    source = tmp_path / "page.png"
+    Image.new("RGB", (8, 8), "white").save(source)
+    output = tmp_path / "out"
+    output.mkdir()
+    scan = item(source, source)
+    target = output / f"scan-{scan.item_id}.qscan"
+
+    def no_links(_completed, _destination):
+        raise OSError("Incorrect function")
+
+    def taken_first(_completed, _destination):
+        target.write_bytes(b"other document")
+        raise OSError("Incorrect function")
+
+    monkeypatch.setattr(watch_delivery.os, "link", taken_first)
+    with pytest.raises(FileExistsError):
+        deliver_separate_document(scan, output)
+    assert target.read_bytes() == b"other document"
+    target.unlink()
+
+    monkeypatch.setattr(watch_delivery.os, "link", no_links)
+    assert deliver_separate_document(scan, output) == target
+    assert list(output.iterdir()) == [target]
 
 
 def test_page_failure_and_limits_leave_no_document(tmp_path, monkeypatch):
@@ -186,17 +218,23 @@ def test_restart_after_publication_confirms_same_document(tmp_path, monkeypatch)
     output.mkdir()
     scan = item(source, source)
     link = watch_delivery.os.link
+    rename = watch_delivery.os.rename
 
     def interrupt_after_link(completed, destination):
         link(completed, destination)
         raise OSError("interrupted after publishing")
 
+    def interrupted_rename(*_args):
+        raise OSError("interrupted after publishing")
+
     monkeypatch.setattr(watch_delivery.os, "link", interrupt_after_link)
+    monkeypatch.setattr(watch_delivery.os, "rename", interrupted_rename)
     with pytest.raises(OSError, match="interrupted"):
         deliver_separate_document(scan, output)
     target = output / f"scan-{scan.item_id}.qscan"
     published = target.read_bytes()
     monkeypatch.setattr(watch_delivery.os, "link", link)
+    monkeypatch.setattr(watch_delivery.os, "rename", rename)
     assert deliver_separate_document(scan, output) == target
     assert target.read_bytes() == published
     assert list(output.iterdir()) == [target]
@@ -230,15 +268,18 @@ def test_restart_before_publication_retries_without_overwriting(tmp_path, monkey
     output.mkdir()
     scan = item(source, source)
     link = watch_delivery.os.link
+    rename = watch_delivery.os.rename
 
     def interrupt_before_link(*_args):
         raise OSError("interrupted before publishing")
 
     monkeypatch.setattr(watch_delivery.os, "link", interrupt_before_link)
+    monkeypatch.setattr(watch_delivery.os, "rename", interrupt_before_link)
     with pytest.raises(OSError, match="interrupted"):
         deliver_separate_document(scan, output)
     assert list(output.iterdir()) == []
     monkeypatch.setattr(watch_delivery.os, "link", link)
+    monkeypatch.setattr(watch_delivery.os, "rename", rename)
     assert deliver_separate_document(scan, output).is_file()
 
 

@@ -2594,7 +2594,7 @@ controls, use Ask AI a Question (Ctrl+6) instead.
 A bar at the top always shows the **active provider and model**, so you know
 what is answering. Select **Change provider or model** to open the picker
 right there. Choose a provider and model, enter a key if one is needed, and
-select **Save**. That choice also becomes the default for your next chat.
+select **OK**. That choice also becomes the default for your next chat.
 
 ### Asking out loud and hearing the answer
 

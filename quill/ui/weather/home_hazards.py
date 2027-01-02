@@ -149,11 +149,21 @@ def select(host: Any, key: str, *, force: bool = False) -> None:
         failed(f"weather-{key}", error)
 
 
+def open_view(host: Any, key: str) -> None:
+    """Weather > Recent Rain and its neighbours, and their palette rows."""
+    from quill.ui.weather import home_views
+
+    if host._home_location() is None:
+        host._focus_initial_control()
+        return
+    host._home_view.SetSelection([name for name, _ in host._home_views].index(key))
+    home_views.select_view(host)
+    host._home_report.SetFocus()
+
+
 def append_menu(host: Any, menu_bar: Any) -> None:
     """The menu selects the same view and reading pane as Show weather."""
     import wx
-
-    from quill.ui.weather import home_views
 
     index = menu_bar.FindMenu("Weather")
     if index == wx.NOT_FOUND:
@@ -168,12 +178,7 @@ def append_menu(host: Any, menu_bar: Any) -> None:
         menu.Append(item_id, title)
 
         def choose(_event: Any, selected: str = key) -> None:
-            if host._home_location() is None:
-                host._focus_initial_control()
-                return
-            host._home_view.SetSelection([name for name, _ in host._home_views].index(selected))
-            home_views.select_view(host)
-            host._home_report.SetFocus()
+            open_view(host, selected)
 
         host.frame.Bind(wx.EVT_MENU, choose, id=item_id)
         host._keep_menu_ids(item_id)

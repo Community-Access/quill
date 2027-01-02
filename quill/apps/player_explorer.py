@@ -155,7 +155,12 @@ def _adopt(host: Any, action: str, items: list, skipped: int) -> None:
             return
         host._save_resume()
         chapters = host._read_chapters(first)
-        if not host._player.load(str(first), chapters, resume_ms=0, autoplay=True):
+        # Your place in the file comes back, as it does with File > Open (Ctrl+O).
+        from quill.core.paths import app_data_dir
+        from quill.core.speech.listening_positions import load_position_ms
+
+        resume = load_position_ms(app_data_dir(), first)
+        if not host._player.load(str(first), chapters, resume_ms=resume, autoplay=True):
             host._announce(
                 "Could not start the selected audio. The previous playlist was retained."
             )

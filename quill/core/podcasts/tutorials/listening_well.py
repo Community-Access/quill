@@ -255,6 +255,20 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="The chapter's name as you arrive.",
             ),
             Step(
+                title="Finish from the last chapter",
+                body=(
+                    "On the last chapter, Next Chapter finishes the episode. Use it "
+                    "when only the credits are left. Cast marks the episode played "
+                    "and goes on to whatever is next. While the episode is paused, "
+                    "nothing changes."
+                ),
+                keys=("Ctrl+Alt+Right",),
+                hear=(
+                    "Up next and the next episode's name, or Finished and this one's. "
+                    "While paused, This is the last chapter."
+                ),
+            ),
+            Step(
                 title="Open the Chapter List",
                 body=(
                     "Start an episode. In the main window, choose Episode > Chapter "
@@ -289,9 +303,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Play only the chapters you check",
                 body=(
                     "On a downloaded episode with chapters, choose Episode > Play "
-                    "Checked Chapters. Every chapter starts checked, and Space clears "
-                    "one. Then choose Finish Current Chapter or Start Checked Chapters "
-                    "Now. Cast pauses after the last checked chapter."
+                    "Checked Chapters. Nothing is checked to start with, and Space "
+                    "checks a chapter. Then choose Finish Current Chapter or Start "
+                    "Checked Chapters Now. Cast pauses after the last checked chapter."
                 ),
                 keys=("Ctrl+Alt+Shift+F5", "Space"),
                 hear="How many chapters are checked, then that they are playing.",

@@ -421,7 +421,7 @@ You can control a take while another app is in front: with global shortcuts, or 
 
 ### Record with another app in front
 
-Open **Recording > Global Recording Shortcuts**. Arrow to a command, choose **Assign**, press the combination, then choose **Save**. Nothing is assigned by default. You can assign Start, Rehearsal, Pause or Resume, separate Hide and Show Picture commands, Microphone Mute or Unmute, Stop and Save, and Recording Status. Use **Clear** to give a shortcut back to Windows. If Windows cannot register a combination, Capture names the command and keeps your previous settings. Use the Recording menu or tray instead.
+Open **Recording > Global Recording Shortcuts**. Arrow to a command, choose **Assign**, press the combination, then choose **OK**. Nothing is assigned by default. You can assign Start, Rehearsal, Pause or Resume, separate Hide and Show Picture commands, Microphone Mute or Unmute, Stop and Save, and Recording Status. Use **Clear** to give a shortcut back to Windows. If Windows cannot register a combination, Capture names the command and keeps your previous settings. Use the Recording menu or tray instead.
 
 Before you use the Start or Rehearsal shortcut, choose sources and run **Check** in Capture. A successful check is good for that setup during this run of the app. Changing or refreshing the sources clears it. Start checks again without bringing Capture forward; it never switches to the active window or desktop as a fallback. Use **Recording Status** to find out what Capture is doing without moving focus. The Stop shortcut is reserved only once a take is starting or recording.
 

@@ -57,7 +57,7 @@ from quill.ui.radio import (
 )
 from quill.ui.radio.results_view import ALL_SOURCES as _ALL_SOURCES
 from quill.ui.radio.results_view import ResultsViewMixin
-from quill.ui.radio.search_fanout import run_search
+from quill.ui.radio.search_fanout import answered_query, run_search_or_shorter, with_note
 from quill.ui.radio.search_recents import RecentSearchesMixin
 from quill.ui.radio.station_browser_arrange import StationBrowserArrangeMixin
 from quill.ui.radio.volume_row import add_volume_slider
@@ -1203,7 +1203,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             self._remember_search(name, tag, country)
 
         def _do_search(**_kwargs: Any) -> tuple[list[RadioStation], list[RadioStation]]:
-            return run_search(
+            return run_search_or_shorter(
                 self,
                 name=name,
                 tag=tag,
@@ -1275,6 +1275,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             self._status.SetLabel(f"Search failed: {error}")
             return
         radio, extras = payload
+        self._search_query = answered_query(self, self._search_query)
         self._search_rb = radio
         self._search_extras = extras
         # Unified merge: de-dup across sources (a stream on two directories, or
@@ -1284,9 +1285,8 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         self._search_more_available = len(radio) >= _SEARCH_LIMIT
         self._more_btn.Enable(self._search_more_available)
         self._show_category(_SEARCH_RESULTS)
-        self._announce(
-            _search_result_summary(len(self._search_results), more=self._search_more_available)
-        )
+        said = _search_result_summary(len(self._search_results), more=self._search_more_available)
+        self._announce(with_note(self, said))
         # Land keyboard focus in the results list when a search returns something,
         # so the user is placed on the first result (already selected/focused as
         # row 0 by _render_results) instead of being left on the search box having

@@ -1028,7 +1028,7 @@ used last. F1 on any setting says what it does.
 | Keys | Expand Word key | None | Expands the word just typed, from anywhere. |
 | Keys | Copy path key | None | In File Explorer, copies the full path of the focused file or folder. |
 | Keys | Copy web address key | None | In a web browser, copies the address of the page you are on. |
-| Keys | Clipboard keys | Alt+Shift+1 to Alt+Shift+0 | Paste a recent entry, and the other clipboard keys (section 14b). Only while the history is on. |
+| Keys | Clipboard keys | Alt+Shift+1 to Alt+Shift+8 | Paste a recent entry, and the other clipboard keys (section 14b). Only while the history is on. |
 
 **Announcing and the sound are separate.** Turn off **Play a sound when text
 expands** to keep a quiet desk and still hear "Expanded to" when announcing is
@@ -1116,9 +1116,10 @@ encrypted so that only your Windows account can read it.
 While the history is on, these keys work in every program:
 
 - **Alt+Shift+1** pastes the most recent entry, **Alt+Shift+2** the one before,
-  and so on up to **Alt+Shift+0** for the tenth.
-- QUILL uses Alt+Shift+9 and Alt+Shift+0 for its own commands, so Inkwell does
-  not take them. When a key cannot be set, Inkwell says so once, for example
+  and so on up to **Alt+Shift+8** for the eighth.
+- The ninth and tenth have no key until you choose one, because QUILL uses
+  Alt+Shift+9 and Alt+Shift+0 for its own commands.
+- When a key cannot be set, Inkwell says so once, for example
   "2 keys were not set, because another program is already using that key".
   Choose other keys on the **Keys** page of Preferences, where each clipboard
   command is listed with its key, or None, and why a key was not set.
@@ -1267,7 +1268,7 @@ nothing about the window changes.
 | How It Arrives, in Groups | Alt+A |
 | Preferences | Ctrl+, |
 | App Sounds on or off | Alt+Shift+M |
-| Paste the 1st to 10th most recent clipboard entry, from anywhere | Alt+Shift+1 to Alt+Shift+0, while the history is on |
+| Paste the 1st to 8th most recent clipboard entry, from anywhere | Alt+Shift+1 to Alt+Shift+8, while the history is on |
 | Clipboard History | Ctrl+H |
 | Append Mode on or off | Ctrl+Shift+J |
 | Speak Clipboard | Ctrl+Shift+S |
@@ -1292,6 +1293,7 @@ nothing about the window changes.
 | Repeat Last Result: hear the last result again | F9 |
 | Activity: this session's results, with Open Folder | Shift+F9 |
 | Copy Last Announcement: what Inkwell said last, to the clipboard | Ctrl+F9 |
+| User Guide | Shift+F1 |
 | Ask Inkwell How To | Ctrl+F1 |
 | Help for the window or control you are on | F1 |
 | Key Card | Alt+Shift+/ |
@@ -1504,7 +1506,7 @@ the privacy agreement. Inkwell signs in on its own, as QUILL Inkwell, so its
 choice does not change QUILL's.
 
 - **Choose Your AI** (Ctrl+Shift+F8) picks where the AI comes from: QUILL's
-  free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key.
+  free AI, your ChatGPT plan, GitHub Copilot or your own key.
 - **Which AI Am I Using** (Ctrl+F8) says which one is in use. The **AI** line
   in Inkwell's window says the same thing; Tab to it and press Enter to open
   Choose Your AI.
@@ -1575,7 +1577,7 @@ already have is listed separately as left out, with yours beside it, so
 nothing here can replace one of yours. Press Apply to add them all, or Don't
 Apply to add none; they go into the same library QUILL uses.
 
-This needs an AI that can run tasks, such as My ChatGPT plan, GitHub Copilot or Codex.
+This needs an AI that can run tasks, such as My ChatGPT plan or GitHub Copilot.
 With any other AI the menu item says "(needs an AI that runs tasks)" and offers to
 switch instead of sending anything.
 
@@ -1655,7 +1657,7 @@ already on the clipboard, and **Delete** deletes them.
 ### Quick Note and notes for programs
 
 **Quick Note** (Ctrl+Alt+N, or the tray menu) opens a small window titled
-with the date and time. Type your note and choose Save: it is kept as a text
+with the date and time. Type your note and choose OK: it is kept as a text
 file in **Quill Notes** in your Documents folder, which QUILL opens like any
 other file.
 
@@ -1684,6 +1686,12 @@ and nothing in your program changes until you choose:
 name; **Run a Saved Prompt** (Ctrl+Shift+Y, or the Inkwell key and **R**) runs
 one on the selection. The AI is the one you chose in Choose Your AI, and none
 of this runs in Safe Mode.
+
+### Open this guide
+
+**Help > User Guide** (Shift+F1) opens this guide in your browser. If you
+installed Inkwell without its documentation, the same page opens from the
+website, and Inkwell says so.
 
 ### Ask Inkwell how to
 
@@ -1842,7 +1850,7 @@ somebody else.
 Caches, logs, recordings and downloads stay behind. So do passwords, keys and
 sign-ins: Windows protects them for the old computer only, so you sign in again
 on the new one. The whole story, with where each app keeps its data, is on the
-website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+website: [Moving to a new computer](https://www.quillforall.org/moving-to-a-new-computer.html).
 
 ## Getting help
 
