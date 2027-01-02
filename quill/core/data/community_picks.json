@@ -1,7 +1,7 @@
 {
   "format": "quillville-picks",
   "version": 1,
-  "updated": "2026-12-13T15:10:57Z",
+  "updated": "2027-01-02T03:08:05Z",
   "title": "QuillVille Community Picks",
   "description": "Stations, podcasts and places the community recommends.",
   "collections": [
@@ -524,6 +524,42 @@
       "title": "Community suggestions",
       "description": "Suggested by the community and approved.",
       "items": [
+        {
+          "id": "r-gue-radio",
+          "type": "stream",
+          "title": "RØGUE Radio",
+          "added": "2027-01-02",
+          "description": "Independent Spanish-language online radio with a continuous selection of original romantic and acoustic regional Mexican and sierreño music.",
+          "language": "es",
+          "stream_url": "https://radio.zarcosystem.com/api/radio/stream.mp3"
+        },
+        {
+          "id": "la-pegadera-digital",
+          "type": "stream",
+          "title": "La Pegadera Digital",
+          "added": "2027-01-02",
+          "description": "La Pegadera Digital brings Cuban and Latin music to listeners from Las Vegas, Nevada. Enjoy live DJs, reparto, cubatón, timba, salsa and merengue in Spanish around the clock.",
+          "language": "es-US",
+          "stream_url": "https://s4.radio.co/s1d29c8a13/low"
+        },
+        {
+          "id": "le-joyau-de-la-couronne-trois-chaises-et-un-courriel",
+          "type": "podcast",
+          "title": "Le Joyau de la couronne. Trois chaises et un courriel",
+          "added": "2027-01-02",
+          "description": "In Tokyo, Mio hears four sounds after recording only three chairs. In this complete French novel by Alexandre Ewen, a missing trail of correspondence leads from Japan to Luxembourg over 27 episodes, narrated with a synthetic Piper voice and edited with assistance from ChatGPT.",
+          "language": "fr-FR",
+          "feed_url": "https://le-joyau-de-la-couronne.netlify.app/fr/audio/livre.xml"
+        },
+        {
+          "id": "bordeauxmediafm",
+          "type": "stream",
+          "title": "BordeauxMediaFM",
+          "added": "2027-01-02",
+          "description": "BordeauxMediaFM is a French-language community station in Lormont, near Bordeaux, France. Listen for emerging artists alongside French chanson, pop, rap and reggae, plus local news, concerts and sports from Gironde.",
+          "language": "fr-FR",
+          "stream_url": "https://radio.bordeauxmediafm.com/stream/bordeauxmediafm"
+        },
         {
           "id": "disco-magic",
           "type": "stream",
